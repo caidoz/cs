@@ -34,7 +34,7 @@ void portraitReviewFixture(){
  if(std::getenv("CS_GRID_RARITY_REVIEW")){
   run.shape={6,4};for(int y=0;y<Height;++y)run.shape.rows[y]=y<4?63:0;run.board.clear();
   for(int i=0;i<6;++i){
-   Block gear;gear.family=Sword;gear.level=1;gear.ownedId=9900+i;gear.ownedDetail=0;gear.ownedGrade=i;gear.ownedW=1;gear.ownedH=2;gear.x=i;gear.y=0;run.board.push_back(gear);
+   Block gear;gear.family=Sword;gear.level=i+1;gear.ownedId=9900+i;gear.ownedDetail=0;gear.ownedGrade=i;gear.ownedW=1;gear.ownedH=2;gear.x=i;gear.y=0;run.board.push_back(gear);
    Block crew;crew.family=0;crew.level=i+1;crew.crew=MergeTrees::CrewAt(0,i+1,0);crew.x=i;crew.y=2;run.board.push_back(crew);
   }
   shownGrades=run.board;gradeAccents.clear();
@@ -44,6 +44,32 @@ void portraitReviewFixture(){
 }
 bool portraitReviewLobby(){
  if(!portraitReviewEnabled()||!std::getenv("CS_PORTRAIT_LOBBY"))return false;
+ if(std::getenv("CS_NATIVE_CAMP_REVIEW")){
+  static int stage=0,phase=0,start=0,emitted=0;static float firstX=0,maxX=0;
+  if(reviewCapturePending||stage>=19)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;starterInteriorFinger=-1;
+  campNativeReviewStage=stage;run.stage=stage;robin.castle=stage;
+  lobbyDepartureAge=phase==0?-1.f:.40f;
+  if(phase==1)captureLobbyDeparture();
+  MergeRouletteLobbySceneDraw();
+  const Layout l=layout();const Box gate=campGateBox(l),hull=portraitCastleBox(l);const auto& d=CastleEntrance::Doors[stage];
+  active=true;drawHandle=MD_PLAY;
+  if(phase==0){
+   if(start==0){start=ticks;emitted=campEmbersEmitted;firstX=maxX=campHeroX;}
+   firstX=std::min(firstX,campHeroX);maxX=std::max(maxX,campHeroX);
+   if(ticks-start<70)return true;
+   reviewTrace(campFireDrawn&&campEmbersEmitted>emitted&&!campEmbers.empty()?"PASS live lobby fire emits timed randomized embers":"FAIL native campfire emission");
+   reviewTrace(maxX-firstX>0.5f?"PASS patrol continues beside fire":"FAIL fire blocks patrol");
+   char name[64];snprintf(name,sizeof(name),"native-camp-%02d-idle",stage+1);reviewCapture(name);phase=1;return true;
+  }
+  const bool registered=std::abs((gate.x-hull.x)/(float)hull.w-d.x/(float)d.sourceW)<.006f&&std::abs((hull.y-gate.y)/(float)hull.h-d.y/(float)d.sourceH)<.006f;
+  char diagnostic[240];snprintf(diagnostic,sizeof(diagnostic),"NATIVE_GATE stage=%d actual=%d slots=%d gate=%d,%d,%d,%d hull=%d,%d,%d,%d age=%.3f",stage,run.stage,campDoorSlot,gate.x,gate.y,gate.w,gate.h,hull.x,hull.y,hull.w,hull.h,lobbyDepartureAge);reviewTrace(diagnostic);
+  reviewTrace(registered&&gate.w>0&&gate.h>0&&campDoorSlot>0?"PASS extracted entrance follows its own castle artwork":"FAIL native entrance registration");
+  char name[64];snprintf(name,sizeof(name),"native-camp-%02d-open",stage+1);reviewCapture(name);
+  lobbyDepartureAge=-1;phase=0;start=0;++stage;
+  if(stage==19)reviewTrace("DONE native campfire and 19 extracted entrances review");
+  return true;
+ }
  if(std::getenv("CS_CUTAWAY_REVIEW")){
   static int phase=0;if(reviewCapturePending||phase>=4)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;
@@ -146,18 +172,20 @@ bool portraitReviewLobby(){
    phase=6;baseCampReviewStage=1;return false;
   }
   if(phase==0){
-   reviewTrace(!campFireDrawn&&campInteriorCount==1&&campOutsideCount==2&&campDrawnCrewCount==3?"PASS owned residents populate interior and patrol outside without a lobby fire":"FAIL base camp population");
+   reviewTrace(campFireDrawn&&campInteriorCount==(int)campResidentIds().size()&&campInteriorCount==3&&campOutsideCount==2&&campDrawnCrewCount==3?"PASS owned residents populate interior and patrol outside beside the campfire":"FAIL base camp population");
    startTick=ticks;startX=campHeroX;startZoom=portraitCastleZoom(layout());startTravel=castleScrollSeconds;reviewCapture("base-lobby");++phase;
   }else if(phase==1&&ticks-startTick>80){
    reviewTrace(std::abs(campHeroX-startX)>1?"PASS original walking sprites patrol instead of standing in a campfire row":"FAIL base patrol movement");
-   robin.heart=20;const Box start=lobbyStart(layout());MergeRouletteTouch(0,991,start.x+start.w/2,start.y-start.h/2);MergeRouletteTouch(2,991,start.x+start.w/2,start.y-start.h/2);
+   robin.heart=20;starterInteriorReveal=0;campBoardRise=0;const Box start=lobbyStart(layout());MergeRouletteTouch(0,991,start.x+start.w/2,start.y-start.h/2);MergeRouletteTouch(2,991,start.x+start.w/2,start.y-start.h/2);
    const Box fight=entryChoiceBox(1);MergeRouletteTouch(0,992,fight.x+fight.w/2,fight.y-fight.h/2);MergeRouletteTouch(2,992,fight.x+fight.w/2,fight.y-fight.h/2);
    paid=robin.heart-MergeExpedition::Cost;reviewTrace(!active&&lobbyDepartureAge==0&&robin.heart==20&&paid==15?"PASS actual battle confirmation reserves entry without charging during recall":"FAIL recall trigger");++phase;
   }else if(phase==2&&lobbyDepartureAge>.45f){
    const float age=lobbyDepartureAge;const bool locked=MergeRouletteTouch(0,993,DX/2,DY/2);
-   reviewTrace(locked&&age==lobbyDepartureAge?"PASS departure locks extra taps while villagers return":"FAIL departure input lock");reviewCapture("base-recall");++phase;
+   reviewTrace(locked&&age==lobbyDepartureAge?"PASS departure locks extra taps while villagers return":"FAIL departure input lock");
+   reviewTrace(campBoardHeight==0||campBoardHeight>=88*(DX/640.f)*.9f?"PASS boarding keeps full size":"FAIL boarding shrinks");reviewCapture("base-recall");++phase;
   }else if(phase==3&&lobbyDepartureAge>1.18f){
-   reviewTrace(campOutsideCount==0&&campHeroInside&&starterInteriorReveal>0?"PASS all exterior actors enter before facade starts closing":"FAIL recall ordering");reviewCapture("base-returned");++phase;
+   reviewTrace(campOutsideCount==0&&campHeroInside&&campBoardedCount>=2&&starterInteriorReveal==0?"PASS everyone goes through the gate before it closes":"FAIL recall ordering");
+   reviewTrace(campBoardRise>40*(DX/640.f)?"PASS actors jump up onto the castle":"FAIL no boarding jump");reviewCapture("base-returned");++phase;
   }else if(phase==4&&lobbyDepartureAge>1.55f){reviewTrace(starterInteriorReveal<.15f?"PASS facade closes after recall":"FAIL facade close");reviewCapture("base-closing");++phase;
   }else if(phase==5&&!travelCaptured&&lobbyDepartureAge>2.2f){
    reviewTrace(portraitCastleZoom(layout())<startZoom&&castleScrollSeconds>startTravel?"PASS castle accelerates and scales uniformly into battle camera":"FAIL castle travel scale");reviewCapture("base-travel");travelCaptured=true;
@@ -174,6 +202,7 @@ bool portraitReviewLobby(){
   if(phase==0){
    const int before=GameSfxPlayedCount(),music=curID;option.se=false;PlayMusic(M_BUTTON);EffectSound(M_SWORDHIT);option.se=true;
    reviewTrace(GameSfxPlayedCount()==before&&curID==music?"PASS both effect routes honor mute without changing BGM state":"FAIL effect mute policy");phase=1;
+  }else if(phase==1&&GameSfxPath(cue).empty()){phase=++cue<TOTALMUSIC?1:3;
   }else if(phase==1){
    const auto path=GameSfxPath(cue);const bool file=path.find("res/sfx-")==0&&GetResourceName(RES_SOUND,cue)==path&&cocos2d::FileUtils::getInstance()->isFileExist(path);
    reviewTrace(file?"PASS effect resolves to used flat replacement asset":"FAIL effect resource mapping");
@@ -246,7 +275,7 @@ bool portraitReviewLobby(){
    for(int i=0;i<campDrawnCrewCount;++i)valid=valid&&campDrawnCrew[i]==chosen[i].id;
    reviewTrace(valid?"PASS camp renders the three highest owned grades without duplicates":"FAIL camp owned grade order");
    firstFire=(int)campHeroX;reviewCapture("starter-camp-three");++phase;
-  }else if(phase==6&&firstFire!=(int)campHeroX){reviewTrace(!campFireDrawn?"PASS lobby patrol advances without campfire":"FAIL lobby fire remains");reviewCapture("starter-patrol-next");++phase;
+  }else if(phase==6&&firstFire!=(int)campHeroX){reviewTrace(campFireDrawn?"PASS lobby patrol advances beside campfire":"FAIL lobby fire missing");reviewCapture("starter-patrol-next");++phase;
   }else if(phase==7&&std::getenv("CS_PORTRAIT_CAMP_ANIMATION")){
    static int frame=0,lastTick=-100;if(ticks-lastTick>=6){lastTick=ticks;char name[48];std::snprintf(name,sizeof(name),"camp-life-%02d",frame++);reviewCapture(name);if(frame>=16)++phase;}
   }else if(phase==7||phase==8){
@@ -329,6 +358,31 @@ bool portraitReviewLobby(){
 bool portraitReviewStep(const Layout& l){
  if(!portraitReviewEnabled())return false;static int hold=0;static bool done=false;if(done)return true;
  if(reviewCapturePending)return true;
+ if(std::getenv("CS_CASTLE_RESIDENT_REVIEW")){
+  //디버그 "동료 전원": 성마다 64명이 빠짐없이 성에 서는지 보고 한 장씩 남긴다.
+  static int sample=0,frames=0;static const int stages[6]={0,1,4,9,14,18};
+  if(sample>=6){
+   //"동료 전원" 단추: 로비의 다른 터치가 가로채지 않고, 누르면 꺼진다.
+   active=false;drawHandle=MD_LOBBY;ResetRectPoint();StageBgDebugDrawButton();
+   const int x=44*_2X,y=DY-69*_2X;const bool passed=!MergeRouletteTouch(0,995,x,y);MergeRouletteTouch(3,995,x,y);
+   ExecTouchFunc(x,y);PlayKey(PLAYER);systemKey=0;
+   reviewTrace(passed&&!MergeRouletteDebugAllCrew()&&portraitCampOwned().size()<64?"PASS all-companion button toggles back to owned companions":"FAIL all-companion button");
+   active=true;drawHandle=MD_PLAY;reviewTrace("DONE castle resident review");done=true;return true;
+  }
+  const int c=stages[sample];
+  active=false;drawHandle=MD_LOBBY;curMenu=MENU_PLAY;titleLobbyClock=-1;portraitCameraY=0;
+  if(!DebugControlsOpen())DebugControlsToggle();
+  if(!MergeRouletteDebugAllCrew())MergeRouletteDebugToggleAllCrew();
+  run.stage=robin.castle=gMobileCastleVisual=c;robin.castleProgress.owned=(1u<<(c+1))-1;
+  ++ticks;MergeRouletteLobbySceneDraw();
+  if(++frames>=20){
+   frames=0;const int inside=(int)campResidentIds().size();
+   char line[160];std::snprintf(line,sizeof(line),"RESIDENTS castle=%d inside=%d shown=%d hidden=%d outside=%d rooms=%d",c+1,inside,campResidentCount,campResidentHidden,campOutsideCount,campResidentRooms);reviewTrace(line);
+   reviewTrace(inside+campOutsideCount==64&&campResidentCount==inside&&campResidentHidden==0?"PASS every companion has a place in the castle":"FAIL companion missing from the castle");
+   char name[48];std::snprintf(name,sizeof(name),"castle-residents-%02d",c+1);reviewCapture(name);++sample;
+  }
+  active=true;drawHandle=MD_PLAY;return true;
+ }
  if(std::getenv("CS_MOTIF_SERIES_REVIEW")){
   char name[48];std::snprintf(name,sizeof(name),"motif-battle-%02d",run.stage+1);reviewCapture(name);
   const Box hull=portraitCastleBox(l),gun=castleCannonBox(l);const auto size=portraitHullSize(run.stage);
@@ -350,7 +404,7 @@ bool portraitReviewStep(const Layout& l){
  }
  if(std::getenv("CS_GRID_RARITY_REVIEW")){
   static int phase=0;if(phase++==2){reviewCapture("grid-rarity");
-   for(const auto& b:run.board){const Box box=blockBox(b,l);char line[120];std::snprintf(line,sizeof(line),"RIM %d %06X %d %d",gridRarity(b),QuietCard::Color(gridRarity(b)),box.x+1,DY-box.y+5);reviewTrace(line);}
+   for(const auto& b:run.board){const Box box=blockBox(b,l);char line[120];std::snprintf(line,sizeof(line),"RIM %d %06X %d %d",gridRarity(b),gridRankColor(gridRarity(b)),box.x+1,DY-box.y+5);reviewTrace(line);}
    reviewTrace(run.shape.valid()?"PASS owned gear grade and companion star rank share six rarity rims":"FAIL invalid rarity fixture");}
   if(phase==5)reviewTrace("DONE portrait review");return true;
  }
@@ -382,6 +436,66 @@ bool portraitReviewStep(const Layout& l){
   }else{reviewTrace("DONE portrait review");done=true;}
   return true;
  }
+ if(std::getenv("CS_PORTRAIT_STATFX")){
+  //네 칸의 값을 한꺼번에 바꾸고 연출 중간과 끝을 남긴다.
+  static int phase=0,mark=0;static long long hp=0,foe=0,power=0;
+  if(phase==0){
+   run.choosing=false;run.attacking=false;run.passing=false;run.board.clear();action=CombatAction();
+   run.enemyMax=run.enemyHp=5000;mark=ticks;phase=1;return true;
+  }
+  if(phase==1&&ticks-mark>90){
+   hp=run.lives;foe=run.enemyHp;power=run.preview(stats);reviewCapture("statfx-0-before");
+   //판을 비우면 활력이 판 기준으로 다시 잡히므로, 지금 값에서 깎는다.
+   run.lives=std::max(1LL,hp*55/100);run.enemyHp=2100;run.guard=run.guard/4;
+   {char d[160];std::snprintf(d,sizeof(d),"DETAIL before hp=%lld/%lld guard=%lld attack=%lld",hp,run.maxLives,statPulses[0][1].target,power);reviewTrace(d);}
+   Block b;b.family=Sword;b.level=3;b.x=0;b.y=0;run.board.push_back(b);
+   mark=ticks;phase=2;return true;
+  }
+  const int age=ticks-mark;
+  if(phase==2&&age>=9){
+   const auto& mine=statPulses[0][2];const auto& other=statPulses[1][2];const auto& attack=statPulses[0][0];const auto& guard=statPulses[0][1];
+   const bool rolling=mine.shown(ticks)<hp&&mine.shown(ticks)>mine.target&&other.shown(ticks)<foe&&other.shown(ticks)>2100;
+   reviewTrace(rolling?"PASS health numbers count down":"FAIL health numbers jump");
+   reviewTrace(mine.trail(ticks)>mine.shown(ticks)&&other.trail(ticks)>other.shown(ticks)&&mine.pop(ticks)>1.2f&&other.shake(ticks)!=0?
+    "PASS damaged bars keep a trail, pop and shake":"FAIL damage reaction");
+   reviewTrace(run.preview(stats)>power&&attack.delta>0&&attack.pop(ticks)>1.2f&&guard.delta<0?"PASS attack rises and defense falls with their own reaction":"FAIL attack or defense reaction");
+   reviewCapture("statfx-1-impact");phase=3;return true;
+  }
+  if(phase==3&&age>=30){reviewCapture("statfx-2-trail");phase=4;return true;}
+  if(phase==4&&age>=90){
+   const auto& mine=statPulses[0][2];
+   reviewTrace(mine.shown(ticks)==run.lives&&mine.trail(ticks)==run.lives&&!mine.active(ticks)&&statPulses[1][2].shown(ticks)==2100?"PASS plates settle on the real values":"FAIL plates do not settle");
+   reviewCapture("statfx-3-settled");hp=run.lives;run.lives=std::min(run.maxLives,hp+std::max(1LL,run.maxLives/4));mark=ticks;phase=5;return true;
+  }
+  if(phase==5&&age>=8){
+   reviewTrace(statPulses[0][2].delta==run.lives-hp&&statPulses[0][2].hop(ticks)>0?"PASS healing hops and counts up":"FAIL healing reaction");
+   reviewCapture("statfx-4-heal");phase=6;return true;
+  }
+  if(phase==6){done=true;reviewTrace("DONE portrait review");}
+  if(++hold>900){reviewTrace("FAIL stat effect capture timed out");done=true;}
+  return true;
+ }
+ if(std::getenv("CS_PORTRAIT_TWINS")){
+  //같은 동료 두 칸은 두 사람으로 서고, 사람이 많아도 서로 떨어져 선다.
+  static int phase=0,mark=0;
+  const auto put=[&](int crew,int x,int y){Block b;b.family=MergeTrees::Role(crew);b.level=MergeTrees::Star(crew);b.crew=crew;b.x=x;b.y=y;run.board.push_back(b);};
+  const auto apart=[&](int count){std::vector<float> xs(deckSeatX,deckSeatX+count);std::sort(xs.begin(),xs.end());
+   float gap=100000;for(int i=1;i<count;++i)gap=std::min(gap,xs[i]-xs[i-1]);return gap;};
+  if(phase==0){run.shape={4,4};for(int y=0;y<Height;++y)run.shape.rows[y]=y<4?15:0;run.board.clear();run.choosing=false;
+   put(MergeTrees::CrewAt(0,1,0),0,0);put(MergeTrees::CrewAt(1,1,0),1,0);put(MergeTrees::CrewAt(0,1,0),0,2);mark=ticks;phase=1;return true;}
+  if(phase==1&&ticks-mark>100){
+   char d[120];std::snprintf(d,sizeof(d),"DETAIL residents=%d gap=%.1f",deckResidentCount,apart(deckResidentCount));reviewTrace(d);
+   reviewTrace(deckResidentCount==3&&apart(3)>=44*(DX/640.f)?"PASS two blocks of one companion stand as two people":"FAIL twin companion");
+   reviewCapture("twins");phase=2;return true;}
+  if(phase==2){for(int i=1;i<4;++i)put(MergeTrees::CrewAt(i%4,1,0),i,2);put(MergeTrees::CrewAt(2,1,0),2,0);put(MergeTrees::CrewAt(3,1,0),3,0);mark=ticks;phase=3;return true;}
+  if(phase==3&&ticks-mark>100){
+   char d[120];std::snprintf(d,sizeof(d),"DETAIL residents=%d gap=%.1f",deckResidentCount,apart(deckResidentCount));reviewTrace(d);
+   reviewTrace(deckResidentCount==8&&apart(8)>=34*(DX/640.f)?"PASS a full crew line stays separated":"FAIL crowded companions");
+   reviewCapture("crowd");phase=4;return true;}
+  if(phase==4){done=true;reviewTrace("DONE portrait review");}
+  if(++hold>900){reviewTrace("FAIL twin capture timed out");done=true;}
+  return true;
+ }
  if(std::getenv("CS_PORTRAIT_CATAPULT")){
   static int phase=0;static long long hp=0;static Box mount;
   if(phase==0){reviewCapture("catapult-idle");phase=1;return true;}
@@ -402,7 +516,11 @@ bool portraitReviewStep(const Layout& l){
    reviewTrace(StarterCastleRig::loadAlpha(age,turretFire.release,turretFire.impact())==0?"PASS loaded stone disappears at release":"FAIL duplicate loaded stone");
    reviewCapture("catapult-release");phase=4;return true;
   }
-  if(phase==4&&age>=33){reviewCapture("catapult-flight");phase=5;return true;}
+  if(phase==4&&age>=33){
+   const float bullet=62.f*CREWBULLETZOOM*1.5f*1.5f*(DX/640.f);   //가장 크게 그리는 동료 탄환
+   char sizes[80];std::snprintf(sizes,sizeof(sizes),"DETAIL stone=%d largest companion projectile=%.1f",drawnStoneDiameter,bullet);reviewTrace(sizes);
+   reviewTrace(drawnStoneDiameter>bullet?"PASS flying stone is larger than companion projectiles":"FAIL small catapult stone");
+   reviewCapture("catapult-flight");phase=5;return true;}
   if(phase==5&&age>=68){
    reviewTrace(StarterCastleRig::angle(age)==0&&StarterCastleRig::loadAlpha(age,turretFire.release,turretFire.impact())==1?"PASS arm returns and cup reloads":"FAIL catapult recovery");
    reviewTrace(run.enemyHp<hp?"PASS existing catapult impact applies damage":"FAIL catapult impact");

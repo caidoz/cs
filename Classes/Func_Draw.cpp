@@ -545,19 +545,19 @@ void LogoDraw(void)
 		}
 		break;
 	case 8:
-		for (i = 0; i < M_ROULETTEUP; i++) {
-			fileName = GetResourceName(RES_SOUND, i);
-#if USE_AUDIO_ENGINE
-			AudioEngine::preload(fileName.c_str());
+		for (i = 0; i < M_ROULETTEUP; i++)
 			audioVolume[i] = 0.3f;
+		fileName = GetResourceName(RES_SOUND, M_TITLE);
+#if USE_AUDIO_ENGINE
+		AudioEngine::preload(fileName.c_str());
 #elif USE_SIMPLE_AUDIO_ENGINE
-			CocosDenshion::SimpleAudioEngine::sharedEngine()->preloadBackgroundMusic(fileName.c_str());
+		CocosDenshion::SimpleAudioEngine::sharedEngine()->preloadBackgroundMusic(fileName.c_str());
 #endif
-		}
 		break;
 	case 9:
 		for (i = M_ROULETTEUP; i < TOTALMUSIC; i++) {
 			fileName = GetResourceName(RES_SOUND, i);
+			if (fileName.empty()) continue; //퇴역한 효과음
 #if USE_AUDIO_ENGINE
 			AudioEngine::preload(fileName.c_str());
 			if (i == M_ERROR)
@@ -11765,8 +11765,7 @@ void LobbyDraw(void)
 		ResetRectPoint();SetAlpha(ALPHA_MAX);SetColor(0);grayScale=0;
 		MemRect(0,DY,DX,DY,0x102B37);
 		SharedRewardDraw();
-		LobbyResourceBarsDraw(DY-(GNBHEIGHT-GNB_INIT_HEIGHT));
-		GNBDraw(0,DY-(GNBHEIGHT-GNB_INIT_HEIGHT));
+		MergeRouletteLobbyTopbarDraw();
 		++frame;return;
 	}
 	if(!gRenewDungeon && MergeRouletteLobbySceneDraw())return;
@@ -11790,8 +11789,7 @@ void LobbyDraw(void)
 	if(!getenv("CS_LEGACY_CASTLE_ART")){
 		MergeRouletteLobbySceneDraw(true);ResetRectPoint();
         LoadoutDraw();MenuRenewalDungeonDraw();
-        LobbyResourceBarsDraw(DY-(GNBHEIGHT-GNB_INIT_HEIGHT));
-        GNBDraw(0,DY-(GNBHEIGHT-GNB_INIT_HEIGHT));
+        MergeRouletteLobbyTopbarDraw();
         for(int p=0;p<popUpCnt;++p){ResetRectPoint();DrawPopUp(p);}
         LobbyBottomNavDraw();++frame;return;
 	}
@@ -11832,17 +11830,14 @@ void LobbyDraw(void)
 	if(!LoadoutOpen()) { LobbyZoomButtonsDraw(); LobbyCastleArrowsDraw(); }
 #endif
 
-	// 기존 플레이 화면의 상단 GNB와 자원 바를 그대로 쓴다.
+	// 상단 자원 띠.
 	//
-	//출정 준비가 떠 있는 동안은 쉰다. 그 창이 화면 꼭대기까지 쓰므로 바가
+	//출정 준비가 떠 있는 동안은 쉰다. 그 창이 화면 꼭대기까지 쓰므로 띠가
 	//머리말 위로 올라온다. 전투로 넘어가는 중이라 골드나 보석을 쓸 일도
-	//없고, 이 바들은 LoadoutDraw 뒤에 그려져 덮어서는 가릴 수 없다.
+	//없고, 이 띠는 LoadoutDraw 뒤에 그려져 덮어서는 가릴 수 없다.
 	//창이 떠 있으면 여기서 안 그린다. 창 위에 남아야 하므로 팝업을 그린
 	//뒤에 한 번 더 그리는 쪽(이 함수 끝)이 맡는다.
-	if (popUpCnt == 0) {
-		LobbyResourceBarsDraw(DY - (GNBHEIGHT - GNB_INIT_HEIGHT));
-		GNBDraw(0, DY - (GNBHEIGHT - GNB_INIT_HEIGHT));
-	}
+	if (popUpCnt == 0) MergeRouletteLobbyTopbarDraw();
 
 	//======================================================================
 	// 누적 이동거리와 현재 지역
@@ -11898,10 +11893,8 @@ void LobbyDraw(void)
 	//
 	//위에서 한 번 그리고 여기서 또 그리지 않는다. 창이 떠 있을 때만
 	//이쪽이 그린다 - 두 번 그리면 눌림 연출이 두 겹으로 겹친다.
-	if ((popUpCnt > 0 || gRenewDungeon) && LoadoutOpen() == false) {
-		LobbyResourceBarsDraw(DY - (GNBHEIGHT - GNB_INIT_HEIGHT));
-		GNBDraw(0, DY - (GNBHEIGHT - GNB_INIT_HEIGHT));
-	}
+	if ((popUpCnt > 0 || gRenewDungeon) && LoadoutOpen() == false)
+		MergeRouletteLobbyTopbarDraw();
 
 	LobbyBottomNavDraw();
 
@@ -11910,15 +11903,7 @@ void LobbyDraw(void)
 
 void DrawCmfPopUp(int cmf, int textIdx, int x, int y, int dx, int dy, int textDx, int line, int startFrame, float zoom, int dir)
 {
-	SetAlpha(24);
-	MemRect(x, y, dx, dy, 0x2A2A3A);
-	SetAlpha(32);
-
-	// "DAY" �ؽ�Ʈ (�����ϰ� ǥ��)
-	//char dayText[32];
-	//sprintf(dayText, "DAY %d", day);
-	DrawImage(512, 19, 2, 612, x + dx / 2 - (float)(512 / 2) * zoom, y - (float)0 * _2X * zoom, false, false, false, false, false, zoom, sprite[UI_NEW_IMG], UI_NEW_IMG);
-	DrawImage(512, 19, 2, 612, x + dx / 2 - (float)(512 / 2) * zoom, y - (float)(dy - 16 * _2X) * zoom, false, false, false, false, false, zoom, sprite[UI_NEW_IMG], UI_NEW_IMG);
+ DrawUiPopupFrame(x,y,dx,dy);
 
 	if (popUpFrame > startFrame + 1) {
 		if (popUpFrame == startFrame + 2)
@@ -12014,7 +11999,7 @@ void GNBDraw(int x, int y)
 
 		DrawImage(140, 145, 1, 1,
 			x + DX - 36 * _2X / 2 - gearW / 2,
-			y - (LOBBY_BAR_H - gearH) / 2,
+			y - (GNB_GEAR_H - gearH) / 2,
 			false, false, false, false, false, gearZoom,
 			sprite[UI_NEW_IMG], UI_NEW_IMG);
 	}

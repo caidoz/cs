@@ -15,17 +15,71 @@
 #include <unordered_set>
 #include <sstream>
 #include "QuietCardStyle.h"
-void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected){
- if(w<3||h<3)return;
- const int color=QuietCard::Color(rank),p=Max(1,DX/640);
- MemRectFrameThick(x,top,w,h,color,p);
- // Discrete rank ticks supplement color without adding a decorated backdrop.
+// Opaque pixel-cut surfaces keep the scene from showing through the card.
+static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color){
+ if(w<=0||h<=0)return;
+ const int r=Max(0,Min(radius,Min(w,h)/3));
+ if(!r){MemRect(x,top,w,h,color);return;}
+ MemRect(x,top-r,w,h-2*r,color);
+ for(int row=0;row<r;++row){
+  const float d=r-row-.5f;
+  const int cut=shape==0?Max(0,(int)(r-std::sqrt(Max(0.f,r*r-d*d)))):r-row;
+  const int left=shape==3?cut:cut,right=shape==3?0:cut;
+  MemRect(x+left,top-row,w-left-right,1,color);
+  MemRect(x+right,top-h+row+1,w-left-right,1,color);
+ }
+}
+void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType){
+ if(w<8||h<8)return;
+ const int p=Max(1,DX/640),edge=Max(2*p,Min(6*p,Min(w,h)/24));
+ const bool crew=itemType==ITEM_CREW,gold=itemType==ITEM_GOLD,energy=itemType==ITEM_HEART;
+ const bool material=itemType>=ITEM_GEM&&itemType<=ITEM_QUEST;
+ const int shape=crew||gold?0:energy?3:material?2:1;
+ const int radius=material?0:Max(3*p,Min(w,h)/(gold?5:crew?9:12));
+ const int border=gold?0xD7AF66:energy?0xE3C457:QuietCard::Color(rank);
+ const int fill=crew?0x192D2B:gold?0x322A1C:energy?0x2E2C1B:material?0x2B2531:0x202B37;
+ const int motif=crew?0x263D37:gold?0x443A25:energy?0x434028:material?0x3C3343:0x2C3A48;
+ CardSurface(x,top,w,h,radius,shape,0x0D141B);
+ CardSurface(x+p,top-p,w-2*p,h-2*p,Max(0,radius-p),shape,border);
+ const int inset=edge+p,iw=w-2*inset,ih=h-2*inset;
+ CardSurface(x+inset,top-inset,iw,ih,Max(0,radius-inset),shape,fill);
+ // A few flat blocks suggest a room, rack, supply stack or energy conduit.
+ // Their contrast stays below the icon and text; no textures or gradients.
+ if(iw>16*p&&ih>20*p){
+  const int left=x+inset+iw/8,right=x+w-inset-iw/8,bottom=top-h+inset+ih/5;
+  if(crew){
+   MemRect(left,top-inset-ih/4,2*p,ih/2,motif);
+   MemRect(right-2*p,top-inset-ih/4,2*p,ih/2,motif);
+   MemRect(left,bottom,right-left,2*p,motif);
+  }else if(gold||material){
+   const int gap=Max(2*p,iw/24),bw=(right-left-gap)/2,bh=Max(3*p,ih/16);
+   MemRect(left,bottom+bh,bw,bh,motif);MemRect(left+bw+gap,bottom+bh,bw,bh,motif);
+   MemRect(left+bw/2,bottom+2*bh+gap,bw,bh,motif);
+  }else if(energy){
+   const int cx=x+w/2;
+   MemRect(cx-iw/5,top-inset-ih/4,iw/4,3*p,motif);
+   MemRect(cx+iw/20,top-inset-ih/4,3*p,ih/2,motif);
+   MemRect(cx+iw/20,bottom,iw/5,3*p,motif);
+  }else{
+   MemRect(left,top-inset-ih/3,right-left,2*p,motif);
+   MemRect(left,bottom,right-left,2*p,motif);
+  }
+ }
+ // The narrow top highlight reads as a solid bar rather than a hairline.
+ const int rail=Max(radius,edge*2);
+ if(w>2*rail)MemRect(x+rail,top-p,w-2*rail,p,0xD8D0B9);
  const int count=QuietCard::Rank(rank),tick=Max(2,Min(5,w/24));
- for(int k=0;k<count;++k)MemRect(x+w-6*p-(k+1)*(tick+2*p),top-h+5*p,tick,2*p,color);
+ if(w>60*p)for(int k=0;k<count;++k)MemRect(x+w-inset-(k+1)*(tick+2*p),top-h+inset+3*p,tick,2*p,border);
+ if(material){
+  for(int side=0;side<2;++side)for(int end=0;end<2;++end){
+   const int cx=side?x+w-edge-p:x+p,cy=end?top-h+edge+p:top-p;
+   MemRect(cx,cy,edge,edge,border);
+  }
+ }
  if(selected){
-  const int len=Min(12*p,Min(w,h)/4);
-  MemRect(x,top,len,2*p,0xE7E1CF);MemRect(x,top,2*p,len,0xE7E1CF);
-  MemRect(x+w-len,top-h+2*p,len,2*p,0xE7E1CF);MemRect(x+w-2*p,top-h+len,2*p,len,0xE7E1CF);
+  const int len=Min(12*p,Min(w,h)/4),offset=Max(p,radius/2);
+  MemRect(x+offset,top-p,len,2*p,0xFFF0BC);
+  MemRect(x+w-offset-len,top-h+3*p,len,2*p,0xFFF0BC);
  }
 }
 // Castle room/facade overlays share the registered body silhouette.
@@ -166,6 +220,10 @@ void StageBgDebugDrawButton(void)
  DrawUiButton(4*_2X,y,48*_2X,h,sDebugControlsOpen?"디버그 닫기":"디버그",TOUCH_FUNC_DEBUG_TOGGLE,sDebugControlsOpen);
  if(!sDebugControlsOpen)return;
  LobbyCastleDebugDraw();
+ if(drawHandle==MD_LOBBY){
+  const bool all=MergeRouletteDebugAllCrew();
+  DrawUiButton(4*_2X,y-h-3*_2X,80*_2X,h,all?"동료 전원 끄기":"동료 전원",TOUCH_FUNC_DEBUG_ALLCREW,all);
+ }
  DrawUiButton(56*_2X,y,44*_2X,h,"PVP",TOUCH_FUNC_PVP_TEST);
  DrawUiButton(104*_2X,y,54*_2X,h,"최대 강화",TOUCH_FUNC_DEBUG_MAXSTATUS);
  DrawUiButton(162*_2X,y,48*_2X,h,"적 공격",TOUCH_FUNC_DEBUG_ENEMYATTACK);
@@ -242,6 +300,8 @@ void HitZoomResume(void)
 //곱셈이 계속 걸려 화면 전체가 1픽셀씩 미세하게 떨린다.
 bool HitZoomOn(void)
 {
+ if(battleSceneZoom>1.001f)return worldDrawing&&!hitZoomHold&&gRenderTarget==gScreenBuffer;
+
 	//3일 보스전은 로빈과 여섯 동료, 보스를 한눈에 보면서 조작하는 모드다.
 	//공격/스킬/상태이상 포커스가 걸려도 월드 확대는 적용하지 않는다.
 	//판 전투(MD_PLAY)도 뺀다. 한 자리에 서서 서로 치는 싸움이라 칠
@@ -979,6 +1039,7 @@ float LobbyNavPop(int i){
  if(titleLobbyClock<0)return 1;float t=std::max(0.f,std::min(1.f,(titleLobbyClock-.98f-i*.13f)/.42f));
  if(t<=0)return 0;float q=t-1;return 1+2.70158f*q*q*q+1.70158f*q*q;
 }
+float battleSceneZoom=1.f,battleSceneFocusX=0.f,battleSceneFocusY=0.f;
 void AfterSpriting(cocos2d::Sprite* src) {
  const auto scenePosition=src->getPosition();if(uiSceneMotionY!=0||uiSceneMotionX!=0)src->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
  ApplyLobbyCampLight(src);
@@ -1057,6 +1118,7 @@ std::string  GetResourceName(int type, int idx)
 		break;
 	case RES_IMG:
 	{
+		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[idx-CASTLE_INTERIOR_PART_FIRST_IMG];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
 		if(idx>=PORTRAIT_UI_FIRST_IMG&&idx<=PORTRAIT_UI_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-ui-%02d.png",idx-PORTRAIT_UI_FIRST_IMG);return n;}
 		if(idx>=PORTRAIT_CASTLE_FIRST_IMG&&idx<=PORTRAIT_CASTLE_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-castle-%02d.png",idx-PORTRAIT_CASTLE_FIRST_IMG+1);return n;}
 		if(idx>=PORTRAIT_WHEEL_FIRST_IMG&&idx<=PORTRAIT_WHEEL_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-wheel-%02d.png",idx-PORTRAIT_WHEEL_FIRST_IMG+1);return n;}
@@ -1123,7 +1185,7 @@ std::string  GetResourceName(int type, int idx)
 	}
 	break;
 	case RES_SOUND:
-		fileName = idx>=M_ROULETTEUP?GameSfxPath(idx):"sounds/" + std::to_string(idx) + ".mp3";
+		fileName = idx>=M_ROULETTEUP?GameSfxPath(idx):std::string("sounds/0.mp3"); //파일이 있는 옛 번호 BGM 은 전투곡 하나
 		break;
 	}
 
@@ -2418,6 +2480,8 @@ void MemRectRound(int x, int y, int w, int h, int fillCol, int empty)
 
 void DrawFrame(int x, int y, int w, int h, int type)
 {
+ if((type==FRAME_NORMAL||type==FRAME_MENUWIN||type==FRAME_MENUWIN_QUICK||type==FRAME_MENUWIN_INFO||type==FRAME_MENUDAILY||type==FRAME_GAMEOVER||type==FRAME_SHOPBALLOON||type==FRAME_TALKWIN||type==FRAME_ANIINFO||type==FRAME_INFO||type==FRAME_NOFRAME)&&w>200&&h>120){DrawUiPopupFrame(x,y,w,h);return;}
+
 	// All shared menu windows/buttons use the same dimensional skin.
 	int hybridStyle=-1;
 	switch(type){
@@ -5700,56 +5764,16 @@ void DrawTouchLargeButton(int x, int y, int w, int h, const char* text, int func
 //이것은 아무 크기나 되는 네모 칩이다 - 탭, 토글, 디버그 버튼이 여기 든다.
 //======================================================================
 
+#include "RetroUiSkin.inc"
 #include "MenuRenewalSkin.inc" // Warm teal and brass menu primitives, with clipped mobile-safe pooled panels.
 void DrawPixelPanel(int x,int y,int w,int h,int fill,int edge)
 {
-	if(w<2 || h<2)return;
- if(drawHandle==MD_LOBBY||drawHandle==MD_PVP||drawHandle==MD_TITLE){
-  switch(fill){case 0x102638:case 0x142E43:case 0x1E3648:case 0x0C1C2C:case 0x272B4B:fill=0x152D37;break;
-   case 0x205363:case 0x164A5B:fill=0x225E61;break;case 0x17653E:case 0x467B55:fill=0x14633F;break;
-   case 0x152D37:fill=0x0D3038;break;}
-  if(edge==0x43859B||edge==0x28566D||edge==0x65827F)edge=0x86ADAD;
-  if(edge==0xEDBB58||edge==0xE9B84F||edge==0xC49D4D||edge==0xC5A269)edge=0xF2C17D;
-  if(DrawRenewalPanel(x,y,w,h,fill,edge))return;
- }
-	static const bool compareMetal=getenv("CS_METAL_UI_REVIEW")!=NULL;
-	const int r=(fill>>16)&255,g=(fill>>8)&255,b=fill&255;
-	const int style=(g>r*1.4f && g>b*1.1f)?2:(r>g*1.5f && r>b*1.2f)?4:
-		(b>g*1.4f && r>g*1.3f)?5:(edge==0xEDBB58 || edge==0xE9B84F || edge==0xFFD700)?0:1;
-	if(compareMetal && DrawSd3dPanel(x,y,w,h,style)) return;
-	const int p=Max(1,Min(2,Min(w,h)/6));
-	// Stepped corners and discrete highlights; no scaled frame textures.
-	MemRect(x,y,w,h,0x10151F);
-	MemRect(x+p,y-p,w-2*p,h-2*p,edge);
-	MemRect(x+2*p,y-2*p,w-4*p,h-4*p,fill);
-	MemRect(x+2*p,y-2*p,w-4*p,p,0x75949C);
+ (void)fill;(void)edge;DrawUiRetroSurface(x,y,w,h,false,true);
 }
 
 bool DrawSd3dPanel(int x,int y,int w,int h,int style)
 {
-	if(w<4 || h<4) return false;
-	static const bool compareMetal=getenv("CS_METAL_UI_REVIEW")!=NULL;
-	if(!compareMetal){
-	 static const int fills[]={0x263745,0x202C3A,0x29483E,0x263B4B,0x4A2B36,0x393249};
-	 static const int edges[]={0xC7AA69,0x688794,0x80AF82,0x6896A6,0xBD7B7B,0xA293BC};
-	 const int s=Max(0,Min(5,style));DrawPixelPanel(x,y,w,h,fills[s],edges[s]);return true;
-	}
-	const int img=HYBRID_UI_IMG;
-	if(!sprite[img]) LoadImg(img);
-	if(!sprite[img]) return false;
-	sprite[img]->getTexture()->setAntiAliasTexParameters();
-	const auto& f=HybridSd3d::Panels[Max(0,Min(5,style))];
-	const int corner=Min(18,Min(w,h)/3),srcCorner=64;
-	const int sx[]={f.x,f.x+srcCorner,f.x+f.w-srcCorner};
-	const int sy[]={f.y,f.y+srcCorner,f.y+f.h-srcCorner};
-	const int sw[]={srcCorner,f.w-srcCorner*2,srcCorner};
-	const int sh[]={srcCorner,f.h-srcCorner*2,srcCorner};
-	const int xx[]={x,x+corner,x+w-corner},yy[]={y,y-corner,y-h+corner};
-	const int ww[]={corner,w-corner*2,corner},hh[]={corner,h-corner*2,corner};
-	for(int row=0;row<3;++row)for(int col=0;col<3;++col)
-		DrawImageScale(sw[col],sh[row],sx[col],sy[row],xx[col],yy[row],false,0,0,0,0,
-			ww[col]/(float)sw[col],hh[row]/(float)sh[row],sprite[img],img);
-	return true;
+ DrawUiRetroSurface(x,y,w,h,style==2,true);return true;
 }
 
 #include "UiButtonControls.inc"

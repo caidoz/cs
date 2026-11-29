@@ -32,7 +32,7 @@ int main() {
     }
     assert(attachments==1&&!swap.running());
     MergeCombat::DamagePause pause;pause.begin();
-    for(int t=1;t<84;++t){pause.advance();assert(pause.waiting());}
+    for(int t=1;t<MergeCombat::DamagePause::HoldFrames;++t){pause.advance();assert(pause.waiting());}
     pause.advance();assert(!pause.waiting());
     using namespace MergeCastleTransition;
     assert(CoverProgress(PanicEnd)==0&&CoverProgress(CoverEnd)==1);

@@ -6,6 +6,13 @@
 
 ---
 
+### 현재 성 성장·포탑 기준 (2026-11-29)
+
+- 현재 성은 19단계이며, 실제 실내 방 192개가 독립 강화 대상이다. `CastleRoomGrowth.h`와 `CastleMenuModel::Progress.version=4`가 기준이다. 기존 저장 배열 크기는 유지하며 방 단계와 사라진 방의 영구 효과를 계승한다. 아래의 과거 4종 공통 시설 기록은 레거시 호환 자료다.
+- 포탑 19종의 현재 이름·공격 방식·크기·부착점·발수·화력·포구는 `Classes/Data/CastleTurretProgression.h` 한 곳에서 관리한다. 10종 이름표로 잘라 쓰거나 모든 성에 첫 성의 강화 계수를 재사용하지 않는다. `CannonTurnPercent(castle,level)`이 현재 식이며, 단일 인수 함수는 첫 성 호환용이다.
+- 다음 성 Lv.0의 기본 화력은 이전 성 Lv.5를 계승한다. 연사·미사일·레이저는 한 번의 포격 총피해를 나눠 맞히며, 발수만큼 총피해를 중복 가산하지 않는다. 16성은 실제 두 포구에서 광선을 발사한다. 전투 중에는 디버그 선택을 포함한 실제 출전 성의 프로필을 쓴다.
+- 포 그림의 축 비율과 성 본체 크기는 유지한다. 포 너비는 112→272 기준 픽셀, 성 너비 대비 약 44→63%로 점진 증가하며 강화 메뉴도 동일 배율로 비교한다. 선택 이미지·프롬프트·검증 자료는 `asset_library/work/turret-progression-20261129/`, 재현 절차는 `docs/testing/turret-progression.txt`를 따른다. 런타임은 승인된 평면 파일명만 사용한다.
+
 ## 🛠️ 1. 프로젝트 개요 및 빌드 환경 (Project & Tech Stack)
 
 ### 성 시설 최종 개편: 방 4개 + 독립 포탑 (2026-11-16)
@@ -82,7 +89,7 @@
   * [docs/밸런스_식.md](docs/밸런스_식.md) — **지금 코드가 실제로 쓰는 식 전부**. 장비 환산 · 2단 게이지 · 피해 계산 · 공격 주기 · 적 체력 곡선 · 가방 한도 · 성 경제 · PVP · 인접 시너지. 수치를 고치기 전에 여기서 그 식이 사는 자리를 먼저 찾으십시오.
   * [docs/기획_전투신.md](docs/기획_전투신.md) — 전투 연출(누가 어떻게 때리고 맞는가, 칼이 여럿일 때 몸은 무엇을 하는가)
   * [docs/CASTLE_NPC_PLACEMENT_HANDOFF.md](docs/CASTLE_NPC_PLACEMENT_HANDOFF.md) — 성 실내 NPC 배치표(`CastleNpcPlacement::Areas`, 10성 34방)
-  * [docs/기획_튜토리얼_합성.md](docs/기획_튜토리얼_합성.md) — 합성 룰렛 전투판 튜토리얼(몬스터 두 마리: 룰렛·배치·합성·공격·방어막·대포, 로비 힌트 4종, 픽스처·검증 계획). 구현 완료(2026-11-23): `CastleTutorialModel.h`·`CastleTutorialRuntime.inc`·`MergeTutorialRuntime.inc`, 검증 `tools/lobby/verify_castle_tutorial.ps1`. `CastleTutorialRuntime.inc`을 고치면 `Func_Demo.cpp`를 다시 컴파일해야 한다(MSBuild 가 이 포함을 추적하지 않는다).
+  * [docs/기획_튜토리얼_합성.md](docs/기획_튜토리얼_합성.md) — 합성 룰렛 전투판 튜토리얼(2026-11-29 리뉴얼, 8단계: 출정·룰렛·반격·끌어 합성·공격·번개·대포·목표, 로비 힌트 4종). `CastleTutorialModel.h`·`CastleTutorialRuntime.inc`·`MergeTutorialRuntime.inc`, 검증 `tools/lobby/verify_castle_tutorial.ps1`. `.inc`을 고치면 `Func_Demo.cpp`/`Func_MergeRoulette.cpp`를 다시 컴파일해야 한다(MSBuild 가 이 포함을 추적하지 않는다). **로비 터치나 전투 규칙을 바꾸면 이 하네스를 돌린다** - `MergeRouletteTouch` 맨 앞에 새 입력을 넣으면 튜토리얼 중 잠금(`MergeTutorial::live()`)도 함께 넣어야 갇히지 않는다.
 
 ---
 

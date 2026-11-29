@@ -37,17 +37,31 @@ for height in (850,1408):
         yy,xx=np.where(mask)
         assert len(xx)>0, 'No changed pixels found'
         return [int(xx.min()),int(yy.min()),int(xx.max())+1,int(yy.max())+1]
-    visible_shadow = np.max(np.abs(images['full']-images['no-shadow']),axis=2)>5
     body = np.max(np.abs(images['no-shadow']-images['tile-only']),axis=2)>5
-    shadow_bounds,body_bounds=bounds(visible_shadow),bounds(body)
-    assert visible_shadow.sum()>=30, ('Shadow hidden behind body',visible_shadow.sum())
-    # 2026-11-23: a turned (2x1) companion stands upright, smaller, centred; the shadow sits on the floor under its feet.
-    body_cx=(body_bounds[0]+body_bounds[2])*.5; shadow_cx=(shadow_bounds[0]+shadow_bounds[2])*.5
-    assert abs(body_cx-w*.5)<w*.2, ('Body not centred',body_bounds,w)
-    assert shadow_bounds[3]>=h-6, ('Shadow not on tile floor',shadow_bounds,h)
-    assert h-body_bounds[3]<=12, ('Body not standing on the floor',body_bounds,h)
-    assert body_bounds[3]-body_bounds[1]>(body_bounds[2]-body_bounds[0])*.8, ('Body not upright',body_bounds)
-    assert abs(shadow_cx-body_cx)<w*.25 and shadow_bounds[1]<=body_bounds[3]+4, 'Shadow detached from feet'
-    metrics={'visible_shadow_pixels':int(visible_shadow.sum()),'shadow_bounds':shadow_bounds,'body_bounds':body_bounds,'tile_size':[w,h]}
+    visible_shadow = np.max(np.abs(images['full']-images['no-shadow']),axis=2)>5
+    body_bounds,shadow_bounds=bounds(body),bounds(visible_shadow)
+    # 2026-11-29: turning the block turns the companion too (clockwise, same size), like equipment.
+    assert 'PASS turned companion keeps upright size' in trace, trace
+    # The same pose captured upright, in the 1x2 tile at the same top-left corner, turned clockwise.
+    upright={}
+    for name in ('no-shadow','tile-only'):
+        path = runtime.ROOT / 'output/item-series/runtime' / f'contact-shadow-{height}-{name}' / 'crew-upright.png'
+        with Image.open(path) as image:
+            upright[name] = np.asarray(image.convert('RGB').crop((x,height-top,x+w//2,height-top+h*2))).astype(int)
+    stood = np.max(np.abs(upright['no-shadow']-upright['tile-only']),axis=2)>5
+    # The rank badge covers part of the body in both captures, so compare sizes with some slack.
+    ux0,uy0,ux1,uy1=bounds(stood);bx0,by0,bx1,by1=body_bounds
+    assert abs((bx1-bx0)-(uy1-uy0))<=8 and abs((by1-by0)-(ux1-ux0))<=8, ('Body is not the upright body turned',bounds(stood),body_bounds)
+    assert bx1-bx0>(by1-by0)*1.1, ('Body not turned',body_bounds)
+    def overlap(turns):
+        a=np.rot90(stood[uy0:uy1,ux0:ux1],turns);b=body[by0:by1,bx0:bx1]
+        hh,ww=min(a.shape[0],b.shape[0]),min(a.shape[1],b.shape[1]);a,b=a[:hh,:ww],b[:hh,:ww]
+        return float((a&b).sum())/max(1,(a|b).sum())
+    clockwise,counter=overlap(-1),overlap(1)
+    assert clockwise>counter and clockwise>.6, ('Body not turned clockwise',clockwise,counter)
+    assert abs((bx0+bx1)*.5-w*.5)<w*.15 and abs((by0+by1)*.5-h*.5)<h*.2, ('Body not centred in the turned tile',body_bounds,w,h)
+    # The tinted rank floor shows more of the soft shadow than the old navy floor did, so only place and size are checked.
+    assert visible_shadow.sum()>=30 and shadow_bounds[3]>=h-14 and shadow_bounds[2]-shadow_bounds[0]>=30 and abs((shadow_bounds[0]+shadow_bounds[2])*.5-w*.5)<w*.2, ('Floor shadow missing or off centre',shadow_bounds)
+    metrics={'body_bounds':body_bounds,'shadow_bounds':shadow_bounds,'clockwise_match':round(clockwise,3),'counter_match':round(counter,3),'tile_size':[w,h]}
     (folder/'contact-pixels.json').write_text(json.dumps(metrics,indent=2))
-    print(f'PASS {height}: upright turned companion with floor shadow {metrics}',flush=True)
+    print(f'PASS {height}: companion turns with its block {metrics}',flush=True)

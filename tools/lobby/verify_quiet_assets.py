@@ -1,9 +1,9 @@
-"""Review transparent rarity surrounds and all 33 repainted chest atlases natively."""
+"""Review filled type-specific cards and all 33 repainted chest atlases natively."""
 from pathlib import Path
 import argparse,os,subprocess,time
 from PIL import Image
 root=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--height',type=int,nargs='*',default=[850,1408]);args=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--exe',default='cs_portrait_redesign.exe');p.add_argument('--height',type=int,nargs='*',default=[850,1408]);args=p.parse_args()
 for i in range(33):
  with Image.open(root/f'Resources/res/box{i}.png') as image:
   assert image.size==(1024,512),(i,image.size)
@@ -17,7 +17,7 @@ for height in args.height:
  env=dict(os.environ,CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_QUIET_CARD_REVIEW='1',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),CS_ASSET_DRAW_AUDIT=str(out/'asset-draw.log'),CS_ASSET_AUDIT=str(out/'asset-load.log'))
  startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
  with (out/'stdout.log').open('w') as log:
-  process=subprocess.Popen([str(root/'proj.win32/Debug.win32/cs_portrait_redesign.exe')],cwd=root/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
+  process=subprocess.Popen([str(root/'proj.win32/Debug.win32'/args.exe)],cwd=root/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
   try:
    end=time.monotonic()+55
    while time.monotonic()<end:
@@ -30,7 +30,7 @@ for height in args.height:
      assert all(f'res/box{i}.png' in drawn for i in range(33)),drawn
      assert all(f'res/shop_gems_v1-tier-{i:02}.png' in drawn for i in range(1,7)),drawn
      assert 'MISSING' not in loaded,loaded
-     print(f'PASS {height}: six rarity frames and all 33 closed/open chest pairs and six diamond bundles captured',flush=True);break
+     print(f'PASS {height}: five card types, six rarity frames and all 33 closed/open chest pairs and six diamond bundles captured',flush=True);break
     if process.poll() is not None:raise RuntimeError(f'Native review exited {process.returncode}')
     time.sleep(.2)
    else:raise RuntimeError('Native quiet asset review timed out')

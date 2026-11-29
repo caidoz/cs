@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿#include "RetroUiLayout.h"
+#pragma once
 #include "Core.h"
 #include "Func_MergeRoulette.h"
 #include "Func.h"
@@ -391,6 +392,8 @@ static float sCrewEquipBtnH = 0.0f;
 //늘리지 않고 그대로. 크기는 zoom으로만 정한다.
 static void DrawWinFlat(int sx, int sy, int sw, int sh, float x, float y, float z)
 {
+ if(sx==WP_CLOSE_X&&sy==WP_CLOSE_Y){DrawUiPopupClose((int)x,(int)y,(int)(sw*z));return;}
+
 	if(PixelEquipmentUi()) {
 		DrawPixelPanel((int)x,(int)y,(int)(sw*z),(int)(sh*z));
 		const float tz=Min(1.5f,sw*z/24);
@@ -407,6 +410,9 @@ static void DrawWinFlat(int sx, int sy, int sw, int sh, float x, float y, float 
 static void DrawWin9(int sx, int sy, int sw, int sh, int cap,
 	float x, float y, float w, float h, float z)
 {
+ if(sx==WP_BODY_X&&sy==WP_BODY_Y){DrawUiPopupFrame((int)x,(int)y,(int)w,(int)h);return;}
+ DrawUiRetroSurface((int)x,(int)y,(int)w,(int)h,false,true);return;
+
 	if(PixelEquipmentUi()) {DrawPixelPanel((int)x,(int)y,(int)w,(int)h);return;}
 	float c = (float)cap * z;		//화면에서의 모서리 크기
 	int sm = sw - cap * 2;			//원본 가운데 폭
@@ -462,6 +468,8 @@ static void DrawWin9(int sx, int sy, int sw, int sh, int cap,
 static void DrawWin3(int sx, int sy, int sw, int sh, int cap,
 	float x, float y, float w, float h, float z)
 {
+ DrawUiRetroSurface((int)x,(int)y,(int)w,(int)h,false,true);return;
+
 	if(PixelEquipmentUi()) {DrawPixelPanel((int)x,(int)y,(int)w,(int)h,0x205363,0xC49D4D);return;}
 	float sc = h / (float)sh;		//높이에 맞춘 배율
 	float c = (float)cap * sc;
@@ -618,32 +626,11 @@ static float CdMidY(float boxTop, float boxH, float z)
 //찌그러지고, 두 팝업이 늘 같은 크기(1:1.333)로 나온다.
 static void CdBeginBoard(void)
 {
-	//판이 놓일 자리는 화면 전체가 아니라 위쪽 띠 아래다.
-	//
-	//전에는 화면 높이의 94% 로 판 크기를 정하고 가운데에 놓은 뒤, 띠를
-	//넘으면 아래로 밀었다. 그러면 판은 화면만큼 큰데 자리는 띠만큼 좁아져
-	//밑이 넘친다. 강화하기 버튼이 잘려 나가던 까닭이 이것이다.
-	//
-	//띠 밑부터 화면 바닥까지를 자리로 삼고 그 안에 맞춘다. 그러면 위도
-	//아래도 잘리지 않는다.
-	float band = (float)DY - (float)GNBHEIGHT;
-	float availW = (float)DX;
-	float availH = band;
-	float sx = availW / (float)CD_DESIGNW;
-	float sy = availH / (float)CD_DESIGNH;
+ const auto r=RetroUi::Dialog(DX,DY);
+ sCdU=std::min(r.w/(float)CD_DESIGNW,r.h/(float)CD_DESIGNH);
+ sCdOx=DX/2.f-CD_DESIGNW*sCdU/2;
+ sCdOy=r.top+CD_BODY_Y*sCdU;
 
-	sCdU = (sx < sy) ? sx : sy;
-	sCdOx = (float)DX / 2 - (float)CD_DESIGNW / 2 * sCdU;
-
-	//판을 띠 안의 가운데에 놓는다. 폭에 맞춰 줄어든 판은 높이가 띠보다
-	//작아서, 윗변을 못 박으면 아래가 휑하게 남고 판이 위로 치우쳐 보인다.
-	//남는 높이를 위아래로 반씩 나눈다.
-	{
-		const float used = (float)CD_DESIGNH * sCdU;
-		const float rest = band - used;
-
-		sCdOy = band - (rest > 0 ? rest / 2 : 0);
-	}
 }
 
 //팝업 본체와 타이틀 리본, 닫기 버튼. 두 팝업이 같이 쓴다.
@@ -651,9 +638,8 @@ static void CdBeginBoard(void)
 //본체(베이지 판)만. 내용보다 먼저 깔린다.
 static void CdDrawBody(void)
 {
-	DrawWin9(WP_BODY_X, WP_BODY_Y, WP_BODY_W, WP_BODY_H, WP_BODY_CAP,
-		Loc((float)CD_BODY_X), LocY((float)CD_BODY_Y),
-		(float)CD_BODY_W * sCdU, (float)CD_BODY_H * sCdU, sCdU);
+ const auto r=RetroUi::Dialog(DX,DY);DrawUiPopupFrame(r.x,r.top,r.w,r.h);
+
 }
 
 //타이틀 리본과 닫기 버튼.
@@ -663,28 +649,10 @@ static void CdDrawBody(void)
 //먼저 그려두면 그 그림이 리본을 덮는다. 맨 나중에 그리면 안 덮인다.
 static void CdDrawTitleStr(const char* title, int closeTouchFunc)
 {
-	//타이틀 리본. 본체 윗변에 걸친다.
-	DrawWin3(WP_TITLE_X, WP_TITLE_Y, WP_TITLE_W, WP_TITLE_H, WP_TITLE_CAP,
-		Loc((float)(CD_DESIGNW - CD_TITLE_W) / 2), LocY(-CD_TITLE_UP),
-		(float)CD_TITLE_W * sCdU, (float)CD_TITLE_H * sCdU, sCdU);
+ const auto r=RetroUi::Dialog(DX,DY),c=RetroUi::Close(r,DX);
+ SetFontColor(0xCAD2DA);FittedTextStrSolid(title,DX/2,r.top-20*RetroUi::Pixel(DX),r.w-136*RetroUi::Pixel(DX),24*RetroUi::Pixel(DX),DX/640.f,CENTER,true);
+ DrawUiPopupClose(c.x,c.top,c.w);SetRectPoint(c.x,c.top,c.w,c.h,closeTouchFunc);
 
-	//리본 그림의 속이 판 한가운데보다 살짝 위라서 글자도 그만큼 올린다.
-	CdText(title, (float)CD_DESIGNW / 2,
-		(float)CD_TITLE_H * 0.30f - 8.0f - CD_TITLE_UP,
-		2.4f, CENTER, CD_PAPER);
-
-	//닫기 버튼. 누르면 뒤로가기와 같은 일을 한다(menuDepth를 하나 내린다).
-	{
-		float cx = (float)(CD_DESIGNW - CD_BODY_X) - (float)CD_CLOSE - 6.0f;
-		float cy = (float)CD_BODY_Y - 24.0f;
-
-		SetRectPoint(Loc(cx), LocY(cy),
-			(float)CD_CLOSE * sCdU, (float)CD_CLOSE * sCdU,
-			closeTouchFunc);
-
-		DrawWinFlat(WP_CLOSE_X, WP_CLOSE_Y, WP_CLOSE_W, WP_CLOSE_H,
-			Loc(cx), LocY(cy), (float)CD_CLOSE / (float)WP_CLOSE_W * sCdU);
-	}
 }
 
 //둘을 잇달아 그린다. 넘치는 그림이 없는 창은 이걸 그대로 쓰면 된다.
@@ -2730,6 +2698,8 @@ static void DrawOptionPart9(int sx, int sy, int sw, int sh, int edge, float x, f
 //중간 띠(OPT_WIN_MID)를 필요한 만큼 반복해서 쌓아 올린다.
 static void DrawOptionWindow(float x, float y, float w, float h)
 {
+	//로비의 창은 한 장짜리 팝업 틀이다. 머리 판을 덧대면 테두리가 본문 칸과 어긋나 겹쳐 보인다.
+	if(drawHandle==MD_LOBBY){DrawUiPopupFrame((int)x,(int)y,(int)w,(int)h);return;}
 	if(DrawSd3dPanel((int)x,(int)y,(int)w,(int)h,1)){
 	 const float s=w/OPT_WIN_W;
 	 DrawSd3dPanel((int)x,(int)y,(int)w,(int)(OPT_WIN_TOP_H*s),0);
@@ -2809,6 +2779,8 @@ static void DrawOptionToggle(bool on, float rightX, float centerY, float toggleH
 static void DrawOptionSubWindow(const char* title, int badgeX, float x, float y, float w, float h,
 	float* panelL, float* panelTop, float* panelW, float* panelH)
 {
+	//낮은 화면에서는 창 윗변과 닫기 단추가 화면 밖으로 나가지 않게 내린다.
+	if (drawHandle == MD_LOBBY && y > DY - 6 && h <= DY - 12) y = (float)(DY - 6);
 	float s = w / (float)OPT_WIN_W;
 	//팝업 배율. s는 창 그림 기준이라 이것과 1.6배쯤 차이가 난다.
 	//제목 위치를 s로 잡으면 그만큼 왼쪽으로 밀려 창 밖으로 나간다.
@@ -2818,8 +2790,8 @@ static void DrawOptionSubWindow(const char* title, int badgeX, float x, float y,
 
 	DrawOptionWindow(x, y, w, h);
 
-	//창마다 다른 방패 아이콘을 타이틀바 한가운데 위쪽에 얹는다.
-	{
+	//창마다 다른 방패 아이콘을 타이틀바 한가운데 위쪽에 얹는다. 로비에서는 제목과 겹치므로 뺀다.
+	if (drawHandle != MD_LOBBY) {
 		float badgeH = 74.0f * z;
 		float badgeSc = badgeH / (float)OPT_BADGE_H;
 
@@ -5048,12 +5020,12 @@ int GetCrewInventoryIdx(int type)
 static void DrawOwnedCardBar(int,int,int,int,long long,long long,int);
 static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  const int width=(int)(124*zoom),height=(int)(180*zoom),star=GetItemStar(it->type,it->detail,it->grade);
- DrawQuietCardFrame(x,top,width,height,star);
+ DrawQuietCardFrame(x,top,width,height,star,false,ITEM_CREW);
  DrawStar(ICON_STAR,x+width/2,top-18*zoom,star,star,star,CENTER,false,.6f*zoom);
  const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[type*ENEMYDATASIZE+ENEMYDATA_CMF];
  DrawCmfDetailShadow(cmf,crewPos[type*5],x+width/2,top-122*zoom,RIGHT,enemyZoom[type]*2.2f*CARDDEFAULTZOOM*zoom);
  const char* name=textId[TEXT_MONSTERNAME_START+type];SetFontColor(COLOR_WHITE);
- CenterTextStrSolid(name,x+width/2,top-126*zoom,Min(.56f*zoom,(width-8)/Max(1.f,StringWidth(name,1.f))));
+ FittedTextStrSolid(name,x+width/2,top-124*zoom,width-8,(int)(27*zoom),zoom,CENTER,false);
  ITEM level=*it;if(level.lv<1)level.lv=1;
  DrawOwnedCardBar(x+6*zoom,top-153*zoom,width-12*zoom,20*zoom,it->count,GetCrewUpgradeCost(&level,0),star);
  if(command)SetRectPoint(x,top,width,height,command);
@@ -5208,7 +5180,7 @@ void CrewMenuDraw(int x, int y, float zoom)
 		//잘려 나간 것처럼 보인다.
 		break;
 	}
-	//옛 금화 바. 로비 페이지에서는 새 자원 띠(LobbyResourceBarsDraw)가 위에 깔리는데, 이 바가
+	//옛 금화 바. 로비 페이지에서는 새 자원 띠(drawPortraitTopbar)가 위에 깔리는데, 이 바가
 	//그 밑으로 12픽셀 삐져나와 노란 혀처럼 보였다. 로비에서는 그리지 않는다.
 	if (drawHandle != MD_LOBBY)
 		BarDraw(&bar[BAR_GOLD], bar[BAR_GOLD].zoom);
@@ -5247,7 +5219,7 @@ static void DrawOwnedCardBar(int x,int top,int width,int height,long long owned,
  if(fill>0)MemRect(x+1,top-1,fill,height-2,0x305A61);
  MemRectFrame(x,top,width,height,color);
  char label[64];if(needed>0)snprintf(label,sizeof(label),"%lld / %lld",owned,needed);else snprintf(label,sizeof(label),"x%lld",owned);
- SetFontColor(COLOR_WHITE);CenterTextStrSolid(label,x+width/2,top+5,Min(.36f,(width-6)/Max(1.f,StringWidth(label,1.f))));
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(label,x+width/2,top+1,width-6,height+2,1.f,CENTER,false);
 }
 
 void DrawItemCardBack(
@@ -5258,7 +5230,7 @@ void DrawItemCardBack(
 	int backFrame)
 {
  DrawQuietCardFrame(x,y,(int)(240*zoom),(int)(332*zoom),itemStar);
- SetFontColor(0xA7ADB1);CenterTextStrSolid("?",x+(int)(120*zoom),y-(int)(152*zoom),1.4f*zoom);
+ SetFontColor(0xA7ADB1);FittedTextStrSolid("?",x+(int)(120*zoom),y-(int)(70*zoom),Max(8,(int)(220*zoom)),Max(8,(int)(240*zoom)),1.4f*zoom,CENTER,true);
  (void)backFrame;
 }
 
@@ -5309,7 +5281,7 @@ void DrawItemCard(
 
 	invenIdx = GetInvenIdx(itemType, itemDetail, itemGrade);
 
- DrawQuietCardFrame(x,y,(int)(240*zoom),(int)(332*zoom),itemType==ITEM_CREW?itemStar:itemGrade+1,selectedFrame!=0);
+ DrawQuietCardFrame(x,y,(int)(240*zoom),(int)(332*zoom),itemType==ITEM_CREW?itemStar:itemGrade+1,selectedFrame!=0,itemType);
 
 	SetColor(false);
 
@@ -5380,21 +5352,21 @@ void DrawItemCard(
 				sprintf(tempStr, "%s", textId[TEXT_MONSTERNAME_START + crewData[itemDetail * CREWDATASIZE + CREWDATA_TYPE]]);
 			else
 				sprintf(tempStr, "%s", textId[TEXT_ITEMNAME_START + GetItemName(itemType, itemDetail, itemGrade)]);
-			CenterTextStr(tempStr, x + (float)(120) * zoom, y - (float)(268) * zoom, 1.3f * zoom);
+			FittedTextStrSolid(tempStr, (int)(x + 120.0f * zoom), (int)(y - 268.0f * zoom), (int)(224.0f * zoom), (int)(56.0f * zoom), 1.3f * zoom, CENTER, false);
 
 		}
-		else if (itemType != ITEM_GOLD) {
-			// Gold is a currency reward, not an upgradeable inventory card.
+		else if (itemType == ITEM_CREW) {
+			//장수를 모아 강화하는 것은 동료뿐이다. 장비는 한 점씩 따로 가지므로 장수를 적지 않는다.
 			//SetAlpha(24);
 			//SetAlpha(32);
 			//memset(&tempStr, 0, sizeof(tempStr));
 			//sprintf(tempStr, "LV %d", itemLv);
 
 			memset(&tempStr, 0, sizeof(tempStr));
-			sprintf(tempStr, "%d/%d", robin.inven[invenIdx].count, upgradeCostCrew[itemStar - 1][itemLv * 2 + 0]);
+			sprintf(tempStr, "%d/%d", invenIdx >= 0 ? (int)robin.inven[invenIdx].count : 0, (int)upgradeCostCrew[itemStar - 1][itemLv * 2 + 0]);
 
 			SetFontColor(COLOR_WHITE);
-			CenterTextStr(tempStr, x + (float)120 * zoom, y - (float)(268 + 4) * zoom, 1.3f * zoom);
+			FittedTextStrSolid(tempStr, (int)(x + 120.0f * zoom), (int)(y - 272.0f * zoom), (int)(224.0f * zoom), (int)(60.0f * zoom), 1.3f * zoom, CENTER, false);
 
 
 		}
@@ -5628,7 +5600,7 @@ static int CodexContentHeight(void)
 {
 	CodexGroup group[24];
 	const int groups = CodexGroups(group, 24);
-	const int cell = (DX-32)/6;
+	const int cell = 34 * _2X;
 	const int cols = Max(1, (DX - 24 * _2X) / cell);
 	int h = 0;
 
@@ -5639,7 +5611,7 @@ static int CodexContentHeight(void)
 		if (shown <= 0)
 			continue;
 
-		h += 14 * _2X + ((shown + cols - 1) / cols) * cell + 8 * _2X;
+		h += 17 * _2X + ((shown + cols - 1) / cols) * cell + 8 * _2X;
 	}
 
 	return h;
@@ -5647,9 +5619,18 @@ static int CodexContentHeight(void)
 
 //Core.cpp 가 scT = (이 값) - DY + GNBHEIGHT + BOTTOMMENUHEIGHT + 500 으로
 //한계를 잡는다. 거꾸로 맞춰 돌려준다 - 그래야 목록 끝에서 멈춘다.
+//---- 로비 도감 페이지의 줄 자리 ----
+//
+//머리줄(뒤로가기 · 제목) 아래에 탭, 모은 수, 거르개, 목록 순서다.
+static int CodexLobbyTop(void){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
+static int CodexLobbyListTop(void){return CodexLobbyTop()-200;}
+static int CodexLobbyListBottom(void){return MergeRouletteBottomNavHeight()+10;}
+
 int CodexScrollDy(void)
 {
-	const int view = (DY - 168 * _2X) - (BOTTOMMENUHEIGHT + 20 * _2X);
+	const int view = drawHandle==MD_LOBBY&&!gCodexOverlay
+		? CodexLobbyListTop()-CodexLobbyListBottom()
+		: (DY - 168 * _2X) - (BOTTOMMENUHEIGHT + 20 * _2X);
 	int over = CodexContentHeight() - view;
 
 	if (over < 0)
@@ -5769,7 +5750,7 @@ static void CodexPopupDraw(void)
 	}
 }
 
-static void CodexDraw(int x, int y, float zoom)
+static void CodexDrawAt(int x,int titleY,int filterY,int filterH,int listTop,int listBottom)
 {
 	char str[64];
 	CodexGroup group[24];
@@ -5777,7 +5758,7 @@ static void CodexDraw(int x, int y, float zoom)
 	const int cell = 34 * _2X;
 	const int cols = Max(1, (DX - 24 * _2X) / cell);
 	const int left = x + (DX - cols * cell) / 2;
-	int top = y - 168 * _2X + scY[MENU_COLLECTIONS];
+	int top = listTop + scY[MENU_COLLECTIONS];
 	int have = 0;
 	int all = 0;
 
@@ -5793,14 +5774,14 @@ static void CodexDraw(int x, int y, float zoom)
 
 	SetFontColor(COLOR_WHITE);
 	sprintf(str, "도감  %d / %d", have, all);
-	CenterTextStrSolid(str, x + DX / 2, y - 126 * _2X, 0.7f);
+	CenterTextStrSolid(str, x + DX / 2, titleY, 0.7f);
 
 	//---- 거르개 ----
 	//
 	//목록 위에 고정한다. 같이 밀리면 한 쪽만 내려가도 안 보인다.
 	{
-		const int fh = 16 * _2X;
-		const int fy = y - 142 * _2X;
+		const int fh = filterH;
+		const int fy = filterY;
 		const int mw = 52 * _2X;
 		const int tw = (DX - 16 * _2X - mw) / CODEX_TAB_CNT;
 
@@ -5821,8 +5802,7 @@ static void CodexDraw(int x, int y, float zoom)
 		}
 	}
 
-	SetSectionClip(0, y - 168 * _2X, DX,
-		(DY - GNBHEIGHT - BOTTOMMENUHEIGHT) - 48 * _2X, false);
+	SetSectionClip(0, listTop, DX, Max(1, listTop - listBottom), false);
 
 	gCodexSlotCnt = 0;
 
@@ -5839,8 +5819,10 @@ static void CodexDraw(int x, int y, float zoom)
 		//부위 이름 한 줄
 		SetFontColor(COLOR_YELLOW);
 		sprintf(str, "%s  %d", group[g].name, total);
-		LineTextStrSolid(str, left, top, DX, -1, -1, 0.5f);
-		top -= 14 * _2X;
+		//글자는 잘리지 않으므로 이름줄은 목록 칸에 다 들어올 때만 적는다.
+		if (top <= listTop && top - 17 * _2X >= listBottom)
+			LineTextStrSolid(str, left, top, DX, -1, -1, 0.5f);
+		top -= 17 * _2X;
 
 		for (int i = 0; i < group[g].count; i++) {
 			const int col = shown % cols;
@@ -5856,7 +5838,7 @@ static void CodexDraw(int x, int y, float zoom)
 
 			//화면 밖은 그리지 않는다. 목록이 길어서 매 프레임 다 그리면
 			//헛일이 많다.
-			if (cy > DY || cy < BOTTOMMENUHEIGHT - cell)
+			if (cy - cell > listTop || cy < listBottom)
 				continue;
 
 			DrawPixelPanel(cx+3,cy-3,cell-6,cell-6,got?0x243E40:0x14272B,got?0x86ADAD:0x435052);
@@ -5866,11 +5848,12 @@ static void CodexDraw(int x, int y, float zoom)
 				cx + cell / 2 - ITEMICONSIZE*.6f, cy - cell / 2 + ITEMICONSIZE*.6f,
 				1.2f, got ? false : COLOR_BLACK, false, false, true);
 
-			//눌러서 상세를 본다. 보이는 칸에만 자리를 준다.
-			if (gCodexSlotCnt < CODEX_SLOT_MAX) {
+			//눌러서 상세를 본다. 보이는 칸에만 자리를 준다. 머리줄 밑으로 밀린 부분은 누르지 않는다.
+			const int touchTop = Min(cy, listTop), touchH = touchTop - Max(cy - cell, listBottom);
+			if (gCodexSlotCnt < CODEX_SLOT_MAX && touchH > 0) {
 				gCodexSlotType[gCodexSlotCnt] = (short)group[g].type;
 				gCodexSlotIdx[gCodexSlotCnt] = (short)i;
-				SetRectPoint(cx, cy, cell, cell,
+				SetRectPoint(cx, touchTop, cell, touchH,
 					TOUCH_FUNC_CODEX_CELL + gCodexSlotCnt);
 				gCodexSlotCnt++;
 			}
@@ -5880,6 +5863,13 @@ static void CodexDraw(int x, int y, float zoom)
 	}
 
 	UnSectionClip(false);
+}
+
+static void CodexDraw(int x, int y, float zoom)
+{
+	(void)zoom;
+	CodexDrawAt(x, y - 126 * _2X, y - 142 * _2X, 16 * _2X, y - 168 * _2X,
+		(y - 168 * _2X) - ((DY - GNBHEIGHT - BOTTOMMENUHEIGHT) - 48 * _2X));
 }
 
 //전투 화면의 도감 버튼이 여는 덮개. 판을 떠나지 않고 그 위에 얹는다.
@@ -5959,26 +5949,27 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 	char str[24];
 
  const int star=Max(1,Min(6,GetItemStar(it->type,it->detail,it->grade)));
- DrawQuietCardFrame(x,y,w,h,grade+1,wearer>=0);
+ DrawQuietCardFrame(x,y,w,h,grade+1,wearer>=0,it->type);
  DrawStar(ICON_STAR,x+w/2,y-12,star,star,star,CENTER,false,Min(.55f,w/240.f));
- DrawOwnedCardBar(x+6,y-h+28,w-12,20,GetItemCount(it->type,it->detail,it->grade),grade<TOTALGRADE-1?ITEM_MERGE_COUNT:0,grade+1);
-
+ //장비는 같은 것을 여러 점 따로 갖는다. 몇 장인지 적는 바는 두지 않는다(2026-11-29).
 
 	//착용 중인 것은 테두리를 한 겹 더 두른다. 같은 장비가 여럿이라
 	//"지금 끼고 있는 것"이 제일 먼저 보여야 한다.
 	// Selected/equipped items use the same rounded frame as the other menus.
 
  const bool weapon=it->type>=ITEM_SWORD&&it->type<=ITEM_BOOMERANG;
- const float iconZoom=Min(zoom*(weapon?1.3f:1.f),Min(w*.76f,(h-36.f)*.9f)/ITEMICONSIZE);
+ const float iconZoom=Min(zoom*(weapon?1.3f:1.f),Min(w*.76f,(h-30.f)*.9f)/ITEMICONSIZE);
+	//바가 빠진 자리까지 써서, 별 아래 남은 칸의 가운데에 둔다.
 	DrawIcon(GetItemIcon(it->type, it->detail, it->grade),
-		x + w / 2 - ITEMICONSIZE * iconZoom / 2, y - (h-18) / 2 + ITEMICONSIZE * iconZoom / 2,
+		x + w / 2 - ITEMICONSIZE * iconZoom / 2, y - (h+18) / 2 + ITEMICONSIZE * iconZoom / 2,
 		iconZoom, false, false, weapon, true);
 
 	//강화 레벨. 장비는 cooldown 칸에 들어간다(ITEM 주석 참고).
 	if (it->cooldown > 0) {
 		SetFontColor(COLOR_WHITE);
 		sprintf(str, "+%d", it->cooldown);
-		LineTextStrSolid(str, x + 3 * _2X, y - 3 * _2X, w, -1, -1, 0.5f * zoom);
+		//위쪽은 별 줄이 쓰므로 왼쪽 아래에 적는다.
+		LineTextStrSolid(str, x + 3 * _2X, y - h + 15 * _2X, w, -1, -1, 0.5f * zoom);
 	}
 
 	if (wearer >= 0) {
@@ -6137,6 +6128,7 @@ void CollectionsDraw(int x, int y, float zoom)
 
 	//---- 도감 탭 ----
 	if (curEquipTab == EQUIPTAB_CODEX) {
+		if(drawHandle==MD_LOBBY){RenewalCodexDraw();CodexPopupDraw();return;}
 		CodexDraw(x, y, zoom);
 		HeroSelectButtonList(x + (float)(4 * _2X) * zoom, y - (float)8 * _2X * zoom,
 			zoom, curHero, menuDepth == 0, true);
@@ -6862,16 +6854,16 @@ static void TreasurePurchaseDraw(int detail){
  static const char* names[]={u8"브론즈 보물상자",u8"실버 보물상자",u8"크리스탈 보물상자",u8"아케인 보물상자",u8"로열 보물상자",u8"레전드 보물상자"};
  int low=6,high=1;for(const auto& c:pool){low=Min(low,c.grade+1);high=Max(high,c.grade+1);}
  ResetRectPoint();SetAlpha(23);MemRect(0,DY,DX,DY,0x040B10);SetAlpha(32);SetColor(0);
- const int w=(int)(552*s),h=(int)(370*s),x=(DX-w)/2,top=DY/2+(int)(80*s);
- const auto y=[&](int d){return top-(int)(d*s);};
+ const auto popup=RetroUi::Dialog(DX,DY);const int w=popup.w,h=popup.h,x=popup.x,top=popup.top;
+ const auto y=[&](int d){return top-(int)((d+130)*s);};
  const auto text=[&](const char* value,int cx,int ty,float size=0.8f,int color=0xFFF0CD){SetFontColor(color);CenterTextStrSolid(value,cx,ty,size*s);};
- DrawMenuReferencePanel(x,top,w,h,0,0x173C45,0xD9B775);
+ DrawUiPopupFrame(x,top,w,h);
  // A single uniformly scaled chest floats above the compact information panel.
  const int img=BOX0_IMG+detail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
- const float z=220*s/512.f;
- if(sprite[img])DrawImageScale(496,512,0,0,DX/2-248*z,top+(int)(216*s),false,0,0,0,0,z,z,sprite[img],img);
- text(names[tier],DX/2,y(21),.97f);
- DrawUiButton(x+w-(int)(52*s),y(8),(int)(44*s),(int)(44*s),"X",TOUCH_FUNC_SHOP_IAP_CANCEL);
+ const float z=110*s/512.f;
+ if(sprite[img])DrawImageScale(496,512,0,0,DX/2-248*z,top-(int)(56*s),false,0,0,0,0,z,z,sprite[img],img);
+ text(names[tier],DX/2,top-(int)(24*s),.97f);
+ {const auto close=RetroUi::Close(popup,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_SHOP_IAP_CANCEL);}
  // Show both possible card families together, rather than a single generic card.
  DrawMenuReferencePanel(x+(int)(16*s),y(62),w-(int)(32*s),(int)(82*s),0,0x205C60,0xD9B775);
  for(int k=0;k<2;++k){
@@ -7047,7 +7039,9 @@ void GachaRatesDraw(int boxDetail){
  const auto candidates=ShopBoxCandidates(tier);
  // This is a full-height scroll page, not a fixed-height item-detail board.
  sCdU=DX/(float)CD_DESIGNW;sCdOx=0;sCdOy=DY-GNBHEIGHT;
- ScreenDarken(SCREENDARKEN);ResetRectPoint();
+ ResetRectPoint();
+ //한 화면을 통째로 쓰는 표다. 반투명이면 뒤의 상자 창 글자가 비쳐 겹쳐 읽힌다.
+ {const int alpha=m_lgrpAlpha;SetAlpha(ALPHA_MAX);MemRect(0,DY,DX,DY,0x0E1D26);SetAlpha(alpha);}
  CdText(u8"상세 확률표",CD_DESIGNW/2.f,38,2.35f,CENTER,COLOR_WHITE);
  SetRectPoint(Loc(984),LocY(16),82*sCdU,82*sCdU,TOUCH_FUNC_SHOP_IAP_CANCEL);
  DrawWinFlat(WP_CLOSE_X,WP_CLOSE_Y,WP_CLOSE_W,WP_CLOSE_H,Loc(984),LocY(16),82.f/WP_CLOSE_W*sCdU);
@@ -7125,7 +7119,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 	DrawMenuReferencePanel((int)x,(int)y,(int)w,(int)h,0,cardColor,0xD9B775);
 
 	SetFontColor(COLOR_WHITE);
-	CenterTextStr(name, x + w / 2, y - 16.0f * zoom, zoom * 0.85f);
+	FittedTextStrSolid(name, (int)(x + w / 2), (int)(y - 12.0f * zoom), (int)(w - 12.0f * zoom), (int)(30.0f * zoom), zoom, CENTER, false);
 
 	if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 		int variant = product - IAP_COIN_01;
@@ -7168,9 +7162,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 	SetFontColor(COLOR_WHITE);
 	DrawPixelPanel((int)(x+6*zoom),(int)by,(int)(w-12*zoom),(int)bh,0x164A5B,0xC49D4D);
 	SetFontColor(canTouch ? COLOR_WHITE : COLOR_GREY);
-	DrawTextStrSystem(price, x + w / 2,
-		by - bh / 2 + (float)FONT_HEIGHT * zoom * 0.85f / 2,
-		zoom * 0.85f, CENTER, true);
+	FittedTextStrSolid(price, (int)(x + w / 2), (int)(by - 5.0f * zoom), (int)(w - 24.0f * zoom), (int)(bh - 8.0f * zoom), zoom, CENTER, false);
 	SetFontColor(COLOR_WHITE);
 
 	if (canTouch)
@@ -7193,9 +7185,12 @@ static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
  const int saved=baseColor;SetColor(0);
  DrawImage(510,512,0,0,x+(w-art)/2,y-42,false,0,0,0,0,z,sprite[chest],chest);SetColor(saved);
  const int icons[]={GetItemIcon(ITEM_CREW,0,GRADE_NORMAL),GetItemIcon(ITEM_SWORD,0,GRADE_NORMAL),ICON_GOLD};
- const float size=44,step=(w-40)/3;
+ const int slot=64;const float size=44,step=(w-32)/3;
  for(int k=0;k<3;++k){
-  const int ix=(int)(x+20+step*k+(step-size)/2),iy=(int)(y-176);
+  const int sx=(int)(x+16+step*k+(step-slot)/2),st=(int)(y-170);
+  MemRect(sx,st,slot,slot,0x101820);
+  MemRectFrameThick(sx,st,slot,slot,0x89969E,Max(1,(int)(2*DX/640.f)));
+  const int ix=sx+(slot-(int)size)/2,iy=st-(slot-(int)size)/2;
 
   if(k==0){
    const int npc=crewData[CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
@@ -7208,7 +7203,7 @@ static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
  const int by=(int)(y-h+46),priceW=(int)(w*.52f)-12,infoX=(int)(x+w*.52f),infoW=(int)(w*.48f)-12;
  DrawMenuReferencePanel((int)x+10,by,priceW,36,0,0x0D3037,0xDDB77D);
  DrawTreasurePrice(detail,(int)x+10+priceW/2,by-5,priceW-8);
- DrawUiButton(infoX,by,infoW,44,u8"\uC0C1\uC138 \uBCF4\uAE30",0);
+ DrawUiButton(infoX,by,infoW,44,u8"\uC0C1\uC138",0);
  // Every product opens details, including when the balance is insufficient.
  SetRectPoint(x,y,w,h,TOUCH_FUNC_SHOP_BUYBOX1+i);
 }
@@ -7257,3 +7252,12 @@ void ShopDraw(int x,int y,float zoom)
 
 #include "CastleMenuRuntime.inc"
 void CastleMenuDraw(int x,int y,float zoom) { CastleMenuNewDraw(); }
+
+void RetroUiReviewMenuDraw(int v){
+ if(v==8)CrewDetailDraw(&robin.inven[100],0,0,1,530);
+ if(v==9){menuItem=20;DrawLobbyEquipmentDetail(&robin.inven[20]);}
+ if(v==10)TreasurePurchaseDraw(BOX_PAID0);
+ if(v==11){castleBrowse=robin.castle;castleModal=4;castleUpgradeIsRoom=true;castleUpgradePart=0;castleUpgradeLevel=0;castleUpgradePrice=CastleMenuModel::ActualRoomCost(robin.castle,0);CastleMenuNewDraw();castleModal=0;}
+ if(v==12)IapConfirmDraw(ITEM_GOLD,IAP_CASH_01,DX/2,DY/2,1);
+ if(v==13){static const char* labels[]={u8"취소",u8"확인"};DrawUiDialog(u8"확인",u8"공통 고정 크기와 픽셀 테두리",u8"모서리 · 선 두께 · 여백을 같은 기준으로 유지합니다.",2,labels,nullptr,nullptr,nullptr);}
+}

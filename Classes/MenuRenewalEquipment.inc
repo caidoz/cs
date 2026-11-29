@@ -21,10 +21,11 @@ static void CrewPortrait(int detail,int x,int foot,int height){
 }
 static void RenewalCrewDraw(){
  using namespace RenewEquipment;using namespace EquipmentV2;
- Header("동료");const int top=Top(),preview=PreviewHeight(),listTop=ListTop();
- const int body=top-130,foot=top-preview+22;
- DrawMenuRoomBackdrop(0,body,DX,preview-114,1,0);
- DrawPixelPanel(26,foot+16,146,24,0x8B623C,0xDEBB86);
+ Header("동료");const int top=Top(),preview=PreviewHeight(),listTop=ListTop()-8;   //탭 줄과 첫 카드 줄 사이 틈
+ const int body=top-136,foot=top-preview+22;
+ DrawMenuRoomBackdrop(0,body,DX,preview-120,1,0);
+ //발밑은 옅은 그림자. 테두리 있는 판은 빈 게이지 칸처럼 보였다.
+ {const int alpha=m_lgrpAlpha;SetAlpha(11);MemRect(50,foot+16,96,8,0x000000);MemRect(62,foot+19,72,14,0x000000);SetAlpha(alpha);}
  DrawPlayer(&ao[PLAYER],frame/8%4,98,foot+12,RIGHT,2.0f,false,false,true);
  int stars=0;
  const int pitch=(DX-184)/3,slotH=Max(54,Min(88,(preview-166)/2));
@@ -52,12 +53,12 @@ static void RenewalCrewDraw(){
   const int x=26+(i%cols)*pitchX,y=listTop-(i/cols)*rowH+scY[MENU_CREW];if(y<EquipmentV2::Bottom()||y-rowH>listTop)continue;
   const auto& it=robin.inven[items[i]];
   bool equipped=false;for(int n=0;n<MAXCREW;++n)equipped|=robin.slotCrew[n]>=0&&GetCrewInventoryIdx(robin.slotCrew[n])==items[i];
-  DrawQuietCardFrame(x,y,cell,rowH-8,GetItemStar(it.type,it.detail,it.grade),equipped);
+  DrawQuietCardFrame(x,y,cell,rowH-8,GetItemStar(it.type,it.detail,it.grade),equipped,it.type);
   CrewPortrait(it.detail,x+cell/2,y-70,62);
   sprintf(text,"Lv.%d",it.lv);SetFontColor(0xF2E7CB);DrawTextStrSystem(text,x+cell-8,y-14,.6f,RIGHT,false);
   const int crewType=crewData[it.detail*CREWDATASIZE+CREWDATA_TYPE];
   const char* name=textId[TEXT_MONSTERNAME_START+crewType];
-  DrawTextStrSystem(name,x+cell/2,y-76,Min(.58f,(cell-14)/Max(1.f,StringWidth(name,1.f))),CENTER,false);
+  FittedTextStrSolid(name,x+cell/2,y-72,cell-10,24,1.f,CENTER,false);   //긴 이름은 칸 폭에 맞춰 줄인다
   DrawOwnedCardBar(x+6,y-94,cell-12,20,it.count,GetCrewUpgradeCost(&robin.inven[items[i]],0),GetItemStar(it.type,it.detail,it.grade));
   if(equipped){SetFontColor(0xA7E5AC);DrawTextStrSystem("✓",x+6,y-4,.65f,LEFT,false);}
   if(menuDepth==0)SetRectPoint(x,y,cell,rowH-8,TOUCH_FUNC_ITEMDETAIL+items[i]);
@@ -67,10 +68,22 @@ static void RenewalCrewDraw(){
  if(menuDepth==1){ResetRectPoint();ScreenDarken(SCREENDARKEN);CrewDetailDraw(&robin.inven[menuItem],0,top,1.f,top-16);gTouchRectLocked=true;}
 }
 
+//도감은 히어로와 무관하므로 히어로 줄 없이 머리줄 · 탭 · 목록만 둔다.
+static void RenewalCodexDraw(){
+ using namespace RenewEquipment;const int top=CodexLobbyTop();
+ DrawPixelPanel(0,top,DX,top,0x152D37,0x65827F);
+ SetFontColor(0xF2E7CB);CenterTextStrSolid("도감",DX/2,top-10,.9f);
+ DrawMenuBackButton(12,top-4,TOUCH_FUNC_POPUP_CLOSE);
+ Tabs(top-58);
+ CodexDrawAt(0,top-106,top-144,48,CodexLobbyListTop(),CodexLobbyListBottom());
+}
+
 static void RenewalStatsDraw(){
  using namespace RenewEquipment;const int top=EquipmentV2::Top();Header("능력치");
  auto* hero=&ao[PLAYER];const int body=top-130;
- DrawMenuRoomBackdrop(0,body,DX,150);DrawPlayer(hero,0,110,body-136,RIGHT,1.8f,false,false,true);
+ DrawMenuRoomBackdrop(0,body-6,DX,144);DrawPlayer(hero,0,110,body-140,RIGHT,1.6f,false,false,true);   //머리가 히어로 줄에 닿지 않게
+ //배경 그림 위의 글자는 읽히지 않으므로 받침을 깐다.
+ DrawPixelPanel(DX/3,body-40,DX*2/3-24,62,0x102638,0xC5A269);
  char line[160];sprintf(line,"전투력 %lld",GetCombatPower(hero));DrawMenuPlaque(line,DX/3,body-40,DX*2/3-24,62,1.05f);
  Tabs(body-164);
  const int ids[]={PS_DMG,PS_ARMOR,PS_HP,PS_CRITICAL,PS_CRITDMG,PS_STR,PS_VIT,PS_AGI,PS_INT,PS_LUCK,PS_GOLDMOD,PS_EXPMOD};
@@ -107,7 +120,7 @@ static void RenewalStatsDraw(){
   const int x=16+(i%2)*(width+12),sy=y-(i/2)*60;
   DrawPixelPanel(x,sy,width,52,0x152D37,0x65827F);
   snprintf(line,sizeof(line),TEXTPTR(TEXT_PREFIX_DESC+optionInfo[i*2+1]),Abs(hero->ps[optionInfo[i*2]]));
-  SetFontColor(0xF2E7CB);DrawTextStrSystem(line,x+10,sy-16,Min(.58f,(width-20)/Max(1.f,StringWidth(line,1.f))),LEFT,false);
+  SetFontColor(0xF2E7CB);FittedTextStrSolid(line,x+10,sy-14,width-20,26,1.f,LEFT,false);
  }
  UnSectionClip(false);DrawScroll(DX-10,start,height,MENU_COLLECTIONS);
 }

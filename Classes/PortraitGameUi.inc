@@ -1,4 +1,4 @@
-// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
+﻿// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
 void portraitFrame(const Box& b,bool amber,bool enabled){
  const int alpha=m_lgrpAlpha;grayScale=enabled?0:8;SetAlpha(alpha);
  Box face=b;if(enabled&&finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY))face.y-=std::max(1,DX/320);
@@ -15,32 +15,70 @@ void portraitCommaAmount(char* out,size_t size,long long value){
  for(int i=0;i<n&&at+2<size;++i){if(i&&(n-i)%3==0)out[at++]=',';out[at++]=digits[i];}
  out[at]=0;
 }
+struct StatDeltaText{int x,top;long long delta;float age;};
+std::vector<StatDeltaText> pendingStatDeltas;
 void portraitStat(const Box& b,int kind,long long value,long long maximum,bool enemy=false){
  int& count=enemy?hostileStatCount:friendlyStatCount;
  if(count<3){(enemy?hostileStatBounds:friendlyStatBounds)[count]=b;(enemy?hostileStatKind:friendlyStatKind)[count]=kind;(enemy?hostileStatValue:friendlyStatValue)[count]=value;}++count;
  const float s=DX/640.f;const bool compact=b.w<150*s;
- portraitSkin(enemy?3:4,b);
- const int size=(int)((compact?24:39)*s),y=b.y-(int)(6*s);
- const Box icon={b.x-(int)(6*s),b.y+(int)(4*s),size,size};
+ //---- 값이 바뀌면 칸 전체가 반응한다 ----
+ MergeCombat::StatPulse& pulse=statPulses[enemy?1:0][kind];
+ const int owner=siegeActive?(Siege::swapped?2:1):0;
+ //새로 나온 적은 체력이 "회복"한 것이 아니다.
+ pulse.observe(value,maximum,owner,ticks,enemy&&kind==2&&!siegeActive&&(maximum!=pulse.maximum||(pulse.target==0&&value>0)));
+ const float flash=pulse.flash(ticks),pop=pulse.pop(ticks);
+ const int tone=pulse.delta<0?0xFF5A48:0x6CFFA6;
+ Box d=b;d.x+=(int)(pulse.shake(ticks)*7*s);d.y+=(int)(pulse.hop(ticks)*6*s);
+ portraitSkin(enemy?3:4,d);
+ if(flash>0){const int alpha=m_lgrpAlpha,edge=std::max(2,(int)(3*s));
+  SetAlpha((int)(11*flash));mergeRect(d.x+edge,d.y-edge,d.w-2*edge,d.h-2*edge,tone);
+  SetAlpha((int)(32*flash));MemRectFrameThick(d.x,d.y,d.w,d.h,tone,edge);SetAlpha(alpha);}
+ const int size=(int)((compact?24:39)*s),y=d.y-(int)(6*s);
+ const int grow=(int)(size*(pop-1.f));
+ const Box icon={d.x-(int)(6*s)-grow/2,d.y+(int)(4*s)+grow/2,size+grow,size+grow};
  const int inset=size-(int)(6*s);
  char a[32],z[32],number[80];
  //적 체력은 K/M 으로 줄이지 않고 콤마 숫자 그대로 보인다.
  void(*amount)(char*,size_t,long long)=enemy&&kind==2?portraitCommaAmount:portraitShortAmount;
- amount(a,sizeof(a),value);amount(z,sizeof(z),maximum);
+ const long long counting=std::max(0LL,(long long)std::llround(pulse.shown(ticks)));
+ amount(a,sizeof(a),counting);amount(z,sizeof(z),maximum);
  if(kind==2)std::snprintf(number,sizeof(number),"%s/%s",a,z);else std::snprintf(number,sizeof(number),"%s",a);
  if(compact&&StringWidth(number,UiMinimumTextZoom())>b.w-inset-14*s)std::snprintf(number,sizeof(number),"%s",a);
  const float zoom=std::max(.28f,std::min(compact?.48f:.66f,(b.w-inset-16*s)/std::max(1.f,StringWidth(number,s))));
- label(number,b.x+inset+(b.w-inset)/2,y,zoom,enemy?0xFFE4D4:0xF1EFE3);
- const int gap=std::max(1,(int)(2*s)),width=b.w-(int)(16*s),height=std::max(3,(int)(6*s));
+ const int base=enemy?0xFFE4D4:0xF1EFE3;
+ label(number,d.x+inset+(d.w-inset)/2,y+(int)((pop-1.f)*16*s),zoom*pop,blend(base,tone,std::min(1.f,flash*1.5f)));
+ const int gap=std::max(1,(int)(2*s)),width=d.w-(int)(16*s),height=std::max(3,(int)(6*s));
  const int n=std::max(1,(width+gap)/(height+gap));
- const int left=b.x+(b.w-(n*height+(n-1)*gap))/2;
- const float fill=kind==2?std::max(0.f,std::min(1.f,value/(float)std::max(1LL,maximum))):value>0?1.f:0.f;
+ const int left=d.x+(d.w-(n*height+(n-1)*gap))/2;
+ const auto share=[&](double v){return kind==2?std::max(0.f,std::min(1.f,(float)(v/std::max(1LL,maximum)))):v>0?1.f:0.f;};
+ const float fill=share(pulse.shown(ticks)),behind=share(pulse.trail(ticks)),before=share(pulse.from);
  const int ally[3]={0xCFA75A,0x77B8D8,0x58CC98},hostile[3]={0xF293A8,0xECAE72,0xED6D81};
- for(int i=0;i<n;++i){const int x0=left+i*(height+gap);
-  bevel({x0,b.y-b.h+(int)(12*s),height,height},(i+.5f)/n<=fill?(enemy?hostile[kind]:ally[kind]):0x2B303E,std::max(1,(int)s));}
+ //공격·방어의 줄은 늘 차 있으므로, 바뀐 순간 빛줄기가 훑고 지나간다(늘면 오른쪽으로, 줄면 왼쪽으로).
+ const float head=(pulse.delta<0?1.f-pulse.sweep(ticks):pulse.sweep(ticks))*(n+3)-1.5f;
+ for(int i=0;i<n;++i){const int x0=left+i*(height+gap);const float at=(i+.5f)/n;
+  int color=at<=fill?(enemy?hostile[kind]:ally[kind]):0x2B303E;int lift=0;
+  if(kind==2){
+   if(at>fill&&at<=behind){color=(ticks/4)&1?0xFFF6D8:0xFFC75A;lift=(int)(4*s*std::max(.35f,flash));}        //깎인 몫
+   else if(pulse.delta>0&&flash>0&&at<=fill&&at>before){color=blend(color,0xFFFFFF,flash);lift=(int)(5*s*flash);}  //찬 몫
+  }else if(pulse.delta&&pulse.sweep(ticks)<1.f){const float sweepLight=std::max(0.f,1.f-std::abs(i-head)/2.2f);
+   if(sweepLight>0){color=blend(color,0xFFFFFF,sweepLight);lift=(int)(7*s*sweepLight);}}
+  bevel({x0,d.y-d.h+(int)(12*s)+lift/2,height,height+lift},color,std::max(1,(int)s));}
  // Status symbols overlap the frame in front, rather than shrinking inside it.
  if(enemy&&kind==2){portraitImage(PORTRAIT_DEMON_HEART_IMG,icon);drawnEnemyHeartIcon=icon;}
  else portraitGlyph(kind==0?1:kind==1?4:5,icon);
+ if(pulse.active(ticks))pendingStatDeltas.push_back({d.x+d.w/2,d.y,pulse.delta,pulse.seconds(ticks)});
+}
+//바뀐 몫은 칸 위로 떠오른다. 다른 칸에 가리지 않게 네 칸을 다 그린 뒤에 그린다.
+void drawStatDeltas(){
+ const float s=DX/640.f;const int alpha=m_lgrpAlpha;
+ for(const auto& f:pendingStatDeltas){
+  char amount[24],text[32];portraitCommaAmount(amount,sizeof(amount),std::llabs(f.delta));   //적 체력처럼 줄이지 않는다
+  std::snprintf(text,sizeof(text),"%c%s",f.delta<0?'-':'+',amount);
+  const float rise=1.f-(1.f-f.age)*(1.f-f.age),swell=f.age<.18f?1.5f-f.age/.18f*.5f:1.f;
+  SetAlpha(f.age<.7f?32:std::max(0,(int)(32*(1.f-f.age)/.3f)));
+  label(text,f.x,f.top+(int)((24+22*rise)*s),.66f*swell,f.delta<0?0xFF6A55:0x7CFFAE);
+ }
+ SetAlpha(alpha);pendingStatDeltas.clear();
 }
 void portraitStatTrio(const Box& b,long long attack,long long defense,long long hp,long long maximum,bool enemy){
  const int gap=std::max(2,(int)(4*DX/640.f)),usable=b.w-2*gap;
@@ -57,7 +95,7 @@ void drawPortraitEnemyHealth(const Layout& l){
  if(siegeActive){
   const auto& foe=Siege::swapped?run:Siege::foe;const auto& power=Siege::swapped?stats:Siege::foeStats;
   portraitStatTrio(right,foe.preview(power),Siege::swapped?currentGuard():run.enemyGuard,Siege::swapped?run.lives:run.enemyHp,Siege::swapped?run.maxLives:run.enemyMax,true);
- }else portraitStat(right,2,std::max(0LL,(long long)enemyHealthDisplay.value),run.enemyMax,true);
+ }else portraitStat(right,2,std::max(0LL,(long long)run.enemyHp),run.enemyMax,true);
 }
 void drawPortraitEnergy(const Layout& l){
  const float s=l.scale;const Box b=l.heart;
@@ -66,7 +104,7 @@ void drawPortraitEnergy(const Layout& l){
  const int w=b.w-(int)(68*s);portraitSkin(0,{b.x,b.y,w,b.h});
  for(int i=0;i<Run::BattleEnergyMax;++i){const int x=b.x+(int)(8*s)+i*(w-(int)(16*s))/5;
   bool filled=i<heartDisplay;if(i==spentHeart&&heartBlink>0)filled=((int)(heartBlink/.09f)%2)==0;
-  bevel({x,b.y-(int)(6*s),(w-(int)(24*s))/5,(int)(14*s)},filled?0x5DD69C:0x2D3B46,(int)(2*s));}
+  bevel({x,b.y-(int)(6*s),(w-(int)(24*s))/5,(int)(14*s)},filled?0xFFD447:0x2D3B46,(int)(2*s));}
  char n[20];std::snprintf(n,sizeof(n),"%d / %d",heartDisplay,Run::BattleEnergyMax);label(n,b.x+b.w-(int)(24*s),b.y-(int)(3*s),.66f);
 }
 void drawPortraitLobby(const Layout& l){
@@ -93,6 +131,7 @@ void drawPortraitLobby(const Layout& l){
  // Existing expeditions/PVP remain reachable; upgrades keep their existing UI.
  Box pvp=lobbyPvp(l);
  portraitFrame(pvp,false,true);label("PVP",pvp.x+pvp.w/2,pvp.y-(int)(5*s),.46f);
+ if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);portraitFrame(e,false,true);label(u8"\uc131 \ubc29\uc5b4",e.x+e.w/2,e.y-(int)(5*s),.42f,0xFFD79E);}
  uiSceneMotionY=0;
  // MergeRouletteTouch owns the PVP hit box.
 }
@@ -101,12 +140,11 @@ void drawPortraitTopbar(){
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(54*s);
  const int xs[5]={12,164,310,410,572},ws[5]={152,146,100,150,56};
  portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});portraitSkin(2,{(int)(572*s),top,(int)(56*s),h});
- portraitSkin(2,{(int)(12*s),top,(int)(56*s),h});
- portraitHeroIcon({(int)(18*s),top-(int)(4*s),(int)(44*s),(int)(44*s)});
- char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);label(n,(int)(115*s),top-(int)(17*s),.62f);
- const int glyphs[3]={6,7,3},positions[3]={170,314,416};
+ char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);label(n,(int)(88*s),top-(int)(17*s),.62f);
+ const int glyphs[3]={6,7,3};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
- for(int i=0;i<3;++i){portraitGlyph(glyphs[i],{(int)(positions[i]*s),top-(int)(12*s),(int)(28*s),(int)(28*s)});
+ const int positions[3]={170,314,416};
+ for(int i=0;i<3;++i){portraitGlyph(glyphs[i],portraitTopbarGlyph(i));
   if(i==2)std::snprintf(n,sizeof(n),"%lld/%d",values[i],GetInitHeart());
   else if(values[i]>=1000000)std::snprintf(n,sizeof(n),"%.1fM",values[i]/1000000.);else std::snprintf(n,sizeof(n),"%lld",values[i]);
   label(n,(int)((positions[i]+(i==1?64:86))*s),top-(int)(17*s),.60f);
@@ -126,7 +164,7 @@ void drawPortraitCastlePreview(int castle,const Box& b,float wheelTravel,bool ro
  if(fixedScale>0){
   const int gun=PORTRAIT_TURRET_FIRST_IMG+c;if(!sprite[gun])LoadImg(gun);
   const float gw=c==0?StarterCastleRig::W*z:sprite[gun]?sprite[gun]->getTexture()->getContentSizeInPixels().width*z:0;
-  const float right=std::max((float)w,w*PortraitCastleArt::FrontWheelAt(c)-PortraitCastleArt::CannonFootX[c]*z+gw);
+  const float right=std::max((float)w,w*PortraitCastleArt::FrontWheelAt(c)-CastleTurrets::Of(c).foot*z+gw);
   x=b.x+(int)((b.w-right)/2);
  }
  drawPortraitFarWheels(c,{x,bottom+h,w,h},z,wheelTravel,false,rollLeft);
@@ -151,7 +189,7 @@ void drawPortraitCastlePreview(int castle,const Box& b,float wheelTravel,bool ro
   }
   const int gw=(int)(dim.width*z),gh=(int)(dim.height*z);
   const int axle=x+(int)(w*PortraitCastleArt::FrontWheelAt(c));
-  drawMountedPortraitGun(gun,{axle-(int)(PortraitCastleArt::CannonFootX[c]*z),bottom+(int)(PortraitCastleArt::CannonBaseFromFloor(c)*z)+gh,gw,gh},
+  drawMountedPortraitGun(gun,{axle-(int)(CastleTurrets::Of(c).foot*z),bottom+(int)(PortraitCastleArt::CannonBaseFromFloor(c)*z)+gh,gw,gh},
    {x,bottom+h,w,h},false);}
 
 }

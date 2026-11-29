@@ -1,0 +1,94 @@
+// Opt-in, isolated interactive fixtures. Uses the real action and damage paths.
+bool crewSkillSampleEnabled(){return review&&(std::getenv("CS_CREW_SKILL_SAMPLE")||std::getenv("CS_CREW_SKILL_MATRIX"));}
+int crewSampleMode=2,crewSampleBuffer=-1,crewSampleRecipient=61,crewSampleMultiplier=1;
+long long crewSampleBase=0,crewSampleBoosted=0;
+bool crewSampleReady=false;
+Box crewSampleButton(int index){const float s=DX/640.f;return {(int)((16+index*154)*s),DY-(int)(110*s),(int)(146*s),(int)(30*s)};}
+void crewSkillSampleMeasure(){
+ Effects effects;crewSampleBase=crewSampleBoosted=0;crewSampleMultiplier=1;
+ for(const auto& b:run.ordered()){
+  const Shot current=run.evaluate(b,stats,effects);
+  if((crewSampleMode==1&&b.family==Sword)||(crewSampleMode!=1&&b.crew==61)){
+   Effects plain;crewSampleBase=run.evaluate(b,stats,plain).damage;crewSampleBoosted=current.damage;
+   crewSampleMultiplier=crewSampleBase>0?(int)(crewSampleBoosted/crewSampleBase):1;
+  }
+ }
+}
+void crewSkillSampleReset(int mode){
+ crewSampleMode=mode;crewSampleBuffer=mode==0?-1:mode==1?3:63;
+ run=Run();run.roster=&roster;run.choosing=false;run.stage=0;run.setBattleShape(0);
+ run.setVitals(9999,0);run.guard=0;run.enemyHp=run.enemyMax=1000000;run.enemyAttack=1;run.battleEnergy=5;
+ run.board.clear();run.tray.clear();holdVitals=true;debugFirstBoss=false;reviewEnemyNpc=ENEMY_SNAIL;
+ auto place=[&](int crew,int x){Block b;b.crew=crew;b.family=MergeTrees::Role(crew);b.level=MergeTrees::Star(crew);b.x=x;b.y=0;if(run.fits(b))run.board.push_back(b);};
+ if(crewSampleBuffer>=0)place(crewSampleBuffer,3);
+ if(mode==1){Block sword;sword.family=Sword;sword.level=1;sword.x=2;sword.y=0;if(run.fits(sword))run.board.push_back(sword);}
+ else place(61,2);
+ if(std::getenv("CS_CREW_SKILL_SAMPLE_REVERSE")&&crewSampleBuffer>=0)run.board.front().x=0;
+ crewSkillSampleMeasure();
+ action=CombatAction();enemyTurn=EnemyTurn();animation=0;introElapsed=-1;entryElapsed=MergeCastleTransition::Duration;startEventElapsed=-1;
+ waveTransition=MergeCombat::WaveTransition();turretFire.age=-1;spinFlightFrame=-1;spinDrops.clear();combatNumbers.clear();
+ automaticMerge=AutomaticMerge();pendingPass=false;refillPending=false;heartDisplay=5;spentHeart=-1;portraitCameraY=0;
+ entryChoiceOpen=resumePromptOpen=quitPromptOpen=false;resumePromptChecked=true;finger=picked=-1;touchDisable=false;
+ heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
+ guardDisplay=MergeCombat::AnimatedValue();guardDisplay.set(run.guard);guardDisplay.advance(1);
+ for(const auto& b:run.board)if(b.crew>=0)deckReveal[b.crew].age=MergeCombat::ResidentReveal::Duration;
+ updateHeroCostume(false);rememberReelSymbols();crewSampleReady=true;
+ char detail[240];std::snprintf(detail,sizeof(detail),"SAMPLE mode=%d buffer=%d recipient=%d cells=%d multiplier=%d baseline=%lld boosted=%lld",mode,crewSampleBuffer,mode==1?-1:61,(int)run.board.size(),crewSampleMultiplier,crewSampleBase,crewSampleBoosted);reviewTrace(detail);
+}
+void crewSkillSampleInitialize(){
+ if(!crewSkillSampleEnabled()||crewSampleReady)return;
+ const char* mode=std::getenv("CS_CREW_SKILL_SAMPLE");if(!mode)mode="hero";crewSkillSampleReset(!std::strcmp(mode,"hero")?0:!std::strcmp(mode,"buff")?1:2);
+}
+bool crewSkillSampleTouch(int phase,int id,float x,float y){
+ if(!crewSkillSampleEnabled())return false;
+ static int pressed=-1;
+ if(phase==0)for(int i=0;i<4;++i)if(crewSampleButton(i).has(x,y)){pressed=id;if(!run.attacking)crewSkillSampleReset(i<3?i:crewSampleMode);return true;}
+ if(id==pressed){if(phase==2||phase==3)pressed=-1;return true;}return false;
+}
+void drawCrewSkillSample(){
+ if(!crewSkillSampleEnabled())return;crewSkillSampleMeasure();const float s=DX/640.f;
+ if(std::getenv("CS_CREW_SKILL_MATRIX")){
+  char title[160];std::snprintf(title,sizeof(title),"ALL SKILLS / hero %d / request %d / direct %d",curHero,crewMatrixRequest,crewMatrixDirect);
+  label(title,DX/2,DY-(int)(90*s),.52f,0xFFE2A2);return;
+ }
+ const char* modes[]={u8"\ud788\uc5b4\ub85c \uc2a4\ud0ac",u8"\ubc84\ud504",u8"\uc870\ud569",u8"\ub2e4\uc2dc \ubc30\uce58"};
+ label(u8"NPC \uc2a4\ud0ac \uc0d8\ud50c \u00b7 \uacf5\uaca9 \ubc84\ud2bc\uc73c\ub85c \ubc1c\ub3d9",DX/2,DY-(int)(84*s),.55f,0xFFE2A2);
+ for(int i=0;i<4;++i){const Box b=crewSampleButton(i);panel(b,i==crewSampleMode?0x395A59:0x182735,0xB99850);label(modes[i],b.x+b.w/2,b.y-(int)(6*s),.48f,0xFFE8C5);}
+ char info[192];std::snprintf(info,sizeof(info),u8"%s \u00b7 \ub2e4\uc74c \uacf5\uaca9 x%d \u00b7 %lld -> %lld",crewSampleMode==0?u8"\uc5d0\ubc18 *6":crewSampleMode==1?u8"\ucd08\ubcf4 \ucd1d\uc7a5 *1 -> \uac80":u8"\ud669\uae08\uc655 *6 -> \uc5d0\ubc18 *6",crewSampleMultiplier,crewSampleBase,crewSampleBoosted);
+ label(info,DX/2,DY-(int)(148*s),.46f,0xBEE6D5);
+}
+void crewSkillMatrixReview(const Layout& l);
+void combatFeelReview(const Layout& l);
+void crewSkillSampleReview(const Layout& l){
+ if(std::getenv("CS_COMBAT_FX_REVIEW")){combatFeelReview(l);return;}
+ if(std::getenv("CS_CREW_SKILL_MATRIX")){crewSkillMatrixReview(l);return;}
+ if(!std::getenv("CS_CREW_SKILL_SAMPLE_TEST"))return;
+ static int phase=0,frames=0;static bool heroSeen=false,buffVerified=false;
+ if(reviewCapturePending||phase==3)return;
+ if(phase==0){
+  bool fits=run.board.size()==(crewSampleMode?2:1);for(int i=0;i<(int)run.board.size();++i)fits=fits&&run.fits(run.board[i],i);
+  reviewTrace(fits?"PASS native sample NPCs placed without overlap":"FAIL sample placement");
+  const int expectedMultiplier=crewSampleMode&&!std::getenv("CS_CREW_SKILL_SAMPLE_REVERSE")?MergeBoard::InspireMul(MergeTrees::Star(crewSampleBuffer)):1;
+  reviewTrace(crewSampleMultiplier==expectedMultiplier&&crewSampleBoosted==crewSampleBase*expectedMultiplier?"PASS sample forecast applies the exact next-attack buff":"FAIL sample forecast buff");
+  reviewCapture("skill-sample-formation");phase=1;return;
+ }
+ if(phase==1){reviewTap(l.attack);reviewTrace(run.attacking?"PASS actual attack button starts sample combat":"FAIL sample attack input");phase=2;return;}
+ if(++frames>3000){reviewTrace("FAIL sample combat timeout");phase=3;return;}
+ if(crewSampleMode&&!buffVerified&&!run.shots.empty()){
+  long long queued=-1;for(const auto& shot:run.shots)if((crewSampleMode==1&&shot.block.family==Sword)||(crewSampleMode!=1&&shot.block.crew==61))queued=shot.damage;
+  buffVerified=queued==crewSampleBoosted;
+  reviewTrace(buffVerified?"PASS queued recipient damage includes native Inspire buff":"FAIL sample queued buff");
+  if(crewSampleMode==1)reviewCapture("skill-sample-buff");
+ }
+ if(crewSampleMode!=1&&!heroSeen&&!action.heroMotion.empty()&&action.kind==HEROSKILL&&action.time.elapsed>=action.heroStart){
+  heroSeen=true;reviewTrace(action.heroMotion.size()>1?"PASS NPC requests full native hero skill motion":"FAIL hero skill fell back to idle");reviewCapture("skill-sample-hero");
+ }
+ if(!run.attacking){
+  reviewTrace((crewSampleMode==1||heroSeen)&&(!crewSampleMode||buffVerified)&&run.nextShot==(int)run.shots.size()?"PASS sample resolves each NPC once including the buffed recipient":"FAIL incomplete skill sample");
+  reviewCapture("skill-sample-complete");reviewTrace("DONE crew skill sample");phase=3;
+ }
+}
+
+#include "CrewSkillMatrixReview.inc"
+
+#include "CombatFeelReview.inc"

@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+﻿#include "NativeSkillObjects.h"
+#include "Core.h"
 #include "Func.h"
 #include "Data.h"
 #include "AccountLevelModel.h"
@@ -3802,6 +3803,7 @@ NEXT:
 //플레이어가 몬스터를 공격하는
 int AttackEnemyCheck(int obj)
 {
+ if(nativeSkillObjectReplay)return nativeSkillObjectHit ? nativeSkillObjectHit(obj) : 0;
 	int i, j, rt = 0, count = 0;
 	int distance[ITEMOBJ - ENEMYUSEROBJ];
 	int sort[ITEMOBJ - ENEMYUSEROBJ];
@@ -6833,6 +6835,7 @@ static bool IsMidComboHit(int owner)
 
 void ActivateDebuf(OBJECT* pObj, int debufIdx, int frameValue, int owner)
 {
+ if(nativeSkillObjectReplay)return;
 	int obj;
 	bool newlyApplied;
 

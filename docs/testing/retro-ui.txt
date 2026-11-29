@@ -1,0 +1,36 @@
+Retro UI identity / 2026-11-29
+
+Direction: ultra-simple retro UI. Flat dark panels, one thin pixel outline,
+gray text, restrained color accents in content. Character/monster pixel density
+is the lobby icon reference; the castle is the maximum detail reference.
+No ornate frame texture, gradients, bevel stacks, bloom or radial icon halo.
+
+RetroUi::Dialog is the fixed modal geometry (560x530 at 640-wide, centered).
+DrawUiPopupFrame is the only popup border renderer. It analytically draws nine
+patches; corners and lines use the resolution's integer pixel unit independently
+of dialog width/height. DrawUiRetroSurface is a separate flat surface for buttons,
+HUD and list rows, so navigation art cannot become a modal frame.
+
+Shared fixed geometry: event/package details, notifications, resume/quit,
+departure, game over, castle upgrade confirmation, companion detail, equipment
+detail, treasure and currency purchase confirmations. Equipment's long stat
+list scrolls inside the fixed viewport. Legacy content windows call the same
+popup border. Fullscreen scrolling menu pages remain variable viewports.
+
+All 36 lobby shortcuts use 16x16 code-native pixel objects and a four-color
+palette. Objects have no surrounding button plate. Input retains its full hit
+area; held objects move one art pixel. A staggered brief pixel glint is the only
+idle effect. There are no new runtime images. Generated ornate image requests
+were superseded by the user's retro direction and were never imported.
+
+Validation: python tools/castles/verify_retro_ui.py
+Build target: proj.win32/Debug.win32/cs.exe (--exe can select another build)
+At 640x851 and 640x1408, 13 actual modal renderers share the exact same 560x530
+outer border; pixel samples verify both vertical edges at three heights.
+Also runs all 36 shortcut details / close / related menu input, independent
+scroll and page buttons, PVP clearance, and 19 castle / room scrolling reviews.
+Review fixtures are isolated from the player's saves and do not buy upgrades.
+
+Core has one environment-gated capture overlay for these actual renderers.
+Retro font metrics are used for measurement and drawing. Unsupported navigation
+arrows, stars and checkmarks are converted to ASCII rather than missing glyphs.

@@ -50,10 +50,10 @@ bool portraitAssembledSample(){return review&&run.stage==0&&std::getenv("CS_PORT
 float portraitCannonFootX(int c){
  if(review&&c==0&&std::getenv("CS_PORTRAIT_SAMPLE_ASSETS"))
   if(const char* foot=std::getenv("CS_PORTRAIT_SAMPLE_FOOT_X"))return (float)std::atof(foot);
- return PortraitCastleArt::CannonFootX[c];
+ return CastleTurrets::Of(c).foot;
 }
 int portraitHullImage(int c){
- const bool forced=(LobbyCastleDebugActive()&&LobbyCastleDebugInterior())||(review&&std::getenv("CS_PORTRAIT_INTERIOR"));
+ const bool forced=(LobbyCastleDebugActive()&&LobbyCastleDebugInterior())||campAllCrewPreview()||(review&&std::getenv("CS_PORTRAIT_INTERIOR"));
  return portraitLobbyWorld()&&!titleCampOnly&&popUpCnt==0&&(forced||starterInteriorReveal>=.999f)?PORTRAIT_INTERIOR_FIRST_IMG+c:PORTRAIT_CASTLE_FIRST_IMG+c;
 }
 PortraitCastleArt::Size portraitHullSize(int c){
@@ -128,7 +128,7 @@ void drawMountedPortraitGun(int img,const Box& b,const Box& hull,bool mirror,flo
  Box barrel={b.x+(int)((mirror?1:-1)*recoil),b.y,b.w,(int)(split*z)};
  turretPart(img,0,0,(int)dim.width,split,barrel,0,.5f,.5f,mirror);
 }
-TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,int barrel=1){
+TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,int barrel=-1){
  const Box b=castleCannonBox(l);
  if(c==0){
   const auto p=StarterCastleRig::cup(age);const float z=portraitCastleZoom(l);
@@ -137,19 +137,8 @@ TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,in
   return {mirror?DX-x:x,b.y-p.y*z};
  }
  const float left=siegeActive?DX-b.x-b.w:b.x;
- float x=left+b.w*.94f,y=b.y-b.h*.33f;
- if(c==1){x=left+b.w*.91f;y=b.y-b.h*.12f;}
- if(c==2){x=left+b.w*.12f;y=b.y-b.h*.12f;}
- if(c==6){
-  static const float portY[3]={.18f,.38f,.58f};
-  x=left+b.w*.98f;y=b.y-b.h*portY[std::max(0,std::min(2,barrel))];
- }
- if(c==8){x=left+b.w*.95f;y=b.y-b.h*(barrel%2?.43f:.13f);}
- if(c==10){x=left+b.w*(barrel%2?.78f:.48f);y=b.y-b.h*.07f;}
- if(c>=17){
-  const bool auxiliary=barrel<TurretAttack::burstCount(c)-1;
-  x=left+b.w*(auxiliary?.46f:.96f);y=b.y-b.h*(auxiliary?(barrel%2?.75f:.58f):.35f);
- }
+ const auto port=CastleTurrets::Muzzle(c,barrel);
+ float x=left+b.w*port.x,y=b.y-b.h*port.y;
  if(TurretAttack::kind(c)==TurretAttack::Rapid){
   const float a=std::max(0,age)*.32f+barrel*1.04719755f;
   x=left+b.w*(.94f+.012f*std::cos(a));
@@ -243,11 +232,6 @@ Box portraitInteriorBox(int castle,const Box& hull){
  // One destination rect prevents a one-pixel jump from independent rounding.
  (void)castle;return hull;
 }
-Box portraitHabitatBounds(int castle,const Box& hull){
- if(castle==0){const Box b=portraitInteriorBox(castle,hull);return {b.x+(int)(b.w*.14f),b.y-(int)(b.h*.46f),(int)(b.w*.70f),(int)(b.h*.28f)};}
- return {hull.x+(int)(hull.w*.16f),hull.y-(int)(hull.h*.25f),(int)(hull.w*.62f),(int)(hull.h*.57f)};
-}
-int portraitHabitatFloors(int castle){return castle==0?1:std::max(2,std::min(5,PortraitCastleArt::Sizes[castle].h/180));}
 void drawPortraitHabitatShell(int castle,const Box& hull){
  const bool forced=lobbyDepartureAge<0&&portraitHullImage(castle)==PORTRAIT_INTERIOR_FIRST_IMG+castle;
  const float reveal=forced?1.f:std::max(0.f,std::min(1.f,starterInteriorReveal));
@@ -275,7 +259,7 @@ void drawCastleHull(const Layout& l,bool combat){
  drawnPortraitWheelBaseline=hull.y-hull.h;drawnPortraitTurret=-1;
  if(!nativeTitleBodyOnly&&!portraitAssembledSample())drawPortraitFarWheels(c,hull,portraitCastleZoom(l),castleWheelTravel,siegeActive);
  drawnPortraitInterior=-1;
- if(portraitLobbyWorld()&&!titleCampOnly)drawPortraitHabitatShell(c,hull);
+ if(portraitLobbyWorld()&&!titleCampOnly){drawPortraitHabitatShell(c,hull);drawCastleResidents(l,c,hull);}   //바퀴와 포대보다 뒤
  else portraitImage(portraitHullImage(c),hull,siegeActive);
  if(portraitAssembledSample())return;
  if(!nativeTitleBodyOnly){
@@ -284,8 +268,8 @@ void drawCastleHull(const Layout& l,bool combat){
    const int count=PortraitCastleArt::WheelCount(c);for(int i=0;i<count;++i){const float at=PortraitCastleArt::WheelAt(c,i);
     RotateImage((int)sz.width,(int)sz.height,0,0,hull.x+(int)(hull.w*(siegeActive?1.f-at:at)),hull.y-hull.h-(int)(sz.height*z*.08f),false,(siegeActive?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f),0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
  }
- // The turret and its carriage remain an independent foreground layer in both views.
- drawCastleCannon(l,c,siegeActive);
+ // Lobby doorway and boarding actors belong behind the turret carriage.
+ if(combat||titleCampOnly||nativeTitleBodyOnly)drawCastleCannon(l,c,siegeActive);
 }
 
 Box lobbyBottomNav(){const float s=DX/640.f;return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}

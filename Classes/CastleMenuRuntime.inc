@@ -3,6 +3,7 @@
 #include "Data/CastleFacilities.h"
 #include "Data/InventoryCannonSprites.h"
 #include "Data/CastleUpgradeBlocks.h"
+#include "CastleRoomGrowth.h"
 namespace {
 int castleBrowse=0,castlePage=0,castleCategory=0,castleRow=0,castleModal=0;
 bool castleUpgradeIsRoom=false;
@@ -12,7 +13,7 @@ const char* castleMessage="";
 int CastleInventoryUsed() { int n=0; for(int i=0;i<GetMaxInven();++i) if(robin.inven[i].type!=EMPTY&&robin.inven[i].count>0) ++n; return n; }
 void CastleLabel(const char* s,int x,int y,int width,float z=0.7f) {
     SetFontColor(COLOR_WHITE);
-    CenterTextStrSolid(s,x,y,Min(z,width/Max(1.0f,StringWidth(s,1.0f))));
+    FittedTextStrSolid(s,x,y,width,22,z,CENTER);
 }
 void CastlePanel(int x,int y,int w,int h) { MemRect(x,y,w,h,0x111F33); MemRectFrame(x,y,w,h,0xB99343); }
 void CastleSaveChanges() {
@@ -37,7 +38,8 @@ int CastleInventoryCapacity(int c) { return InventorySlots(); }
 int CastleEquipmentCapacity(int c) { CastleProgressEnsure(); return CastleMenuModel::Equipment(robin.castleProgress,c,GridTestCellCnt(c)); }
 int CastleCannonDamagePercent(int c) {
     CastleProgressEnsure(); c=CastleMenuModel::ClampVisual(c);
-    return CastleArtillery::Of(c).damagePercent*CastleMenuModel::CannonDamageMultiplier(robin.castleProgress,c)/100;
+    if(GameModePolicy::merge(option.gameMode))return CastleMenuModel::CannonTurnPercent(c,CastleMenuModel::TurretLevel(robin.castleProgress,c))*(100+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage))/100;
+    return CastleArtillery::Of(c).damagePercent*CastleMenuModel::CannonDamageMultiplier(robin.castleProgress,c)/100*(100+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage))/100;
 }
 int CastleCannonCooldown(int c) {
     CastleProgressEnsure(); c=CastleMenuModel::ClampVisual(c);
@@ -49,9 +51,17 @@ int CastleVisualPartLevel(int c,int i) {
 }
 int CastleTeamBonus(int kind) {
     CastleProgressEnsure(); const auto& p=robin.castleProgress; int c=CastleMenuModel::Clamp(robin.castle);
-    return kind==0?CastleMenuModel::Attack(p,c)+CastleMenuModel::All(p,c):
+    const int rooms=CastleRoomGrowth::Bonus(p,robin.castle,kind==0?CastleRoomGrowth::HeroAttack:kind==1?CastleRoomGrowth::HeroHealth:CastleRoomGrowth::HeroDefense);
+    return rooms+(kind==0?CastleMenuModel::Attack(p,c)+CastleMenuModel::All(p,c):
         kind==1?CastleMenuModel::Health(p,c)+CastleMenuModel::All(p,c):
-        CastleMenuModel::Defense(p,c)+CastleMenuModel::All(p,c);
+        CastleMenuModel::Defense(p,c)+CastleMenuModel::All(p,c));
+}
+static int actualRoomPreview[19][CastleMenuModel::ActualRoomCapacity]={};
+static bool actualRoomPreviewSet[19]={};
+static int CastleMenuActualRoomLevel(int c,int r,bool preview){
+ if(!preview)return CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,r);
+ if(!actualRoomPreviewSet[c]){for(int i=0;i<CastleRoomGrowth::Count(c);++i)actualRoomPreview[c][i]=CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,i);actualRoomPreviewSet[c]=true;}
+ return actualRoomPreview[c][r];
 }
 static int castlePendingFacility=-1;
 static bool gCastleFacilityTab=true;
@@ -61,8 +71,9 @@ void CastleMenuOpen() { CastleProgressEnsure();
     if(DebugControlsOpen())LobbyCastleDebugCommand(TOUCH_FUNC_LOBBY_CASTLE_HIDE);
     castleBrowse=robin.castle;castlePage=castleModal=castleCategory=0;castleRow=3;castleMessage="";castlePanY=0;scY[MENU_CASTLE]=0;scAccelY=0;
     if(castlePendingFacility>=0){
-        const int row=castlePendingFacility==2?0:castlePendingFacility==3?1:castlePendingFacility==1?2:3;
-        gCastleFacilityTab=true;scY[MENU_CASTLE]=CastleUpgradeBlocks::PreviewHeight(DY)+72+row*(CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap);castlePendingFacility=-1;
+        const int effect=castlePendingFacility==0?CastleRoomGrowth::Income:castlePendingFacility==1?CastleRoomGrowth::HeroAttack:castlePendingFacility==2?CastleRoomGrowth::HeroHealth:CastleRoomGrowth::HeroDefense;
+        int row=0;for(int r=0;r<CastleRoomGrowth::Count(castleBrowse);++r)if(CastleRoomGrowth::Room(castleBrowse,r).effect==effect){row=r/2;break;}
+        gCastleFacilityTab=true;scY[MENU_CASTLE]=MergeRouletteCastleUpgradeHeight(castleBrowse)+12+60+CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap+CastleUpgradeBlocks::InteriorHeaderHeight+row*CastleUpgradeBlocks::InteriorRowHeight;castlePendingFacility=-1;
     }
 }
 bool CastleSelectDeparture(int c){
@@ -70,6 +81,19 @@ bool CastleSelectDeparture(int c){
 }
 
 bool CastleMenuCommand(int func) {
+    if(func>=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE&&func<TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE_END){
+        if(castleModal)return true;
+        CastleProgressEnsure();const int c=castleBrowse,r=func-TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE;
+        if(r>=CastleRoomGrowth::Count(c))return true;
+        if(DebugControlsOpen()&&LobbyCastleDebugActive()){
+            actualRoomPreview[c][r]=(CastleMenuActualRoomLevel(c,r,true)+1)%6;return true;
+        }
+        const int lv=CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,r);
+        if(c==robin.castle&&CastleMenuModel::Owned(robin.castleProgress,c)&&lv<5&&robin.gold>=CastleMenuModel::ActualRoomCost(c,lv)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){
+            castleUpgradeIsRoom=true;castleUpgradeCastle=c;castleUpgradePart=r;castleUpgradeLevel=lv;
+            castleUpgradePrice=CastleMenuModel::ActualRoomCost(c,lv);castleModal=4;
+        }return true;
+    }
     if(DebugControlsOpen() && LobbyCastleDebugActive()){
         const bool room=func>=TOUCH_FUNC_CASTLE_FACILITY_UPGRADE&&func<TOUCH_FUNC_CASTLE_FACILITY_UPGRADE+4;
         if(room || func==TOUCH_FUNC_CASTLE_NEW_UPGRADE){
@@ -86,6 +110,11 @@ bool CastleMenuCommand(int func) {
     if(func>=TOUCH_FUNC_CASTLE_FACILITY_UPGRADE && func<=TOUCH_FUNC_CASTLE_FACILITY_UPGRADE_END){
         if(castleModal)return true;
         CastleProgressEnsure();const int c=castleBrowse,i=func-TOUCH_FUNC_CASTLE_FACILITY_UPGRADE;if(c!=robin.castle)return true;
+        if(robin.castleProgress.version>=4){
+            const int effect=i==0?CastleRoomGrowth::Income:i==1?CastleRoomGrowth::HeroAttack:i==2?CastleRoomGrowth::HeroHealth:CastleRoomGrowth::HeroDefense;
+            for(int r=0;r<CastleRoomGrowth::Count(c);++r)if(CastleRoomGrowth::Room(c,r).effect==effect)return CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r);
+            return true;
+        }
         const int lv=CastleMenuModel::RoomLevel(robin.castleProgress,c,i);
         if(i<CastleFacilities::RoomCount && CastleMenuModel::Owned(robin.castleProgress,c) && lv<5 && robin.gold>=CastleMenuModel::UpgradeCost(c,lv,true) && !(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT)){
             castleUpgradeIsRoom=true;castleUpgradeCastle=c;castleUpgradePart=i;castleUpgradeLevel=lv;
@@ -124,7 +153,16 @@ bool CastleMenuCommand(int func) {
         }
         break;
     case TOUCH_FUNC_CASTLE_NEW_CONFIRM:
-        if(castleModal==2) {
+        if(castleModal==4){
+            castleModal=0;
+            if(!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&c==castleUpgradeCastle&&c==robin.castle&&
+                CastleMenuModel::ActualRoomLevel(p,c,castleUpgradePart)==castleUpgradeLevel&&
+                CastleMenuModel::ActualRoomCost(c,castleUpgradeLevel)==castleUpgradePrice&&
+                CastleMenuModel::UpgradeActualRoom(p,c,castleUpgradePart,robin.gold)){
+                CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges();castleMessage=u8"\ubc29 \uac15\ud654 \uc644\ub8cc";
+            }else castleMessage=u8"\ub808\ubca8\uacfc \uc794\uc561\uc744 \ub2e4\uc2dc \ud655\uc778\ud574\uc8fc\uc138\uc694.";
+        }
+        else if(castleModal==2) {
             castleModal=0; // Consume this confirmation before charging or saving.
             if(c==castleUpgradeCastle && (castleUpgradeIsRoom || castleRow==castleUpgradePart) &&
                (castleUpgradeIsRoom?CastleMenuModel::RoomLevel(p,c,castleUpgradePart):CastleMenuModel::TurretLevel(p,c))==castleUpgradeLevel &&

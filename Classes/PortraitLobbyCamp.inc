@@ -1,9 +1,11 @@
+#include "Data/CastleNativeEntrances.h"
 // Resting party is sourced from actual inventory, never the combat-review roster.
 int campDrawnCrew[3]={-1,-1,-1},campDrawnCrewCount=0,campFireFrame=0;
-int campReviewScenario=-1;
+int campReviewScenario=-1,campNativeReviewStage=-1;
 std::vector<LobbyCamp::Owned> portraitCampOwned(){
  std::vector<LobbyCamp::Owned> owned;
  if(titleCampOnly)return owned;
+ if(campAllCrewPreview()){for(int id=0;id<64;++id)owned.push_back({id,MergeTrees::Star(id),1});return owned;}
  if(review&&(std::getenv("CS_PORTRAIT_CAMP_REVIEW")||std::getenv("CS_BASE_CAMP_REVIEW"))&&campReviewScenario>=0){
   if(campReviewScenario==1)owned.push_back({0,MergeTrees::Star(0),1});
   if(campReviewScenario>=2)for(int id:{0,5,17,38,63})owned.push_back({id,MergeTrees::Star(id),1});
@@ -14,19 +16,37 @@ std::vector<LobbyCamp::Owned> portraitCampOwned(){
  }
  return owned;
 }
-// The atlas supplies only a pooled render quad; flames, embers and falloff are continuous shader effects.
-void DrawLobbyCampFire(float x,float y,float scale,float time,bool foreground){
- const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- GetSpriteIndex(img);
- if(getSpriteIdx==totalRenderCnt){
-  renderSprite[getSpriteIdx]=cocos2d::Sprite::createWithTexture(sprite[img]->getTexture());renderSprite[getSpriteIdx]->retain();renderSpriteIndex[getSpriteIdx]=getSpriteTexture;
-  if(sameRenderSpriteCur[img]<3000)sameRenderSpriteArr[img][sameRenderSpriteCur[img]]=totalRenderCnt;
-  ++sameRenderSpriteMax[img];++sameRenderSpriteCur[img];++totalRenderCnt;
+// The four authored pixel flames share their original stone/log base.
+struct CampEmber {float birth,life,offset,speed,drift;int size;};
+std::vector<CampEmber> campEmbers;
+unsigned campEmberSeed=0x72a41u;int campEmbersEmitted=0;
+float campEmberNext=-1,campEmberClock=-1;
+unsigned campEmberRandom(){campEmberSeed^=campEmberSeed<<13;campEmberSeed^=campEmberSeed>>17;campEmberSeed^=campEmberSeed<<5;return campEmberSeed;}
+float campEmberUnit(){return (campEmberRandom()&65535)/65535.f;}
+void drawCampEmbers(float x,float y,float scale,float time){
+ if(campEmberClock<0||time<campEmberClock||time-campEmberClock>2){campEmbers.clear();campEmberNext=time+.12f;}
+ campEmberClock=time;
+ if(time>=campEmberNext){
+  const int count=campEmberRandom()%3==0?2:1;
+  for(int i=0;i<count;++i){campEmbers.push_back({time,.65f+campEmberUnit()*.65f,(campEmberUnit()-.5f)*18,35+campEmberUnit()*29,(campEmberUnit()-.5f)*25,2+(int)(campEmberRandom()%2)});++campEmbersEmitted;}
+  campEmberNext=time+.18f+campEmberUnit()*.30f;
  }
- auto* sp=renderSprite[getSpriteIdx];sp->setTexture(sprite[img]->getTexture());sp->setTextureRect(cocos2d::Rect(0,0,64,64));
- sp->setAnchorPoint({.5f,0});sp->setPosition({x,y-18*scale});sp->setScaleX(180*scale/64);sp->setScaleY(170*scale/64);
- sp->setFlippedX(false);sp->setFlippedY(false);sp->setRotation(0);sp->setColor(cocos2d::Color3B::WHITE);sp->setOpacity(255);
- sp->setBlendFunc({GL_SRC_ALPHA,GL_ONE});ApplyLobbyFireEffect(sp,time,foreground);AfterSpriting(sp);
+ campEmbers.erase(std::remove_if(campEmbers.begin(),campEmbers.end(),[&](const CampEmber& e){return time-e.birth>=e.life;}),campEmbers.end());
+ const int alpha=m_lgrpAlpha;SolidRects batch;
+ for(const auto& e:campEmbers){const float age=time-e.birth,t=age/e.life;
+  const int z=std::max(1,(int)(e.size*scale));
+  SetAlpha((int)(alpha*(1-t)));
+  MemRect((int)(x+(e.offset+e.drift*age+std::sin(age*7+e.offset)*3)*scale),(int)(y+(32+e.speed*age)*scale),z,z,t<.3f?0xFFD36B:0xE78036);
+ }
+ SetAlpha(alpha);
+}
+void DrawLobbyCampFire(float x,float y,float scale,float time,bool foreground){
+ if(!foreground)return;
+ const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ campFireFrame=((int)(time*9)+(int)(time*2)%3)%4;
+ const float z=63*scale/64.f;
+ DrawImage(64,41,campFireFrame*64,0,x-32*z,y+64*z,false,false,false,false,false,z,sprite[img],img);
+ drawCampEmbers(x,y,scale,time);
 }
 int campInteriorCount=0,campOutsideCount=0;bool campFireDrawn=false,campHeroInside=false;
 float campHeroX=0,campPatrolX[3]={},campPatrolY[3]={};
@@ -45,31 +65,175 @@ void captureLobbyDeparture(){
  for(int i=0;i<4;++i){lobbyRecallX[i]=campOutsidePosition(l,i);lobbyRecallY[i]=l.ground+20*l.scale;}
  lobbyRecallX[0]=campHeroX;
  for(int i=0;i<3;++i)if(campPatrolX[i]>0)lobbyRecallX[i+1]=campPatrolX[i];
- starterInteriorReveal=1;
 }
-bool campRoomClip(const Layout& l,Box& room,int slot){
- if(run.stage!=0||starterInteriorReveal<=0)return false;
- const int c=std::max(0,std::min(18,run.stage));const Box window=portraitHabitatBounds(c,portraitCastleBox(l));const int floors=portraitHabitatFloors(c);
- const int floor=slot%floors,rank=slot/floors;
- room={window.x+(int)(window.w*(rank%2?.62f:.30f)),window.y-(floor+1)*window.h/floors+(int)(5*l.scale),window.w,window.h/floors};
- if(c==0)room.x=window.x+(int)(window.w*(.30f+.20f*(slot%4)));
- clipX=std::max(clipX,window.x);clipX2=std::min(clipX2,window.x+window.w);
- clipY=std::min(clipY,window.y);clipY2=std::max(clipY2,window.y-window.h);
- return clipX2>clipX&&clipY>clipY2&&starterInteriorReveal>0;
+//---- 성 안의 동료 ----
+//
+//실내가 보일 때는 밖에서 걷는 사람을 뺀 보유 동료 모두가 방에 선다. 방 자리는 실내 그림의 방 상자
+//(CastleInteriorParts, 그림 픽셀)를 그대로 쓴다. 한 방에 앞뒤 두세 줄까지 서고, 방이 모자란 작은 성은
+//남은 사람이 성 앞 바닥에 선다. 디버그의 "동료 전원"은 64명을 모두 가진 것으로 친다.
+int campResidentCount=0,campResidentHidden=0,campResidentRooms=0;
+std::vector<int> campResidentIds(){
+ const auto owned=portraitCampOwned();const auto outside=LobbyCamp::highestOwned(owned);
+ const int indoor=run.stage==0&&outside.size()>=2?1:0;
+ std::vector<LobbyCamp::Owned> inside;
+ for(const auto& item:owned){
+  if(item.id<0||item.id>=64||item.level<=0||item.star<=0)continue;
+  bool skip=false;
+  for(int i=indoor;i<(int)outside.size();++i)skip|=outside[i].id==item.id;
+  for(const auto& q:inside)skip|=q.id==item.id;
+  if(!skip)inside.push_back(item);
+ }
+ std::sort(inside.begin(),inside.end(),[](const LobbyCamp::Owned& a,const LobbyCamp::Owned& b){return a.star!=b.star?a.star>b.star:a.id<b.id;});
+ std::vector<int> ids;for(const auto& q:inside)ids.push_back(q.id);
+ return ids;
 }
-void campCrewSprite(int id,int motion,float x,float foot,float height,int dir){
+void drawCastleResidents(const Layout& l,int castle,const Box& hull){
+ campResidentCount=campResidentHidden=campResidentRooms=0;
+ if(drawnPortraitInterior<0||titleCampOnly||active||nativeTitleIsolate||siegeActive)return;
+ const auto ids=campResidentIds();if(ids.empty())return;
+ const float s=l.scale;
+ struct Room {float x,top,w,h;int cols,rows;std::vector<int> who;bool ground;};
+ std::vector<Room> rooms;
+ const float k=hull.w/(2.f*std::max(1,PortraitCastleArt::Sizes[castle].w));   //실내 그림 픽셀 -> 화면
+ for(int i=CastleInteriorParts::Begin(castle);i<CastleInteriorParts::End(castle);++i){
+  const auto& p=CastleInteriorParts::Parts[i];
+  if(!p.structure)rooms.push_back({hull.x+p.x*k,hull.y-p.y*k,p.w*k,p.h*k,1,1,{},false});
+ }
+ if(rooms.empty())return;
+ //넉넉한 간격부터 시작해, 모두 들어갈 때까지 좁힌다.
+ float slot=30*s;
+ for(float step:{30.f,25.f,20.f}){
+  slot=step*s;int capacity=0;
+  for(auto& r:rooms){
+   r.rows=std::max(1,std::min(step<26?3:2,(int)(r.h/(26*s))));
+   r.cols=std::max(1,(int)((r.w-8*s)/slot));capacity+=r.cols*r.rows;
+  }
+  if(capacity>=(int)ids.size())break;
+ }
+ const float yard=l.ground+34*s;
+ Room ground={hull.x+10*s,yard+80*s,hull.w-20*s,80*s,std::max(1,(int)((hull.w-20*s)/slot)),2,{},true};
+ for(int id:ids){
+  Room* best=nullptr;float fill=2;
+  for(auto& r:rooms){const int cap=r.cols*r.rows;if((int)r.who.size()>=cap)continue;
+   const float f=(r.who.size()+.5f)/cap;if(f<fill){fill=f;best=&r;}}
+  if(!best&&(int)ground.who.size()<ground.cols*ground.rows)best=&ground;
+  if(best)best->who.push_back(id);else ++campResidentHidden;
+ }
+ rooms.push_back(ground);
+ //긴 누름의 둥근 창으로 보는 동안에는 창 안에 든 사람만 그린다.
+ const bool lens=starterInteriorFinger>=0&&starterInteriorAxis!=2&&starterInteriorReveal<.999f&&lobbyDepartureAge<0&&!campAllCrewPreview();
+ const float radius=(72.f+48.f*std::min(1.f,starterInteriorHeld/3.f))*s;
+ const bool open=portraitHullImage(castle)==PORTRAIT_INTERIOR_FIRST_IMG+castle&&lobbyDepartureAge<0;
+ const float shown=open?1.f:std::max(0.f,std::min(1.f,starterInteriorReveal));
+ const int alpha=m_lgrpAlpha,cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
+ for(const auto& r:rooms){
+  const int n=(int)r.who.size();if(!n)continue;
+  if(!r.ground)++campResidentRooms;
+  const int used=(n+r.cols-1)/r.cols;
+  const float left=r.x+4*s,usable=std::max(slot,r.w-8*s);
+  const float floor=r.ground?yard:r.top-r.h+r.h*.05f+2*s;
+  const float rise=r.ground?20*s:std::min(15*s,r.h*.15f);
+  const float height=std::min(46*s,r.ground?46*s:r.h*.55f)*std::max(.8f,std::min(1.f,slot/(30*s)));
+  for(int row=used-1;row>=0;--row){   //뒷줄부터
+   const int inRow=std::min(r.cols,n-row*r.cols);const float pitch=usable/inRow;
+   for(int col=0;col<inRow;++col){
+    const int id=r.who[row*r.cols+col];
+    const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+    if(cmf<0||cmf>=MAXCMF)continue;
+    if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+    float x=left+pitch*(col+.5f)+(row%2?pitch*.22f:-pitch*.04f);
+    const float foot=floor+row*rise;
+    //옆이 비어 있으면 걷는 그림이 있는 사람은 제 자리 둘레를 거닌다.
+    const float roam=std::max(0.f,std::min(16*s,(pitch-slot)*.5f));
+    const float phase=ticks*.018f+id*1.7f;
+    const int walk=roam>3*s?crewWalkMotion(id,ticks/7+id*3):-1;
+    if(walk>=0)x+=roam*std::sin(phase);
+    const int idle=crewIdleMotion(id,ticks/8+id*3);
+    int motion=walk>=0?walk:idle>=0?idle:crewPos[npc*5];
+    if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
+    const int dir=walk>=0?(std::cos(phase)>=0?RIGHT:LEFT):(id%2?LEFT:RIGHT);
+    ++campResidentCount;
+    if(lens){
+     const float dx=x-starterInteriorTouchX,dy=foot+height*.5f-starterInteriorTouchY;
+     if(dx*dx+dy*dy>radius*radius)continue;
+    }
+    const auto* stand=cmfMotionImgSize[cmf]+crewPos[npc*5]*4;
+    const float z=std::min(height/std::max(42,(int)stand[3]),(r.ground?80*s:r.h*.8f)/std::max(1,(int)stand[3]));
+    if(!r.ground){
+     clipX=std::max(cx,(int)r.x);clipX2=std::min(cx2,(int)(r.x+r.w));
+     clipY=std::min(cy,(int)r.top);clipY2=std::max(cy2,(int)(r.top-r.h));
+    }
+    if(clipX2>clipX&&clipY>clipY2){SetAlpha((int)(alpha*shown));DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,z);}
+    clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
+   }
+  }
+ }
+ SetAlpha(alpha);
+}
+void campCrewSprite(int id,int motion,float x,float foot,float height,int dir,bool shadow=true){
  const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];if(cmf<0||cmf>=MAXCMF)return;
  if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
  if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
- const auto* b=cmfMotionImgSize[cmf]+motion*4;DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,height/std::max(1,(int)b[3]));
+ const auto* b=cmfMotionImgSize[cmf]+motion*4;const float z=height/std::max(1,(int)b[3]);
+ if(shadow)DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,z);else DrawCmfDetail(cmf,motion,(int)x,(int)foot,dir,z,0,false);
 }
-void campHeroSprite(float x,float foot,float height,bool running,int dir){
+void campHeroSprite(float x,float foot,float height,bool running,int dir,bool shadow=true){
  if(hero.cmf<0||hero.cmf>=MAXCMF)return;if(cmfLoaded[hero.cmf]!=hero.cmf)CmfRead(hero.cmf,hero.cmf);
  int motion=running?GetHeroLoopMotion(hero.cmf,HEROLOOP_RUN,ticks/2):GetHeroLoopMotion(hero.cmf,HEROLOOP_WALK,ticks/5);
- if(motion<0||titleCampOnly||(lobbyDepartureAge>=0&&BaseCamp::recall(lobbyDepartureAge,0)>=.995f))motion=heroNeutralMotion(hero);
- const auto* b=cmfMotionImgSize[hero.cmf]+motion*4;DrawPlayer(&hero,motion,(int)x,(int)foot,dir,height/std::max(1,(int)b[3]),0,false,true);
+ if(motion<0||titleCampOnly)motion=heroNeutralMotion(hero);
+ const auto* b=cmfMotionImgSize[hero.cmf]+motion*4;DrawPlayer(&hero,motion,(int)x,(int)foot,dir,height/std::max(1,(int)b[3]),0,false,shadow);
+}
+//---- 출정 탑승: 뛰어와서, 뛰어올라, 성문으로 들어간다 ----
+//
+//크기는 줄이지 않는다. 성의 문 자리에 아치 성문이 열리고, 문 안으로 들어간 몸만 아치에 잘려 어두워진다.
+int campBoardedCount=0;float campBoardHeight=0,campBoardRise=0;   //검증용
+Box campGateBox(const Layout& l){
+ const Box hull=portraitCastleBox(l);const auto& d=CastleEntrance::Doors[std::max(0,std::min(18,run.stage))];
+ return {hull.x+(int)(hull.w*d.x/(float)d.sourceW),hull.y-(int)(hull.h*d.y/(float)d.sourceH),
+  std::max(1,(int)(hull.w*d.w/(float)d.sourceW)),std::max(1,(int)(hull.h*d.h/(float)d.sourceH))};
+}
+int campDoorSlot=0;
+void drawCampDoorPatch(const Box& g,int sx,int sw,float x,float width,int color=0xFFFFFF){
+ if(width<=0||sw<=0)return;
+ static cocos2d::Texture2D* texture=nullptr;
+ if(!texture)texture=cocos2d::Director::getInstance()->getTextureCache()->addImage("res/castle-native-entrances.png");
+ if(!texture)return;
+ static std::vector<cocos2d::Sprite*> quads;
+ if(campDoorSlot>=(int)quads.size()){auto* q=cocos2d::Sprite::createWithTexture(texture);q->retain();quads.push_back(q);}
+ auto* q=quads[campDoorSlot++];const auto& d=CastleEntrance::Doors[std::max(0,std::min(18,run.stage))];
+ const float left=std::max(x,(float)clipX),right=std::min(x+width,(float)clipX2),upper=std::min((float)g.y,(float)clipY),lower=std::max((float)(g.y-g.h),(float)clipY2);
+ if(right<=left||upper<=lower)return;
+ q->setTextureRect({sx+(left-x)*sw/width,d.atlasY+(g.y-upper)*d.atlasH/g.h,(right-left)*sw/width,(upper-lower)*d.atlasH/g.h});q->setAnchorPoint({0,1});
+ q->setPosition({left,upper});q->setScaleX(width/sw);q->setScaleY(g.h/(float)d.atlasH);
+ q->setColor({(unsigned char)(color>>16),(unsigned char)(color>>8),(unsigned char)color});q->setOpacity(m_lgrpAlpha*255/32);
+ AuditDrawnTexture(texture);q->visit();
+}
+void drawCampGateBack(const Box& g,float show){
+ campDoorSlot=0;if(show<=0)return;
+ const auto& d=CastleEntrance::Doors[std::max(0,std::min(18,run.stage))];
+ drawCampDoorPatch(g,d.atlasX+CastleEntrance::HoleOffset,d.atlasW,(float)g.x,(float)g.w,0x100E14);
+}
+void drawCampGateDoors(const Box& g,float show,float open){
+ if(show<=0)return;
+ const auto& d=CastleEntrance::Doors[std::max(0,std::min(18,run.stage))];
+ // Open passages stay open; closed doors retain their own authored leaves.
+ if(d.passage)return;
+ const int half=d.atlasW/2;const float left=g.w*half/(float)d.atlasW,right=g.w-left,fold=1.f-.90f*open;
+ drawCampDoorPatch(g,d.atlasX,half,(float)g.x,left*fold);
+ drawCampDoorPatch(g,d.atlasX+half,d.atlasW-half,g.x+g.w-right*fold,right*fold);
+}
+struct CampBoard {float x,y,alpha,size;bool ground,gate;int dir;};
+CampBoard campBoard(float t,float from,float ground,float doorX,float doorFoot,float s){
+ const float side=from>doorX?1.f:-1.f,takeoff=doorX+side*std::min(64*s,std::abs(from-doorX));
+ CampBoard b={doorX,doorFoot,1,1,false,false,side>0?LEFT:RIGHT};
+ if(t<BaseCamp::BoardRun){const float q=t/BaseCamp::BoardRun;b.x=from+(takeoff-from)*q;b.y=ground;b.ground=true;}
+ else if(t<BaseCamp::BoardJump){const float q=(t-BaseCamp::BoardRun)/(BaseCamp::BoardJump-BaseCamp::BoardRun);
+  b.x=takeoff+(doorX-takeoff)*q;b.y=ground+(doorFoot-ground)*q+4*q*(1-q)*58*s;}
+ else{const float q=(t-BaseCamp::BoardJump)/(1.f-BaseCamp::BoardJump);b.gate=true;b.size=1.f-.08f*q;b.alpha=1.f-BaseCamp::ease(q,.30f,1.f);}
+ return b;
 }
 void drawPortraitLobbyCamp(const Layout& l){
+ campBoardedCount=0;campBoardHeight=0;
  campDrawnCrewCount=campInteriorCount=campOutsideCount=0;campFireDrawn=campHeroInside=false;for(int& id:campDrawnCrew)id=-1;
  if(active||nativeTitleIsolate||siegeActive)return;
  const auto selected=LobbyCamp::highestOwned(portraitCampOwned());const float s=l.scale;const Box hull=portraitCastleBox(l);
@@ -85,37 +249,57 @@ void drawPortraitLobbyCamp(const Layout& l){
   turretPart(img,0,41,64,23,{(int)(center-32*z),(int)(foot-10*s+23*z),(int)(64*z),(int)(23*z)});
   DrawLobbyCampFire(center,foot-10*s,s,ticks/60.f,true);campFireDrawn=true;restore();return;
  }
- const float doorX=hull.x+hull.w*.44f,doorFoot=hull.y-hull.h*(run.stage==0?.82f:.79f);
- const float heroRecall=BaseCamp::recall(lobbyDepartureAge,0);
- if(!departing||heroRecall<.995f){
-  campHeroX=departing?lobbyRecallX[0]*(1-heroRecall)+doorX*heroRecall:campOutsidePosition(l,0);
-  const float y=departing?(lobbyRecallY[0]+l.ground-lobbyRecallGround)*(1-heroRecall)+doorFoot*heroRecall:foot;
-  const int dir=departing?(lobbyRecallX[0]>doorX?LEFT:RIGHT):(std::cos(ticks/60.f*.62f)<0?LEFT:RIGHT);
-  SetAlpha(departing?(int)(32*(1-BaseCamp::ease(heroRecall,.84f,1.f))):32);
-  campHeroSprite(campHeroX,y,88*s*(1-.5f*heroRecall),departing,dir);SetAlpha(32);
- }else{Box room;if(campRoomClip(l,room,3)){campHeroSprite(room.x,room.y,2*std::min(34*s,room.h*.78f),false,RIGHT);campHeroInside=true;}restore();}
+ //첫 성은 그림의 문 자리. 큰 성은 문 그림의 위치가 제각각이라 바퀴 위 바닥 판(데크) 높이에 성문을 낸다.
+ const float fireX=std::min(DX-76*s,std::max(400*s,hull.x+hull.w+76*s)),fireY=foot-10*s;
+ const float fireVisibility=departing?1.f-BaseCamp::ease(lobbyDepartureAge,.55f,1.25f):1.f;
+ if(fireVisibility>0){
+  SetAlpha((int)(32*fireVisibility));
+  const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);const float z=63*s/64.f;
+  if(sprite[img])DrawImage(64,23,0,41,fireX-32*z,fireY+23*z,false,false,false,false,false,z,sprite[img],img);
+  SetAlpha(32);campFireDrawn=true;
+ }
+ const Box gate=campGateBox(l);
+ const float doorX=gate.x+gate.w*.5f,doorFoot=gate.y-gate.h;
+ const float show=BaseCamp::gateShow(lobbyDepartureAge),open=BaseCamp::gateOpen(lobbyDepartureAge);
+ drawCampGateBack(gate,show);
+ //문 안으로 들어가는 몸은 아치 안쪽만 그린다.
+ const auto throughGate=[&](){const Box hole=gate;
+  clipX=std::max(cx,hole.x);clipX2=std::min(cx2,hole.x+hole.w);clipY=std::min(cy,hole.y);clipY2=std::max(cy2,hole.y-hole.h);};
+ const float heroAt=BaseCamp::boarding(lobbyDepartureAge,0);
+ if(!departing){
+  campHeroX=campOutsidePosition(l,0);
+  campHeroSprite(campHeroX,foot,88*s,false,std::cos(ticks/60.f*.62f)<0?LEFT:RIGHT);
+ }else if(heroAt<1.f){
+  const CampBoard b=campBoard(heroAt,lobbyRecallX[0],lobbyRecallY[0]+l.ground-lobbyRecallGround,doorX,doorFoot,s);
+  campHeroX=b.x;campBoardHeight=88*s*b.size;campBoardRise=std::max(campBoardRise,b.y-foot);
+  if(b.gate)throughGate();
+  SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,88*s*b.size,b.ground,b.dir,b.ground);SetAlpha(32);restore();
+ }else{campHeroInside=true;++campBoardedCount;}
  for(int i=0;i<(int)selected.size();++i){
-  const int id=selected[i].id;const bool resident=i<indoor;const float q=resident?1.f:BaseCamp::recall(lobbyDepartureAge,i+1);
-  const bool entered=resident||(departing&&q>=.995f);
-  if(entered){
-   Box room;if(campRoomClip(l,room,i)){
-    const float x=room.x+std::sin(ticks/70.f+i)*5*s;
-    campCrewSprite(id,crewIdleMotion(id,ticks/8+i*3),x,room.y,2*std::min(32*s,room.h*.75f),RIGHT);
-    ++campInteriorCount;campDrawnCrew[campDrawnCrewCount++]=id;
-   }restore();
+  const int id=selected[i].id;const bool resident=i<indoor;const float at=resident?1.f:BaseCamp::boarding(lobbyDepartureAge,i+1);
+  if(departing&&!resident&&at>=1.f){++campBoardedCount;continue;}   //성 안으로 들어갔다
+  if(resident){
+   //방 안의 사람은 drawCastleResidents 가 그렸다. 여기서는 셋 중 안에 있는 한 명으로만 센다.
+   if(drawnPortraitInterior>=0)campDrawnCrew[campDrawnCrewCount++]=id;
   }else{
    const int actor=i+1;const float from=departing?lobbyRecallX[actor]:campOutsidePosition(l,actor);
-   float x=departing?from*(1-q)+doorX*q:from;
-   const float y=departing?(lobbyRecallY[actor]+l.ground-lobbyRecallGround)*(1-q)+doorFoot*q:foot;
+   CampBoard b={from,foot,1,1,true,false,RIGHT};
+   if(departing)b=campBoard(at,from,lobbyRecallY[actor]+l.ground-lobbyRecallGround,doorX,doorFoot,s);
+   float x=b.x;const float y=b.y;
    const int walk=crewWalkMotion(id,departing?ticks/2+i*3:ticks/6+i*3);
    const bool walking=walk>=0;
-   // Characters without native walking frames rest in place, then hop back on recall.
+   // Characters without native walking frames rest in place, then hop while boarding.
    if(!walking&&!departing)x=std::max(campPatrolLeft(l),std::min(campPatrolRight(l),from-campPatrolAmplitude(l)*BaseCamp::wander(ticks/60.f,actor)));
-   const int dir=departing?(from>doorX?LEFT:RIGHT):(std::cos(ticks/60.f*.62f+actor*2.1f)<0?LEFT:RIGHT);
-   SetAlpha(departing?(int)(32*(1-BaseCamp::ease(q,.84f,1.f))):32);
-   campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks/8+i*3),x,y+(departing&&!walking?std::abs(std::sin(ticks*.6f))*3*s:0),63*s*(1-.5f*q),dir);SetAlpha(32);
+   const int dir=departing?b.dir:(std::cos(ticks/60.f*.62f+actor*2.1f)<0?LEFT:RIGHT);
+   if(b.gate)throughGate();
+   SetAlpha((int)(32*b.alpha));
+   campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks/8+i*3),x,y+(departing&&!walking&&b.ground?std::abs(std::sin(ticks*.6f))*3*s:0),63*s*b.size,dir,b.ground);
+   SetAlpha(32);restore();
    campPatrolX[i]=x;campPatrolY[i]=y;++campOutsideCount;campDrawnCrew[campDrawnCrewCount++]=id;
   }
  }
  restore();
+ campInteriorCount=campResidentCount;
+ drawCampGateDoors(gate,show,open);
+ if(fireVisibility>0){SetAlpha((int)(32*fireVisibility));DrawLobbyCampFire(fireX,fireY,s,ticks/60.f,true);SetAlpha(32);}
 }

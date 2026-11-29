@@ -3,6 +3,8 @@
 #include "Func.h"
 #include "Text.h"
 #include "Data/CastleFacilities.h"
+#include "CastleRoomGrowth.h"
+#include "Data/MergeTreeData.h"
 #include "NativeGearIcons.h"
 #include <deque>
 namespace { std::deque<ITEM> inventoryOverflow; }
@@ -1716,10 +1718,10 @@ long long CastleIncomePerHour(void)
 	const long long base = INCOME_PER_MIN + (long long)INCOME_PER_CREW * crew;
 
 	return base * 60 * (100 + CastleBonusOf(CPE_INCOME_PCT)) / 100
-        * (100+CastleFacilities::Bonus(robin.castleProgress,robin.castle,false))/100;
+        * (100+CastleFacilities::Bonus(robin.castleProgress,robin.castle,false)+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Income))/100;
 }
 int CastleEnergyRecoverySeconds(void){
- const int bonus=CastleFacilities::Bonus(robin.castleProgress,robin.castle,true);
+ const int bonus=CastleFacilities::Bonus(robin.castleProgress,robin.castle,true)+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::EnergyRecovery);
  return Max(1,HEARTTIME*100/(100+bonus));
 }
 bool CastleProductionReview(){
@@ -1787,7 +1789,7 @@ void CastleProductionRebase(long long oldGoldPerHour,int oldEnergySeconds,long l
 //금고 상한. 생산 시설이 올린다.
 long long CastleIncomeCap(void)
 {
-	return (long long)INCOME_CAP_BASE * (100 + CastleBonusOf(CPE_INCOME_CAP_PCT)) / 100 * (100+CastleFacilities::StorageBonus(robin.castleProgress,robin.castle))/100;
+	return (long long)INCOME_CAP_BASE * (100 + CastleBonusOf(CPE_INCOME_CAP_PCT)) / 100 * (100+CastleFacilities::StorageBonus(robin.castleProgress,robin.castle)+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Storage))/100;
 }
 
 //지금 금고에 쌓여 있는 양. 마지막으로 걷은 뒤 흐른 시간으로 센다.
@@ -2725,7 +2727,7 @@ long long GetCrewPower(int detail, int lv)
 	//작은 값이 제자리걸음 하지 않게. 장비(GetEquipValue)와 같은 규칙이다.
 	return Max(base + (lv - 1),
 		RoundDiv(base * CrewLevelMul(
-			GetItemStar(ITEM_CREW, detail, GRADE_NORMAL), lv), 100));
+			GetItemStar(ITEM_CREW, detail, GRADE_NORMAL), lv), 100))*(100+CastleRoomGrowth::CrewBonus(robin.castleProgress,robin.castle,MergeTrees::Role(detail)))/100;
 }
 
 //==========================================================================

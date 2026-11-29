@@ -2,6 +2,7 @@
 
 #ifndef _DEF_IMG_H_
 #define _DEF_IMG_H_
+#include "../Data/CastleInteriorParts.h"
 
 typedef enum _imgDef {
 	//이미지 효과 디파인
@@ -944,6 +945,8 @@ typedef enum _imgDef {
 	PORTRAIT_INTERIOR_LAST_IMG=PORTRAIT_INTERIOR_FIRST_IMG+18,
 	PORTRAIT_CAMPFIRE_IMG,
 	PORTRAIT_DEMON_HEART_IMG,
+	CASTLE_INTERIOR_PART_FIRST_IMG,
+	CASTLE_INTERIOR_PART_LAST_IMG=CASTLE_INTERIOR_PART_FIRST_IMG+CastleInteriorParts::Count-1,
 	TOTALIMG,
 #ifdef GAMELOGWRITE
 	MAXRENDERCNT = TOTALIMG * 100,

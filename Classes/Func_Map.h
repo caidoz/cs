@@ -63,6 +63,7 @@ void SetRoom_Demo(void);
 void SetRoom_Quest(void);
 void AddPlayer(OBJECT *);
 void AddObject(OBJECT *, OBJECT *, int);
+void AddObject(OBJECT* owner, int motionEvent);
 void SetCamera(void);
 void PopTalk(void);
 

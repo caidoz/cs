@@ -1,0 +1,49 @@
+Integrated battle modes
+
+option.gameMode is the runtime selector. TURNRPG=0 and ACTIONRPG=1 retain their
+existing persisted IDs; DEFENSERPG=2 is appended in GameModePolicy.h. OPTION
+layout is unchanged. Generated BuildConfig.h is not edited.
+
+Ordinary lobby Fight explicitly enters TURNRPG. Both modes share the castle,
+crew board, roulette, approved art and native skill-object replay. Defense runs
+its own realtime clock and enemies; TURNRPG keeps the queued ally/enemy turns.
+PVP continues to use its original single enemy-castle siege in turn mode.
+
+Event integration API (Func_MergeRoulette.h):
+ MergeRouletteSetDefenseEventAvailable(eventId, true);
+ MergeRouletteBeginDefenseEvent(eventId);
+ MergeRouletteSetDefenseEventAvailable(eventId, false);
+
+Availability defaults to off. An enabled event exposes the lobby defense badge;
+the badge uses the same guarded event API. The event controller is responsible
+for applying its live schedule/eligibility through availability. No event is
+scheduled or enabled by this implementation. An expired/unmatched event cannot
+start; an active battle cannot have its mode switched under it.
+
+MergeRouletteBeginMode(TURNRPG/DEFENSERPG, resume) is the explicit internal entry.
+MergeRouletteBegin() also honors option.gameMode==DEFENSERPG. Pending mode is
+retained during lobby departure. Defense ignores turn resume data, does not
+write/erase the turn-run save, and does not advance the turn tutorial. Event
+exit restores TURNRPG. SaveOption writes a normalized copy so DEFENSERPG never
+becomes a permanent startup preference; LoadOption normalizes old/invalid IDs.
+
+Developer comparison, same binary and isolated writable storage:
+ powershell -File tools/defense/run_defense.ps1 -Mode Turn -Build
+ powershell -File tools/defense/run_defense.ps1 -Mode Defense
+The launcher uses the production mode/event APIs via the review bootstrap.
+Environment flags select test scenarios only; defenseOn() uses gameMode.
+
+Checks:
+ python tools/defense/verify_game_modes.py
+ python tools/defense/verify_defense.py
+ python tools/crew/verify_native_skill_objects.py --exe proj.win32/Debug.win32/cs_game_modes.exe
+Standalone C++14 tests: tools/merge_roulette/game_mode_tests.cpp and
+ tools/merge_roulette/realtime_defense_tests.cpp.
+
+Mode review checks ordinary entry, hidden default event, unavailable/mismatched
+IDs, actual event-badge input, DEFENSERPG enemy updates, active-mode lock, the
+production defense save guard, exit/turn-save isolation, tutorial isolation,
+expired event rejection, and independent clocks after returning to turn mode.
+
+All defense source, adapters, tests and launchers live in this repository.
+No ZIP or external source backup is required to build either battle mode.

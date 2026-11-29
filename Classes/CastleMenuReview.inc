@@ -19,6 +19,8 @@ static void CastleReviewClick(int command) {
 #include "MenuRenewalReview.inc"
 #include "LobbyMenusPerfReview.inc"
 #include "CastleFourFacilityReview.inc"
+#include "CastleTurretProgressionReview.inc"
+#include "CastleInteriorPartsReview.inc"
 #include "CastleUpgradeBlockReview.inc"
 #include "MenuSceneReview.inc"
 #include "QuietMenuReview.inc"
@@ -26,10 +28,15 @@ static void CastleReviewClick(int command) {
 #include <chrono>
 #include "CurrentVersionTour.inc"
 #include "AccountLevelReview.inc"
+#include "RetroUiReview.inc"
+bool MergeRouletteLiveOpsReview(const char*);
 static void CastleMenuReviewStep()
 {
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if (!path) return;
+    if(RetroUiReview(path))return;
+    if(MergeRouletteLiveOpsReview(path))return;
+    if(CastleInteriorPartsReview(path))return;
     if(AccountLevelReview(path))return;
     if(CurrentVersionTour(path))return;
     if(getenv("CS_FINAL_BOSS_REWARD_REVIEW")){
@@ -370,8 +377,9 @@ static void CastleMenuReviewStep()
         return;
     }
     if(const char* mode=getenv("CS_TUTORIAL_REVIEW")){
-        //합성 전투판 튜토리얼(docs/기획_튜토리얼_합성.md §8). fresh: 열 단계를 사람처럼 지난다 · resume: 저장된 단계에서 잇는다 · done: 완료 유지와 재실행.
-        static int tick=0;static bool pending=false,driven=false,captureArmed=false;
+        //합성 전투판 튜토리얼(docs/기획_튜토리얼_합성.md §8).
+        //fresh: 새 게임을 끝까지 · done: 완료 유지, 로비 힌트, 다시 보기(번개 0), 건너뛰기 · break: 합성 단계에서 끊기 · resume: 이어서 끝까지.
+        static int tick=0,mark=0;static bool pending=false,driven=false,captureArmed=false;
         static std::string capturePath,captureName;
         static auto captureAt=std::chrono::steady_clock::now();
         if(pending)return;
@@ -380,7 +388,8 @@ static void CastleMenuReviewStep()
         {int r[2][4]={};if(MergeTutorialFocus(r)==0)focusSince=std::chrono::steady_clock::now();}   //밝힐 것이 끊기면 안내도 다시 1.3초 뒤에 뜬다
         if(captureArmed){
             const auto now=std::chrono::steady_clock::now();
-            if(now<captureAt||std::chrono::duration<float>(now-focusSince).count()<1.5f)return;
+            const bool masked=gCastleTutorialStep<CastleTutorial::Done;   //끝난 뒤의 로비 힌트는 마스크가 없다
+            if(now<captureAt||(masked&&std::chrono::duration<float>(now-focusSince).count()<1.5f))return;
             captureArmed=false;pending=true;
             cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS tutorial capture":"FAIL tutorial capture");},capturePath+captureName+".png");
             return;
@@ -389,38 +398,41 @@ static void CastleMenuReviewStep()
         if(tick==1){
             capturePath=path;
             NetBootstrapBegin();NetChooseLogin(LOGIN_GUEST);
-            if(!strcmp(mode,"fresh"))NewGame();
+            const bool fresh=!strcmp(mode,"fresh")||!strcmp(mode,"break");
+            if(fresh)NewGame();
+            if(!strcmp(mode,"done"))robin.mergeRouletteRun[0]=0;   //힌트를 보려면 이어하기 물음이 없어야 한다
             GotoLobby();while(popUpCnt>0)ClosePopUp();
         }
         NetUpdate();
-        if(!strcmp(mode,"resume")){
-            if(tick==30){char info[80];sprintf(info,"INFO resumed tutorial step %d",gCastleTutorialStep);CastleReviewTrace(info);CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS tutorial persisted resume":"FAIL tutorial persistence");CastleTutorialCommand(TOUCH_FUNC_TUTORIAL_SKIP);NetFlush();}
-            if(tick==130)CastleReviewTrace("PASS tutorial complete");return;
-        }
-        if(!strcmp(mode,"done")){
-            if(tick==30){CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Done?"PASS tutorial completion persists":"FAIL tutorial completion persistence");CastleReviewClick(TOUCH_FUNC_TUTORIAL_HELP);}
-            if(tick==40)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS tutorial replay without reset":"FAIL tutorial replay");
-            if(tick==130)CastleReviewTrace("PASS tutorial complete");return;
-        }
         static auto traceFn=[](const char* text){CastleReviewTrace(text);};
-        static auto captureFn=[](const char* name){captureName=name;captureAt=std::chrono::steady_clock::now()+std::chrono::milliseconds(1600);captureArmed=true;};
-        if(tick==20)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS new game tutorial starts at depart":"FAIL tutorial welcome");
-        if(tick==40){   //로비: 다른 단추는 안 먹고 전투 시작만 먹는다
-            const int before=gCastleTutorialStep;
-            MergeRouletteTouch(0,901,DX*.5f,DY*.5f);MergeRouletteTouch(2,901,DX*.5f,DY*.5f);
-            CastleReviewTrace(gCastleTutorialStep==before&&!MergeRouletteActive()?"PASS depart ignores other lobby touches":"FAIL depart gate");
+        static auto captureFn=[](const char* name){captureName=std::string(getenv("CS_TUTORIAL_REVIEW"))+"-"+name;captureAt=std::chrono::steady_clock::now()+std::chrono::milliseconds(1600);captureArmed=true;};
+        //한 모드는 관찰·릴·출발 연출을 합쳐 보통 40~90초다. 9000틀(150초)까지 기다린다.
+        const bool timeout=tick==9000;
+        if(timeout){char info[96];sprintf(info,"FAIL tutorial drive timeout at step %d",gCastleTutorialStep);CastleReviewTrace(info);return;}
+        if(!strcmp(mode,"done")){
+            static int hint=0;
+            if(tick==30)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Done?"PASS tutorial completion persists":"FAIL tutorial completion persistence");
+            if(tick==60){hint=MergeTutorialReviewHint();CastleReviewTrace(hint>0?"PASS lobby hint appears after the tutorial":"FAIL lobby hint missing");}
+            if(tick==120)captureFn("lobby-hint");
+            if(tick==180){CastleReviewTrace(MergeTutorialReviewHint()==hint?"PASS lobby hint stays on screen":"FAIL lobby hint flickered away");
+                CastleTutorialCommand(TOUCH_FUNC_TUTORIAL_HELP);robin.heart=0;}
+            if(tick==190)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS tutorial replay without reset":"FAIL tutorial replay");
+            if(tick>190&&!driven){driven=MergeTutorialReviewDrive(traceFn,captureFn,CastleTutorial::Attack);if(driven)mark=tick;return;}
+            if(driven&&tick==mark+5){
+                CastleReviewTrace(MergeRouletteActive()&&robin.heart<5?"PASS replay departs without lightning":"FAIL free replay departure");
+                if(!CastleTutorialReadable()){++mark;return;}
+                MergeTutorialReviewSkip();
+                CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Done&&MergeTutorialReviewMonsterReal()?"PASS skip ends the tutorial and restores the real monster":"FAIL skip");
+                NetFlush();
+            }
+            if(driven&&tick==mark+40)CastleReviewTrace("PASS tutorial complete");
+            return;
         }
-        if(tick==60){int r[2][4]={};const int n=MergeTutorialFocus(r);CastleReviewTrace(n==1?"PASS depart focuses the start button":"FAIL depart focus");
-            if(n){const float x=r[0][0]+r[0][2]*.5f,y=r[0][1]-r[0][3]*.5f;MergeRouletteTouch(0,902,x,y);MergeRouletteTouch(2,902,x,y);}}
-        if(tick==75){captureFn("tutorial-00-depart");}
-        if(tick==90){int r[2][4]={};const int n=MergeTutorialFocus(r);   //들어가기 창의 「전투」
-            if(n){const float x=r[0][0]+r[0][2]*.5f,y=r[0][1]-r[0][3]*.5f;MergeRouletteTouch(0,903,x,y);MergeRouletteTouch(2,903,x,y);}}
-        if(tick==120)CastleReviewTrace(MergeRouletteActive()&&gCastleTutorialStep==CastleTutorial::Spin?"PASS entering the battle advances to spin":"FAIL battle entry");
-        //열 단계는 관찰 2초 넷·릴·등장·보상창을 다 합쳐 보통 40~60초다. 9000틀(150초)까지 기다린다.
-        if(tick>120&&tick<9000&&!driven){driven=MergeTutorialReviewDrive(traceFn,captureFn);if(driven)tick=9000;}
-        if(tick==9010){GotoLobby();CastleTutorialCommand(TOUCH_FUNC_TUTORIAL_HELP);NetFlush();}
-        if(tick==9020)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS tutorial resume checkpoint":"FAIL tutorial checkpoint");
-        if(tick==9060)CastleReviewTrace(driven?"PASS tutorial complete":"FAIL tutorial drive timeout");
+        const bool breaking=!strcmp(mode,"break"),resuming=!strcmp(mode,"resume");
+        if(tick==20&&!resuming)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS new game tutorial starts at depart":"FAIL tutorial welcome");
+        if(tick==30&&resuming)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Merge&&!MergeRouletteActive()?"PASS interrupted tutorial keeps its step":"FAIL tutorial persistence");
+        if(tick>40&&!driven){driven=MergeTutorialReviewDrive(traceFn,captureFn,breaking?CastleTutorial::Merge:CastleTutorial::Done);if(driven){mark=tick;NetFlush();}return;}
+        if(driven&&tick==mark+40)CastleReviewTrace("PASS tutorial complete");
         return;
     }
     if(const char* mode=getenv("CS_TITLE_LOGIN_REVIEW")){

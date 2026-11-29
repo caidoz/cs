@@ -1,0 +1,58 @@
+﻿#include "RetroLobbyIcons.inc"
+#include "Data/LobbyLiveOps.h"
+namespace LiveOpsUi {
+static int first[2]={0,0},selected=-1,column=0,owner=-1,pressed=-1,downFirst=0;
+static float downY=0;static bool dragged=false;
+static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
+static int Slots(){return std::max(1,std::min(9,(int)((DY/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-144)/108)));}
+static Box Rail(int c){const float s=DX/640.f;return {(int)((c?552:8)*s),DY-(int)(132*s),(int)(80*s),(int)((24+Slots()*108)*s)};}
+static Box Tile(int c,int n){Box b=Rail(c);const float s=DX/640.f;b.y-=(int)((24+n*108)*s);b.h=(int)(100*s);return b;}
+static Box Modal(){const auto r=RetroUi::Dialog(DX,DY);return {r.x,r.top,r.w,r.h};}
+static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return {r.x,r.top,r.w,r.h};}
+static Box Go(){Box b=Modal();const float s=DX/640.f;b.x+=(int)(28*s);b.y-=b.h-(int)(120*s);b.w-=(int)(56*s);b.h=(int)(50*s);return b;}
+static void Fit(const char* text,int x,int y,int width,float size,int color=0xF2EBD8){const float s=DX/640.f;SetFontColor(color);FittedTextStrSolid(text,x,y,width,(int)(20*s),size*s,CENTER,true);}
+static const char* RouteName(LobbyLiveOps::Route r){switch(r){case LobbyLiveOps::Castle:return u8"성 성장 메뉴";case LobbyLiveOps::Crew:return u8"동료 메뉴";case LobbyLiveOps::Equipment:return u8"영웅 / 장비 메뉴";case LobbyLiveOps::Shop:return u8"기존 상점";default:return u8"원정 준비";}}
+static void Draw(){
+ if(!Visible()){selected=-1;owner=-1;return;}const float s=DX/640.f;
+ for(int c=0;c<2;++c){Box rail=Rail(c);first[c]=std::max(0,std::min(LobbyLiveOps::Count(c)-Slots(),first[c]));
+  char page[60];std::snprintf(page,sizeof(page),u8"<%s %d/%d>",c?u8"패키지":u8"이벤트",(first[c]+Slots()-1)/Slots()+1,(LobbyLiveOps::Count(c)+Slots()-1)/Slots());
+  Fit(page,rail.x+rail.w/2,rail.y,(int)(80*s),.43f,0xB7C0C9);
+  for(int n=0;n<Slots();++n){const auto& e=LobbyLiveOps::At(c,first[c]+n);const Box b=Tile(c,n);
+   const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
+   RetroLobbyArt::Draw(c*18+first[c]+n,b,held);
+   //성이나 하늘 위에서도 읽히도록 이름 뒤에 옅은 받침을 깐다.
+   {const int alpha=m_lgrpAlpha;SetAlpha(alpha*24/32);MemRect(b.x+(int)(3*s),b.y-(int)(76*s),b.w-(int)(6*s),(int)(24*s),0x07111B);SetAlpha(alpha);}
+   Fit(e.shortName,b.x+b.w/2,b.y-(int)(78*s),(int)(78*s),.36f);
+  }
+ }
+ if(selected<0)return;
+ ResetRectPoint();SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(ALPHA_MAX);
+ const Box b=Modal();DrawUiPopupFrame(b.x,b.y,b.w,b.h);const auto& e=LobbyLiveOps::At(column,selected);const int cx=b.x+b.w/2;
+ Fit(e.name,cx,b.y-(int)(24*s),b.w-(int)(136*s),.78f,0xDEE3E8);
+ const Box close=Close();DrawUiPopupClose(close.x,close.y,close.w);
+ Fit(column?u8"패키지 구성안":u8"이벤트 운영안",cx,b.y-(int)(72*s),b.w-(int)(40*s),.48f,0xAEB8C3);
+ const char* heads[]={u8"운영 / 구매 한도",u8"해금 조건",u8"진행 방법",u8"보상 / 구성",u8"안내"};const char* lines[]={e.cycle,e.condition,e.goal,e.reward,e.terms};
+ for(int i=0;i<5;++i){const int y=b.y-(int)((108+i*58)*s);Fit(heads[i],cx,y,b.w-(int)(48*s),.39f,0x8795A4);Fit(lines[i],cx,y-(int)(22*s),b.w-(int)(48*s),.51f);}
+ const Box go=Go();portraitSkin(3,go,true);char text[100];std::snprintf(text,sizeof(text),u8"%s 바로가기",RouteName(e.route));Fit(text,cx,go.y-(int)(12*s),go.w-(int)(24*s),.58f);
+ Fit(u8"신규 보상과 상품은 정식 개최 / 출시 후 이용",cx,b.y-b.h+(int)(50*s),b.w-(int)(40*s),.36f,0xA9BBC7);
+}
+static void Navigate(){const auto r=LobbyLiveOps::At(column,selected).route;selected=-1;
+ if(r==LobbyLiveOps::Expedition){entryChoiceOpen=true;return;}
+ const int key=r==LobbyLiveOps::Castle?TOUCH_FUNC_POPUP_CASTLEMENU:r==LobbyLiveOps::Crew?TOUCH_FUNC_POPUP_CREWLIST:r==LobbyLiveOps::Equipment?TOUCH_FUNC_COLLECTIONS:TOUCH_FUNC_SHOP;
+ touchFunc(key);PlayKey(PLAYER);systemKey=0;
+}
+static bool Touch(int phase,int id,float x,float y){
+ if(!Visible())return false;const float s=DX/640.f;
+ if(selected>=0){if(phase==0){if(owner>=0)return true;owner=id;pressed=Close().has(x,y)?1:Go().has(x,y)?2:0;}
+  else if(owner==id&&(phase==2||phase==3)){const int p=pressed;owner=-1;pressed=-1;if(phase==2&&p==1&&Close().has(x,y))selected=-1;else if(phase==2&&p==2&&Go().has(x,y))Navigate();}return true;}
+ if(phase==0){if(owner>=0)return true;int c=-1;for(int i=0;i<2;++i)if(Rail(i).has(x,y))c=i;if(c<0)return false;
+  owner=id;column=c;downY=y;downFirst=first[c];dragged=false;pressed=-1;
+  for(int n=0;n<Slots();++n)if(Tile(c,n).has(x,y))pressed=first[c]+n;
+  if(pressed<0&&y>Rail(c).y-24*s)pressed=x<Rail(c).x+Rail(c).w/2?-2:-3;return true;}
+ if(owner!=id)return false;
+ if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),downFirst+(int)std::round((y-downY)/(108*s))));}
+ if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y))selected=pressed;}
+   else if(pressed==-2||pressed==-3)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),first[column]+(pressed==-2?-Slots():Slots())));}
+  owner=-1;pressed=-1;}return true;
+}
+}

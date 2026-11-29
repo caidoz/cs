@@ -57,6 +57,7 @@ bool LobbyCastleDebugHit(float x,float y){
 #ifdef GAMEDEBUG
  const int u=Max(1,(int)_2X);
  if(y<=DY-30*u && y>=DY-54*u && x>=214*u&&x<=288*u)return true;
+ if(y<=DY-57*u && y>=DY-81*u && x>=4*u&&x<=84*u)return true;   //동료 전원
  if(LobbyCastleDebug::open && !LobbyCastleDebug::compact && x>=DX-160*u && y<=DY-66*u && y>=DY-66*u-(366*u))return true;
 #endif
  return false;

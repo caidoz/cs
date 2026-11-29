@@ -87,6 +87,24 @@ class StagingTest(unittest.TestCase):
         assets.save({'assets': [{'source': '../outside.png', 'target': 'res/outside.png'}]})
         with self.assertRaises(ValueError): assets.load()
 
+    def test_explicit_batch_promotes_both_and_validates_catalog_once(self):
+        with patch.object(assets, 'load', wraps=assets.load) as load:
+            assets.add_batch([{'source':str(assets.LIBRARY/'chosen.png'),'name':'room-one.png'},
+                              {'source':str(assets.LIBRARY/'draft.png'),'name':'room-two.png'}])
+            self.assertEqual(load.call_count,1)
+        self.assertEqual((assets.ROOT/'asset_library/production/room-one.png').read_bytes(),b'final')
+        self.assertEqual((assets.ROOT/'asset_library/production/room-two.png').read_bytes(),b'not bundled')
+        self.assertEqual(len(assets.load()['assets']),3)
+
+    def test_batch_invalid_later_entry_changes_nothing(self):
+        before=assets.CATALOG.read_bytes()
+        for second in ('nested/room.png','room-one.png'):
+            with self.assertRaises(ValueError):
+                assets.add_batch([{'source':str(assets.LIBRARY/'chosen.png'),'name':'room-one.png'},
+                                  {'source':str(assets.LIBRARY/'draft.png'),'name':second}])
+            self.assertEqual(assets.CATALOG.read_bytes(),before)
+            self.assertFalse((assets.ROOT/'asset_library/production/room-one.png').exists())
+
     def test_retirement_preserves_master_and_removes_only_owned_runtime_copy(self):
         data = assets.load()
         data['assets'].append({'source': 'asset_library/reference/Resources/draft.png',

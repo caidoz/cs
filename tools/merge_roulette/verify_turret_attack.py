@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 import subprocess
 import time
+import re
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -11,15 +12,21 @@ parser=argparse.ArgumentParser()
 parser.add_argument('--exe',default='cs_bars.exe')
 parser.add_argument('--level',type=int,choices=range(6))
 parser.add_argument('--count',type=int,choices=range(1,20),default=10)
+parser.add_argument('--output-dir',type=Path)
 options=parser.parse_args()
+profiles=[tuple(map(int,p)) for p in re.findall(r'TurretAttack::\w+,\d+,\d+,\d+,(\d+),(\d+),\d+,\{\{',(ROOT/'Classes/Data/CastleTurretProgression.h').read_text(encoding='utf-8-sig'))]
+assert len(profiles)==19
 for height in (850, 1408):
-    dest = ROOT / ('output/turret-attack-review' if options.level is None else f'output/turret-upgrade-fx/lv-{options.level}') / str(height)
+    base=options.output_dir if options.output_dir is not None else Path('output/turret-attack-review' if options.level is None else f'output/turret-upgrade-fx/lv-{options.level}')
+    dest = ROOT / base / str(height)
     dest.mkdir(parents=True, exist_ok=True)
     trace = dest / 'checks.log'
     trace.unlink(missing_ok=True)
+    for name in ('loads.log','draws.log'):(dest/name).unlink(missing_ok=True)
     env = os.environ.copy()
     env.update(CS_MERGE_REVIEW='1', CS_MERGE_TURRET_REVIEW='1',
-               CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=dest.as_posix() + '/')
+               CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=dest.as_posix() + '/',
+               CS_ASSET_AUDIT=str(dest/'loads.log'),CS_ASSET_DRAW_AUDIT=str(dest/'draws.log'))
     if options.level is not None:env['CS_TURRET_REVIEW_LEVEL']=str(options.level)
     env['CS_TURRET_REVIEW_COUNT']=str(options.count)
     startup = subprocess.STARTUPINFO()
@@ -39,6 +46,16 @@ for height in (850, 1408):
                     assert text.count('PASS turret native type muzzle and burst') == options.count
                     assert text.count('PASS turret damage commits exactly once') == options.count
                     assert text.count('PASS capture ') == options.count*4
+                    power=re.findall(r'DETAIL turret stage=(\d+) grade=(\d+) raw=(\d+) final=(\d+)',text)
+                    assert len(power)==options.count
+                    for stage,grade,raw,final in map(lambda row:tuple(map(int,row)),power):
+                        assert grade==(options.level if options.level is not None else 5)
+                        entry,maximum=profiles[stage-1]
+                        percent=entry+(maximum-entry)*(0,80,180,300,450,650)[grade]//650
+                        assert raw==percent*10,(stage,grade,raw,percent)
+                    assert 'MISSING' not in (dest/'loads.log').read_text(encoding='utf-8')
+                    drawn=(dest/'draws.log').read_text(encoding='utf-8')
+                    assert all(f'res/portrait-turret-{c:02}.png' in drawn for c in range(1,options.count+1))
                     for castle in range(1, options.count+1):
                         for phase in ('prepare', 'launch', 'flight', 'impact'):
                             with Image.open(dest / f'turret-{castle:02}-{phase}.png') as image:

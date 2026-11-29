@@ -22,8 +22,9 @@ struct WeaponSwap {
     float snap() const {return std::max(0.f,std::min(1.f,(age-OrbitFrames)/(float)(AttachFrame-OrbitFrames)));}
 };
 struct DamagePause {
+    enum { HoldFrames=10 };
     int remaining=0;
-    void begin(){remaining=DamageNumberFrames+DamageBreathFrames;}
+    void begin(){remaining=HoldFrames;}
     void advance(){if(remaining>0)--remaining;}
     bool waiting() const{return remaining>0;}
 };
@@ -65,6 +66,43 @@ struct AnimatedValue {
         const float t=elapsed/duration,ease=t*t*(3.f-2.f*t);
         value=from+(target-from)*ease;
     }
+};
+//---- 전투 수치 칸의 변화 연출 ----
+//
+//칸이 보여 주는 값이 바뀌는 순간을 붙잡아 숫자 굴림 · 튀어 오름 · 번쩍임 · 흔들림 · 바의 잔상을 낸다.
+//시간은 60 분의 1 초 단위(ticks)다. 그리는 쪽은 여기서 읽기만 한다.
+struct StatPulse {
+    long long target=0,delta=0,maximum=0;
+    double from=0,trailFrom=0;
+    int start=-100000,context=-1;
+    static float clamp01(float v){return std::max(0.f,std::min(1.f,v));}
+    float seconds(int now) const{return std::max(0,now-start)/60.f;}
+    //처음 보는 값, 주인이 바뀐 칸, 새 적(snap)은 연출 없이 그 값에서 시작한다.
+    void observe(long long value,long long max,int owner,int now,bool snap=false){
+        if(owner!=context||snap){context=owner;target=value;maximum=max;from=trailFrom=(double)value;delta=0;start=now-100000;return;}
+        maximum=max;
+        if(value==target)return;
+        const long long change=value-target;
+        const double here=shown(now),behind=trail(now);
+        //잇달아 맞으면 합친 수를 보인다.
+        delta=seconds(now)<.30f&&(delta<0)==(change<0)?delta+change:change;
+        from=here;trailFrom=change<0?std::max(behind,here):(double)value;
+        target=value;start=now;
+    }
+    //숫자: 0.5초 동안 빠르게 시작해 천천히 닿는다.
+    double shown(int now) const{const float r=1.f-clamp01(seconds(now)/.50f);return from+(target-from)*(1.0-r*r*r);}
+    //깎인 몫의 잔상: 0.35초 머문 뒤 0.45초 동안 따라 내려온다.
+    double trail(int now) const{
+        if(delta>=0)return shown(now);
+        const float t=clamp01((seconds(now)-.35f)/.45f);return trailFrom+(target-trailFrom)*(t*t*(3-2*t));
+    }
+    bool active(int now) const{return delta!=0&&seconds(now)<1.0f;}
+    float pop(int now) const{const float t=seconds(now)/.38f;return delta&&t<1?1.f+.42f*std::sin(3.14159265f*t):1.f;}
+    float flash(int now) const{return delta?1.f-clamp01(seconds(now)/.65f):0.f;}
+    //줄면 좌우로 흔들리고(-1~1), 늘면 위로 한 번 튄다(0~1).
+    float shake(int now) const{const float t=seconds(now);return delta<0&&t<.40f?std::sin(t*62.f)*(1-t/.40f):0.f;}
+    float hop(int now) const{const float t=seconds(now)/.34f;return delta>0&&t<1?std::sin(3.14159265f*t):0.f;}
+    float sweep(int now) const{return clamp01(seconds(now)/.45f);}
 };
 inline float bulletAppearance(int elapsed,int release) {
     return std::max(0.f,std::min(1.f,(elapsed-(release-BulletSpawnFrames))/(float)BulletGrowthFrames));

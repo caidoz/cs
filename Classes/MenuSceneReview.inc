@@ -8,7 +8,7 @@ static bool MenuSceneReview(const char* path){
   if(tick==60){open(TOUCH_FUNC_RENEW_DUNGEON_CLOSE);close();open(TOUCH_FUNC_SETTING);}
   if(tick==100)open(TOUCH_FUNC_OPTION_LANGUAGE);
   const char* name=tick==45?"dungeon.png":tick==85?"settings.png":tick==125?"language.png":nullptr;
-  if(name){pending=true;auto* target=gScreenBuffer;target->saveToFile(std::string(path)+name,cocos2d::Image::Format::PNG,true,[&](cocos2d::RenderTexture*,const std::string&){pending=false;CastleReviewTrace("PASS resource menu capture");});}
+  if(name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS resource menu capture":"FAIL resource menu capture");},std::string(path)+name);}
   if(tick==145)CastleReviewTrace("DONE resource menus review");
   return true;
  }

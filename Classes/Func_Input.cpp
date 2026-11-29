@@ -1826,7 +1826,7 @@ void PlayKey(int obj)
 			break;
 		case AVK_GOTOBATTLE:
         {
-            if(option.gameMode==TURNRPG) {MergeRouletteBegin();break;}
+            if(GameModePolicy::merge(option.gameMode)) {MergeRouletteBeginMode(option.gameMode);break;}
             //무기 검사는 [세팅 완료] 에서 한다(LoadoutRelease). 여기서
             //막으면 적을 보기도 전에 돌려보내게 된다.
 			//----------------------------------------------------
@@ -3698,6 +3698,7 @@ void touchFunc(int func)
 			if (drawHandle == MD_BOSSRAID) {
 				systemKey = AVK_5;
 			}
+			else if (option.gameMode == DEFENSERPG) {break;}
 			else if (option.gameMode == TURNRPG) {
 				systemKey = AVK_ATTACK;
 				drawHandle = MD_PLAY;
@@ -3754,6 +3755,10 @@ void touchFunc(int func)
 		case TOUCH_FUNC_DEBUG_TOGGLE:
 			DebugControlsToggle();
 			break;
+		case TOUCH_FUNC_DEBUG_ALLCREW:
+			MergeRouletteDebugToggleAllCrew();
+			PlayMusic(M_BUTTON);
+			break;
 		case TOUCH_FUNC_DEBUG_STAGEBG:
 			StageBgDebugNextRegion();
 			PlayMusic(M_BUTTON);
@@ -3771,7 +3776,7 @@ void touchFunc(int func)
 			SaveOption();
 			break;
 		case TOUCH_FUNC_DEBUG_STARTFROMONEPLAYER:
-			option.gameMode = ++option.gameMode % 2;
+			if(!MergeRouletteActive())option.gameMode = option.gameMode==TURNRPG?ACTIONRPG:TURNRPG;
 			SaveOption();
 			break;
 		case TOUCH_FUNC_DEBUG_CUTOFF:
@@ -4343,6 +4348,7 @@ bool menuPressPossible(void)
 
 void BoxOpen(void)
 {
+ if(option.gameMode==DEFENSERPG)return;
 	//턴제 전투의 Auto Hold는 예전 슬롯 보상(BoxOpen) 자동 실행이 아니라
 	//현재 공격 버튼과 똑같은 룰렛 공격을 반복해야 한다. 진행 중 호출은 무시하고,
 	//한 사이클이 READY로 돌아온 뒤에만 다음 하트를 지불한다.

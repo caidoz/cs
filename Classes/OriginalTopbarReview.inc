@@ -5,7 +5,7 @@ bool reviewOriginalTopbar(){
   robin.castle=sample;gMobileCastleVisual=sample;run.stage=sample;
   const int handle=drawHandle;const bool savedActive=active;drawHandle=MD_LOBBY;active=false;
   const Layout l=layout();drawWorld(l,false);drawLobbyControls(l,0,true);
-  LobbyResourceBarsDraw(DY-(int)(2*l.scale));GNBDraw(0,DY-(int)(2*l.scale));
+  drawPortraitTopbar();
   cocos2d::Director::getInstance()->setDisplayStats(false);
   if(++hold<12){drawHandle=handle;active=savedActive;return true;}
   bool valid=std::abs(OriginalCastle::zoom()-castleDisplayScale(sample))<.00001f;

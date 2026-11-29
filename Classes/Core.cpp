@@ -1,4 +1,5 @@
-﻿/*----------------------------------------------------------------------------
+﻿void RetroUiReviewDraw();
+/*----------------------------------------------------------------------------
 **			PRE-DEFINITIONS FOR MODULE
 **--------------------------------------------------------------------------*/
 #ifdef DEBUG
@@ -1194,7 +1195,7 @@ void Core::Run(float delta) {
 	//그 전에 도착하면 빈 판을 덮게 된다.
 	if (netBooted)
 		IapUpdate();
-	if (netBooted && !getenv("CS_QUIET_CARD_REVIEW") && !getenv("CS_CURRENT_CANNON_ICON_REVIEW") && !getenv("CS_COMPACT_EQUIPMENT_REVIEW") && !getenv("CS_HERO_ALLIES_AUDIT")) CastleMenuReviewStep();
+	if ((netBooted||(getenv("CS_CASTLE_INTERIOR_PARTS_REVIEW")&&drawHandle!=MD_LOGO)) && !getenv("CS_QUIET_CARD_REVIEW") && !getenv("CS_CURRENT_CANNON_ICON_REVIEW") && !getenv("CS_COMPACT_EQUIPMENT_REVIEW") && !getenv("CS_HERO_ALLIES_AUDIT")) CastleMenuReviewStep();
 
 
 	//콘텐츠 갱신을 한 칸 굴린다. 네트워크는 HttpClient 가 자기 실에서 하므로
@@ -1366,9 +1367,11 @@ void PaintClet(int x, int y, int w, int h)
 	// Separate TURNRPG loop: never run Play()/GridTest or realtime combat beneath it.
 	if (getenv("CS_MERGE_REVIEW") && drawHandle==MD_TITLE && !MergeRouletteActive()) {
 		if (getenv("CS_MERGE_SIEGE_REVIEW")) MergeRouletteBeginSiege();
-		else MergeRouletteBegin();
+		else if((getenv("CS_DEFENSE_REVIEW")||getenv("CS_DEFENSE_SAMPLE"))&&!getenv("CS_TURN_MODE")){
+            MergeRouletteSetDefenseEventAvailable(0,true);MergeRouletteBeginDefenseEvent(0);
+        }else MergeRouletteBeginMode(TURNRPG);
 	}
-	if (MergeRouletteActive()) { MergeRouletteDraw(); HitZoomPause();CastleTutorialDraw();HitZoomResume(); return; }   //전투판 위에도 튜토리얼 안내를 그린다
+	if (MergeRouletteActive()) { MergeRouletteDraw(); HitZoomPause();if(!MergeRouletteIsDefenseMode())CastleTutorialDraw();HitZoomResume(); return; }   //전투판 위에도 튜토리얼 안내를 그린다
 	int i, j;
 	//아래에서 MD_NEWCOLLECTION/MD_NEWCARD일 때만 값을 잡는데, MD_STAGECLEAR의
 	//StageInfoDraw()도 이 값을 배율로 받는다. 그 경로에서는 초기화도 안 된 값이었다.
@@ -2235,6 +2238,7 @@ void PaintClet(int x, int y, int w, int h)
 		}
 	}
 
+ RetroUiReviewDraw();
 	int boxMotion = OBJ_BOX0;
 	//박스가 나오면
 	for (i = 0; i < TOTALBOXMARK; i++) {

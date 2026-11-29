@@ -1,4 +1,4 @@
-﻿#include "../../Classes/CastleMenuModel.h"
+#include "../../Classes/CastleMenuModel.h"
 #include "../../Classes/CastleTutorialModel.h"
 #include "../../Classes/CastleArtilleryModel.h"
 #include "../../Classes/Data/CastleRoomUpgrades.h"
@@ -21,10 +21,14 @@ int main() {
     {
         using namespace CastleTutorial;
         int step=Welcome;
-        const Event sequence[]={Next,Entered,Placed,Setup,Started,ShopOpened,Bought,Started,Next};
+        const Event sequence[]={Next,Started,Spun,Observed,Merged,Attacked,Observed,CannonFired,Observed};
+        assert(StepCount==8&&Observing(Counter)&&Observing(Energy)&&Observing(Goal)&&!Observing(Merge));
+        assert(!Skippable(Merge)&&Skippable(CastleTutorial::Attack)&&Skippable(Goal)&&!Skippable(Done));
+        //옛 저장(형식 1): 끝은 끝, 도중이던 것은 출정부터.
+        assert(FromVersion1(-1)==-1&&FromVersion1(0)==Welcome&&FromVersion1(1)==Depart&&FromVersion1(5)==Depart&&FromVersion1(11)==Depart&&FromVersion1(12)==Done);
         for(int i=0;i<Done;++i){
             assert(step==i);
-            for(int e=Next;e<=Bought;++e)if(e!=sequence[i])assert(Advance(step,(Event)e)==step);
+            for(int e=Next;e<=CannonFired;++e)if(e!=sequence[i])assert(Advance(step,(Event)e)==step);
             step=Advance(step,sequence[i]);
             assert(Advance(step,sequence[i])==step);
         }
@@ -32,15 +36,15 @@ int main() {
         assert(CastleTutorial::Clamp(-100)==-1&&CastleTutorial::Clamp(100)==Done);
     }
     Progress p={};int old[]={2,1,0,3};Migrate(p,2,old);
-    assert(p.version==2&&Owned(p,0)&&Owned(p,2)&&!Owned(p,3));
+    assert(p.version==4&&Owned(p,0)&&Owned(p,2)&&!Owned(p,3));
     assert(Completed(p,0)==20&&p.parts[2][3]==3);
     auto before=p;Migrate(p,0,old);assert(p.owned==before.owned&&p.parts[2][3]==3);
     long long cash=10000,gold=1000000;
     assert(!Buy(p,-1,cash)&&!Buy(p,10,cash)&&!Buy(p,3,cash));
     assert(!Upgrade(p,3,3,false,gold)&&!Upgrade(p,2,-1,false,gold));
     while(p.parts[2][3]<5)assert(Upgrade(p,2,3,false,gold));
-    while(p.rooms[2][0]<5)assert(Upgrade(p,2,0,true,gold));
-    assert(Unlocked(p,3)&&Buy(p,3,cash));
+    for(int r=0;r<ActualRoomCount(2);++r)while(ActualRoomLevel(p,2,r)<5)assert(UpgradeActualRoom(p,2,r,gold));
+    assert(Unlocked(p,3)&&Advance(p,2,gold));
     long long paid=cash;assert(!Buy(p,3,cash)&&cash==paid);
     Progress fresh={};fresh.version=2;fresh.owned=1023;
     const int capacity=Inventory(fresh,3,40,4,999),equipment=Equipment(fresh,3,30);

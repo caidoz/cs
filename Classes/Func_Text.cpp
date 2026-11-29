@@ -9,6 +9,7 @@ namespace {
 std::unordered_map<std::string,int> firstFontLabel;
 int indexedFontLabels=0;
 bool pixelUiText=false;
+int fittedWidth=0,fittedHeight=0;
 std::vector<std::vector<int>> lastGlyphColors;
 }
 
@@ -63,7 +64,7 @@ float StringWidthTTF(const char* str, float zoom)
 	Size textSize;
 	float width;
 
-	fontLabelWidth = Label::createWithTTF(str, "fonts/Pretendard-Bold.otf", FONT_HEIGHT + 1 * _2X);
+	fontLabelWidth = Label::createWithTTF(str, "fonts/neodgm.ttf", FONT_HEIGHT + 1 * _2X);
 	textSize = fontLabelWidth->getContentSize();
 	width = textSize.width;
 	//fontLabelWidth->release();
@@ -285,7 +286,7 @@ void LoadFontLabelFromText(const char* str)
 		//str으로 변환할 char 배열을 labelStr2로 하고 초기화한다.
 		TextToString((char*)&labelStr, strlen(labelStr), (char*)&labelStr2);
 
-		fontLabel[getFontLabelIdx] = Label::createWithTTF(labelStr2, "fonts/Pretendard-Bold.otf", FONT_HEIGHT + 1 * _2X);
+		fontLabel[getFontLabelIdx] = Label::createWithTTF(labelStr2, "fonts/neodgm.ttf", FONT_HEIGHT + 1 * _2X);
 		fontLabel[getFontLabelIdx]->retain();
 		fontLabelIndex[getFontLabelIdx] = getFontLabelIdx;
 		fontLabelMotherIndex[getFontLabelIdx] = fontIdx;
@@ -305,7 +306,7 @@ void LoadFontLabelFromText(const char* str)
 		curFontLabelCnt++;
 	}
 
-	const char* wantedFont=pixelUiText?"fonts/neodgm.ttf":"fonts/Pretendard-Bold.otf";
+	const char* wantedFont="fonts/neodgm.ttf";
 	auto fontConfig=fontLabel[getFontLabelIdx]->getTTFConfig();
 	if(fontConfig.fontFilePath!=wantedFont){fontConfig.fontFilePath=wantedFont;fontLabel[getFontLabelIdx]->setTTFConfig(fontConfig);}
 	const int opacity=(int)(m_lgrpAlpha * EMPTY / 32);
@@ -316,6 +317,13 @@ void LoadFontLabelFromText(const char* str)
 
 float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bool bold)
 {
+	// The retro font deliberately has a small symbol set. Use readable ASCII
+	// equivalents instead of missing-glyph squares in navigation and comparisons.
+	std::string safe=str?str:"";
+	static const char* symbols[]={u8"→",u8"←",u8"›",u8"‹",u8"★",u8"☆",u8"✓",u8"−"};
+	static const char* replacements[]={">","<",">","<","*","*","+","-"};
+	for(int n=0;n<8;++n){size_t at=0;while((at=safe.find(symbols[n],at))!=std::string::npos){safe.replace(at,strlen(symbols[n]),replacements[n]);at+=strlen(replacements[n]);}}
+	str=safe.c_str();
 	// UI minimum matches the resume title; never squeeze glyphs below it.
 	zoom = Max(zoom, UiMinimumTextZoom());
 
@@ -355,6 +363,10 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	src = fontLabel[getFontLabelIdx];
 	length = strlen(labelStr);
 	textSize = src->getContentSize();
+	// A bounded caption may shrink below the general UI floor. Fit the actual
+	// selected font, not the legacy fixed-width estimate, preserving both axes.
+	if(fittedWidth>0)zoom=Min(zoom,fittedWidth/Max(1.f,textSize.width));
+	if(fittedHeight>0)zoom=Min(zoom,fittedHeight/Max(1.f,textSize.height));
 
 	switch (align) {
 	case LEFT:
@@ -410,6 +422,13 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 
 		if (letter)
 			letter->setColor(Color3B((bmFontColor[i] >> 16) & 0xFF, (bmFontColor[i] >> 8) & 0xFF, bmFontColor[i] & 0xFF));
+
+		//글자 조각은 처음 만들 때의 라벨 투명도를 제 값으로 굳힌다. 흐려지며 나타나는
+		//창에서 처음 만들면 다 나타난 뒤에도 글자가 흐리게(또는 안 보이게) 남는다.
+		if (letter && letter->getOpacity() != 255) {
+			letter->setOpacity(255);
+			letter->updateDisplayedOpacity(src->getDisplayedOpacity());
+		}
 
 		offset++;
 	}
@@ -552,6 +571,12 @@ float CenterTextStr(const char* str, int x, int y, float zoom)
 float CenterPixelTextStrSolid(const char* str,int x,int y,float zoom){
  const bool previous=pixelUiText;pixelUiText=true;
  const float result=CenterTextStrSolid(str,x,y,zoom);pixelUiText=previous;return result;
+}
+float FittedTextStrSolid(const char* str,int x,int y,int width,int height,float zoom,int align,bool pixel){
+ const bool previous=pixelUiText;const int pw=fittedWidth,ph=fittedHeight;
+ pixelUiText=pixel;fittedWidth=Max(1,width);fittedHeight=Max(1,height);
+ const float result=DrawTextStrSystem(str,x,y,zoom,align,false);
+ pixelUiText=previous;fittedWidth=pw;fittedHeight=ph;return result;
 }
 float CenterTextStrSolid(const char* str, int x, int y, float zoom)
 {

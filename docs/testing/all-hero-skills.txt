@@ -1,0 +1,52 @@
+All-hero NPC skill matrix
+
+Run: python tools/crew/verify_all_hero_skills.py
+Executable: proj.win32/Debug.win32/cs_all_hero_skills.exe
+Results: output/crew-skill-matrix/results.json
+Screenshots and native case tables: output/crew-skill-matrix/hero-0, hero-1, hero-2
+Hero0=Robin, Hero1=Diana, Hero2=Maxx.
+
+Coverage:35 hero ACTIVE rows (12 Robin,12 Diana,11 Maxx) in their native owner,
+and30 NPC HEROSKILL/SUMMONHERO requests across each selected hero (90 cases).
+Total125 cases. NPC skill bands that are not currently active at their natural
+star are explicitly flagged forced_band; this probes the full skill table.
+
+Each case switches through SetPlayerHero, configures native equipment/stats,
+places the NPC, clicks the real Attack control, captures the hero motion,
+checks caster identity and native motion bounds, resolves one real model hit,
+and compares HP loss including the target's native damage mitigation.
+Only the automated matrix runs4 simulation ticks per rendered frame; every
+logical timeline tick is still advanced individually. Normal play is unchanged.
+Independent enemy counterattacks are not repeated for each skill probe.
+
+Classification limits:
+ motion_and_damage_pass: native motion and net model impact verified.
+ motion_only_effect_unverified: animation/impact verified, but hero heal/status
+  application is not wired into this local turn-combat adapter. Not a full pass.
+ unsupported_attack_slot: request uses an active slot absent from selected hero.
+ issue: invalid/fallback motion, incorrect caster or damage discrepancy.
+Skill-specific projectile/effect visuals are not certified by motion success.
+
+Fixes identified by this run:
+ HEROSKILL HostObj is an ao[] slot, not hero identity. Ordinary requests retain
+  the actual selected hero; SUMMONHERO still uses its explicit summoned hero.
+ Diana FAMAS end was START+START-1 and read beyond the motion array. It now uses
+  START+CNT-1. Local motion copying also checks the table row boundary.
+
+Known pending issues are retained in the report, rather than inventing artwork
+or claiming native animation proves recovery/status mechanics.
+
+Final observed result (2026-11-28):
+Final run:125 cases,35 direct hero active skills and90 NPC request combinations.
+74 native motion/net-impact passes;46 motion/impact verified but hero status/heal effects unverified;4 Diana Hellfire empty-motion routes;1 unsupported Maxx active slot.
+All125 cases use the correct selected or summoned hero.
+The two Diana FAMAS routes now use14 frames and stay inside the motion array.
+
+Native-object replay recheck:
+ python tools/crew/verify_all_hero_skills.py --exe proj.win32/Debug.win32/cs_crew_skill_sample_v3.exe
+125 calls:70 motion/damage passes,46 persistent-effect cases retained as
+unverified,8 diagnosed issues and1 absent slot. The8 issues are4 empty Diana
+FLAMER motion paths and4 Maxx AIR diagonal-projectile misses on the ground
+fixture. Native spawn/contact counters distinguish these from missing objects.
+The14-case rendered review separately confirms projectile visibility, physical
+contact timing, capped healing and animated HP filling; see native-skill-objects.txt.

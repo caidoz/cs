@@ -36,7 +36,7 @@ struct Voice{int audio,cue,priority;};
 static std::vector<Voice> voices;
 static double last[49];static bool initialized=false;
 static int played=0,suppressed=0;
-static int priority(int cue){return cue==M_BUTTON||cue==M_SELECT||cue==M_ERROR?8:cue==M_GUNSTRONG||cue==M_LEVELUP||cue==M_CHEER?9:cue==M_RUN||cue==M_TALK?1:5;}
+static int priority(int cue){return cue==M_BUTTON||cue==M_SELECT||cue==M_ERROR?8:cue==M_GUNSTRONG||cue==M_LEVELUP||cue==M_CHEER?9:5;}
 static void prune(){voices.erase(std::remove_if(voices.begin(),voices.end(),[](const Voice& v){return AudioEngine::getState(v.audio)==AudioEngine::AudioState::ERROR;}),voices.end());}
 }
 int GameSfxPlayedCount(){return NewSfx::played;}
@@ -48,17 +48,18 @@ bool DispatchGameSfx(int cue){
  static_assert(TOTALMUSIC-M_ROULETTEUP==49,"Update the complete SFX bank when adding IDs");
  using namespace NewSfx;
  if(!option.se){StopGameSfx();return true;}
+ const std::string path=GameSfxPath(cue);if(path.empty())return true;
  if(!initialized){std::fill(last,last+49,-1.e9);initialized=true;}
  const double now=std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
- const int slot=cue-M_ROULETTEUP;const double gap=cue==M_ERROR?.22:cue==M_COIN?.075:cue==M_RUN?.09:cue==M_TALK?.065:cue==M_BUTTON||cue==M_SELECT?.075:.035;
+ const int slot=cue-M_ROULETTEUP;const double gap=cue==M_ERROR?.22:cue==M_COIN?.075:cue==M_BUTTON||cue==M_SELECT?.075:.035;
  if(now-last[slot]<gap){++suppressed;return true;}prune();
  const int rank=priority(cue);
  if(voices.size()>=12){auto old=std::min_element(voices.begin(),voices.end(),[](const Voice& a,const Voice& b){return a.priority<b.priority;});if(old->priority>rank){++suppressed;return true;}AudioEngine::stop(old->audio);voices.erase(old);}
  int same=0;for(const auto& v:voices)if(v.cue==cue)++same;
  if(same>=3){auto old=std::find_if(voices.begin(),voices.end(),[&](const Voice& v){return v.cue==cue;});AudioEngine::stop(old->audio);voices.erase(old);}
- const float gain=cue==M_TALK||cue==M_RUN?.28f:cue==M_COIN?.52f:cue==M_BUTTON?.58f:.76f;
- const int id=AudioEngine::play2d(GameSfxPath(cue),false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain,nullptr);
- if(id>=0){audioID[cue]=id;voices.push_back({id,cue,rank});last[slot]=now;++played;if(std::getenv("CS_SFX_TRACE")){std::printf("SFX PLAY %d %s\n",cue,GameSfxPath(cue).c_str());std::fflush(stdout);}}
+ const float gain=cue==M_COIN?.52f:cue==M_BUTTON?.58f:.76f;
+ const int id=AudioEngine::play2d(path,false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain,nullptr);
+ if(id>=0){audioID[cue]=id;voices.push_back({id,cue,rank});last[slot]=now;++played;if(std::getenv("CS_SFX_TRACE")){std::printf("SFX PLAY %d %s\n",cue,path.c_str());std::fflush(stdout);}}
  return true;
 }
 
@@ -69,7 +70,7 @@ void PlayMusic(int idx){
  // Music and one-shots share enum IDs, but never share mute or playback state.
  if(!option.bgm){Stop();return;}
  StopCampMusic();
- if(drawHandle==MD_PLAY&&idx>=M_TOLEAVIL&&idx<=M_DEVIL)idx=M_TITLE;
+ idx=M_TITLE; // 전투 BGM 은 한 곡이다. 옛 곡 번호는 모두 여기로 모인다(docs/기획_사운드.md).
  if(idx==curID)return;
  if(curID>=0)AudioEngine::stop(audioID[curID]);
  audioID[idx]=AudioEngine::play2d(GetResourceName(RES_SOUND,idx),true,VOLUME_BGM,nullptr);
@@ -87,24 +88,9 @@ void Stop()
 
 void TimerMusic()
 {
-
 	//플레이중이면 배경음을 틀어준다.
-	switch (drawHandle) {
-	case MD_PLAY:
-		if (bossRaidMode == true)
-			PlayMusic(M_EVENT_FUNNY);
-		else if (robin.bossRoom == true) {
-			PlayMusic(M_BOSS);
-		}
-		else {
-			PlayMusic(M_TITLE);
-		}
-		break;
-	case MD_BATTLE:
-	case MD_RAID:
-		PlayMusic(M_EVENT_EMERG);
-		break;
-	}
+	if (drawHandle == MD_PLAY || drawHandle == MD_BATTLE || drawHandle == MD_RAID)
+		PlayMusic(M_TITLE);
 }
 
 void EffectSound(int music){

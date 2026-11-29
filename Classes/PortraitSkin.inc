@@ -1,10 +1,6 @@
-// Only the newly authored portrait library supplies surfaces and UI icons.
+﻿// Only the newly authored portrait library supplies surfaces and UI icons.
 void portraitSkin(int kind,const Box& b,bool sliced=true){
- const int img=PORTRAIT_UI_FIRST_IMG+kind;
- if(!sprite[img])LoadImg(img);if(!sprite[img]||b.w<=0||b.h<=0)return;
- const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
- const MergeCastleArt::Rect f={0,0,(int)size.width,(int)size.height};
- if(sliced)nineSlice(img,f,b,kind<2?30:48);else artCut(img,f,b);
+ (void)sliced;DrawUiRetroSurface(b.x,b.y,b.w,b.h,kind==3,true);
 }
 void portraitGlyph(int glyph,const Box& b){
  const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;

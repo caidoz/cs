@@ -12,7 +12,9 @@ try{
   if(Test-Path -LiteralPath $fixtureSave){Remove-Item -LiteralPath $fixtureSave}
   $env:CS_CASTLE_REVIEW_PATH=$review.Replace('\','/')+'/'
   $env:CS_BATTLE_MENU_REVIEW='1';$env:CS_BATTLE_MENU_HEIGHT=[string]$height
-  foreach($mode in @('fresh','resume','done')){
+  # fresh: new game to the end / done: completion, lobby hint, replay and skip
+  # break: stop at the merge step / resume: relaunch and finish the same battle
+  foreach($mode in @('fresh','done','break','resume')){
    $env:CS_TUTORIAL_REVIEW=$mode
    Set-Content (Join-Path $review 'phases.log') ''
    $process=Start-Process (Join-Path $root $Executable) -WorkingDirectory (Join-Path $root 'Resources') -WindowStyle Hidden -PassThru
@@ -22,9 +24,9 @@ try{
     $log=Get-Content (Join-Path $review 'phases.log') -Raw
     if($log -match 'FAIL'){throw $log}
     if($log -match 'PASS tutorial complete'){break}
-    if($process.HasExited){throw "Review exited: $mode"}
+    if($process.HasExited){throw "Review exited: $mode`n$log"}
    }while([DateTime]::UtcNow-lt $limit)
-   if($log-notmatch 'PASS tutorial complete'){throw "Review timeout: $mode"}
+   if($log-notmatch 'PASS tutorial complete'){throw "Review timeout: $mode`n$log"}
    Copy-Item (Join-Path $review 'phases.log') (Join-Path $review "$mode.log")
    Stop-Process -Id $process.Id;$process=$null
    "PASS tutorial $mode at 640 x $height"

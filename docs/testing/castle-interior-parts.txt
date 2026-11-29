@@ -1,0 +1,79 @@
+Castle interior parts
+=====================
+
+Scope: the actual rooms in the 19 portrait cutaway castle illustrations.
+Each actual room is an independent upgrade target, replacing the former four
+shared facility cards. The turret remains a separate upgrade target.
+
+192 room images and 19 structure layers are exported from approved production
+masters. Each room includes its furniture, backing and lights. Furniture is
+not claimed to be a separate object sprite; the source is flattened artwork.
+The structure layer retains roofs, walls, stairs, doors, pipes and ornaments
+outside the room rectangles. Original dimensions and aspect ratios are kept.
+
+The upgrade menu shows real room art, Lv.0..5, current/next bonus, gold cost,
+and a confirmation dialog per room. It includes total hero, turret, economy
+and crew-role bonuses, including inherited effects. All 211 runtime images
+are drawn by actual cards; structure layers have no upgrade button.
+
+Design (bonus percentage points per level, additive within each effect):
+  Kitchen / growing room / accounting: gold income +6
+  Warehouse: vault storage +12
+  Armory: hero attack +3
+  Gate / entrance / art gallery: hero defense +3
+  Bedroom / dining hall / banquet hall / aquarium: hero maximum HP +4
+  Engine / boiler / forge / reactor / furnace / control room: turret damage +4
+  Library / map room: command crew attack +4
+  Observatory / astronomy study: bombardment crew attack +4
+  Alchemy / magical laboratory: support crew attack +4
+  Training room: assault crew attack +4
+  Royal hall / command hall / theater: all crew attack +2
+  Stairwell / lift: energy recovery speed +3
+
+The first castle has one kitchen, affecting production only. Later castles
+have 4..21 rooms. Each upgrade costs (120 + 20 * zero-based castle) * (level+1).
+Growth requires every current room and the turret to reach Lv.5. A retained
+room keeps its level; a new room starts at zero. Removed rooms transfer their
+earned effects into permanent inherited totals. Growing the castle therefore
+never reduces any purchased bonus. Bonuses apply to actual hero stat refresh,
+crew power by MergeTrees role, gold income/capacity, energy recovery, native
+turret damage and turn/defense cannon damage. Enemy cannon swapping does not
+use the player's room bonus.
+
+Progress format version 4 preserves sizeof(Progress)==108 and ROBINDATA layout.
+Current-room levels use retired cosmetic parts slots (excluding turret column
+3); the old shared bonuses are retained in rooms[0][0..3]. Inherited totals
+use 48 base-6 digits in duplicated old shared-room rows and 12 more retired
+cosmetic slots. Every transported byte remains 0..5. Network flag kind 7 now
+accepts version 4. No new DB columns, raw-save fields or separate local-only
+save file are needed. Older castles remain completed/read-only as before.
+Do not write old shared-room arrays in format 4: those duplicate rows are now
+inherited-effect digits. Old shared Upgrade(room=true) is rejected; legacy
+facility focus commands route to an appropriate actual room instead.
+
+Authoring/export:
+  python tools/castles/export_interior_parts.py --promote
+  python tools/assets/optimize_images.py --apply
+  python tools/assets/runtime_assets.py stage
+  python tools/assets/runtime_assets.py check
+
+For large explicit selections, runtime_assets.py add-batch validates the
+existing catalog once, validates every source/name before copying, then
+promotes the selected finals through the same flat production/allowlist path
+as add. It never discovers assets recursively or edits runtime copies.
+
+Review:
+  Build Debug Win32 (main cs.exe).
+  python tools/castles/verify_interior_parts.py
+  In a Visual Studio developer shell, compile/run tools/castles/room_growth_tests.cpp,
+  test_castle_growth.cpp, test_castle_menu.cpp and test_four_facilities.cpp.
+  CS_CASTLE_PROTOCOL_TEST=1 runs the native 19-castle network dump roundtrip,
+  including migrated room levels and nonzero inherited-effect digits.
+
+Checks: original-master hash stability; exact RGBA reconstruction for all 19
+castles using exported offsets; exact optimized runtime/master RGBA matches;
+640x850 and 640x1408 native menu captures; every exported image actually drawn
+through player menu rendering; real confirm/cancel/duplicate/stale/wrong-castle
+guards; live production, hero, crew-role and cannon formulas; no missing resources.
+Authoring manifests,
+reports and captures stay in asset_library/work/castle-interior-parts/.

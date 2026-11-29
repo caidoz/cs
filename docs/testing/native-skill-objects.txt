@@ -1,0 +1,40 @@
+Native skill-object replay
+
+Build and launch the interactive fixture:
+ powershell -File tools/crew/run_skill_sample.ps1 -Build -Mode combined
+
+Automated render/input review:
+ python tools/crew/verify_native_skill_objects.py
+
+The local turn battle now dispatches each original motion-event row. Native
+hero object creation is shared through AddObject(owner, motionEvent); the old
+PlayerMove_SkillAttack path calls the same constructor. Existing object data,
+CMF sprites, movement handlers and draw handlers are reused. No replacement
+missile, satellite, boomerang or projectile artwork is generated.
+
+A scoped native world preserves the paused ao[] world and legacy turn state.
+Native collision checks feed the local turn model rather than dealing damage
+through the paused world's AttackObj. Guided missiles and reflecting lasers
+split the one queued model result across their actual object contacts. A miss
+never produces a delayed invisible hit. Buff events and direct/native healing
+are dispatched from their motion row; heal text shows the capped actual gain.
+
+Block effects are supplementary impact particles, cannon beam styling and
+roulette landing/reel feedback. Native projectiles retain their original art.
+
+The live review covers 14 cases: bomb projectile, 30 guided missiles, satellite,
+reflecting laser, Robin melee, Robin/Diana healing, drain-buff cast, shield cast,
+two cannon lasers, guard absorption, capped healing and roulette. Assertions
+include no HP loss before contact, one model evaluation per queued actor,
+contact-aligned damage shares, real healing text and animated HP fill.
+Captures and logs: output/crew-native-objects/.
+
+The all-hero matrix also records native_objects, native_contacts and
+model_commits. Its offensive test payload is explicitly positive, so a utility
+NPC's zero configured power cannot create a false zero-damage pass.
+
+Known native data limits are separate from object replay: Diana FLAMER has no
+motion rows, and Maxx has no active slot22. Maxx AIR's diagonal object can miss
+the ground-target fixture; a spawned object is not proof of a collision.
+Persistent hero buff balance/expiry remains a separate verification scope;
+the native buff flags are used rather than inventing a generic damage bonus.

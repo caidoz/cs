@@ -273,7 +273,7 @@ void drawFoe(const Layout& l,int ex,int ey){
     DrawPlayer(&foeHero,motion,ex,ey,direction,z,0,false,true);
     const auto body=heroTorsoPoint(foeHero,motion,ex,ey,direction,z);
     enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;enemyBodyKnown=true;
-    label(swapped?"내 히어로":"성주 디아나",ex,ey+(int)(14*s),.42f,0xFFD0D0);
+    label(swapped?"내 히어로":"성주 디아나",ex,ey-(int)(6*s),.42f,0xFFD0D0);   //발밑. 몸에 겹치지 않게
 }
 void drawBoardAt(const Run& r,int bx,int by,int cell){
     const ITEM* keep=gearTableOverride;
@@ -290,21 +290,21 @@ void drawFoeBoard(const Layout& l){
         const int cell=topPanelCell();
         const int bw=cell*foe.shape.width,bh=cell*foe.shape.height;
         const int bx=(DX-bw)/2,by=topPanelTop()-(int)(48*s);   //공성전 머리글 아래
-        panelBox={bx-(int)(8*s),by+(int)(8*s),bw+(int)(16*s),bh+(int)(34*s)};
+        panelBox={bx-(int)(8*s),by+(int)(8*s),bw+(int)(16*s),bh+(int)(50*s)};
         SetAlpha(28);panel(panelBox,0x1E2433,0x61718C);SetAlpha(32);
         drawBoardAt(foe,bx,by,cell);
         char text[96];std::snprintf(text,sizeof(text),"%s · 예상 피해 %lld",swapped?"내 판":"디아나의 판",(long long)foe.preview(swapped?stats:foeStats));
-        label(text,bx+bw/2,by-bh-(int)(4*s),.44f,0xFFE6C0);
+        boxLabel(text,bx+bw/2,by-bh-(int)(6*s),panelBox.w-(int)(16*s),0xFFE6C0);
         return;
     }
     const int cell=std::max(5,(int)(l.cell*.22f));
     const int bw=cell*foe.shape.width,bh=cell*foe.shape.height;
     const int plateH=l.plateH;   //유닛 패와 같은 높이(세 단)
-    const int bx=DX-bw-(int)(8*s),by=l.ground-l.plateDrop+plateH+(int)(20*s)+bh;
-    panelBox={bx-(int)(5*s),by+(int)(5*s),bw+(int)(10*s),bh+(int)(26*s)};
+    const int bx=DX-bw-(int)(8*s),by=l.ground-l.plateDrop+plateH+(int)(36*s)+bh;
+    panelBox={bx-(int)(5*s),by+(int)(5*s),bw+(int)(10*s),bh+(int)(42*s)};
     SetAlpha(26);
     panel(panelBox,0x1E2433,0x61718C);
-    label(swapped?"내 판":"상대 판",bx+bw/2,by-bh-(int)(3*s),.38f,0xFFE6C0);
+    boxLabel(swapped?"내 판":"상대 판",bx+bw/2,by-bh-(int)(4*s),panelBox.w-(int)(8*s),0xFFE6C0);
     drawBoardAt(foe,bx,by,cell);
     SetAlpha(32);
 }

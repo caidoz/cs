@@ -13,7 +13,7 @@ struct Candidate {int type,detail;};
 std::vector<ITEM> granted;
 const char* KindName(int k) {static const char* names[]={"무기 보급","방어구 보급","동료 모집","특수 아이템 보급"};return names[Max(0,Min(3,k))];}
 void Label(const char* text,int x,int y,int width,float size=.75f,int color=COLOR_WHITE) {
- SetFontColor(color);CenterTextStrSolid(text,x,y,Min(size,width/Max(1.0f,StringWidth(text,1))));
+ SetFontColor(color);FittedTextStrSolid(text,x,y,width,64,size,CENTER,false);   //실제 글꼴 폭으로 칸 안에 맞춘다
 }
 void Button(const char* text,int x,int y,int w,int h,int command,bool enabled=true,bool selected=false) {
  UiButtonStyle style;style.fill=selected?0x17653E:0x17444A;
@@ -62,8 +62,8 @@ void Overlay(int top) {
   resultOpen=false;granted.clear();message.clear();return;
  }
  ResetRectPoint();SetAlpha(24);MemRect(0,top,DX,top,0);SetAlpha(ALPHA_MAX);
- const int x=16,w=DX-32,y=top-18,h=Min(top-36,560);
- DrawPixelPanel(x,y,w,h);
+ const auto popup=RetroUi::Dialog(DX,DY);const int x=popup.x,w=popup.w,y=popup.top,h=popup.h;
+ DrawUiPopupFrame(x,y,w,h);
  Button("닫기",x+w-70,y-8,60,34,resultOpen?TOUCH_FUNC_SHOP_RESULT_CLOSE:TOUCH_FUNC_SHOP_CATALOG_CLOSE);
  const auto pool=Pool(detail,hero);const int rows=Max(1,Min(3,(h-190)/92)),per=rows*4;
  const int pages=Max(1,((int)pool.size()+per-1)/per);page=Min(page,pages-1);
@@ -93,6 +93,31 @@ void Draw(float x,float y,float w,float h,float zoom) {
  // Live treasure products are shared; no hero picker or unavailable cards precede them.
  SetSectionClip((int)x,bodyTop,(int)w,Max(1,bodyTop-bottom),false);
  int cy=bodyTop+scY[MENU_SHOP];const int inner=(int)w-2*pad,cw=(inner-8)/2;
+ //---- 상점 배경 ----
+ //
+ //가게 안(방 그림의 셋째 칸: 계산대와 진열장)에 점원이 서 있다. 11-26 에 틀을 단순하게 하면서
+ //빠졌던 것을 세 탭 공통 머리 그림으로 되살렸다. 목록과 같이 밀려 올라간다.
+ {
+  const int bx=(int)x+12,bw=(int)w-24,bh=(int)(260*DX/640.f);
+  const int room=MENU_RENEWAL_ROOM_IMG,keeper=MENU_REFERENCE_SHOPKEEPER_IMG;
+  if(!sprite[room])LoadImg(room);if(!sprite[keeper])LoadImg(keeper);
+  if(sprite[room]){
+   auto* art=sprite[room]->getTexture();art->setAntiAliasTexParameters();
+   const auto size=art->getContentSizeInPixels();const int strip=(int)size.height/3;
+   const float cover=Max(bw/size.width,bh/(float)strip);
+   const int sw=(int)(bw/cover),sh=(int)(bh/cover),cut=(strip-sh)/2;
+   DrawMenuBackdropCrop(art,((int)size.width-sw)/2,strip*2+cut,sw,sh,bx,cy,bw,bh);
+   //계산대 윗면은 칸 높이의 47% 자리다. 점원의 손이 그 위에 얹힌다.
+   const int counter=cy-(int)((strip*.47f-cut)*cover);
+   if(sprite[keeper]){
+    sprite[keeper]->getTexture()->setAntiAliasTexParameters();
+    const int kh=Max(1,Min(cy-counter,(int)(bh*.52f))),kw=kh*748/1135;
+    DrawMenuBackdropCrop(sprite[keeper]->getTexture(),235,36,748,1135,bx+(bw-kw)/2,counter+kh-(int)(5*DX/640.f),kw,kh);
+   }
+   MemRectFrameThick(bx,cy,bw,bh,0x49777A,Max(1,(int)(2*DX/640.f)));
+  }
+  cy-=bh+14;
+ }
  if(tab==ShopCatalog::Gear) {
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {

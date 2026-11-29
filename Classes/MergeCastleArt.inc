@@ -54,13 +54,19 @@ void padArt(int index,const Box& b,float angle=0){
 //
 //블록 밑판은 등급 색을 **테두리에만** 둔다(2026-11-23). 판 전체가 금·보라·파랑이면 그림이 색에 묻히고
 //빈 칸(크림·청록 바둑판)과도 구분이 흐려졌다. 등급 테두리 안쪽은 네이비 한 색이다.
+//합성판의 단계색. 한눈에 갈리도록 메뉴의 차분한 색(QuietCard)보다 선명하게 쓴다.
+int gridRankColor(int rank){
+ static const int colors[6]={0x93A4B0,0x45D977,0x3FA9FF,0xB56CFF,0xFFB72E,0xFF5A52};
+ return colors[QuietCard::Rank(rank)-1];
+}
 void gradePad(int level,const Box& b){
  const int p=std::max(1,(int)(DX/640.f)),alpha=m_lgrpAlpha;
- const int color=QuietCard::Color(level);
- // A dark plate retains its depth; only its rim carries the rarity color.
+ const int color=gridRankColor(level);
+ // The rim carries the rank colour and the floor is a darker shade of the same colour (2026-11-29).
  bevel({b.x,b.y-3*p,b.w,b.h},0x101C25,3*p);
  bevel(b,color,3*p);
- bevel(inset(b,2*p),0x07131B,2*p);
+ bevel(inset(b,3*p),blend(color,0x07131B,.52f),2*p);
+ bevel(inset(b,7*p),blend(color,0x07131B,.64f),2*p);
  SetAlpha(alpha);
 }
 

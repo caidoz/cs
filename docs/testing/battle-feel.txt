@@ -1,0 +1,30 @@
+Battle presentation pass
+
+Interactive preview:
+ powershell -File tools/crew/run_skill_sample.ps1 -Build -Mode combined
+Executable: proj.win32/Debug.win32/cs_battle_feel.exe
+
+Hero and normal enemy scale: +10%. Companions follow the hero scale. Native
+skill object coordinates use the same actor scale; source art keeps its aspect.
+Large rail bosses retain the existing viewport fit cap.
+
+Ordinary hits:2 logical frames of hit stop, small damped recoil and a uniform
+sprite-scale spring. Strong final hits:4 frames, stronger recoil. Receiving
+an allied hit now reacts on the ally rather than bouncing the enemy.
+
+Strong skill first contact:3.2% arena zoom. Cannon last contact:4.5%.
+Zoom eases in over5 frames and returns over35; individual guided missiles do
+not repeatedly restart it. Healing and ordinary attacks do not zoom.
+
+The arena is composited from a separate render texture during zoom. Scoped
+rendering applies the same camera to world sprites, native projectiles,
+block particles and beam effects. HUD, health bars, inventory and input remain
+in screen space. Damage-number positions follow the camera, while glyph size
+and screen-edge margins stay fixed for readability.
+
+Regression:14 real-input/render cases,58 captures. Native projectiles, exact
+contact-delivered damage totals, heal amounts, healing animation, bounded zoom,
+UI scope restoration and roulette feedback pass. Camera captures also compare
+visible board-frame pixels against the ready capture to catch missing UI. Focused final checks cover
+reflecting-laser camera/number placement and healing text after the font pass.
+No artwork or runtime asset catalog changes in this presentation pass.

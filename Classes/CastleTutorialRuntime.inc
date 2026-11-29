@@ -1,7 +1,7 @@
 ﻿#include "CastleTutorialModel.h"
 #include <chrono>
 int gCastleTutorialStep=-1;
-int gCastleTutorialHints=0;   //로비 힌트 비트(CastleTutorial::Hint). 단계와 같은 플래그의 윗 비트에 저장한다
+int gCastleTutorialHints=0;   //로비 힌트 비트(CastleTutorial::Hint). 단계와 다른 행에 저장한다
 namespace CastleGuide {
 // 다른 화면 리뷰(CS_*_REVIEW)가 도는 동안은 안내를 끈다 - 리뷰 캡처에 손가락이 끼면 안 된다.
 // CS_TUTORIAL_REVIEW 가 켜져 있으면 리뷰 중에도 안내한다. 보통 플레이에서는 늘 켜져 있다.
@@ -11,17 +11,17 @@ static bool DisabledReview(){
  for(const char* key:keys)if(getenv(key))return true;
  return false;
 }
-static int Packed(){return (gCastleTutorialStep<0?0:gCastleTutorialStep)|(gCastleTutorialHints<<8);}
 static void SaveStep(int step){if(gCastleTutorialStep==step)return;gCastleTutorialStep=step;MergeTutorialStepChanged();SaveGame();}
 static bool Scene(){return drawHandle==MD_LOBBY||drawHandle==MD_PLAY;}
-static int Target(){return -1;}   //밝힐 자리는 전부 전투판이 네모로 준다(MergeTutorialFocus)
-static void Button(const char* text,int x,int y,int w,int command){
- DrawUiButton(x,y,w,48,text,command);
-}
+static int sShownStep=-1,sShownScene=-1;
+static std::chrono::steady_clock::time_point sAppeared;
+static int sSkip[4]={0,0,0,0};   //이번 틀에 그린 「건너뛰기」 네모. 안 그렸으면 폭 0
+const float MaskDelay=.9f,MaskFade=.4f;
 
-// One full-screen quad; circular holes are feathered in the fragment shader.
+// One full-screen quad; rounded-rectangle holes are feathered in the fragment shader.
 // Avoid hundreds of rectangle sprites for the rounded mask on mobile.
-static void Spotlight(const float circles[2][3],int count,float fade){
+//holes 는 {가운데 x, 가운데 y, 반너비, 반높이} - 대상 모양 그대로라 넓은 줄을 밝혀도 둘레가 새지 않는다.
+static void Spotlight(const float holes[2][4],int count,float fade){
  static cocos2d::GLProgram* program=nullptr;
  if(!program){
   const char* fragment=R"(
@@ -31,15 +31,20 @@ precision mediump float;
 varying vec2 v_texCoord;
 uniform vec2 uUvExtent;
 uniform vec2 uScreen;
-uniform vec3 uCircle0;
-uniform vec3 uCircle1;
+uniform vec4 uHole0;
+uniform vec4 uHole1;
+uniform float uRadius;
 uniform float uCount;
 uniform float uFade;
+float hole(vec2 p,vec4 b){
+ vec2 q=abs(p-b.xy)-b.zw+vec2(uRadius);
+ return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-uRadius;
+}
 void main(){
  vec2 uv=v_texCoord/uUvExtent;
  vec2 p=vec2(uv.x,1.0-uv.y)*uScreen;
- float d=distance(p,uCircle0.xy)-uCircle0.z;
- if(uCount>1.5)d=min(d,distance(p,uCircle1.xy)-uCircle1.z);
+ float d=hole(p,uHole0);
+ if(uCount>1.5)d=min(d,hole(p,uHole1));
  float shade=smoothstep(0.0,8.0,d);
  gl_FragColor=vec4(0.0,0.0,0.0,shade*.76*uFade);
 })";
@@ -55,62 +60,64 @@ void main(){
  const auto* texture=target->getTexture();
  state->setUniformVec2("uUvExtent",cocos2d::Vec2((float)DX/texture->getPixelsWide(),(float)DY/texture->getPixelsHigh()));
  state->setUniformVec2("uScreen",cocos2d::Vec2(DX,DY));
- state->setUniformVec3("uCircle0",cocos2d::Vec3(circles[0][0],circles[0][1],circles[0][2]));
- state->setUniformVec3("uCircle1",cocos2d::Vec3(circles[1][0],circles[1][1],circles[1][2]));
+ state->setUniformVec4("uHole0",cocos2d::Vec4(holes[0][0],holes[0][1],holes[0][2],holes[0][3]));
+ state->setUniformVec4("uHole1",cocos2d::Vec4(holes[1][0],holes[1][1],holes[1][2],holes[1][3]));
+ state->setUniformFloat("uRadius",18.f*DX/640.f);
  state->setUniformFloat("uCount",(float)count);state->setUniformFloat("uFade",fade);
  target->setGLProgramState(state);target->setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
  AfterSpriting(target);
 }
 
-static void Caption(const float circles[2][3],int count){
- const char* title="";const char* instruction="";
- //한 단계 = 한 줄 = 한 조작. 20자 안(docs/기획_튜토리얼_합성.md §3).
- switch(gCastleTutorialStep){
- case CastleTutorial::Depart:title="출정";instruction="전투 시작을 누르세요";break;
- case CastleTutorial::Spin:title="룰렛";instruction="룰렛을 돌리세요. 번개 1개";break;
- case CastleTutorial::Land:title="착지";instruction="룰렛 결과가 판에 내려앉습니다";break;
- case CastleTutorial::Merge:title="합성";instruction=MERGE_AUTO_MERGE?"같은 블록은 저절로 합쳐집니다":"같은 것끼리 끌어 겹치세요";break;
- case CastleTutorial::Attack:title="공격";instruction="공격! 판의 블록이 전부 나갑니다";break;
- case CastleTutorial::Reward:title="보상";instruction="잡았습니다. 보상을 받으세요";break;
- case CastleTutorial::Energy:title="번개";instruction="몬스터 하나에 번개 5개";break;
- case CastleTutorial::Shield:title="방어막";instruction="반격은 방어막부터, 비면 체력입니다";break;
- case CastleTutorial::Cannon:title="대포";instruction="대포는 판 없이 바로 때립니다";break;
- case CastleTutorial::Free:title="자유";instruction="이제 자유. 5·10·15번째는 보스";break;
- default:return;
- }
- // Twenty full-width glyphs per line at most, also respecting actual width.
- const float zoom=(DX-64)/Max(1.f,(float)StringWidth("가나다라마바사아자차카타파하가나다라마바",1.f));
- std::vector<std::string> lines;std::string line;int glyphs=0;
- for(const unsigned char* p=(const unsigned char*)instruction;*p;){
-  if(*p=='\n'){lines.push_back(line);line.clear();glyphs=0;++p;continue;}
-  int n=*p<0x80?1:(*p&0xE0)==0xC0?2:(*p&0xF0)==0xE0?3:4;
-  const std::string next((const char*)p,n);
-  if(!line.empty()&&(glyphs>=20||StringWidth((line+next).c_str(),zoom)>DX-64)){
-   lines.push_back(line);line.clear();glyphs=0;
-  }
-  line+=next;++glyphs;p+=n;
- }
- if(!line.empty())lines.push_back(line);
- const int lineH=(int)(32*zoom)+12,height=lineH*(int)(lines.size()+1)+12;
- const int candidates[]={(int)(DY*.74f),(int)(DY*.54f),(int)(DY*.34f),DY-LOBBY_BAR_H-64};
+//---- 안내 카드 ----
+//
+//공용 팝업 판(DrawUiPanel) 하나: 제목 · 단계 번호 · 한두 줄 · (읽는 단계면) 넘기는 법 · (합성 뒤면) 건너뛰기.
+//밝힌 자리를 가리지 않는 높이를 고른다.
+static void Card(const float holes[2][4],int count){
+ const char* title="";const char* text="";
+ if(!MergeTutorialCaption(&title,&text))return;
+ const bool battle=drawHandle==MD_PLAY;
+ const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep)&&!MergeTutorialStuck();
+ const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep);
+ const float s=DX/640.f;
+ const int x=(int)(24*s),w=DX-2*x,inner=w-(int)(32*s);
+ const int head=(int)(52*s),body=UiWrappedTextHeight(text,inner,1.f*s)+(int)(8*s),foot=observe||skip?(int)(60*s):(int)(12*s);
+ const int height=head+body+foot;
+ const int candidates[]={(int)(DY*.78f),(int)(DY*.62f),(int)(DY*.48f),(int)(DY*.34f),DY-(int)(80*s),height+(int)(24*s)};
  int top=candidates[0];float best=-1.e9f;
  for(int y:candidates){
-  if(y-height<48)continue;float clearance=1.e9f;
-  for(int i=0;i<count;++i)clearance=Min(clearance,fabsf(y-height*.5f-circles[i][1])-circles[i][2]-height*.5f);
+  y=Max(height+(int)(24*s),Min(DY-(int)(80*s),y));
+  float clearance=1.e9f;
+  for(int i=0;i<count;++i){
+   //카드와 밝힌 네모 사이의 빈 높이(카드는 가로로 화면을 거의 다 쓴다). 겹치면 음수.
+   clearance=Min(clearance,Max((y-height)-(holes[i][1]+holes[i][3]),(holes[i][1]-holes[i][3])-y));
+  }
   if(clearance>best){best=clearance;top=y;}
+  if(clearance>16*s)break;
  }
- SetFontColor(0xFFE29A);DrawTextStrSystem(title,DX/2,top,zoom,CENTER,false);
- SetFontColor(COLOR_WHITE);int y=top-lineH-12;
- for(const auto& text:lines){DrawTextStrSystem(text.c_str(),DX/2,y,zoom,CENTER,false);y-=lineH;}
+ DrawUiPanel(x,top,w,height,0x163C46,0xE4C374);
+ DrawUiTextBox(title,x+(int)(16*s),top-(int)(6*s),inner,head-(int)(6*s),0xFFE29A,1.2f*s);
+ char progress[16];snprintf(progress,sizeof(progress),"%d / %d",Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
+ DrawUiTextBox(progress,x+w-(int)(112*s),top-(int)(6*s),(int)(96*s),head-(int)(6*s),0x9FC6C4,1.f*s);
+ DrawUiTextBox(text,x+(int)(16*s),top-head,inner,body,0xFFFFFF,1.f*s);
+ const int footTop=top-head-body;
+ if(observe)DrawUiTextBox(u8"화면을 누르면 계속",x+(int)(16*s),footTop,skip?inner-(int)(176*s):inner,(int)(48*s),0x9FC6C4,1.f*s);
+ if(skip){
+  sSkip[0]=x+w-(int)(176*s);sSkip[1]=footTop;sSkip[2]=(int)(160*s);sSkip[3]=(int)(48*s);
+  DrawUiButton(sSkip[0],sSkip[1],sSkip[2],sSkip[3],u8"건너뛰기",TOUCH_FUNC_TUTORIAL_SKIP);
+ }
 }
 
 }
-//저장 값 = 단계(아래 8비트) | 힌트 비트 << 8. 옛 세이브(단계만)도 그대로 읽힌다.
-void CastleTutorialLoad(int packed){
- if(packed<0){gCastleTutorialStep=-1;gCastleTutorialHints=0;return;}
- gCastleTutorialStep=CastleTutorial::Clamp(packed&0xFF);gCastleTutorialHints=(packed>>8)&0xFF;
+//저장 값: 형식 번호 · 단계 · 힌트 비트. 서버의 값 칸은 0..255 라 단계와 힌트를 한 값에 담지 않는다.
+void CastleTutorialLoadSaved(int version,int step,int hints){
+ if(step<0){gCastleTutorialStep=-1;gCastleTutorialHints=0;return;}
+ if(version<CastleTutorial::Version){   //형식 1: 한 값 = 단계 | 힌트<<8
+  hints=(step>>8)&0xFF;step=CastleTutorial::FromVersion1(step&0xFF);
+ }
+ gCastleTutorialStep=CastleTutorial::Clamp(step);gCastleTutorialHints=hints&0xFF;
 }
-int CastleTutorialPacked(){return CastleGuide::Packed();}
+//새 게임·리뷰 픽스처: 지금 형식의 단계 하나를 넣는다(-1 은 아직 정하지 않음).
+void CastleTutorialLoad(int step){CastleTutorialLoadSaved(CastleTutorial::Version,step,0);}
 void CastleTutorialNewGame(){gCastleTutorialStep=CastleTutorial::Welcome;gCastleTutorialHints=0;robin.demoSeen[DEMO_TUTORIAL_END]=true;}
 bool CastleTutorialLive(){return !CastleGuide::DisabledReview()&&gCastleTutorialStep>=0;}
 bool CastleTutorialHintSeen(int bit){return (gCastleTutorialHints&bit)!=0;}
@@ -119,7 +126,17 @@ void CastleTutorialEvent(int event){
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
  CastleGuide::SaveStep(CastleTutorial::Advance(gCastleTutorialStep,(CastleTutorial::Event)event));
 }
-//관찰 단계(번개·방어막·자유)는 2초가 지나면 스스로 넘어간다. 단계가 바뀐 시각을 여기서 잰다.
+//안내 카드가 다 나타나 읽을 수 있는가. 뜨기도 전에 누른 손가락이 읽는 단계를 넘기지 않게 한다.
+bool CastleTutorialReadable(){
+ using namespace CastleGuide;
+ return sShownStep==gCastleTutorialStep&&sShownScene==drawHandle&&
+  std::chrono::duration<float>(std::chrono::steady_clock::now()-sAppeared).count()>=MaskDelay+MaskFade;
+}
+bool CastleTutorialSkipBox(int rect[4]){
+ for(int k=0;k<4;++k)rect[k]=CastleGuide::sSkip[k];
+ return rect[2]>0;
+}
+//읽는 단계(반격·번개·목표)는 카드가 5초 보이면 스스로 넘어간다. 단계가 바뀐 시각을 여기서 잰다.
 static int sObservedStep=-1;static std::chrono::steady_clock::time_point sObservedAt;
 void CastleTutorialUpdate(){
  using namespace CastleTutorial;
@@ -127,14 +144,16 @@ void CastleTutorialUpdate(){
  if(gCastleTutorialStep<0){CastleGuide::SaveStep(robin.stage>0||robin.demoSeen[DEMO_TUTORIAL_END]?Done:Welcome);}
  if(gCastleTutorialStep==Welcome)CastleGuide::SaveStep(Depart);
  if(gCastleTutorialStep>=Done)return;
- //전투 밖(로비)에서 전투 단계에 있으면 처음으로 돌린다 - 나갔다 들어오면 새 판이다.
- if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart){CastleGuide::SaveStep(Depart);return;}
- if(Observing(gCastleTutorialStep)){
+ //이어 할 판이 없는데 로비에서 전투 단계에 있으면 처음으로 돌린다 - 다시 들어가면 새 판이다.
+ if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(Depart);return;}
+ //합칠 짝이 판에 없으면(자리가 모자란 판) 합성 단계에 가두지 않는다.
+ if(gCastleTutorialStep==Merge&&MergeTutorialMergeUnavailable()){CastleTutorialEvent(Merged);return;}
+ if(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep)&&!MergeTutorialStuck()){
   int rects[2][4]={};
   if(MergeTutorialFocus(rects)==0){sObservedStep=-1;return;}   //아직 밝힐 것이 안 보이면 시계도 안 돈다
   const auto now=std::chrono::steady_clock::now();
   if(sObservedStep!=gCastleTutorialStep){sObservedStep=gCastleTutorialStep;sObservedAt=now;return;}
-  if(std::chrono::duration<float>(now-sObservedAt).count()>=2.0f+1.3f)CastleTutorialEvent(Observed);   //마스크가 뜨는 1.3초 + 2초
+  if(std::chrono::duration<float>(now-sObservedAt).count()>=CastleGuide::MaskDelay+CastleGuide::MaskFade+5.f)CastleTutorialEvent(Observed);
  }else sObservedStep=-1;
 }
 bool CastleTutorialCommand(int command){
@@ -150,52 +169,49 @@ bool CastleTutorialCommand(int command){
 }
 void CastleTutorialDraw(){
  using namespace CastleTutorial;
- if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
- if(gCastleTutorialStep>=Done)return;
- if(gCastleTutorialStep<0||popUpCnt>0||isDemo)return;
- int holes[2][4]={};int count=CastleTutorialFocus(holes);
- if(!count){
-  for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==CastleGuide::Target()){
-   for(int k=0;k<4;++k)holes[0][k]=touchRect[i][k];count=1;break;
-  }
- }
+ using namespace CastleGuide;
+ sSkip[2]=0;
+ if(DisabledReview()||!CastleGuide::Scene())return;
+ if(gCastleTutorialStep<0||gCastleTutorialStep>=Done||popUpCnt>0||isDemo)return;
+ int holes[2][4]={};const int count=CastleTutorialFocus(holes);
  if(!count)return; // Wait for the actual target instead of showing a stale hand.
  // Give each newly visible screen time to be read before the focus appears.
- static int shownStep=-1,shownScene=-1;
- static auto appeared=std::chrono::steady_clock::now();
  const auto now=std::chrono::steady_clock::now();
- if(shownStep!=gCastleTutorialStep||shownScene!=drawHandle){shownStep=gCastleTutorialStep;shownScene=drawHandle;appeared=now;}
- const float seconds=std::chrono::duration<float>(now-appeared).count();
- if(seconds<.9f)return;
- const float fade=Min(1.f,(seconds-.9f)/.4f);
+ if(sShownStep!=gCastleTutorialStep||sShownScene!=drawHandle){sShownStep=gCastleTutorialStep;sShownScene=drawHandle;sAppeared=now;}
+ const float seconds=std::chrono::duration<float>(now-sAppeared).count();
+ if(seconds<MaskDelay)return;
+ const float fade=Min(1.f,(seconds-MaskDelay)/MaskFade);
  const int savedAlpha=m_lgrpAlpha;
- float circles[2][3]={};
+ float lit[2][4]={};
+ const float margin=8.f*DX/640.f;
  for(int i=0;i<count;++i){
-  const int* r=holes[i];circles[i][0]=r[0]+r[2]*.5f;circles[i][1]=r[1]-r[3]*.5f;
-  circles[i][2]=sqrtf(r[2]*r[2]*.25f+r[3]*r[3]*.25f)+12;
+  const int* r=holes[i];lit[i][0]=r[0]+r[2]*.5f;lit[i][1]=r[1]-r[3]*.5f;
+  lit[i][2]=r[2]*.5f+margin;lit[i][3]=r[3]*.5f+margin;
  }
- CastleGuide::Spotlight(circles,count,fade);
+ Spotlight(lit,count,fade);
  SetAlpha(32); // Keep cached per-glyph labels fully legible throughout the mask fade.
- CastleGuide::Caption(circles,count);
- const float phase=(robin.playtime%100)/100.f;
- const float t=count==2?Min(1.f,Max(0.f,(phase-.15f)/.6f)):0.f;
- const float eased=t*t*(3-2*t);
- float hx=holes[0][0]+holes[0][2]*.5f,hy=holes[0][1]-holes[0][3]*.5f;
- if(count==2){
-  const float dx=holes[1][0]+holes[1][2]*.5f-hx,dy=holes[1][1]-holes[1][3]*.5f-hy;
-  // Keep the entire drag route readable even while the animated hand pauses.
-  // A fixed, small number of pooled sprites avoids a growing trail buffer.
-  for(int i=1;i<=6;++i){
-   const float along=i/7.f;
-   const int alpha=Max(4,(int)((6+4*(1-fabsf(along-eased)))*fade));
-   SetAlpha(alpha);
-   DrawHandAtTarget((int)(hx+dx*along),(int)(hy+dy*along),0,1.8f);
+ Card(lit,count);
+ //읽기만 하는 단계에는 손가락을 올리지 않는다 - 누를 것이 없다.
+ if(!(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep)&&!MergeTutorialStuck())){
+  const bool drag=count==2&&MergeTutorialDrag();
+  const float phase=(robin.playtime%100)/100.f;
+  const float t=drag?Min(1.f,Max(0.f,(phase-.15f)/.6f)):0.f;
+  const float eased=t*t*(3-2*t);
+  float hx=holes[0][0]+holes[0][2]*.5f,hy=holes[0][1]-holes[0][3]*.5f;
+  if(drag){
+   const float dx=holes[1][0]+holes[1][2]*.5f-hx,dy=holes[1][1]-holes[1][3]*.5f-hy;
+   // Keep the entire drag route readable even while the animated hand pauses.
+   // A fixed, small number of pooled sprites avoids a growing trail buffer.
+   for(int i=1;i<=6;++i){
+    const float along=i/7.f;
+    const int alpha=Max(4,(int)((6+4*(1-fabsf(along-eased)))*fade));
+    SetAlpha(alpha);
+    DrawHandAtTarget((int)(hx+dx*along),(int)(hy+dy*along),0,1.8f);
+   }
+   hx+=dx*eased;hy+=dy*eased;
   }
-  hx+=dx*eased;hy+=dy*eased;
+  SetAlpha(32);
+  DrawHandAtTarget((int)hx,(int)hy,robin.playtime/MOTIONDIV,1.8f);
  }
- SetAlpha(32);
- DrawHandAtTarget((int)hx,(int)hy,robin.playtime/MOTIONDIV,1.8f);
- //건너뛰기는 합성(3단계)을 해 본 뒤부터. 룰렛·배치·합성은 해 보지 않고는 못 나간다.
- if(Skippable(gCastleTutorialStep))CastleGuide::Button("건너뛰기",DX-124,DY-LOBBY_BAR_H-8,112,TOUCH_FUNC_TUTORIAL_SKIP);
  SetAlpha(savedAlpha);
 }

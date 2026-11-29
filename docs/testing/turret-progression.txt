@@ -1,0 +1,73 @@
+19-stage turret progression (2026-11-29)
+=======================================
+
+Single live contract: Classes/Data/CastleTurretProgression.h
+Every stage defines its own name, attack kind, native sprite width, mounting
+foot, shot count, Lv.0/Lv.5 total-volley coefficients and normalized ports.
+The turn/defense cannon formula, native damage query, menu names/numbers,
+barrel origins, burst counts and art exporter all consume this contract.
+The firing profile follows the actual active run's castle (including debug
+selection/resume), the owned castle in the lobby, and the proper siege side.
+Native menu review exercises those selections with different owner/run indices.
+The old ten-stage ACTIONRPG artillery profile remains a legacy mode adapter.
+No new save fields or progress version are introduced.
+
+Art:
+01 starter catapult; 02 basic iron cannon; 03 reinforced iron cannon;
+04 light mortar; 05 reinforced mortar; 06 medium mortar;
+07 triple missiles; 08 long-barrel heavy cannon; 09 twin heavy missiles;
+10 rotary gun; 11 quadruple missiles; 12 siege cannon;
+13 crystal power cannon; 14 focused crystal cannon; 15 magnetic turret;
+16 twin beams; 17 triple-crystal cannon; 18 griffin hybrid; 19 lion hybrid.
+
+Selected new art: 03,04,05,11. The initial new-art requests for 04/05 were
+rejected by the image tool; final 04/05 are accepted edits of the existing
+06 game sprite. The source files, complete successful prompts and tool names
+are in asset_library/work/turret-progression-20261129/generation.json.
+Other sprites are exported uniformly from immutable previous-master copies.
+The articulated 01 atlas is unchanged. No image axes are stretched separately.
+Widths grow 112 -> 272 native pixels; width relative to hull grows ~44 -> 63%.
+The oversized 12-stage weapon is reduced from 280 to 208 pixels. The old
+upright 11-stage rack is replaced by a horizontal four-tube sprite.
+
+Upgrade thumbnails use one common physical scale, referenced to the 19-stage
+maximum width and 190-pixel maximum native height, instead of independently
+enlarging weak starter guns. World castle scale and hull aspect are unchanged.
+
+Power:
+The first stage retains its old 200..850% curve. Each later stage starts at
+the previous stage's maximum coefficient and gains roughly another 10% over
+five local upgrades. Interpolation uses the original increasing upgrade weights
+[0,80,180,300,450,650]/650. The final stage runs from 4375% to 4815% before
+turret-room bonuses. Existing room effects and removed-room inheritance remain.
+With equal equipment and the same inherited rooms, growing the castle cannot
+reduce the purchased cannon damage. A volley is one total: multiple missiles,
+rapid rounds and beam pulses divide that total instead of multiplying it.
+16-stage twin beams share three damage pulses and fire from both registered
+ports simultaneously. The timeline includes the final pulse and its tail.
+
+Asset authoring/publication:
+  python tools/castles/export_turret_progression.py
+  Review asset_library/work/turret-progression-20261129/all-19-final.jpg
+  python tools/castles/export_turret_progression.py --promote
+  python tools/assets/optimize_images.py --apply
+  python tools/assets/runtime_assets.py stage
+  python tools/assets/runtime_assets.py check
+Existing approved runtime IDs portrait-turret-01..19.png are retained.
+Only original_source production masters are edited; runtime copies are staged.
+
+Tests:
+  Compile/run tools/castles/turret_progression_tests.cpp in a VS developer shell.
+  Also run room_growth_tests.cpp and existing castle migration/growth tests.
+  Build Debug Win32 main cs.exe.
+  python tools/castles/verify_turret_progression.py
+
+The model test covers all 19 stages and 114 local-grade timelines, exact volley
+sums, unique names, increasing native/relative widths and no growth power loss.
+Native review records 19 full-assembly views and 19 upgrade views at 640x850
+and 640x1408. Battle review tests 19 stages at Lv.0 and Lv.5 at both heights,
+checking live cannonShell() output for fixed unboosted hero power 1000, actual
+resource draws, registered ports, burst counts, staged HP loss and one model
+commit per volley (304 battle captures). It no longer assumes that the first
+missile contact must apply the whole volley. Reports/captures stay outside
+the runtime tree in asset_library/work/turret-progression-20261129/.

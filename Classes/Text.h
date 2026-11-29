@@ -3458,7 +3458,7 @@ const char* const textId[] = {
 	"shop_cash_icon",
 	"shop_cash_piles",
 	"shop_pass_art",
-	"gacha_paid_bg",
+	"gacha-castle-reactor",
 	"bg0_ground",
 	"bg0_far",
 	"bg0_mid",
@@ -4089,6 +4089,7 @@ const char* const textId[] = {
 	"monster_parts-atlas-0",
 	"monster_parts-atlas-1",
 #include "PortraitAssetNames.inc"
+#include "CastleInteriorPartNames.inc"
 
 
 	"인벤토리",//TEXT_GAMEMENU_SINGLEINVEN

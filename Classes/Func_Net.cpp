@@ -1,6 +1,7 @@
 ﻿#include "cocos2d.h"
 
 #include "MergeRouletteModel.h"
+#include "CastleTutorialModel.h"
 #ifndef _FUNC_H_
 #include "Func.h"
 #endif
@@ -314,8 +315,9 @@ static void NetBuildDump(std::string& out)
 		PutNum(gNetUserId);PutNum(9);PutNum(sizeof(robin.mergeRouletteRun)-1);PutNum(robin.mergeRouletteHero+1);RowEnd();
 	}
 	if(gCastleTutorialStep>=0){
-		PutNum(gNetUserId);PutNum(8);PutNum(0);PutNum(1);RowEnd();
-		PutNum(gNetUserId);PutNum(8);PutNum(1);PutNum(CastleTutorialPacked());RowEnd();   //단계 | 로비 힌트<<8
+		PutNum(gNetUserId);PutNum(8);PutNum(0);PutNum(CastleTutorial::Version);RowEnd();
+		PutNum(gNetUserId);PutNum(8);PutNum(1);PutNum(gCastleTutorialStep);RowEnd();
+		PutNum(gNetUserId);PutNum(8);PutNum(2);PutNum(gCastleTutorialHints);RowEnd();   //로비 힌트 비트(값 칸은 0..255)
 	}
 	CastleProgressEnsure();
 	PutNum(gNetUserId); PutNum(7); PutNum(0); PutNum(robin.castleProgress.version); RowEnd();
@@ -925,6 +927,7 @@ static void NetApplyDump(NetTableMap& tables)
 	if ((it = tables.find("player_flag")) != tables.end()) {
 		NetTableIn& t = it->second;
 		int cK = ColIdx(t, "flag_kind"), cI = ColIdx(t, "flag_idx"), cV = ColIdx(t, "value");
+		int tutorial[3] = { 1, -1, 0 };   //kind 8: 형식 번호 · 단계 · 힌트. 줄 차례에 기대지 않고 모아서 읽는다
 
 		for (r = 0; r < t.rows.size(); r++) {
 			int kind = (int)RowNum(t.rows[r], cK, -1);
@@ -939,17 +942,18 @@ static void NetApplyDump(NetTableMap& tables)
 				if(idx==(int)sizeof(robin.mergeRouletteRun)-1) {if(val>=1&&val<=3)robin.mergeRouletteHero=val-1;}
 				else if(idx<(int)sizeof(robin.mergeRouletteRun)-1&&val>0&&val<=127)robin.mergeRouletteRun[idx]=(char)val;
 				break;
-			case 8: if(idx==1)CastleTutorialLoad(val);break;
+			case 8: if(idx<3)tutorial[idx]=val;break;
 			case 4: if(idx<50) robin.castleProgress.parts[idx/5][idx%5]=(unsigned char)Max(0,Min(5,val)); break;
 			case 5: if(idx<50) robin.castleProgress.rooms[idx/5][idx%5]=(unsigned char)Max(0,Min(5,val)); break;
 			case 6: if(idx>=0&&idx<CastleMenuModel::VisualCount&&val) robin.castleProgress.owned|=1u<<idx; break;
-			case 7: if(idx==0&&val>=1&&val<=3) robin.castleProgress.version=val; break;
+			case 7: if(idx==0&&val>=1&&val<=4) robin.castleProgress.version=val; break;
 			case 0: if (idx < TOTALDEMO) robin.demoSeen[idx] = (val != 0); break;
 			case 1: if (idx < TOTAL_MENU) robin.openedMenu[idx] = (unsigned char)val; break;
 			case 2: if (idx < TOTAL_STATUE) robin.statue[idx] = (val != 0); break;
 			case 3: if (idx < ITEM_GEM_START) robin.equipGet[idx] = (val != 0); break;
 			}
 		}
+		CastleTutorialLoadSaved(tutorial[0], tutorial[1], tutorial[2]);
 	}
 
 	//player_consumable
@@ -1433,6 +1437,9 @@ bool NetCastleProtocolSelfTest(void)
                 p.parts[c][i] = (unsigned char)((c+i+selected)%6);
                 p.rooms[c][i] = (unsigned char)((c*3+i+selected)%6);
             }
+        CastleProgressEnsure();
+        for(int r=0;r<CastleMenuModel::ActualRoomCount(selected);++r)CastleMenuModel::ActualRoomSlot(p,r)=(unsigned char)((r+selected)%6);
+        for(int e=0;e<12;++e)CastleMenuModel::SetRoomCarry(p,e,(e*37+selected*11)%1296);
         const CastleMenuModel::Progress expected = p;
         std::string dump;
         NetBuildDump(dump);

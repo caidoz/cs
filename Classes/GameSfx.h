@@ -1,12 +1,12 @@
 #pragma once
 #include <string>
-// Stable legacy IDs are preserved; each event now resolves to one authored flat asset.
+// Stable legacy IDs are preserved. nullptr = retired cue (no caller in the current game): it stays silent.
 inline std::string GameSfxPath(int id){
  static const char* names[49]={
   "sfx-roulette-spin.ogg",
-  "sfx-rest-confirm.ogg",
-  "sfx-text-tick.ogg",
-  "sfx-footstep.ogg",
+  nullptr,
+  nullptr,
+  nullptr,
   "sfx-blade-swing.ogg",
   "sfx-blade-heavy.ogg",
   "sfx-gun-shot.ogg",
@@ -15,10 +15,10 @@ inline std::string GameSfxPath(int id){
   "sfx-boomerang-spin.ogg",
   "sfx-blade-hit.ogg",
   "sfx-projectile-hit.ogg",
-  "sfx-boomerang-hit.ogg",
+  nullptr,
   "sfx-reload.ogg",
   "sfx-laser-beam.ogg",
-  "sfx-fire-burst.ogg",
+  nullptr,
   "sfx-buff-heal.ogg",
   "sfx-buff-haste.ogg",
   "sfx-buff-mana.ogg",
@@ -30,17 +30,17 @@ inline std::string GameSfxPath(int id){
   "sfx-item-pickup.ogg",
   "sfx-level-up.ogg",
   "sfx-tile-land.ogg",
-  "sfx-reward-good.ogg",
-  "sfx-reward-perfect.ogg",
+  nullptr,
+  nullptr,
   "sfx-heartbeat.ogg",
   "sfx-coin-drop.ogg",
   "sfx-menu-navigate.ogg",
   "sfx-ui-denied.ogg",
   "sfx-ui-click.ogg",
   "sfx-jump.ogg",
-  "sfx-item-unlock.ogg",
+  nullptr,
   "sfx-monster-summon.ogg",
-  "sfx-machine-gear.ogg",
+  nullptr,
   "sfx-metal-clang.ogg",
   "sfx-panel-open.ogg",
   "sfx-panel-close.ogg",
@@ -48,12 +48,13 @@ inline std::string GameSfxPath(int id){
   "sfx-laser-charge.ogg",
   "sfx-card-reveal.ogg",
   "sfx-victory.ogg",
-  "sfx-purchase.ogg",
-  "sfx-alarm.ogg",
+  nullptr,
+  nullptr,
   "sfx-ui-drag.ogg",
   "sfx-ui-shake.ogg",
  };
- return id>=23&&id<72?std::string("res/")+names[id-23]:std::string();
+ const char* name=id>=23&&id<72?names[id-23]:nullptr;
+ return name?std::string("res/")+name:std::string();
 }
 bool DispatchGameSfx(int id);
 int GameSfxPlayedCount();

@@ -1,9 +1,16 @@
 ﻿#pragma once
 bool MergeRouletteActive();
 void MergeRouletteCloseCastleInterior();
+//디버그의 "동료 전원"(로비 성 실내에 64명을 모두 세워 본다).
+void MergeRouletteDebugToggleAllCrew();
+bool MergeRouletteDebugAllCrew();
 void MergeRouletteUiFrame(int x,int top,int width,int height,int style=4);
 void MergeRouletteUiGlyph(int icon,int x,int top,int width,int height);
-bool MergeTutorialReviewDrive(void (*trace)(const char*),void (*capture)(const char*));   //CS_TUTORIAL_REVIEW 운전(MergeTutorialRuntime.inc)
+//CS_TUTORIAL_REVIEW 운전(MergeTutorialRuntime.inc). stop 단계의 화면이 서거나 끝에 닿으면 true.
+bool MergeTutorialReviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop);
+int MergeTutorialReviewHint();            //보이는 로비 힌트(없으면 0 이하). 운전 상태도 처음으로 돌린다
+void MergeTutorialReviewSkip();           //그려진 「건너뛰기」 를 누른다
+bool MergeTutorialReviewMonsterReal();    //지금 몬스터 체력이 실제 값인가
 bool MergeRouletteTitleCastlesDraw();
 bool MergeRouletteTitleCastlesLayoutReview();
 void SharedRewardShow(const ITEM* items,int count);
@@ -17,6 +24,11 @@ long long MergeRouletteHeroShieldRecovery(const OBJECT* hero); // 턴마다 채�
 bool MergeCrewAvailable(int crew);         // 주인 히어로를 이미 얻었는가(IsGetHero) - 뽑기·창고 지급이 거른다
 void MergeRouletteSetHeartCapacity(int capacity); // Compatibility entry point; displays five local lightning slots.
 void MergeRouletteBegin(bool resume=false);
+bool MergeRouletteBeginMode(int gameMode,bool resume=false);
+void MergeRouletteSetDefenseEventAvailable(int eventId,bool available);
+bool MergeRouletteBeginDefenseEvent(int eventId);
+bool MergeRouletteIsDefenseMode();
+int MergeRouletteDefenseEventId();
 void MergeRouletteBeginSiege();   // PVP debug: castle vs castle (MergeSiege.inc)
 void MergeRouletteLobbyDraw();
 bool MergeRouletteLobbySceneDraw(bool backdropOnly=false);

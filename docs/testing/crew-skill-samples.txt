@@ -1,0 +1,30 @@
+NPC hero-skill / Inspire samples
+
+Launch the interactive combined fixture:
+  powershell -ExecutionPolicy Bypass -File tools/crew/run_skill_sample.ps1
+Add -Mode hero or -Mode buff to start a different fixture; -Build rebuilds.
+The four top buttons select Hero Skill, Buff, Combined or Reset Formation.
+Press the normal Attack button to execute the real combat sequence.
+
+Hero Skill: Evan (crew61, star6), whose active skill is HEROSKILL.
+Buff: rookie captain (crew3, star1, Inspire) at X3; sword at X2.
+  Rightmost acts first. Inspire multiplies the sword's next attack by2.
+Combined: golden king (crew63, star6, Inspire/HEROSKILL) at X3;
+  Evan (crew61, star6, HEROSKILL) at X2. The king attacks and grants Inspire;
+  Evan's native hero skill then deals4x its unbuffed damage.
+
+Move the buffer to an empty cell LEFT of the recipient to reverse their order.
+The target now acts before the buff and deals1x damage. The overlay recalculates
+actual board order and displays unbuffed -> current expected recipient damage.
+Reset Formation restores the selected test. No new combat rules or skill data
+are introduced: all samples use existing NPCs, traits and native action scripts.
+
+Launches use CS_MERGE_REVIEW=1 with a separate writable directory under
+output/crew-skill-sample/manual-<mode>; the player's normal save is not used.
+The durable high-HP enemy allows repeated attacks without clearing the wave.
+
+Automated verification:
+  python tools/crew/verify_skill_sample.py
+This clicks Attack, checks native hero motion, queued buffed damage, completion,
+reverse-order control and short/tall viewports. Results are recorded under
+output/crew-skill-sample/validation.json and output/item-series/runtime/crew-skill-*.

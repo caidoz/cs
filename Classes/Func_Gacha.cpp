@@ -1757,18 +1757,23 @@ static void DrawPaidGachaBackdrop(void)
 	if (IsPaidGachaBox() == false)
 		return;
 
-	MemRect(xOffset, DY, DX, DY, 0x080716);
+	MemRect(xOffset, DY, DX, DY, 0x141B20);
 
-	const float srcW = 887.0f;
-	const float srcH = 1774.0f;
+	if (!sprite[GACHA_PAID_BG_IMG]) LoadImg(GACHA_PAID_BG_IMG);
+	if (!sprite[GACHA_PAID_BG_IMG]) return;
+	sprite[GACHA_PAID_BG_IMG]->getTexture()->setAliasTexParameters();
+	const auto sourceSize = sprite[GACHA_PAID_BG_IMG]->getTexture()->getContentSizeInPixels();
+	const float srcW = sourceSize.width;
+	const float srcH = sourceSize.height;
+	if (srcW <= 0 || srcH <= 0) return;
 	const float scale = Max((float)DX / srcW, (float)DY / srcH);
 	const float drawW = srcW * scale;
 	const float drawH = srcH * scale;
 	const float drawX = xOffset + ((float)DX - drawW) / 2.0f;
-	const float drawY = (float)DY + (drawH - (float)DY) / 2.0f;
+	const float drawY = (float)DY + (drawH - (float)DY) * .25f;
 
 	SetAlpha(32);
-	DrawImage(887, 1774, 0, 0, drawX, drawY,
+	DrawImage((int)srcW, (int)srcH, 0, 0, drawX, drawY,
 		false, false, false, false, false, scale,
 		sprite[GACHA_PAID_BG_IMG], GACHA_PAID_BG_IMG);
 }

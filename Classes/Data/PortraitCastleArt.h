@@ -15,5 +15,6 @@ inline int WheelCount(int c){return c<3?2:c<10?3:4;}
 inline float FrontWheelAt(int c){return c<3?.80f:.84f;}
 inline float WheelAt(int c,int i){return .15f+(FrontWheelAt(c)-.15f)*i/(WheelCount(c)-1);}
 inline float CannonBaseFromFloor(int c){return (float)DeckPixels[c];}
+// Historical export metadata only. Live mounts use CastleTurrets::Of(c).foot.
 static const int CannonFootX[Count]={61,67,72,76,81,85,90,104,99,118,108,157,138,143,154,170,142,147,152};
 }

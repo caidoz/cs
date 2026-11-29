@@ -1,5 +1,7 @@
 ﻿static void RenewalOptionsDraw(){
- ResetRectPoint();const int top=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;
+ ResetRectPoint();const float s=DX/640.f;const int top=DY-(int)(70*s);
+ //상단 자원 띠(아랫변 64) 아래를 먼저 통째로 칠한다. 판의 둥근 가장자리 틈으로 뒤의 화면이 비치지 않게.
+ SetAlpha(ALPHA_MAX);MemRect(0,DY-(int)(64*s),DX,DY-(int)(64*s),0x0C1C2C);
  DrawPixelPanel(0,top,DX,top,0x152D37,0x65827F);
  DrawMenuRoomBackdrop(0,top-58,DX,top-58,1,0);
  SetAlpha(18);MemRect(0,top-58,DX,top-58,0x092B30);SetAlpha(32);

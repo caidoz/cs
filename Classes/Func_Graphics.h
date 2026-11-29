@@ -163,6 +163,9 @@ int UiWrappedTextHeight(const char* text,int width,float zoom);
 //금테 단추 틀(모든 DrawUiButton 의 기본 틀), 팝업 판, 단순 팝업. UiButtonControls.inc.
 void DrawUiGoldFrame(int x,int top,int w,int h,bool enabled,int fill);
 void DrawUiPanel(int x,int top,int w,int h,int fill,int edge);
+void DrawUiPopupFrame(int x,int top,int w,int h);
+void DrawUiRetroSurface(int x,int top,int w,int h,bool selected=false,bool enabled=true);
+void DrawUiPopupClose(int x,int top,int size);
 void UiDialogRect(int* x,int* top,int* w,int* h);
 void UiDialogButtonRect(int index,int count,int* x,int* top,int* w,int* h);
 void DrawUiDialog(const char* title,const char* message,const char* note,int buttonCount,const char* const* labels,const int* funcs,const int* fills,const bool* enabled);
@@ -230,5 +233,5 @@ bool DrawSd3dPanel(int x,int y,int w,int h,int style=1);
 
 void DrawMenuRoomBackdrop(int x,int top,int w,int h,int castle=1,int room=1);
 
-// Transparent card surround, shared by companion and equipment views.
-void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected=false);
+// Filled type-specific pixel cards, shared by rewards and inventory.
+void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected=false,int itemType=-1);

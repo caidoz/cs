@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+﻿#include "NativeSkillObjects.h"
+#include "Core.h"
 #include "Func.h"
 #include "Data.h"
 
@@ -135,6 +136,7 @@ int GetRaidAttackFrameCnt(int type)
 
 int BoundaryCheck(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay)return pObj->x < -DX/nativeSkillObjectScale || pObj->x > DX*2/nativeSkillObjectScale || pObj->y < -DY*2/nativeSkillObjectScale || pObj->y > DY*2/nativeSkillObjectScale;
 	if (pObj->x - rx < -TSIZE * 2 || pObj->x - rx > DX + TSIZE * 2 || pObj->y - ry < -TSIZE * 2 || pObj->y - ry > PLAYAREA_Y + TSIZE * 2)
 		return true;
 	else
@@ -143,6 +145,7 @@ int BoundaryCheck(OBJECT* pObj)
 
 int GetObjHeight(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay)return 0;
 	int i, j;
 	int height = -PxlDown(pObj) % TSIZE;
 	int flag;
@@ -428,6 +431,7 @@ int AttackCrash(OBJECT* obj1, OBJECT* obj2)
 
 int TileCrash(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay)return pObj->x<0 || pObj->x>DX/nativeSkillObjectScale || pObj->y>nativeSkillObjectFloor || pObj->y<nativeSkillObjectCeiling;
 	int i, j;
 	int obj = GetObjFromPtr(pObj);
 
@@ -4177,9 +4181,236 @@ int PlayerMove_Attack(OBJECT* pObj, int released)
 	return -1;
 }
 
+// Shared motion-event object creation. Both combat presentations use the same
+// native constructors, data tables and handler IDs; no replacement projectiles.
+void AddObject(OBJECT* pObj, int motionEvent)
+{
+ static int guidedShotCount[TOTALOBJECT] = {0};
+ int i, cnt; const short* sPtr; OBJECT* objPtr;
+ switch(motionEvent) {
+	case _ADDBULLETROBIN:
+		for (cnt = -1, i = BULLET; i < ENEMY; i++) {
+			objPtr = &ao[i];
+			if (!objPtr->active) {
+				memset(objPtr, 0, sizeof(OBJECT));
+				objPtr->active = true;
+				objPtr->dirX = objPtr->dirF = pObj->dirF;
+				objPtr->zoom = pObj->zoom;
+				objPtr->motion = PO_C0_CRASH_BULLET;
+				objPtr->moveHandler = BULLET3WAYMOVE;
+				objPtr->drawHandler = NORMALDRAW;
+				objPtr->x = pObj->x + 40 * DIR(pObj->dirF) * _2X;
+				objPtr->y = pObj->y - 50 * _2X;
+				objPtr->cmf = pObj->cmf;
+				objPtr->status = -1;
+				objPtr->target = GetObjFromPtr(pObj);
+				break;
+			}
+		}
+		break;
+	case _ADDBULLET:
+		if(pObj->type!=DIANA || pObj->attack<DIANA_SKILL_3WAY || pObj->attack>DIANA_SKILL_SATELLITESHOT)break;
+		if (pObj->attack == DIANA_SKILL_GUIDEDSHOT) {
+			//모든 이벤트를 사용해 정확히 8프레임마다 한 발씩 쏜다.
+			int guidedEvent = (pObj->attackFrame - DIANA_SKILL_GUIDEDSHOT_START - 36) / 8;
+			int shooter = GetObjFromPtr(pObj);
+
+			if (guidedEvent == 0 && shooter >= 0 && shooter < TOTALOBJECT)
+				guidedShotCount[shooter] = 0;
+
+			if (guidedEvent < 0 || guidedEvent > 51
+				|| shooter < 0 || shooter >= TOTALOBJECT
+				|| guidedShotCount[shooter] >= NativeGuidedShotLimit)
+				break;
+		}
+
+		for (cnt = -1, i = BULLET; i < ENEMY; i++) {
+			objPtr = &ao[i];
+
+			if (!objPtr->active) {
+
+				//기본설정
+				memset(objPtr, 0, sizeof(OBJECT));
+				objPtr->active = true;
+				objPtr->dirX = objPtr->dirF = pObj->dirF;
+				objPtr->zoom = pObj->zoom;
+
+				//배열 데이터 설정
+				objPtr->motion = dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5];
+				objPtr->moveHandler = dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 1];
+				objPtr->drawHandler = dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 2];
+				objPtr->x = pObj->x + dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 3] * DIR(pObj->dirF);
+				objPtr->y = pObj->y - dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 4];
+				objPtr->cmf = pObj->cmf;
+				objPtr->target = GetObjFromPtr(pObj);
+
+				//개별 설정
+				switch (pObj->attack) {
+				case DIANA_SKILL_3WAY:
+					if (cnt == 0)
+						objPtr->x += DIR(pObj->dirF) * 12 * _2X;
+
+					objPtr->status = cnt;
+					objPtr->motion += cnt;
+					objPtr->y += objPtr->status * 42 * _2X;
+					cnt++;
+					break;
+				case DIANA_SKILL_BOMBSHOT:
+					GetTile(objPtr);
+
+					while (TileCrash(objPtr)) {
+						objPtr->x -= DIR(objPtr->dirF) * TSIZE;
+						GetTile(objPtr);
+					};
+					break;
+				case DIANA_SKILL_GUIDEDSHOT:
+					objPtr->dx = DIR(objPtr->dirF) * 5 * _2X;
+					objPtr->dy = 3 * _2X - Random(7) * _2X;
+					//status가 작을수록 128프레임 누적까지 오래 걸린다.
+					//최솟값 10으로 고정해 선회 모습을 충분히 보여준 뒤 유도한다.
+					objPtr->status = 10;
+
+					//30발째를 쏘면 남은 발사 이벤트를 건너뛰고 종료 동작으로 간다.
+					//미사일 자체의 15프레임 선회 시간은 그대로 유지한다.
+					{
+						int shooter = GetObjFromPtr(pObj);
+						if (shooter >= 0 && shooter < TOTALOBJECT) {
+							guidedShotCount[shooter]++;
+
+							if (guidedShotCount[shooter] == NativeGuidedShotLimit)
+								pObj->attackFrame = DIANA_SKILL_GUIDEDSHOT_START + 447;
+						}
+					}
+					break;
+				case DIANA_SKILL_SATELLITESHOT:
+					// 위성의 중심을 현재 살아 있는 적 무리의 가로 중앙에 둔다.
+					// 고정 사거리만 더하던 기존 좌표는 적이 세 마리일 때 한쪽으로 치우쳤다.
+					{
+						int enemyMinX = 0;
+						int enemyMaxX = 0;
+						int enemyCnt = 0;
+
+						for (int enemyObj = ENEMY; enemyObj < NEUTRAL; enemyObj++) {
+							if (!ao[enemyObj].active || ao[enemyObj].dead || ao[enemyObj].maxhp <= 0)
+								continue;
+
+							int enemyCenterX = (PxlLeft(&ao[enemyObj]) + PxlRight(&ao[enemyObj])) / 2;
+							if (enemyCnt == 0) {
+								enemyMinX = enemyMaxX = enemyCenterX;
+							}
+							else {
+								enemyMinX = Min(enemyMinX, enemyCenterX);
+								enemyMaxX = Max(enemyMaxX, enemyCenterX);
+							}
+							enemyCnt++;
+						}
+
+						if (enemyCnt > 0)
+							objPtr->x = (enemyMinX + enemyMaxX) / 2;
+					}
+					objPtr->dirX = (objPtr->x - rx > DX / 2) ? LEFT : RIGHT;
+					GetTile(objPtr);
+					objPtr->y += GetObjHeight(objPtr);
+					break;
+				}
+
+				if (cnt == 2 || pObj->attack != DIANA_SKILL_3WAY)
+					break;
+			}
+		}
+		break;
+	case _ADDHEAL:
+		cnt = GetEmptyObject(BULLET);
+		objPtr = (&ao[cnt]);
+		memset(objPtr, 0, sizeof(OBJECT));
+		objPtr->active = true;
+		objPtr->zoom = pObj->zoom;
+		objPtr->cmf = pObj->cmf;
+		objPtr->moveHandler = BULLETHEALMOVE;
+		objPtr->drawHandler = BULLETHEALDRAW;
+		objPtr->mom = GetObjFromPtr(pObj);
+
+		// 본인이 직접 쓰는 스킬만 일반 공격 결과 단계에 들어간다.
+		// 동료가 SUMMONHERO로 부른 디아나는 현재 turn이 아니므로 여기서
+		// 전역 시퀀스를 바꾸면 소환 히어로의 퇴장/다음 턴 분기가 막힌다.
+		if (GetObjFromPtr(pObj) == turn) {
+			attackSequence = ATTACKSEQUENCE_ATTACKRESULT;
+			attackDelay = attackDelayPerType[attackType];
+		}
+		break;
+	case _ADDBOOMERANG:
+		// The stage basic attack owns its hit/return clock. Active skills retain
+		// the original projectile path below.
+		if(!nativeSkillObjectReplay && IsStageRealtime() && GetObjFromPtr(pObj)==PLAYER && pObj->attack==ATTACK_NORMAL)
+			break;
+		//기본설정
+		sPtr = &maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7];
+		cnt = GetEmptyObject(BULLET);
+		objPtr = (&ao[cnt]);
+		memset(objPtr, 0, sizeof(OBJECT));
+		objPtr->active = true;
+		objPtr->zoom = pObj->zoom * BATTLEZOOM;
+		objPtr->type = pObj->type;
+		objPtr->cmf = pObj->cmf;
+		objPtr->attack = pObj->attack;
+		objPtr->dirX = objPtr->dirF = pObj->dirF;
+		objPtr->status = GetSkillLv(cnt, SKILL_MAXX2) / 2 + 1;
+		objPtr->mom = objPtr->status;
+		//맥스가 다수일경우 자신을 생성시킨 오브젝트에게 복귀될수있도록
+		objPtr->target = GetObjFromPtr(pObj);
+
+		//배열 데이터 설정
+		objPtr->motion = maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7];
+		objPtr->moveHandler = BULLETBOOMERANGMOVE;
+		objPtr->drawHandler = BULLETBOOMERANGDRAW;
+		objPtr->x = pObj->x + *(sPtr + 1) * DIR(pObj->dirF);
+		objPtr->y = pObj->y + *(sPtr + 2);
+		objPtr->dirY = (maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7 + 4] < 0 ? DOWN : UP);
+
+		if (pObj->attack == ATTACK_NORMAL || pObj->attack == ATTACK_AIR) {
+			sPtr = &normalboomerangData[GetSkillLv(GetObjFromPtr(pObj), SKILL_MAXX2) * 4] - 3;
+		}
+
+		objPtr->dx = *(sPtr + 3) * DIR(pObj->dirF);
+		objPtr->dy = *(sPtr + 4);
+		objPtr->hp = -*(sPtr + 5) * DIR(pObj->dirF);
+		objPtr->maxhp = *(sPtr + 6);
+
+		if (pObj->attack == ATTACK_AIR)
+			objPtr->dy -= 2 * _2X;
+
+		switch (objPtr->attack) {
+		case MAXX_SKILL_HORMING:
+			//유도미사일 사거리 제한 및 타겟 측정
+			//i = GetClosestObj(&ao[cnt]);
+			i = ao[PLAYER].target;
+
+			if (i >= ENEMY && EnemyCheck(i) && DistanceCheck(&ao[cnt], &ao[i], 240 * _2X)) {
+				objPtr->etc = 2;
+				objPtr->attackFrame = i;
+			}
+			break;
+		case MAXX_SKILL_CIRCLE:
+			objPtr->etc = 4;
+			break;
+		case MAXX_SKILL_MEGA:
+			objPtr->etc = 5;
+			//objPtr->dx = 3 * _2X;
+			break;
+		default:
+			if (Abs(objPtr->dx) < Abs(objPtr->dy))
+				objPtr->etc = 1;
+			break;
+		}
+
+		boomerangAway[objPtr->target] = cnt;
+		objPtr->ps[PS_DMG] = objPtr->ps[PS_STR] = ao[objPtr->target].ps[PS_DMG];
+		break;
+	}
+}
+
 void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 {
-	static int guidedShotCount[TOTALOBJECT] = { 0 };
 	int i, j, cnt;
 	int xy;
 	const short* sPtr;
@@ -4465,153 +4696,9 @@ void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 		pObj->dirF = 1 - pObj->dirF;
 		break;
 	case _ADDBULLETROBIN:
-		for (cnt = -1, i = BULLET; i < ENEMY; i++) {
-			objPtr = &ao[i];
-			if (!objPtr->active) {
-				memset(objPtr, 0, sizeof(OBJECT));
-				objPtr->active = true;
-				objPtr->dirX = objPtr->dirF = pObj->dirF;
-				objPtr->zoom = pObj->zoom;
-				objPtr->motion = PO_C0_CRASH_BULLET;
-				objPtr->moveHandler = BULLET3WAYMOVE;
-				objPtr->drawHandler = NORMALDRAW;
-				objPtr->x = pObj->x + 40 * DIR(pObj->dirF) * _2X;
-				objPtr->y = pObj->y - 50 * _2X;
-				objPtr->cmf = pObj->cmf;
-				objPtr->status = -1;
-				objPtr->target = GetObjFromPtr(pObj);
-				break;
-			}
-		}
-		break;
 	case _ADDBULLET:
-		if (pObj->attack == DIANA_SKILL_GUIDEDSHOT) {
-			//모든 이벤트를 사용해 정확히 8프레임마다 한 발씩 쏜다.
-			int guidedEvent = (pObj->attackFrame - DIANA_SKILL_GUIDEDSHOT_START - 36) / 8;
-			int shooter = GetObjFromPtr(pObj);
-
-			if (guidedEvent == 0 && shooter >= 0 && shooter < TOTALOBJECT)
-				guidedShotCount[shooter] = 0;
-
-			if (guidedEvent < 0 || guidedEvent > 51
-				|| shooter < 0 || shooter >= TOTALOBJECT
-				|| guidedShotCount[shooter] >= 30)
-				break;
-		}
-
-		for (cnt = -1, i = BULLET; i < ENEMY; i++) {
-			objPtr = &ao[i];
-
-			if (!objPtr->active) {
-
-				//기본설정
-				memset(objPtr, 0, sizeof(OBJECT));
-				objPtr->active = true;
-				objPtr->dirX = objPtr->dirF = pObj->dirF;
-				objPtr->zoom = pObj->zoom;
-
-				//배열 데이터 설정
-				objPtr->motion = dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5];
-				objPtr->moveHandler = dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 1];
-				objPtr->drawHandler = dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 2];
-				objPtr->x = pObj->x + dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 3] * DIR(pObj->dirF);
-				objPtr->y = pObj->y - dianaBulletData[(pObj->attack - DIANA_SKILL_3WAY) * 5 + 4];
-				objPtr->cmf = pObj->cmf;
-				objPtr->target = GetObjFromPtr(pObj);
-
-				//개별 설정
-				switch (pObj->attack) {
-				case DIANA_SKILL_3WAY:
-					if (cnt == 0)
-						objPtr->x += DIR(pObj->dirF) * 12 * _2X;
-
-					objPtr->status = cnt;
-					objPtr->motion += cnt;
-					objPtr->y += objPtr->status * 42 * _2X;
-					cnt++;
-					break;
-				case DIANA_SKILL_BOMBSHOT:
-					GetTile(objPtr);
-
-					while (TileCrash(objPtr)) {
-						objPtr->x -= DIR(objPtr->dirF) * TSIZE;
-						GetTile(objPtr);
-					};
-					break;
-				case DIANA_SKILL_GUIDEDSHOT:
-					objPtr->dx = DIR(objPtr->dirF) * 5 * _2X;
-					objPtr->dy = 3 * _2X - Random(7) * _2X;
-					//status가 작을수록 128프레임 누적까지 오래 걸린다.
-					//최솟값 10으로 고정해 선회 모습을 충분히 보여준 뒤 유도한다.
-					objPtr->status = 10;
-
-					//30발째를 쏘면 남은 발사 이벤트를 건너뛰고 종료 동작으로 간다.
-					//미사일 자체의 15프레임 선회 시간은 그대로 유지한다.
-					{
-						int shooter = GetObjFromPtr(pObj);
-						if (shooter >= 0 && shooter < TOTALOBJECT) {
-							guidedShotCount[shooter]++;
-
-							if (guidedShotCount[shooter] == 30)
-								pObj->attackFrame = DIANA_SKILL_GUIDEDSHOT_START + 447;
-						}
-					}
-					break;
-				case DIANA_SKILL_SATELLITESHOT:
-					// 위성의 중심을 현재 살아 있는 적 무리의 가로 중앙에 둔다.
-					// 고정 사거리만 더하던 기존 좌표는 적이 세 마리일 때 한쪽으로 치우쳤다.
-					{
-						int enemyMinX = 0;
-						int enemyMaxX = 0;
-						int enemyCnt = 0;
-
-						for (int enemyObj = ENEMY; enemyObj < NEUTRAL; enemyObj++) {
-							if (!ao[enemyObj].active || ao[enemyObj].dead || ao[enemyObj].maxhp <= 0)
-								continue;
-
-							int enemyCenterX = (PxlLeft(&ao[enemyObj]) + PxlRight(&ao[enemyObj])) / 2;
-							if (enemyCnt == 0) {
-								enemyMinX = enemyMaxX = enemyCenterX;
-							}
-							else {
-								enemyMinX = Min(enemyMinX, enemyCenterX);
-								enemyMaxX = Max(enemyMaxX, enemyCenterX);
-							}
-							enemyCnt++;
-						}
-
-						if (enemyCnt > 0)
-							objPtr->x = (enemyMinX + enemyMaxX) / 2;
-					}
-					objPtr->dirX = (objPtr->x - rx > DX / 2) ? LEFT : RIGHT;
-					GetTile(objPtr);
-					objPtr->y += GetObjHeight(objPtr);
-					break;
-				}
-
-				if (cnt == 2 || pObj->attack != DIANA_SKILL_3WAY)
-					break;
-			}
-		}
-		break;
 	case _ADDHEAL:
-		cnt = GetEmptyObject(BULLET);
-		objPtr = (&ao[cnt]);
-		memset(objPtr, 0, sizeof(OBJECT));
-		objPtr->active = true;
-		objPtr->zoom = pObj->zoom;
-		objPtr->cmf = pObj->cmf;
-		objPtr->moveHandler = BULLETHEALMOVE;
-		objPtr->drawHandler = BULLETHEALDRAW;
-		objPtr->mom = GetObjFromPtr(pObj);
-
-		// 본인이 직접 쓰는 스킬만 일반 공격 결과 단계에 들어간다.
-		// 동료가 SUMMONHERO로 부른 디아나는 현재 turn이 아니므로 여기서
-		// 전역 시퀀스를 바꾸면 소환 히어로의 퇴장/다음 턴 분기가 막힌다.
-		if (GetObjFromPtr(pObj) == turn) {
-			attackSequence = ATTACKSEQUENCE_ATTACKRESULT;
-			attackDelay = attackDelayPerType[attackType];
-		}
+		AddObject(pObj, skillMotion[pObj->attackFrame * 4 - 2]);
 		break;
 	case _DIRECTHEAL:
 		pObj->attack = false;
@@ -4638,72 +4725,7 @@ void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 		attackDelay = attackDelayPerType[attackType];
 		break;
 	case _ADDBOOMERANG:
-		// The stage basic attack owns its hit/return clock. Active skills retain
-		// the original projectile path below.
-		if(IsStageRealtime() && GetObjFromPtr(pObj)==PLAYER && pObj->attack==ATTACK_NORMAL)
-			break;
-		//기본설정
-		sPtr = &maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7];
-		cnt = GetEmptyObject(BULLET);
-		objPtr = (&ao[cnt]);
-		memset(objPtr, 0, sizeof(OBJECT));
-		objPtr->active = true;
-		objPtr->zoom = pObj->zoom * BATTLEZOOM;
-		objPtr->type = pObj->type;
-		objPtr->cmf = pObj->cmf;
-		objPtr->attack = pObj->attack;
-		objPtr->dirX = objPtr->dirF = pObj->dirF;
-		objPtr->status = GetSkillLv(cnt, SKILL_MAXX2) / 2 + 1;
-		objPtr->mom = objPtr->status;
-		//맥스가 다수일경우 자신을 생성시킨 오브젝트에게 복귀될수있도록
-		objPtr->target = GetObjFromPtr(pObj);
-
-		//배열 데이터 설정
-		objPtr->motion = maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7];
-		objPtr->moveHandler = BULLETBOOMERANGMOVE;
-		objPtr->drawHandler = BULLETBOOMERANGDRAW;
-		objPtr->x = pObj->x + *(sPtr + 1) * DIR(pObj->dirF);
-		objPtr->y = pObj->y + *(sPtr + 2);
-		objPtr->dirY = (maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7 + 4] < 0 ? DOWN : UP);
-
-		if (pObj->attack == ATTACK_NORMAL || pObj->attack == ATTACK_AIR) {
-			sPtr = &normalboomerangData[GetSkillLv(GetObjFromPtr(pObj), SKILL_MAXX2) * 4] - 3;
-		}
-
-		objPtr->dx = *(sPtr + 3) * DIR(pObj->dirF);
-		objPtr->dy = *(sPtr + 4);
-		objPtr->hp = -*(sPtr + 5) * DIR(pObj->dirF);
-		objPtr->maxhp = *(sPtr + 6);
-
-		if (pObj->attack == ATTACK_AIR)
-			objPtr->dy -= 2 * _2X;
-
-		switch (objPtr->attack) {
-		case MAXX_SKILL_HORMING:
-			//유도미사일 사거리 제한 및 타겟 측정
-			//i = GetClosestObj(&ao[cnt]);
-			i = ao[PLAYER].target;
-
-			if (i >= ENEMY && EnemyCheck(i) && DistanceCheck(&ao[cnt], &ao[i], 240 * _2X)) {
-				objPtr->etc = 2;
-				objPtr->attackFrame = i;
-			}
-			break;
-		case MAXX_SKILL_CIRCLE:
-			objPtr->etc = 4;
-			break;
-		case MAXX_SKILL_MEGA:
-			objPtr->etc = 5;
-			//objPtr->dx = 3 * _2X;
-			break;
-		default:
-			if (Abs(objPtr->dx) < Abs(objPtr->dy))
-				objPtr->etc = 1;
-			break;
-		}
-
-		boomerangAway[objPtr->target] = cnt;
-		objPtr->ps[PS_DMG] = objPtr->ps[PS_STR] = ao[objPtr->target].ps[PS_DMG];
+		AddObject(pObj, _ADDBOOMERANG);
 		break;
 	case _USERING:
 		UseRing(pObj, ITEMPTR_EQUIP + GetObjFromPtr(pObj) * TOTALEQUIP + EQUIP_RING);
@@ -8395,6 +8417,8 @@ void BulletLaserMove(OBJECT* pObj)
 
 void BulletBombMove(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay && pObj->status==1 && pObj->frame>=bombShotMotion_COUNT){memset(pObj,0,sizeof(OBJECT));return;}
+
 	int loop = 0;
 
 	if (pObj->status == 0) {
@@ -8646,6 +8670,14 @@ void BulletSateliteMove(OBJECT* pObj)
 
 void BulletHealMove(OBJECT* pObj)
 {
+ pObj->x=ao[PLAYER].x;pObj->y=ao[PLAYER].y-32*_2X*pObj->zoom;
+
+ if(nativeSkillObjectReplay){
+  pObj->motion=pObj->frame+PO_C1_HEAL9-1;
+  if(pObj->frame>8)memset(pObj,0,sizeof(OBJECT));else ++pObj->frame;
+  return;
+ }
+
 	int shooter = pObj->mom;
 	pObj->motion = pObj->frame + PO_C1_HEAL9 - 1;
 

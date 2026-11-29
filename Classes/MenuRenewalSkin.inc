@@ -108,19 +108,29 @@ static bool DrawRenewalPanel(int x,int y,int w,int h,int fill,int edge){
 }
 
 void DrawMenuReferencePanel(int x,int top,int w,int h,int kind,int fill,int edge){
- const int previous=sReferencePanel;sReferencePanel=kind;
- DrawPixelPanel(x,top,w,h,fill,edge);sReferencePanel=previous;
+ (void)kind;(void)fill;(void)edge;DrawUiRetroSurface(x,top,w,h,false,true);
 }
 
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 void DrawMenuRoomBackdrop(int x,int top,int w,int h,int castle,int room){
- // Deliberate negative space: object art owns the scene.
- (void)x;(void)top;(void)w;(void)h;(void)castle;(void)room;
+ if(w<=0||h<=0)return;
+ if(x<=0&&x+w>=DX){x=12;w=DX-24;}
+ const int img=MENU_RENEWAL_ROOM_IMG;
+ if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
+ const int stripH=(int)size.height/3,strip=castle==0?2:room==0?1:0;
+ const float scale=Max(w/size.width,h/(float)stripH);
+ const int sw=Min((int)size.width,(int)(w/scale)),sh=Min(stripH,(int)(h/scale));
+ const int sx=((int)size.width-sw)/2,sy=strip*stripH+(stripH-sh)/2;
+ const int color=baseColor,alpha=m_lgrpAlpha;
+ SetColor(0);
+ DrawMenuBackdropCrop(sprite[img]->getTexture(),sx,sy,sw,sh,x,top,w,h);
+ SetColor(color);SetAlpha(4);MemRect(x,top,w,h,0x092B30);SetAlpha(alpha);
 }
 
 void DrawMenuPlaque(const char* text,int x,int top,int w,int h,float size){
  SetFontColor(0xC8C4B7);
- CenterTextStrSolid(text,x+w/2,top-h/2+10,Min(size,(w-24)/Max(1.f,StringWidth(text,1.f))));
+ FittedTextStrSolid(text,x+w/2,top-h/2+14,w-24,Max(24,h),size,CENTER,false);
 }
 
 // Shared menu navigation: one large, left-aligned back action.
@@ -147,5 +157,18 @@ void DrawCastleMenuBackdrop(int x,int top,int w,int h,int castle){
 
 // Every castle has its own fitting room, including the painted circular dais.
 void DrawHeroCastleBackdrop(int x,int top,int w,int h,int castle){
- (void)x;(void)top;(void)w;(void)h;(void)castle;
+ castle=Max(0,Min(9,castle));
+ static cocos2d::Texture2D* rooms[10]={};
+ if(!rooms[castle]){
+  char name[128];snprintf(name,sizeof(name),"res/menu_renewal-dressing-v3-castle-%02d.png",castle+1);
+  const auto path=cocos2d::FileUtils::getInstance()->fullPathForFilename(name);
+  if(!path.empty())rooms[castle]=cocos2d::Director::getInstance()->getTextureCache()->addImage(path);
+ }
+ auto* room=rooms[castle];
+ if(!room){DrawMenuRoomBackdrop(x,top,w,h,1,1);return;}
+ room->setAntiAliasTexParameters();
+ const auto size=room->getContentSizeInPixels();const int tw=(int)size.width,th=(int)size.height;
+ const float scale=Max(w/(float)tw,h/(float)th);
+ const int sw=Min(tw,(int)(w/scale)),sh=Min(th,(int)(h/scale));
+ DrawMenuBackdropCrop(room,(tw-sw)/2,(th-sh)/2,sw,sh,x,top,w,h);
 }

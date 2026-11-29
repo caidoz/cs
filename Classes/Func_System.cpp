@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+﻿#include "NativeSkillObjects.h"
+#include "Core.h"
 #include "TitleLobbyMotion.h"
 #include "Data.h"
 #include "Func.h"
@@ -3647,6 +3648,7 @@ void SetRaidBox(bool activeVal)
 
 void WhoIsNextTurn(void)
 {
+ if(nativeSkillObjectReplay)return;
 	int crewIdx;
 	int i;
 	int finishedTurn = turn;
@@ -4535,10 +4537,11 @@ void LoadGameAfterNet(void)
 
 void SaveOption(void)
 {
+ OPTION saved=option;saved.gameMode=(unsigned char)GameModePolicy::persistent(option.gameMode);
 #ifdef CRYPT
-	EncryptFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
+	EncryptFile(OPTIONFILE, (char*)&saved, sizeof(OPTION));
 #else
-	GameWriteFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
+	GameWriteFile(OPTIONFILE, (char*)&saved, sizeof(OPTION));
 #endif
 }
 
@@ -4632,6 +4635,8 @@ void LoadOption(void)
 #else
 	LoadFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
 #endif
+
+option.gameMode=(unsigned char)GameModePolicy::persistent(option.gameMode);
 
 #ifdef TOUCH_ADVANCE
 	if (touch)

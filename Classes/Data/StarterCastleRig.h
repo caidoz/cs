@@ -6,7 +6,9 @@
 namespace StarterCastleRig {
 constexpr int W=112,H=96,PivotX=77,PivotY=48,CupX=23,CupY=31;
 constexpr int RockX=W*2+1,RockY=1,RockW=14,RockH=13;
-constexpr float RockScale=1.8f,RockDrawW=RockW*RockScale,RockDrawH=RockH*RockScale;
+constexpr float RockScale=2.4f,RockDrawW=RockW*RockScale,RockDrawH=RockH*RockScale;
+// Flying stone, in 640-wide screen pixels. Larger than any companion projectile (about 84).
+constexpr float FlightDiameter=96.f,FlightGrowFrames=8.f;
 constexpr int StoneDeckY=142,FixedBaseBottomY=84;
 constexpr int Wheel=50,BaseFromFloor=36,FootX=61;
 // Far axle follows the chassis' receding right face and the second rail.

@@ -171,18 +171,30 @@ def stage(output, prune=False):
 
 
 def add(source, name):
-    if Path(name).name != name or '/' in name or '\\' in name or Path(name).suffix.lower() not in EXTENSIONS:
-        raise ValueError('Use a flat runtime filename, e.g. hero-room-11.png')
+    add_batch([{'source': str(source), 'name': name}])
+
+
+def add_batch(entries):
+    """Promote explicit selected finals with one full existing-catalog validation."""
     data = load()
-    target = 'res/' + name
-    if any(a['target'] == target for a in data['assets']):
-        raise ValueError('Already approved; update its library source instead')
-    dest = ROOT / 'asset_library/production' / name
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(source, dest)
-    data['assets'].append({'source': dest.relative_to(ROOT).as_posix(), 'target': target})
+    targets = {a['target'] for a in data['assets']}
+    # Validate the entire explicit selection before copying or changing approval.
+    for entry in entries:
+        name = entry['name']
+        if Path(name).name != name or '/' in name or '\\' in name or Path(name).suffix.lower() not in EXTENSIONS:
+            raise ValueError('Use a flat runtime filename, e.g. hero-room-11.png')
+        if 'res/' + name in targets:
+            raise ValueError('Already approved; update its library source instead: ' + name)
+        targets.add('res/' + name)
+        if not Path(entry['source']).is_file():
+            raise FileNotFoundError(entry['source'])
+    for entry in entries:
+        dest = ROOT / 'asset_library/production' / entry['name']
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(entry['source'], dest)
+        data['assets'].append({'source': dest.relative_to(ROOT).as_posix(), 'target': 'res/' + entry['name']})
     save(data)
-    print(f'Approved {target}; run stage to publish it')
+    print(f'Approved {len(entries)} selected final assets; run stage to publish them')
 
 
 def check(output):
@@ -210,10 +222,12 @@ def main():
     c = sub.add_parser('check'); c.add_argument('--output', type=Path, default=ROOT / 'Resources')
     s = sub.add_parser('stage'); s.add_argument('--output', type=Path, default=ROOT / 'Resources'); s.add_argument('--prune', action='store_true')
     a = sub.add_parser('add'); a.add_argument('source', type=Path); a.add_argument('--name', required=True)
+    b = sub.add_parser('add-batch'); b.add_argument('manifest', type=Path, help='Explicit JSON list of source/name pairs; no directory discovery')
     args = parser.parse_args()
     if args.command == 'bootstrap': bootstrap()
     elif args.command == 'check': check(args.output)
     elif args.command == 'stage': stage(args.output, args.prune)
+    elif args.command == 'add-batch': add_batch(json.loads(args.manifest.read_text(encoding='utf-8')))
     else: add(args.source, args.name)
 
 

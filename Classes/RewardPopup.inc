@@ -167,7 +167,7 @@ inline void draw(){
  }
  if(age<CardStart)return;
  char counter[48];snprintf(counter,sizeof(counter),"%d / %d",visible,(int)entries.size());
- SetFontColor(0xD3E0ED);CenterTextStrSolid(counter,DX/2,(int)(94*s),.58f*s);
+ SetFontColor(0xD3E0ED);CenterTextStrSolid(counter,DX/2,(int)(104*s),.58f*s);   //글 높이만큼 단추(70) 위
  bw=(int)(240*s);bh=(int)(52*s);bx=(DX-bw)/2;by=(int)(70*s);
  const char* label=ready()?buttonText.c_str():u8"모두 보기";
  if(drawButton)drawButton(bx,by,bw,bh,label);else DrawUiButton(bx,by,bw,bh,label,-1,true,true);

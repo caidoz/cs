@@ -1,4 +1,4 @@
-// Native visual review of transparent rarity cards and every live chest pose.
+// Native visual review of filled type-specific cards and every live chest pose.
 static bool QuietMenuReview(const char* path){
  if(!getenv("CS_QUIET_CARD_REVIEW"))return false;
  cocos2d::Director::getInstance()->setDisplayStats(false);
@@ -7,15 +7,17 @@ static bool QuietMenuReview(const char* path){
  if(tick<20)return true;
  const int page=Min(5,(tick-20)/20),top=DY-78;
  MemRect(0,top,DX,top,0x07111B);ResetRectPoint();
- SetFontColor(0xC8C4B7);CenterTextStrSolid(page==0?"TRANSPARENT CARDS / 6 RARITIES":page==5?"DIAMONDS / PREMIUM CURRENCY":"CHESTS / CLOSED + OPEN",DX/2,top-16,.7f);
+ SetFontColor(0xC8C4B7);CenterTextStrSolid(page==0?"CARD TYPES / SOLID BORDERS":page==5?"DIAMONDS / PREMIUM CURRENCY":"CHESTS / CLOSED + OPEN",DX/2,top-16,.7f);
  if(page==0){
   const int w=(DX-64)/3,h=Min(250,(top-80)/2),pitch=w+8;
+  const int types[6]={ITEM_CREW,ITEM_SWORD,ITEM_IRON,ITEM_GOLD,ITEM_HEART,ITEM_SWORD};
+  const char* names[6]={"CREW","EQUIPMENT","MATERIAL","GOLD","LIGHTNING","RANK 6"};
   for(int rank=1;rank<=6;++rank){
    const int x=24+(rank-1)%3*pitch,y=top-64-(rank-1)/3*(h+14);
-   DrawQuietCardFrame(x,y,w,h,rank,rank==5);
-   const int icon=GetItemIcon(ITEM_SWORD,rank-1,GRADE_NORMAL),size=Min(w-40,h-60);
+   DrawQuietCardFrame(x,y,w,h,rank,rank==5,types[rank-1]);
+   const int icon=GetItemIcon(types[rank-1],types[rank-1]==ITEM_SWORD?rank-1:0,GRADE_NORMAL),size=Min(w-40,h-60);
    DrawIcon(icon,x+(w-size)/2,y-(h-size)/2,size/(float)ITEMICONSIZE,0,false,false,true);
-   char name[32];snprintf(name,sizeof(name),"RANK %d",rank);SetFontColor(0xC8C4B7);CenterTextStrSolid(name,x+w/2,y-h+26,.55f);
+   char name[32];snprintf(name,sizeof(name),"%s",names[rank-1]);SetFontColor(0xC8C4B7);CenterTextStrSolid(name,x+w/2,y-h+26,.55f);
   }
  }else if(page==5){
   const int cw=DX/3,rh=Min(280,(top-64)/2);

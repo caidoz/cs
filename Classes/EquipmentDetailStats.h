@@ -1,4 +1,4 @@
-namespace EquipDetailStats {
+﻿namespace EquipDetailStats {
 struct Row {int icon;std::string text,value;};
 static int selected=-1,finger=-1,left=0,top=0,width=0,height=0;
 static float scroll=0,limit=0,lastY=0;
@@ -55,35 +55,36 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  using namespace EquipDetailStats;
  const int idx=index(it);if(idx!=selected){selected=idx;scroll=0;finger=-1;}
  const auto stats=rows(it);const bool worn=equipped(it);
- const int screenTop=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;
- const int dialogH=Min(Max(600,360+(int)stats.size()*40),screenTop-12),upper=screenTop-Max(0,(screenTop-dialogH)/2),art=150;
- DrawPixelPanel(8,upper,DX-16,dialogH,0x12383E,0xC5A269);
- DrawMenuRoomBackdrop(12,upper-56,DX-24,art);
- DrawMenuPlaque("장비 상세",8,upper,DX-16,56,1.1f);
- DrawUiButton(DX-62,upper-6,44,44,"X",TOUCH_FUNC_CLOSEALERT);
+ const auto popup=RetroUi::Dialog(DX,DY);const int dialogH=popup.h,upper=popup.top,art=120;
+ DrawUiPopupFrame(popup.x,upper,popup.w,dialogH);
+ DrawMenuPlaque(u8"\uC7A5\uBE44 \uC0C1\uC138",popup.x,upper,popup.w,56,1.f);
+ const auto close=RetroUi::Close(popup,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_CLOSEALERT);
  const int foot=upper-56-art+18;
- DrawPixelPanel(DX/2-88,foot+32,176,32,0x8B623C,0xDEBB86);
+ //받침은 옅은 그림자로만 둔다. 테두리 있는 판은 빈 게이지 칸처럼 보였다.
+ const int shadowAlpha=m_lgrpAlpha;SetAlpha(10);MemRect(DX/2-54,foot+22,108,8,0x000000);MemRect(DX/2-40,foot+25,80,14,0x000000);SetAlpha(shadowAlpha);
  const float iz=Min(2.8f,(art-42)/(float)ITEMICONSIZE);
  DrawIcon(GetItemIcon(it->type,it->detail,it->grade),DX/2-ITEMICONSIZE*iz/2,foot+ITEMICONSIZE*iz+18,iz,false,false,false,true);
  const char* name=textId[GetItemName(it->type,it->detail,it->grade)+TEXT_ITEMNAME_START];
- SetFontColor(0xFFF0C9);CenterTextStrSolid(name,DX/2,foot-16,Min(1.f,(DX-64)/Max(1.f,StringWidth(name,1.f))));
+ SetFontColor(0xFFF0C9);FittedTextStrSolid(name,DX/2,foot-14,popup.w-48,32,1.f,CENTER,false);
  const int footer=upper-dialogH+76;
- left=24;top=foot-60;width=DX-48;height=Max(40,top-footer-20);visible=true;
+ left=popup.x+20;top=foot-60;width=popup.w-40;height=Max(40,top-footer-20);visible=true;
  limit=Max(0.f,(float)stats.size()*40-height);scroll=Max(0.f,Min(limit,scroll));
  DrawPixelPanel(left,top,width,height,0x102F36,0x43859B);
  SetSectionClip(left+4,top-4,width-8,height-8,false);
  for(int n=0;n<(int)stats.size();++n){
   const Row& row=stats[n];const int y=top-6-n*40+(int)scroll;
+  //글자는 칸에서 잘리지 않으므로 다 들어오는 줄만 그린다.
+  if(y>top-2||y-32<top-height+2)continue;
   DrawIcon(row.icon,left+12,y,30.f/ITEMICONSIZE,false,false,false,true);
   SetFontColor(0xEAF3F0);
-  DrawTextStr(row.text.c_str(),left+54,y-7,Min(.78f,(width-(row.value.empty()?78:184))/Max(1.f,StringWidth(row.text.c_str(),1.f))));
+  FittedTextStrSolid(row.text.c_str(),left+54,y-4,width-(row.value.empty()?78:184),32,1.f,LEFT,false);
   if(!row.value.empty()){SetFontColor(0x8FE0BA);DrawTextStrSystem(row.value.c_str(),left+width-20,y-7,.86f,RIGHT,true);}
  }
  UnSectionClip(false);
  if(limit>0){const int thumb=Max(24,height*height/((int)stats.size()*40));MemRect(left+width-6,top-(int)(scroll*(height-thumb)/limit),3,thumb,0xEBC587);}
- sEquipBtnX=24;sEquipBtnY=footer;sEquipBtnW=(DX-60)/2;sEquipBtnH=48;
- DrawUiButton(24,footer,(DX-60)/2,48,worn?"현재 장착 중":"장착하기",TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx),true,!worn&&idx>=0);
- DrawUiButton(DX/2+6,footer,(DX-60)/2,48,it->locked?"잠금 해제":"잠금",TOUCH_FUNC_ITEM_LOCK,it->locked);
+ sEquipBtnX=popup.x+20;sEquipBtnY=footer;sEquipBtnW=(popup.w-52)/2;sEquipBtnH=48;
+ DrawUiButton(popup.x+20,footer,(popup.w-52)/2,48,worn?"현재 장착 중":"장착하기",TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx),true,!worn&&idx>=0);
+ DrawUiButton(DX/2+6,footer,(popup.w-52)/2,48,it->locked?"잠금 해제":"잠금",TOUCH_FUNC_ITEM_LOCK,it->locked);
  SetFontColor(COLOR_WHITE);
 }
 

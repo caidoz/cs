@@ -5,12 +5,12 @@ static void DrawLobbyReferenceTitle(){
  DrawMenuReferencePanel(x,top,w,h,1,0x10383D,0xEAC58A);
  char line[128];const int region=(robin.stage/STAGE_PER_CYCLE)%STAGEBG_REGION_CNT;
  snprintf(line,sizeof(line),"%s · 스테이지 %d",StageBg::RegionName(region),robin.stage+1);
- SetFontColor(0xFFF0CD);CenterTextStrSolid(line,DX/2,top-13,Min(1.0f,(w-44)/Max(1.f,StringWidth(line,1.f))));
+ SetFontColor(0xFFF0CD);FittedTextStrSolid(line,DX/2,top-9,w-44,30,1.f,CENTER,false);
  MemRect(x+30,top-40,w-60,1,0x877B5B);
  char raw[32],grouped[48];snprintf(raw,sizeof(raw),"%.0f",Max(0.0,StageBg::kSpeedRail*StageBg::s_totalTravelSeconds/10.0));
  int at=0,len=(int)strlen(raw);for(int n=0;n<len;++n){if(n>0&&(len-n)%3==0)grouped[at++]=',';grouped[at++]=raw[n];}grouped[at]=0;
  snprintf(line,sizeof(line),"총 이동거리 %s m",grouped);
- CenterTextStrSolid(line,DX/2,top-48,Min(.84f,(w-36)/Max(1.f,StringWidth(line,1.f))));
+ FittedTextStrSolid(line,DX/2,top-46,w-36,28,1.f,CENTER,false);
  SetFontColor(0xEAC58A);CenterTextStrSolid("◆",x+17,top-33,.4f);CenterTextStrSolid("◆",x+w-17,top-33,.4f);
 }
 
@@ -26,7 +26,7 @@ static void DrawLobbyReferenceFooter(){
  const int chest=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[chest])LoadImg(chest);
  DrawImageScale(510,512,0,0,split+12,nav+160,false,0,0,0,0,.055f,.055f,sprite[chest],chest);
  snprintf(text,sizeof(text),u8"보관 중 %d",used);
- SetFontColor(0xFFF0CD);DrawTextStrSystem(text,split+48,nav+157,Min(.78f,(summaryX+summaryW-split-58)/Max(1.f,StringWidth(text,1.f))),LEFT,false);
+ SetFontColor(0xFFF0CD);FittedTextStrSolid(text,split+48,nav+159,summaryX+summaryW-split-58,28,1.f,LEFT,false);
  SetColor(saved);
  const int top=nav+104,left=DX*9/100,pvpW=DX*22/100,gap=16,ctaX=left+pvpW+gap,ctaW=DX-ctaX-24,h=72;
 #if SHOW_PVP_TEST_BUTTON

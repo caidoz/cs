@@ -10,8 +10,8 @@ int main(){
  Progress legacy={};legacy.version=1;legacy.owned=7;
  legacy.rooms[0][0]=2;legacy.rooms[1][1]=3;legacy.parts[2][1]=4;
  legacy.parts[0][2]=2;legacy.parts[2][3]=5;legacy.rooms[1][4]=4;
- Migrate(legacy,0,old);assert(legacy.version==2);
- for(int c=0;c<Count;++c){assert(legacy.rooms[c][0]==2&&legacy.rooms[c][1]==4&&legacy.rooms[c][2]==2&&legacy.rooms[c][3]==4);}
+ Migrate(legacy,0,old);assert(legacy.version==4);
+ for(int c=0;c<Count;++c){assert(RoomLevel(legacy,c,0)==2&&RoomLevel(legacy,c,1)==4&&RoomLevel(legacy,c,2)==2&&RoomLevel(legacy,c,3)==4);}
  assert(legacy.parts[2][3]==5&&legacy.parts[0][3]==0);
  const auto migrated=legacy;Migrate(legacy,0,old);assert(std::memcmp(&migrated,&legacy,sizeof legacy)==0);
  int transactions=0;
@@ -27,7 +27,7 @@ int main(){
    assert(CastleFacilities::Bonus(p,c,false)==(room==0?(lv+1)*25:0));
    assert(CastleFacilities::Bonus(p,c,true)==0);
    auto f=MergeCastleTransition::RoomFrame(room,lv+1,1448,1086);
-   assert(f.w==362&&f.h==181&&f.x>=0&&f.y>=0&&f.x+f.w<=1448&&f.y+f.h<=1086);
+   assert(f.w==724&&(f.h==90||f.h==91)&&f.x>=0&&f.y>=0&&f.x+f.w<=1448&&f.y+f.h<=1086);
   }
   long long gold=999999;assert(!Upgrade(p,c,room,true,gold)&&gold==999999);
   assert(!Upgrade(p,c,4,true,gold)&&gold==999999);

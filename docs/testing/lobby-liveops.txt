@@ -1,0 +1,32 @@
+Lobby live operations catalog / native UI review (2026-11-29)
+
+Source of truth: Classes/Data/LobbyLiveOps.h
+18 events + 18 packages. Every entry specifies stable ID, title, short caption,
+schedule / purchase limit, unlock condition, objective, reward, and destination.
+The catalog is a design preview, not an active promotion schedule. Only the
+existing treasure and gold shop entries use existing purchase functions. New
+offers deliberately have no purchase or grant callback; their KRW prices are
+proposals, not registered store products. New event rewards are not claimable.
+Daily reset: 00:00 KST; weekly: Monday 00:00 KST. Timed events require an
+explicit operating schedule before release; no timer invents a running event.
+Default battle remains TURNRPG. Defense event stays closed until the existing
+event availability API enables it. No room unlocks or direct power are sold.
+
+Reference: Overgeared Hero official version 1.39.0 update: attendance, event
+stages, growth funds, missions, and exchange. These structures are adapted to
+our castle, room, turret, hero, crew, equipment, gold, gem, and energy systems.
+https://overgearedhero.com/ko/notice/update-notice-version-1-39-0/
+
+UI: left events / right packages, responsive vertical rows. Drag each rail or
+tap the left/right halves of its header. Tap opens the complete proposal with a related menu link.
+Popup and rail gestures own the pointer before castle reveal / camera input.
+Existing atlas glyphs and frames only; no new runtime assets or art exports.
+
+Validation: python tools/castles/verify_lobby_liveops.py
+Builds must be supplied as proj.win32/Debug.win32/cs.exe. Uses isolated
+review fixtures (never player saves) at 640x851 and 640x1408. Captures all 36
+details + lobby, all 19 castle previews and turret cards, and the first / last
+room rows. Tests icon targets, popup close, cancellation, independent swipe,
+castle scroll clamps, last-row footer reachability, and fixed header input.
+FittedTextStrSolid fits actual glyph dimensions uniformly inside its caption
+box; general UI font minimums previously defeated narrow captions' width fit.

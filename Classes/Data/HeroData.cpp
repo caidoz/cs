@@ -3688,7 +3688,7 @@ static const unsigned short dianaSkillClosingFrame_builtin[] = {
 	DIANA_SKILL_FEELUP_START + DIANA_SKILL_FEELUP_CNT - 1,
 	DIANA_SKILL_VAMPIRE_START + DIANA_SKILL_VAMPIRE_CNT - 1,
 	DIANA_SKILL_FOCUS_START + DIANA_SKILL_FOCUS_CNT - 1,
-	DIANA_SKILL_FAMAS_START + DIANA_SKILL_FAMAS_START - 1,
+	DIANA_SKILL_FAMAS_START + DIANA_SKILL_FAMAS_CNT - 1,
 };
 static const unsigned short maxxSkillStartFrame_builtin[] = {
 	0,

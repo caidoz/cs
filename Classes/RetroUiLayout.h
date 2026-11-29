@@ -1,0 +1,14 @@
+#pragma once
+#include <algorithm>
+// Identity: flat, sparse retro UI. Color accents belong to the pixel content.
+namespace RetroUi {
+struct Rect {int x,top,w,h;};
+inline int Pixel(int width){return std::max(1,(width+320)/640);}
+inline Rect Dialog(int width,int height){const float s=width/640.f;const int w=(int)(560*s),h=std::min((int)(530*s),height-(int)(140*s));return {(width-w)/2,(height+h)/2,w,h};}
+inline Rect Close(const Rect& r,int width){const int p=Pixel(width);return {r.x+r.w-48*p,r.top-12*p,36*p,36*p};}
+struct Patch {Rect r;int row,column;};
+inline Patch Slice(const Rect& r,int width,int index){
+ const int cap=std::min(6*Pixel(width),std::min(r.w,r.h)/2),row=index/3,col=index%3;
+ const int x[]={r.x,r.x+cap,r.x+r.w-cap,r.x+r.w},y[]={r.top,r.top-cap,r.top-r.h+cap,r.top-r.h};
+ return {{x[col],y[row],x[col+1]-x[col],y[row]-y[row+1]},row,col};}
+}

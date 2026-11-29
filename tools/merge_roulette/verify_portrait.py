@@ -8,6 +8,7 @@ import json
 
 ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
+parser.add_argument('--exe',default='cs_portrait_redesign.exe')
 parser.add_argument('--height',type=int,default=850)
 parser.add_argument('--stage',type=int,default=9)
 parser.add_argument('--lobby',action='store_true')
@@ -58,7 +59,7 @@ if args.overlap:
     (dest/'merge-diag.txt').write_text('previous-session-marker\n',encoding='utf-8')
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
 with (dest/'stdout.log').open('w',encoding='utf-8') as log:
-    exe=ROOT/'proj.win32/Debug.win32/cs_portrait_redesign.exe'
+    exe=ROOT/'proj.win32/Debug.win32'/args.exe
     if args.sample_assets:exe=exe.with_name('cs_castle_tone_sample.exe')
     p=subprocess.Popen([str(exe)],cwd=ROOT/'Resources',env=env,stdout=log,stderr=log,startupinfo=startup)
     try:

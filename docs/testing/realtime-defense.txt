@@ -1,0 +1,52 @@
+Realtime defense module (DEFENSERPG)
+Integrated beside TURNRPG; see game-modes.txt for event dispatch and persistence.
+
+Run from the repository root:
+ powershell -File tools/defense/run_defense.ps1 -Mode Defense -Build
+Compare the previous combat style with the same executable and fixture:
+ powershell -File tools/defense/run_defense.ps1 -Mode Turn
+
+The launcher isolates writable game files under output/realtime-defense/.
+Normal battle entry remains TURNRPG. DEFENSERPG is entered through the gated
+special-event API. Test launchers call that API; runtime combat dispatch is
+based on option.gameMode. PVP retains its existing single enemy-castle siege.
+
+Prototype loop:
+ Three waves, eight enemies per wave;2.5 seconds between cleared waves.
+ Enemies enter from the right and independently move to the defense line.
+ Survivors attack every1.25 seconds. Native gear armor mitigates castle damage.
+ Board crew independently attack, usually every1.15 seconds. Gear swords boost
+ the hero's1.4-second basic attack. Ranged hits occur on projectile arrival;
+ melee attacks require a nearby target. Old dispatched attacks finish even
+ when their source block is moved or merged.
+ Hero-call NPCs request their original hero motion/event script. Casts share
+ one native hero channel, fairly rotated across ready callers. Native AddObject,
+ movement and draw handlers are reused; guided missiles retain their30 objects.
+ The center button manually casts the selected hero's first active, cooldown6s.
+ The cannon button spends one local energy and sends a native shot to each
+ currently living enemy, cooldown8s. No account-energy cost is added.
+ Spin opportunities and local energy regenerate every3.5s, capped at8/5.
+ Resource injection waits until current landing/merge snapshots complete.
+ Roulette, drag placement and merging remain usable while the combat clock
+ advances. The exit/pause prompt freezes that clock. Three cleared waves show
+ victory; the center button then returns to the lobby. Castle HP0 uses defeat.
+
+The experimental Run is not written over the existing turn-run save. This is a
+playable combat prototype, not a finished campaign/reward/save migration.
+Persistent hero buff expiry and all summon-specific behavior are not certified
+by this experiment; existing skill-data gaps remain the native data limitations.
+
+Validation:
+ python tools/defense/verify_defense.py
+ Nine actual runtime captures: ready, roulette, automatic hits, multiple enemies,
+ hero skill, drag merge, cannon, breach, victory. Checks also cover resource
+ regeneration, pause, native skill-object emission, turn-save preservation and
+ the victory exit. Logs: output/item-series/runtime/realtime-defense/checks.log.
+ tools/merge_roulette/realtime_defense_tests.cpp is a standalone C++14 model test:
+ fixed-step concurrent spawning/movement, damage/kill idempotence, armor,
+ all24 kills through three waves, completion freeze, and pause.
+ The existing reflecting-laser/impact/zoom review also passes in CS_TURN_MODE.
+ Asset allowlist check:1486 flat approved runtime files,157.0 MiB; no new art.
+
+Final runtime checks also pass at640x850 and with the manual launcher wall-clock
+scheduling (CS_DEFENSE_SAMPLE), not just the accelerated review.

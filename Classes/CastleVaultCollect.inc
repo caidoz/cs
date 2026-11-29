@@ -7,7 +7,7 @@
 //여기서는 로비에 금고 단추(아이콘) 하나를 두고, 누르면 걷은 것이 제자리로
 //날아간다. 옛 뽑기의 "요약 카드가 하단 메뉴로 날아가는 연출"
 //(Func_Gacha 의 GACHA_DEPTH_FLYTOBAR)과 같은 규칙이다:
-//  · 골드  → 상단 자원 띠의 골드 동전 자리(LobbyResourceBarAnchor)
+//  · 골드  → 상단 자원 띠의 골드 동전 자리(portraitTopbarGlyph)
 //  · 장비  → 하단 메뉴 '영웅'(장비·컬렉션)
 //  · 동료  → 하단 메뉴 '동료'
 //
@@ -33,7 +33,6 @@ static long long lastGold=0; static int lastGear=0,lastCrew=0;
 
 // 성이 생산한 재화는 전투 시작 바로 위에서 수령한다. 터치와 비행 시작점도 공유한다.
 inline Box box(){const float s=DX/640.f;const Box start=lobbyStart(layout());return {start.x,start.y+(int)(40*s),start.w,(int)(30*s)};}
-inline int barTop(){return DY-(int)(2*DX/640.f);}   //MergeRouletteLobbySceneDraw 가 자원 띠를 그리는 y
 inline bool busy(){return age>=0;}
 inline float ease(float t){t=std::max(0.f,std::min(1.f,t));return t<.5f?4*t*t*t:1-std::pow(-2*t+2,3.f)/2;}
 inline int percent(){const long long cap=CastleIncomeCap();return cap>0?(int)std::min(100LL,CastleIncomeNow()*100/cap):0;}
@@ -67,12 +66,12 @@ inline bool collect(){
  const Box b=box();const float s=DX/640.f,cx=b.x+b.w*.5f,cy=b.y-b.h*.5f;
  const long long got=CastleIncomeTake();   //여기서 골드가 들어가고 금고 시계가 다시 선다
  flights.clear();age=0;lastGold=got;lastGear=lastCrew=0;
- int gx,gy;LobbyResourceBarAnchor(barTop(),0,&gx,&gy);
+ const Box coin=portraitTopbarGlyph(0);const float gx=coin.x+coin.w*.5f,gy=coin.y-coin.h*.5f;
  const int coins=(int)std::max((long long)VAULT_COIN_MIN,std::min((long long)VAULT_COIN_MAX,got/50));
  for(int i=0;i<coins;++i){
   Flight f;f.type=ITEM_GOLD;f.count=got/coins+(i==coins-1?got%coins:0);
   const float a=i*2.399f,r=b.w*.2f*(i%3)*.5f;   //단추 안에서 조금씩 흩어져 출발
-  f.sx=cx+std::cos(a)*r;f.sy=cy+std::sin(a)*r;f.tx=(float)gx;f.ty=(float)gy;
+  f.sx=cx+std::cos(a)*r;f.sy=cy+std::sin(a)*r;f.tx=gx;f.ty=gy;
   f.z0=1.15f*s;f.z1=.7f*s;f.start=i*Stagger;flights.push_back(f);
  }
  gLobbyGoldInFlight=got;

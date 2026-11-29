@@ -51,11 +51,19 @@ void CastleTutorialUpdate(void);
 void CastleTutorialDraw(void);
 bool CastleTutorialCommand(int command);
 void CastleTutorialEvent(int event);
-int CastleTutorialPacked(void);          //저장용: 단계 | 힌트<<8
+void CastleTutorialLoadSaved(int version,int step,int hints);   //서버가 준 값(형식 1 은 옮겨 읽는다)
 bool CastleTutorialLive(void);           //안내가 살아 있는가(리뷰 중이면 꺼진다)
 bool CastleTutorialHintSeen(int bit);    //CastleTutorial::Hint
 void CastleTutorialHintMark(int bit);
-int MergeTutorialFocus(int rects[2][4]); //전투판·로비가 밝힐 네모를 준다(Func_MergeRoulette.cpp)
+bool CastleTutorialReadable(void);       //안내 카드가 다 나타났는가
+bool CastleTutorialSkipBox(int rect[4]); //지금 그려진 「건너뛰기」 네모
+//---- 전투판·로비가 아는 것(Func_MergeRoulette.cpp 의 MergeTutorialRuntime.inc) ----
+int MergeTutorialFocus(int rects[2][4]); //밝힐 네모
+bool MergeTutorialDrag(void);            //두 네모가 "끌어 놓기" 인가
+bool MergeTutorialCaption(const char** title,const char** text);
+bool MergeTutorialStuck(void);           //판이 막혀 정리부터 해야 하는가
+bool MergeTutorialMergeUnavailable(void);//합칠 짝이 없는 합성 단계
+bool MergeTutorialResumable(void);       //이어 할 판이 남아 있는가
 void MergeTutorialUnlock(void);          //건너뛰기: 픽스처 해제
 void MergeTutorialStepChanged(void);     //단계가 바뀐 직후(픽스처가 첫 몬스터 체력을 맞춘다)
 #ifdef GAMEDEBUG

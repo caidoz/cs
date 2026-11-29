@@ -12,6 +12,7 @@
 #include "Data/HybridSd3d.h"
 #include "Data/HybridCastleFleet.h"
 #include "Data/CastleUpgradeBlocks.h"
+#include "Data/CastleInteriorParts.h"
 namespace CastleFinal {
 static const int Order[5]={0,3,1,2,4};
 static void GoldPair(long long needed,long long owned,int left,int top,int width){
@@ -24,7 +25,9 @@ static int HeaderTop(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int BodyTop(){return HeaderTop()-54;}
 static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int PreviewHeight(){return MergeRouletteCastleUpgradeHeight(castleBrowse);}
-static int ContentHeight(){return PreviewHeight()+12+60+5*(CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap)+16;}
+static int InteriorGalleryOffset(){return PreviewHeight()+12+60+(CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap);}
+static int InteriorGalleryHeight(){return CastleUpgradeBlocks::InteriorHeaderHeight+((CastleInteriorParts::Size(castleBrowse)+1)/2)*CastleUpgradeBlocks::InteriorRowHeight;}
+static int ContentHeight(){return InteriorGalleryOffset()+InteriorGalleryHeight()+16;}
 static int ScrollMax(){return Max(0,ContentHeight()-(BodyTop()-BodyBottom()));}
 static int panelDrawSlot=0;
 // The rounded panel shader is expensive on large overlapping menu surfaces.
@@ -61,14 +64,53 @@ bool CastleMenuFinalDrag(int startX,int startY,int x,int y,int previousY){
 
 namespace CastleFinal {
 static void Text(const char* s,int x,int y,int width,float z=.7f,int color=COLOR_WHITE){
- SetFontColor(color);LineTextStrSolid(s,x,y,width,-1,-1,z);
+ SetFontColor(color);FittedTextStrSolid(s,x,y,width,22,z,LEFT);
 }
 static bool SaveConflict(){return NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT;}
 }
+#include "CastleInteriorPartsMenu.inc"
 #include "CastleFourFacilityMenu.inc"
+void CastleMenuTurretReviewPosition(int c,bool focus){
+ castleBrowse=Min(18,Max(0,c));castleModal=0;
+ scY[MENU_CASTLE]=focus?Min(CastleFinal::ScrollMax(),CastleFinal::PreviewHeight()+72):0;
+}
+bool CastleMenuRatioScrollReview(){
+ const int saved=scY[MENU_CASTLE],dir=scDir,key=isTouchKey;const bool locked=gTouchRectLocked;
+ gTouchRectLocked=false;scDir=SCROLL_NOTHING;scY[MENU_CASTLE]=0;
+ const int top=CastleFinal::BodyTop(),bottom=CastleFinal::BodyBottom(),middle=(top+bottom)/2;
+ bool ok=CastleMenuFinalDrag(DX/2,middle,DX/2,middle+20000,middle)&&scY[MENU_CASTLE]==CastleFinal::ScrollMax();
+ // The final structure/room row and its footer are reachable above the dock.
+ const int end=top+scY[MENU_CASTLE]-CastleFinal::ContentHeight()+16;
+ ok=ok&&end>=bottom&&(CastleFinal::ScrollMax()==0||end<=bottom+16);
+ CastleMenuFinalDrag(DX/2,middle,DX/2,middle-20000,middle);
+ ok=ok&&scY[MENU_CASTLE]==0;
+ CastleMenuFinalDrag(DX/2,top+20,DX/2,top+220,top+20);
+ ok=ok&&scY[MENU_CASTLE]==0;
+ scY[MENU_CASTLE]=saved;scDir=dir;isTouchKey=key;gTouchRectLocked=locked;return ok;
+}
 
 bool CastleMenuBlockPending(int room){
  return castleModal==2&&castleUpgradeIsRoom==(room>=0)&&castleUpgradePart==(room<0?3:room);
+}
+bool CastleMenuActualRoomReviewChecks(){
+ const auto saved=robin.castleProgress;const auto gold=robin.gold;const int castle=robin.castle,browse=castleBrowse;
+ const long income=robin.castleIncomeTs;bool ok=true;
+ robin.castle=castleBrowse=18;robin.castleIncomeTs=MC_knlCurrentTimeStamp();robin.gold=1000000;
+ robin.castleProgress={};robin.castleProgress.version=4;robin.castleProgress.owned=(1u<<19)-1;
+ for(int r=0;r<CastleRoomGrowth::Count(18);++r){
+  const auto before=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r);
+  ok=ok&&castleModal==4&&castleUpgradePart==r&&castleUpgradePrice==CastleMenuModel::ActualRoomCost(18,0);
+  CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CANCEL);ok=ok&&robin.gold==before&&castleModal==0;
+  CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  const auto charged=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  ok=ok&&charged==before-CastleMenuModel::ActualRoomCost(18,0)&&robin.gold==charged&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,18,r)==1;
+ }
+ const auto before=robin.gold;
+ CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);CastleMenuModel::ActualRoomSlot(robin.castleProgress,0)=2;
+ CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);ok=ok&&robin.gold==before;
+ castleBrowse=0;CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);ok=ok&&castleModal==0&&robin.gold==before;
+ robin.castleProgress=saved;robin.gold=gold;robin.castle=castle;castleBrowse=browse;robin.castleIncomeTs=income;castleModal=0;castleMessage="";castleMessageUntil=0;
+ return ok;
 }
 
 bool CastleMenuFinalReviewChecks(){

@@ -1,5 +1,6 @@
-#pragma once
+﻿#pragma once
 #include "PortraitCastleArt.h"
+#include "CastleTurretProgression.h"
 // Four permanent facilities; historical save arrays retain their fifth slot.
 namespace CastleFacilities {
 enum Kind { FoodRoom, WeaponRoom, MedicalRoom, DefenseRoom, RoomCount };
@@ -8,7 +9,7 @@ static const int Counts[10]={4,4,4,4,4,4,4,4,4,4};
 static const int SectorIndex[10][5]={{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3},{0,1,2,3}};
 static const char* const* Themes=PortraitCastleArt::Names;
 // Names follow the live turn-combat turret types, rather than the legacy action-mode table.
-static const char* TurretNames[10]={"투석기","화염 탄환포","다연장 미사일포","개틀링포","거대 포탄포","수정 포탄포","냉기 레이저포","자기장 포탑","비전 레이저포","태양 레이저포"};
+inline const char* TurretName(int castle){return CastleTurrets::Of(castle).name;}
 static const Facility Rooms[10][4]={
  {{"텃밭·닭과 토끼 사육장","골드 생산·저장",0},{"활·무기 제작 공방","히어로 공격력",0},{"개척자의 여관","히어로 최대 체력",0},{"가죽·목제 방패 공방","히어로 방어력",0}},
  {{"숲의 과수 재배실","골드 생산·저장",0},{"화약·포탄 연금 연구실","히어로 공격력",0},{"숲의 약초 회복실","히어로 최대 체력",0},{"나무 장갑·폭압 시험실","히어로 방어력",0}},
@@ -31,7 +32,7 @@ inline bool Armory(int castle,int room){return castle>=0&&castle<PortraitCastleA
 inline const char* Effect(int castle,int room){return room==FoodRoom?"골드 생산량":room==WeaponRoom?"히어로 공격력":room==MedicalRoom?"히어로 최대 체력":"히어로 방어력";}
 template<class Progress> inline int Bonus(const Progress& p,int castle,bool energy){
  if(castle<0||castle>=PortraitCastleArt::Count||!(p.owned&(1u<<castle))||energy)return 0;
- return Output(castle,FoodRoom,p.rooms[castle<10?castle:9][FoodRoom]);
+ return Output(castle,FoodRoom,p.rooms[p.version>=4?0:castle<10?castle:9][FoodRoom]);
 }
-template<class Progress> inline int StorageBonus(const Progress& p,int castle){return castle>=0&&castle<PortraitCastleArt::Count?p.rooms[castle<10?castle:9][FoodRoom]*50:0;}
+template<class Progress> inline int StorageBonus(const Progress& p,int castle){return castle>=0&&castle<PortraitCastleArt::Count?p.rooms[p.version>=4?0:castle<10?castle:9][FoodRoom]*50:0;}
 }

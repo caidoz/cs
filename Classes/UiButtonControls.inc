@@ -4,7 +4,7 @@ float width(const std::string& text){
  static std::unordered_map<std::string,float> cache;
  const auto found=cache.find(text);if(found!=cache.end())return found->second;
  static cocos2d::Label* measure=nullptr;
- if(!measure){measure=cocos2d::Label::createWithTTF("", "fonts/Pretendard-Bold.otf",FONT_HEIGHT+_2X);measure->retain();}
+ if(!measure){measure=cocos2d::Label::createWithTTF("", "fonts/neodgm.ttf",FONT_HEIGHT+_2X);measure->retain();}
  measure->setString(text);const float result=measure->getContentSize().width;
  if(cache.size()>2048)cache.clear();cache[text]=result;return result;
 }
@@ -12,7 +12,7 @@ struct Metrics {float height=0,topToInkCenter=0;};
 Metrics font(){
  static Metrics value;
  if(!value.height){
-  auto* sample=cocos2d::Label::createWithTTF(u8"Ag가", "fonts/Pretendard-Bold.otf",FONT_HEIGHT+_2X);
+  auto* sample=cocos2d::Label::createWithTTF(u8"Ag가", "fonts/neodgm.ttf",FONT_HEIGHT+_2X);
   value.height=sample->getContentSize().height;
   float lo=value.height,hi=0;
   for(int i=0;i<3;++i)if(auto* glyph=sample->getLetter(i)){
@@ -51,10 +51,7 @@ void frame(int x,int top,int w,int h,int func,bool on,bool enabled,const UiButto
  const int alpha=m_lgrpAlpha,color=baseColor;
  SetAlpha(ALPHA_MAX);SetColor(0);
  if(style.frame)style.frame(x,top,w,h,enabled,style.fill);
- else if(LobbySectionOwnsPopups()){
-  bevel(x,top,w,h,on?0xA69A75:enabled?0x48606A:0x2B343B,4);
-  bevel(x+1,top-1,w-2,h-2,on?0x1C2E36:0x0F1D27,3);
- }else DrawUiGoldFrame(x,top,w,h,enabled,on?blend(style.fill,0x000000,.3f):style.fill);   //기본 틀 = 금테(2026-11-23 통일)
+ else DrawUiRetroSurface(x,top,w,h,on,enabled);
  if(func&&enabled)SetRectPoint(x,top,w,h,func);
  SetAlpha(alpha);SetColor(color);
 }
@@ -64,36 +61,14 @@ void frame(int x,int top,int w,int h,int func,bool on,bool enabled,const UiButto
 //합성 전투의 단추(mergeGoldFrame)와 같은 모양이다: 그림자 → 갈색 테 → 밝은 금 → 진한 금 → 안쪽 갈색 선 → 속(위가 밝고
 //아래가 어두운 그라데이션) → 윗변 하이라이트. 모든 DrawUiButton 의 기본 틀이다. 다른 틀은 UiButtonStyle::frame 으로만 넘긴다.
 void DrawUiGoldFrame(int x,int top,int w,int h,bool enabled,int fill){
- const int p=std::max(1,DX/640);
- const int topColor=fill,bottomColor=UiControls::blend(fill,0x050A20,.45f);
- UiControls::bevel(x,top-3*p,w,h+3*p,0x050916,12*p);
- UiControls::bevel(x,top,w,h,enabled?0x8B4808:0x4B5369,12*p);
- UiControls::bevel(x+2*p,top-2*p,w-4*p,h-4*p,enabled?0xFFE48A:0x9EA5B3,10*p);
- UiControls::bevel(x+5*p,top-5*p,w-10*p,h-10*p,enabled?0xF7B517:0x646E81,7*p);
- UiControls::bevel(x+7*p,top-7*p,w-14*p,h-14*p,0x53350D,5*p);
- const int ix=x+9*p,itop=top-9*p,iw=w-18*p,ih=h-18*p;
- if(iw>0&&ih>0){
-  const int bands=8;
-  UiControls::bevel(ix,itop,iw,ih,topColor,3*p);
-  for(int k=0;k<bands;++k){
-   const int y0=ih*k/bands,y1=ih*(k+1)/bands;if(y1<=y0)continue;
-   const int trim=(k==0||k==bands-1)?3*p:0;
-   MemRect(ix+trim,itop-y0,iw-2*trim,y1-y0,UiControls::blend(topColor,bottomColor,(k+.5f)/bands));
-  }
- }
- MemRect(x+14*p,top-3*p,w-28*p,p,enabled?0xFFF6B8:0xC1C8D0);
+ (void)fill;DrawUiRetroSurface(x,top,w,h,false,enabled);
 }
 //---- 팝업 판 ----
 //
 //이어 하기 창과 같은 판: 바깥 그림자, 테두리(edge), 속(fill), 윗변 밝은 선, 아랫변 안쪽 어두운 선.
 //아랫변의 어두운 선은 테두리 **안쪽**에 둔다 - 전에는 테두리 위에 그려져서 아래 경계선이 안 보였다.
 void DrawUiPanel(int x,int top,int w,int h,int fill,int edge){
- const int p=std::max(1,DX/320);
- MemRect(x-p,top+p,w+2*p,h+3*p,0x080E1B);
- MemRect(x,top,w,h,edge);
- MemRect(x+p,top-p,w-2*p,h-2*p,fill);
- MemRect(x+2*p,top-2*p,w-4*p,p,0x7B7C80);
- MemRect(x+p,top-h+2*p,w-2*p,p,0x151421);
+ (void)fill;(void)edge;DrawUiPopupFrame(x,top,w,h);
 }
 //---- 단순 팝업(확인 / 예·아니오) ----
 //
@@ -101,14 +76,13 @@ void DrawUiPanel(int x,int top,int w,int h,int fill,int edge){
 //금테 단추 1~3개. 자리는 UiDialogRect / UiDialogButtonRect 가 정하므로 터치를 따로 받는 쪽도 같은 네모를 쓴다.
 //funcs 가 null 이거나 0 이면 터치 영역을 잡지 않는다(부르는 쪽이 UiDialogButtonRect 로 직접 받는다).
 void UiDialogRect(int* x,int* top,int* w,int* h){
- const float s=DX/640.f;
- if(x)*x=(int)(30*s);if(top)*top=DY/2+(int)(190*s);if(w)*w=(int)(580*s);if(h)*h=(int)(380*s);
+ const auto r=RetroUi::Dialog(DX,DY);if(x)*x=r.x;if(top)*top=r.top;if(w)*w=r.w;if(h)*h=r.h;
 }
 void UiDialogButtonRect(int index,int count,int* x,int* top,int* w,int* h){
  const float s=DX/640.f;count=std::max(1,count);index=std::max(0,std::min(count-1,index));
  int dx,dtop,dw,dh;UiDialogRect(&dx,&dtop,&dw,&dh);
  const int pad=(int)(20*s),gap=(int)(20*s),bw=(dw-2*pad-gap*(count-1))/count;
- if(x)*x=dx+pad+index*(bw+gap);if(top)*top=DY/2-(int)(100*s);if(w)*w=bw;if(h)*h=(int)(64*s);
+ if(x)*x=dx+pad+index*(bw+gap);if(top)*top=dtop-dh+(int)(90*s);if(w)*w=bw;if(h)*h=(int)(64*s);
 }
 void DrawUiDialog(const char* title,const char* message,const char* note,int buttonCount,const char* const* labels,const int* funcs,const int* fills,const bool* enabled){
  const float s=DX/640.f;
