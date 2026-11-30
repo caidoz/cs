@@ -38,7 +38,7 @@ int main(){
   }
   for(int r=0;r<ActualRoomCount(c);++r)while(ActualRoomLevel(p,c,r)<5)assert(UpgradeActualRoom(p,c,r,gold));
   Turret(p,c)=5;previousMax=power(p,c,5);
-  if(c<18){assert(Advance(p,c,gold));assert(power(p,c+1,0)>=previousMax);}
+  if(c<18){assert(Advance(p,c,gold,c+1));assert(power(p,c+1,0)>=previousMax);}
  }
  assert(CastleTurrets::Of(0).kind==TurretAttack::Stone);
  assert(CastleTurrets::Of(1).kind==TurretAttack::Shell&&CastleTurrets::Of(2).kind==TurretAttack::Shell);

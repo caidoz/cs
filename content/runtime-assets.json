@@ -12122,6 +12122,15 @@
       "encoded_sha256": "37d360cf046dd75d21a527a3802cc3022b9f46b935055e90b102f7ea954ec94c"
     },
     {
+      "source": "asset_library/production/runtime-35271f4701b1d92e7d7f46c78c3f3f7e1ca4abccd1315a6e51cdf08a6a76ee2d.webp",
+      "target": "res/lobby_nav_adventure.png",
+      "original_source": "asset_library/production/lobby_nav_adventure.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "6f14f8e5c237cdd3be59491b617060e2ca4d40e1b510576331da23de5e1f514e",
+      "original_sha256": "c90df3309cda20253a9118ca708277084520dbccc3473620fb04f6e4523fd4ab",
+      "encoded_sha256": "5f199ca54289140e80e5a86d8fe37666f54743f6b50b962a455b64e769d0d57d"
+    },
+    {
       "source": "asset_library/production/runtime-9bd09d37fd707153557e4a70e2a4d6b0d2bfad7fd15641d07816a8fe03f67c0f.webp",
       "target": "res/logo.png",
       "original_source": "asset_library/reference/Resources/res/logo.png",

@@ -70,15 +70,11 @@ void main(){
 
 //---- 안내 카드 ----
 //
-//공용 팝업 판(DrawUiPanel) 하나: 제목 · 단계 번호 · 한두 줄 · (읽는 단계면) 넘기는 법 · (합성 뒤면) 건너뛰기.
-//밝힌 자리를 가리지 않는 높이를 고른다.
-static void Card(const float holes[2][4],int count){
- const char* title="";const char* text="";
- if(!MergeTutorialCaption(&title,&text))return;
- const bool battle=drawHandle==MD_PLAY;
- const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep)&&!MergeTutorialStuck();
- const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep);
+//공용 팝업 판(DrawUiPanel) 하나: 제목 · 단계 번호 · 한두 줄 · (읽는 단계면) 넘기는 법 · 건너뛰기.
+//밝힌 자리를 가리지 않는 높이를 고른다. skipBox 가 오면 「건너뛰기」를 그리고 그 네모를 돌려준다.
+static void CardBody(const float holes[2][4],int count,const char* title,const char* text,const char* progress,bool observe,int* skipBox,int skipCommand){
  const float s=DX/640.f;
+ const bool skip=skipBox!=nullptr;
  const int x=(int)(24*s),w=DX-2*x,inner=w-(int)(32*s);
  const int head=(int)(52*s),body=UiWrappedTextHeight(text,inner,1.f*s)+(int)(8*s),foot=observe||skip?(int)(60*s):(int)(12*s);
  const int height=head+body+foot;
@@ -96,17 +92,52 @@ static void Card(const float holes[2][4],int count){
  }
  DrawUiPanel(x,top,w,height,0x163C46,0xE4C374);
  DrawUiTextBox(title,x+(int)(16*s),top-(int)(6*s),inner,head-(int)(6*s),0xFFE29A,1.2f*s);
- char progress[16];snprintf(progress,sizeof(progress),"%d / %d",Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
  DrawUiTextBox(progress,x+w-(int)(112*s),top-(int)(6*s),(int)(96*s),head-(int)(6*s),0x9FC6C4,1.f*s);
  DrawUiTextBox(text,x+(int)(16*s),top-head,inner,body,0xFFFFFF,1.f*s);
  const int footTop=top-head-body;
  if(observe)DrawUiTextBox(u8"화면을 누르면 계속",x+(int)(16*s),footTop,skip?inner-(int)(176*s):inner,(int)(48*s),0x9FC6C4,1.f*s);
  if(skip){
-  sSkip[0]=x+w-(int)(176*s);sSkip[1]=footTop;sSkip[2]=(int)(160*s);sSkip[3]=(int)(48*s);
-  DrawUiButton(sSkip[0],sSkip[1],sSkip[2],sSkip[3],u8"건너뛰기",TOUCH_FUNC_TUTORIAL_SKIP);
+  skipBox[0]=x+w-(int)(176*s);skipBox[1]=footTop;skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
+  DrawUiButton(skipBox[0],skipBox[1],skipBox[2],skipBox[3],u8"건너뛰기",skipCommand);
+ }
+}
+static void Card(const float holes[2][4],int count){
+ const char* title="";const char* text="";
+ if(!MergeTutorialCaption(&title,&text))return;
+ const bool battle=drawHandle==MD_PLAY;
+ const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep)&&!MergeTutorialStuck();
+ const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep);
+ char progress[16];snprintf(progress,sizeof(progress),"%d / %d",Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
+ CardBody(holes,count,title,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP);
+}
+//밝힌 네모(x, 윗변, 너비, 높이)를 마스크가 읽는 {가운데, 반너비} 로.
+static void Holes(const int rects[2][4],int count,float lit[2][4]){
+ const float margin=8.f*DX/640.f;
+ for(int i=0;i<count;++i){
+  const int* r=rects[i];lit[i][0]=r[0]+r[2]*.5f;lit[i][1]=r[1]-r[3]*.5f;
+  lit[i][2]=r[2]*.5f+margin;lit[i][3]=r[3]*.5f+margin;
  }
 }
 
+}
+//---- 모드 안내(공성전 · 보스 습격) ----
+//
+//첫 튜토리얼과 같은 마스크·카드·손가락을 쓴다. 무엇을 언제 보일지는 부르는 쪽(ModeGuide.inc)이 정한다.
+bool CastleModeGuideAllowed(){return getenv("CS_MODE_TUTORIAL_REVIEW")||!CastleGuide::DisabledReview();}
+//본 것으로 남긴다. 검증 실행은 계정에 저장하지 않는다.
+void CastleModeGuideDone(int bit){if(getenv("CS_MODE_TUTORIAL_REVIEW"))gCastleTutorialHints|=bit;else CastleTutorialHintMark(bit);}
+void CastleModeGuideForget(int bits){if(getenv("CS_MODE_TUTORIAL_REVIEW"))gCastleTutorialHints&=~bits;}
+void CastleModeGuideDraw(const int rects[2][4],int count,const char* title,const char* text,int page,int pages,bool observe,float age,const int* hand,int skip[4]){
+ using namespace CastleGuide;
+ const float fade=Min(1.f,Max(0.f,age/.35f));
+ const int savedAlpha=m_lgrpAlpha;
+ float lit[2][4]={};Holes(rects,count,lit);
+ Spotlight(lit,count,fade);
+ SetAlpha(32);
+ char progress[16];snprintf(progress,sizeof(progress),"%d / %d",page+1,pages);
+ CardBody(lit,count,title,text,progress,observe,skip,0);
+ if(hand)DrawHandAtTarget(hand[0],hand[1],robin.playtime/MOTIONDIV,1.8f);
+ SetAlpha(savedAlpha);
 }
 //저장 값: 형식 번호 · 단계 · 힌트 비트. 서버의 값 칸은 0..255 라 단계와 힌트를 한 값에 담지 않는다.
 void CastleTutorialLoadSaved(int version,int step,int hints){

@@ -162,7 +162,7 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
  const auto dim=sprite[img]->getTexture()->getContentSizeInPixels();const Box b=castleCannonBox(l);
  if(stage==0){
   using namespace StarterCastleRig;
-  const bool firing=active&&turretFire.running()&&turretFire.castle==0;
+  const bool firing=(active||raidCastleView)&&turretFire.running()&&turretFire.castle==0;
   const int age=firing?turretFire.age:-1;const float z=portraitCastleZoom(l),angle=catapultAngle(age,turretFire.release);
   turretPart(img,0,0,StarterCastleRig::W,StarterCastleRig::H,b,0,.5f,.5f,mirror);
   const float loaded=loadAlpha(age,turretFire.release,turretFire.impact());
@@ -173,7 +173,7 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
   return;
  }
  const float z=portraitCastleZoom(l);const Box hull=portraitCastleBox(l);
- const bool rapid=TurretAttack::kind(stage)==TurretAttack::Rapid&&active&&run.attacking&&turretFire.running()&&turretFire.castle==stage;
+ const bool rapid=TurretAttack::kind(stage)==TurretAttack::Rapid&&((active&&run.attacking)||raidCastleView)&&turretFire.running()&&turretFire.castle==stage;
  const float phase=rapid?Gatling::angle(turretFire.age,turretFire.release,turretFire.launch(turretFire.count-1)):-1;
  const auto kind=TurretAttack::kind(stage);
  const float kick=kind==TurretAttack::Rapid?2.5f:kind==TurretAttack::Mortar?11.f:kind==TurretAttack::Shell?8.f+stage*.15f:kind==TurretAttack::Missiles?3.f:kind==TurretAttack::Laser?2.f:4.f;
@@ -289,6 +289,35 @@ void drawCastleHull(const Layout& l,bool combat){
 }
 
 Box lobbyBottomNav(){const float s=DX/640.f;return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}
+void classicLobbyNavFrame(int index,const Box& b){
+ const float s=DX/640.f;const int source=index==2?5:0;
+ const int edge=std::max(1,(int)(10*s));
+ mergeRect(b.x+edge,b.y-edge,b.w-edge*2,b.h-edge*2,index==2?0x442665:0x3A4775);
+ // Original bottomMenu borders only. The icon is drawn separately at its own aspect ratio.
+ const int sx[3]={source*128,source*128+16,source*128+112},sy[3]={0,16,112},span[3]={16,96,16};
+ for(int row=0;row<3;++row)for(int col=0;col<3;++col){
+  if(row==1&&col==1)continue;
+  const int x=b.x+(col==0?0:col==1?edge:b.w-edge),y=b.y-(row==0?0:row==1?edge:b.h-edge);
+  artCut(BOTTOMMENU_IMG,{sx[col],sy[row],span[col],span[row]},
+   {x,y,col==1?b.w-edge*2:edge,row==1?b.h-edge*2:edge});
+ }
+}
+void classicLobbyNavIcon(int index,const Box& b){
+ if(index==2){
+  // The atlas tile includes purple paint behind its swords. Use the original transparent icon.
+  const int img=LOBBY_NAV_ADVENTURE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+  const int width=106,height=98; // Original visible bounds; transparent canvas padding must not shrink the icon.
+  const float z=std::min(b.w/(float)width,b.h/(float)height);
+  artCut(img,{16,19,width,height},
+   {b.x+(int)((b.w-width*z)*.5f),b.y-(int)((b.h-height*z)*.5f),(int)(width*z),(int)(height*z)});
+  return;
+ }
+ static const int columns[5]={2,0,5,1,3};
+ static const int bounds[5][4]={{16,16,96,96},{16,16,96,96},{16,32,96,88},{12,16,104,96},{12,16,104,96}};
+ const auto& r=bounds[index];const float z=std::min(b.w/(float)r[2],b.h/(float)r[3]);
+ artCut(BOTTOMMENU_IMG,{columns[index]*128+r[0],r[1],r[2],r[3]},
+  {b.x+(int)((b.w-r[2]*z)*.5f),b.y-(int)((b.h-r[3]*z)*.5f),(int)(r[2]*z),(int)(r[3]*z)});
+}
 void legacyLobbyIcon(int index,const Box& b){
  const int img=LEGACY_LOBBY_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  static const int bounds[5][4]={{19,34,103,100},{21,27,91,101},{21,24,107,106},{7,31,102,101},{17,29,105,100}};
@@ -315,12 +344,22 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
   const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};
   const float pop=LobbyNavPop(i);if(pop<=.001f)continue;
   const int press=interactive&&UiButtonPressed(base.x,base.y,base.w,base.h)?std::max(1,(int)(2*s)):0;
-  const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)-press,(int)(base.w*pop),(int)(base.h*pop)};
-  portraitGoldNav(b,interactive);
-  if(i==selected)mergeRect(b.x+(int)(18*s*pop),b.y-b.h+(int)(6*s*pop),std::max(1,b.w-(int)(36*s*pop)),std::max(1,(int)(2*s*pop)),0xFFF0AD);
+  const bool current=i==selected;
+  const int lift=current?(int)(6*s*pop):0;
+  const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)-press+lift,(int)(base.w*pop),(int)(base.h*pop)};
+  const int savedAlpha=m_lgrpAlpha;
+  SetAlpha(current?32:24);
+  classicLobbyNavFrame(i,b);
   const int iconWidth=(int)((nav.w*(i+1)/5-nav.w*i/5-22*s)*pop);
-  legacyLobbyIcon(i,{b.x+(b.w-iconWidth)/2,b.y-(int)(6*s*pop),iconWidth,b.h-(int)(12*s*pop)});
-  if(interactive)SetRectPoint(base.x,base.y,base.w,base.h,actions[i]);
+  classicLobbyNavIcon(i,{b.x+(b.w-iconWidth)/2,b.y-(int)((current?4:6)*s*pop),iconWidth,b.h-(int)((current?34:12)*s*pop)});
+  if(current){
+   static const char* captions[5]={u8"상점",u8"장비",u8"모험",u8"동료",u8"성"};
+   SetAlpha(32);
+   label(captions[i],b.x+b.w/2,b.y-b.h+(int)(30*s*pop),.44f*pop,0xFFF2C2);
+   mergeRect(b.x+b.w/2-(int)(10*s*pop),b.y+(int)(2*s*pop),std::max(1,(int)(20*s*pop)),std::max(1,(int)(3*s*pop)),0xFFF0AD);
+  }
+  SetAlpha(savedAlpha);
+  if(interactive)SetRectPoint(base.x,base.y+lift,base.w,base.h+lift,actions[i]);
  }
 }
 

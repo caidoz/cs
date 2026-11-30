@@ -57,6 +57,10 @@ bool CastleTutorialHintSeen(int bit);    //CastleTutorial::Hint
 void CastleTutorialHintMark(int bit);
 bool CastleTutorialReadable(void);       //안내 카드가 다 나타났는가
 bool CastleTutorialSkipBox(int rect[4]); //지금 그려진 「건너뛰기」 네모
+bool CastleModeGuideAllowed(void);      //공성전·보스 습격의 첫 안내를 띄워도 되는가
+void CastleModeGuideDone(int bit);      //본 것으로 남긴다(CastleTutorial::HintRaid · HintSiege)
+void CastleModeGuideForget(int bits);   //검증 실행에서만 본 표시를 지운다
+void CastleModeGuideDraw(const int rects[2][4],int count,const char* title,const char* text,int page,int pages,bool observe,float age,const int* hand,int skip[4]);
 //---- 전투판·로비가 아는 것(Func_MergeRoulette.cpp 의 MergeTutorialRuntime.inc) ----
 int MergeTutorialFocus(int rects[2][4]); //밝힐 네모
 bool MergeTutorialDrag(void);            //두 네모가 "끌어 놓기" 인가

@@ -20,5 +20,6 @@ inline int Advance(int step,Event event){
 //옛 저장(형식 1)의 단계를 옮긴다. 옛 끝(12)은 끝이고, 도중이던 것은 출정부터 다시 한다.
 inline int FromVersion1(int step){return step<0?-1:step>=12?(int)Done:step>Depart?(int)Depart:step;}
 // 로비 힌트(튜토리얼 뒤 처음 쓸 수 있게 된 순간 한 번).
-enum Hint { HintVault=1, HintExpedition=2, HintEquip=4, HintCastle=8, HintStartEvent=16 };
+//HintRaid · HintSiege 는 보스 습격·공성전에 처음 들어갔을 때의 안내를 본 표시다(ModeGuide.inc).
+enum Hint { HintVault=1, HintExpedition=2, HintEquip=4, HintCastle=8, HintStartEvent=16, HintRaid=32, HintSiege=64 };
 }

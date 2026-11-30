@@ -69,9 +69,13 @@ struct Shop {
         s.minionHeroPct = C::MinionHeroPct; s.minionCastlePct = C::MinionCastlePct;
         s.cycle = C::CycleSeconds; s.cycleHp = C::CycleHpGrowth;
         s.enrageAt = C::EnrageAt; s.enrageStep = C::EnrageStep;
-        //증원이 많은 지역은 하나하나가 약하다. 한 차수의 총량이 지역마다 크게 다르지 않게 한다.
-        const int total = s.waveRegion >= 0 ? BossRaidWaves::Get(s.waveRegion).total : C::MinionCountBase;
-        s.spawnGap = std::max(C::SpawnGapMin, std::min(C::SpawnGapMax, C::CycleSeconds / total));
+        //한 판은 보스 하나와 졸병 99 의 한 웨이브다. 졸병은 정해진 시간에 걸쳐 고르게 나온다.
+        s.minionTotal = C::Minions;
+        s.spawnGap = C::SpawnSeconds / C::Minions;
+        s.bossStop = C::BossStopX;
+        s.bossSpeed = (BossRaidRules::BossStartX - C::BossStopX) / C::BossArriveSeconds;
+        s.cannonEvery = C::CannonEvery; s.cannonTimer = C::CannonFirst;
+        s.cannonDamage = std::max(1LL, (long long)(baseDamage / (double)BossRaidRules::HeroEvery * C::CannonSeconds));
         const double crowd = std::max((double)C::MinionCrowdLow, std::min((double)C::MinionCrowdHigh, C::MinionCountBase / (double)(C::CycleSeconds / s.spawnGap)));
         s.minionHp = std::max(1LL, (long long)(baseDamage * (double)C::MinionHpHits * crowd));
         if (BossRaid::Enemy* boss = s.boss())
@@ -135,7 +139,7 @@ struct Shop {
         namespace C = BossRaidShopRules;
         double gain = 0;
         if (ev.type == BossRaid::Hit)
-            gain = ev.source < 0 ? C::HeroHitCoins * (100 + gearPct(slotOf(BossRaid::heroOf(ev.source), Boots), C::BootsPct)) / 100.0 : (double)C::AllyHitCoins;
+            gain = ev.source < 0 && ev.source != BossRaid::CannonSource ? C::HeroHitCoins * (100 + gearPct(slotOf(BossRaid::heroOf(ev.source), Boots), C::BootsPct)) / 100.0 : (double)C::AllyHitCoins;
         else if (ev.type == BossRaid::Death && ev.amount == 0) gain = C::KillCoins;
         return gain * (100 + gearPct(RingSlot, C::RingPct)) / 100.0;
     }
@@ -336,7 +340,8 @@ inline std::string save(const BossRaid::State& s, const Shop& p, const Meta& m) 
     std::ostringstream o;
     o.imbue(std::locale::classic());
     o.precision(17);
-    o << "BR2\n" << m.castle << ' ' << m.region << ' ' << m.hero << '\n';
+    o << "BR5\n" << m.castle << ' ' << m.region << ' ' << m.hero << '\n';
+    o << s.minionTotal << ' ' << s.bossStop << ' ' << s.bossSpeed << ' ' << s.cannonEvery << ' ' << s.cannonTimer << ' ' << s.cannonFlight << ' ' << s.cannonDamage << ' ' << s.cannonArea << '\n';
     o << s.time << ' ' << s.spawn << ' ' << s.rush << ' ' << s.heroTimer << ' ' << s.nextId << ' ' << s.nextShot << ' ' << s.kills << ' ' << s.spawned << '\n';
     o << s.castle << ' ' << s.castleMax << ' ' << s.hero << ' ' << s.heroMax << ' ' << s.heroDamage << ' ' << s.minionHp << '\n';
     o << s.heroEvery << ' ' << s.bossEvery << ' ' << s.bossPct << ' ' << s.minionHeroPct << ' ' << s.minionCastlePct << ' ' << s.bossGuard << ' ' << s.repair << ' ' << s.repairStore << '\n';
@@ -369,9 +374,18 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
     std::istringstream in(text);
     in.imbue(std::locale::classic());
     std::string tag;
-    if (!(in >> tag) || tag != "BR2") return false;
+    if (!(in >> tag) || (tag != "BR2" && tag != "BR5")) return false;
+    const bool older = tag == "BR2";   //tag 는 끝 표시를 읽을 때 다시 쓴다
     BossRaid::State s; Shop p; Meta m;
     if (!(in >> m.castle >> m.region >> m.hero)) return false;
+    if (!older) {
+        if (!(in >> s.minionTotal >> s.bossStop >> s.bossSpeed >> s.cannonEvery >> s.cannonTimer >> s.cannonFlight >> s.cannonDamage >> s.cannonArea)) return false;
+        if (s.minionTotal < 1 || s.minionTotal > 1000 || !(s.bossSpeed >= 0) || !(s.cannonEvery >= 0) || !(s.cannonFlight > 0) || s.cannonDamage < 0) return false;
+    } else {   //BR2: 졸병 수가 정해지기 전의 저장. 지금 규칙의 한 웨이브로 잇는다.
+        namespace C = BossRaidShopRules;
+        s.minionTotal = C::Minions; s.bossStop = C::BossStopX;
+        s.bossSpeed = (BossRaidRules::BossStartX - C::BossStopX) / C::BossArriveSeconds;
+    }
     if (!(in >> s.time >> s.spawn >> s.rush >> s.heroTimer >> s.nextId >> s.nextShot >> s.kills >> s.spawned)) return false;
     if (!(in >> s.castle >> s.castleMax >> s.hero >> s.heroMax >> s.heroDamage >> s.minionHp)) return false;
     if (!(in >> s.heroEvery >> s.bossEvery >> s.bossPct >> s.minionHeroPct >> s.minionCastlePct >> s.bossGuard >> s.repair >> s.repairStore)) return false;
@@ -413,7 +427,12 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
     for (auto& i : p.trials) if (!detail::get(in, i)) return false;
     if (!(in >> tag) || tag != "END") return false;
     if (p.team.size() != s.fighters.size() || p.seats < 1 || (int)p.team.size() > p.seats) return false;
-    if (s.castle <= 0 || s.castle > s.castleMax || s.hero < 0 || s.hero > s.heroMax || !(s.heroEvery > 0) || !s.boss()) return false;
+    if (s.castle <= 0 || s.castle > s.castleMax || s.hero < 0 || s.hero > s.heroMax || !(s.heroEvery > 0) || (!s.boss() && older)) return false;
+    if (older) {   //대포가 없던 저장에도 지금의 대포를 단다.
+        namespace C = BossRaidShopRules;
+        s.cannonEvery = C::CannonEvery; s.cannonTimer = C::CannonFirst;
+        s.cannonDamage = std::max(1LL, (long long)(s.heroDamage / (double)BossRaidRules::HeroEvery * C::CannonSeconds));
+    }
     p.pool = shop.pool;
     state = s; shop = p; meta = m;
     return true;

@@ -42,7 +42,7 @@ void swarmReviewRun(){
  active=false;
  if(!initialized){
   for(int c=0;c<64;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=940000+c;robin.inven[100+c]=item;}
-  run.stage=18;start();state.waveRegion=13;state.spawnGap=0;for(auto& h:state.party)h.hp=0;state.sumParty();state.castle=state.castleMax;
+  run.stage=18;start();state.waveRegion=13;state.spawnGap=0;state.minionTotal=0;for(auto& h:state.party)h.hp=0;state.sumParty();state.castle=state.castleMax;
   for(auto& f:state.fighters)f.damage=1;
   initialized=true;cocos2d::Director::getInstance()->setDisplayStats(false);
  }
@@ -62,7 +62,76 @@ void swarmReviewRun(){
   reviewTrace("DONE raid swarm review");done=true;
  }
 }
+//CS_RAID_CANNON_REVIEW: 성의 자리, 대포 포격, 화면 오르내림. tools/raid/verify_raid_castle.py
+void cannonReviewRun(){
+    static int phase=0,wait=0;static long long bossBefore=0;static bool shot=false;
+    if(phase<0)return;
+    titleLobbyClock=-1;resumePromptOpen=false;
+    if(phase==0&&wait==0){const char* v=std::getenv("CS_RAID_STAGE");robin.castle=std::max(0,std::min(18,v?std::atoi(v):18));clearSave();resumeChecked=false;}
+    MergeRouletteLobbySceneDraw();
+    if(reviewCapturePending)return;
+    if(++wait>2400){reviewTrace("FAIL raid cannon review stalled");phase=-1;return;}
+    const auto check=[](bool ok,const char* pass,const char* fail){reviewTrace(ok?pass:fail);if(!ok)phase=-1;return ok;};
+    const auto next=[]{++phase;wait=0;shot=false;};
+    const auto step=[]{state.castle=state.castleMax;if(BossRaid::Enemy* b=state.boss())b->hp=b->maxHp;advance(1.f/60+.00001f);};
+    //조건이 되는 순간까지 한 걸음씩 가서 찍는다.
+    const auto reach=[&](bool(*done)(),const char* name){
+        if(shot){next();return;}
+        for(int i=0;i<4&&!done();++i)step();
+        if(done()){shot=true;reviewCapture(name);}
+    };
+    switch(phase){
+    case 0:{
+        if(wait<30)return;
+        start();shop.coins=100000000;
+        for(int n=0;n<200&&(int)shop.team.size()<shop.seats;++n){
+            reelAge=3;int pick=-1;for(int i=0;i<3;++i)if(shop.offers[i].valid()&&shop.offers[i].kind==BossShop::Ally&&shop.canBuy(i))pick=i;
+            if(pick>=0)buyOffer(pick);else rerollOffers();
+        }
+        syncMembers();shop.coins=500;reelAge=3;message.clear();messageTime=0;
+        bool sized=!members.empty(),inside=true;
+        for(const auto& m:members){sized=sized&&std::abs(m.zoom-actorZoom()*CrewScale)<.001f;inside=inside&&m.x>=0&&m.x<=DX&&m.x<=hull.x+hull.w&&m.foot>=ground;}
+        char line[160];std::snprintf(line,sizeof(line),"INFO members=%d seats=%d range=%.0f hull=%d,%d,%d,%d heroX=%d",(int)members.size(),(int)seats.size(),cameraRange(),hull.x,hull.y,hull.w,hull.h,heroX);reviewTrace(line);
+        if(!check((int)members.size()==shop.seats&&sized,"PASS every companion keeps the same castle scale","FAIL raid companion scale"))return;
+        if(!check(inside,"PASS every companion sits inside the castle on screen","FAIL raid companion seat"))return;
+        if(!check(std::abs(castleZoom-PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight))<.0001f,"PASS the raid castle uses the battle zoom","FAIL raid castle zoom"))return;
+        state.cannonTimer=.5f;next();return;}
+    case 1:reach([]{return turretFire.age>=turretFire.release/2;},"cannon-1-charge");return;
+    case 2:
+        if(wait==1&&!shot)bossBefore=0;
+        reach([]{return turretFire.age>=turretFire.release*9/10;},"cannon-2-ready");return;
+    case 3:
+        if(wait==1){BossRaid::Enemy* b=state.boss();if(b)b->x=std::min(b->x,.75f);}
+        reach([]{return turretFire.age>=turretFire.release+turretFire.flight*3/4;},"cannon-3-fire");return;
+    case 4:{
+        if(shot){next();return;}
+        bool hit=false;
+        for(int i=0;i<3&&!hit;++i){state.castle=state.castleMax;advance(1.f/60+.00001f);for(const auto& ev:state.events)if(ev.type==BossRaid::Hit&&ev.source==BossRaid::CannonSource)hit=true;
+            for(const auto& ev:state.events)if(ev.type==BossRaid::Death&&ev.source==BossRaid::CannonSource)hit=true;}
+        if(turretFire.age<0&&!hit&&wait>200){check(false,"","FAIL raid cannon never hit");return;}
+        if(hit){reviewTrace("PASS the cannon volley lands on the enemies");shot=true;reviewCapture("cannon-4-impact");}
+        return;}
+    case 5:{
+        if(shot){next();return;}
+        const float range=cameraRange(),x=DX*.5f,y=ground+80*scale();
+        if(range<=0){reviewTrace("PASS the whole castle already fits the screen");shot=true;reviewCapture("cannon-5-top");return;}
+        MergeRouletteTouch(0,974,x,y);MergeRouletteTouch(1,974,x,y-range-60*scale());MergeRouletteTouch(2,974,x,y-range-60*scale());
+        bool all=true;for(const auto& m:members)all=all&&m.foot+m.height-raidCamera<=DY-100*scale();
+        if(!check(std::abs(raidCamera-range)<1&&cameraFinger<0&&all,"PASS dragging shows the top of the castle","FAIL raid camera drag"))return;
+        shot=true;reviewCapture("cannon-5-top");return;}
+    case 6:{
+        const float held=raidCamera,x=DX*.5f,y=ground+80*scale();
+        for(int i=0;i<12;++i){step();if(raidCamera!=held){check(false,"","FAIL raid camera moved by itself");return;}}
+        if(wait<150)return;   //다음 포격을 지나도 그 자리다
+        reviewTrace("PASS the view stays where the player left it");
+        MergeRouletteTouch(0,975,x,y);MergeRouletteTouch(1,975,x,y+held+60*scale());MergeRouletteTouch(2,975,x,y+held+60*scale());
+        if(!check(raidCamera<1,"PASS dragging back returns to the ground","FAIL raid camera back"))return;
+        BossRaidScene::close();clearSave();reviewTrace("DONE raid cannon review");phase=-1;return;}
+    default:return;
+    }
+}
 void reviewRun(){
+    if(std::getenv("CS_RAID_CANNON_REVIEW")){cannonReviewRun();return;}
     static int phase=0,wait=0;static float heldTime=0;static long long heldCoins=0;static int heldTeam=0;static std::vector<char> fired;static bool shot=false;
     if(phase<0)return;
     const auto tap=[](const Box& b){const float x=b.x+b.w*.5f,y=b.y-b.h*.5f;MergeRouletteTouch(0,971,x,y);MergeRouletteTouch(2,971,x,y);};
@@ -209,6 +278,7 @@ void reviewRun(){
         }
         next();return;
     case 6:{
+        if(wait==1&&state.boss())state.boss()->x=state.bossStop;   //성까지 온 보스의 모습을 찍는다
         state.castle=state.castleMax;run_(2);
         const BossRaid::Enemy* boss=state.boss();
         if(!boss||boss->windup<=0||boss->windup>.45f)return;
@@ -261,7 +331,7 @@ void reviewRun(){
             if(!check(!state.heroDown()&&state.party[0].hp==state.party[0].hpMax&&state.party[1].hp==0,"PASS buying a hero's armour raises that hero","FAIL armour"))return;}}
         next();return;
     case 11:
-        if(wait==1){state.castle=state.castleMax;state.waveRegion=-1;state.spawn=state.rush=100000;
+        if(wait==1){state.castle=state.castleMax;state.waveRegion=-1;state.spawn=state.rush=100000;state.spawned=state.minionTotal;
             state.enemies.erase(std::remove_if(state.enemies.begin(),state.enemies.end(),[](const BossRaid::Enemy& e){return !e.boss;}),state.enemies.end());
             if(state.boss()){state.boss()->hp=1;state.boss()->x=BossRaidRules::BossStandX;}
             for(auto& h:state.party){h.hp=h.hpMax;h.timer=h.busy=0;}state.sumParty();}

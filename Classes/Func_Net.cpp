@@ -314,6 +314,9 @@ static void NetBuildDump(std::string& out)
 	if(robin.mergeRouletteRun[0] && robin.mergeRouletteHero>=0 && robin.mergeRouletteHero<3) {
 		PutNum(gNetUserId);PutNum(9);PutNum(sizeof(robin.mergeRouletteRun)-1);PutNum(robin.mergeRouletteHero+1);RowEnd();
 	}
+	if(robin.mergeStageCleared){
+		PutNum(gNetUserId);PutNum(10);PutNum(0);PutNum(robin.mergeStageCleared);RowEnd();
+	}
 	if(gCastleTutorialStep>=0){
 		PutNum(gNetUserId);PutNum(8);PutNum(0);PutNum(CastleTutorial::Version);RowEnd();
 		PutNum(gNetUserId);PutNum(8);PutNum(1);PutNum(gCastleTutorialStep);RowEnd();
@@ -865,6 +868,7 @@ static bool NetParseDump(const std::string& text, NetTableMap& out,
 static void NetApplyDump(NetTableMap& tables)
 {
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
+	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
 	robin.castleProgress=CastleMenuModel::Progress();
 	NetTableMap::iterator it;
@@ -942,6 +946,7 @@ static void NetApplyDump(NetTableMap& tables)
 				if(idx==(int)sizeof(robin.mergeRouletteRun)-1) {if(val>=1&&val<=3)robin.mergeRouletteHero=val-1;}
 				else if(idx<(int)sizeof(robin.mergeRouletteRun)-1&&val>0&&val<=127)robin.mergeRouletteRun[idx]=(char)val;
 				break;
+			case 10: if(idx==0)robin.mergeStageCleared=(unsigned char)Max(0,Min((int)CastleMenuModel::VisualCount,val));break;
 			case 8: if(idx<3)tutorial[idx]=val;break;
 			case 4: if(idx<50) robin.castleProgress.parts[idx/5][idx%5]=(unsigned char)Max(0,Min(5,val)); break;
 			case 5: if(idx<50) robin.castleProgress.rooms[idx/5][idx%5]=(unsigned char)Max(0,Min(5,val)); break;

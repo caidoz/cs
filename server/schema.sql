@@ -213,6 +213,7 @@ CREATE TABLE player_flag (
     -- 8 = castle tutorial (idx 0: format 2, idx 1: step 0..9, idx 2: lobby hint bits)
     -- 9 = versioned TURNRPG run ASCII bytes (idx 0..8190), idx 8191 = hero + 1.
     -- Missing kind 9 is an old save with no active merge run. No migration needed.
+    -- 10 = highest merge-battle stage cleared (idx 0, value 1..19). Required to grow the castle.
     flag_kind TINYINT UNSIGNED NOT NULL,
     flag_idx  SMALLINT UNSIGNED NOT NULL,
     -- openedMenu는 unsigned char라 0/1이 아닐 수 있어 값을 그대로 담는다.

@@ -137,19 +137,16 @@ bool CastleMenuCommand(int func) {
     case TOUCH_FUNC_CASTLE_NEW_ROOMS: break;
     case TOUCH_FUNC_CASTLE_NEW_PARTS: castleCategory=1; break;
     case TOUCH_FUNC_CASTLE_NEW_SELECT:
-        if(c==robin.castle&&c+1<CastleMenuModel::VisualCount&&CastleMenuModel::Unlocked(p,c+1)){
+        if(c==robin.castle&&c+1<CastleMenuModel::VisualCount&&CastleMenuModel::Unlocked(p,c+1)&&CastleMenuModel::StageMet(c+1,robin.mergeStageCleared)){
             castleUpgradeCastle=c;castleUpgradePrice=CastleMenuModel::GoldPrice(c+1);castleModal=3;
-        }else castleMessage=u8"\uD604\uC7AC \uC131\uC758 \uC2DC\uC124\uACFC \uD3EC\uB300\uB97C Lv.5\uAE4C\uC9C0 \uAC15\uD654\uD574\uC8FC\uC138\uC694.";break;
-    case TOUCH_FUNC_CASTLE_NEW_BUY:
-        if(!CastleMenuModel::Owned(p,c)) {
-            if(c==robin.castle+1&&CastleMenuModel::Unlocked(p,c)){castleUpgradeCastle=robin.castle;castleUpgradePrice=CastleMenuModel::GoldPrice(c);castleModal=3;}
-            else castleMessage="골드 구매는 이전 성의 모든 파츠 Lv.5가 필요합니다.";
-        }
+        }else castleMessage=c+1<CastleMenuModel::VisualCount&&!CastleMenuModel::StageMet(c+1,robin.mergeStageCleared)?
+            "이번 성의 스테이지를 먼저 클리어해주세요.":"현재 성의 시설과 포대를 Lv.5까지 강화해주세요.";
         break;
+    case TOUCH_FUNC_CASTLE_NEW_BUY:
     case TOUCH_FUNC_CASTLE_NEW_BUY_GOLD:
         if(!CastleMenuModel::Owned(p,c)) {
-            if(c==robin.castle+1&&CastleMenuModel::Unlocked(p,c)){castleUpgradeCastle=robin.castle;castleUpgradePrice=CastleMenuModel::GoldPrice(c);castleModal=3;}
-            else castleMessage="골드 구매는 이전 성의 모든 파츠 Lv.5가 필요합니다.";
+            if(c==robin.castle+1&&CastleMenuModel::Unlocked(p,c)&&CastleMenuModel::StageMet(c,robin.mergeStageCleared)){castleUpgradeCastle=robin.castle;castleUpgradePrice=CastleMenuModel::GoldPrice(c);castleModal=3;}
+            else castleMessage="이전 성의 모든 파츠 Lv.5와 스테이지 클리어가 필요합니다.";
         }
         break;
     case TOUCH_FUNC_CASTLE_NEW_CONFIRM:
@@ -172,7 +169,7 @@ bool CastleMenuCommand(int func) {
             } else castleMessage="레벨 또는 골드가 변경되었습니다. 다시 확인해주세요.";
         }
         else if(castleModal==3) {
-            const bool bought=robin.castle==castleUpgradeCastle&&castleUpgradePrice==CastleMenuModel::GoldPrice(robin.castle+1)&&CastleMenuModel::Advance(p,robin.castle,robin.gold);
+            const bool bought=robin.castle==castleUpgradeCastle&&castleUpgradePrice==CastleMenuModel::GoldPrice(robin.castle+1)&&CastleMenuModel::Advance(p,robin.castle,robin.gold,robin.mergeStageCleared);
             if(bought) { robin.castle=CastleMenuModel::Current(p);castleBrowse=robin.castle;castlePanY=0;scY[MENU_CASTLE]=0;gMobileCastleVisual=robin.castle;CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges(); castlePage=1; }
             else castleMessage="이전 성 보유 여부와 잔액을 확인해주세요.";
             castleModal=0;
@@ -180,7 +177,7 @@ bool CastleMenuCommand(int func) {
         break;
     case TOUCH_FUNC_CASTLE_NEW_CANCEL: castleModal=0; break;
     case TOUCH_FUNC_CASTLE_NEW_CONDITION:
-        castleModal=0; castleMessage="골드 구매는 이전 성의 모든 파츠 Lv.5가 필요합니다."; break;
+        castleModal=0; castleMessage="이전 성의 모든 파츠 Lv.5와 스테이지 클리어가 필요합니다."; break;
     case TOUCH_FUNC_CASTLE_NEW_UPGRADE:
         if(c!=robin.castle)return true;
         if(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT) {castleMessage="저장 충돌 해결 후 다시 시도해주세요.";break;}

@@ -1,8 +1,8 @@
 {
-  "original_bytes": 261736960,
-  "optimized_bytes": 181158546,
-  "saved_bytes": 80578414,
-  "converted_files": 1655,
+  "original_bytes": 261757465,
+  "optimized_bytes": 181174078,
+  "saved_bytes": 80583387,
+  "converted_files": 1656,
   "all_rgba_exact": true,
   "images": [
     {
@@ -21491,6 +21491,22 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/lobby_energy.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "c90df3309cda20253a9118ca708277084520dbccc3473620fb04f6e4523fd4ab",
+      "encoded_sha256": "5f199ca54289140e80e5a86d8fe37666f54743f6b50b962a455b64e769d0d57d",
+      "rgba_sha256": "6f14f8e5c237cdd3be59491b617060e2ca4d40e1b510576331da23de5e1f514e",
+      "size": [
+        128,
+        128
+      ],
+      "source_bytes": 20505,
+      "encoded_bytes": 15532,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/lobby_nav_adventure.png",
       "selected_webp": true
     },
     {

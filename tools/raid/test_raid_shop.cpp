@@ -1,4 +1,5 @@
 // 보스 습격 상점·중간 저장 검증과 난이도 측정: tools\raid\test_raid_shop.cmd
+#include <cmath>
 #include <cstdio>
 #include <set>
 #include <vector>
@@ -71,6 +72,7 @@ static Result play(Account account, Style style, int region, int castle, unsigne
         if (pick >= 0 && !s.over() && p.canBuy(pick)) { if (r.first < 0) r.first = (int)s.time; CHECK(p.buy(pick, s)); }
         else if (pick < 0) p.reroll(s);
     }
+    if (s.won) CHECK(s.slain() == 100 && s.spawned == 99);
     r.time = s.time; r.won = s.won; r.castle = (int)(s.castle * 100 / s.castleMax); r.purchases = p.purchases; r.allies = (int)p.team.size();
     r.trials = (int)p.trials.size(); r.left = p.coins; r.bossLeft = s.boss() ? (int)(s.boss()->hp * 100 / s.boss()->maxHp) : 0;
     CHECK(s.over());
@@ -169,9 +171,98 @@ static void resume() {
     CHECK(!load(wrong, b, q, got) && b.time == time);
 }
 
+//한 판은 보스 하나 + 졸병 99 의 한 웨이브다. 보스는 앞으로만 간다.
+static void wave() {
+    BossRaid::State s; s.begin({}, 1000, 5000, 0, 0);
+    Shop p; p.begin(s, pool(Middle), 16, 5);
+    CHECK(s.minionTotal == 99 && s.waveSize() == 100 && s.slain() == 0 && s.boss() && s.boss()->x == BossRaidRules::BossStartX);
+    //성을 지킨 채로 걸음만 본다. 대포는 잠시 멈춘다.
+    for (auto& h : s.party) h.hp = 0;
+    s.sumParty();
+    s.cannonEvery = 0;
+    float last = s.boss()->x, reached = 0; bool back = false, stood = false;
+    for (int frame = 0; frame < 60 * 420; ++frame) {
+        s.castle = s.castleMax; s.step(1.f / 60);
+        const float x = s.boss()->x;
+        back |= x > last; stood |= x >= last && x > s.bossStop + .001f; last = x;
+        if (!reached && x <= s.bossStop + .0001f) reached = s.time;
+    }
+    CHECK(!back && !stood);   //내려치는 동안에도 물러서거나 멈추지 않는다
+    CHECK(reached > C::BossArriveSeconds - 2 && reached < C::BossArriveSeconds + 2);
+    CHECK(s.spawned == 99 && s.minions() == 99 && !s.over());
+    //보스를 먼저 잡아도 졸병이 남으면 끝나지 않는다.
+    BossRaid::Shot kill; kill.id = s.nextShot++; kill.source = 0; kill.target = s.boss()->id; kill.damage = s.boss()->hp; kill.flight = .001f; s.shots.push_back(kill);
+    s.step(1.f / 60);
+    CHECK(!s.boss() && !s.won && s.slain() == 1);
+    //보스가 없는 동안에도 저장하고 잇는다.
+    Meta meta; const std::string text = save(s, p, meta);
+    BossRaid::State again; Shop q; q.pool = p.pool;
+    CHECK(load(text, again, q, meta) && !again.boss() && again.minionTotal == 99 && again.spawned == 99);
+    for (auto& e : s.enemies) { BossRaid::Shot one; one.id = s.nextShot++; one.source = 0; one.target = e.id; one.damage = e.hp; one.flight = .001f; s.shots.push_back(one); }
+    s.step(1.f / 60);
+    CHECK(s.won && !s.lost && s.slain() == 100);
+    //졸병을 다 잡아도 아직 나올 것이 있으면 이어진다.
+    BossRaid::State early; early.begin({}, 1000, 5000, 0, 0); Shop r; r.begin(early, pool(Middle), 16, 6);
+    BossRaid::Shot first; first.id = early.nextShot++; first.source = 0; first.target = early.boss()->id; first.damage = early.boss()->hp; first.flight = .001f; early.shots.push_back(first);
+    early.step(1.f / 60);
+    CHECK(!early.won && early.spawned < 99);
+    //자리를 지키는 보스는 처음부터 제자리다.
+    BossRaid::State held; held.begin({}, 1000, 5000, 0, 2); Shop h; h.begin(held, pool(Middle), 16, 7);
+    held.holdBoss();
+    for (int frame = 0; frame < 60 * 30; ++frame) { held.castle = held.castleMax; held.step(1.f / 60); CHECK(held.boss()->x == BossRaidRules::BossStandX); }
+    //졸병 수가 정해지기 전의 저장(BR2)은 지금 규칙의 한 웨이브로 읽는다.
+    BossRaid::State fresh; fresh.begin({}, 1000, 5000, 0, 0); Shop f; f.begin(fresh, pool(Middle), 16, 8);
+    std::string old = save(fresh, f, meta);
+    const size_t head = old.find('\n', 4), tail = old.find('\n', head + 1);   //셋째 줄(웨이브)을 뺀다
+    old.erase(head + 1, tail - head);
+    old.replace(0, 3, "BR2");
+    BossRaid::State loaded; Shop l; l.pool = f.pool;
+    CHECK(load(old, loaded, l, meta) && loaded.minionTotal == 99 && loaded.bossStop == C::BossStopX && loaded.cannonEvery == C::CannonEvery && loaded.cannonDamage > 0);
+}
+
+//성의 대포: 첫 발의 때, 범위와 직사, 맞는 때, 저장.
+static void cannon() {
+    const auto field = [](bool area) {
+        BossRaid::State s; s.begin({}, 1000, 5000, 0, 0);
+        Shop p; p.begin(s, pool(Middle), 16, 9);
+        for (auto& h : s.party) h.hp = 0;
+        s.sumParty();
+        s.spawnGap = 0; s.waveRegion = -1; s.spawn = s.rush = 100000;
+        s.boss()->x = .9f; s.boss()->attack = 100000; s.cannonArea = area; s.cannonFlight = 1.f;
+        for (int n = 0; n < 3; ++n) { BossRaid::Enemy e; e.id = 100 + n; e.x = .4f + n * .1f; e.hp = e.maxHp = 1000000; e.attack = 100000; s.enemies.push_back(e); }
+        BossRaid::Enemy away; away.id = 200; away.x = 1.2f; away.hp = away.maxHp = 1000000; away.attack = 100000; s.enemies.push_back(away);   //화면 밖
+        return s;
+    };
+    for (int area = 0; area < 2; ++area) {
+        BossRaid::State s = field(area != 0);
+        CHECK(s.cannonDamage > 0 && s.cannonEvery == C::CannonEvery);
+        const long long boss = s.boss()->hp, damage = s.cannonDamage;
+        float fired = 0, landed = 0; int hits = 0, volleys = 0;
+        for (int frame = 0; frame < 60 * 12; ++frame) {
+            s.step(1.f / 60);
+            for (const auto& ev : s.events) {
+                if (ev.type == BossRaid::CannonFire) { fired = s.time; ++volleys; }
+                if (ev.type == BossRaid::Hit && ev.source == BossRaid::CannonSource) { landed = s.time; ++hits; }
+            }
+        }
+        CHECK(volleys == 1 && std::fabs(fired - C::CannonFirst) < .1f && std::fabs(landed - fired - 1.f) < .1f);
+        CHECK(hits == (area ? 4 : 1) && s.boss()->hp == boss - (area ? damage : 0));
+        for (const auto& e : s.enemies) if (e.id == 200) CHECK(e.hp == e.maxHp);
+    }
+    //날아가는 포탄까지 저장하고 잇는다. 대포가 없던 저장에는 달아 준다.
+    BossRaid::State s; s.begin({}, 1000, 5000, 0, 0);
+    Shop p; p.begin(s, pool(Middle), 16, 10);
+    for (int frame = 0; frame < 60 * 9; ++frame) s.step(1.f / 60);
+    Meta meta; const std::string text = save(s, p, meta);
+    BossRaid::State b; Shop q; q.pool = p.pool;
+    CHECK(load(text, b, q, meta) && save(b, q, meta) == text && b.cannonDamage == s.cannonDamage && b.shots.size() == s.shots.size());
+}
+
 int main() {
     rules();
     resume();
+    wave();
+    cannon();
     const char* accounts[] = { "none", "beginner", "middle", "all" };
     const char* styles[] = { "saver", "cheap", "nobuy" };
     for (int style = 0; style < 3; ++style) for (int account = 0; account < 4; ++account) {

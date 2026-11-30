@@ -12,6 +12,10 @@ static void BlockEffect(char* out,size_t size,int c,int room,int level){
  if(room<0)snprintf(out,size,"포격 계수 %d%%",CastleMenuModel::CannonTurnPercent(c,level));
  else snprintf(out,size,"+%d%%",CastleFacilities::Output(c,room,level));
 }
+static void Condition(const char* text,int x,int top,int width,bool met){
+ SetFontColor(met?0x82DAC4:0xFFC27A);
+ FittedTextStrSolid(text,x,top,width,22,.6f,CENTER);
+}
 static void UpgradeBlock(int c,int index,int x,int top,int width,bool preview){
  const auto& item=CastleUpgradeBlocks::Items[index];const int room=item.room;
  const bool turret=room<0;const int h=CastleUpgradeBlocks::CardHeight(DY);
@@ -63,9 +67,19 @@ void CastleMenuNewDraw(){
  CastleLabel(PortraitCastleArt::Names[c],left+width/2,y-14,width-32,.85f);
  if(!castleModal)GameDetailEntry(DetailCastle,c,left+width-140,y-40,136,36);
  const bool grow=c==robin.castle&&c+1<CastleMenuModel::VisualCount;
- if(grow)Button("성 증축",DX/2-150,y-ph+58,300,48,TOUCH_FUNC_CASTLE_NEW_SELECT,CastleMenuModel::Unlocked(p,c+1));
- else CastleLabel(c==robin.castle?"현재 성장 단계":"성장 단계 미리보기",DX/2,y-ph+38,width-32,.65f);
- if(grow&&!CastleMenuModel::Unlocked(p,c+1))CastleLabel(u8"\ubaa8\ub4e0 \ubc29\uacfc \ud3ec\ub300 Lv.5 \ub2ec\uc131 \ud6c4 \uc131\uc7a5",DX/2,y-ph+100,width-32,.55f);
+ if(grow){
+  //증축 조건 둘을 단추 위에 나란히, 골드는 단추에 적는다.
+  const bool ready=CastleMenuModel::Unlocked(p,c+1),cleared=CastleMenuModel::StageMet(c+1,robin.mergeStageCleared);
+  int done=CastleMenuModel::TurretLevel(p,c)>=5?1:0;
+  const int parts=CastleMenuModel::ActualRoomCount(c);
+  for(int r=0;r<parts;++r)if(CastleMenuModel::ActualRoomLevel(p,c,r)>=5)++done;
+  snprintf(s,sizeof(s),cleared?"스테이지 %d 클리어 · 완료":"스테이지 %d 클리어 · 필요",CastleMenuModel::RequiredStage(c+1));
+  Condition(s,left+width/4,y-ph+86,width/2-16,cleared);
+  snprintf(s,sizeof(s),"방·포탑 Lv.5 · %d / %d",done,parts+1);
+  Condition(s,left+width*3/4,y-ph+86,width/2-16,ready);
+  snprintf(s,sizeof(s),"성 증축 · %d 골드",CastleMenuModel::GoldPrice(c+1));
+  Button(s,DX/2-150,y-ph+58,300,48,TOUCH_FUNC_CASTLE_NEW_SELECT,ready&&cleared);
+ }else CastleLabel(c==robin.castle?"현재 성장 단계":"성장 단계 미리보기",DX/2,y-ph+38,width-32,.65f);
  y-=ph+12;
  MemRectFrame(left,y,width,48,0x293D47);
  snprintf(s,sizeof(s),"생산 %lld/시간",CastleIncomePerHour());Text(s,left+12,y-13,width/2,.64f,0x82DAC4);

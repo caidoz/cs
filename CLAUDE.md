@@ -13,6 +13,19 @@
 - 다음 성 Lv.0의 기본 화력은 이전 성 Lv.5를 계승한다. 연사·미사일·레이저는 한 번의 포격 총피해를 나눠 맞히며, 발수만큼 총피해를 중복 가산하지 않는다. 16성은 실제 두 포구에서 광선을 발사한다. 전투 중에는 디버그 선택을 포함한 실제 출전 성의 프로필을 쓴다.
 - 포 그림의 축 비율과 성 본체 크기는 유지한다. 포 너비는 112→272 기준 픽셀, 성 너비 대비 약 44→63%로 점진 증가하며 강화 메뉴도 동일 배율로 비교한다. 선택 이미지·프롬프트·검증 자료는 `asset_library/work/turret-progression-20261129/`, 재현 절차는 `docs/testing/turret-progression.txt`를 따른다. 런타임은 승인된 평면 파일명만 사용한다.
 
+### 성 획득 조건 (2026-11-30)
+
+- 성 N+1 = **지금 성(N)의 모든 방·포탑 Lv.5 + 스테이지 N 클리어 + 골드 30,000 × (N+1)** (성 2 = 60,000 … 성 19 = 570,000). 다이아·재료는 요구하지 않는다(다이아는 결제로만 들어오고 재료는 지급처가 없다).
+- 스테이지 N 은 성 N 으로 출정하는 스테이지다(출전 성 = 스테이지). 그보다 높은 스테이지는 갈 수 없으므로 조건을 N 보다 크게 두면 막힌다.
+- 조건식은 `CastleMenuModel::RequiredStage`·`StageMet`, 구매는 `Advance(p,current,gold,cleared)` 한 길이다. 클리어 기록은 `ROBINDATA::mergeStageCleared`(player_flag kind 10)이며 일반 합성 전투의 15번째 보스를 잡을 때 남는다. 디버그로 고른 성·성 방어·공성전·보스 습격은 남기지 않는다.
+- 이 기록이 없던 저장은 지금 성의 스테이지를 한 번 깨야 증축된다.
+
+### 모드 첫 안내 (2026-11-30)
+
+- 보스 습격(7쪽)과 공성전(5쪽)은 **처음 들어갔을 때 한 번** 안내한다. 끝까지 보거나 건너뛰면 본 것(`CastleTutorial::HintRaid`·`HintSiege`, 힌트 바이트)이고, 도중에 나가면 다음에 다시 나온다.
+- 공통 진행 `Classes/ModeGuide.inc`, 쪽 내용 `MergeBossRaidGuide.inc`·`MergeSiegeGuide.inc`, 카드·마스크는 `CastleModeGuideDraw`(`CastleTutorialRuntime.inc`). 보스 습격은 안내 동안 전투와 생산 코인이 멈추고, 구입 쪽은 살 수 있는 카드를 실제로 사야 넘어간다.
+- 검증: `python tools/raid/verify_mode_tutorial.py` (850·1408).
+
 ### 거리 눈금 전투 (2026-11-30)
 
 - 일반 합성 전투는 몬스터 한 마리 대신 눈금 0(성문)~8 위의 여러 적과 싸운다. 근거는 `castle-survivor-combat-spec.md`. 수치(적 8종 + 보스, 15웨이브 등장표, 성문·방패·북·빙결)는 `Classes/Data/FieldRules.h` 한 곳, 규칙은 엔진을 모르는 `Classes/FieldBattleModel.h`, `Run` 연결은 `MergeRouletteModel.h`(`field.active`, 저장 v17), 화면·입력은 `Classes/MergeFieldBattle.inc`.
@@ -25,13 +38,17 @@
 ### 보스 습격 (3일마다, 2026-11-30)
 
 - 로비 오른쪽 단추 `보스 습격`. 시험 운영이라 늘 열려 있다(`BossRaidRules::TestAlwaysOpen`). 기획: `docs/기획_보스습격.md`.
-- **히어로 혼자 시작해 3칸 룰렛에서 산다**(2026-11-30). 타격마다 코인, 전투는 멈추지 않는다. 산 것은 다시 안 나오고 장비는 더 높은 별만, 보유분이 모자라면 미획득(이번 판만)이 나온다. 성 자리는 16~24, 가득 차면 더 높은 동료만 나와 가장 낮은 동료와 교대한다. 5~10분.
+- **한 판은 100마리 한 웨이브**다: 거대 보스 1 + 졸병 99(`State::minionTotal`, `BossRaidShopRules::Minions`). 졸병은 330초에 걸쳐 하나씩 오고, 모두 잡아야 승리다. 제목 줄에 `처치 N/100`.
+- **보스는 앞으로만 간다.** 화면 밖에서 360초에 걸쳐 성까지 걷고(`bossStop`·`bossSpeed`), 내려치는 동안에도 멈추지 않으며 덤볐다 물러나는 동작이 없다. 원작에서 자리를 지키던 바하무트·기계만 제자리(`raidBossStands`·`holdBoss`).
+- **성은 일반 전투와 같은 배율**이다(`battleCastleScale`). 화면에 맞춰 줄이지 않고 왼쪽 끝 방이 보일 만큼만 앞으로 낸다. 동료는 성의 방에만 앉으며 크기는 히어로의 0.8(`CrewScale`)로 성·화면과 무관하다. 위가 넘치면 **손가락으로 전장을 밀어** 본다(저절로 움직이지 않는다, `raidCamera`).
+- **성의 대포**가 8초에 첫 발, 그 뒤 16초마다 일반 전투와 같은 충전·포격 연출로 쏜다. 한 발은 히어로 초당 화력의 3초어치이고, 투석·포·기관포는 하나, 나머지는 화면의 적 모두(`CannonSource`). 저장은 `BR5`(옛 `BR2` 는 지금 규칙으로 이어 읽는다).
+- **히어로 혼자 시작해 3칸 룰렛에서 산다**(2026-11-30). 타격마다 코인, 전투는 멈추지 않는다. 산 것은 다시 안 나오고 장비는 더 높은 별만, 보유분이 모자라면 미획득(이번 판만)이 나온다. 성 자리는 16~24, 가득 차면 더 높은 동료만 나와 가장 낮은 동료와 교대한다. 6~9분.
 - 화면(한 장, 위부터): 전장 · 체력 · **보유 리스트**(보유분이 회색으로 깔리고 사면 색이 들어와 앞으로 당겨진다. 켜진 것만 쿨타임이 시계 방향으로 걷힌다, 위아래로 민다. 카드가 붙기 전 구매 칸에는 아무것도 깔지 않으며 `cardBack` 7장으로 뒤집혀 붙는다) · **구매 칸 셋**(168×98) · **룰렛**(기본 전투와 같은 크기) · **골드 칸**과 `다시 돌리기`. 타격마다 동전이 떨어져 골드 칸으로 날아가고 숫자는 닿을 때 오른다(규칙의 코인은 맞힌 순간 번다). 성의 생산 초당 1코인(`ProductionCoins`, 성에서 동전이 나온다). 턴 없이 실시간.
-- **히어로 셋 총력전**: `BossRaid::State::party`(비면 옛 단일 히어로). 닿는 거리까지 뛰어가 본래 기본 공격으로 친다. 공격 동작·부메랑은 `MergeBossRaidHeroes.inc` 가 `NativeSkillReplay` 로 판 시작에 기록해 되돌린다. 새 투사체(검광)를 만들지 않는다. 장비 칸은 히어로 3×6 + 목걸이·반지(저장 `BR2`). 졸병은 `spawnGap` 으로 하나씩, 크기는 히어로의 0.75.
+- **히어로 셋 총력전**: `BossRaid::State::party`(비면 옛 단일 히어로). 닿는 거리까지 뛰어가 본래 기본 공격으로 친다. 공격 동작·부메랑은 `MergeBossRaidHeroes.inc` 가 `NativeSkillReplay` 로 판 시작에 기록해 되돌린다. 새 투사체(검광)를 만들지 않는다. 장비 칸은 히어로 3×6 + 목걸이·반지. 졸병 크기는 히어로의 0.75.
 - 파일: 전투 `Classes/BossRaidModel.h`·`Data/BossRaidRules.h`·`Data/BossRaidWaves.h`, 상점·저장 `Classes/BossRaidShop.h`·`Data/BossRaidShopRules.h`(둘 다 엔진을 모른다), 화면 `Classes/MergeBossRaid.inc`·`MergeBossRaidShop.inc`.
 - 중간 저장: 기기 파일 `boss_raid.sav`(2초마다·구매 직후·일시정지·백그라운드). 로비에서 이어하기를 묻는다. 검증 실행은 리뷰 폴더에만 쓴다.
-- 시험 균형: 적 체력은 히어로 화력의 배수. 보상·입장 기록·서버 저장 없음. 대포는 쏘지 않는다.
-- 검증: `tools\raid\test_boss_raid.cmd`, `tools\raid\test_raid_shop.cmd`(난이도 측정 포함), `python tools/raid/verify_boss_raid.py`. `.inc` 만 고치면 `Func_MergeRoulette.cpp` 를 다시 컴파일해야 한다.
+- 시험 균형: 적 체력은 히어로 화력의 배수. 보상·입장 기록·서버 저장 없음.
+- 검증: `tools\raid\test_boss_raid.cmd`, `tools\raid\test_raid_shop.cmd`(난이도 측정 포함), `python tools/raid/verify_boss_raid.py`, `verify_raid_castle.py`(성 배율·자리·대포·밀기). `.inc` 만 고치면 `Func_MergeRoulette.cpp` 를 다시 컴파일해야 한다.
 
 ### PVP(공성전) 화면 정리 (2026-11-30)
 

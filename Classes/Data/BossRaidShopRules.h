@@ -63,12 +63,19 @@ constexpr int RingPct[6]   = { 6, 11, 17, 24, 32, 42 };        //모든 코인 +
 constexpr float BossHpSeconds = 2400.f;   //보스 체력 = 히어로 초당 화력 × 이 값
 constexpr float MinionHpHits = 1.5f;       //첫 차수 졸병 체력 = 기준 히어로 한 방 × 0.8 × 밀도 보정
 enum { MinionCountBase = 20 };            //밀도 보정 = 20 / 한 차수의 졸병 수
-//졸병은 몰려오지 않고 하나씩 계속 온다. 간격 = 75초 / 지역의 증원 수, 아래 범위 안.
-//첫 지역(개구리)도 지는 판(4분)에 60, 이기는 판에 90 마리 안팎이 온다.
-constexpr float SpawnGapMin = 1.2f, SpawnGapMax = 4.f;
+//한 판은 보스 하나 + 졸병 99 = 100 마리의 한 웨이브다. 모두 잡으면 끝난다.
+//졸병은 몰려오지 않고 SpawnSeconds 에 걸쳐 하나씩 온다.
+enum { Minions = 99 };
+constexpr float SpawnSeconds = 330.f;
+//보스는 화면 밖에서 와서 성까지 앞으로만 걷는다. BossStopX 는 앞면이 성에 닿는 자리(규칙 좌표)이고
+//거기까지 BossArriveSeconds 가 걸린다. 자리를 지키는 보스(바하무트·기계)는 걷지 않는다.
+constexpr float BossStopX = .30f;
+constexpr float BossArriveSeconds = 360.f;
 constexpr float MinionCrowdLow = .3f, MinionCrowdHigh = 1.5f;
 constexpr float CycleSeconds = 75.f;      //증원 목록이 이 간격으로 다시 온다
 constexpr float CycleHpGrowth = .8f;      //차수마다 졸병 체력 +80%
+//성의 대포: CannonFirst 초에 첫 발, 그 뒤 CannonEvery 초마다. 한 발 = 히어로 초당 화력 × CannonSeconds.
+constexpr float CannonFirst = 8.f, CannonEvery = 16.f, CannonSeconds = 3.f;
 constexpr float BossEvery = 6.f;
 constexpr float BossPct = 1.3f;           //내려치기 한 번 = 성 최대 체력의 %
 constexpr float MinionHeroPct = .3f;

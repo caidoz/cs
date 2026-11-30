@@ -1349,6 +1349,7 @@ inline bool RuntimeImageApproved(const std::string& name) {
   "res/lobby-event-icons.png",
   "res/lobby-package-icons.png",
   "res/lobby_energy.png",
+  "res/lobby_nav_adventure.png",
   "res/logo.png",
   "res/menu.png",
   "res/menu_renewal-dressing-v3-castle-01.png",

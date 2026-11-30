@@ -95,7 +95,12 @@ RaidActorPose raidActorPose(const Look& look,const BossRaid::Enemy& enemy,float 
  const int cycle=std::max(0,enemy.attacks-(recovery>0?1:0));
  const auto& p=profile.patterns[cycle%profile.patterns.size()];pose.pattern=p.native.index;
  RaidMotionFrame f;
- if(enemy.walking&&enemy.windup<=0&&recovery<=0){f=raidClipFrame(p.approach,enemy.age*(enemy.boss?.35f:1.f)+enemy.id*.037f,profile.idle,true);pose.stride=f.stride;}
+ //보스는 앞으로만 간다: 덤벼들었다가 제자리로 물러나지 않고, 선 자리(걷는 중이면 걷는 자리)에서 친다.
+ if(enemy.walking&&enemy.windup<=0&&(recovery<=0||enemy.boss)){f=raidClipFrame(p.approach,enemy.age*(enemy.boss?.35f:1.f)+enemy.id*.037f,profile.idle,true);pose.stride=f.stride;}
+ else if(enemy.boss&&enemy.windup>0){
+  const float phase=std::max(0.f,std::min(1.f,1-enemy.windup/BossRaidRules::BossWindup));
+  f=raidClipFrame(p.attack,phase,profile.idle);
+ }else if(enemy.boss){f=raidClipFrame(p.rest,enemy.age+enemy.id*.037f,profile.idle,true);}
  else if(enemy.windup>0){
   const float length=enemy.boss?BossRaidRules::BossWindup:BossRaidRules::MinionWindup;
   const float phase=std::max(0.f,std::min(1.f,1-enemy.windup/length));

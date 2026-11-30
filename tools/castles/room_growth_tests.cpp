@@ -22,7 +22,8 @@ int main(){
  for(int lv=0;lv<5;++lv){const auto wallet=gold;assert(UpgradeActualRoom(p,0,0,gold));assert(wallet-gold==ActualRoomCost(0,lv));assert(Bonus(p,0,Income)==6*(lv+1));}
  assert(!UpgradeActualRoom(p,0,0,gold)&&!Unlocked(p,1));
  Turret(p,0)=5;assert(Unlocked(p,1));const auto wallet=gold;
- assert(Advance(p,0,gold)&&gold==wallet-GoldPrice(1));
+ assert(!Advance(p,0,gold,0)&&gold==wallet&&Current(p)==0);
+ assert(Advance(p,0,gold,1)&&gold==wallet-GoldPrice(1));
  assert(Current(p)==1&&ActualRoomLevel(p,1,1)==5); // Kitchen investment inherited.
  assert(ActualRoomLevel(p,1,0)==0&&ActualRoomLevel(p,1,2)==0&&ActualRoomLevel(p,1,3)==0);
  assert(ActualRoomLevel(p,0,0)==5&&!UpgradeActualRoom(p,0,0,gold));
@@ -49,7 +50,7 @@ int main(){
  for(int c=0;c<19;++c){
   for(int r=0;r<ActualRoomCount(c);++r)while(ActualRoomLevel(p,c,r)<5)assert(UpgradeActualRoom(p,c,r,gold));
   Turret(p,c)=5;int effect[EffectCount];for(int e=0;e<EffectCount;++e)effect[e]=Bonus(p,c,e);
-  if(c<18){assert(Advance(p,c,gold));for(int e=0;e<EffectCount;++e)assert(Bonus(p,c+1,e)==effect[e]);}
+  if(c<18){assert(Advance(p,c,gold,c+1));for(int e=0;e<EffectCount;++e)assert(Bonus(p,c+1,e)==effect[e]);}
   for(int i=0;i<10;++i)for(int j=0;j<5;++j)assert(p.parts[i][j]<=5&&p.rooms[i][j]<=5);
  }
  assert(Bonus(p,18,Income)>=30&&Bonus(p,18,TurretDamage)>0&&Bonus(p,18,BombardCrew)>0);

@@ -118,8 +118,14 @@ inline void Migrate(Progress& p,int current,const int* oldLevels) {
  for(int e=0;e<12;++e)SetRoomCarry(p,e,0);
  p.version=4;
 }
-inline bool Advance(Progress& p,int current,long long& gold){
- const int next=current+1;if(current!=Current(p)||next>=VisualCount)return false;
+//---- 성 획득 조건 (고칠 곳은 여기) ----
+//성 N+1 = 지금 성의 모든 방·포탑 Lv.5(Unlocked) + 스테이지 N 클리어 + 골드(GoldPrice).
+//스테이지 N 은 성 N 으로 출정해 15번째 보스까지 잡는 곳이다. c 는 0부터 센 성 번호이고
+//cleared 는 클리어한 가장 높은 스테이지 번호(1부터, 없으면 0).
+inline int RequiredStage(int c){return ClampVisual(c);}
+inline bool StageMet(int c,int cleared){return cleared>=RequiredStage(c);}
+inline bool Advance(Progress& p,int current,long long& gold,int cleared){
+ const int next=current+1;if(current!=Current(p)||next>=VisualCount||!StageMet(next,cleared))return false;
  unsigned char inherited[ActualRoomCapacity]={};
  int carry[12]={};for(int e=0;e<12;++e)carry[e]=RoomCarry(p,e);
  if(p.version>=4)for(int r=0;r<ActualRoomCount(next);++r){

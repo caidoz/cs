@@ -111,5 +111,6 @@ void aimBossFront(){
     if(!boss||bossLook.cmf<0)return;
     const auto* body=cmfMotionImgSize[bossLook.cmf]+raidMotionProfile(bossLook.npc).idle*4;
     const float front=enemyCenter(bossLook,true,boss->x)-body[2]*bossLook.zoom*.38f;
-    state.bossHalf=boss->x-std::max(.22f,(front-heroX)/std::max(1.f,lane));
+    //성까지 온 보스도 앞줄의 히어로가 칠 수 있게 앞면은 히어로 자리에서 멈춘 것으로 본다.
+    state.bossHalf=boss->x-std::max(.02f,(front-heroX)/std::max(1.f,lane));
 }

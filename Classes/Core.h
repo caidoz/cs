@@ -760,6 +760,10 @@ typedef struct _robin {
 	char mergeRouletteRun[8192] = {};
 	int mergeRouletteHero = -1;
 
+	//합성 전투에서 클리어한 가장 높은 스테이지(1부터, 없으면 0). 성 획득 조건이다.
+	//player_flag kind 10 으로 오간다.
+	unsigned char mergeStageCleared = 0;
+
 	template <class Archive>
 	void serialize(Archive & ar)
 	{
@@ -844,7 +848,8 @@ typedef struct _robin {
 			pvpStage,
 			pvpGrandTaken,
 			mergeRouletteRun,
-			mergeRouletteHero
+			mergeRouletteHero,
+			mergeStageCleared
 		);
 	}
 } ROBINDATA;

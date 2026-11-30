@@ -81,6 +81,9 @@ int dragFrom=-1,dragTx=0,dragTy=0,dragFrame=0;
 float dragX0=0,dragY0=0,dragX1=0,dragY1=0;
 //손
 bool handVisible=false;float handX=0,handY=0;
+float boardArrival=-1.f;
+void beginBoardArrival(){if(boardArrival<0)boardArrival=MergeCastleTransition::CoverEnd;}
+bool boardArriving(){return boardArrival>=0&&boardArrival<MergeCastleTransition::Duration;}
 bool expanded=false;
 Box panelBox={0,0,0,0};
 bool busy(){return phase==1||phase==3||phase==4;}
@@ -125,7 +128,7 @@ void dressFoe(){
 }
 void reset(){
     foe=Run();phase=0;swapped=false;timer=turnNo=spinsDone=0;foeDamage=0;step=Idle;actedThisTurn=false;
-    dragFrom=-1;dragFrame=0;handVisible=expanded=false;
+    dragFrom=-1;dragFrame=0;handVisible=expanded=false;boardArrival=-1.f;
 }
 //한 런의 방어막: 기본 방어 + 판 위 갑옷 블록 몫. 맞는 쪽이 턴 시작 때 치는 쪽의
 //run.enemyGuard 로 건너간다(step 이 피해를 여기서 먼저 깎는다).
@@ -232,7 +235,10 @@ void afterAttack(bool killed){
     endFoeTurn(run.damageDone);
 }
 //---- 매 프레임. 틱을 막지 않는다(릴·착지·공격은 틱이 돌린다) ----
-bool advance(){
+bool advance(float dt){
+    if(boardArrival>=0)boardArrival=std::min(MergeCastleTransition::Duration,boardArrival+dt);
+    if(swapped)beginBoardArrival();
+    if(phase==1&&boardArriving())return true;
     ++timer;++bannerAge;markFallen();
     if(phase==4){if(!introActive()){swapSides();introElapsed=0.f;phase=3;showTurn(false);}return false;}
     if(phase==3){if(!introActive()){swapSides();phase=0;showTurn(true);}return false;}
@@ -302,7 +308,7 @@ bool advance(){
 bool tapPanel(float x,float y){
     if(topBoardPanel())return false;   //붙박이 판은 늘 보이니 펼칠 것이 없다
     if(expanded){expanded=false;return true;}
-    if(panelBox.has(x,y)){expanded=true;return true;}
+    if(panelBox.has(x,y)){expanded=true;boardArrival=MergeCastleTransition::CoverEnd;return true;}
     return false;
 }
 //---- 그리기 ----
@@ -353,11 +359,19 @@ void drawBoardAt(const Run& r,int bx,int by,int cell){
     gearTableOverride=swapped?nullptr:foeGear;   //foe 변수에 든 쪽의 장비 라인
     //상대의 판은 붉은 칸이다. 블록은 아군 판과 같은 카드(등급 테두리·그림·별)로 놓는다.
     const bool tint=enemyBoardTint;enemyBoardTint=!swapped;   //foe 변수에는 지금 치지 않는 쪽의 런이 있다
-    const int gap=std::max(1,cell/32);
-    for(int row=0;row<r.shape.height;++row)for(int col=0;col<r.shape.width;++col)
-        if(r.shape.contains(col,row))portraitTile(inset({bx+col*cell,by-row*cell,cell,cell},gap),0);
+    if(!swapped)beginBoardArrival();
+    const float clock=swapped?-1.f:boardArrival;const Layout l=layout();
+    const int gap=std::max(1,cell/32);int count=0,ordinal=0;
+    for(int row=0;row<r.shape.height;++row)for(int col=0;col<r.shape.width;++col)count+=r.shape.contains(col,row);
+    for(int row=0;row<r.shape.height;++row)for(int col=0;col<r.shape.width;++col)if(r.shape.contains(col,row)){
+        Box tile={bx+col*cell,by-row*cell,cell,cell};float angle=0;
+        if(gridArrivalPose(tile,angle,l,ordinal++,count,clock))portraitTile(inset(tile,gap),angle);
+    }
     enemyBoardTint=tint;
-    for(const Block& b:r.board)drawBlock(b,{bx+b.x*cell,by-b.y*cell,Wide(b)*cell,Tall(b)*cell});
+    for(const Block& b:r.board){
+        const float age=clock<0||clock>=MergeCastleTransition::Duration?1.f:clock-gridCardLand(r,b);if(age<0)continue;
+        drawBlock(b,gridCardPop({bx+b.x*cell,by-b.y*cell,Wide(b)*cell,Tall(b)*cell},age));
+    }
     gearTableOverride=keep;
 }
 void drawFoeBoard(const Layout& l){

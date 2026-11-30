@@ -4,7 +4,7 @@
 //전투는 멈추지 않는다. 아래 3칸에 동료·장비가 서고, 하나를 사면 곧바로 다시 돈다.
 //산 동료는 성의 자리에 앉고, 장비는 히어로에게 걸쳐진다.
 BossShop::Shop shop;
-struct Seat {float x=0,foot=0,height=0,roomHeight=0;};
+struct Seat {float x=0,foot=0;};
 std::vector<Seat> seats;          //앉는 순서대로. 방마다 고르게 찬다.
 float saveClock=0,reelAge=10;
 //보유 리스트의 스크롤.
@@ -34,33 +34,42 @@ int gearItemType(int slot){
 }
 
 //---- 성의 자리 ----
+constexpr float CrewScale=.8f;   //성 안의 동료는 히어로보다 20% 작다
+//
+//정해진 자리는 성의 방이다. 동료의 크기는 성이나 화면에 따라 달라지지 않으며, 방이 좁아도 줄이지 않고
+//간격을 좁혀 겹쳐 앉는다. 큰 성에서 화면 위로 넘어간 방은 화면을 오르내려 보여 준다.
 void buildSeats(){
     const float s=scale();
     struct Room {float x,top,w,h;int cols,rows,used;};
-    std::vector<Room> rooms;
+    std::vector<Room> rooms,all;
     const float k=hull.w/(2.f*std::max(1,PortraitCastleArt::Sizes[castle].w));
+    Layout l=layout();l.ground=ground;
+    raidCastleView=true;const Box gun=castleCannonBox(l);raidCastleView=false;
     for(int i=CastleInteriorParts::Begin(castle);i<CastleInteriorParts::End(castle);++i){
         const auto& p=CastleInteriorParts::Parts[i];
-        if(!p.structure)rooms.push_back({hull.x+p.x*k,hull.y-p.y*k,p.w*k,p.h*k,1,1,0});
+        if(p.structure)continue;
+        Room r={hull.x+p.x*k,hull.y-p.y*k,p.w*k,p.h*k,1,1,0};
+        const float x0=std::max(r.x,2*s);r.w-=x0-r.x;r.x=x0;
+        if(r.w<26*s)continue;
+        all.push_back(r);
+        //포신에 가리는 쪽은 비운다.
+        if(r.top>gun.y-gun.h&&r.top-r.h<gun.y&&r.x+r.w>gun.x){r.w=gun.x-r.x;if(r.w<40*s)continue;}
+        rooms.push_back(r);
     }
     seats.clear();
-    if(rooms.empty())return;
-    const auto capacity=[&](float step,int maxRows,float rowHeight){
-        int total=0;
-        for(auto& r:rooms){
-            r.rows=std::max(1,std::min(maxRows,(int)(r.h/(rowHeight*s))));
-            r.cols=std::max(1,(int)((r.w-8*s)/(step*s)));total+=r.cols*r.rows;
-        }
-        return total;
-    };
-    //방이 적은 성도 열여섯 자리는 나온다. 모자라면 간격을 좁히고 줄을 늘린다.
     struct Packing {float step;int rows;float rowHeight;};
-    static const Packing packings[]={{30,2,26},{25,2,24},{22,2,20},{22,3,17},{18,3,14},{16,4,10}};
-    float slot=30*s;
-    for(const Packing& p:packings){slot=p.step*s;if(capacity(p.step,p.rows,p.rowHeight)>=SeatMinimum)break;}
-    // Short viewports can make an intermediate castle's rooms smaller than
-    // the last fixed packing. Divide available room space until the contract
-    // still has its minimum seats, instead of silently starting with eight.
+    static const Packing packings[]={{34,2,34},{28,2,30},{22,2,28},{22,3,22},{18,3,20},{14,4,16}};
+    float slot=34*s;
+    const auto pack=[&]{
+        for(const Packing& p:packings){
+            slot=p.step*s;int total=0;
+            for(auto& r:rooms){r.rows=std::max(1,std::min(p.rows,(int)(r.h/(p.rowHeight*s))));r.cols=std::max(1,(int)((r.w-8*s)/slot));total+=r.cols*r.rows;}
+            if(total>=SeatLimit)return total;
+        }
+        int total=0;for(const auto& r:rooms)total+=r.cols*r.rows;return total;
+    };
+    //포를 피해서는 자리가 모자라면 포 뒤의 방도 쓴다.
+    if(rooms.empty()||pack()<SeatMinimum){rooms=all;if(rooms.empty())return;pack();}
     for(int guard=0;guard<SeatMinimum;++guard){
         int total=0;for(const auto& r:rooms)total+=r.cols*r.rows;if(total>=SeatMinimum)break;
         Room* best=nullptr;float area=-1;
@@ -81,8 +90,6 @@ void buildSeats(){
         Seat seat;
         seat.x=r.x+4*s+pitch*(col+.5f)+(row%2?pitch*.22f:-pitch*.04f);
         seat.foot=r.top-r.h+r.h*.05f+5*s+row*rise;
-        seat.height=std::min(46*s,r.h*.55f)*std::max(.8f,std::min(1.f,slot/(30*s)));
-        seat.roomHeight=r.h;
         seats.push_back(seat);
     }
 }
@@ -93,8 +100,8 @@ Member seatedMember(int index,int crew){
     m.npc=crewData[crew*CREWDATASIZE+CREWDATA_TYPE];m.cmf=enemyData[m.npc*ENEMYDATASIZE+ENEMYDATA_CMF];
     if(cmfLoaded[m.cmf]!=m.cmf)CmfRead(m.cmf,m.cmf);
     const auto* stand=cmfMotionImgSize[m.cmf]+crewPos[m.npc*5]*4;
-    m.x=seat.x;m.foot=seat.foot;m.height=seat.height;
-    m.zoom=std::min(seat.height/std::max(42,(int)stand[3]),seat.roomHeight*.8f/std::max(1,(int)stand[3]));
+    m.zoom=actorZoom()*CrewScale;
+    m.x=seat.x;m.foot=seat.foot;m.height=std::max(1,(int)stand[3])*m.zoom;
     armMember(m);
     return m;
 }
@@ -657,9 +664,10 @@ void dropCoins(float x,float y,double value,int count){
 void advanceCoins(float step){
     goldPulse=std::max(0.f,goldPulse-step);if(coinSoundClock>0)--coinSoundClock;
     //성의 생산: 1초마다 성 안의 설비에서 동전 하나가 튀어나온다.
-    if(!state.over()&&(productionClock+=step)>=1.f){
+    if(!raidPaused&&!state.over()&&(productionClock+=step)>=1.f){
         productionClock-=1.f;
-        dropCoins(hull.x+hull.w*.42f,ground+hull.h*.62f,shop.production(),1);
+        float coinX=0,coinY=0;castlePoint(coinX,coinY);
+        dropCoins(std::max(24*scale(),coinX-hull.w*.2f),coinY+20*scale(),shop.production(),1);
     }
     const float s=scale();const Box g=goldBox();const float gx=g.x+29*s,gy=g.y-g.h*.5f;
     for(auto& c:coins){

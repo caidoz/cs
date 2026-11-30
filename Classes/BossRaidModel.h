@@ -15,8 +15,9 @@
 namespace BossRaid {
 
 struct Fighter { long long damage = 1; float interval = 3.f, timer = 0.f; };
-enum EventType { Fire, Hit, Death, Spawn, Windup, CastleHit, HeroHit, HeroDown, Won, Lost, HeartFire };
+enum EventType { Fire, Hit, Death, Spawn, Windup, CastleHit, HeroHit, HeroDown, Won, Lost, HeartFire, CannonFire };
 constexpr int HeartSource=-2;
+constexpr int CannonSource=-3;   //성의 대포
 //source: 동료 번호(0..) 또는 히어로(-1). 적의 행동이면 적 번호.
 struct Event { int type = 0, source = 0, target = 0; long long amount = 0; };
 struct Enemy {
@@ -64,6 +65,25 @@ struct State {
     float partyLimit = .62f;           //이보다 멀리는 나가지 않는다(증원이 나타나는 곳에 뛰어들지 않는다)
     float bossHalf = .18f;             //보스 자리(x)에서 앞면까지. 화면이 그림에 맞춰 알려 준다.
     float spawnGap = 0;                //0 보다 크면 정해진 3파 대신 이 간격으로 하나씩 계속 온다
+    //0 보다 크면 한 판은 보스 하나 + 졸병 minionTotal 의 한 웨이브다. 모두 잡아야 이긴다.
+    int minionTotal = 0;
+    //보스는 bossStop 까지 bossSpeed 로 앞으로만 걷는다. 멈추지도 물러서지도 않는다.
+    float bossStop = BossRaidRules::BossStandX, bossSpeed = BossRaidRules::BossSpeed;
+    //자리를 지키는 보스: 처음부터 제자리에 서서 움직이지 않는다.
+    void holdBoss() {
+        bossStop = BossRaidRules::BossStandX;
+        if (Enemy* b = boss()) { b->x = bossStop; b->walking = false; }
+    }
+    bool bossAlive() const { for (const auto& e : enemies) if (e.boss && e.hp > 0) return true; return false; }
+    //성의 대포. cannonEvery 초마다 한 번 쏘고 cannonFlight 초 뒤에 맞는다(충전·비행은 화면이 알려 준다).
+    //cannonArea 면 화면에 들어온 적 모두가, 아니면 겨눈 하나만 맞는다.
+    float cannonEvery = 0, cannonTimer = 0, cannonFlight = 2.f;
+    long long cannonDamage = 0;
+    bool cannonArea = true;
+    bool onScreen(const Enemy& e) const { return e.hp > 0 && (e.boss ? e.x - (minionTotal > 0 ? bossHalf : 0) <= 1.f : e.x <= BossRaidRules::SpawnX - .02f); }
+    //웨이브의 마릿수와 지금까지 잡은 수.
+    int waveSize() const { return minionTotal + 1; }
+    int slain() const { return kills + (bossAlive() ? 0 : 1); }
 
     bool over() const { return won || lost; }
     bool heroDown() const { return hero <= 0; }
@@ -174,8 +194,9 @@ struct State {
             if (e.hp <= 0) continue;
             e.age+=dt;
             if (e.boss) {
-                e.walking = e.x > R::BossStandX;
-                if (e.walking && e.windup <= 0) e.x = std::max(R::BossStandX, e.x - R::BossSpeed * dt);
+                //내려치는 동안에도 걸음은 이어진다.
+                e.walking = e.x > bossStop;
+                if (e.walking) e.x = std::max(bossStop, e.x - bossSpeed * dt);
                 if (e.windup > 0) {
                     e.windup -= dt;
                     if (e.windup <= 0) {
@@ -246,31 +267,44 @@ struct State {
             if ((f.timer -= dt) > 0) continue;
             Enemy* target = nearestMinion(R::GuardX);
             //보스는 화면에 들어온 뒤부터 겨눈다.
-            if (!target) { Enemy* b = boss(); if (b && b->x <= 1.f) target = b; }
+            if (!target) { Enemy* b = boss(); if (b && b->x - (minionTotal > 0 ? bossHalf : 0) <= 1.f) target = b; }
             if (!target) target = nearestMinion(R::SpawnX);
             if (!target) { f.timer = 0; continue; }
             shoot(i, target->id, f.damage, R::ShotFlight);
             f.timer += f.interval;
         }
+        if (cannonEvery > 0 && (cannonTimer -= dt) <= 0) {
+            //성에 가장 가까운 졸병을 겨눈다. 한꺼번에 때리는 포는 보스가 보이면 보스를 겨눈다.
+            Enemy* target = nullptr;
+            if (cannonArea) { Enemy* b = boss(); if (b && onScreen(*b)) target = b; }
+            if (!target) target = nearestMinion(R::SpawnX - .02f);
+            if (!target) { Enemy* b = boss(); if (b && onScreen(*b)) target = b; }
+            if (target) {
+                Shot s; s.id = nextShot++; s.source = CannonSource; s.target = target->id; s.damage = cannonDamage; s.flight = cannonFlight;
+                shots.push_back(s);
+                events.push_back({ CannonFire, CannonSource, target->id, cannonDamage });
+                cannonTimer += cannonEvery;
+            } else cannonTimer = 0;
+        }
         for (auto& shot : shots) {
             shot.age += dt;
             if (shot.age < shot.flight || won) continue;
             if(shot.source==HeartSource){hitCastle(shot.target,shot.damage);continue;}
+            if (shot.source == CannonSource && cannonArea) {
+                for (auto& e : enemies) if (onScreen(e)) strike(shot.source, e, shot.damage);
+                continue;
+            }
             Enemy* target = find(shot.target);
             //날아가는 동안 쓰러졌으면 성에 가장 가까운 졸병, 없으면 보스가 받는다.
             if (!target) target = nearestMinion(R::SpawnX);
             if (!target) target = boss();
             if (!target) continue;
-            const long long dealt = std::min(target->hp, shot.damage);
-            target->hp -= dealt;
-            events.push_back({ Hit, shot.source, target->id, dealt });
-            if (target->hp > 0) continue;
-            events.push_back({ Death, shot.source, target->id, target->boss ? 1 : 0 });
-            if (target->boss) { won = true; events.push_back({ Won, 0, target->id, 0 }); }
-            else ++kills;
+            strike(shot.source, *target, shot.damage);
         }
         shots.erase(std::remove_if(shots.begin(), shots.end(), [](const Shot& s) { return s.age >= s.flight; }), shots.end());
         enemies.erase(std::remove_if(enemies.begin(), enemies.end(), [](const Enemy& e) { return e.hp <= 0; }), enemies.end());
+        //웨이브: 보스와 졸병이 모두 나와 모두 쓰러지면 끝이다.
+        if (!won && minionTotal > 0 && spawned >= minionTotal && enemies.empty()) { won = true; events.push_back({ Won, 0, 0, 0 }); }
         if (won) shots.clear();
         else if (castle <= 0) { lost = true; shots.clear(); events.push_back({ Lost, 0, 0, 0 }); }
     }
@@ -281,6 +315,16 @@ struct State {
         for (const auto& h : party) { hero += std::max(0LL, h.hp); heroMax += h.hpMax; }
     }
 private:
+    void strike(int source, Enemy& target, long long damage) {
+        const long long dealt = std::min(target.hp, damage);
+        if (dealt <= 0) return;
+        target.hp -= dealt;
+        events.push_back({ Hit, source, target.id, dealt });
+        if (target.hp > 0) return;
+        events.push_back({ Death, source, target.id, target.boss ? 1 : 0 });
+        if (target.boss) { if (minionTotal <= 0) { won = true; events.push_back({ Won, 0, target.id, 0 }); } }
+        else ++kills;
+    }
     //가장 가까운 적에게 기본 공격이 닿는 곳까지 뛰어가 친다. 칠 것이 없으면 제자리로 돌아간다.
     void moveHero(int index, float dt) {
         namespace R = BossRaidRules;
@@ -320,7 +364,7 @@ private:
         h.busy = h.lasts; h.timer = h.every;
     }
     void addMinion(float x, float speed, long long health,int look=-1) {
-        if (minions() >= BossRaidRules::MaxMinions) return;
+        if (minions() >= BossRaidRules::MaxMinions || (minionTotal > 0 && spawned >= minionTotal)) return;
         Enemy e;
         e.id = nextId++; e.x = x; e.speed = speed;e.lane=spawned%8; e.look=look<0?spawned%3:look;++spawned; e.attack = BossRaidRules::MinionFirstHit;
         e.hp = e.maxHp = health; e.walking = true;
