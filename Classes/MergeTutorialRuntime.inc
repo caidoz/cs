@@ -262,7 +262,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
             const Box nav=lobbyBottomNav();tapBox({nav.x,nav.y,nav.w/5,nav.h});
             check(!active&&!entryChoiceOpen&&popUpCnt==0,"PASS depart ignores other lobby touches","FAIL depart gate");
         }else{
-            tapBox(entryChoiceBox(2));tapBox(entryChoiceBox(3));
+            tapBox(entryChoiceBox(3));   //전투 준비 창에는 원정 단추가 없다. 잠기는 것은 닫기다.
             check(entryChoiceOpen&&!RewardPopup::open(),"PASS depart keeps expedition and close locked","FAIL depart popup gate");
         }
         tapBox(box(0));break;
@@ -322,6 +322,7 @@ bool MergeTutorialMergeUnavailable(){
 bool MergeTutorialResumable(){return robin.mergeRouletteRun[0]!=0&&(!resumePromptChecked||resumePromptOpen);}
 void MergeTutorialBeginBattle(){MergeTutorial::beginBattle();}
 void MergeTutorialMonsterSpawned(){MergeTutorial::monsterSpawned();}
+bool MergeTutorialLive(){return MergeTutorial::live();}
 void MergeTutorialRememberAllyPlate(int x,int y,int w,int h){MergeTutorial::lastAllyPlate={x,y,w,h};}
 void MergeTutorialRememberHeader(int x,int y,int w,int h){MergeTutorial::lastWaveHeader={x,y,w,h};}
 void MergeTutorialDrawLobbyHints(){MergeTutorial::drawLobbyHints(layout());}

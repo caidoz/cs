@@ -1,5 +1,6 @@
 ﻿#include "Core.h"
 #include "GameSfx.h"
+#include "GameDetailSheet.h"
 #include "Func_MergeRoulette.h"
 #include "Func.h"
 #include "Data.h"
@@ -620,6 +621,7 @@ void TalkKey(void)
 void PlayKey(int obj)
 {
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}
+    if(systemKey==AVK_CLR&&popUpCnt==0&&MergeRouletteRaidBack()){systemKey=0;return;}   //보스 습격: 뒤로 가기
     // Preparing an admitted run must not return to the lobby before combat.
     if (BattleEntryLocked() && (systemKey == AVK_GOTOPLAY ||
         (systemKey == AVK_CLR && popUpCnt == 0))) {
@@ -3001,6 +3003,7 @@ void SetRectPoint(int rx, int ry, int width, int height, int func)
 
 void touchFunc(int func)
 {
+ if(GameDetailCommand(func)){systemKey=0;return;}
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}
  if(!touchDisable&&func>=0)PlayMusic(M_BUTTON);
 	if(CastleTutorialCommand(func)||MenuRenewalCommand(func)){systemKey=0;return;}

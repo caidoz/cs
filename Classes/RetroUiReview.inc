@@ -17,12 +17,33 @@ static bool RetroUiReview(const char* path){
  if((tick-30)%8==5){char name[80];snprintf(name,sizeof(name),"retro-%02d.png",view);pending=true;
   cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS retro UI capture":"FAIL retro UI capture");},std::string(path)+name);
  }
- if((tick-30)%8==7&&++view==14){retroReviewView=-1;done=true;CastleReviewTrace("DONE retro UI review");}
+ if((tick-30)%8==7&&++view==(getenv("CS_DETAIL_SHEET_REVIEW")?24:getenv("CS_RAISED_BUTTON_GALLERY")?15:14)){retroReviewView=-1;done=true;CastleReviewTrace("DONE retro UI review");}
  return true;
 }
 void RetroUiReviewDraw(){
  if(!getenv("CS_RETRO_UI_REVIEW")||retroReviewView<0)return;
- const int v=retroReviewView;if(v<8){MergeRouletteRetroUiReviewDraw(v);return;}
+ const int v=retroReviewView;
+ if(getenv("CS_DETAIL_SHEET_REVIEW")){GameDetailReviewDraw(v);return;}
+ if(getenv("CS_RAISED_BUTTON_GALLERY")&&v==0){
+  ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101821);
+  SetFontColor(0xFFF0CD);CenterTextStrSolid("ACTION BUTTONS / 4 COLORS",DX/2,DY-24,.8f);
+  const int colors[4]={0xD94C4C,0x62AA32,0x277CD9,0xE8B82F};
+  const char* names[4]={"RED","GREEN","BLUE","YELLOW"};
+  for(int col=0;col<3;++col)CenterTextStrSolid(col==0?"NORMAL":col==1?"PRESSED":"DISABLED",132+col*188,DY-78,.55f);
+  for(int row=0;row<4;++row){const int top=DY-114-row*110;
+   UiButtonStyle style;style.fill=colors[row];
+   DrawUiButton(44,top,176,70,names[row],0,false,true,style);
+   UiButtonPointer(0,710,320,top-35);
+   DrawUiButton(232,top,176,70,names[row],0,false,true,style);
+   UiButtonPointer(2,710,320,top-35);
+   DrawUiButton(420,top,176,70,names[row],0,false,false,style);
+  }
+  DrawUiRetroSurface(44,DY-580,552,64,false,true);
+  DrawUiTextBox("INFORMATION / FLAT PANEL",56,DY-580,528,64,0xC8D0D8,.65f);
+  return;
+ }
+ if(v==14){MergeRouletteRetroUiReviewDraw(0);return;}
+ if(v<8){MergeRouletteRetroUiReviewDraw(v);return;}
  ResetRectPoint();SetAlpha(23);MemRect(0,DY,DX,DY,0);SetAlpha(32);
  RetroUiReviewMenuDraw(v);
  static int checked=-1;if(checked!=v){checked=v;int px,pt,pw,ph;UiDialogRect(&px,&pt,&pw,&ph);bool ok=true;

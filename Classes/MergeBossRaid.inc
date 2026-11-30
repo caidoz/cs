@@ -1,0 +1,688 @@
+﻿// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
+// Included inside Func_MergeRoulette.cpp's private presentation namespace.
+//
+//로비 오른쪽의 우주 회오리·보스 배지로 들어간다. 성은 실내가 열린 채 서고, 보유 동료는 방에 멈춰 서서 저마다의
+//쿨타임이 차면 쏜다. 히어로는 성 바로 앞에서 친다. 판(격자)도 릴도 없다.
+namespace BossRaidScene {
+bool open=false;
+BossRaid::State state;
+struct Member {
+    int crew=0,npc=0,cmf=0,icon=0;
+    float x=0,foot=0,height=0,zoom=1,swing=0;
+    std::vector<int> attack;
+};
+std::vector<Member> members;   //state.fighters 와 같은 순서
+struct Look {int npc=0,cmf=-1;float zoom=1;};
+Look bossLook,minionLook[4];
+struct EnemyFx {float hurt=0,strike=0;long long pending=0;};
+std::map<int,EnemyFx> enemyFx;
+struct Corpse {Look look;float x=0;int age=0;bool boss=false;int floor=0,shift=0;};
+std::vector<Corpse> corpses;
+struct SeenEnemy {float x=0;int look=0,lane=0;};
+std::map<int,SeenEnemy> enemySeen;
+//히어로 셋의 몸과 기본 공격. 공격 동작·총알·부메랑은 본래 게임의 기본 공격을 한 번 기록해 되돌려 쓴다.
+struct HeroActor {
+    OBJECT body,caster;
+    std::vector<int> motion,sounds,contacts;   //contacts = 맞는 프레임들(총은 여러 발)
+    std::vector<NativeSkillFrame> frames;
+    float originX=0,originGround=0,unit=1;
+};
+HeroActor actors[3];
+int castle=0,ownedCount=0,finger=-1,pressed=0,lobbyFinger=-1,numberClock=0,numberSide=0,soundClock=0;
+float accumulator=0,resultAge=0,windupShown=0;
+bool confirming=false;
+Box hull={0,0,0,0};
+int ground=0,heroX=0;
+float castleZoom=1,lane=1;
+const float MemberSwingTime=.4f;
+
+float scale(){return DX/640.f;}
+float actorZoom(){return PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.05f;}
+int floorY(){return ground+(int)(4*scale());}
+int screenX(float x){return heroX+(int)(x*lane);}
+long long epochDay(){return (long long)(std::time(nullptr)/86400);}
+
+//---- 로비 단추 ----
+Box lobbyBox(){
+    const float s=scale();const int base=PortraitGame::lobby(DX,DY).ground;
+    return {DX-(int)(192*s),base+(int)(142*s),(int)(98*s),(int)(94*s)};
+}
+bool lobbyAllowed(){
+    return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&
+        !RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!titleCampOnly&&!MergeTutorialLive();
+}
+//중단한 전투(중간 저장). 로비에 처음 설 때 한 번 먼저 묻는다.
+bool resumeAsk=false,resumeChecked=false,savePending=false;
+void checkSave();
+void drawLobbyButton(){
+    if(!lobbyAllowed())return;
+    const float s=scale();const Box b=lobbyBox();
+    const int lift=lobbyFinger>=0?(int)(3*s):0;
+    const int cx=b.x+b.w/2,cy=b.y-(int)(34*s)-lift;
+    // Restore DayBarDraw's original space-area vortex, without a UI frame.
+    const int portal=MAP_OBJ_IMG+18;if(!sprite[portal])LoadImg(portal);
+    DrawNeutral(OBJ_BLACKHOLE0+(ticks/6)%15,cx,cy,0,64.f*s/(48*_2X));
+    const int region=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
+    const int npc=kRegionRoster[region].boss[2],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+    if(cmf>=0&&cmf<MAXCMF){
+      if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+      const int motion=crewPos[npc*5]+(ticks/10)%std::max(1,(int)crewPos[npc*5+1]);
+      const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
+      const float zoom=std::min(48.f*s/std::max(1,(int)bounds[2]),50.f*s/std::max(1,(int)bounds[3]));
+      DrawCmfDetail(cmf,motion,cx,cy,LEFT,zoom,0,true);
+    }
+    buttonBoxText(u8"보스 습격",cx,b.y-(int)(66*s)-lift,b.w,0xFFF2D8);
+    // Countdown to the next real three-day cycle; test access does not replace it with "now".
+    const long long now=(long long)std::time(nullptr),period=BossRaidRules::PeriodDays*86400LL;
+    const long long remaining=period-now%period;
+    char text[48];std::snprintf(text,sizeof(text),u8"%d일 %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
+    //중단한 전투가 있으면 남은 날 대신 알린다.
+    checkSave();
+    label(savePending?u8"이어 싸우기":text,cx,b.y-(int)(84*s)-lift,.38f,savePending?0x8CFF9E:0xE8C76C);
+}
+
+//---- 들어가기 ----
+void geometry(){
+    const float s=scale();
+    ground=std::max((int)(540*s),(int)(DY*.45f));   //아래에 보유 리스트 · 구매 칸 · 룰렛 · 골드 칸이 선다
+    const auto size=portraitHullSize(castle);
+    const float wheel=PortraitCastleArt::WheelSize(castle);
+    castleZoom=std::min(DX*.46f/size.w,(DY-ground-114*s)/(size.h+wheel*.6f));
+    hull={(int)(8*s),ground+(int)((wheel*.58f+size.h)*castleZoom),(int)(size.w*castleZoom),(int)(size.h*castleZoom)};
+    raidCastleZoom=castleZoom;raidCastleHull=hull;
+    Layout l=layout();l.ground=ground;
+    raidCastleView=true;const Box gun=castleCannonBox(l);raidCastleView=false;
+    heroX=std::min((int)(DX*.60f),std::max(hull.x+hull.w,gun.x+gun.w)+(int)(22*s));
+    lane=DX-heroX-30*s;
+}
+//공격 자세와 총탄 그림.
+void armMember(Member& m){
+    const int star=MergeTrees::Star(m.crew),band=star<=2?0:star<=4?1:2;
+    int previous=-1;
+    for(int phase=HERE;phase<=COMING;++phase){
+        int status=enemyAttackPattern[m.npc*ATTACKPATTERNTOTALDATASIZE+2+ATTACKPATTERNDATASIZE*band+phase];
+        if(!status)status=enemyAttackPattern[m.npc*ATTACKPATTERNTOTALDATASIZE+2+phase];
+        if(status<=0||status>=MAXSTATUS||status==previous)continue;
+        const short* st=cmf_status_data[m.cmf][status];
+        if(!st||st[0]<=0)continue;
+        for(int i=0;i<st[0];++i)if(st[2+i]>=0&&st[2+i]<cmf_m_cnt[m.cmf])m.attack.push_back(st[2+i]);
+        previous=status;
+    }
+    m.icon=m.crew*2;
+    for(int tier=0;tier<3;++tier){
+        const int skill=crewData[m.crew*CREWDATASIZE+CREWDATA_SKILL1+tier];
+        if(skill<0||skill>=gTotalSkill)continue;
+        const int kind=SkillKind(skill);
+        if((kind==CREWBULLET||kind==CREWSUMMON)&&SkillBulletIcon(skill)>=0){m.icon=SkillBulletIcon(skill);break;}
+    }
+}
+int enemyCenter(const Look&,bool,float);
+bool targetPoint(int id,float& x,float& y);
+#include "RaidEnemyMotion.inc"
+Look makeLook(int type,float height,float widest){
+    const int color=std::max(0,std::min(2,(run.stage%STAGE_PER_CYCLE)/4));
+    Look v;v.npc=type+color*51<gTotalEnemy?type+color*51:type;
+    v.cmf=enemyData[v.npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+    if(v.cmf<0||v.cmf>=MAXCMF){v.cmf=-1;return v;}
+    if(cmfLoaded[v.cmf]!=v.cmf)CmfRead(v.cmf,v.cmf);
+    const auto& profile=raidMotionProfile(v.npc);
+    v.zoom=std::min(height/profile.height,widest/profile.width);
+    return v;
+}
+// World actors share one pixel density. Boss size is based on the body, never a
+// fit-to-window cap (large attack bounds and small screens must not shrink them).
+bool raidBossType(int npc){
+ if(npc<TOTALCHAR||npc>=NPC_CAPTAIN)return true;
+ if(IsBigMonster(npc))return true;
+ const int base=TOTALCHAR+(npc-TOTALCHAR)%51;
+ for(const auto& roster:kRegionRoster)for(int boss:roster.boss)if(base==boss)return true;
+ return false;
+}
+int raidMinionType(int region,int slot){
+ std::vector<int> pool;
+ const auto add=[&](int npc){if(!raidBossType(npc)&&std::find(pool.begin(),pool.end(),npc)==pool.end())pool.push_back(npc);};
+ region=std::max(0,std::min(14,region));
+ for(int npc:kRegionRoster[region].normal)add(npc);
+ for(const auto& roster:kRegionRoster)for(int npc:roster.normal)add(npc);
+ return pool.empty()?ENEMY_SNAIL:pool[std::max(0,slot)%std::min(4,(int)pool.size())];
+}
+Look battleLook(int type,bool boss){
+ Look v=makeLook(type,1,1);if(v.cmf<0)return v;
+ const auto& profile=raidMotionProfile(v.npc);
+ const auto* body=cmfMotionImgSize[v.cmf]+profile.idle*4;
+ v.zoom=actorZoom()*.75f;   //졸병은 히어로보다 한 단 작게
+ if(boss)v.zoom=std::max(actorZoom()*2.f,260*scale()/std::max(1,(int)body[3]));
+ return v;
+}
+#include "MergeBossRaidShop.inc"
+#include "MergeBossRaidHeroes.inc"
+void clearEffects(){
+    combatNumbers.clear();cuteBursts.clear();cuteCameraAge=100;cuteHitStop=0;pendingStatDeltas.clear();
+    for(auto& side:statPulses)for(auto& pulse:side)pulse=MergeCombat::StatPulse();
+    enemyFx.clear();corpses.clear();enemySeen.clear();
+    accumulator=resultAge=windupShown=0;numberClock=soundClock=0;confirming=false;finger=-1;pressed=0;clearShopFx();
+    message="";messageTime=0;
+}
+//동료 없이 히어로만으로 시작하거나, 중간 저장에서 이어 싸운다.
+void start(bool resume=false){
+    demonRealmClear();
+    BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
+    if(resume&&!readSave(saved,savedShop,meta)){
+        clearSave();message=u8"저장한 전투를 읽지 못했습니다.";messageTime=2;PlayMusic(M_ERROR);return;
+    }
+    if(resume&&meta.hero!=curHero)SetPlayerHero(meta.hero);
+    configure();
+    castle=resume?meta.castle:std::max(0,std::min(18,run.stage));
+    if(!resume&&review&&std::getenv("CS_RAID_REVIEW")){const char* v=std::getenv("CS_RAID_STAGE");castle=std::max(0,std::min(18,v?std::atoi(v):0));}
+    run.stage=castle;
+    portraitCameraY=0;starterInteriorReveal=0;starterInteriorFinger=-1;lobbyFinger=-1;
+    clearEffects();resumeAsk=false;
+    const float s=scale();
+    geometry();
+    buildSeats();
+    const std::vector<BossShop::Item> pool=buildPool();
+    ownedCount=0;for(const auto& item:pool)ownedCount+=item.kind==BossShop::Ally&&item.owned;
+    int region=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
+    if(review&&std::getenv("CS_RAID_REGION"))region=std::max(0,std::min(STAGEBG_REGION_CNT-1,std::atoi(std::getenv("CS_RAID_REGION"))));
+    if(resume){
+        region=std::max(0,std::min(STAGEBG_REGION_CNT-1,meta.region));
+        state=saved;shop=savedShop;shop.pool=pool;
+    }else{
+        state.begin({},stats.weapon,stats.heroHealth,CastleTeamBonus(2),region);
+        const unsigned seed=review?12345u:(unsigned)std::time(nullptr)^(unsigned)(ticks*2654435761u);
+        shop.begin(state,pool,(int)seats.size(),seed);
+    }
+    syncMembers();
+    setupHeroes();
+    bossLook=battleLook(kRegionRoster[region].boss[2],true);
+    for(int i=0;i<4;++i)minionLook[i]=battleLook(raidMinionType(region,i),false);
+    open=true;reelAge=0;
+    if(resume){message=u8"중단한 전투를 이어 갑니다.";messageTime=2;}
+    writeSave();
+    PlayMusic(M_TITLE);
+}
+//keep 이면 저장을 남겨 두고 나간다(나중에 이어하기).
+void close(bool keep=false){
+    demonRealmClear();
+    if(keep)writeSave();else clearSave();
+    open=false;clearEffects();raidCastleView=false;state=BossRaid::State();members.clear();shop=BossShop::Shop();
+    campGatherAge=0;
+    PlayMusic(M_BUTTON);
+}
+//앱이 뒤로 가는 순간에도 남긴다.
+void suspend(){if(open)writeSave();}
+
+//---- 적의 몸 ----
+const Look& lookOf(const BossRaid::Enemy& e){return e.boss?bossLook:minionLook[std::max(0,std::min(3,e.look))];}
+int enemyLaneLift(const BossRaid::Enemy&){return 0;} // Logical attack queues share the side-view floor.
+int enemyLaneShift(const BossRaid::Enemy& e){return 0;}
+//몸통 한가운데의 화면 x. 거대 보스는 서는 자리에서 화면 밖으로 나가지 않게 안으로 당기고, 오른쪽에서 걸어 들어온다.
+int enemyCenter(const Look& v,bool boss,float x){
+    if(!boss||v.cmf<0)return screenX(x);
+    const auto* b=cmfMotionImgSize[v.cmf]+crewPos[v.npc*5]*4;
+    const float s=scale(),right=raidMotionProfile(v.npc).right*v.zoom;
+    //히어로가 뛰어갈 틈: 보스의 앞면은 히어로 출발선에서 이만큼 떨어져 선다. 몸이 크면 뒤쪽이 화면 밖에 조금 걸친다.
+    const float width=(cmfMotionImgSize[v.cmf]+raidMotionProfile(v.npc).idle*4)[2]*v.zoom;
+    const float clear=std::min(heroX+130*s+width*.38f,DX+width*.5f-width*.7f);
+    const float stand=std::max(clear,std::max(heroX+80*s,std::min((float)screenX(BossRaidRules::BossStandX),DX-right-2*s)));
+    const float outside=DX-raidMotionProfile(v.npc).left*v.zoom+24*s;
+    const float approach=(x-BossRaidRules::BossStandX)/(BossRaidRules::BossStartX-BossRaidRules::BossStandX);
+    return (int)(stand+approach*(outside-stand));
+}
+int enemyHeight(const Look& v){
+    if(v.cmf<0)return (int)(50*scale());
+    return std::max(10,(int)(raidMotionProfile(v.npc).height*v.zoom));
+}
+bool targetPoint(int id,float& x,float& y){
+    BossRaid::Enemy* e=state.find(id);if(!e)return false;
+    const Look& v=lookOf(*e);
+    const auto fx=enemyFx.find(id);const auto pose=raidActorPose(v,*e,fx==enemyFx.end()?0:fx->second.strike);
+    x=(float)enemyCenter(v,e->boss,e->x)+enemyLaneShift(*e)+pose.shift;y=ground+enemyLaneLift(*e)+pose.lift+enemyHeight(v)*(e->boss?.42f:.5f);
+    return true;
+}
+void castlePoint(float& x,float& y){x=hull.x+hull.w*.72f;y=ground+hull.h*.38f;}
+
+//---- 진행 ----
+void damageNumber(long long value,float x,float y,int color){
+    if(value<=0)return;
+    if(combatNumbers.size()>=14)combatNumbers.erase(combatNumbers.begin());
+    combatNumbers.push_back({"-"+std::to_string(value),x,y,color});
+}
+void handle(const BossRaid::Event& ev){
+    const float s=scale();
+    switch(ev.type){
+    case BossRaid::Fire:
+        if(ev.source<=BossRaid::HeroSourceBase){
+            const int h=BossRaid::heroOf(ev.source);
+            if(h<BossShop::Heroes&&soundClock<=0)for(int id:actors[h].sounds)if(id>0){PlayMusic(id);break;}
+        }
+        else if(ev.source>=0&&ev.source<(int)members.size())members[ev.source].swing=MemberSwingTime;
+        break;
+    case BossRaid::Hit:{
+        EnemyFx& fx=enemyFx[ev.target];fx.hurt=.16f;fx.pending+=ev.amount;
+        float x=0,y=0;
+        if(targetPoint(ev.target,x,y)){
+            const BossRaid::Enemy* e=state.find(ev.target);
+            if(e&&e->boss){x+=(((int)(state.time*97)%7)-3)*16*s;y+=(((int)(state.time*53)%5)-2)*18*s;}
+            cuteHitBurst(x,y,ev.source<0?0xFFE08A:0xC9E8FF,ev.source<0?.65f:.55f,ImpactKind::Blunt);
+        }
+        else{
+            //이 타격으로 쓰러져 이미 사라진 적: 마지막으로 서 있던 자리.
+            const auto seen=enemySeen.find(ev.target);
+            if(seen!=enemySeen.end()){x=(float)screenX(seen->second.x);y=ground+30*s;}
+        }
+        if(x>0)dropCoins(std::min(x,DX-20*s),y,shop.value(ev),ev.source<0?2:1);
+        if(soundClock<=0){PlayMusic(M_SWORDHIT);soundClock=9;}
+        break;}
+    case BossRaid::Death:{
+        const auto seen=enemySeen.find(ev.target);
+        const auto fx=enemyFx.find(ev.target);
+        const bool boss=ev.amount!=0;
+        const float x=seen!=enemySeen.end()?seen->second.x:boss?BossRaidRules::BossStandX:.5f;
+        const Look look=boss?bossLook:minionLook[seen!=enemySeen.end()?std::max(0,std::min(3,seen->second.look)):0];
+        BossRaid::Enemy dead;dead.id=ev.target;dead.boss=boss;dead.lane=seen!=enemySeen.end()?seen->second.lane:0;
+        corpses.push_back({look,x,0,boss,enemyLaneLift(dead),enemyLaneShift(dead)});
+        dropCoins(std::min((float)enemyCenter(look,boss,x),DX-20*s),ground+enemyHeight(look)*.5f,shop.value(ev),2);
+        if(fx!=enemyFx.end()){damageNumber(fx->second.pending,(float)enemyCenter(look,boss,x),ground+enemyHeight(look)*.7f,boss?0xFFD36B:0xFFF0D0);enemyFx.erase(fx);}
+        break;}
+    case BossRaid::Windup:windupShown=BossRaidRules::BossWindup;PlayMusic(state.waveRegion==13?M_HEART:M_SWORDSTRONG);break;
+    case BossRaid::HeartFire:PlayMusic(M_LASER);windupShown=0;break;
+    case BossRaid::CastleHit:{
+        float x=0,y=0;castlePoint(x,y);
+        BossRaid::Enemy* e=state.find(ev.source);
+        if(e&&e->boss){
+            const bool heart=state.waveRegion==13;
+            damageNumber(ev.amount,x,y+30*s,heart?0xEDACFF:0xFF8A7A);
+            cuteHitBurst(x,y,heart?0xC88AFF:0xFFB18D,heart?2.3f:1.7f,heart?ImpactKind::Energy:ImpactKind::Blast);
+            if(heart)cuteHitStop=std::max(cuteHitStop,4);
+            cuteCamera(.04f,x,y);PlayMusic(M_BANG);windupShown=0;
+        }else{
+            enemyFx[ev.source].strike=.35f;cuteHitBurst(x,ground+30*s,0xFFC9A0,.6f);
+            damageNumber(ev.amount,x,ground+60*s,0xFFB3A6);
+        }
+        break;}
+    case BossRaid::HeroHit:{
+        const float x=ev.target<(int)state.party.size()?(float)screenX(state.party[ev.target].x):(float)heroX;
+        enemyFx[ev.source].strike=.35f;cuteHitBurst(x,ground+36*s,0xFF9B8A,.7f);
+        damageNumber(ev.amount,x,ground+66*s,0xFF9E91);
+        break;}
+    case BossRaid::HeroDown:
+        message=std::string(heroNames[std::max(0,std::min(BossShop::Heroes-1,ev.target))])+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
+        messageTime=2.5f;PlayMusic(M_KUNG);break;
+    case BossRaid::Won:cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;
+    case BossRaid::Lost:PlayMusic(M_KUNG);break;
+    }
+}
+void advance(float dt){
+    if(confirming)return;
+    accumulator+=dt;
+    const float step=1.f/60;
+    while(accumulator>=step){
+        accumulator-=step;
+        if(cuteHitStop>0){--cuteHitStop;cuteAdvance(false);continue;}
+        for(auto& e:state.enemies){enemySeen[e.id]={e.x,e.look,e.lane};
+            e.stride=raidActorPose(lookOf(e),e,0).stride;
+        }
+        const float before=state.time;
+        aimBossFront();
+        state.step(step);
+        shop.earn(state,step);
+        for(const auto& ev:state.events)handle(ev);
+        advanceReels(step);
+        if(state.enrageAt>0&&before<state.enrageAt&&state.time>=state.enrageAt){message=u8"보스가 광폭해졌습니다!";messageTime=2.5f;PlayMusic(M_KUNG);}
+        //중간 저장. 끝난 판은 남기지 않는다.
+        if(state.over()){if(resultAge==0)clearSave();}
+        else if((saveClock+=step)>=BossRaidShopRules::AutoSaveSeconds)writeSave();
+        flashHeroShots(step);
+        windupShown=std::max(0.f,windupShown-step);
+        messageTime=std::max(0.f,messageTime-step);
+        for(auto& m:members)m.swing=std::max(0.f,m.swing-step);
+        for(auto& q:enemyFx){q.second.hurt=std::max(0.f,q.second.hurt-step);q.second.strike=std::max(0.f,q.second.strike-step);}
+        if(soundClock>0)--soundClock;
+        //피해 숫자는 모아서 띄운다(졸병은 쓰러질 때, 보스는 잠깐마다 자리를 옮겨 가며). 한 발마다 띄우면 읽을 수 없다.
+        if(++numberClock>=42){
+            numberClock=0;++numberSide;
+            const BossRaid::Enemy* boss=state.boss();
+            if(boss){
+                const auto found=enemyFx.find(boss->id);float x=0,y=0;
+                if(found!=enemyFx.end()&&found->second.pending>0&&targetPoint(boss->id,x,y)){
+                    damageNumber(found->second.pending,x+(numberSide%3-1)*70*scale(),y+(70+(numberSide%2)*34)*scale(),0xFFD36B);
+                    found->second.pending=0;
+                }
+            }
+        }
+        for(auto& number:combatNumbers)++number.age;
+        combatNumbers.erase(std::remove_if(combatNumbers.begin(),combatNumbers.end(),[](const CombatNumber& n){return n.age>=MergeCombat::DamageNumberFrames;}),combatNumbers.end());
+        for(auto& c:corpses)++c.age;
+        corpses.erase(std::remove_if(corpses.begin(),corpses.end(),[](const Corpse& c){return c.age>=(c.boss?70:24);}),corpses.end());
+        cuteAdvance();
+        if(state.over())resultAge+=step;
+    }
+}
+
+//---- 그리기 ----
+bool resultShown(){return state.over()&&resultAge>=1.2f;}
+void drawEnemy(const Look& v,int motion,int center,float alpha,int lift,int floorLift=0,int headMotion=-1){
+    if(v.cmf<0)return;
+    if(motion<0||motion>=cmf_m_cnt[v.cmf])motion=crewPos[v.npc*5];
+    const auto& profile=raidMotionProfile(v.npc);
+    const auto* b=cmfMotionImgSize[v.cmf]+profile.idle*4;
+    //앵커 x 는 몸통이 아니라 그림의 끝이라 모션 상자로 잰다(왼쪽을 볼 때).
+    const auto* current=cmfMotionImgSize[v.cmf]+motion*4;
+    // MoveObj's map-floor collision has no tile map in raids. Keep its landing
+    // plane explicitly, including crouching / downward attack frames.
+    const auto anchor=profile.cinematic?raidHumanoidAnchor(v.cmf,motion,b):std::pair<float,float>{b[0]+b[2]*.5f,(float)(current[1]+current[3])};
+    const int floorCorrection=(int)(std::max(0.f,anchor.second)*v.zoom);
+    const int x=center-(int)(anchor.first*v.zoom),y=floorY()+lift+floorCorrection;
+    SetAlpha(std::max(0,std::min(32,(int)(32*alpha))));
+    drawDeckShadow(v.cmf,center,floorY(),v.zoom);
+    DrawCmfDetail(v.cmf,motion,x,y,LEFT,v.zoom,false,false);
+    if(profile.segmented){
+      const auto neck=raidReadClip(v.cmf,BAHAMUT_NECK,profile.idle);
+      const int neckMotion=neck.frames.empty()?profile.idle:neck.frames.front().motion;
+      for(int part=0;part<3;++part)DrawCmfDetail(v.cmf,neckMotion,x-(int)((11+14/(part+1))*_2X*v.zoom),y+(int)((45+15*part)*_2X*v.zoom),LEFT,v.zoom,0,false);
+      if(headMotion<0){const auto head=raidReadClip(v.cmf,BAHAMUT_HEAD_NEUTRAL,profile.idle);headMotion=head.frames.empty()?profile.idle:head.frames.front().motion;}
+      DrawCmfDetail(v.cmf,headMotion,x-(int)(45*_2X*v.zoom),y+(int)(98*_2X*v.zoom),LEFT,v.zoom,0,false);
+    }
+    SetAlpha(32);
+}
+void drawEnemies(){
+    const float s=scale();
+    for(const auto& c:corpses){
+        const float t=c.age/(c.boss?70.f:24.f);
+        drawEnemy(c.look,crewPos[c.look.npc*5],enemyCenter(c.look,c.boss,c.x)+c.shift,1.f-t,c.boss?-(int)(t*60*s):0,c.floor);
+    }
+    //보스가 맨 뒤, 졸병은 먼 것부터 그려 앞이 덮는다.
+    std::vector<const BossRaid::Enemy*> order;for(const auto& e:state.enemies)order.push_back(&e);
+    std::sort(order.begin(),order.end(),[](const BossRaid::Enemy* a,const BossRaid::Enemy* b){
+        return a->boss!=b->boss?a->boss:enemyLaneLift(*a)!=enemyLaneLift(*b)?enemyLaneLift(*a)>enemyLaneLift(*b):a->x>b->x;});
+    for(const BossRaid::Enemy* e:order){
+        const Look& v=lookOf(*e);if(v.cmf<0)continue;
+        const auto fx=enemyFx.find(e->id);
+        const float hurt=fx!=enemyFx.end()?fx->second.hurt:0,strike=fx!=enemyFx.end()?fx->second.strike:0;
+        const auto pose=raidActorPose(v,*e,strike);
+        const int center=enemyCenter(v,e->boss,e->x)+enemyLaneShift(*e)+(int)pose.shift+(hurt>0?(int)(std::sin(hurt*80)*3*s):0);
+        if(hurt>0)SetColor(0xFFB0A0);
+        else if(e->boss&&e->windup>0&&(ticks/5)%2)SetColor(0xFF8070);
+        drawEnemy(v,pose.motion,center,1.f,(int)pose.lift,enemyLaneLift(*e),pose.headMotion);
+        SetColor(0);
+        if(!e->boss&&e->hp<e->maxHp){
+            const int w=(int)(26*s),top=ground+enemyLaneLift(*e)+enemyHeight(v)+(int)(8*s);
+            mergeRect(center-w/2-1,top+1,w+2,(int)(5*s)+2,0x160C12);
+            mergeRect(center-w/2,top,std::max(1,(int)(w*(e->hp/(double)e->maxHp))),(int)(5*s),0xED6D81);
+        }
+    }
+}
+void drawCastle(const Layout& l){
+    const float s=scale(),z=castleZoom;
+    castleWheelTravel=0;
+    drawPortraitFarWheels(castle,hull,z,0,false);
+    portraitImage(PORTRAIT_INTERIOR_FIRST_IMG+castle,hull);
+    //뒷줄(위)부터.
+    std::vector<int> order;for(int i=0;i<(int)members.size();++i)order.push_back(i);
+    std::stable_sort(order.begin(),order.end(),[](int a,int b){return members[a].foot>members[b].foot;});
+    for(int i:order){
+        const Member& m=members[i];
+        if(cmfLoaded[m.cmf]!=m.cmf)CmfRead(m.cmf,m.cmf);
+        //움직임을 멈추고 적을 향해 선다. 쏘는 동안만 공격 자세를 낸다.
+        int motion=crewPos[m.npc*5];
+        if(m.swing>0&&!m.attack.empty())motion=m.attack[std::min((int)m.attack.size()-1,(int)((1.f-m.swing/MemberSwingTime)*m.attack.size()))];
+        const int x=(int)m.x+(m.swing>0?(int)(std::sin((1.f-m.swing/MemberSwingTime)*3.14159265f)*4*s):0);
+        DrawCmfDetailShadow(m.cmf,motion,x,(int)m.foot,RIGHT,m.zoom);
+    }
+    //발밑의 쿨타임 막대. 사람을 모두 그린 뒤에 얹는다.
+    for(int i=0;i<(int)members.size()&&i<(int)state.fighters.size();++i){
+        const Member& m=members[i];const auto& f=state.fighters[i];
+        const float ready=1.f-std::max(0.f,std::min(1.f,f.timer/f.interval));
+        const int w=(int)(22*s),h=std::max(2,(int)(3*s)),x=(int)m.x-w/2,y=(int)m.foot-(int)(1*s);
+        mergeRect(x-1,y+1,w+2,h+2,0x0B0F14);
+        mergeRect(x,y,std::max(1,(int)(w*ready)),h,m.swing>0?0xFFFFFF:0xFFD447);
+    }
+    const int img=PORTRAIT_WHEEL_FIRST_IMG+castle;if(!sprite[img])LoadImg(img);
+    if(sprite[img]){const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
+        for(int i=0;i<PortraitCastleArt::WheelCount(castle);++i){const float at=PortraitCastleArt::WheelAt(castle,i);
+            RotateImage((int)size.width,(int)size.height,0,0,hull.x+(int)(hull.w*at),hull.y-hull.h-(int)(size.height*z*.08f),false,0,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
+    drawCastleCannon(l,castle,false);
+}
+//히어로 셋. 달릴 때는 뛰는 동작, 칠 때는 기본 공격 동작, 그 밖에는 선 자세다.
+void drawHeroes(){
+    const float s=scale();const int y=floorY();
+    //뒤에 선 사람부터.
+    int order[BossShop::Heroes]={1,2,0};
+    for(int h:order){
+        if(h>=(int)state.party.size())continue;
+        const BossRaid::Hero& one=state.party[h];HeroActor& a=actors[h];
+        const int x=screenX(one.x);
+        if(one.hp<=0){
+            const int n=(int)(8*s);
+            mergeRect(x-n/2,y+(int)(42*s),n,(int)(40*s),0xB8C2CC);mergeRect(x-(int)(15*s),y+(int)(32*s),(int)(30*s),n,0xB8C2CC);
+            continue;
+        }
+        const bool attacking=one.busy>0&&!a.motion.empty();
+        OBJECT& body=attacking?a.caster:a.body;
+        if(body.cmf>=0&&body.cmf<MAXCMF&&cmfLoaded[body.cmf]!=body.cmf)CmfRead(body.cmf,body.cmf);
+        int motion=heroNeutralMotion(a.body);
+        if(attacking)motion=a.motion[std::max(0,std::min((int)a.motion.size()-1,heroFrame(h)/MOTIONDIV))];
+        else if(one.running){
+            int run_=GetHeroLoopMotion(a.body.cmf,HEROLOOP_RUN,ticks/2+h*3);
+            if(run_<0)run_=GetHeroLoopMotion(a.body.cmf,HEROLOOP_WALK,ticks/2+h*3);
+            if(run_>=0)motion=run_;
+        }
+        DrawPlayer(&body,motion,x,y,one.facing<0?LEFT:RIGHT,actorZoom(),0,false,true);
+    }
+    for(int h=0;h<(int)state.party.size()&&h<BossShop::Heroes;++h)drawHeroShots(h);
+}
+void drawShots(){
+    const float s=scale();
+    if(!sprite[CREWBULLET_IMG])LoadImg(CREWBULLET_IMG);
+    for(const auto& shot:state.shots){
+        if(shot.source==BossRaid::HeartSource){
+            float tx=0,ty=0;castlePoint(tx,ty);
+            const float t=std::max(0.f,std::min(1.f,shot.age/shot.flight));
+            const int img=MONSTER_IMG+CMF_NPC_HEART;if(!sprite[img])LoadImg(img);
+            for(int tail=3;tail>=0;--tail){
+                const float u=std::max(0.f,t-tail*.045f),z=(tail?.48f:.95f)*s;
+                const float x=demonHeartX+(tx-demonHeartX)*u,y=demonHeartY+(ty-demonHeartY)*u;
+                SetAlpha(tail?10-tail*2:32);
+                DrawImage(40,48,96+((int)(shot.age*14)%4)*40,64,(int)(x-20*z),(int)(y+24*z),true,0,0,0,0,z,sprite[img],img);
+            }
+            SetAlpha(32);continue;
+        }
+        float tx=0,ty=0;
+        if(!targetPoint(shot.target,tx,ty)){BossRaid::Enemy* b=state.boss();if(!b||!targetPoint(b->id,tx,ty))continue;}
+        const float t=std::max(0.f,std::min(1.f,shot.age/shot.flight));
+        if(shot.source<0){
+            continue;   //히어로의 총알·부메랑은 본래 동작이 그린다. 검은 날아가는 것이 없다.
+        }else if(shot.source<(int)members.size()){
+            const Member& m=members[shot.source];
+            const float fx=m.x+8*s,fy=m.foot+m.height*.6f;
+            const float x=fx+(tx-fx)*t,y=fy+(ty-fy)*t+std::sin(t*3.14159265f)*(40+(shot.source%4)*16)*s;
+            DrawCrewBulletAni(m.icon,(int)x,(int)y,.9f*s,GetCrewBulletAni(m.icon),(int)(shot.age*60),RIGHT);
+        }
+    }
+}
+Box exitBox(){return layout().exit;}
+//히어로 한 사람의 칸: 이름, 남은 체력, 막대. 쓰러지면 붉게 식는다.
+void drawHeroBar(const Box& b,int i){
+    const float s=scale();const BossRaid::Hero& one=state.party[i];const bool down=one.hp<=0;
+    const double ratio=std::max(0.0,std::min(1.0,one.hp/(double)std::max(1LL,one.hpMax)));
+    bevel(b,down?0x8A3A44:0x486878,(int)(5*s));bevel(inset(b,std::max(1,(int)(2*s))),0x101A22,(int)(4*s));
+    const int cx=b.x+b.w/2,room=b.w-(int)(8*s);
+    SetFontColor(down?0xB9838A:0xFFE9B3);FittedTextStrSolid(heroNames[i],cx,b.y-(int)(3*s),room,(int)(18*s),.7f*s,CENTER,true);
+    char text[32];if(down)std::snprintf(text,sizeof(text),u8"쓰러짐");else std::snprintf(text,sizeof(text),"%lld",one.hp);
+    SetFontColor(down?0xFF8A8A:0xFFFFFF);FittedTextStrSolid(text,cx,b.y-(int)(21*s),room,(int)(17*s),.66f*s,CENTER,true);
+    const int x=b.x+(int)(6*s),w=b.w-(int)(12*s),y=b.y-b.h+(int)(10*s),tall=std::max(3,(int)(5*s));
+    mergeRect(x,y,w,tall,0x2A3640);
+    if(ratio>0)mergeRect(x,y,std::max(1,(int)(w*ratio)),tall,ratio<.3?0xFF5A52:0x45D977);
+}
+void drawBars(){
+    const float s=scale();
+    const BossRaid::Enemy* boss=state.boss();
+    const long long bossMax=boss?boss->maxHp:1,bossHp=boss?boss->hp:0;
+    static long long keptMax=1;if(boss)keptMax=bossMax;
+    char title[160];
+    const int seconds=(int)state.time;
+    //증원 차수는 제목 줄에 함께 둔다. 전장 위쪽은 성과 피해 숫자의 자리다.
+    const bool angry=state.rage()>1.f;
+    char wave[48]="";if(state.waveRegion>=0)std::snprintf(wave,sizeof(wave),angry?u8" · 광폭!":u8" · %d차 증원",state.waveCycle+1);
+    std::snprintf(title,sizeof(title),u8"%s   %02d:%02d%s",textId[TEXT_MONSTERNAME_START+bossLook.npc],seconds/60,seconds%60,wave);
+    boxLabel(title,(DX-(int)(60*s))/2,DY-(int)(14*s),DX-(int)(110*s),angry?0xFF8A72:0xFFE9B3);
+    portraitStat({(int)(30*s),DY-(int)(62*s),DX-(int)(54*s),(int)(48*s)},2,bossHp,boss?bossMax:keptMax,true);
+    const Box out=exitBox();
+    DrawUiRaisedButton(out.x,out.y,out.w,out.h,RaisedButton::Blue);
+    mergeRect(out.x+(int)(13*s),out.y-(int)(11*s),(int)(5*s),(int)(18*s),0xF5ECD6);
+    mergeRect(out.x+(int)(24*s),out.y-(int)(11*s),(int)(5*s),(int)(18*s),0xF5ECD6);
+    const int top=ground-(int)(42*s),h=(int)(48*s),w=DX/2-(int)(36*s);
+    portraitStat({(int)(24*s),top,w,h},3,state.castle,state.castleMax,false);
+    //히어로 셋의 체력은 오른쪽 절반을 셋으로 나눈다.
+    const int each=(DX/2-(int)(20*s))/BossShop::Heroes;
+    for(int i=0;i<(int)state.party.size()&&i<BossShop::Heroes;++i)
+        drawHeroBar({DX/2+(int)(4*s)+i*(each+(int)(3*s)),top,each,h},i);
+    pendingStatDeltas.clear();   //맞은 몫은 피해 숫자가 알린다
+}
+//팝업 단추 자리는 공용 식에서 받는다.
+Box dialogButton(int index,int count){int x,top,w,h;UiDialogButtonRect(index,count,&x,&top,&w,&h);return {x,top,w,h};}
+void drawDialogs(){
+    if(confirming){
+        static const char* labels[3]={u8"포기하기",u8"나중에",u8"계속하기"};
+        static const int fills[3]={0x8C3F32,0x2B5E7A,0x196345};
+        ResetRectPoint();
+        DrawUiDialog(u8"보스 습격",u8"잠시 멈췄습니다.\n나중에 하면 지금 상태에서 이어집니다.",nullptr,3,labels,nullptr,fills,nullptr);
+    }else if(resultShown()){
+        static const char* labels[1]={u8"로비로"};
+        static const int fills[1]={0x196345};
+        char body[200];const int seconds=(int)state.time;
+        if(state.won)std::snprintf(body,sizeof(body),u8"거대 보스를 물리쳤습니다.\n%d분 %02d초 · 남은 성 %d%%\n구매 %d번 · 동료 %d명",
+            seconds/60,seconds%60,(int)(state.castle*100/std::max(1LL,state.castleMax)),shop.purchases,(int)shop.team.size());
+        else std::snprintf(body,sizeof(body),u8"성이 함락되었습니다.\n%d분 %02d초 버텼습니다.\n구매 %d번 · 동료 %d명",
+            seconds/60,seconds%60,shop.purchases,(int)shop.team.size());
+        std::string note=u8"시험 운영 · 보상은 아직 없습니다.";
+        if(!shop.trials.empty()){
+            note=u8"체험한 미획득: ";note+=itemName(shop.trials.back());
+            if(shop.trials.size()>1){char more[24];std::snprintf(more,sizeof(more),u8" 외 %d",(int)shop.trials.size()-1);note+=more;}
+        }
+        ResetRectPoint();
+        DrawUiDialog(state.won?u8"습격 격퇴!":u8"패배",body,note.c_str(),1,labels,nullptr,fills,nullptr);
+    }
+}
+//중단한 전투가 있으면 로비에서 묻는다.
+void drawLobbyPrompt(){
+    if(!resumeAsk||!lobbyAllowed())return;
+    static const char* labels[2]={u8"포기하기",u8"이어하기"};
+    static const int fills[2]={0x8C3F32,0x196345};
+    BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
+    if(!readSave(saved,savedShop,meta)){resumeAsk=false;clearSave();return;}
+    char body[160];const int seconds=(int)saved.time;
+    std::snprintf(body,sizeof(body),u8"중단한 전투가 있습니다.\n%d분 %02d초 · 동료 %d명\n이어서 싸울까요?",seconds/60,seconds%60,(int)savedShop.team.size());
+    ResetRectPoint();
+    DrawUiDialog(u8"보스 습격",body,nullptr,2,labels,nullptr,fills,nullptr);
+}
+void draw(){
+    const float s=scale();
+    geometry();
+    ResetRectPoint();SetAlpha(32);SetColor(0);grayScale=0;uiSceneMotionX=uiSceneMotionY=0;
+    UnSectionClip(false);
+    portraitCameraY=0;
+    if(!confirming){
+        demonRealm.step(state.boss()&&demonRealmNpc(bossLook.npc),200000+castle*512+bossLook.npc);
+        RaidAtmosphere::step(state.boss()&&!demonRealmNpc(bossLook.npc),state.waveRegion,bossLook.npc);
+    }
+    const BossRaid::Enemy* chargingBoss=state.boss();
+    demonHeartCharge=chargingBoss&&demonRealmNpc(bossLook.npc)?std::max(0.f,std::min(1.f,1-chargingBoss->windup/BossRaidRules::BossWindup)):0;
+    if(!chargingBoss||chargingBoss->windup<=0)demonHeartCharge=0;
+    demonHeartKick=0;for(const auto& shot:state.shots)if(shot.source==BossRaid::HeartSource)demonHeartKick=std::max(demonHeartKick,std::max(0.f,1-shot.age/.18f));
+    portraitNight(ground,castleZoom,0);
+    Layout l=layout();l.ground=ground;
+    {
+        BattleSceneScope camera;
+        raidCastleView=true;drawCastle(l);raidCastleView=false;
+        drawEnemies();
+        drawHeroes();
+        drawShots();
+        drawCuteBursts();
+    }
+    drawCombatNumbers();
+    demonRealmFront();
+    const BossRaid::Enemy* boss=state.boss();
+    if(boss&&boss->windup>0&&(ticks/6)%2==0){
+        float x=0,y=0;castlePoint(x,y);
+        label(u8"거대 공격!",(int)x,std::min(hull.y+(int)(46*s),DY-(int)(130*s)),.8f,0xFF7A66);
+    }
+    drawBars();
+    drawShop();
+    drawCoins();   //전장에서 골드 칸까지 아래 화면 위를 날아간다
+    if(messageTime>0&&!message.empty()){
+        const Box toast={(int)(24*s),DY-(int)(118*s),DX-(int)(48*s),(int)(46*s)};   //성 안의 동료를 가리지 않게 보스 막대 아래
+        panel(toast,0x352332,0xDD957B);
+        boxLabel(message.c_str(),DX/2,toast.y-(int)(9*s),toast.w-(int)(24*s),0xFFE6C0);
+    }
+    drawDialogs();
+    ResetRectPoint();
+}
+void frame(){
+    const float dt=review&&reviewCapturePending?0.f:std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
+    run.stage=castle;run.setBattleShape(castle);
+    if(!std::getenv("CS_RAID_REVIEW")||!review)advance(dt);
+    draw();
+}
+
+//---- 입력 ----
+bool touch(int phase,int id,float x,float y){
+    int part=0;
+    if(confirming||resultShown())listFinger=-1;
+    else if(!state.over()&&listTouch(phase,id,x,y))return true;
+    if(confirming){for(int i=0;i<3;++i)if(dialogButton(i,3).has(x,y))part=2+i;}
+    else if(resultShown()){if(dialogButton(0,1).has(x,y))part=5;}
+    else if(!state.over()){part=exitBox().has(x,y)?1:demonRealm.visible()&&demonCastleDrawn.has(x,y)?20:shopPart(x,y);}
+    if(phase==0){if(finger<0){finger=id;pressed=part;}return true;}
+    if(id!=finger||(phase!=2&&phase!=3))return true;
+    const int chosen=pressed;finger=-1;pressed=0;
+    if(phase!=2||chosen==0||chosen!=part)return true;
+    if(chosen==1){confirming=true;writeSave();PlayMusic(M_BUTTON);}
+    else if(chosen==2)close();
+    else if(chosen==3)close(true);
+    else if(chosen==4){confirming=false;PlayMusic(M_BUTTON);}
+    else if(chosen==5)close();
+    else if(chosen==13)rerollOffers();
+    else if(chosen==20){demonCastleInterior=!demonCastleInterior;PlayMusic(M_BUTTON);}
+    else if(chosen>=10)buyOffer(chosen-10);
+    return true;
+}
+bool lobbyTouch(int phase,int id,float x,float y){
+    if(resumeAsk&&lobbyAllowed()){
+        int part=-1;for(int i=0;i<2;++i)if(dialogButton(i,2).has(x,y))part=i;
+        if(phase==0){if(promptFinger<0){promptFinger=id;promptPressed=part;}return true;}
+        if(id!=promptFinger||(phase!=2&&phase!=3))return true;
+        const int chosen=promptPressed;promptFinger=promptPressed=-1;
+        if(phase==2&&chosen>=0&&chosen==part){
+            resumeAsk=false;
+            if(chosen==0){clearSave();PlayMusic(M_BUTTON);}
+            else{PlayMusic(M_BUTTON);start(true);}
+        }
+        return true;
+    }
+    if(phase==0){
+        if(lobbyFinger>=0||!lobbyAllowed()||!lobbyBox().has(x,y))return false;
+        lobbyFinger=id;return true;
+    }
+    if(id!=lobbyFinger)return false;
+    if(phase==1)return true;
+    lobbyFinger=-1;
+    if(phase==2&&lobbyAllowed()&&lobbyBox().has(x,y)){
+        BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
+        if(readSave(saved,savedShop,meta)){resumeAsk=true;PlayMusic(M_BUTTON);}
+        else if(BossRaidRules::open(epochDay())){PlayMusic(M_BUTTON);start();}
+        else{message=u8"아직 보스가 오지 않았습니다.";messageTime=2;PlayMusic(M_ERROR);}
+    }
+    return true;
+}
+bool back(){
+    if(!open){
+        if(resumeAsk&&lobbyAllowed()){resumeAsk=false;PlayMusic(M_BUTTON);return true;}   //묻는 창만 닫는다. 저장은 남는다.
+        return false;
+    }
+    if(state.over()){close();return true;}
+    confirming=!confirming;if(confirming)writeSave();PlayMusic(M_BUTTON);
+    return true;
+}
+}

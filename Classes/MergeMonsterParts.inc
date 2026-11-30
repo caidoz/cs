@@ -98,7 +98,7 @@ bool tapPanel(float x,float y){
         }
     }
     if(expanded){expanded=false;selected=-1;return true;}
-    if(panelBox.has(x,y)){expanded=true;return true;}return false;
+    return false;
 }
 long long counterPreview(){return attacking()?enemyTurn.rawDamage:run.counterHit();}
 void summary(char* text,size_t size){
@@ -129,10 +129,10 @@ void detail(char* text,size_t size){
 //크게 깔던 판(topBoardPanel)은 성 지붕과 글이 겹쳐서 뺐다 - 크게 보려면 판을 누른다(drawExpanded).
 //글(행동 이름)은 판 폭에 맞춰 줄여 오른쪽 가장자리에서 잘리지 않게 한다.
 void drawPanel(const Layout& l){
-    if(siegeActive)return;ensure();const float s=l.scale;
-    panelBox={(int)(10*s),DY-(int)(8*s),(int)(42*s),(int)(40*s)};
-    portraitSkin(2,panelBox);portraitGlyph(4,inset(panelBox,(int)(4*s)));
+    (void)l;
+    panelBox={0,0,0,0};
 }
+
 void drawExpanded(const Layout& l){
     if(!expandedVisible())return;const bool live=false;
     ensure();const float s=l.scale;const int cell=l.cell,gw=cell*shape.width,gh=cell*shape.height;

@@ -59,15 +59,8 @@ int gridRankColor(int rank){
  static const int colors[6]={0x93A4B0,0x45D977,0x3FA9FF,0xB56CFF,0xFFB72E,0xFF5A52};
  return colors[QuietCard::Rank(rank)-1];
 }
-void gradePad(int level,const Box& b){
- const int p=std::max(1,(int)(DX/640.f)),alpha=m_lgrpAlpha;
- const int color=gridRankColor(level);
- // The rim carries the rank colour and the floor is a darker shade of the same colour (2026-11-29).
- bevel({b.x,b.y-3*p,b.w,b.h},0x101C25,3*p);
- bevel(b,color,3*p);
- bevel(inset(b,3*p),blend(color,0x07131B,.52f),2*p);
- bevel(inset(b,7*p),blend(color,0x07131B,.64f),2*p);
- SetAlpha(alpha);
+void gradePad(int level,const Box& b,int itemType=-1){
+ DrawQuietCardFrameColor(b.x,b.y,b.w,b.h,level,false,itemType,gridRankColor(level));
 }
 
 Box slotWindow(const Box& b,int i){

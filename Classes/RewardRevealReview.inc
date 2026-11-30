@@ -2,7 +2,7 @@
 bool rewardRevealReview(){
  const char* demoCount=std::getenv("CS_REWARD_REVEAL_DEMO");
  if(!review||(!std::getenv("CS_REWARD_REVEAL_REVIEW")&&!demoCount))return false;
- static int sample=0,phase=0;static bool capturedRibbon=false,capturedDeal=false,skipped=false,capturedDrop=false,capturedOpen=false;
+ static int sample=0,phase=0;static bool capturedFirstFlight=false,capturedRibbon=false,capturedDeal=false,skipped=false,capturedDrop=false,capturedOpen=false;
  if(sample>=4)return true;
  if(reviewCapturePending)return true;
  const int counts[4]={1,3,12,30};const int n=demoCount?std::max(1,std::min(30,std::atoi(demoCount))):counts[sample];
@@ -22,14 +22,14 @@ bool rewardRevealReview(){
      for(int d=0;d<itemStartCnt[e.type+1]-itemStartCnt[e.type];++d)if(GetItemStar(e.type,d,0)==wanted){e.detail=d;found=true;break;}
     }
     if(found)mixed[wanted-1]=true;
-   }rewards.push_back(e);
+   }if(n==3&&i==0){e.type=ITEM_CREW;e.detail=0;e.count=1;}rewards.push_back(e);
   }
   RewardPopup::drawButton=rewardButton;RewardPopup::show(u8"보상",rewards,u8"확인",DX*.85f,layout().ground+40*DX/640.f);
   if(n==30){bool all=true;for(bool present:mixed)all=all&&present;reviewTrace(all?"PASS sample mixes all six native star tiers":"FAIL missing star tiers");}
   RewardReveal::Layout l(DX,DY,n),one(DX,DY,1);
   reviewTrace(l.zoom==one.zoom&&l.w==one.w&&l.h==one.h?"PASS fixed card size independent of count":"FAIL count-dependent scale");
   if(n==30)reviewTrace((DY>1000?l.maximum==0:l.maximum>0)?"PASS height-dependent scrolling":"FAIL responsive scrolling");
-  capturedRibbon=capturedDeal=skipped=capturedDrop=capturedOpen=false;phase=1;return true;
+  capturedFirstFlight=capturedRibbon=capturedDeal=skipped=capturedDrop=capturedOpen=false;phase=1;return true;
  }
  if(demoCount){
   // Interactive preview: leave reveal/skip/scroll/confirm to the user.
@@ -39,6 +39,10 @@ bool rewardRevealReview(){
   return true;
  }
  if(phase==1){
+  if(n==3&&!capturedFirstFlight&&RewardPopup::ticks()>=RewardPopup::CardStart+3){
+   capturedFirstFlight=true;capture("first-flight");
+   reviewTrace(!RewardPopup::cards.empty()&&RewardPopup::cards[0].image?"PASS complete crew card front exists during its first flight":"FAIL delayed crew card front");return true;
+  }
   if(n==1&&!capturedDrop&&RewardPopup::ticks()>=12){capturedDrop=true;capture("chest-drop");return true;}
   if(n==1&&!capturedOpen&&RewardPopup::ticks()>=RewardPopup::OpenFrame+4){
    capturedOpen=true;capture("chest-open");
@@ -52,6 +56,7 @@ bool rewardRevealReview(){
    reviewTrace(RewardPopup::open()&&RewardPopup::ready()?"PASS skip reveals without dismissing rewards":"FAIL reveal skip");return true;
   }
   if(!RewardPopup::ready())return true;
+  reviewTrace(RewardPopup::manualScroll||RewardPopup::scroll==0?"PASS summary begins at complete first row":"FAIL summary clips first row");
   capture("complete");phase=2;return true;
  }
  if(phase==2){

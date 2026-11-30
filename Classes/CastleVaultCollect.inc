@@ -32,7 +32,7 @@ static bool pressed=false;
 static long long lastGold=0; static int lastGear=0,lastCrew=0;
 
 // 성이 생산한 재화는 전투 시작 바로 위에서 수령한다. 터치와 비행 시작점도 공유한다.
-inline Box box(){const float s=DX/640.f;const Box start=lobbyStart(layout());return {start.x,start.y+(int)(40*s),start.w,(int)(30*s)};}
+inline Box box(){const float s=DX/640.f;const Box start=lobbyEntryArea(layout());return {start.x,start.y+(int)(40*s),start.w,(int)(30*s)};}
 inline bool busy(){return age>=0;}
 inline float ease(float t){t=std::max(0.f,std::min(1.f,t));return t<.5f?4*t*t*t:1-std::pow(-2*t+2,3.f)/2;}
 inline int percent(){const long long cap=CastleIncomeCap();return cap>0?(int)std::min(100LL,CastleIncomeNow()*100/cap):0;}

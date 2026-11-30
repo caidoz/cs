@@ -13,13 +13,15 @@ args=parser.parse_args()
 runtime.EXE=root/'proj.win32/Debug.win32'/args.exe
 for height in (850,1408):
     folder=f'reward-reveal-{height}'
-    runtime.run(height,{'CS_REWARD_REVEAL_REVIEW':'1'},folder,'DONE reward reveal review',15 if height==850 else 14)
+    runtime.run(height,{'CS_REWARD_REVEAL_REVIEW':'1'},folder,'DONE reward reveal review',16 if height==850 else 15)
     log=(root/'output/item-series/runtime'/folder/'checks.log').read_text()
+    assert 'PASS complete crew card front exists during its first flight' in log,log
     assert 'PASS chest launches from enemy and opens before cards' in log,log
     assert log.count('PASS fixed card size independent of count')==4,log
     assert log.count('PASS confirm closes revealed rewards')==4,log
     assert 'PASS sample mixes all six native star tiers' in log,log
     assert 'PASS height-dependent scrolling' in log,log
+    assert log.count('PASS summary begins at complete first row')==4,log
     assert 'PASS skip reveals without dismissing rewards' in log,log
     if height==850:assert 'PASS drag returns to first row' in log,log
     print(f'PASS {height}: fixed native cards, responsive rows, mixed tiers, drag and confirmation',flush=True)

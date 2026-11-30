@@ -41,7 +41,7 @@ void main(){
  state->setUniformVec4("uUv",{rect.origin.x/tex->getPixelsWide(),rect.origin.y/tex->getPixelsHigh(),rect.size.width/tex->getPixelsWide(),rect.size.height/tex->getPixelsHigh()});
  state->setUniformVec4("uBounds",{b.origin.x,b.origin.y,b.size.width,b.size.height});
  state->setUniformVec4("uLight",{lobbyCampLightPosition.x,lobbyCampLightPosition.y,lobbyCampLightRadius,target->isFlippedX()?1.f:0.f});
- state->setUniformFloat("uFlicker",.70f+.12f*std::sin(lobbyCampLightTime*8.3f)+.08f*std::sin(lobbyCampLightTime*15.7f));
+ state->setUniformFloat("uFlicker",.70f+.035f*std::sin(lobbyCampLightTime*2.1f)+.02f*std::sin(lobbyCampLightTime*3.7f));
 }
 void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground){
  static cocos2d::GLProgram* program=nullptr;

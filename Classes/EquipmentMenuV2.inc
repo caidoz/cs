@@ -97,6 +97,7 @@ static void EquipmentMenuV2Draw()
  const int heroFeet=bodyTop-roomH/2-(int)(.26f*roomScale);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
  DrawPlayer(hero,frame/8%4,center,heroFeet,RIGHT,1.9f,false,false,true);
+ if(menuDepth==0&&!IsTutorialPlaying())GameDetailEntry(DetailHero,curHero,center-68,bodyTop-12,136,36);
  for(int i=0;i<EQUIP_NECK;++i){
   int sx=i<3?60:DX-60-slot, sy=bodyTop-12-(i%3)*((preview-156)/3);
   const ITEM& it=hero->equip[i];

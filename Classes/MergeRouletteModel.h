@@ -14,10 +14,11 @@
 #include <string>
 #include "BoardModel.h"
 #include "MonsterPartsModel.h"
+#include "FieldBattleModel.h"
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=16 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=17 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -84,7 +85,7 @@ struct Roster {
     bool has(int role,int star) const {return role>=0&&role<Roles&&star>=1&&star<=MaxLevel&&count[role][star]>0;}
     int first(int role,int star) const {return has(role,star)?crew[role][star][0]:-1;}
 };
-struct Shot { Block block; long long damage=0; int summonTurns=0; };
+struct Shot { Block block; long long damage=0; int summonTurns=0; long long dot=0; int dotTurns=0; };   //dot: 눈금 전투에서 맞은 적에게 남는 지속 피해
 struct Effects {
     int expose=0, inspire=1, skip=0;
     long long protect=0;   //이번 턴 판 위 방어구 블록 값의 합(표시·옛 목숨 모드용)
@@ -94,6 +95,26 @@ struct Effects {
     int dotTurns=0;
 };
 struct Run {
+    //---- 거리 눈금 전투 ----
+    //
+    //active 면 몬스터 한 마리 대신 0(성문)~8 눈금 위의 여러 적과 싸운다(FieldBattleModel.h). 꺼져 있으면
+    //(튜토리얼·공성전·성 방어·옛 시험) 아래의 단일 몬스터 규칙 그대로다. 켜진 동안 enemyHp 는 남은 적 전부의
+    //체력 합이라 "0 이면 처치" 가 그대로 통한다.
+    FieldBattle::State field;
+    //눈금 전투에서만 히어로가 쓰러져도 판이 이어진다. 장비는 멈추고 동료·대포는 계속 쓰며, 성문이 무너지면 진다.
+    bool resting=false;   //공성전: 이 편의 영웅이 쓰러졌다(성만 남았다). 저장하지 않는다
+    bool heroDown() const {return resting||(field.active&&lives<=0);}
+    void syncField() {
+        if(!field.active)return;
+        enemyHp=field.totalHp();enemyMax=std::max(std::max(1LL,enemyMax),enemyHp);
+    }
+    //지금 웨이브의 적을 눈금에 세운다. 성문 체력은 눈금 전투가 처음 켜질 때 채우고 웨이브 사이에는 그대로 간다.
+    void beginField(long long monsterHp,long long bossHp,long long attack,int defenseBonusPct) {
+        if(!field.active) {field.castleMax=field.castle=FieldBattle::State::castleFor(defenseBonusPct);}
+        field.begin(wave,monsterHp,bossHp,attack);
+        enemyAttack=std::max(1LL,attack);monsterNpc=-1;dot=0;dotTurns=skipTurns=0;enemyGuard=enemyGuardMax=0;
+        enemyMax=1;syncField();
+    }
     Shape shape;
     unsigned rng=1;
     int families[3]={Sword,Armor,Boots};
@@ -109,6 +130,8 @@ struct Run {
     void refillBattleEnergy(){battleEnergy=BattleEnergyMax;}
     // Settle the last action first: a kill or equipment can still refill supply.
     bool finishSupplies(){if(attacking||battleEnergy>0||lost)return false;lost=true;return true;}
+    //눈금 전투: 이번 행동에서 적을 잡았으면 번개를 다시 채운다.
+    bool fieldFed() const {return field.active&&field.kills>field.killMark;}
     long long lives=5, maxLives=5;
     bool realVitals=false;
     long long baseArmor=0,enemyAttack=1;
@@ -683,7 +706,8 @@ struct Run {
         if(b.family==Boots||b.family==Gloves) return s;
         if(DefensiveGear(b.family)) {
             const long long value=armorOf(b,st);
-            e.protect+=value;e.skip+=MergeBoard::ArmorSkipTurns(lv);
+            if(heroDown())return s;   //쓰러진 히어로의 장비는 아무것도 하지 않는다
+            e.protect+=value;if(!field.active)e.skip+=MergeBoard::ArmorSkipTurns(lv);   //눈금 전투의 지연은 대포의 밀기뿐이다
             if(st.realVitals)e.charge+=value;   //블록 값이 곧 턴당 회복량. 옛 목숨 모드는 통이 없다(세이브 검사와 맞춘다)
             if(lv==2)e.half=true;
             return s;
@@ -692,15 +716,22 @@ struct Run {
         if(b.family<Roles) {
             const CrewStats& c=st.crew[b.crew<0||b.crew>=64?0:b.crew];
             raw=c.power*MergeBoard::CrewMul(lv);trait=c.trait;summon=c.summon;
-            if(trait==Chill) {e.skip+=MergeBoard::ChillSkipTurns(lv);if(lv<=2)e.half=true;}
+            if(trait==Chill) {
+                if(field.active)raw+=raw*FieldRules::ChillBonusPct(lv)/100;   //눈금 전투: 늦추지 않고 더 아프게
+                else {e.skip+=MergeBoard::ChillSkipTurns(lv);if(lv<=2)e.half=true;}
+            }
             if(trait==Strike)raw+=raw*MergeBoard::StrikePct(lv)/100;
             if(trait==Volley)raw+=raw*MergeBoard::VolleyPct(lv)/100;   //적이 하나라 탄이 전부 한 놈에게
-        } else raw=std::max(st.weapon,b.ownedPower)*HeroGearPct/100*MergeBoard::GearMulOf(b.family-Sword,lv);   //히어로 검은 공격력의 300%
+        } else if(heroDown()) return s;
+        else raw=std::max(st.weapon,b.ownedPower)*HeroGearPct/100*MergeBoard::GearMulOf(b.family-Sword,lv);   //히어로 검은 공격력의 300%
         s.damage=raw*(100+e.expose)/100*e.inspire;e.inspire=1;
         if(b.family<Roles) {
             if(trait==Expose) e.expose+=MergeBoard::ExposePct(lv);
             if(trait==Inspire) e.inspire=MergeBoard::InspireMul(lv);
-            if(trait==Burn) {e.dot+=s.damage*MergeBoard::BurnPct(lv)/100;e.dotTurns=std::max(e.dotTurns,MergeBoard::BurnTurns(lv));}
+            if(trait==Burn) {
+                s.dot=s.damage*MergeBoard::BurnPct(lv)/100;s.dotTurns=MergeBoard::BurnTurns(lv);
+                e.dot+=s.dot;e.dotTurns=std::max(e.dotTurns,s.dotTurns);
+            }
             if(summon && lv>=5) s.summonTurns=3;
         }
         return s;
@@ -741,9 +772,15 @@ struct Run {
     bool attack(const Stats& st) {
         if(choosing || attacking || lost || board.empty()) return false;
         shots.clear(); nextShot=0; effects=Effects(); damageDone=0;counterResolved=false;
+        field.killMark=field.kills;
         // Persistent damage ticks on attack exchanges, never while arranging/spinning.
-        if(dotTurns>0) { enemyHp=std::max(0LL,enemyHp-dot); --dotTurns; }
-        for(auto& s:summons) { enemyHp=std::max(0LL,enemyHp-s.damage); --s.summonTurns; }
+        if(field.active) {   //지속 피해는 적마다 따로 돌고(enemyPhase), 소환수는 맨 앞 적을 친다
+            for(auto& s:summons) { field.gridHit(s.damage); --s.summonTurns; }
+            syncField();
+        } else {
+            if(dotTurns>0) { enemyHp=std::max(0LL,enemyHp-dot); --dotTurns; }
+            for(auto& s:summons) { enemyHp=std::max(0LL,enemyHp-s.damage); --s.summonTurns; }
+        }
         summons.erase(std::remove_if(summons.begin(),summons.end(),[](const Shot& s){return s.summonTurns<=0;}),summons.end());
         for(const Block& b:ordered())if(b.family!=Gloves)shots.push_back(evaluate(b,st,effects));
         attacking=true; settleGuard(); return true;
@@ -757,6 +794,7 @@ struct Run {
         if(choosing || attacking || lost || damage<=0) return false;
         shots.clear(); nextShot=0; effects=Effects(); damageDone=0;counterResolved=false;
         Shot s;s.block.family=-1;s.block.level=0;s.damage=damage;shots.push_back(s);
+        field.killMark=field.kills;
         attacking=true; settleGuard(); return true;
     }
     //판의 갑옷·투구·바지가 주는 보호를 effects 에 모은다. 공격 때는 evaluate 가 차례로
@@ -769,6 +807,12 @@ struct Run {
         if(!fireCannon(damage)) return false;
         gatherDefense(st); settleGuard(); return true;
     }
+    //눈금 전투의 포격: 줄을 고른다. area 면 그 줄 전부(밀지 않음), 아니면 맨 앞 하나(살아남으면 한 칸 밀림).
+    //적이 없는 줄에는 쏘지 않는다.
+    bool fireCannon(const Stats& st,long long damage,int row,bool area) {
+        if(!field.active||!field.frontOfRow(row)||!fireCannon(st,damage)) return false;
+        shots[0].block.x=row;shots[0].block.y=area?1:0;return true;
+    }
     //---- 턴 넘기기 ----
     //
     //돌리기도 한 턴이다. 공격 없이 적의 반격만 받는다. 공격과 같은 길(attacking →
@@ -776,6 +820,7 @@ struct Run {
     bool passTurn(const Stats& st) {
         if(choosing || attacking || lost) return false;
         shots.clear(); nextShot=0; damageDone=0; counterResolved=false;
+        field.killMark=field.kills;
         gatherDefense(st); settleGuard();
         attacking=true; passing=true; return true;
     }
@@ -784,6 +829,17 @@ struct Run {
         if(!attacking || enemyHp<=0 || nextShot>=(int)shots.size()) return false;
         Shot s=shots[nextShot++];
         damageDone+=s.damage;
+        if(field.active) {
+            field.events.clear();
+            if(s.block.family<0) {
+                const FieldBattle::Enemy* nearest=field.front();
+                const int row=s.block.x>=0?s.block.x:nearest?nearest->row:0;
+                field.cannon(row,s.damage,s.block.y==1);
+            } else if(!(heroDown()&&s.block.family>=Roles)) field.gridHit(s.damage,s.dot,s.dotTurns);
+            syncField();
+            if(s.summonTurns>0) summons.push_back(s);
+            return true;
+        }
         long long dmg=s.damage;
         if(monsterNpc>=0)dmg=MonsterParts::incomingDamage(dmg,monsterLoadout());
         if(s.block.family<0) {   //대포: 방어막은 두 배로 깎고, 남은 몫만 체력으로
@@ -795,7 +851,16 @@ struct Run {
         if(s.summonTurns>0) summons.push_back(s);
         return true;
     }
+    //눈금 전투의 적 차례: 아군의 행동이 다 끝난 뒤 한 번. 반격 대신 전진·성문 공격·고정형 능력이 돈다.
+    bool fieldTurnPending() const {return field.active&&attacking&&nextShot>=(int)shots.size()&&enemyHp>0&&!counterResolved;}
+    bool fieldTurn() {
+        if(!fieldTurnPending())return false;
+        field.events.clear();
+        long long g=guard,h=lives;field.enemyPhase(g,h,effects.half);guard=g;lives=h;
+        counterResolved=true;syncField();return true;
+    }
     bool shouldCounterattack() const {
+        if(field.active)return false;
         return attacking&&nextShot==(int)shots.size()&&enemyHp>0&&!counterResolved&&skipTurns+effects.skip<=0;
     }
     //---- 반격이 얼마나 들어오는가 ----
@@ -803,7 +868,7 @@ struct Run {
     //실제 수치(realVitals)에서는 방어막 통(guard)이 먼저 받고 남은 것이 체력으로 간다 -
     //본편 3-2 와 같은 규칙이다. 옛 다섯 목숨 모드는 "보호 1 = 한 방" 그대로.
     long long counterHit() const {
-        if(enemyHp<=0||skipTurns+effects.skip>0)return 0;
+        if(field.active||enemyHp<=0||skipTurns+effects.skip>0)return 0;
         long long hit=enemyAttack*(BossTier(wave)?2:1);
         if(monsterNpc>=0)hit=MonsterParts::attackDamage(hit,monsterLoadout());
         if(effects.half)hit=(hit+1)/2;
@@ -826,7 +891,29 @@ struct Run {
         takeCounter();counterResolved=true;
         return true;
     }
+    int finishField() {
+        if(!attacking || (enemyHp>0 && nextShot<(int)shots.size())) return 0;
+        fieldTurn();
+        const bool onlyPass=passing&&enemyHp>0;
+        int hearts=0, extraSpins=0;
+        if(!onlyPass&&!heroDown()) for(const Shot& s:shots) if(s.block.family==Boots) {
+            hearts+=MergeBoard::NeckHearts(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
+        }
+        if(fieldFed()) {refillBattleEnergy();field.killMark=field.kills;}
+        if(enemyHp>0) {if(!heroDown())chargeGuard();}
+        else {
+            reward+=10LL*(stage+1)*(BossTier(wave)?10:1);
+            if(++wave==WavesPerStage) {wave=0;++stage;lives=maxLives;guard=guardMax;field.castle=field.castleMax;}   //성을 넘기면 히어로와 성문이 다 찬다
+            else if(!heroDown())chargeGuard();
+            field.enemies.clear();summons.clear();dot=0;dotTurns=skipTurns=0;
+        }
+        shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
+        if(!onlyPass)spins=std::min(100,SpinLimit+extraSpins);
+        lost=field.castle<=0;
+        return hearts;
+    }
     int finish() {
+        if(field.active)return finishField();
         if(!attacking || (enemyHp>0 && nextShot<(int)shots.size())) return 0;
         if(passing && enemyHp>0) {
             //턴만 넘긴 것: 반격만 정산한다. 돌리기 횟수·보상·지속 피해는 그대로.
@@ -883,6 +970,8 @@ struct Run {
         o<<' '<<guard<<' '<<guardMax<<' '<<effects.charge;   //v11: 방어막 통 (v13: 최대치 = 체력×ShieldPct, 장비는 회복)
         o<<' '<<monsterNpc<<' '<<monsterActionTurn<<' '<<passing; //v12: action cycle and spin counter turns
         o<<' '<<battleEnergy; //v15: local battle supply, separate from admission energy
+        //v17: 거리 눈금 전투. 꺼져 있으면 아무것도 덧붙이지 않는다.
+        if(field.active){field.encode(o);for(const Shot& s:shots)o<<' '<<s.dot<<' '<<s.dotTurns;}
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -891,7 +980,7 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
@@ -937,15 +1026,20 @@ struct Run {
         auto sorted=r.ordered();
         // Accept both old saves containing glove turns and new passive-only gloves.
         if(count!=(int)sorted.size())sorted.erase(std::remove_if(sorted.begin(),sorted.end(),[](const Block& b){return b.family==Gloves;}),sorted.end());
+        bool cannonShot=false;
         for(int i=0;i<count;++i) {
             Shot s;if(!(in>>s.block.family>>s.block.level>>s.block.crew>>s.block.x>>s.block.y>>s.damage>>s.summonTurns)
                 ||s.damage<0||s.damage>1000000000000000LL||s.summonTurns<0||s.summonTurns>3)return false;
+            if(count==1&&s.block.family==-1) {   //날아가는 중인 포탄 한 발
+                if(s.block.level!=0||s.block.x<-1||s.block.x>FieldRules::MapLength||s.block.y<-1||s.block.y>1)return false;
+                cannonShot=true;r.shots.push_back(s);continue;
+            }
             if(i>=(int)sorted.size())return false;
             const Block& b=sorted[i];
             if(s.block.family!=b.family||s.block.level!=b.level||s.block.crew!=b.crew||s.block.x!=b.x||s.block.y!=b.y)return false;
             s.block=b;r.shots.push_back(s);
         }
-        if(r.attacking?((count!=(int)sorted.size()&&!(version>=12&&count==0))||r.choosing||r.lost):(count!=0||r.nextShot!=0))return false;
+        if(r.attacking?((count!=(int)sorted.size()&&!cannonShot&&!(version>=12&&count==0))||r.choosing||r.lost):(count!=0||r.nextShot!=0))return false;
         if(version>=9&&!(in>>r.counterResolved))return false;
         if(version>=10) {
             if(!(in>>r.realVitals>>r.baseArmor>>r.enemyAttack)||r.baseArmor<0||r.baseArmor>1000000000000000LL||r.enemyAttack<1||r.enemyAttack>1000000000000000LL)return false;
@@ -967,13 +1061,23 @@ struct Run {
             if(!(in>>r.monsterNpc>>r.monsterActionTurn>>r.passing)||r.monsterActionTurn<0||r.monsterActionTurn>1000000
                ||(r.monsterNpc!=-1&&!MonsterParts::enemy(r.monsterNpc)))return false;
             r.monsterStage=r.stage;r.monsterWave=r.wave;
-            if(r.passing?(!r.attacking||count!=0||r.nextShot!=0):(r.attacking&&count!=(int)sorted.size()))return false;
+            if(r.passing?(!r.attacking||count!=0||r.nextShot!=0):(r.attacking&&count!=(int)sorted.size()&&!cannonShot))return false;
         }
-        if(r.counterResolved&&(!r.attacking||r.nextShot!=count||r.enemyHp<=0))return false;
         if(version>=15&&(!(in>>r.battleEnergy)||r.battleEnergy<0||r.battleEnergy>BattleEnergyMax))return false;
+        in>>std::ws;
+        if(version>=17&&!in.eof()) {
+            if(!r.field.decode(in)||!r.field.active)return false;
+            for(Shot& s:r.shots)if(!(in>>s.dot>>s.dotTurns)||s.dot<0||s.dot>1000000000000000LL||s.dotTurns<0||s.dotTurns>100)return false;
+        }
+        if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.enemyHp<=0)))return false;
         in>>std::ws;if(!in.eof()) return false;
-        if(r.lost&&r.lives>0&&r.battleEnergy>0)return false;
-        if(r.lives==0&&!r.lost&&!(r.attacking&&r.counterResolved))return false;
+        if(r.field.active) {
+            if(r.lost&&r.field.castle>0&&r.battleEnergy>0)return false;
+            if(r.field.castle==0&&!r.lost&&!r.attacking)return false;
+        } else {
+            if(r.lost&&r.lives>0&&r.battleEnergy>0)return false;
+            if(r.lives==0&&!r.lost&&!(r.attacking&&r.counterResolved))return false;
+        }
         int passiveBefore=0;
         for(int i=0;i<r.nextShot;++i)if(r.shots[i].block.family==Gloves)++passiveBefore;
         r.shots.erase(std::remove_if(r.shots.begin(),r.shots.end(),[](const Shot& shot){return shot.block.family==Gloves;}),r.shots.end());

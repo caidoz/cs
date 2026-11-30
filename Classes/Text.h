@@ -3752,7 +3752,7 @@ const char* const textId[] = {
 	"bg13_boss",
 	"bg13_boss_fx",
 
-	"stage_sd3d_v2/region-14-far",
+	"demon_realm_castle",
 	"stage_sd3d_v2/region-14-mid",
 	"stage_sd3d_v2/region-14-rail",
 	"bg14_boss",
@@ -4090,6 +4090,8 @@ const char* const textId[] = {
 	"monster_parts-atlas-1",
 #include "PortraitAssetNames.inc"
 #include "CastleInteriorPartNames.inc"
+	"portrait-castle-20",
+	"portrait-castle-interior-20",
 
 
 	"인벤토리",//TEXT_GAMEMENU_SINGLEINVEN

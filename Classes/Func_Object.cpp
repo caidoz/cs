@@ -779,7 +779,8 @@ void DrawObj(OBJECT* pObj)
 #endif
 }
 
-void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, float rotation, bool center, bool shadow)
+void DrawPlayer(OBJECT* pObj,int motion,int x,int y,int dirF,float zoom,float rotation,bool center,bool shadow){DrawPlayer(pObj,motion,x,y,dirF,zoom,rotation,center,shadow,false);}
+void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, float rotation, bool center, bool shadow, bool hideWeapon)
 {
 	// All hero render paths (including the lobby pass) preview the selected weapon.
 	struct PreviewWeaponScope {
@@ -945,6 +946,7 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
 		const unsigned short* ucPtr;
 
 		fixedImg = *cPtr;
+        if(hideWeapon&&((pObj->cmf==ROBIN&&fixedImg>=IMG_C0_108&&fixedImg<IMG_C0_110)||(pObj->cmf==DIANA&&fixedImg>=IMG_C1_94&&fixedImg<IMG_C1_96)||(pObj->cmf==MAXX&&fixedImg>=IMG_C2_82&&fixedImg<IMG_C2_84))){cPtr+=4;--i;continue;}
 		type = *(cPtr + 3);
 
 		if (swordSprite && (fixedImg == IMG_C0_108 || fixedImg == IMG_C0_109)) {

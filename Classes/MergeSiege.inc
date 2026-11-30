@@ -27,7 +27,7 @@ Stats foeStats;
 OBJECT foeHero;
 ITEM foeEquipment[GearCount][MaxLevel];
 const ITEM* foeGear=&foeEquipment[0][0];
-int castle=9;            //무대가 되는 상대의 성(0~9)
+int castle=9;            //무대가 되는 상대의 성. 시작할 때 내 성과 같은 단계로 맞춘다
 int refRows=0;           //성 크기를 못 박는 기준 줄 수(내 성의 판)
 int region=-1;           //원경. 상대가 가는 지역(세이브에서 받는다). -1 이면 성 번호로
 int foeCostumeLevels[GearCount]={};
@@ -37,6 +37,31 @@ bool swapped=false;      //true 면 run 이 상대의 런이다
 int timer=0,turnNo=0,aiSpins=3,spinsDone=0;
 bool actedThisTurn=false;   //이번 턴에 하단 버튼을 한 번 눌렀는가 (하트 하나 = 한 번)
 long long foeDamage=0;
+//차례 알림(drawBanner)의 시계
+int bannerAge=1000;bool bannerMine=true;
+enum { BannerIn=10, BannerOut=40, BannerEnd=52 };
+void showTurn(bool mine){bannerMine=mine;bannerAge=0;}
+//---- 영웅과 성 ----
+//
+//한 편의 체력은 하나의 값(영웅 몫 + 성 몫)이다. 영웅 몫이 먼저 깎이고, 다 깎이면 영웅이 쓰러진 뒤
+//성이 맞는다. 성이 0 이면 진다. 쓰러진 영웅의 장비는 쉬고 동료와 포는 계속 친다(눈금 전투와 같다).
+long long heroMax=1,castleMax=1;
+long long sideHp(bool mine){return std::max(0LL,(long long)(mine?(swapped?run.enemyHp:run.lives):(swapped?run.lives:run.enemyHp)));}
+long long heroHp(bool mine){return std::max(0LL,sideHp(mine)-castleMax);}
+long long castleHp(bool mine){return std::min(castleMax,sideHp(mine));}
+bool down(bool mine){return heroHp(mine)<=0;}
+void markFallen(){run.resting=down(!swapped);foe.resting=down(swapped);}
+void drawFallen(int x,int ground){
+    const float s=DX/640.f;const int y=ground+(int)(4*s),n=(int)(8*s);
+    mergeRect(x-n/2,y+(int)(42*s),n,(int)(40*s),0xB8C2CC);mergeRect(x-(int)(15*s),y+(int)(32*s),(int)(30*s),n,0xB8C2CC);
+    label(u8"쓰러짐",x,y+(int)(66*s),.5f,0xFFC9BE);
+}
+//두 편의 성 칸. 아래 영웅 칸 바로 위에 좌우 대칭으로 선다.
+void drawCastleGauges(const Layout& l){
+    const float s=l.scale;const int top=l.arenaBottom+l.plateH+(int)(4*s),w=DX/2-(int)(32*s);
+    portraitStat({(int)(24*s),top,w,l.plateH},3,castleHp(true),castleMax,false);
+    portraitStat({DX/2+(int)(8*s),top,w,l.plateH},3,castleHp(false),castleMax,true);
+}
 enum Step{Idle,Pulling,Spinning,Dragging,Pressing,Attacking};
 Step step=Idle;
 ChoiceKind selectedAction=ChoiceSpin;
@@ -94,9 +119,8 @@ void dressFoe(){
         //성주도 맨몸으로 시작해 판의 블록대로 입는다(updateHeroCostume). 수치는 끼고 있는 총 기준.
         std::memset(&foeHero.equip[slots[g]],0,sizeof(ITEM));foeHero.equip[slots[g]].type=EMPTY;foeHero.equipImg[slots[g]]=0;
     }
-    ITEM gun;MakeItem(&gun,ITEM_GUN,lv,grade,std::min(34,castle*2+2),0);
+    //표본 상대의 수치는 나와 같다. 총 그림만 성 단계를 따른다.
     foeStats=stats;
-    foeStats.weapon=std::max(20LL,std::min(GetEquipPower(&gun,lv),100000000LL));
     for(int g=0;g<GearCount;++g)foeCostumeLevels[g]=0;
 }
 void reset(){
@@ -114,30 +138,44 @@ void begin(){
     siegeActive=false;siegeHullStage=-1;
     MergeRouletteBegin(false);
     if(!active)return;
+    run.field=FieldBattle::State();   //공성전은 성 대 성이다. 거리 눈금을 쓰지 않는다.
     reset();
+    //상대 성은 내 성과 같은 단계다. 더 센 성이면 포 배율 차이로 첫 상대 턴에 판이 끝난다.
+    castle=std::max(0,std::min(18,run.stage));
     siegeActive=true;siegeHullStage=castle;refRows=run.shape.height;
+    //성문에서 나오는 연출은 공성전에 없다. 다 나온 것으로 두지 않으면 히어로가 숨고 입력이 계속 막힌다.
+    resetCastleSorties(true);
     //표본 상대는 다른 지역을 가고 있다고 본다(성 번호에서 한 바퀴 뒤). 실데이터가 오면 그 값.
     region=(castle+5)%STAGEBG_REGION_CNT;
     dressFoe();
-    //상대 판은 상대 성의 칸이다(10성 48칸). 상대 턴에 판이 커지는 것이 맞다 -
-    //큰 성은 칸이 많다. 실제 상대 데이터가 오면 loadFoe().
-    foe.roster=&roster;foe.rng=((unsigned)MC_knlCurrentTimeStamp()*2654435761u)|1;
-    foe.stage=castle;foe.setShape(castleShape(castle));
+    //상대 판은 내 판과 같은 크기다(상대 성이 내 성과 같은 단계). 실제 상대 데이터가 오면 loadFoe().
+    foe.roster=&roster;foe.rng=review?987654321u:((unsigned)MC_knlCurrentTimeStamp()*2654435761u)|1;
+    foe.stage=castle;foe.setBattleShape(castle);   //두 판의 칸 수와 모양이 같다
     refRows=std::max(run.shape.height,foe.shape.height);
     foe.start(pool,treeWeights);
-    //체력은 양쪽이 제 것을 쓴다. 나는 히어로의 실제 체력·방어(MergeRouletteBegin 의
-    //setVitals 그대로), 성주는 그 성 몬스터 한 마리의 세 배 - 공격 서너 번이 오간다.
-    //성주의 기본 방어는 그 체력의 5%. 판 위 갑옷 블록 몫은 guardOf 가 따로 더한다.
+    //리뷰: 상대의 첫 차례에 끌어 합치기가 반드시 나오게 같은 블록을 하나 더 놓는다.
+    if(review&&!foe.board.empty()){foe.tray.push_back(foe.board.front());foe.autoPlace(0);}
+    //양쪽 성 체력은 같다 - 시작 판의 공격(둘 중 센 쪽)에서 뽑아 공격이 여러 번 오간다.
+    //히어로의 실제 체력을 쓰면 판 하나의 공격이 체력의 수십 배라 첫 턴에 끝난다.
+    //기본 방어는 그 공격의 1/5. 판 위 갑옷 블록 몫은 guardOf 가 따로 더한다.
     //내 체력(run.lives)이 내 성, run.enemyHp 가 상대 성. 맞바꾸면 반대가 된다.
-    const long long pool=hpFor(castle,0)*3,foeArmor=pool/20;
+    //이기려면 상대의 성까지 무너뜨려야 하므로 체력은 영웅 몫(공격의 10배)에 성 몫을 더한 값이다.
+    //성 몫은 눈금 전투의 성문처럼 방어 시설이 키운다.
+    const long long hit=std::max(std::max(1LL,(long long)stats.weapon*Run::HeroGearPct/100),
+        std::max((long long)run.preview(stats),(long long)foe.preview(foeStats)));
+    const long long heroPart=hit*10,castlePart=heroPart*(100+CastleTeamBonus(2))/100;
+    const long long pool=heroPart+castlePart,foeArmor=hit/5;
+    heroMax=heroPart;castleMax=castlePart;
     foeStats.heroHealth=pool;foeStats.heroArmor=foeArmor;
+    stats.heroHealth=pool;stats.heroArmor=foeArmor;
+    run.setVitals(pool,foeArmor);run.lives=run.maxLives;run.guard=run.guardMax;
     run.enemyHp=run.enemyMax=pool;run.enemyAttack=0;
     foe.setVitals(pool,foeArmor);foe.lives=pool;foe.enemyHp=foe.enemyMax=run.maxLives;foe.enemyAttack=0;
     run.enemyGuard=run.enemyGuardMax=guardOf(foe,foeStats);
     heroHealthDisplay=MergeCombat::AnimatedValue();heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);
     enemyHealthDisplay=MergeCombat::AnimatedValue();enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
     turnNo=1;phase=4;   //내 시작 뽑기가 끝나면 상대 것을 보여 준다
-    message="공성전 · 다이애나의 성에 올라탔다";messageTime=3;
+    message="";messageTime=0;bannerAge=1000;
 }
 //---- 상대의 손 ----
 bool findMerge(int& from,int& tx,int& ty){
@@ -149,6 +187,8 @@ bool findMerge(int& from,int& tx,int& ty){
     return false;
 }
 void handTo(const Box& b){handVisible=true;handX=b.x+b.w*.5f;handY=b.y-b.h*.5f;}
+//번개는 턴마다 가득 찬다. 한 판에 다섯 번만 누를 수 있으면 승부가 나기 전에 멈춘다.
+void refillTurnEnergy(){run.battleEnergy=Run::BattleEnergyMax;heartDisplay=run.battleEnergy;refillPending=false;refillElapsed=-1.f;}
 //---- 턴 넘기기 ----
 //
 //하트 하나가 행동 하나다. 돌리기든 공격이든 하단 버튼을 한 번 누르면 턴이
@@ -157,20 +197,23 @@ void startFoeTurn(){
     foe.lives=run.enemyHp;   //상대 성 체력을 상대 런에도 맞춰 둔다
     const long long myGuard=guardOf(run,stats);
     swapSides();phase=1;step=Idle;actedThisTurn=false;timer=0;run.spins=std::max(1,run.spins);
+    expanded=false;
+    refillTurnEnergy();
     run.enemyGuard=run.enemyGuardMax=myGuard;   //이제 치는 쪽은 상대, 맞는 쪽은 나
-    message="상대 턴";messageTime=2;
+    message="";messageTime=0;showTurn(false);
 }
 //상대 턴이 끝났다(공격했으면 damage, 돌렸으면 0). 내 성 체력은 (맞바꾼) run.enemyHp 에 있다.
 void endFoeTurn(long long damage){
     foeDamage=damage;
     const long long myPool=run.enemyHp;
     swapSides();
-    run.lives=myPool;phase=0;++turnNo;step=Idle;handVisible=false;
+    run.lives=myPool;phase=0;++turnNo;step=Idle;handVisible=false;timer=0;
+    refillTurnEnergy();
     run.enemyGuard=run.enemyGuardMax=guardOf(foe,foeStats);   //상대가 제 턴에 갑옷을 바꿨을 수 있다
     heroHealthDisplay=MergeCombat::AnimatedValue();heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);
-    if(run.lives<=0){run.lives=0;run.lost=true;message="성에서 밀려났습니다";}
-    else{char text[96];std::snprintf(text,sizeof(text),damage>0?"%d턴 · 상대 공격 %lld · 내 차례":"%d턴 · 상대가 돌렸다 · 내 차례",turnNo,damage);message=text;}
-    messageTime=3;
+    if(run.lives<=0){run.lives=0;run.lost=true;}
+    message="";messageTime=0;
+    if(!run.lost)showTurn(true);
 }
 //내 돌리기 결과가 판에 다 앉았다(착지 비행 끝, 또는 트레이를 손으로 다 놓음) - 턴을 넘긴다.
 void afterMySpin(){
@@ -181,7 +224,7 @@ void afterMySpin(){
 void afterAttack(bool killed){
     if(!swapped){
         foe.lives=run.enemyHp;
-        if(killed){phase=2;message="공성 승리! 성 함락";messageTime=5;run.spins=0;run.tray.clear();PlayMusic(M_POWERUP);return;}
+        if(killed){phase=2;timer=0;message="";messageTime=0;run.spins=0;run.tray.clear();PlayMusic(M_POWERUP);return;}
         startFoeTurn();
         return;
     }
@@ -190,9 +233,9 @@ void afterAttack(bool killed){
 }
 //---- 매 프레임. 틱을 막지 않는다(릴·착지·공격은 틱이 돌린다) ----
 bool advance(){
-    ++timer;
-    if(phase==4){if(!introActive()){swapSides();introElapsed=0.f;phase=3;message="상대의 시작 뽑기";messageTime=2;}return false;}
-    if(phase==3){if(!introActive()){swapSides();phase=0;message="내 차례";messageTime=2;}return false;}
+    ++timer;++bannerAge;markFallen();
+    if(phase==4){if(!introActive()){swapSides();introElapsed=0.f;phase=3;showTurn(false);}return false;}
+    if(phase==3){if(!introActive()){swapSides();phase=0;showTurn(true);}return false;}
     if(phase!=1)return false;
     const Layout l=layout();
     switch(step){
@@ -213,6 +256,7 @@ bool advance(){
         else {
             selectedAction=chooseAction(run.preview(stats),cannonShell(),run.enemyHp,run.enemyGuard,
                 !run.board.empty()&&run.boardResolved(),run.canSpin(),run.random(100));
+            if(review&&turnNo==1&&run.canSpin())selectedAction=ChoiceSpin;   //리뷰: 상대의 첫 차례는 돌리기
             handTo(selectedAction==ChoiceSpin?l.spin:selectedAction==ChoiceCannon?l.cannon:l.attack);
             timer=0;step=selectedAction==ChoiceSpin?Pulling:Pressing;
         }
@@ -245,7 +289,7 @@ bool advance(){
         if(timer>=18){
             handVisible=false;
             const bool fired=selectedAction==ChoiceCannon?run.fireCannon(stats,cannonShell()):run.attack(stats);
-            if(fired){actedThisTurn=true;action=CombatAction();enemyTurn=EnemyTurn();animation=1;message=selectedAction==ChoiceCannon?"상대 포격!":"상대 공격!";messageTime=2;step=Attacking;}
+            if(fired){actedThisTurn=true;action=CombatAction();enemyTurn=EnemyTurn();animation=1;message="";messageTime=0;step=Attacking;}
             else endFoeTurn(0);
         }
         return false;
@@ -263,50 +307,86 @@ bool tapPanel(float x,float y){
 }
 //---- 그리기 ----
 //몬스터 자리의 사람. 평소엔 성주, 맞바꾼 동안엔 내 히어로가 여기 선다.
+//
+//치지 않는 편도 판의 동료가 제 영웅 뒤에 그대로 서 있다(차례에 따라 사라지지 않는다).
+void drawGuardCrew(int ex,int ey,float z,int dir){
+    const float s=DX/640.f;
+    std::vector<int> crew;for(const auto& b:foe.board)if(b.family<Roles&&b.crew>=0&&b.crew<64)crew.push_back(b.crew);
+    const int n=(int)crew.size(),behind=dir==RIGHT?-1:1;if(!n)return;
+    const float gap=MergeCombat::DeckGap*s,room=(behind<0?ex-30*s:DX-30*s-ex)-gap;
+    const float step=n>1?std::min(gap,std::max(0.f,room)/(n-1)):gap;
+    for(int k=n-1;k>=0;--k){
+        const int npc=crewData[crew[k]*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+        if(cmf<0||cmf>=MAXCMF)continue;
+        if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+        const int x=ex+behind*(int)(gap+k*step),idle=crewIdleMotion(crew[k],ticks/6+k*3);
+        drawDeckShadow(cmf,x,ey,z);
+        DrawCmfDetail(cmf,idle>=0?idle:crewPos[npc*5],x,ey,dir,z,0,false);
+    }
+}
 void drawFoe(const Layout& l,int ex,int ey){
     const float s=l.scale;
-    const float z=std::max(.35f*s,std::min(.82f*s,(DY-ey-8*s)/80.f))*1.5f;
+    const float z=siegeActorZoom();
+    markFallen();
     //DrawPlayer 의 dirF 는 몸만 돌리고 무기 그림은 객체의 dirX/dirF 를 본다 - 둘 다 맞춘다.
     foeHero.dirX=foeHero.dirF=swapped?RIGHT:LEFT;
     //다이애나의 쉬는 동작은 16장이 매 틱 바뀌어 떨려 보인다. 반 속도로 돌린다.
     const int motion=heroNeutralMotion(foeHero,2),direction=swapped?RIGHT:LEFT;
-    DrawPlayer(&foeHero,motion,ex,ey,direction,z,0,false,true);
-    const auto body=heroTorsoPoint(foeHero,motion,ex,ey,direction,z);
-    enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;enemyBodyKnown=true;
-    label(swapped?"내 히어로":"성주 디아나",ex,ey-(int)(6*s),.42f,0xFFD0D0);   //발밑. 몸에 겹치지 않게
+    drawGuardCrew(ex,ey,z,direction);
+    const bool defenderMine=swapped,fallen=down(defenderMine);
+    if(!fallen){
+        DrawPlayer(&foeHero,motion,ex,ey,direction,z,0,false,true);
+        const auto body=heroTorsoPoint(foeHero,motion,ex,ey,direction,z);
+        enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;
+    }else{
+        drawFallen(ex,ey);
+        //영웅이 쓰러진 뒤의 공격은 성을 친다. 내 성은 화면 밖이라 쓰러진 자리로 받는다.
+        if(!defenderMine){const Box hull=portraitCastleBox(l);enemyBodyX=std::min(DX-(int)(60*s),hull.x+(int)(70*s));enemyBodyY=ey+(int)(110*s);}
+        else{enemyBodyX=ex;enemyBodyY=ey+(int)(40*s);}
+    }
+    enemyBodyKnown=true;
+    //머리와 피해 숫자 위. 발밑은 아래 수치 칸과 겹친다. 차례 알림이 지나가는 동안은 겹치므로 숨긴다.
+    if(bannerAge>=BannerEnd)label(swapped?"내 히어로":"상대 성주",ex,ey+(int)(158*s),.46f,0xFFD0D0);
 }
 void drawBoardAt(const Run& r,int bx,int by,int cell){
     const ITEM* keep=gearTableOverride;
     gearTableOverride=swapped?nullptr:foeGear;   //foe 변수에 든 쪽의 장비 라인
+    //상대의 판은 붉은 칸이다. 블록은 아군 판과 같은 카드(등급 테두리·그림·별)로 놓는다.
+    const bool tint=enemyBoardTint;enemyBoardTint=!swapped;   //foe 변수에는 지금 치지 않는 쪽의 런이 있다
+    const int gap=std::max(1,cell/32);
     for(int row=0;row<r.shape.height;++row)for(int col=0;col<r.shape.width;++col)
-        if(r.shape.contains(col,row))padArt((row+col)%2,{bx+col*cell,by-row*cell,cell,cell});
+        if(r.shape.contains(col,row))portraitTile(inset({bx+col*cell,by-row*cell,cell,cell},gap),0);
+    enemyBoardTint=tint;
     for(const Block& b:r.board)drawBlock(b,{bx+b.x*cell,by-b.y*cell,Wide(b)*cell,Tall(b)*cell});
     gearTableOverride=keep;
 }
 void drawFoeBoard(const Layout& l){
     const float s=l.scale;
     if(topBoardPanel()){
-        //긴 화면: 머리글 아래 하늘에 붙박이로. 터치로 펼칠 것 없이 늘 보인다.
-        const int cell=topPanelCell();
+        //긴 화면: 위는 늘 상대의 판, 아래는 늘 내 판이다. 치는 쪽의 판은 본 그리기(l.board)가
+        //그 자리에 그리고, 여기서는 위의 틀·이름과 쉬는 쪽의 판을 그린다.
+        const int cell=l.cell;   //아래 판과 같은 칸 크기
         const int bw=cell*foe.shape.width,bh=cell*foe.shape.height;
-        const int bx=(DX-bw)/2,by=topPanelTop()-(int)(48*s);   //공성전 머리글 아래
-        panelBox={bx-(int)(8*s),by+(int)(8*s),bw+(int)(16*s),bh+(int)(50*s)};
+        const int bx=(DX-bw)/2,top=topPanelTop();
+        panelBox={bx-(int)(8*s),top+(int)(8*s),bw+(int)(16*s),bh+(int)(58*s)};
         SetAlpha(28);panel(panelBox,0x1E2433,0x61718C);SetAlpha(32);
-        drawBoardAt(foe,bx,by,cell);
-        char text[96];std::snprintf(text,sizeof(text),"%s · 예상 피해 %lld",swapped?"내 판":"디아나의 판",(long long)foe.preview(swapped?stats:foeStats));
-        boxLabel(text,bx+bw/2,by-bh-(int)(6*s),panelBox.w-(int)(16*s),0xFFE6C0);
+        const Run& theirs=swapped?run:foe;const Stats& power=swapped?stats:foeStats;
+        char text[96];std::snprintf(text,sizeof(text),"상대의 판 · 예상 피해 %lld",(long long)theirs.preview(power));
+        boxLabel(text,bx+bw/2,top-bh-(int)(14*s),panelBox.w-(int)(16*s),0xFFE6C0);   //상대 차례의 판 테두리 아래
+        if(!swapped){drawBoardAt(foe,bx,top,cell);return;}
+        //상대 차례: 아래에는 내 판(foe 변수에 든 쪽)이 그대로 남는다.
+        const int mine=PortraitGame::battle(DX,DY,foe.shape.height,foe.shape.width).boardBottom+bh;
+        portraitSkin(0,{bx-(int)(8*s),mine+(int)(8*s),bw+(int)(16*s),bh+(int)(16*s)});
+        drawBoardAt(foe,bx,mine,cell);
         return;
     }
-    const int cell=std::max(5,(int)(l.cell*.22f));
-    const int bw=cell*foe.shape.width,bh=cell*foe.shape.height;
-    const int plateH=l.plateH;   //유닛 패와 같은 높이(세 단)
-    const int bx=DX-bw-(int)(8*s),by=l.ground-l.plateDrop+plateH+(int)(36*s)+bh;
-    panelBox={bx-(int)(5*s),by+(int)(5*s),bw+(int)(10*s),bh+(int)(42*s)};
-    SetAlpha(26);
-    panel(panelBox,0x1E2433,0x61718C);
-    boxLabel(swapped?"내 판":"상대 판",bx+bw/2,by-bh-(int)(4*s),panelBox.w-(int)(8*s),0xFFE6C0);
-    drawBoardAt(foe,bx,by,cell);
-    SetAlpha(32);
+    //낮은 화면: 아래 판과 같은 크기의 판은 설 자리가 없고, 줄여 놓으면 사람과 수치 칸을 가린다.
+    //단추 하나만 두고 누르면 같은 크기로 펼친다. 상대 턴에는 아래 판이 상대의 것이라 단추가 없다
+    //(내 판은 내 차례에 늘 아래에 보인다).
+    if(swapped){panelBox={0,0,0,0};expanded=false;return;}
+    panelBox={DX-(int)(184*s),DY-(int)(58*s),(int)(170*s),(int)(46*s)};
+    DrawUiRaisedButton(panelBox.x,panelBox.y,panelBox.w,panelBox.h,RaisedButton::Red);
+    buttonBoxText("상대 판 보기",panelBox.x+panelBox.w/2,panelBox.y-(int)(9*s),panelBox.w-(int)(16*s),0xFFF2E0);
 }
 //펼친 판: 내 판 위에 같은 칸 크기로. 내 블록이 그려진 뒤에 불러야 덮인다(MergeRouletteDraw 끝).
 void drawExpanded(const Layout& l){
@@ -314,38 +394,61 @@ void drawExpanded(const Layout& l){
     const float s=l.scale;
     const int big=l.cell,gw=big*foe.shape.width,gh=big*foe.shape.height;
     const int gx=(DX-gw)/2,gy=std::max(l.board.y-(l.board.h-gh)/2,l.slot.y+(int)(60*s)+gh);
-    SetAlpha(30);MemRect(0,0,DX,DY,0x000000);SetAlpha(32);
-    panel({gx-(int)(10*s),gy+(int)(10*s),gw+(int)(20*s),gh+(int)(52*s)},0x1E2433,0xFFC966);
-    char text[96];std::snprintf(text,sizeof(text),"%s · %d칸 · 예상 피해 %lld",swapped?"내 판":"디아나의 판",foe.shape.width*foe.shape.height,(long long)foe.preview(swapped?stats:foeStats));
-    label(text,DX/2,gy-gh-(int)(8*s),.5f,0xFFE6C0);
+    SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(32);   //뒤를 어둡게 눌러 펼친 판만 보이게 한다
+    const int pw=std::max(gw+(int)(20*s),(int)(440*s));
+    panel({(DX-pw)/2,gy+(int)(44*s),pw,gh+(int)(94*s)},0x1E2433,0xFFC966);
+    char text[96];std::snprintf(text,sizeof(text),"%s · %d칸 · 예상 피해 %lld",swapped?"내 판":"상대의 판",foe.shape.width*foe.shape.height,(long long)foe.preview(swapped?stats:foeStats));
+    boxLabel(text,DX/2,gy-gh-(int)(10*s),pw-(int)(24*s),0xFFE6C0);
     drawBoardAt(foe,gx,gy,big);
-    label("터치하면 닫힙니다",DX/2,gy+(int)(30*s),.42f,0xC9D3E8);
+    label("터치하면 닫힙니다",DX/2,gy+(int)(34*s),.46f,0xC9D3E8);
 }
-//웨이브 헤더 자리. 맞바꾼 런의 성 번호를 읽어 "스테이지 10" 이 뜨던 것을 공성전 글로 바꾼다.
-void drawHeader(const Layout& l){
+//---- 차례 알림 ----
+//
+//머리글과 상태 줄은 두지 않는다(전장이 좁아진다). 차례가 바뀔 때만 큰 글자가 빠르게 지나간다.
+void drawBanner(const Layout& l){
+    if(bannerAge>=BannerEnd||phase==2||run.lost)return;
     const float s=l.scale;
-    const Box head={(int)(60*s),DY-(int)(8*s),DX-(int)(120*s),(int)(44*s)};
-    panel(head,0x182735,0xB99850);
-    char text[96];std::snprintf(text,sizeof(text),"공성전 · 다이애나의 %d성 · %d턴",castle+1,turnNo);
-    label(text,DX/2,head.y-(int)(8*s),.6f,0xFFE2A2);
+    //내 차례는 왼쪽에서 들어와 오른쪽으로, 상대 차례는 반대로 지나간다.
+    float slide=0,alpha=1;
+    if(bannerAge<BannerIn){const float t=1.f-bannerAge/(float)BannerIn;slide=-t*t;alpha=1.f-t;}
+    else if(bannerAge>BannerOut){const float t=(bannerAge-BannerOut)/(float)(BannerEnd-BannerOut);slide=t*t;alpha=1.f-t;}
+    const int x=DX/2+(int)(slide*DX*(bannerMine?1.f:-1.f)),y=std::min(DY-(int)(112*s),l.ground+(int)(230*s)),h=(int)(64*s),previous=m_lgrpAlpha;   //일시정지·판 보기 단추 아래
+    SetAlpha((int)(22*alpha));mergeRect(0,y,DX,h,0x050B12);
+    SetAlpha((int)(32*alpha));
+    mergeRect(0,y,DX,std::max(2,(int)(3*s)),bannerMine?0x6FD28A:0xE8453C);
+    mergeRect(0,y-h+std::max(2,(int)(3*s)),DX,std::max(2,(int)(3*s)),bannerMine?0x6FD28A:0xE8453C);
+    label(bannerMine?"MY TURN":"ENEMY TURN",x,y-(int)(17*s),1.35f,bannerMine?0xFFF2B8:0xFFB4AC);
+    SetAlpha(previous);
 }
-void drawHud(const Layout& l){
-    const float s=l.scale;
-    drawFoeBoard(l);
-    char text[96];
-    const Box banner={DX/2-(int)(130*s),DY-(int)(54*s),(int)(260*s),(int)(24*s)};
-    if(phase==1){
-        const char* what=step==Pulling||step==Spinning?"상대 턴 · 룰렛":step==Dragging?"상대 턴 · 합성":step==Pressing||step==Attacking?(selectedAction==ChoiceCannon?"상대 턴 · 포탑":"상대 턴 · 전투"):"상대 턴 · 행동 선택";
-        char line[96];std::snprintf(line,sizeof(line),"%s",what);
-        panel(banner,0x3A1F28,0xFFC966);label(line,DX/2,banner.y-(int)(6*s),.55f,0xFFE2A2);
-    }else if(phase==3){
-        panel(banner,0x3A1F28,0xFFC966);label("상대의 시작 뽑기",DX/2,banner.y-(int)(6*s),.55f,0xFFE2A2);
-    }else if(phase==2){
-        panel(banner,0x1F3A28,0xFFE066);label("공성 승리 · 나가기",DX/2,banner.y-(int)(6*s),.55f,0xFFF0B0);
+void drawHud(const Layout& l){drawFoeBoard(l);}
+//---- 끝 ----
+//
+//이기거나 지면 공용 팝업 하나로 알리고 로비로 돌아간다. 마지막 타격이 보이도록 잠깐 뒤에 뜬다.
+int resultFinger=-1;bool resultPressed=false;
+bool resultShown(){return siegeActive&&(phase==2||run.lost)&&timer>=70;}
+Box resultButton(){int x,top,w,h;UiDialogButtonRect(0,1,&x,&top,&w,&h);return {x,top,w,h};}
+void drawResult(){
+    if(!resultShown())return;
+    static const char* labels[1]={"로비로"};static const int fills[1]={0x196345};
+    char body[96];std::snprintf(body,sizeof(body),run.lost?"%d턴 만에 성에서 밀려났습니다.":"%d턴 만에 상대 성을 함락시켰습니다.",turnNo);
+    ResetRectPoint();
+    DrawUiDialog(run.lost?"패배":"공성 승리!",body,"연습 상대 · 보상은 없습니다.",1,labels,nullptr,fills,nullptr);
+}
+//결과 창이 떠 있는 동안의 입력은 전부 여기서 받는다.
+bool resultTouch(int touchPhase,int id,float x,float y){
+    if(!siegeActive||!(phase==2||run.lost))return false;
+    if(!resultShown())return true;
+    if(touchPhase==0){resultFinger=id;resultPressed=resultButton().has(x,y);return true;}
+    if(id==resultFinger&&(touchPhase==2||touchPhase==3)){
+        const bool go=touchPhase==2&&resultPressed&&resultButton().has(x,y);
+        resultFinger=-1;resultPressed=false;
+        if(go){PlayMusic(M_BUTTON);leaveBattle(true);}
     }
+    return true;
 }
 //상대의 손. 블록·릴 위에 올라와야 하므로 맨 끝에 그린다(drawExpanded 뒤).
 void drawHand(const Layout& l){
+    drawBanner(l);
     if(!handVisible)return;
     DrawHandAtTarget((int)handX,(int)handY,ticks/4,1.3f*l.scale);
 }

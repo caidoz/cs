@@ -6,7 +6,7 @@
 
 int main() {
     using namespace TurretAttack;
-    assert(kind(0)==Stone && kind(2)==Stone && kind(3)==Bolt && kind(5)==Mortar && kind(6)==Missiles && kind(9)==Rapid && kind(18)==Composite);
+    assert(kind(0)==Stone && kind(2)==Shell && kind(3)==Mortar && kind(5)==Mortar && kind(6)==Missiles && kind(9)==Rapid && kind(18)==Composite);
     assert(UpgradeVisual(-1).motes==0&&UpgradeVisual(99).level==5);
     for(int lv=0;lv<=5;++lv){
         UpgradeVisual look(lv);
@@ -32,6 +32,16 @@ int main() {
     Sequence final;final.begin(18,0);
     assert(final.count==4&&final.projectile(0)==Missiles&&final.projectile(2)==Missiles&&final.projectile(3)==Magnetic);
     assert(final.launch(3)>final.launch(2));
+    for(int c:{12,13,15,16}){
+        Sequence energy;energy.begin(c,0);
+        const auto look=TurretEnergy::look(c);
+        assert(energy.release==look.charge&&energy.release>=60);
+        assert(energy.impact()==energy.release+energy.flight+2*look.gap);
+        assert(look.width>=48);
+    }
+    assert(TurretEnergy::look(16).width>TurretEnergy::look(13).width);
+    assert(TurretEnergy::look(13).width>TurretEnergy::look(12).width);
+    assert(TurretEnergy::look(16).charge>TurretEnergy::look(12).charge);
     Sequence rapid;rapid.begin(9,0);
     assert(rapid.launch(10)-rapid.launch(0)==25); // Ten intervals instead of the old five.
     for(int i=1;i<rapid.count;++i) {

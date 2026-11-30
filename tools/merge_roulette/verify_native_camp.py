@@ -20,7 +20,7 @@ for height in args.height:
     trace = (ROOT / 'output/item-series/runtime' / folder / 'checks.log').read_text(encoding='utf-8')
     assert trace.count('PASS live lobby fire emits timed randomized embers') == 19, trace
     assert trace.count('PASS extracted entrance follows its own castle artwork') == 19, trace
-    assert trace.count('PASS patrol continues beside fire') == 19, trace
+    assert trace.count('PASS resting party gathers or wanders beside fire') == 19, trace
     print(f'PASS {height}: 19 native entrances, animated fires, randomized embers and patrols')
     departure = f'native-departure-{height}'
     runtime.run(height, {'CS_PORTRAIT_REVIEW': '1', 'CS_PORTRAIT_LOBBY': '1',

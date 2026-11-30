@@ -27,6 +27,7 @@ for height in args.height:
      assert result.count('PASS quiet native capture')==6,result
      assert all((out/f'quiet-assets-{i}.png').exists() for i in range(6))
      drawn=(out/'asset-draw.log').read_text(encoding='utf8');loaded=(out/'asset-load.log').read_text(encoding='utf8')
+     assert 'res/cardBg.png' in drawn,'Original card background atlas was not rendered'
      assert all(f'res/box{i}.png' in drawn for i in range(33)),drawn
      assert all(f'res/shop_gems_v1-tier-{i:02}.png' in drawn for i in range(1,7)),drawn
      assert 'MISSING' not in loaded,loaded

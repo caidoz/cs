@@ -8,8 +8,10 @@
 #include "Data/MergeTreeData.h"
 #include "BoardModel.h"
 #include "QuietCardStyle.h"
+#include "RaisedButtonStyle.h"
 void DrawCastleMenuBackdrop(int,int,int,int,int);
 void DrawHeroCastleBackdrop(int,int,int,int,int);
+void DrawMenuRoomBackdrop(int,int,int,int,int,int);
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 
 static bool PixelEquipmentUi()
@@ -18,6 +20,7 @@ static bool PixelEquipmentUi()
 	return true;
 }
 #include "Data.h"
+#include "GameDetailSheet.h"
 
 // Menu & UI 관련 함수
 //뉴스 드로우
@@ -468,7 +471,9 @@ static void DrawWin9(int sx, int sy, int sw, int sh, int cap,
 static void DrawWin3(int sx, int sy, int sw, int sh, int cap,
 	float x, float y, float w, float h, float z)
 {
- DrawUiRetroSurface((int)x,(int)y,(int)w,(int)h,false,true);return;
+ if(sx==WP_BLUE_X||sx==WP_YELLOW_X)DrawUiRaisedButton((int)x,(int)y,(int)w,(int)h,sx==WP_YELLOW_X?RaisedButton::Yellow:RaisedButton::Blue,grayScale==0);
+ else DrawUiRetroSurface((int)x,(int)y,(int)w,(int)h,false,true);
+ return;
 
 	if(PixelEquipmentUi()) {DrawPixelPanel((int)x,(int)y,(int)w,(int)h,0x205363,0xC49D4D);return;}
 	float sc = h / (float)sh;		//높이에 맞춘 배율
@@ -1159,9 +1164,11 @@ static void DrawEquipPreview(float px, float py, float pw, float ph)
 }
 
 #include "EquipmentDetailStats.h"
+#include "GameDetailSheet.inc"
 
 void EquipDetailDraw(ITEM* it)
 {
+	if(drawHandle==MD_LOBBY&&!IsTutorialPlaying()){EquipDetailStats::visible=false;GameDetailDraw(DetailGear,it);return;}
 	if(drawHandle==MD_LOBBY && !IsTutorialPlaying()){DrawLobbyEquipmentDetail(it);return;}
 	int itemType = it->type;
 	int itemDetail = it->detail;
@@ -5020,7 +5027,7 @@ int GetCrewInventoryIdx(int type)
 static void DrawOwnedCardBar(int,int,int,int,long long,long long,int);
 static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  const int width=(int)(124*zoom),height=(int)(180*zoom),star=GetItemStar(it->type,it->detail,it->grade);
- DrawQuietCardFrame(x,top,width,height,star,false,ITEM_CREW);
+ DrawIllustratedCardFrame(x,top,width,height,star,false,ITEM_CREW,crewData[it->detail*CREWDATASIZE+CREWDATA_CARDBG]);
  DrawStar(ICON_STAR,x+width/2,top-18*zoom,star,star,star,CENTER,false,.6f*zoom);
  const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[type*ENEMYDATASIZE+ENEMYDATA_CMF];
  DrawCmfDetailShadow(cmf,crewPos[type*5],x+width/2,top-122*zoom,RIGHT,enemyZoom[type]*2.2f*CARDDEFAULTZOOM*zoom);
@@ -5031,6 +5038,31 @@ static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  if(command)SetRectPoint(x,top,width,height,command);
 }
 
+static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zoom){
+ DrawMenuRoomBackdrop(x,top,width,height,1,0);
+ int crew[3]={-1,-1,-1},count=0;
+ const auto add=[&](int detail){
+  if(detail<0||detail>=gTotalCrew||count>=3)return;
+  for(int i=0;i<count;++i)if(crew[i]==detail)return;
+  crew[count++]=detail;
+ };
+ for(int i=0;i<MAXCREW;++i)if(robin.slotCrew[i]>=0){const int inv=GetCrewInventoryIdx(robin.slotCrew[i]);if(inv>=0&&inv<GetMaxInven())add(robin.inven[inv].detail);}
+ for(int i=0;i<GetMaxInven()&&count<3;++i)if(robin.inven[i].type==ITEM_CREW&&robin.inven[i].lv>0)add(robin.inven[i].detail);
+ const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
+ SetSectionClip(x,top,width,height,false);
+ for(int i=0;i<count;++i){
+  const int npc=crewData[crew[i]*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+  if(cmf<0||cmf>=MAXCMF)continue;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+  const int motion=crewPos[npc*5]+frame/8%Max(1,(int)crewPos[npc*5+1]);
+  if(motion<0||motion>=cmf_m_cnt[cmf])continue;
+  const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
+  const float size=Min(112*zoom,height-28*zoom),z=size/Max(1,(int)bounds[3]);
+  const int center=x+width/2+(int)((i-(count-1)*.5f)*116*zoom);
+  const int foot=top-height+(int)(16*zoom);
+  DrawCmfDetailShadow(cmf,motion,center,foot+(int)((bounds[1]+bounds[3])*z),RIGHT,z);
+ }
+ clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
+}
 void CrewMenuDraw(int x, int y, float zoom)
 {
  if(drawHandle==MD_LOBBY)y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
@@ -5049,7 +5081,10 @@ void CrewMenuDraw(int x, int y, float zoom)
   SetSpotlight(x+54,y-28,28*pulse,48*pulse,.25f);
   DrawHand(x+54-imgArray[IMG_HAND1*4+2]*2,y-28+imgArray[IMG_HAND1*4+3]*2,robin.playtime/MOTIONDIV,2.f);
  }
- SetSectionClip(0,y-72*zoom,DX,WINY-92*zoom,false);
+ const int sceneHeight=(int)Min(224*zoom,Max(136*zoom,WINY*.26f));
+ DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
+ const float listOffset=80+sceneHeight/zoom;
+ SetSectionClip(0,y-listOffset*zoom,DX,WINY-(listOffset+20)*zoom,false);
 
 
 	std::vector<int> itemInvenIdxList(GetMaxInven());
@@ -5069,7 +5104,7 @@ void CrewMenuDraw(int x, int y, float zoom)
 		int row = i / INVENTORY_COL_CNT;
 
 		int cardX = x + (float)(INVENTORY_X + 10 + INVENTORY_GAP_X * col) * zoom;
-		int cardY = y - (float)(72 + 190 * row - scY[MENU_CREW]) * zoom;
+		int cardY = y - (float)(listOffset + 190 * row - scY[MENU_CREW]) * zoom;
 		// Keep the complete list for scrolling, but do not build offscreen cards.
 		const float cardHeight=180*zoom;
 		if(cardY+32*zoom<clipY2||cardY-cardHeight>clipY+32*zoom)continue;
@@ -5111,13 +5146,13 @@ void CrewMenuDraw(int x, int y, float zoom)
 		}
 	}
 
-	int scrollH = WINY - (float)92 * zoom;
+	int scrollH = WINY - (listOffset+20)*zoom;
  scT[MENU_CREW]=Max(0,((j+3)/4)*190*zoom-scrollH);
  scY[MENU_CREW]=Min(scT[MENU_CREW],Max(0,scY[MENU_CREW]));
 
 	DrawScroll(
 		x + (float)612 * zoom,
-		y - (float)72 * zoom,
+		y - listOffset * zoom,
 		scrollH,
 		MENU_CREW);
 
@@ -5281,7 +5316,8 @@ void DrawItemCard(
 
 	invenIdx = GetInvenIdx(itemType, itemDetail, itemGrade);
 
- DrawQuietCardFrame(x,y,(int)(240*zoom),(int)(332*zoom),itemType==ITEM_CREW?itemStar:itemGrade+1,selectedFrame!=0,itemType);
+ DrawIllustratedCardFrame(x,y,(int)(240*zoom),(int)(332*zoom),itemStar,selectedFrame!=0,itemType,
+  itemType<ITEM_GEM&&!empty?crewData[itemDetail*CREWDATASIZE+CREWDATA_CARDBG]:itemStar-1);
 
 	SetColor(false);
 
@@ -5949,7 +5985,7 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 	char str[24];
 
  const int star=Max(1,Min(6,GetItemStar(it->type,it->detail,it->grade)));
- DrawQuietCardFrame(x,y,w,h,grade+1,wearer>=0,it->type);
+ DrawIllustratedCardFrame(x,y,w,h,star,wearer>=0,it->type,crewData[it->detail*CREWDATASIZE+CREWDATA_CARDBG]);
  DrawStar(ICON_STAR,x+w/2,y-12,star,star,star,CENTER,false,Min(.55f,w/240.f));
  //장비는 같은 것을 여러 점 따로 갖는다. 몇 장인지 적는 바는 두지 않는다(2026-11-29).
 
@@ -6863,7 +6899,10 @@ static void TreasurePurchaseDraw(int detail){
  const float z=110*s/512.f;
  if(sprite[img])DrawImageScale(496,512,0,0,DX/2-248*z,top-(int)(56*s),false,0,0,0,0,z,z,sprite[img],img);
  text(names[tier],DX/2,top-(int)(24*s),.97f);
- {const auto close=RetroUi::Close(popup,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_SHOP_IAP_CANCEL);}
+ {const auto close=RetroUi::Close(popup,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_SHOP_IAP_CANCEL);
+  const int helpX=x+w-(close.x-x)-close.w;
+  DrawUiTextBox("?",helpX,close.top,close.w,close.h,0x91B5C8,.95f*s);
+  SetRectPoint(helpX,close.top,close.w,close.h,TOUCH_FUNC_SHOP_GACHA_RATES);}
  // Show both possible card families together, rather than a single generic card.
  DrawMenuReferencePanel(x+(int)(16*s),y(62),w-(int)(32*s),(int)(82*s),0,0x205C60,0xD9B775);
  for(int k=0;k<2;++k){
@@ -6886,7 +6925,6 @@ static void TreasurePurchaseDraw(int detail){
  snprintf(value,sizeof(value),"%d~%d",loot.goldMin,loot.goldMax);
  text(value,right+(int)(147*s),y(170),tier>=4?.69f:.82f);
  snprintf(value,sizeof(value),u8"%d%% 확률",loot.goldRate);text(value,right+(int)(147*s),y(204),.52f,0xC4DDD7);
- DrawUiButton(x+(int)(100*s),y(247),w-(int)(200*s),(int)(48*s),u8"\uC0C1\uC138 \uD655\uB960\uD45C",TOUCH_FUNC_SHOP_GACHA_RATES);
  const bool canBuy=!IapIsBusy()&&(ShopTreasure::UsesGems(tier)?robin.coin:robin.gold)>=GetBoxPrice(detail,GRADE_NORMAL);
  const int bx=x+(int)(148*s),bw=w-(int)(296*s),by=y(300),bh=(int)(55*s);
  char priceText[32];snprintf(priceText,sizeof(priceText),"%lld",GetBoxPrice(detail,GRADE_NORMAL));

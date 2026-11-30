@@ -6,7 +6,7 @@ struct Layout {
  int columns,rows;
  Layout(int width,int height,int count){
   scale=width/640.f;zoom=.42f*scale;w=240*zoom;h=332*zoom;gap=12*scale;
-  top=height-154*scale;bottom=110*scale;view=std::max(1.f,top-bottom);
+  top=height-132*scale;bottom=110*scale;view=std::max(1.f,top-bottom);
   columns=std::max(1,(int)((width-40*scale+gap)/(w+gap)));
   rows=(count+columns-1)/columns;
   content=rows?rows*h+(rows-1)*gap:0;

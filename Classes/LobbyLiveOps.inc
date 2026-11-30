@@ -12,12 +12,13 @@ static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return
 static Box Go(){Box b=Modal();const float s=DX/640.f;b.x+=(int)(28*s);b.y-=b.h-(int)(120*s);b.w-=(int)(56*s);b.h=(int)(50*s);return b;}
 static void Fit(const char* text,int x,int y,int width,float size,int color=0xF2EBD8){const float s=DX/640.f;SetFontColor(color);FittedTextStrSolid(text,x,y,width,(int)(20*s),size*s,CENTER,true);}
 static const char* RouteName(LobbyLiveOps::Route r){switch(r){case LobbyLiveOps::Castle:return u8"성 성장 메뉴";case LobbyLiveOps::Crew:return u8"동료 메뉴";case LobbyLiveOps::Equipment:return u8"영웅 / 장비 메뉴";case LobbyLiveOps::Shop:return u8"기존 상점";default:return u8"원정 준비";}}
-static void Draw(){
- if(!Visible()){selected=-1;owner=-1;return;}const float s=DX/640.f;
- for(int c=0;c<2;++c){Box rail=Rail(c);first[c]=std::max(0,std::min(LobbyLiveOps::Count(c)-Slots(),first[c]));
+static void Draw(bool departing=false){
+ if(!Visible()&&!departing){selected=-1;owner=-1;return;}const float s=DX/640.f;
+ if(departing){selected=-1;owner=-1;}const float savedMotionX=uiSceneMotionX;
+ for(int c=0;c<2;++c){const int departureX=departing?(int)((c?1:-1)*DX*BaseCamp::ease(lobbyDepartureAge,.12f+c*.12f,.60f+c*.12f)):0;Box rail=Rail(c);rail.x+=departureX;first[c]=std::max(0,std::min(LobbyLiveOps::Count(c)-Slots(),first[c]));
   char page[60];std::snprintf(page,sizeof(page),u8"<%s %d/%d>",c?u8"패키지":u8"이벤트",(first[c]+Slots()-1)/Slots()+1,(LobbyLiveOps::Count(c)+Slots()-1)/Slots());
   Fit(page,rail.x+rail.w/2,rail.y,(int)(80*s),.43f,0xB7C0C9);
-  for(int n=0;n<Slots();++n){const auto& e=LobbyLiveOps::At(c,first[c]+n);const Box b=Tile(c,n);
+  for(int n=0;n<Slots();++n){const auto& e=LobbyLiveOps::At(c,first[c]+n);Box b=Tile(c,n);b.x+=departureX;
    const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
    RetroLobbyArt::Draw(c*18+first[c]+n,b,held);
    //성이나 하늘 위에서도 읽히도록 이름 뒤에 옅은 받침을 깐다.
@@ -25,6 +26,7 @@ static void Draw(){
    Fit(e.shortName,b.x+b.w/2,b.y-(int)(78*s),(int)(78*s),.36f);
   }
  }
+ uiSceneMotionX=savedMotionX;
  if(selected<0)return;
  ResetRectPoint();SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(ALPHA_MAX);
  const Box b=Modal();DrawUiPopupFrame(b.x,b.y,b.w,b.h);const auto& e=LobbyLiveOps::At(column,selected);const int cx=b.x+b.w/2;

@@ -1,8 +1,8 @@
 ﻿// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
 void portraitFrame(const Box& b,bool amber,bool enabled){
  const int alpha=m_lgrpAlpha;grayScale=enabled?0:8;SetAlpha(alpha);
- Box face=b;if(enabled&&finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY))face.y-=std::max(1,DX/320);
- portraitSkin(amber?3:2,face);grayScale=0;SetAlpha(alpha);
+ const bool pressed=enabled&&finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY);
+ DrawUiRaisedButton(b.x,b.y,b.w,b.h,amber?RaisedButton::Yellow:RaisedButton::Blue,enabled,pressed);grayScale=0;SetAlpha(alpha);
 }
 void portraitShortAmount(char* out,size_t size,long long value){
  if(value<1000){std::snprintf(out,size,"%lld",value);return;}
@@ -19,7 +19,9 @@ struct StatDeltaText{int x,top;long long delta;float age;};
 std::vector<StatDeltaText> pendingStatDeltas;
 void portraitStat(const Box& b,int kind,long long value,long long maximum,bool enemy=false){
  int& count=enemy?hostileStatCount:friendlyStatCount;
- if(count<3){(enemy?hostileStatBounds:friendlyStatBounds)[count]=b;(enemy?hostileStatKind:friendlyStatKind)[count]=kind;(enemy?hostileStatValue:friendlyStatValue)[count]=value;}++count;
+ //kind: 0 공격, 1 방어, 2 체력, 3 성문. 성문 칸은 체력 칸과 같고 아이콘만 성이다.
+ const bool pool=kind==2||kind==3;
+ if(kind<3){if(count<3){(enemy?hostileStatBounds:friendlyStatBounds)[count]=b;(enemy?hostileStatKind:friendlyStatKind)[count]=kind;(enemy?hostileStatValue:friendlyStatValue)[count]=value;}++count;}
  const float s=DX/640.f;const bool compact=b.w<150*s;
  //---- 값이 바뀌면 칸 전체가 반응한다 ----
  MergeCombat::StatPulse& pulse=statPulses[enemy?1:0][kind];
@@ -35,38 +37,44 @@ void portraitStat(const Box& b,int kind,long long value,long long maximum,bool e
   SetAlpha((int)(32*flash));MemRectFrameThick(d.x,d.y,d.w,d.h,tone,edge);SetAlpha(alpha);}
  const int size=(int)((compact?24:39)*s),y=d.y-(int)(6*s);
  const int grow=(int)(size*(pop-1.f));
- const Box icon={d.x-(int)(6*s)-grow/2,d.y+(int)(4*s)+grow/2,size+grow,size+grow};
+ //공성전의 상대 칸은 아군 칸을 거울로 뒤집은 모양이다. 아이콘이 바깥쪽(오른쪽)에 선다.
+ const bool mirrored=siegeActive&&enemy;
+ const Box icon={(mirrored?d.x+d.w+(int)(6*s)-size:d.x-(int)(6*s))-grow/2,d.y+(int)(4*s)+grow/2,size+grow,size+grow};
  const int inset=size-(int)(6*s);
  char a[32],z[32],number[80];
  //적 체력은 K/M 으로 줄이지 않고 콤마 숫자 그대로 보인다.
- void(*amount)(char*,size_t,long long)=enemy&&kind==2?portraitCommaAmount:portraitShortAmount;
+ void(*amount)(char*,size_t,long long)=(enemy||siegeActive)&&kind==2?portraitCommaAmount:portraitShortAmount;   //공성전은 두 편의 체력을 같은 모양으로
  const long long counting=std::max(0LL,(long long)std::llround(pulse.shown(ticks)));
  amount(a,sizeof(a),counting);amount(z,sizeof(z),maximum);
- if(kind==2)std::snprintf(number,sizeof(number),"%s/%s",a,z);else std::snprintf(number,sizeof(number),"%s",a);
+ if(pool)std::snprintf(number,sizeof(number),"%s/%s",a,z);else std::snprintf(number,sizeof(number),"%s",a);
  if(compact&&StringWidth(number,UiMinimumTextZoom())>b.w-inset-14*s)std::snprintf(number,sizeof(number),"%s",a);
  const float zoom=std::max(.28f,std::min(compact?.48f:.66f,(b.w-inset-16*s)/std::max(1.f,StringWidth(number,s))));
  const int base=enemy?0xFFE4D4:0xF1EFE3;
- label(number,d.x+inset+(d.w-inset)/2,y+(int)((pop-1.f)*16*s),zoom*pop,blend(base,tone,std::min(1.f,flash*1.5f)));
+ label(number,d.x+(mirrored?0:inset)+(d.w-inset)/2,y+(int)((pop-1.f)*16*s),zoom*pop,blend(base,tone,std::min(1.f,flash*1.5f)));
  const int gap=std::max(1,(int)(2*s)),width=d.w-(int)(16*s),height=std::max(3,(int)(6*s));
  const int n=std::max(1,(width+gap)/(height+gap));
  const int left=d.x+(d.w-(n*height+(n-1)*gap))/2;
- const auto share=[&](double v){return kind==2?std::max(0.f,std::min(1.f,(float)(v/std::max(1LL,maximum)))):v>0?1.f:0.f;};
+ const auto share=[&](double v){return pool?std::max(0.f,std::min(1.f,(float)(v/std::max(1LL,maximum)))):v>0?1.f:0.f;};
  const float fill=share(pulse.shown(ticks)),behind=share(pulse.trail(ticks)),before=share(pulse.from);
- const int ally[3]={0xCFA75A,0x77B8D8,0x58CC98},hostile[3]={0xF293A8,0xECAE72,0xED6D81};
+ const int ally[4]={0xCFA75A,0x77B8D8,0x58CC98,0x58CC98},hostile[4]={0xF293A8,0xECAE72,0xED6D81,0xED6D81};
  //공격·방어의 줄은 늘 차 있으므로, 바뀐 순간 빛줄기가 훑고 지나간다(늘면 오른쪽으로, 줄면 왼쪽으로).
  const float head=(pulse.delta<0?1.f-pulse.sweep(ticks):pulse.sweep(ticks))*(n+3)-1.5f;
  for(int i=0;i<n;++i){const int x0=left+i*(height+gap);const float at=(i+.5f)/n;
   int color=at<=fill?(enemy?hostile[kind]:ally[kind]):0x2B303E;int lift=0;
-  if(kind==2){
+  if(pool){
    if(at>fill&&at<=behind){color=(ticks/4)&1?0xFFF6D8:0xFFC75A;lift=(int)(4*s*std::max(.35f,flash));}        //깎인 몫
    else if(pulse.delta>0&&flash>0&&at<=fill&&at>before){color=blend(color,0xFFFFFF,flash);lift=(int)(5*s*flash);}  //찬 몫
   }else if(pulse.delta&&pulse.sweep(ticks)<1.f){const float sweepLight=std::max(0.f,1.f-std::abs(i-head)/2.2f);
    if(sweepLight>0){color=blend(color,0xFFFFFF,sweepLight);lift=(int)(7*s*sweepLight);}}
   bevel({x0,d.y-d.h+(int)(12*s)+lift/2,height,height+lift},color,std::max(1,(int)s));}
  // Status symbols overlap the frame in front, rather than shrinking inside it.
- if(enemy&&kind==2){portraitImage(PORTRAIT_DEMON_HEART_IMG,icon);drawnEnemyHeartIcon=icon;}
- else portraitGlyph(kind==0?1:kind==1?4:5,icon);
- if(pulse.active(ticks))pendingStatDeltas.push_back({d.x+d.w/2,d.y,pulse.delta,pulse.seconds(ticks)});
+ //공성전의 상대는 사람이다. 아군과 같은 하트를 쓰고, 칸의 붉은 테두리로 적임을 알린다(붉은 판과 같은 표시).
+ if(siegeActive&&enemy){const int alpha=m_lgrpAlpha;SetAlpha(32);MemRectFrameThick(d.x,d.y,d.w,d.h,0xE8453C,std::max(2,(int)(3*s)));SetAlpha(alpha);}
+ if(enemy&&kind==2&&!siegeActive){portraitImage(PORTRAIT_DEMON_HEART_IMG,icon);drawnEnemyHeartIcon=icon;}
+ else portraitGlyph(kind==0?1:kind==1?4:kind==2?5:9,icon);
+ //눈금 전투는 아군 칸 위에 성문 칸이 있어 바뀐 몫을 그 위에서 띄운다. 성문의 피해는 성 앞의 피해 숫자가 알린다.
+ const int above=siegeActive||(!enemy&&fieldBattleView())?b.h+(int)(8*s):0;
+ if(kind<3&&pulse.active(ticks))pendingStatDeltas.push_back({d.x+d.w/2,d.y+above,pulse.delta,pulse.seconds(ticks)});
 }
 //바뀐 몫은 칸 위로 떠오른다. 다른 칸에 가리지 않게 네 칸을 다 그린 뒤에 그린다.
 void drawStatDeltas(){
@@ -87,14 +95,16 @@ void portraitStatTrio(const Box& b,long long attack,long long defense,long long 
  for(int slot=0;slot<3;++slot){const int kind=enemy?2-slot:slot;portraitStat({x,b.y,widths[kind],b.h},kind,values[kind],kind==2?maximum:values[kind],enemy);x+=widths[kind]+gap;}
 }
 void drawPortraitStats(const Box& b,long long attack,long long defense,long long hp,long long maximum){
- if(siegeActive&&Siege::swapped){attack=Siege::foe.preview(Siege::foeStats);defense=run.enemyGuard;hp=run.enemyHp;maximum=run.enemyMax;}
+ //공성전의 방어 칸은 두 편 모두 "맞을 때 먼저 깎이는 값"이다(맞는 쪽 enemyGuard, 치는 쪽 guardOf).
+ //공성전의 체력 칸은 영웅 몫이다. 성 몫은 그 위의 성 칸(Siege::drawCastleGauges).
+ if(siegeActive){if(Siege::swapped){attack=Siege::foe.preview(Siege::foeStats);defense=run.enemyGuard;}else defense=Siege::guardOf(run,stats);hp=Siege::heroHp(true);maximum=Siege::heroMax;}
  portraitStatTrio(b,attack,defense,hp,maximum,false);
 }
 void drawPortraitEnemyHealth(const Layout& l){
  const float s=l.scale;const Box right={DX/2+(int)(8*s),l.arenaBottom,DX/2-(int)(32*s),l.plateH};
  if(siegeActive){
   const auto& foe=Siege::swapped?run:Siege::foe;const auto& power=Siege::swapped?stats:Siege::foeStats;
-  portraitStatTrio(right,foe.preview(power),Siege::swapped?currentGuard():run.enemyGuard,Siege::swapped?run.lives:run.enemyHp,Siege::swapped?run.maxLives:run.enemyMax,true);
+  portraitStatTrio(right,foe.preview(power),Siege::swapped?Siege::guardOf(run,stats):run.enemyGuard,Siege::heroHp(false),Siege::heroMax,true);
  }else portraitStat(right,2,std::max(0LL,(long long)run.enemyHp),run.enemyMax,true);
 }
 void drawPortraitEnergy(const Layout& l){
@@ -110,7 +120,8 @@ void drawPortraitEnergy(const Layout& l){
 void drawPortraitLobby(const Layout& l){
  UnSectionClip(false);
  const float s=l.scale;const auto p=PortraitGame::lobby(DX,DY);
- const float leaving=-(DY+100*s)*BaseCamp::uiExit(lobbyDepartureAge);
+ const auto exitMotion=[&](int group){return lobbyDepartureAge<0?0.f:-(DY+100*s)*BaseCamp::ease(lobbyDepartureAge,group*.12f,group*.12f+.50f);};
+ const float leaving=exitMotion(2);
  // Keep the rail arches and fading piers visible behind the separate lobby panels.
  const int stage=std::max(0,std::min(18,run.stage));
  char line[96];std::snprintf(line,sizeof(line),u8"%s \u00b7 %d\ub2e8\uacc4",PortraitCastleArt::Names[stage],stage+1);
@@ -124,14 +135,15 @@ void drawPortraitLobby(const Layout& l){
  label(StageBg::RegionName(stage/10),textCenter,destination.y-(int)(14*s),.62f);
  std::snprintf(line,sizeof(line),"STAGE %02d \u00b7 WAVE %02d / 15",stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
  label(line,textCenter,destination.y-(int)(48*s),.52f,0xEFE5BF);
- uiSceneMotionY=leaving+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
+ uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
  const Box start=lobbyStart(l);drawLobbyStartButton(start);
- uiSceneMotionY=leaving;
+ uiSceneMotionY=exitMotion(1);
  drawLobbyBottomNav(0,true);
  // Existing expeditions/PVP remain reachable; upgrades keep their existing UI.
+ uiSceneMotionY=exitMotion(3);
  Box pvp=lobbyPvp(l);
- portraitFrame(pvp,false,true);label("PVP",pvp.x+pvp.w/2,pvp.y-(int)(5*s),.46f);
- if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);portraitFrame(e,false,true);label(u8"\uc131 \ubc29\uc5b4",e.x+e.w/2,e.y-(int)(5*s),.42f,0xFFD79E);}
+ portraitFrame(pvp,false,true);buttonText("PVP",pvp.x+pvp.w/2,pvp.y-(int)(5*s),.46f);
+ if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);portraitFrame(e,false,true);buttonText(u8"\uc131 \ubc29\uc5b4",e.x+e.w/2,e.y-(int)(5*s),.42f,0xFFD79E);}
  uiSceneMotionY=0;
  // MergeRouletteTouch owns the PVP hit box.
 }
@@ -139,7 +151,7 @@ void drawPortraitLobby(const Layout& l){
 void drawPortraitTopbar(){
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(54*s);
  const int xs[5]={12,164,310,410,572},ws[5]={152,146,100,150,56};
- portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});portraitSkin(2,{(int)(572*s),top,(int)(56*s),h});
+ portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});DrawUiRaisedButton((int)(572*s),top,(int)(56*s),h,RaisedButton::Blue);
  char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);label(n,(int)(88*s),top-(int)(17*s),.62f);
  const int glyphs[3]={6,7,3};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};

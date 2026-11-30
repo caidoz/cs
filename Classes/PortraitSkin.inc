@@ -2,6 +2,15 @@
 void portraitSkin(int kind,const Box& b,bool sliced=true){
  (void)sliced;DrawUiRetroSurface(b.x,b.y,b.w,b.h,kind==3,true);
 }
+// The lobby dock retains its original authored gold button artwork.
+void portraitGoldNav(const Box& b,bool enabled){
+ const int img=PORTRAIT_UI_FIRST_IMG+3;if(!sprite[img])LoadImg(img);
+ if(!sprite[img]||b.w<=0||b.h<=0)return;
+ const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
+ const int previous=grayScale;grayScale=enabled?0:8;
+ nineSlice(img,{0,0,(int)size.width,(int)size.height},b,48);
+ grayScale=previous;
+}
 void portraitGlyph(int glyph,const Box& b){
  const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
@@ -12,21 +21,29 @@ void portraitGlyph(int glyph,const Box& b){
  artCut(img,{(glyph%4)*cw+q[0],(glyph/4)*ch+q[1],w,h},
   {b.x+(int)((b.w-w*z)*.5f),b.y-(int)((b.h-h*z)*.5f),(int)(w*z),(int)(h*z)});
 }
+bool enemyBoardTint=false;   //공성전: 상대의 판은 붉은 칸으로 그린다
 void portraitTile(const Box& b,float angle){
+ const int depthColor=enemyBoardTint?0x5A1E22:0x24464E,faceColor=enemyBoardTint?0xFF7C72:0xD0FFFF;
  const int img=PORTRAIT_UI_FIRST_IMG+1;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  const int depth=std::max(2,(int)(3*DX/640.f)),previous=baseColor;
  Box face={b.x+1,b.y-1,b.w-2,b.h-depth-1};
+ if(enemyBoardTint&&angle==0){   //상대의 칸: 붉은 테두리의 어두운 붉은 칸. 사각형 몇 개라 가볍다.
+  SolidRects batch;const int edge=std::max(2,(int)(2*DX/640.f));
+  mergeRect(face.x,face.y,face.w,face.h+depth,0xC9362F);
+  mergeRect(face.x+edge,face.y-edge,face.w-2*edge,face.h+depth-2*edge,0x3A1217);
+  return;
+ }
  if(angle!=0){
   const float z=std::min(face.w/size.width,face.h/size.height);
-  SetColor(0x24464E);
+  SetColor(depthColor);
   RotateImage((int)size.width,(int)size.height,0,0,face.x+face.w/2,face.y-face.h/2-depth,false,angle,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);
-  SetColor(0xD0FFFF);
+  SetColor(faceColor);
   RotateImage((int)size.width,(int)size.height,0,0,face.x+face.w/2,face.y-face.h/2,false,angle,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);
  }else{
   const MergeCastleArt::Rect source={0,0,(int)size.width,(int)size.height};
-  SetColor(0x24464E);nineSlice(img,source,{face.x,face.y-depth,face.w,face.h},38);
-  SetColor(0xD0FFFF);nineSlice(img,source,face,38);
+  SetColor(depthColor);nineSlice(img,source,{face.x,face.y-depth,face.w,face.h},38);
+  SetColor(faceColor);nineSlice(img,source,face,38);
  }
  SetColor(previous);
 }
@@ -112,6 +129,7 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
  const int img=PORTRAIT_NIGHT_IMG;const Box bg=portraitBackdropBox(ground);
  if(!sprite[img])return;const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  DrawImage((int)size.width,(int)size.height,0,0,bg.x,bg.y,false,0,0,0,0,bg.w/size.width,sprite[img],img);
+ demonRealmBack(ground);
  {
   const bool sample=review&&std::getenv("CS_PORTRAIT_SAMPLE_ASSETS")&&std::getenv("CS_PORTRAIT_SAMPLE_ASSEMBLED")&&std::getenv("CS_PORTRAIT_SAMPLE_GROUND");
   const int road=sample?PORTRAIT_WHEEL_FIRST_IMG:PORTRAIT_RAIL_IMG;if(!sprite[road])LoadImg(road);

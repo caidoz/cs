@@ -5,7 +5,7 @@ void prepareCombatPresentation(){
  resetNativeSkillObjects();action.contacts.clear();action.contactIndex=0;action.planned=false;skillModelCommits=0;
  const Block& b=run.shots[action.index].block;
  if(b.family<0){
-  if(turretFire.type==TurretAttack::Laser){for(int i=0;i<3;++i)action.contacts.push_back(turretFire.release+turretFire.flight+i*5);}
+  if(turretFire.type==TurretAttack::Laser){for(int i=0;i<3;++i)action.contacts.push_back(turretFire.release+turretFire.flight+i*TurretEnergy::look(turretFire.castle).gap);}
   else for(int i=0;i<turretFire.count;++i)action.contacts.push_back(turretFire.launch(i)+turretFire.flight);
  }else if(!action.heroMotion.empty()){
   action.heroVisual=true;
@@ -64,54 +64,120 @@ void applySkillUtility(){
   cuteBurst(allyBodyX,allyBodyY,action.visual.color,.85f,true);PlayMusic(M_POWERUP);
  }
 }
+//---- 눈금 전투의 타격 ----
+//
+//모델은 마지막 타격에 한 번만 바꾼다. 그 전의 타격은 사본으로 미리 셈한 몫을 적마다 나눠 보여 준다.
+void fieldPlan(){
+ fieldHits.clear();action.plannedDamage=action.plannedGuard=0;
+ Run probe=run;probe.step();
+ for(const auto& event:probe.field.events)if(event.type==FieldBattle::Hit){fieldHits.push_back({event.id,event.amount});action.plannedDamage+=event.amount;}
+}
+void fieldCommit(){
+ if(action.index<0||run.nextShot!=action.index)return;
+ if(run.step())++skillModelCommits;
+ for(auto& entry:fieldSprites)entry.second.pending=0;
+ fieldHits.clear();
+}
+void fieldContact(int i,int n,bool rapid,float power){
+ const float s=DX/640.f;
+ for(const auto& hit:fieldHits){
+  const auto found=fieldSprites.find(fieldKey(hit.first));if(found==fieldSprites.end())continue;
+  FieldSprite& v=found->second;const long long share=CombatSkill::share(hit.second,i,n);
+  v.pending+=share;v.hurt=8;
+  int cx=0,cy=0,top=0;fieldBody(v,cx,cy,top);
+  if(share>0){damagePause.begin();combatNumbers.push_back({"-"+std::to_string(share),(float)cx+(rapid?(i%3-1)*14*s:0),(float)top+(rapid?(i%2)*9*s:0),0xFFE19A,0,false,false,rapid});}
+  cuteHitBurst(cx+(rapid?(i%3-1)*9*s:0),cy,action.heroVisual?action.visual.color:0xE098FF,power,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+ }
+}
 void advanceCombatContacts(int before){
  for(int i=action.contactIndex;i<(int)action.contacts.size();++i){
   if(action.contacts[i]>action.time.elapsed)break;
   if(action.contacts[i]<=before){action.contactIndex=i+1;continue;}
   if(!action.planned){
-   const long long hp=run.enemyHp,guard=run.enemyGuard;run.step();++skillModelCommits;
-   action.plannedDamage=hp-run.enemyHp;action.plannedGuard=guard-run.enemyGuard;
-   run.enemyHp=hp;run.enemyGuard=guard;action.planned=true;action.time.applied=true;action.time.impact=action.time.elapsed;
+   if(fieldCombat())fieldPlan();
+   else{
+    const long long hp=run.enemyHp,guard=run.enemyGuard;run.step();++skillModelCommits;
+    action.plannedDamage=hp-run.enemyHp;action.plannedGuard=guard-run.enemyGuard;
+    run.enemyHp=hp;run.enemyGuard=guard;
+   }
+   action.planned=true;action.time.applied=true;action.time.impact=action.time.elapsed;
   }
   const int n=(int)action.contacts.size();
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
-  run.enemyHp=std::max(0LL,run.enemyHp-damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);
+  if(!fieldCombat()){run.enemyHp=std::max(0LL,run.enemyHp-damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);}
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
   }
   if(action.heroVisual&&action.visual.utility())applySkillUtility();
   else{
-   floatingDamage(damage,true);cuteHitBurst(enemyBodyX,enemyBodyY,action.heroVisual?action.visual.color:0xE098FF,run.shots[action.index].block.family<0?1.25f:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual));
    const bool cannon=run.shots[action.index].block.family<0;
+   const bool rapid=cannon&&turretFire.type==TurretAttack::Rapid;
+   const bool laser=cannon&&turretFire.type==TurretAttack::Laser;
+   const float cannonPower=rapid?.65f:laser?.4f+TurretEnergy::look(turretFire.castle).width/80.f:turretFire.type==TurretAttack::Mortar?1.4f:turretFire.type==TurretAttack::Magnetic?1.4f:1.15f;
+   const float s=DX/640.f;
+   if(fieldCombat())fieldContact(i,n,rapid,cannon?cannonPower*.8f:.75f);
+   else{
+    floatingDamage(damage,true);
+    if(rapid&&damage>0&&!combatNumbers.empty()){auto& number=combatNumbers.back();number.rapid=true;number.x+=(i%3-1)*18*s;number.y+=(i%2)*9*s;}
+    cuteHitBurst(enemyBodyX+(rapid?(i%3-1)*11*s:0),enemyBodyY+(rapid?(i%4-1.5f)*12*s:0),action.heroVisual?action.visual.color:0xE098FF,cannon?cannonPower:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+   }
+   if(rapid){cuteRapidAge=0;cuteRapidDir=i%2?1:-1;}
    const bool strong=cannon||(action.heroVisual&&!action.visual.utility());
    const bool final=i==n-1;
-   cuteImpactPower=strong?(final?1.25f:.8f):.75f;
-   cuteRecoilAge=0;cuteHitStop=std::max(cuteHitStop,final?(strong?6:4):2);flash=strong&&final?10:6;
-   if((cannon&&final)||(!cannon&&strong&&i==0))cuteCamera(cannon?.045f:.032f,(allyBodyX+enemyBodyX)*.5f,layout().ground+55*DX/640.f);
-PlayMusic(run.shots[action.index].block.family<0?M_BANG:M_SWORDHIT);
+   cuteImpactPower=rapid?.55f:strong?(final?1.25f:.8f):.75f;
+   cuteRecoilAge=0;cuteHitStop=rapid?(final?3:0):laser?(final?4:0):std::max(cuteHitStop,final?(strong?6:4):2);flash=rapid?2:laser?3:strong&&final?10:6;
+   if(((rapid||laser)&&i==0)||(cannon&&!rapid&&!laser&&final)||(!cannon&&strong&&i==0))cuteCamera(rapid?.012f:laser?.018f:cannon?.045f:.032f,(allyBodyX+enemyBodyX)*.5f,layout().ground+55*DX/640.f);
+PlayMusic(rapid?M_SWORDHIT:cannon?M_BANG:M_SWORDHIT);
 
   }
   action.contactIndex=i+1;
+  if(fieldCombat()&&action.contactIndex==(int)action.contacts.size())fieldCommit();
+  if(std::getenv("CS_GATLING_REVIEW")&&run.shots[action.index].block.family<0&&turretFire.type==TurretAttack::Rapid){
+   char trace[240];snprintf(trace,sizeof(trace),"GATLING_HIT hit=%d count=%d frame=%d damage=%lld total=%lld hp=%lld stop=%d",i+1,n,action.time.elapsed,damage,action.plannedDamage,run.enemyHp,cuteHitStop);reviewTrace(trace);
+  }
   if(action.contactIndex==n)save();
  }
 }
+#include "TurretEnergyFx.inc"
 void drawCannonBlockBeam(const Layout& l,int targetX,int targetY){
  SolidRects batch;const int age=turretFire.age,release=turretFire.release,alpha=m_lgrpAlpha;const float s=l.scale;
- const int beams=CastleTurrets::Of(turretFire.castle).portCount;
- const int tone=turretFire.castle==15?0x93DFFF:0xDA78FF;
- for(int beam=0;beam<beams;++beam){
- const auto port=cannonMuzzle(l,turretFire.castle,siegeActive&&Siege::swapped,age,beam);
- const float x=port.x,y=port.y;
- if(age<release){
-  const float t=age/(float)std::max(1,release);
-  for(int i=0;i<8;++i){float a=i*.785398f+age*.035f,r=(12+26*(1-t))*s;cuteCube(x+std::cos(a)*r,y+std::sin(a)*r,(2+3*t)*s,tone,true);}
-  cuteCube(x,y,(4+7*t)*s,0xFFF1FF);continue;
- }
- const float progress=(age-release)/(float)std::max(1,turretFire.flight);
- SetAlpha((int)(alpha*std::max(0.f,1.f-std::max(0,age-action.contacts.back())/18.f)));
- cuteBeam(x,y,(float)targetX,(float)targetY,progress,tone,(15+3*std::sin(age*.8f))*s/std::sqrt((float)beams),age);
- // Segmented muzzle halo rather than a painted stretched flare.
- for(int i=0;i<12;++i){float a=i*.523599f,r=23*s;cuteCube(x+std::cos(a)*r,y+std::sin(a)*r,2.6f*s,tone,true);}
+ const int castle=turretFire.castle,beams=CastleTurrets::Of(castle).portCount;
+ const auto look=TurretEnergy::look(castle);
+ for(int channel=0;channel<beams;++channel){
+  const auto port=cannonMuzzle(l,castle,siegeActive&&Siege::swapped,age,channel);
+  if(age<release){drawTurretEnergyCharge(l,port,castle,age,release,channel);continue;}
+  const float progress=std::min(1.f,(age-release)/(float)std::max(1,turretFire.flight));
+  const float dx=targetX-port.x,dy=targetY-port.y;
+  const float x=port.x+dx*progress,y=port.y+dy*progress;
+  const float fade=std::max(0.f,1.f-std::max(0,age-action.contacts.back())/14.f);
+  const float pulseScale=1.f+.12f*std::sin(age*.8f+channel);
+  const float width=look.width*pulseScale*s*TurretAttack::UpgradeVisual(turretFire.grade).beamScale;
+  SetAlpha((int)(alpha*fade*.30f));turretEnergyStrip(port.x,port.y,x,y,width*1.22f,look.color,progress>=1);
+  SetAlpha((int)(alpha*fade));turretEnergyStrip(port.x,port.y,x,y,width,look.color,progress>=1);
+  turretEnergyStrip(port.x,port.y,x,y,width*(castle==16?.38f:.46f),look.core,progress>=1);
+  turretEnergyStrip(port.x,port.y,x,y,std::max(3*s,width*.10f),0xFFFFFF,progress>=1);
+  const float length=std::max(1.f,std::sqrt(dx*dx+dy*dy)),nx=-dy/length,ny=dx/length;
+  if(castle==13||castle==16){
+   for(int side=-1;side<=1;side+=2){float px=port.x,py=port.y;
+    for(int j=1;j<=12;++j){const float t=progress*j/12.f,offset=j==12?0.f:side*(width*.6f+(j%2?7:-4)*s);
+     const float qx=port.x+dx*t+nx*offset,qy=port.y+dy*t+ny*offset;
+     cuteLine(px,py,qx,qy,3*s,look.core);px=qx;py=qy;
+    }
+   }
+  }
+  for(int pulse=0;pulse<3;++pulse){const float t=std::fmod((age-release)*.045f+pulse/3.f,1.f);
+   if(t>progress)continue;const float end=std::min(progress,t+.08f);
+   turretEnergyStrip(port.x+dx*t,port.y+dy*t,port.x+dx*end,port.y+dy*end,width*.45f,look.core,false);
+  }
+  // Compact muzzle compression flash and directional target shards.
+  const int core=std::max(3,(int)(width*.36f));
+  mergeRect((int)port.x-core/2,(int)port.y+core/2,core,core,look.core);
+  if(progress>=1){
+   for(int k=0;k<8;++k){const float a=k*.785398f+age*.08f,r=(width*.35f+(age%8)*3*s);
+    const float qx=x+std::cos(a)*r,qy=y+std::sin(a)*r;
+    cuteLine(qx,qy,qx+std::cos(a)*12*s,qy+std::sin(a)*12*s,4*s,k%2?look.color:look.core);
+   }
+  }
  }
  SetAlpha(alpha);++skillObjectsDrawn;
 }

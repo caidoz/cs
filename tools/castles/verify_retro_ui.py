@@ -5,11 +5,13 @@ from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
 WORK=ROOT/'asset_library/work/retro-ui-20261129'
 EXE=ROOT/'proj.win32/Debug.win32/cs.exe'
+BUTTONS=False
 
 def popups(height):
     dest=WORK/f'popups-{height}'/time.strftime('%H%M%S');dest.mkdir(parents=True,exist_ok=True)
     env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
     env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(height),CS_CASTLE_REVIEW_PATH=dest.as_posix()+'/',CS_CASTLE_INTERIOR_PARTS_REVIEW='1',CS_RETRO_UI_REVIEW='1')
+    if BUTTONS:env['CS_RAISED_BUTTON_GALLERY']='1'
     startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
     with (dest/'stdout.log').open('w') as log:
         p=subprocess.Popen([str(EXE)],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
@@ -25,7 +27,7 @@ def popups(height):
         finally:
             if p.poll() is None:p.terminate()
             p.wait(timeout=10)
-    assert text.count('PASS retro UI capture')==14
+    assert text.count('PASS retro UI capture')==(15 if BUTTONS else 14)
     top=(height-530)//2
     # All actual modal renderers use the exact same outer 560x530 pixel frame.
     for view in range(1,14):
@@ -38,7 +40,7 @@ def popups(height):
     return str(dest.relative_to(ROOT))
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--exe',default='proj.win32/Debug.win32/cs.exe');parser.add_argument('--popups-only',action='store_true');args=parser.parse_args();EXE=(ROOT/args.exe).resolve()
+    parser=argparse.ArgumentParser();parser.add_argument('--exe',default='proj.win32/Debug.win32/cs.exe');parser.add_argument('--buttons',action='store_true');parser.add_argument('--popups-only',action='store_true');args=parser.parse_args();EXE=(ROOT/args.exe).resolve();BUTTONS=args.buttons
     rows=[popups(h) for h in (851,1408)]
     spec=importlib.util.spec_from_file_location('liveops',ROOT/'tools/castles/verify_lobby_liveops.py')
     liveops=importlib.util.module_from_spec(spec);spec.loader.exec_module(liveops)

@@ -82,6 +82,7 @@ static void RenewalStatsDraw(){
  using namespace RenewEquipment;const int top=EquipmentV2::Top();Header("능력치");
  auto* hero=&ao[PLAYER];const int body=top-130;
  DrawMenuRoomBackdrop(0,body-6,DX,144);DrawPlayer(hero,0,110,body-140,RIGHT,1.6f,false,false,true);   //머리가 히어로 줄에 닿지 않게
+ GameDetailEntry(DetailHero,curHero,DX-170,body-4,150,36);
  //배경 그림 위의 글자는 읽히지 않으므로 받침을 깐다.
  DrawPixelPanel(DX/3,body-40,DX*2/3-24,62,0x102638,0xC5A269);
  char line[160];sprintf(line,"전투력 %lld",GetCombatPower(hero));DrawMenuPlaque(line,DX/3,body-40,DX*2/3-24,62,1.05f);

@@ -15,6 +15,7 @@ static long long CrewDetailDamage(int crew,int level) {
  return value;
 }
 void CrewDetailDraw(ITEM* it,int x,int y,float zoom,float winH){
+ if(drawHandle==MD_LOBBY&&!IsTutorialPlaying()){GameDetailDraw(DetailCrew,it);return;}
  (void)x;(void)y;(void)zoom;(void)winH;
  const int c=it->detail;if(c<0||c>=MergeTrees::CrewCount)return;
  const int star=MergeTrees::Star(c),trait=MergeTrees::Trait(c),role=MergeTrees::Role(c);

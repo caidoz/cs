@@ -42,8 +42,38 @@ void portraitReviewFixture(){
  heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
  guardDisplay.set(run.guard);guardDisplay.advance(1);
 }
+#include "CastleSortieReview.inc"
 bool portraitReviewLobby(){
  if(!portraitReviewEnabled()||!std::getenv("CS_PORTRAIT_LOBBY"))return false;
+ if(std::getenv("CS_SORTIE_FLOW_REVIEW"))return castleSortieFlowReview();
+ if(std::getenv("CS_CALM_CAMP_REVIEW")){
+  static int sample=0,previousFrame=-1,changes=0,emitted=0;static float firstAge=0,lastAge=0,lastX=0,maxSpeed=0;
+  if(reviewCapturePending||sample>=3)return true;
+  if(sample==0&&previousFrame<0){campGatherAge=0;campReviewScenario=2;titleLobbyClock=-1;firstAge=0;emitted=campEmbersEmitted;}
+  active=false;drawHandle=MD_LOBBY;starterInteriorReveal=0;lobbyDepartureAge=-1;
+  MergeRouletteLobbySceneDraw();
+  const auto l=layout();const float fireX=campFirePosition(l);
+  if(previousFrame>=0&&campGatherAge>lastAge)maxSpeed=std::max(maxSpeed,std::abs(campHeroX-lastX)/(campGatherAge-lastAge)/l.scale);
+  if(previousFrame>=0&&campFireFrame!=previousFrame)++changes;
+  previousFrame=campFireFrame;lastAge=campGatherAge;lastX=campHeroX;
+  active=true;drawHandle=MD_PLAY;
+  const float targets[3]={.6f,6.f,14.f};if(campGatherAge<targets[sample])return true;
+  if(sample==0){
+   bool gathered=campOutsideCount==(run.stage==0?2:3)&&std::abs(campHeroX-fireX)<100*l.scale;
+   for(int i=0;i<3;++i)if(campPatrolX[i]>0)gathered&=std::abs(campPatrolX[i]-fireX)<100*l.scale;
+   char detail[240];snprintf(detail,sizeof(detail),"CAMP_GATHER stage=%d outside=%d age=%.3f hero=%.1f fire=%.1f crew=%.1f,%.1f,%.1f",run.stage,campOutsideCount,campGatherAge,campHeroX,fireX,campPatrolX[0],campPatrolX[1],campPatrolX[2]);reviewTrace(detail);
+   reviewTrace(gathered?"PASS party initially rests around campfire":"FAIL initial camp gathering");
+  }
+  if(sample==2){
+   reviewTrace(campHeroX<fireX-140*l.scale&&maxSpeed<85?"PASS party gradually walks toward castle without position jumps":"FAIL camp dispersal continuity");
+   reviewTrace(changes>15&&changes<48?"PASS calm flame holds each pose and cycles slowly":"FAIL flame cadence");
+   bool small=true;for(const auto& e:campEmbers)small&=e.size<=2&&e.speed<=27;
+   reviewTrace(small&&campEmbersEmitted-emitted>10&&campEmbersEmitted-emitted<45?"PASS small sparse embers drift upward":"FAIL calm ember emission");
+  }
+  char name[48];snprintf(name,sizeof(name),"calm-camp-%02d",sample);reviewCapture(name);++sample;
+  if(sample==3)reviewTrace("DONE calm camp review");
+  return true;
+ }
  if(std::getenv("CS_NATIVE_CAMP_REVIEW")){
   static int stage=0,phase=0,start=0,emitted=0;static float firstX=0,maxX=0;
   if(reviewCapturePending||stage>=19)return true;
@@ -59,7 +89,7 @@ bool portraitReviewLobby(){
    firstX=std::min(firstX,campHeroX);maxX=std::max(maxX,campHeroX);
    if(ticks-start<70)return true;
    reviewTrace(campFireDrawn&&campEmbersEmitted>emitted&&!campEmbers.empty()?"PASS live lobby fire emits timed randomized embers":"FAIL native campfire emission");
-   reviewTrace(maxX-firstX>0.5f?"PASS patrol continues beside fire":"FAIL fire blocks patrol");
+   reviewTrace(maxX-firstX>0.1f?"PASS resting party gathers or wanders beside fire":"FAIL fire blocks party movement");
    char name[64];snprintf(name,sizeof(name),"native-camp-%02d-idle",stage+1);reviewCapture(name);phase=1;return true;
   }
   const bool registered=std::abs((gate.x-hull.x)/(float)hull.w-d.x/(float)d.sourceW)<.006f&&std::abs((hull.y-gate.y)/(float)hull.h-d.y/(float)d.sourceH)<.006f;
@@ -175,7 +205,7 @@ bool portraitReviewLobby(){
    reviewTrace(campFireDrawn&&campInteriorCount==(int)campResidentIds().size()&&campInteriorCount==3&&campOutsideCount==2&&campDrawnCrewCount==3?"PASS owned residents populate interior and patrol outside beside the campfire":"FAIL base camp population");
    startTick=ticks;startX=campHeroX;startZoom=portraitCastleZoom(layout());startTravel=castleScrollSeconds;reviewCapture("base-lobby");++phase;
   }else if(phase==1&&ticks-startTick>80){
-   reviewTrace(std::abs(campHeroX-startX)>1?"PASS original walking sprites patrol instead of standing in a campfire row":"FAIL base patrol movement");
+   reviewTrace(std::abs(campHeroX-startX)>.1f?"PASS party rests near campfire before spreading toward castle":"FAIL camp resting movement");
    robin.heart=20;starterInteriorReveal=0;campBoardRise=0;const Box start=lobbyStart(layout());MergeRouletteTouch(0,991,start.x+start.w/2,start.y-start.h/2);MergeRouletteTouch(2,991,start.x+start.w/2,start.y-start.h/2);
    const Box fight=entryChoiceBox(1);MergeRouletteTouch(0,992,fight.x+fight.w/2,fight.y-fight.h/2);MergeRouletteTouch(2,992,fight.x+fight.w/2,fight.y-fight.h/2);
    paid=robin.heart-MergeExpedition::Cost;reviewTrace(!active&&lobbyDepartureAge==0&&robin.heart==20&&paid==15?"PASS actual battle confirmation reserves entry without charging during recall":"FAIL recall trigger");++phase;
@@ -356,18 +386,32 @@ bool portraitReviewLobby(){
  return true;
 }
 bool portraitReviewStep(const Layout& l){
+ if(std::getenv("CS_SORTIE_FLOW_REVIEW"))return true;
  if(!portraitReviewEnabled())return false;static int hold=0;static bool done=false;if(done)return true;
  if(reviewCapturePending)return true;
  if(std::getenv("CS_CASTLE_RESIDENT_REVIEW")){
   //디버그 "동료 전원": 성마다 64명이 빠짐없이 성에 서는지 보고 한 장씩 남긴다.
   static int sample=0,frames=0;static const int stages[6]={0,1,4,9,14,18};
   if(sample>=6){
+   static bool peeked=false;
+   if(peeked){reviewTrace("DONE castle resident review");done=true;return true;}
    //"동료 전원" 단추: 로비의 다른 터치가 가로채지 않고, 누르면 꺼진다.
    active=false;drawHandle=MD_LOBBY;ResetRectPoint();StageBgDebugDrawButton();
    const int x=44*_2X,y=DY-69*_2X;const bool passed=!MergeRouletteTouch(0,995,x,y);MergeRouletteTouch(3,995,x,y);
    ExecTouchFunc(x,y);PlayKey(PLAYER);systemKey=0;
    reviewTrace(passed&&!MergeRouletteDebugAllCrew()&&portraitCampOwned().size()<64?"PASS all-companion button toggles back to owned companions":"FAIL all-companion button");
-   active=true;drawHandle=MD_PLAY;reviewTrace("DONE castle resident review");done=true;return true;
+   //누르고 있는 동안의 둥근 창에도 방 안의 동료가 보여야 한다.
+   for(int i=0;i<GetMaxInven()&&i<24;++i){ITEM& it=robin.inven[i];it.type=ITEM_CREW;it.detail=i;it.lv=1;it.count=1;it.grade=0;}
+   robin.castleProgress.owned=1;run.stage=robin.castle=gMobileCastleVisual=0;DebugControlsToggle();
+   const Box hull=portraitCastleBox(layout());const auto& room=CastleInteriorParts::Parts[CastleInteriorParts::Begin(0)];
+   const float k=hull.w/(2.f*PortraitCastleArt::Sizes[0].w);
+   starterInteriorReveal=0;starterInteriorFinger=988;starterInteriorAxis=0;starterInteriorHeld=.5f;
+   starterInteriorTouchX=hull.x+(room.x+room.w*.5f)*k;starterInteriorTouchY=hull.y-(room.y+room.h*.7f)*k;
+   MergeRouletteLobbySceneDraw();
+   char peek[120];std::snprintf(peek,sizeof(peek),"PEEK castle=%d placed=%d drawn=%d",run.stage+1,campResidentCount,campResidentDrawn);reviewTrace(peek);
+   reviewTrace(run.stage==0&&campResidentDrawn>1&&campResidentDrawn<campResidentCount?"PASS companions show inside the peek circle while held":"FAIL companions missing while held");
+   reviewCapture("castle-residents-peek");
+   peeked=true;active=true;drawHandle=MD_PLAY;return true;
   }
   const int c=stages[sample];
   active=false;drawHandle=MD_LOBBY;curMenu=MENU_PLAY;titleLobbyClock=-1;portraitCameraY=0;
@@ -378,7 +422,7 @@ bool portraitReviewStep(const Layout& l){
   if(++frames>=20){
    frames=0;const int inside=(int)campResidentIds().size();
    char line[160];std::snprintf(line,sizeof(line),"RESIDENTS castle=%d inside=%d shown=%d hidden=%d outside=%d rooms=%d",c+1,inside,campResidentCount,campResidentHidden,campOutsideCount,campResidentRooms);reviewTrace(line);
-   reviewTrace(inside+campOutsideCount==64&&campResidentCount==inside&&campResidentHidden==0?"PASS every companion has a place in the castle":"FAIL companion missing from the castle");
+   reviewTrace(inside+campOutsideCount==64&&campResidentCount+campResidentHidden==inside&&campResidentDrawn>0&&campResidentDrawn<=campResidentCount&&(c<9||campResidentHidden==0)?"PASS companions stay in the rooms and the large castles hold everyone":"FAIL companions in castle rooms");
    char name[48];std::snprintf(name,sizeof(name),"castle-residents-%02d",c+1);reviewCapture(name);++sample;
   }
   active=true;drawHandle=MD_PLAY;return true;

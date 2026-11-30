@@ -1,8 +1,8 @@
 {
-  "original_bytes": 256918618,
-  "optimized_bytes": 177664398,
-  "saved_bytes": 79254220,
-  "converted_files": 1653,
+  "original_bytes": 261736960,
+  "optimized_bytes": 181158546,
+  "saved_bytes": 80578414,
+  "converted_files": 1655,
   "all_rgba_exact": true,
   "images": [
     {
@@ -22662,6 +22662,22 @@
       "selected_webp": true
     },
     {
+      "source_sha256": "183c0cc00f99b8d7bba7abedf909fd6a4cdaf4224fc31ef059b0667fd44e9e0d",
+      "encoded_sha256": "32622fe666187c233e87495e23e40be4e3945b450676175c642b38e82667ac87",
+      "rgba_sha256": "d54010d30015688e7f8c26d020917b41a3e8fac48a8398f8a83f566c32fe6be1",
+      "size": [
+        1089,
+        1445
+      ],
+      "source_bytes": 2400871,
+      "encoded_bytes": 1672548,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/portrait-castle-20.png",
+      "selected_webp": true
+    },
+    {
       "source_sha256": "27b92b8d97a471a69a6869db4e75c62fdd8b6432624a22bff05b208d7524be53",
       "encoded_sha256": "30e141c8edf7088a73301765106ad2551a2bc7163596ebfcbee742a9bdd28293",
       "rgba_sha256": "a377cd427fb101dbce72923aa231e439f126744f440a172fd1318c55f097e921",
@@ -22947,6 +22963,22 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/portrait-castle-interior-19.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "52dadcbbfa864e25ad2ba9459aaf9fb4849233c6346e595812ae8df2bafba794",
+      "encoded_sha256": "af8ed4c97bfcdac0e8e6fbcac5ed4edaf5acf446d9292e7feba4f8464a43cdd4",
+      "rgba_sha256": "c11d416cfcd18766b837b98a69f250136c7212947b916c790f301e671ca6147b",
+      "size": [
+        1089,
+        1445
+      ],
+      "source_bytes": 2417471,
+      "encoded_bytes": 1821600,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/portrait-castle-interior-20.png",
       "selected_webp": true
     },
     {

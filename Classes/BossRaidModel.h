@@ -1,0 +1,343 @@
+﻿#pragma once
+//---- 보스 습격의 규칙 (엔진을 모른다) ----
+//
+//턴도 판도 없다. 동료와 히어로는 저마다의 쿨타임이 차면 쏘고, 거대 보스 하나가
+//오른쪽에 서서 성을 내려치며, 작은 적이 끊임없이 걸어온다.
+//  · 졸병은 히어로를 치고, 히어로가 쓰러지면 성까지 와서 친다. 판은 끝나지 않는다.
+//  · 보스는 늘 성을 친다. 성 체력이 0 이면 진다. 보스 체력이 0 이면 이긴다.
+//step() 한 번의 일은 events 에 남고 화면이 그것을 읽어 보여 준다.
+#include <algorithm>
+#include <cmath>
+#include <vector>
+#include "Data/BossRaidRules.h"
+#include "Data/BossRaidWaves.h"
+
+namespace BossRaid {
+
+struct Fighter { long long damage = 1; float interval = 3.f, timer = 0.f; };
+enum EventType { Fire, Hit, Death, Spawn, Windup, CastleHit, HeroHit, HeroDown, Won, Lost, HeartFire };
+constexpr int HeartSource=-2;
+//source: 동료 번호(0..) 또는 히어로(-1). 적의 행동이면 적 번호.
+struct Event { int type = 0, source = 0, target = 0; long long amount = 0; };
+struct Enemy {
+    int id = 0; bool boss = false; int look = 0,lane=0,attacks=0;
+    float age=0;
+    float x = 0, attack = 0, windup = 0, speed = 0,stride=1;
+    long long hp = 1, maxHp = 1;
+    bool walking = false;
+};
+struct Shot { int id = 0, source = 0, target = 0; float age = 0, flight = 1; long long damage = 0; };
+//히어로 셋(총력전). 제 기본 공격이 닿는 곳까지 뛰어가서 친다. x 는 적과 같은 자리 값이다.
+struct Hero {
+    float x = 0, home = 0, reach = .09f, every = 1.2f, delay = .15f, lasts = .5f;   //delay = 맞는 순간, lasts = 동작 길이
+    float timer = 0, busy = 0;
+    long long hp = 1, hpMax = 1, damage = 1;
+    bool running = false; int facing = 1;
+};
+//쏜 이(Event·Shot 의 source)가 히어로일 때: -10 - 히어로 번호. (-1 = 옛 단일 히어로, -2 = 마왕의 심장)
+constexpr int HeroSourceBase = -10;
+inline int heroSource(int hero) { return HeroSourceBase - hero; }
+inline int heroOf(int source) { return source <= HeroSourceBase ? HeroSourceBase - source : 0; }
+
+struct State {
+    float time = 0, spawn = 0, rush = 0, heroTimer = 0;
+    int nextId = 1, nextShot = 1, kills = 0, spawned = 0;
+    long long castle = 1, castleMax = 1, hero = 1, heroMax = 1, heroDamage = 1, minionHp = 1;
+    std::vector<Fighter> fighters;
+    std::vector<Enemy> enemies;
+    std::vector<Shot> shots;
+    std::vector<Event> events;
+    bool won = false, lost = false;
+    int waveRegion=-1,waveEmitted[3]={0,0,0},currentWave=0;
+    //전투 중에 바뀔 수 있는 값. 기본값은 BossRaidRules 그대로이고, 긴 전투(상점)가 바꾼다.
+    float heroEvery = BossRaidRules::HeroEvery, bossEvery = BossRaidRules::BossHitEvery;
+    float bossPct = BossRaidRules::BossHitPct;
+    float minionHeroPct = BossRaidRules::MinionHeroPct, minionCastlePct = BossRaidRules::MinionCastlePct;
+    float bossGuard = 0, repair = 0;   //보스 피해 감소 %, 성 초당 수리 %
+    double repairStore = 0;
+    float cycle = 0, cycleHp = 0;      //증원 목록이 다시 오는 간격(0 = 한 번)과 차수마다 느는 체력
+    int waveCycle = 0;
+    float enrageAt = 0, enrageStep = 20; //광폭: 이때부터 내려치기가 점점 세진다(0 = 없음)
+    //비어 있으면 옛 단일 히어로(자리 0, hero/heroDamage). 있으면 hero/heroMax 는 셋의 합이다.
+    std::vector<Hero> party;
+    float partyRun = .55f;             //히어로가 뛰는 속도(자리/초)
+    float partyLimit = .62f;           //이보다 멀리는 나가지 않는다(증원이 나타나는 곳에 뛰어들지 않는다)
+    float bossHalf = .18f;             //보스 자리(x)에서 앞면까지. 화면이 그림에 맞춰 알려 준다.
+    float spawnGap = 0;                //0 보다 크면 정해진 3파 대신 이 간격으로 하나씩 계속 온다
+
+    bool over() const { return won || lost; }
+    bool heroDown() const { return hero <= 0; }
+    float rage() const { return enrageAt > 0 && time > enrageAt ? 1.f + (time - enrageAt) / enrageStep : 1.f; }
+    void addFighter(Fighter f) {
+        f.damage = std::max(1LL, f.damage); f.interval = std::max(.1f, f.interval);
+        f.timer = f.interval * .35f;
+        fighters.push_back(f);
+    }
+    double teamDps() const {
+        double dps = party.empty() ? heroDamage / (double)heroEvery : 0;
+        for (const auto& h : party) dps += h.damage / (double)std::max(.1f, h.every);
+        for (const auto& f : fighters) dps += f.damage / (double)std::max(.1f, f.interval);
+        return dps;
+    }
+    void begin(const std::vector<Fighter>& team, long long weapon, long long heroHealth, int defenseBonusPct,int region=-1) {
+        namespace R = BossRaidRules;
+        *this = State();
+        waveRegion=region;
+        fighters = team;
+        for (int i = 0; i < (int)fighters.size(); ++i) {
+            Fighter& f = fighters[i];
+            f.damage = std::max(1LL, f.damage); f.interval = std::max(.1f, f.interval);
+            //한꺼번에 쏘지 않게 첫 발을 흩는다.
+            const float phase = (i * .618034f) - (int)(i * .618034f);
+            f.timer = f.interval * (.2f + .8f * phase);
+        }
+        hero = heroMax = std::max(1LL, heroHealth);
+        heroDamage = std::max(1LL, weapon * R::HeroDamagePct / 100);
+        castle = castleMax = std::max(100LL, heroMax * R::CastleHealthMul * (100 + std::max(0, defenseBonusPct)) / 100);
+        heroTimer = R::HeroEvery * .5f;
+        spawn = R::SpawnFirst;
+        rush = R::RushFirst;
+        const double dps = teamDps();
+        minionHp = std::max(1LL, (long long)(dps * R::MinionSeconds));
+        if(region>=0)minionHp=std::max(1LL,(long long)(dps*(12.f+BossRaidWaves::Get(region).total*.12f)/BossRaidWaves::Get(region).total));
+        Enemy boss;
+        boss.id = nextId++; boss.boss = true; boss.x = R::BossStartX; boss.attack = R::BossFirstHit;
+        boss.hp = boss.maxHp = std::max(1LL, (long long)(dps * R::BossSeconds));
+        enemies.push_back(boss);
+    }
+    Enemy* find(int id) {
+        for (auto& e : enemies) if (e.id == id && e.hp > 0) return &e;
+        return nullptr;
+    }
+    Enemy* boss() {
+        for (auto& e : enemies) if (e.boss && e.hp > 0) return &e;
+        return nullptr;
+    }
+    //within 안에서 성에 가장 가까운 졸병.
+    Enemy* nearestMinion(float within) {
+        Enemy* best = nullptr;
+        for (auto& e : enemies) if (!e.boss && e.hp > 0 && e.x <= within && (!best || e.x < best->x)) best = &e;
+        return best;
+    }
+    int minions() const {
+        int n = 0;
+        for (const auto& e : enemies) if (!e.boss && e.hp > 0) ++n;
+        return n;
+    }
+    void step(float dt) {
+        namespace R = BossRaidRules;
+        events.clear();
+        if (over() || dt <= 0) return;
+        time += dt;
+        if(repair>0&&castle>0&&castle<castleMax){
+            repairStore+=castleMax*(double)repair*dt/100;
+            if(repairStore>=1){const long long add=(long long)repairStore;repairStore-=add;castle=std::min(castleMax,castle+add);}
+        }
+        if(waveRegion>=0&&spawnGap>0){
+            //하나씩 천천히. 목록의 세 파는 속도와 차례(종류)로만 쓴다.
+            const auto& list=BossRaidWaves::Get(waveRegion);
+            if(cycle>0)waveCycle=(int)(time/cycle);
+            const int phase=cycle>0?std::min(2,(int)(std::fmod(time,cycle)*3/cycle)):0;
+            currentWave=phase+1;
+            if((spawn-=dt)<=0){
+                const auto& wave=list.waves[phase];
+                addMinion(R::SpawnX,wave.speed,std::max(1LL,(long long)(minionHp*(double)wave.health*(1.f+cycleHp*waveCycle))),(wave.firstLook+spawned/3)%4);
+                spawn+=spawnGap;
+            }
+        }else if(waveRegion>=0){
+            const auto& list=BossRaidWaves::Get(waveRegion);
+            if(cycle>0&&(int)(time/cycle)>waveCycle){waveCycle=(int)(time/cycle);currentWave=0;for(int& n:waveEmitted)n=0;}
+            const float waveTime=time-waveCycle*cycle;
+            const float grow=1.f+cycleHp*waveCycle;
+            for(int w=0;w<3;++w){const auto& wave=list.waves[w];
+                while(waveEmitted[w]<wave.count&&waveTime>=wave.at+waveEmitted[w]*wave.spacing&&minions()<R::MaxMinions){
+                    const int look=(wave.firstLook+waveEmitted[w])%4;
+                    addMinion(R::SpawnX+(waveEmitted[w]%5)*.025f,wave.speed,std::max(1LL,(long long)(minionHp*(double)wave.health*grow)),look);
+                    ++waveEmitted[w];currentWave=std::max(currentWave,w+1);
+                }
+            }
+        }else{
+        spawn -= dt;
+        if (spawn <= 0) {
+            addMinion(R::SpawnX, R::MinionSpeed, minionHp);
+            const float ramp = std::min(1.f, time / R::SpawnRamp);
+            spawn += R::SpawnEvery + (R::SpawnFastest - R::SpawnEvery) * ramp;
+        }
+        if ((rush -= dt) <= 0) {
+            const int count = std::min((int)R::RushCount, 1 + (int)fighters.size());
+            for (int i = 0; i < count; ++i) addMinion(R::SpawnX + i * .05f, R::RushSpeed, std::max(1LL, minionHp * R::RushHpPct / 100));
+            rush += R::RushEvery;
+        }
+        }
+        int frontliners=0;
+        for (auto& e : enemies) {
+            if (e.hp <= 0) continue;
+            e.age+=dt;
+            if (e.boss) {
+                e.walking = e.x > R::BossStandX;
+                if (e.walking && e.windup <= 0) e.x = std::max(R::BossStandX, e.x - R::BossSpeed * dt);
+                if (e.windup > 0) {
+                    e.windup -= dt;
+                    if (e.windup <= 0) {
+                        e.windup = 0; e.attack = bossEvery;
+                        ++e.attacks;
+                        const long long damage=std::max(1LL, (long long)(castleMax * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0));
+                        if(waveRegion==13){
+                            Shot bolt;bolt.id=nextShot++;bolt.source=HeartSource;bolt.target=e.id;bolt.damage=damage;bolt.flight=.65f;shots.push_back(bolt);
+                            events.push_back({HeartFire,e.id,0,damage});
+                        }else hitCastle(e.id,damage);
+                    }
+                } else if ((e.attack -= dt) <= 0) {
+                    e.windup = R::BossWindup;
+                    events.push_back({ Windup, e.id, 0, 0 });
+                }
+                continue;
+            }
+            float contact = heroDown() ? R::CastleX : R::MeleeX;
+            int victim=-1;
+            if(!party.empty()){
+                //제 왼쪽(성 쪽)에서 가장 가까운 선 히어로 앞에서 멈춘다. 없으면 성까지 간다.
+                contact=R::CastleX;
+                for(int h=0;h<(int)party.size();++h)if(party[h].hp>0&&party[h].x<=e.x+.02f&&party[h].x+R::MeleeX>contact){contact=party[h].x+R::MeleeX;victim=h;}
+            }
+            int ahead=0;
+            if(waveRegion>=0)for(const auto& other:enemies)if(!other.boss&&other.hp>0&&other.id<e.id&&other.lane==e.lane)++ahead;
+            const float stop=contact+(waveRegion>=0?ahead*.05f:0.f);
+            e.walking = e.x > stop;
+            if (e.walking) { e.x = std::max(stop, e.x - e.speed * dt*e.stride); continue; }
+            if(waveRegion>=0&&e.x>contact+.001f)continue;
+            if(waveRegion>=0&&frontliners++>=R::MaxFrontliners)continue;
+            if(waveRegion>=0){
+                if(e.windup>0){e.windup-=dt;if(e.windup>0)continue;e.windup=0;}
+                else {if((e.attack-=dt)>0)continue;e.windup=R::MinionWindup;continue;}
+            }else if ((e.attack -= dt) > 0) continue;
+            e.attack += R::MinionHitEvery;
+            ++e.attacks;
+            if(!party.empty()){
+                if(victim<0){hitCastle(e.id, std::max(1LL, (long long)(castleMax * (double)minionCastlePct / 100)));continue;}
+                Hero& h=party[victim];
+                const long long hit = std::min(h.hp, std::max(1LL, (long long)(h.hpMax * (double)minionHeroPct / 100)));
+                if(hit<=0)continue;
+                h.hp-=hit;
+                events.push_back({ HeroHit, e.id, victim, hit });
+                if(h.hp<=0){h.busy=0;h.running=false;events.push_back({ HeroDown, e.id, victim, 0 });}
+            } else if (!heroDown()) {
+                const long long hit = std::min(hero, std::max(1LL, (long long)(heroMax * (double)minionHeroPct / 100)));
+                hero -= hit;
+                events.push_back({ HeroHit, e.id, 0, hit });
+                if (hero <= 0) events.push_back({ HeroDown, e.id, 0, 0 });
+            } else hitCastle(e.id, std::max(1LL, (long long)(castleMax * (double)minionCastlePct / 100)));
+        }
+        if(!party.empty()){
+            for(int i=0;i<(int)party.size();++i)moveHero(i,dt);
+            sumParty();
+        } else if (!heroDown() && (heroTimer -= dt) <= 0) {
+            Enemy* target = nearestMinion(R::HeroReach);
+            const bool close = target != nullptr;
+            if (!target) target = boss();
+            if (!target) target = nearestMinion(R::SpawnX);
+            if (target) {
+                shoot(-1, target->id, heroDamage, close ? R::HeroFlightNear : R::HeroFlightFar);
+                heroTimer += heroEvery;
+            } else heroTimer = 0;
+        }
+        for (int i = 0; i < (int)fighters.size(); ++i) {
+            Fighter& f = fighters[i];
+            if ((f.timer -= dt) > 0) continue;
+            Enemy* target = nearestMinion(R::GuardX);
+            //보스는 화면에 들어온 뒤부터 겨눈다.
+            if (!target) { Enemy* b = boss(); if (b && b->x <= 1.f) target = b; }
+            if (!target) target = nearestMinion(R::SpawnX);
+            if (!target) { f.timer = 0; continue; }
+            shoot(i, target->id, f.damage, R::ShotFlight);
+            f.timer += f.interval;
+        }
+        for (auto& shot : shots) {
+            shot.age += dt;
+            if (shot.age < shot.flight || won) continue;
+            if(shot.source==HeartSource){hitCastle(shot.target,shot.damage);continue;}
+            Enemy* target = find(shot.target);
+            //날아가는 동안 쓰러졌으면 성에 가장 가까운 졸병, 없으면 보스가 받는다.
+            if (!target) target = nearestMinion(R::SpawnX);
+            if (!target) target = boss();
+            if (!target) continue;
+            const long long dealt = std::min(target->hp, shot.damage);
+            target->hp -= dealt;
+            events.push_back({ Hit, shot.source, target->id, dealt });
+            if (target->hp > 0) continue;
+            events.push_back({ Death, shot.source, target->id, target->boss ? 1 : 0 });
+            if (target->boss) { won = true; events.push_back({ Won, 0, target->id, 0 }); }
+            else ++kills;
+        }
+        shots.erase(std::remove_if(shots.begin(), shots.end(), [](const Shot& s) { return s.age >= s.flight; }), shots.end());
+        enemies.erase(std::remove_if(enemies.begin(), enemies.end(), [](const Enemy& e) { return e.hp <= 0; }), enemies.end());
+        if (won) shots.clear();
+        else if (castle <= 0) { lost = true; shots.clear(); events.push_back({ Lost, 0, 0, 0 }); }
+    }
+    //히어로의 합(상태 막대와 "모두 쓰러짐" 판정이 읽는다).
+    void sumParty() {
+        if (party.empty()) return;
+        hero = 0; heroMax = 0;
+        for (const auto& h : party) { hero += std::max(0LL, h.hp); heroMax += h.hpMax; }
+    }
+private:
+    //가장 가까운 적에게 기본 공격이 닿는 곳까지 뛰어가 친다. 칠 것이 없으면 제자리로 돌아간다.
+    void moveHero(int index, float dt) {
+        namespace R = BossRaidRules;
+        Hero& h = party[index];
+        h.running = false;
+        if (h.hp <= 0) { h.busy = 0; return; }
+        if (h.timer > 0) h.timer -= dt;
+        if (h.busy > 0) { h.busy -= dt; return; }
+        const Enemy* target = nullptr; float best = 1e9f, at = 0;
+        for (const auto& e : enemies) {
+            if (e.hp <= 0) continue;
+            const float where = e.boss ? e.x - bossHalf : e.x;
+            if (where > R::SpawnX - .02f) continue;   //화면에 들어온 것만
+            const float far_ = std::fabs(where - h.x);
+            if (far_ < best) { best = far_; at = where; target = &e; }
+        }
+        const float step = partyRun * dt;
+        if (!target) {
+            if (std::fabs(h.x - h.home) > .005f) { h.facing = h.home > h.x ? 1 : -1; h.x += h.facing * std::min(step, std::fabs(h.home - h.x)); h.running = true; }
+            else h.facing = 1;
+            return;
+        }
+        h.facing = at >= h.x ? 1 : -1;
+        //보스의 몸속으로는 들어가지 않는다. 걸어 들어온 보스에게 밀리면 물러선다.
+        float limit = partyLimit;
+        //멀리 치는 사람은 보스에게서 더 떨어져 선다. 앞에서부터 검사 · 부메랑 · 거너다.
+        for (const auto& e : enemies) if (e.boss && e.hp > 0) limit = std::min(limit, std::max(.02f, e.x - bossHalf - std::max(.04f, h.reach * .6f)));
+        if (h.x > limit + .01f) { h.x = std::max(limit, h.x - step); h.facing = 1; h.running = true; return; }
+        if (best > h.reach + .001f) {
+            const float next = std::min(limit, h.x + h.facing * std::min(step, best - h.reach * .96f));
+            h.running = std::fabs(next - h.x) > .0001f; h.x = next; return;   //앞줄 끝에서는 서서 기다린다
+        }
+        if (h.timer > 0) return;
+        //동작이 간격보다 길면 그만큼 한 번에 더 세다. 초당 화력은 동작 길이와 상관없다.
+        const double longer = std::max(1.0, h.lasts / (double)std::max(.1f, h.every));
+        shoot(heroSource(index), target->id, std::max(1LL, (long long)(h.damage * longer)), h.delay);
+        h.busy = h.lasts; h.timer = h.every;
+    }
+    void addMinion(float x, float speed, long long health,int look=-1) {
+        if (minions() >= BossRaidRules::MaxMinions) return;
+        Enemy e;
+        e.id = nextId++; e.x = x; e.speed = speed;e.lane=spawned%8; e.look=look<0?spawned%3:look;++spawned; e.attack = BossRaidRules::MinionFirstHit;
+        e.hp = e.maxHp = health; e.walking = true;
+        enemies.push_back(e);
+        events.push_back({ Spawn, e.id, 0, 0 });
+    }
+    void hitCastle(int source, long long amount) {
+        const long long hit = std::min(castle, amount);
+        if (hit <= 0) return;
+        castle -= hit;
+        events.push_back({ CastleHit, source, 0, hit });
+    }
+    void shoot(int source, int target, long long damage, float flight) {
+        Shot s;
+        s.id = nextShot++; s.source = source; s.target = target; s.damage = damage; s.flight = flight;
+        shots.push_back(s);
+        events.push_back({ Fire, source, target, damage });
+    }
+};
+}

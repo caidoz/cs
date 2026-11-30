@@ -1,5 +1,7 @@
 ﻿// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 namespace UiControls {
+int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
+
 float width(const std::string& text){
  static std::unordered_map<std::string,float> cache;
  const auto found=cache.find(text);if(found!=cache.end())return found->second;
@@ -47,21 +49,71 @@ void bevel(int x,int top,int w,int h,int color,int corner){
  MemRect(x,top-corner,w,h-2*corner,color);
  for(int i=0;i<corner;++i){const int trim=corner-i;MemRect(x+trim,top-i,w-2*trim,1,color);MemRect(x+trim,top-h+i+1,w-2*trim,1,color);}
 }
+void rounded(int x,int top,int w,int h,int color,int radius){
+ if(w<=0||h<=0)return;const int r=std::max(0,std::min(radius,std::min(w,h)/2));
+ if(!r){MemRect(x,top,w,h,color);return;}
+ MemRect(x,top-r,w,h-2*r,color);
+ for(int row=0;row<r;++row){const float d=r-row-.5f;const int trim=std::max(0,(int)(r-std::sqrt(std::max(0.f,r*r-d*d))));
+  MemRect(x+trim,top-row,w-2*trim,1,color);MemRect(x+trim,top-h+row+1,w-2*trim,1,color);}
+}
+void raised(int x,int top,int w,int h,int fill,bool enabled,bool pressed,bool selected){
+ if(w<4||h<4)return;
+ const int previous=baseColor,p=RetroUi::Pixel(DX);SetColor(0);
+ const auto colors=RaisedButton::palette(fill,enabled);
+ const int outline=std::max(1,p),rim=std::max(2,2*p),radius=std::max(3,std::min(7*p,h/9));
+ const int depth=RaisedButton::depth(h,p),down=pressed&&enabled?RaisedButton::press(h,p):0;
+ rounded(x,top,w,h,colors.edge,radius);
+ rounded(x+outline,top-outline,w-2*outline,h-2*outline,colors.depth,std::max(1,radius-outline));
+ const int faceTop=top-rim-down,faceH=std::max(1,h-2*rim-depth),face=pressed?blend(colors.face,colors.depth,.12f):colors.face;
+ rounded(x+rim,faceTop,w-2*rim,faceH,face,std::max(1,radius-rim));
+ const int inset=radius+rim,shine=std::max(1,2*p);
+ if(w>2*inset){
+  MemRect(x+inset,faceTop-p,w-2*inset,shine,colors.light);
+  MemRect(x+inset,faceTop-faceH+p,w-2*inset,p,blend(face,colors.light,.25f));
+  MemRect(x+inset,top-h+3*p,w-2*inset,p,blend(colors.depth,colors.edge,.28f));
+ }
+ if(faceH>2*radius)MemRect(x+rim,faceTop-radius,p,faceH-2*radius,colors.light);
+ if(selected&&enabled&&w>2*inset)MemRect(x+inset,top-h+4*p,w-2*inset,p,0xFFF2A4);
+ SetColor(previous);
+}
+int captionColor(const UiButtonStyle& style,bool enabled){
+ if(!enabled)return 0xD0D7DD;
+ return style.text==0xFFF0CD?0xFFFFFF:style.text;
+}
+void caption(const char* text,int x,int top,int w,int h,const UiButtonStyle& style,bool enabled,float zoom){
+ //단추 안 글자는 짙은 회색 테두리를 두른다. 밝은 단추 면 위에서도 읽힌다.
+ const int edge=std::max(1,2*RetroUi::Pixel(DX));
+ for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)DrawUiTextBox(text,x+dx*edge,top+dy*edge,w,h,0x262B31,zoom);
+ DrawUiTextBox(text,x,top,w,h,captionColor(style,enabled),zoom);
+}
 void frame(int x,int top,int w,int h,int func,bool on,bool enabled,const UiButtonStyle& style){
  const int alpha=m_lgrpAlpha,color=baseColor;
  SetAlpha(ALPHA_MAX);SetColor(0);
  if(style.frame)style.frame(x,top,w,h,enabled,style.fill);
- else DrawUiRetroSurface(x,top,w,h,on,enabled);
+ else raised(x,top,w,h,style.fill,enabled,UiButtonPressed(x,top,w,h),on);
  if(func&&enabled)SetRectPoint(x,top,w,h,func);
  SetAlpha(alpha);SetColor(color);
 }
+}
+void UiButtonPointer(int phase,int id,float x,float y){
+ if(phase==0&&UiControls::pointer<0){UiControls::pointer=id;UiControls::originX=x;UiControls::originY=y;}
+ if(id!=UiControls::pointer)return;
+ UiControls::pointerX=x;UiControls::pointerY=y;
+ if(phase==2||phase==3)UiControls::pointer=-1;
+}
+bool UiButtonPressed(int x,int top,int w,int h){
+ const auto inside=[&](float px,float py){return px>=x&&px<=x+w&&py<=top&&py>=top-h;};
+ return UiControls::pointer>=0&&inside(UiControls::originX,UiControls::originY)&&inside(UiControls::pointerX,UiControls::pointerY);
+}
+void DrawUiRaisedButton(int x,int top,int w,int h,int fill,bool enabled,bool pressed,bool selected){
+ UiControls::raised(x,top,w,h,fill,enabled,pressed||UiButtonPressed(x,top,w,h),selected);
 }
 //---- 금테 단추 틀 ----
 //
 //합성 전투의 단추(mergeGoldFrame)와 같은 모양이다: 그림자 → 갈색 테 → 밝은 금 → 진한 금 → 안쪽 갈색 선 → 속(위가 밝고
 //아래가 어두운 그라데이션) → 윗변 하이라이트. 모든 DrawUiButton 의 기본 틀이다. 다른 틀은 UiButtonStyle::frame 으로만 넘긴다.
 void DrawUiGoldFrame(int x,int top,int w,int h,bool enabled,int fill){
- (void)fill;DrawUiRetroSurface(x,top,w,h,false,enabled);
+ DrawUiRaisedButton(x,top,w,h,fill,enabled);
 }
 //---- 팝업 판 ----
 //
@@ -128,7 +180,8 @@ void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bo
  const int needed=std::max((int)(48*DX/640.f),(int)(lines.size()*UiTextLineHeight(zoom))+pad);
  if(h<needed){top+=(needed-h)/2;h=needed;}
  UiControls::frame(x,top,w,h,func,on,enabled,style);
- DrawUiTextBox(text,x+pad,top,w-2*pad,h,enabled?style.text:0xBDC9C9,zoom);
+ const int down=enabled&&UiButtonPressed(x,top,w,h)?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
+ UiControls::caption(text,x+pad,top-down,w-2*pad,h,style,enabled,zoom);
 }
 void DrawUiButtonIcon(int x,int top,int w,int h,int icon,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
  const float s=DX/640.f,zoom=std::max(UiMinimumTextZoom(),style.zoom*s);
@@ -139,11 +192,13 @@ void DrawUiButtonIcon(int x,int top,int w,int h,int icon,const char* text,int fu
  const int needed=std::max((int)(48*s),captionHeight+pad+(style.stacked?size+gap:0));
  if(h<needed){top+=(needed-h)/2;h=needed;}
  UiControls::frame(x,top,w,h,func,on,enabled,style);
+ const int down=enabled&&UiButtonPressed(x,top,w,h)?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
+ top-=down;
  if(style.stacked){
   const int groupHeight=size+gap+captionHeight,iconTop=top-(h-groupHeight)/2;
   if(style.icon)style.icon(x+(w-size)/2,iconTop,size);
   else DrawIcon(icon,x+(w-size)/2,iconTop,size/(float)ITEMICONSIZE,0x07101B,false,false,1.f);
-  if(!lines.empty())DrawUiTextBox(text,x+pad,iconTop-size-gap,w-2*pad,captionHeight,enabled?style.text:0xBDC9C9,zoom);
+  if(!lines.empty())UiControls::caption(text,x+pad,iconTop-size-gap,w-2*pad,captionHeight,style,enabled,zoom);
   return;
  }
  float textWidth=0;for(const auto& line:lines)textWidth=std::max(textWidth,UiControls::width(line)*zoom);
@@ -151,7 +206,7 @@ void DrawUiButtonIcon(int x,int top,int w,int h,int icon,const char* text,int fu
  const int group=size+gap+captionWidth,left=x+(w-group)/2,iconTop=top-(h-size)/2;
  if(style.icon)style.icon(left,iconTop,size);
  else DrawIcon(icon,left,iconTop,size/(float)ITEMICONSIZE,0x07101B,false,false,1.f);
- if(!lines.empty())DrawUiTextBox(text,left+size+gap,top,captionWidth,h,enabled?style.text:0xBDC9C9,zoom);
+ if(!lines.empty())UiControls::caption(text,left+size+gap,top,captionWidth,h,style,enabled,zoom);
 }
 void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bool enabled){
  DrawUiButton(x,top,w,h,text,func,on,enabled,UiButtonStyle());

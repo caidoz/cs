@@ -57,6 +57,7 @@ USING_NS_CC_EXT;
 
 #include "Core.h"
 #include "CoreClass.h"
+#include "GameDetailSheet.h"
 // 전역 변수 정의 (한 번만)
 //#include "Net.h"
 
@@ -107,9 +108,11 @@ Scene* Core::createScene()
 
 bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 {
+	{auto buttonPoint=touch->getLocation();UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
 	auto touchPoint = touch->getLocation();
 	if (MergeRouletteTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
+	if (GameDetailTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (EquipDetailStatsTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	//log("onTouchBegan id = %d, x = %f, y = %f", touch->getID(), touchPoint.x, touchPoint.y);
 
@@ -171,11 +174,14 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 
 void Core::onTouchMoved(Touch* touch, Event* unused_event)
 {
+	{auto buttonPoint=touch->getLocation();UiButtonPointer(1,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
 	rapidSwipe = false;
 
 	auto touchPoint = touch->getLocation();
 	if (MergeRouletteTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
+	if (GameDetailTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
+	if (GameDetailOverlayOpen()) return;
 	if (EquipDetailStatsTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 
 	//로비 성 카메라. 핀치 중이면 여기서 끝낸다.
@@ -429,8 +435,10 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 
 void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 {
+	{auto buttonPoint=touch->getLocation();UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	auto touchPoint = touch->getLocation();
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
+	if (GameDetailTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (EquipDetailStatsTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	rapidSwipe = false;
 
@@ -518,8 +526,9 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 
 void Core::onTouchEnded(Touch* touch, Event *unused_event)
 {
+	{auto buttonPoint=touch->getLocation();UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
 	rapidSwipe = false;
 
 	//두 번째 손가락을 뗀 것이면 일반 터치의 뗌으로 치지 않는다.
@@ -1550,6 +1559,7 @@ void PaintClet(int x, int y, int w, int h)
 	//팝업이 걸어 둔 터치 잠금도 여기서 푼다. ResetRectPoint 를 부르지 않는
 	//화면(타이틀 등)으로 넘어가면 잠금이 남아 아무것도 안 눌렸다.
 	gTouchRectLocked = false;
+ GameDetailBeginFrame();
 
 	//동료 편성 안내(장착 -> 편성칸 연출 -> 뒤로가기 -> 성 위 등장)의 시간 진행.
 	//터치 제한을 정하기 전에 돌려야 이번 프레임의 단계로 제한이 걸린다.
@@ -2238,6 +2248,7 @@ void PaintClet(int x, int y, int w, int h)
 		}
 	}
 
+ GameDetailOverlayDraw();
  RetroUiReviewDraw();
 	int boxMotion = OBJ_BOX0;
 	//박스가 나오면
@@ -2269,7 +2280,7 @@ void PaintClet(int x, int y, int w, int h)
 			//	boxMark[i].openFrame++;
 			//}
 
-			DrawBox(boxMark[i].detail, xOffset + boxMark[i].x, boxMark[i].y, boxMark[i].dirX, boxMark[i].motion, itemColor[frame % 6], true, boxMark[i].openFrame, false, boxMark[i].zoom2);
+			DrawBox(boxMark[i].detail, xOffset + boxMark[i].x, boxMark[i].y, drawHandle==MD_GACHA?1-boxMark[i].dirX:boxMark[i].dirX, boxMark[i].motion, itemColor[frame % 6], true, boxMark[i].openFrame, false, boxMark[i].zoom2);
 
 			//if (boxMark[i].detail == BOX_INGAME)
 			//	DrawNeutral(boxMotion, xOffset + boxMark[i].x, boxMark[i].y - (float)BOXSIZE_Y * boxMark[i].zoom2 / 2, LEFT, boxMark[i].zoom2, gScreenBuffer, gScreenLayer, false);
@@ -2330,7 +2341,7 @@ void PaintClet(int x, int y, int w, int h)
 			//	boxMark[i].openFrame++;
 			//}
 
-			DrawBox(boxMark[i].detail, xOffset + boxMark[i].x, boxMark[i].y, boxMark[i].dirX, false, itemColor[frame % 6], true, boxMark[i].motion, false, boxMark[i].zoom);
+			DrawBox(boxMark[i].detail, xOffset + boxMark[i].x, boxMark[i].y, drawHandle==MD_GACHA?1-boxMark[i].dirX:boxMark[i].dirX, false, itemColor[frame % 6], true, boxMark[i].motion, false, boxMark[i].zoom);
 
 			//if (boxMark[i].detail == BOX_INGAME)
 			//	DrawNeutral(boxMotion, xOffset + boxMark[i].x, boxMark[i].y - (float)BOXSIZE_Y * boxMark[i].zoom / 2, LEFT, boxMark[i].zoom, gScreenBuffer, gScreenLayer, false);
@@ -2377,7 +2388,7 @@ void PaintClet(int x, int y, int w, int h)
 				maxStar = ITEMMAXLEVEL;
 			}
 
-			DrawRewardCard(boxCardMark[i].type, boxCardMark[i].detail, boxCardMark[i].grade, boxCardMark[i].cooldown, boxCardMark[i].amount, xOffset + boxCardMark[i].x - (float)(REWARDCARDSIZE_X) / 2 * boxCardMark[i].zoom2, boxCardMark[i].y + (float)(REWARDCARDSIZE_Y) / 2 * boxCardMark[i].zoom2, false, boxCardMark[i].zoom2, boxCardMark[i].cardFrame, boxCardMark[i].newItem, true, boxCardMark[i].openFrame, curStar, maxStar, true);
+			DrawRewardCard(boxCardMark[i].type, boxCardMark[i].detail, boxCardMark[i].grade, boxCardMark[i].cooldown, boxCardMark[i].amount, xOffset + boxCardMark[i].x - (float)(REWARDCARDSIZE_X) / 2 * boxCardMark[i].zoom2, boxCardMark[i].y + (float)(REWARDCARDSIZE_Y) / 2 * boxCardMark[i].zoom2, false, boxCardMark[i].zoom2, boxCardMark[i].cardFrame, boxCardMark[i].newItem, true, curStar, maxStar, true, boxCardMark[i].openFrame);
 
 		}
 		else if (boxCardMark[i].frame > 0) {

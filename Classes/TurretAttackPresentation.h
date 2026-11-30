@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Data/CastleTurretProgression.h"
+#include "TurretEnergyPresentation.h"
 
 namespace TurretAttack {
 struct UpgradeVisual {
@@ -21,13 +22,13 @@ struct Sequence {
     void begin(int c,int g) {
         castle=c;grade=std::max(0,std::min(5,g));type=kind(c);age=0;
         count=burstCount(c);
-        release=type==Composite?32:(type==Laser||type==Magnetic)?26:18;
+        release=(type==Composite||type==Laser||type==Magnetic)?TurretEnergy::look(c).charge:18;
         flight=type==Magnetic?22:type==Laser?(c==15?6:12):type==Missiles||type==Composite?42:type==Stone||type==Mortar?42:28;
         spacing=type==Rapid?5:8;
     }
     int launch(int index) const {return release+(type==Laser?0:type==Rapid?index*spacing/2:index*spacing);}
     Kind projectile(int index) const {return type==Composite?(index<count-1?Missiles:castle==18?Magnetic:Shell):type;}
-    int impact() const {return type==Laser?release+flight+10:launch(count-1)+flight;}
+    int impact() const {return type==Laser?release+flight+2*TurretEnergy::look(castle).gap:launch(count-1)+flight;}
     int end() const {return impact()+14;}
     bool running() const {return age>=0&&age<end();}
     float recoil() const {

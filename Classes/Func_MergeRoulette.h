@@ -1,6 +1,8 @@
 ﻿#pragma once
 bool MergeRouletteActive();
 void MergeRouletteCloseCastleInterior();
+long long MergeRouletteDetailCrewPower(int crew,int level);
+long long MergeRouletteDetailCrewDamage(int crew,int level,bool field);
 //디버그의 "동료 전원"(로비 성 실내에 64명을 모두 세워 본다).
 void MergeRouletteDebugToggleAllCrew();
 bool MergeRouletteDebugAllCrew();
@@ -31,6 +33,7 @@ bool MergeRouletteIsDefenseMode();
 int MergeRouletteDefenseEventId();
 void MergeRouletteBeginSiege();   // PVP debug: castle vs castle (MergeSiege.inc)
 void MergeRouletteLobbyDraw();
+void MergeRouletteCampArrive();
 bool MergeRouletteLobbySceneDraw(bool backdropOnly=false);
 bool MergeRouletteLobbyDeparting();
 bool MergeRouletteLobbyDockVisible();
@@ -41,6 +44,9 @@ bool MergeRouletteOriginalPreview(int castle,int x,int top,int width,int height,
 void MergeRouletteCastleMenuBackdrop(int castle,int x,int top,int width,int height);
 bool MergeRouletteHousePreview(int house,int x,int top,int width,int height);
 void MergeRouletteDraw();
+// 보스 습격이 열려 있으면 뒤로 가기를 받아 간다.
+bool MergeRouletteRaidBack();
+void MergeRouletteRaidSuspend();   //보스 습격의 중간 저장
 // phase: 0 begin, 1 drag, 2 release, 3 cancel. Consumes only its own mode.
 bool MergeRouletteTouch(int phase,int id,float x,float y);
 bool MergeRouletteEntryChoiceReview(int step);

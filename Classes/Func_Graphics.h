@@ -162,6 +162,9 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
 int UiWrappedTextHeight(const char* text,int width,float zoom);
 //금테 단추 틀(모든 DrawUiButton 의 기본 틀), 팝업 판, 단순 팝업. UiButtonControls.inc.
 void DrawUiGoldFrame(int x,int top,int w,int h,bool enabled,int fill);
+void DrawUiRaisedButton(int x,int top,int w,int h,int fill,bool enabled=true,bool pressed=false,bool selected=false);
+void UiButtonPointer(int phase,int id,float x,float y);
+bool UiButtonPressed(int x,int top,int w,int h);
 void DrawUiPanel(int x,int top,int w,int h,int fill,int edge);
 void DrawUiPopupFrame(int x,int top,int w,int h);
 void DrawUiRetroSurface(int x,int top,int w,int h,bool selected=false,bool enabled=true);
@@ -235,3 +238,7 @@ void DrawMenuRoomBackdrop(int x,int top,int w,int h,int castle=1,int room=1);
 
 // Filled type-specific pixel cards, shared by rewards and inventory.
 void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected=false,int itemType=-1);
+void DrawIllustratedCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType,int backgroundIndex,int borderTint=-1);
+
+// Scoped atmospheric perspective for the distant special castle only.
+void SetDistantCastleHaze(bool enabled);

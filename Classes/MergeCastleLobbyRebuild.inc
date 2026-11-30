@@ -64,6 +64,7 @@ PortraitCastleArt::Size portraitHullSize(int c){
  return PortraitCastleArt::Sizes[c];
 }
 float portraitCastleZoom(const Layout& l){
+ if(raidCastleView)return raidCastleZoom;
  const float battleZoom=PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight);
  if(!portraitLobbyWorld())return battleZoom;
  // Width fixes world scale. Aspect ratio changes the viewport, never hull size.
@@ -71,17 +72,22 @@ float portraitCastleZoom(const Layout& l){
  const float moving=BaseCamp::travel(lobbyDepartureAge);return base*(1-moving)+battleZoom*moving;
 }
 Box portraitCastleBox(const Layout& l){
+ if(raidCastleView)return raidCastleHull;
  const int c=std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage));
  const auto size=portraitHullSize(c);const float z=portraitCastleZoom(l);
  if(portraitAssembledSample())return {portraitLobbyWorld()?(int)(8*l.scale):DX/3-(int)(size.w*z),l.ground+(int)(size.h*z),(int)(size.w*z),(int)(size.h*z)};
  const float wheel=PortraitCastleArt::WheelSize(c)*z;
  const int gun=PORTRAIT_TURRET_FIRST_IMG+c;if(!sprite[gun])LoadImg(gun);
- Box b={DX/3-(int)(size.w*z),l.ground+(int)(wheel*.58f+size.h*z),(int)(size.w*z),(int)(size.h*z)};
+ //거리 눈금 전투에서는 눈금이 화면 오른쪽을 넓게 쓰도록 성이 더 왼쪽에 선다.
+ const auto& entrance=CastleEntrance::Doors[c];
+ int battleX=(fieldBattleView()?(int)(DX*.22f):DX/3)-(int)(size.w*z);
+ if(!siegeActive)battleX=std::max(battleX,(int)(16*l.scale-size.w*z*entrance.x/entrance.sourceW));
+ Box b={battleX,l.ground+(int)(wheel*.58f+size.h*z),(int)(size.w*z),(int)(size.h*z)};
  if(portraitLobbyWorld()){
   const float gunWidth=c==0?StarterCastleRig::W*z:sprite[gun]?sprite[gun]->getTexture()->getContentSizeInPixels().width*z:100*z;
   const float left=std::min(0.f,b.w*.15f-wheel*.5f);
   const float right=std::max((float)b.w,b.w*PortraitCastleArt::FrontWheelAt(c)+gunWidth-portraitCannonFootX(c)*z);
-  b.x=(int)((8*l.scale)*(1-BaseCamp::travel(lobbyDepartureAge))+(DX/3-b.w)*BaseCamp::travel(lobbyDepartureAge));
+  b.x=(int)((8*l.scale)*(1-BaseCamp::travel(lobbyDepartureAge))+battleX*BaseCamp::travel(lobbyDepartureAge));
  }
  if(siegeActive)b.x=DX-b.x-b.w;return b;
 }
@@ -98,7 +104,7 @@ Box castleCannonBox(const Layout& l){
 }
 
 // Draw only the articulated turret; the mounting strip and castle stay fixed.
-void turretPart(int img,int sx,int sy,int sw,int sh,const Box& b,float angle=0,float ax=.5f,float ay=.5f,bool flip=false,int color=0xFFFFFF,bool animatedBeam=false){
+void turretPart(int img,int sx,int sy,int sw,int sh,const Box& b,float angle=0,float ax=.5f,float ay=.5f,bool flip=false,int color=0xFFFFFF,bool animatedBeam=false,float rapidAngle=-1){
  if(!sprite[img])LoadImg(img);if(!sprite[img]||sw<=0||sh<=0)return;
  GetSpriteIndex(img);
  if(getSpriteIdx==totalRenderCnt){
@@ -113,12 +119,13 @@ void turretPart(int img,int sx,int sy,int sw,int sh,const Box& b,float angle=0,f
  sp->setRotation(angle);sp->setFlippedX(flip);sp->setFlippedY(false);sp->setColor(cocos2d::Color3B::WHITE);sp->setOpacity(m_lgrpAlpha*255/32);
  sp->setGLProgram(cocos2d::GLProgramCache::getInstance()->getGLProgram(cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP));
  sp->setColor(cocos2d::Color3B((color>>16)&255,(color>>8)&255,color&255));
+ if(rapidAngle>=0)ApplyRapidBarrelEffect(sp,rapidAngle);
  AfterSpriting(sp);
 }
 float catapultAngle(int age,int release){
  return StarterCastleRig::angle(age,release);
 }
-void drawMountedPortraitGun(int img,const Box& b,const Box& hull,bool mirror,float recoil=0){
+void drawMountedPortraitGun(int img,const Box& b,const Box& hull,bool mirror,float recoil=0,float rapidAngle=-1){
  if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto dim=sprite[img]->getTexture()->getContentSizeInPixels();
  const int split=(int)(dim.height*.72f);const float z=std::min(b.w/dim.width,b.h/dim.height);
@@ -126,7 +133,7 @@ void drawMountedPortraitGun(int img,const Box& b,const Box& hull,bool mirror,flo
  turretPart(img,0,split,(int)dim.width,(int)dim.height-split,
   {b.x,b.y-(int)(split*z),b.w,(int)((dim.height-split)*z)},0,.5f,.5f,mirror);
  Box barrel={b.x+(int)((mirror?1:-1)*recoil),b.y,b.w,(int)(split*z)};
- turretPart(img,0,0,(int)dim.width,split,barrel,0,.5f,.5f,mirror);
+ turretPart(img,0,0,(int)dim.width,split,barrel,0,.5f,.5f,mirror,0xFFFFFF,false,rapidAngle);
 }
 TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,int barrel=-1){
  const Box b=castleCannonBox(l);
@@ -140,9 +147,10 @@ TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,in
  const auto port=CastleTurrets::Muzzle(c,barrel);
  float x=left+b.w*port.x,y=b.y-b.h*port.y;
  if(TurretAttack::kind(c)==TurretAttack::Rapid){
-  const float a=std::max(0,age)*.32f+barrel*1.04719755f;
-  x=left+b.w*(.94f+.012f*std::cos(a));
-  y=b.y-b.h*(.33f+.03f*std::sin(a));
+  const int shot=std::max(0,barrel);
+  const float a=Gatling::angle(age,turretFire.release,turretFire.launch(turretFire.count-1))+shot*1.04719755f;
+  x=left+b.w*(167.f/184.f+14.5f/184.f*.67f*std::cos(a));
+  y=b.y-b.h*(35.f/111.f+27.f/111.f*.67f*std::sin(a));
  }
  return {mirror?DX-x:x,y};
 }
@@ -165,14 +173,21 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
   return;
  }
  const float z=portraitCastleZoom(l);const Box hull=portraitCastleBox(l);
- drawMountedPortraitGun(img,b,hull,mirror,turretFire.running()?5*l.scale*turretFire.recoil():0);
+ const bool rapid=TurretAttack::kind(stage)==TurretAttack::Rapid&&active&&run.attacking&&turretFire.running()&&turretFire.castle==stage;
+ const float phase=rapid?Gatling::angle(turretFire.age,turretFire.release,turretFire.launch(turretFire.count-1)):-1;
+ const auto kind=TurretAttack::kind(stage);
+ const float kick=kind==TurretAttack::Rapid?2.5f:kind==TurretAttack::Mortar?11.f:kind==TurretAttack::Shell?8.f+stage*.15f:kind==TurretAttack::Missiles?3.f:kind==TurretAttack::Laser?2.f:4.f;
+ drawMountedPortraitGun(img,b,hull,mirror,turretFire.running()?kick*l.scale*turretFire.recoil():0,phase);
 
 }
 
-Box lobbyStart(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
+Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
+//출정 단추 둘. 이름은 단추 위(영역의 윗부분)에 두고, 이 네모는 누르는 단추 자리다.
+Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.w=(b.w-(int)(12*l.scale))/2;b.y-=(int)(24*l.scale);b.h=(int)(48*l.scale);return b;}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
+Box lobbyModeBox(const Layout& l,int mode){Box b=lobbyStart(l);b.x+=mode*(b.w+(int)(12*l.scale));return b;}
 Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(80*s),l.ground+(int)(125*s),(int)(64*s),(int)(28*s)};}
 struct CastleMap {
  float sx[4],sy[4],dx[4],dy[4];
@@ -204,7 +219,7 @@ bool lobbyDebugTouch(const Layout& l,float x,float y){
  if(!DebugControlsOpen() || !LobbyCastleDebugActive())return false;
  // Keep the dock, HUD, debug toolbar and ordinary lobby buttons accessible.
  if(y>=DY-28*_2X || (x<=288*_2X&&y<=DY-30*_2X&&y>=DY-54*_2X)
-    ||LobbyCastleDebugHit(x,y)||lobbyBottomNav().has(x,y)||lobbyStart(l).has(x,y))return false;
+    ||LobbyCastleDebugHit(x,y)||lobbyBottomNav().has(x,y)||lobbyStart(l).has(x,y)||lobbyModeBox(l,0).has(x,y)||lobbyModeBox(l,1).has(x,y))return false;
  const int c=LobbyCastleDebugCastle();
  for(int room=0;room<4;++room)if(roomBox(l,room).has(x,y)){LobbyCastleDebugCycle(c,room);return true;}
  if(castleCannonBox(l).has(x,y)){LobbyCastleDebugCycle(c,-1);return true;}
@@ -269,6 +284,7 @@ void drawCastleHull(const Layout& l,bool combat){
     RotateImage((int)sz.width,(int)sz.height,0,0,hull.x+(int)(hull.w*(siegeActive?1.f-at:at)),hull.y-hull.h-(int)(sz.height*z*.08f),false,(siegeActive?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f),0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
  }
  // Lobby doorway and boarding actors belong behind the turret carriage.
+ if(combat&&!siegeActive&&castleSortieDoorOpen()>0)drawCampGateBack(campGateBox(l),1);
  if(combat||titleCampOnly||nativeTitleBodyOnly)drawCastleCannon(l,c,siegeActive);
 }
 
@@ -281,9 +297,12 @@ void legacyLobbyIcon(int index,const Box& b){
  artCut(img,{index*128+q[0],q[1],w,h},{b.x+(int)((b.w-w*z)*.5f),b.y-(int)((b.h-h*z)*.5f),(int)(w*z),(int)(h*z)});
 }
 void drawLobbyStartButton(const Box& b){
- const float s=DX/640.f;portraitSkin(3,b);
- portraitGlyph(3,{b.x+(int)(74*s),b.y-(int)(13*s),(int)(32*s),(int)(38*s)});
- label(u8"\uc804\ud22c \uc2dc\uc791",b.x+b.w/2+(int)(24*s),b.y-(int)(19*s),.78f,0xF6E9C8);
+ const float s=DX/640.f;
+ for(int mode=0;mode<2;++mode){const Box face={b.x+mode*(b.w+(int)(12*s)),b.y,b.w,b.h};
+  buttonText(mode==0?u8"\uc804\ud22c \uc2dc\uc791":u8"\uc6d0\uc815",face.x+face.w/2,face.y+(int)(23*s),.62f,0xFFF2D8);
+  DrawUiRaisedButton(face.x,face.y,face.w,face.h,mode==0?RaisedButton::Green:RaisedButton::Blue);
+  drawSortieFace(face,mode==0?ICON_EVENT_2SWORD:GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL));
+ }
 }
 void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0)return;
@@ -295,11 +314,13 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  for(int i=0;i<5;++i){
   const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};
   const float pop=LobbyNavPop(i);if(pop<=.001f)continue;
-  const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f),(int)(base.w*pop),(int)(base.h*pop)};
-  portraitSkin(i==selected?3:2,b);
+  const int press=interactive&&UiButtonPressed(base.x,base.y,base.w,base.h)?std::max(1,(int)(2*s)):0;
+  const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)-press,(int)(base.w*pop),(int)(base.h*pop)};
+  portraitGoldNav(b,interactive);
+  if(i==selected)mergeRect(b.x+(int)(18*s*pop),b.y-b.h+(int)(6*s*pop),std::max(1,b.w-(int)(36*s*pop)),std::max(1,(int)(2*s*pop)),0xFFF0AD);
   const int iconWidth=(int)((nav.w*(i+1)/5-nav.w*i/5-22*s)*pop);
   legacyLobbyIcon(i,{b.x+(b.w-iconWidth)/2,b.y-(int)(6*s*pop),iconWidth,b.h-(int)(12*s*pop)});
-  if(interactive)SetRectPoint(b.x,b.y,b.w,b.h,actions[i]);
+  if(interactive)SetRectPoint(base.x,base.y,base.w,base.h,actions[i]);
  }
 }
 

@@ -4,6 +4,7 @@
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
+#include "Func_MergeRoulette.h"
 
 #ifndef _WIN32
 #include <sys/time.h>
@@ -2483,6 +2484,7 @@ void GotoTitle(void)
 
 void GotoLobby(void)
 {
+	MergeRouletteCampArrive();
 	StageRunEquipmentEnd();
 	//자동전투는 판을 떠나면 끈다. 다음에 들어와서는 전투 버튼을 눌러야 싸운다.
 	StageRtSetAuto(false);
@@ -4063,9 +4065,7 @@ void GotoGacha()
 	// 상자 크기
 	//--------------------------------------------------------
 	float boxZoom =
-		0.3f +
-		0.01f *
-		gachaBoxDetail;
+		(0.3f + 0.01f * gachaBoxDetail) * 1.8f;
 
 	//--------------------------------------------------------
 	// 상자 생성

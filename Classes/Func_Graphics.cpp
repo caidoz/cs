@@ -15,6 +15,7 @@
 #include <unordered_set>
 #include <sstream>
 #include "QuietCardStyle.h"
+#include "RaisedButtonStyle.h"
 // Opaque pixel-cut surfaces keep the scene from showing through the card.
 static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color){
  if(w<=0||h<=0)return;
@@ -29,47 +30,59 @@ static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color
   MemRect(x+right,top-h+row+1,w-left-right,1,color);
  }
 }
-void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType){
+void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
+static bool DrawNativeCardScene(int x,int top,int w,int h,int radius,int shape,int backgroundIndex){
+ if(w<=0||h<=0)return false;
+ const int img=CARDBG_IMG;if(!sprite[img])LoadImg(img);
+ cocos2d::Texture2D* texture=sprite[img]?sprite[img]->getTexture():nullptr;
+ if(!texture)return false;
+ const int sw=198,sh=288,index=Max(0,Min(16,backgroundIndex));
+ const float z=Max(w/(float)sw,h/(float)sh);
+ const int cropW=Min(sw,Max(1,(int)(w/z))),cropH=Min(sh,Max(1,(int)(h/z)));
+ const int sx=(index%5)*sw+(sw-cropW)/2,sy=(index/5)*sh+(sh-cropH)/2;
+ const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
+ const auto band=[&](int left,int upper,int width,int height){
+  clipX=Max(cx,left);clipX2=Min(cx2,left+width);clipY=Min(cy,upper);clipY2=Max(cy2,upper-height);
+  if(clipX2>clipX&&clipY>clipY2)DrawMenuBackdropCrop(texture,sx,sy,cropW,cropH,x,top,w,h);
+ };
+ const int r=Max(0,Min(radius,Min(w,h)/3));
+ band(x,top-r,w,h-2*r);
+ for(int row=0;row<r;++row){const float d=r-row-.5f;
+  const int cut=shape==0?Max(0,(int)(r-std::sqrt(Max(0.f,r*r-d*d)))):r-row;
+  const int right=shape==3?0:cut;
+  band(x+cut,top-row,w-cut-right,1);band(x+right,top-h+row+1,w-cut-right,1);
+ }
+ clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;return true;
+}
+void DrawIllustratedCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType,int backgroundIndex,int borderTint){
  if(w<8||h<8)return;
  const int p=Max(1,DX/640),edge=Max(2*p,Min(6*p,Min(w,h)/24));
  const bool crew=itemType==ITEM_CREW,gold=itemType==ITEM_GOLD,energy=itemType==ITEM_HEART;
  const bool material=itemType>=ITEM_GEM&&itemType<=ITEM_QUEST;
  const int shape=crew||gold?0:energy?3:material?2:1;
  const int radius=material?0:Max(3*p,Min(w,h)/(gold?5:crew?9:12));
- const int border=gold?0xD7AF66:energy?0xE3C457:QuietCard::Color(rank);
+ const int border=borderTint>=0?borderTint:gold?0xD7AF66:energy?0xE3C457:QuietCard::Color(rank);
  const int fill=crew?0x192D2B:gold?0x322A1C:energy?0x2E2C1B:material?0x2B2531:0x202B37;
  const int motif=crew?0x263D37:gold?0x443A25:energy?0x434028:material?0x3C3343:0x2C3A48;
  CardSurface(x,top,w,h,radius,shape,0x0D141B);
  CardSurface(x+p,top-p,w-2*p,h-2*p,Max(0,radius-p),shape,border);
  const int inset=edge+p,iw=w-2*inset,ih=h-2*inset;
  CardSurface(x+inset,top-inset,iw,ih,Max(0,radius-inset),shape,fill);
- // A few flat blocks suggest a room, rack, supply stack or energy conduit.
- // Their contrast stays below the icon and text; no textures or gradients.
- if(iw>16*p&&ih>20*p){
-  const int left=x+inset+iw/8,right=x+w-inset-iw/8,bottom=top-h+inset+ih/5;
-  if(crew){
-   MemRect(left,top-inset-ih/4,2*p,ih/2,motif);
-   MemRect(right-2*p,top-inset-ih/4,2*p,ih/2,motif);
-   MemRect(left,bottom,right-left,2*p,motif);
-  }else if(gold||material){
-   const int gap=Max(2*p,iw/24),bw=(right-left-gap)/2,bh=Max(3*p,ih/16);
-   MemRect(left,bottom+bh,bw,bh,motif);MemRect(left+bw+gap,bottom+bh,bw,bh,motif);
-   MemRect(left+bw/2,bottom+2*bh+gap,bw,bh,motif);
-  }else if(energy){
-   const int cx=x+w/2;
-   MemRect(cx-iw/5,top-inset-ih/4,iw/4,3*p,motif);
-   MemRect(cx+iw/20,top-inset-ih/4,3*p,ih/2,motif);
-   MemRect(cx+iw/20,bottom,iw/5,3*p,motif);
-  }else{
-   MemRect(left,top-inset-ih/3,right-left,2*p,motif);
-   MemRect(left,bottom,right-left,2*p,motif);
-  }
- }
+ // Original 198x288 card atlas cells; preserve the item's native background selection.
+ const int alpha=m_lgrpAlpha;
+ if(DrawNativeCardScene(x+inset,top-inset,iw,ih,Max(0,radius-inset),shape,backgroundIndex)){
+  SetAlpha(alpha*10/32);CardSurface(x+inset,top-inset,iw,ih,Max(0,radius-inset),shape,fill);
+  // A quiet lower band preserves labels and quantity meters over the room floor.
+  SetAlpha(alpha*23/32);const int band=Max(8*p,ih/4),savedTop=clipY;
+  clipY=Min(clipY,top-h+inset+band);
+  CardSurface(x+inset,top-inset,iw,ih,Max(0,radius-inset),shape,fill);clipY=savedTop;
+  SetAlpha(alpha);
+ }else if(iw>16*p&&ih>20*p){MemRect(x+inset+iw/8,top-h+inset+ih/4,iw*3/4,2*p,motif);}
  // The narrow top highlight reads as a solid bar rather than a hairline.
  const int rail=Max(radius,edge*2);
  if(w>2*rail)MemRect(x+rail,top-p,w-2*rail,p,0xD8D0B9);
  const int count=QuietCard::Rank(rank),tick=Max(2,Min(5,w/24));
- if(w>60*p)for(int k=0;k<count;++k)MemRect(x+w-inset-(k+1)*(tick+2*p),top-h+inset+3*p,tick,2*p,border);
+ if(w>60*p)for(int k=0;k<count;++k)MemRect(x+w-Max(inset,radius)-(k+1)*(tick+2*p),top-h+inset+3*p,tick,2*p,border);
  if(material){
   for(int side=0;side<2;++side)for(int end=0;end<2;++end){
    const int cx=side?x+w-edge-p:x+p,cy=end?top-h+edge+p:top-p;
@@ -77,10 +90,16 @@ void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected,int ite
   }
  }
  if(selected){
-  const int len=Min(12*p,Min(w,h)/4),offset=Max(p,radius/2);
+  const int len=Min(12*p,Min(w,h)/4),offset=Max(p,radius);
   MemRect(x+offset,top-p,len,2*p,0xFFF0BC);
   MemRect(x+w-offset-len,top-h+3*p,len,2*p,0xFFF0BC);
  }
+}
+void DrawQuietCardFrameColor(int x,int top,int w,int h,int rank,bool selected,int itemType,int borderTint){
+ DrawIllustratedCardFrame(x,top,w,h,rank,selected,itemType,QuietCard::Rank(rank)-1,borderTint);
+}
+void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType){
+ DrawQuietCardFrameColor(x,top,w,h,rank,selected,itemType,-1);
 }
 // Castle room/facade overlays share the registered body silhouette.
 #include "Data.h"
@@ -97,6 +116,7 @@ void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected,int ite
 #include "CastleRoomUpgradeBlend.inc"
 #include "CastleFacilityTone.inc"
 #include "LobbyCampLighting.inc"
+#include "RapidBarrelEffect.inc"
 static void ApplyRasterFilter(cocos2d::Sprite* s,int index) {
  const bool regional=index>=STAGEBG_FIRST_IMG && index<STAGEBG_FIRST_IMG+STAGEBG_PER_REGION*STAGEBG_REGION_CNT && (index-STAGEBG_FIRST_IMG)%STAGEBG_PER_REGION<3;
  const bool smooth=index==MENU_RENEWAL_ROOM_IMG||index==MENU_RENEWAL_DUNGEON_IMG||regional||IsAuthoredCastleImage(index)||(index>=HYBRID_PARTS_IMG && index<=HYBRID_FLEET_LAST_IMG) || index==TITLE_IMG ||
@@ -1040,7 +1060,28 @@ float LobbyNavPop(int i){
  if(t<=0)return 0;float q=t-1;return 1+2.70158f*q*q*q+1.70158f*q*q;
 }
 float battleSceneZoom=1.f,battleSceneFocusX=0.f,battleSceneFocusY=0.f;
+static bool distantCastleHaze=false;
+void SetDistantCastleHaze(bool enabled){distantCastleHaze=enabled;}
+static void ApplyDistantCastleHaze(cocos2d::Sprite* target){
+ if(!distantCastleHaze)return;
+ static cocos2d::GLProgram* program=nullptr;
+ if(!program){program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,R"(
+#ifdef GL_ES
+precision mediump float;
+#endif
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+void main(){
+ vec4 tex=texture2D(CC_Texture0,v_texCoord);
+ float grey=dot(tex.rgb,vec3(.299,.587,.114));
+ vec3 muted=mix(tex.rgb,vec3(grey),.8);
+ vec3 fogged=mix(muted,vec3(.43,.48,.57),.64);
+ gl_FragColor=vec4(fogged*tex.a*v_fragmentColor.a,tex.a*v_fragmentColor.a);
+})");if(program)program->retain();}
+ if(program)target->setGLProgram(program);
+}
 void AfterSpriting(cocos2d::Sprite* src) {
+ ApplyDistantCastleHaze(src);
  const auto scenePosition=src->getPosition();if(uiSceneMotionY!=0||uiSceneMotionX!=0)src->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
  ApplyLobbyCampLight(src);
  ApplyCastleRevealMask(src);
@@ -6057,7 +6098,7 @@ static int GetSkillCardBackground(int ownerObj)
 static void DrawSkillCardPlate(int x, int y, float w, float h, float zoom,
 	int backgroundIndex)
 {
- (void)backgroundIndex;DrawQuietCardFrame(x,y,(int)w,(int)h,1);(void)zoom;
+ DrawIllustratedCardFrame(x,y,(int)w,(int)h,1,false,ITEM_CREW,Max(0,backgroundIndex),-1);(void)zoom;
 }
 
 static bool IsBahamutSkillCardEnemy(int enemyIdx)
@@ -6544,7 +6585,8 @@ void DrawRewardCard(int type, int detail, int grade, int lv, long long count, in
 
 	ITEM* it;
 
-	DrawItemCard(type, detail, grade, lv, count, false, x, y, false, zoom, false, false, false, true, openFrame);
+	// Chest flight always carries a complete front; hold/rarity timing is independent.
+	DrawItemCard(type, detail, grade, lv, count, false, x, y, false, zoom, false, false, false, true, drawHandle==MD_GACHA?0:openFrame);
 	return;
 	//type = ITEM_BOX;
 	//detail = 2;

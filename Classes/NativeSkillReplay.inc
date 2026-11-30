@@ -51,7 +51,8 @@ void nativeSkillAnchors(){
  nativeSkillObjectFloor=-(layout().ground+4*s)/unit;
  nativeSkillObjectCeiling=-std::min(DY-140*s,layout().ground+280*s)/unit;
  OBJECT& owner=ao[PLAYER];
- if(!owner.active){owner=action.caster;owner.active=true;owner.dead=false;owner.target=ENEMY;owner.dirF=owner.dirX=RIGHT;
+ //공성전의 상대 턴에는 왼쪽을 보고 쏜다. 방향이 RIGHT 로 고정돼 있으면 총탄과 검기가 반대로 날아간다.
+ if(!owner.active){owner=action.caster;owner.active=true;owner.dead=false;owner.target=ENEMY;owner.dirF=owner.dirX=siegeActive&&Siege::swapped?LEFT:RIGHT;
   owner.zoom=1.f;owner.hp=owner.maxhp=owner.ps[PS_HP]=10000;
  }
  owner.x=allyBodyX/unit;owner.y=nativeSkillObjectFloor;

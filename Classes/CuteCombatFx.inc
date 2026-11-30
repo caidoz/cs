@@ -1,8 +1,9 @@
 // Procedural transient blocks: shared by skills, cannon and roulette. No runtime art.
 enum class ImpactKind { Blunt, Slash, Pierce, Fire, Ice, Energy, Blast, Guard };
-struct CuteBurst{float x,y;int age,color,count;float power;bool healing;bool hit=false;ImpactKind kind=ImpactKind::Blunt;};
+struct CuteBurst{float x,y;int age,color,count;float power;bool healing;bool hit=false;ImpactKind kind=ImpactKind::Blunt;bool rapid=false;};
 std::vector<CuteBurst> cuteBursts;
 bool hitParticleReviewFrozen=false,hitParticleReviewHidden=false;
+int cuteRapidAge=100,cuteRapidDir=1;
 int cuteHitStop=0,cuteRecoilAge=100,cuteHealAge=100,cuteAllyAge=100,cuteCameraAge=100;
 float cuteImpactPower=1.f,cuteCameraGain=0.f,cuteCameraX=0.f,cuteCameraY=0.f;
 float cuteCameraZoom(){
@@ -53,31 +54,31 @@ void cuteBurst(float x,float y,int color,float power=1.f,bool healing=false){
  if(cuteBursts.size()>=16)cuteBursts.erase(cuteBursts.begin());cuteBursts.push_back({x,y,0,color,healing?12:8,power,healing});
  if(healing)cuteHealAge=0;
 }
-void cuteHitBurst(float x,float y,int color,float power=1.f,ImpactKind kind=ImpactKind::Blunt){
+void cuteHitBurst(float x,float y,int color,float power=1.f,ImpactKind kind=ImpactKind::Blunt,bool rapid=false){
  const float s=DX/640.f;
  // Large enemies can have their centre beyond the viewport. Keep the contact
  // feedback on the visible part of the struck body, clear of the screen edge.
  x=std::max(48*s,std::min(DX-48*s,x));y=std::max(48*s,std::min(DY-88*s,y));
  for(auto it=cuteBursts.rbegin();it!=cuteBursts.rend();++it){
   if(it->hit&&it->age==0&&std::abs(it->x-x)<2*s&&std::abs(it->y-y)<2*s){
-   it->power=std::max(it->power,power);it->color=color;it->kind=kind;return;
+   it->power=std::max(it->power,power);it->color=color;it->kind=kind;it->rapid=rapid;return;
   }
  }
  if(cuteBursts.size()>=16)cuteBursts.erase(cuteBursts.begin());
- cuteBursts.push_back({x,y,0,color,12,power,false,true,kind});
+ cuteBursts.push_back({x,y,0,color,rapid?5:12,power,false,true,kind,rapid});
 }
 void cuteAdvance(bool actors=true){
- if(actors){++cuteRecoilAge;++cuteHealAge;++cuteAllyAge;++cuteCameraAge;}
+ if(actors){++cuteRapidAge;++cuteRecoilAge;++cuteHealAge;++cuteAllyAge;++cuteCameraAge;}
  for(auto& b:cuteBursts)++b.age;
- cuteBursts.erase(std::remove_if(cuteBursts.begin(),cuteBursts.end(),[](const CuteBurst& b){return b.age>=(b.hit?28:b.healing?32:20);}),cuteBursts.end());
+ cuteBursts.erase(std::remove_if(cuteBursts.begin(),cuteBursts.end(),[](const CuteBurst& b){return b.age>=(b.hit?(b.rapid?12:28):b.healing?32:20);}),cuteBursts.end());
 }
-float cuteRecoil(){return cuteRecoilAge>=18?0.f:std::sin(cuteRecoilAge/18.f*3.14159265f)*std::exp(-cuteRecoilAge*.09f)*9.f*cuteImpactPower*DX/640.f;}
+float cuteRecoil(){const float body=cuteRecoilAge>=18?0.f:std::sin(cuteRecoilAge/18.f*3.14159265f)*std::exp(-cuteRecoilAge*.09f)*9.f*cuteImpactPower;return (body+(cuteRapidAge<3?cuteRapidDir*4.f*(1-cuteRapidAge/3.f):0.f))*DX/640.f;}
 void drawCuteBursts(){
  SolidRects batch;const float s=DX/640.f;const int alpha=m_lgrpAlpha;
  for(const auto& b:cuteBursts){
   if(hitParticleReviewHidden&&!b.healing)continue;
   if(b.hit){
-   const float t=b.age/28.f,travel=1-std::pow(1-t,2.f);
+   const float t=b.age/(b.rapid?12.f:28.f),travel=1-std::pow(1-t,2.f);
    SetAlpha((int)(alpha*std::min(1.f,(1-t)*2.f)));
    for(int i=0;i<b.count;++i){
     const float angle=i*6.2831853f/b.count+.22f;

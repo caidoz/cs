@@ -61,6 +61,7 @@ void CastleMenuNewDraw(){
  const int ph=PreviewHeight();
  MergeRouletteCastleUpgradePreview(c,left+4,y-44,width-8,ph-140);
  CastleLabel(PortraitCastleArt::Names[c],left+width/2,y-14,width-32,.85f);
+ if(!castleModal)GameDetailEntry(DetailCastle,c,left+width-140,y-40,136,36);
  const bool grow=c==robin.castle&&c+1<CastleMenuModel::VisualCount;
  if(grow)Button("성 증축",DX/2-150,y-ph+58,300,48,TOUCH_FUNC_CASTLE_NEW_SELECT,CastleMenuModel::Unlocked(p,c+1));
  else CastleLabel(c==robin.castle?"현재 성장 단계":"성장 단계 미리보기",DX/2,y-ph+38,width-32,.65f);

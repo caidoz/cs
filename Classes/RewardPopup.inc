@@ -25,7 +25,7 @@ inline bool open(){return opened;}
 inline int ticks(){return age;}
 inline float easeOut(float t){t=std::max(0.f,std::min(1.f,t));return 1-(1-t)*(1-t)*(1-t);}
 inline int tier(const Entry& e){return e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
-inline int cardFlipEnd(int i){return starts[i]+SlideFrames+FlipInterval*BackFrames;}
+inline int cardFlipEnd(int i){return starts[i]+SlideFrames;}
 inline int summaryStart(){return entries.empty()?CardStart:cardFlipEnd((int)entries.size()-1)+12;}
 inline int endFrame(){return summaryStart()+26;}
 inline bool ready(){return opened&&age>=endFrame();}
@@ -99,8 +99,9 @@ inline void draw(){
   if(age>=cardFlipEnd(i)){++visible;if(!revealed[i]){revealed[i]=true;const int star=tier(entries[i]);PlayMusic(entries[i].type==ITEM_GOLD?M_COIN:star>=5?M_POWERUP:star?M_CARDSPLIT:M_ITEM);}}
  }
  if(!manualScroll&&active>=0&&l.maximum>0){
-  const float target=std::min(l.maximum,std::max(0.f,(active/l.columns+1)*(l.h+l.gap)-l.gap-l.view));
+  const float target=age>=summaryStart()?0.f:std::min(l.maximum,std::max(0.f,(active/l.columns+1)*(l.h+l.gap)-l.gap-l.view));
   scroll+=(target-scroll)*.22f;
+  if(ready())scroll=0;
  }
  scroll=std::max(0.f,std::min(l.maximum,scroll));
  // The shared reward layout remains for expedition and combat drops.
@@ -110,14 +111,13 @@ inline void draw(){
   const auto& e=entries[i];const float slide=easeOut(elapsed/(float)SlideFrames);
   const float destX=l.left(i,(int)entries.size(),DX),destY=l.rowTop(i,scroll);
   const float x=DX*.5f-l.w*.5f+(destX-(DX*.5f-l.w*.5f))*slide;
-  const float launch=246*s;
+  const float launch=320*s;
   const float y=launch+(destY-launch)*slide+std::sin(slide*3.14159265f)*24*s;
-  int back=1;if(elapsed>=SlideFrames){int f=1+(elapsed-SlideFrames)/FlipInterval;back=f<=BackFrames?f:0;}
   if(y<l.bottom||y-l.h>l.top)continue;
-  // No count-dependent zoom and no pop scaling: only native flip frames move.
-  if(back)DrawItemCardBack(std::max(1,tier(e)),(int)x,(int)y,l.zoom,back);
-  else front(i,(int)x,(int)y,l);
-  if(!back&&tier(e)>=5){
+  // The cached front already contains the frame, room painting and subject.
+  // Move that complete card from the first visible flight frame.
+  front(i,(int)x,(int)y,l);
+  if(age>=cardFlipEnd(i)&&tier(e)>=5){
    const int since=age-cardFlipEnd(i);
    const float pulse=since<24?std::sin(std::max(0,since)/24.f*3.14159265f):.12f;
    shine((int)x,(int)y,(int)l.w,(int)l.h,tier(e),pulse);
@@ -129,14 +129,14 @@ inline void draw(){
  if(summaryAge<18){
   const float t=std::min(1.f,age/(float)DropFrames),q=t*t*(3-2*t);
   const float cx=sourceX+(DX*.5f-sourceX)*q;
-  float base=sourceY+(134*s-sourceY)*q+std::sin(t*3.14159265f)*52*s;
+  float base=sourceY+(96*s-sourceY)*q+std::sin(t*3.14159265f)*52*s;
   if(age>=DropFrames&&age<DropFrames+14)base+=std::sin((age-DropFrames)/14.f*3.14159265f)*7*s;
-  const float size=(30+82*easeOut(t))*s;
+  const float size=(60+164*easeOut(t))*s;
   const int img=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
   if(age==DropFrames)PlayMusic(M_BUTTON);
   if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
   SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));
-  if(sprite[img])DrawImageScale(512,512,age>=OpenFrame?512:0,0,(int)(cx-size*.5f),(int)(base+size),false,0,0,0,0,size/512.f,size/512.f,sprite[img],img);
+  if(sprite[img])DrawImageScale(512,512,age>=OpenFrame?512:0,0,(int)(cx-size*.5f),(int)(base+size),true,0,0,0,0,size/512.f,size/512.f,sprite[img],img);
   SetAlpha(32);
  }
  // Final summary header: reveal native ribbon art through a centered clip.

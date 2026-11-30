@@ -98,6 +98,7 @@ bool EquipmentDetailStatsReview(int step){
   return exact&&!equipped(it)&&data.size()==13&&data[0].value=="+100";
  }
  if(step==1){
+  if(drawHandle==MD_LOBBY&&!IsTutorialPlaying())return GameDetailEquipmentScrollReview();
   if(limit<=0)return true;
   EquipDetailStatsTouch(0,997,left+width/2,top-height/2);
   EquipDetailStatsTouch(1,997,left+width/2,top-height/2+80);

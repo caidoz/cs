@@ -6,6 +6,7 @@
 #include "AppDelegate.h"
 #include "CoreClass.h"
 #include "Func_Net.h"
+#include "Func_MergeRoulette.h"
 #include <cstdlib>
 //#define SDKBOX_ENABLED
 #ifdef SDKBOX_ENABLED
@@ -182,6 +183,7 @@ void AppDelegate::applicationDidEnterBackground() {
 	if (getenv("CS_CASTLE_REVIEW_PATH")) return;
 	//루프를 세우기 전에 남긴다. 세우고 나면 NetUpdate() 가 안 돌아서
 	//쌓인 변경을 내보낼 기회가 없다.
+	MergeRouletteRaidSuspend();   //보스 습격 중이면 지금 상태를 남긴다
 	NetSuspend();
 
 	Director::getInstance()->stopAnimation();
