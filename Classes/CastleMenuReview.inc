@@ -345,7 +345,12 @@ static void CastleMenuReviewStep()
             cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression capture":"FAIL progression capture");},file);
         }
         if(tick==250){ProgressionOpen(-1);ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+1);}
-        if(tick==270){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression catalog capture":"FAIL catalog capture");},std::string(path)+"catalog.png");}
+        if(tick==270){
+            bool attendance=false,passOffer=false;
+            for(int i=0;i<touchIndex;++i){attendance|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+17;passOffer|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+10;}
+            CastleReviewTrace(!attendance&&passOffer?"PASS package catalog promotes passes without free attendance":"FAIL package attendance separation");
+            pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression catalog capture":"FAIL catalog capture");},std::string(path)+"catalog.png");
+        }
         if(tick==276){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS promotion motion capture":"FAIL promotion motion capture");},std::string(path)+"catalog-motion.png");}
         if(tick==280)ProgressionOpen(0);
         if(tick==284){scY[MENU_SHOP]=100000;scDir=SCROLL_NOTHING;scAccelY=0;}

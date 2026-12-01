@@ -12707,6 +12707,33 @@
       "encoded_sha256": "4921aeb270b9cd900d14333ed4bb4783b47e62928ebfd99a8bea4eb48eb01a99"
     },
     {
+      "source": "asset_library/production/runtime-48e1e8c9709ba5b337e4939c38c0e28c839dd844e20bdce2d1c5d0165bc3d4f7.webp",
+      "target": "res/pass-sale-adventure.png",
+      "original_source": "asset_library/production/pass-sale-adventure.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "136de0069f0cf21046d54132123afb3442e33ad35609c223dbb56d194b121b05",
+      "original_sha256": "af444f95ee67a741b040bb21af4d4a896d2d83735a82cbe14fe7feb2cd55f449",
+      "encoded_sha256": "9358fae3ac3b836a94b9f805f66cc0ad61ecfe96b1005ab8a99c5f882b417055"
+    },
+    {
+      "source": "asset_library/production/runtime-74fc0edd69f813f48c809c19cabbcfccf147d1e6a14eb6d6aee12f76692fac2b.webp",
+      "target": "res/pass-sale-boss.png",
+      "original_source": "asset_library/production/pass-sale-boss.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "33bd84914f51642b75f0c92045c46e36bfb74a04102a93b2f0bed6f6170fad2d",
+      "original_sha256": "87dd145e1b6440487c181d645408eb7e48c03f6edf8dd438c2bf3eab6a118577",
+      "encoded_sha256": "84461d1f74243e037dd5c95c2099f0d8dced7e3564923d101570c5c946317e41"
+    },
+    {
+      "source": "asset_library/production/runtime-1b0b04e4b8cc79b6ad8e7178b81725c37764efdf888e62c7c53ee32beea25c0c.webp",
+      "target": "res/pass-sale-collection.png",
+      "original_source": "asset_library/production/pass-sale-collection.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "de56b786bdaf8ba919fffa98525467131761d549622680ec692d6f7b09df24bf",
+      "original_sha256": "04d926d33a4de5ca1cfc5e993f5e682498926327c6f6df142df324d9f6cf8c51",
+      "encoded_sha256": "6aba14fd5ec782b6bdfc9bfc9d32eae3b38650f45196d20a67becac4aa9419cf"
+    },
+    {
       "source": "asset_library/production/runtime-65fd8ff65023218c9e87e2c5a6876d74b702e4340999fc6fa01f746310c79a14.webp",
       "target": "res/playButton.png",
       "original_source": "asset_library/reference/Resources/res/playButton.png",

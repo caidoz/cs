@@ -134,7 +134,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
  //
  //가게 안(방 그림의 셋째 칸: 계산대와 진열장)에 점원이 서 있다. 11-26 에 틀을 단순하게 하면서
  //빠졌던 것을 세 탭 공통 머리 그림으로 되살렸다. 목록과 같이 밀려 올라간다.
- {
+ if(tab!=ShopCatalog::Packages){
   const int bx=(int)x+12,bw=(int)w-24,bh=(int)(260*DX/640.f);
   const int room=MENU_RENEWAL_ROOM_IMG,keeper=MENU_REFERENCE_SHOPKEEPER_IMG;
   if(!sprite[room])LoadImg(room);if(!sprite[keeper])LoadImg(keeper);
@@ -188,7 +188,15 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%2)*(cw+8),cy-(k/2)*pitch,cw,cardH,1);
   cy-=pitch*3;
  } else if(tab==ShopCatalog::Packages) {
-  // Lead with the actual starter offer, then the hero growth campaigns.
+  // Pass merchandise leads the package catalog; free attendance lives in the lobby.
+  Label(u8"30일 시즌 패스",(int)(x+w/2),cy-12,inner,.68f,0xFFE284);cy-=48;
+  for(int pass=0;pass<3;++pass){
+   ProgressionUi::passSaleArtwork(pass,(int)x+pad+(inner-ProgressionUi::ProductBannerWidth)/2,cy);
+   cy-=ProgressionUi::ProductBannerHeight+10;
+   char caption[160];const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
+   std::snprintf(caption,sizeof(caption),u8"%s · %s",ProgressionUi::passNames[pass],owned?u8"활성화됨 · 보상 보기":ProgressionUi::price(IAP_ADV_PASS+pass));
+   ProgressionUi::button(caption,(int)x+pad,cy,inner,10+pass,true,0xD9971B);cy-=62;
+  }
   ProgressionUi::promotion(0,(int)x+pad,cy,inner,204,true);cy-=216;
   ProgressionUi::button(u8"초심자 패키지 · 1,100원 · 보상 보기",(int)x+pad,cy,inner,19,true,0xD9971B);cy-=68;
   for(int who=0;who<3;++who){
@@ -196,12 +204,13 @@ void Draw(float x,float y,float w,float h,float zoom) {
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",ProgressionUi::heroNames[who],ProgressionUi::price(IAP_ROBIN_GROWTH+who));
    ProgressionUi::button(caption,(int)x+pad,cy,inner,13+who,true,0x229ACF);cy-=64;
   }
-  const char* services[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스",u8"전투 그리드 확장",u8"월간 출석",u8"매일 무료 보급"};
-  for(int i=0;i<6;++i){
-   const int left=(int)x+pad+(i%3)*(inner/3),ty=cy-(i/3)*132;
-   DrawShopPackageArt(i<3?i+5:i==3?9:i==4?3:1,left+inner/6-32,ty,64);
-   ProgressionUi::button(services[i],left,ty-76,inner/3-8,i<3?10+i:13+i,true,i<3?0xD9971B:0x229ACF);
-  }cy-=280;
+  const char* services[]={u8"전투 그리드 확장",u8"매일 무료 보급"};
+  const int serviceCommands[]={16,18},serviceArt[]={9,1};
+  for(int i=0;i<2;++i){
+   const int left=(int)x+pad+i*(inner/2);
+   DrawShopPackageArt(serviceArt[i],left+inner/4-32,cy,64);
+   ProgressionUi::button(services[i],left,cy-76,inner/2-8,serviceCommands[i],true,0x229ACF);
+  }cy-=148;
   const int monthlyH=(int)(490*DX/640.f);
   Monthly((int)x+pad,cy,inner,monthlyH,0);cy-=monthlyH+12;
   Monthly((int)x+pad,cy,inner,monthlyH,1);cy-=monthlyH+20;

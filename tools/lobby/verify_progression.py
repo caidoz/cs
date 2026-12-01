@@ -38,6 +38,7 @@ for height in (850, 1408):
                     assert 'PASS free left premium right with claimable cards' in checks
                     assert 'PASS continuous pass scroll reaches tier twenty' in checks
                     assert 'PASS promotion motion capture' in checks
+                    assert 'PASS package catalog promotes passes without free attendance' in checks
                     assert 'PASS monthly attendance calendar capture' in checks
                     assert 'PASS only today calendar tile enabled' in checks
                     assert 'PASS calendar actual touch grants once and stamps' in checks

@@ -1,6 +1,13 @@
 // Content art and reward chips. Buttons remain exclusively in DrawUiActionButton.
 constexpr int ProductBannerWidth=512,ProductBannerHeight=128;
 const char* illustrationFiles[]={"res/promo-robin-illustration.png","res/promo-diana-illustration.png","res/promo-maxx-illustration.png","res/promo-laura-illustration.png"};
+const char* passBannerFiles[]={"res/pass-sale-adventure.png","res/pass-sale-collection.png","res/pass-sale-boss.png"};
+void passSaleArtwork(int pass,int x,int top){
+ auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(passBannerFiles[std::max(0,std::min(2,pass))]);
+ if(!texture)return;
+ texture->setAliasTexParameters();
+ DrawMenuBackdropCrop(texture,0,0,ProductBannerWidth,ProductBannerHeight,x,top,ProductBannerWidth,ProductBannerHeight);
+}
 void roundedReward(int x,int top,int w,int h,int fill=0x172B39,int edge=0x526B7B){
  const int radius=5;
  for(int row=0;row<h;++row){const int d=std::min(row,h-1-row),cut=d==0?4:d==1?2:d==2?1:0;
@@ -33,6 +40,7 @@ void illustration(int who,int x,int top,int w,int h,bool bust=false){
 // Complete 512x128 illustration: quiet pixel room, character and stocked goods.
 // Exact reward quantities belong exclusively to the separate chips below.
 void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
+ if(pass>=0){passSaleArtwork(pass,x,top);return;}
  const int w=ProductBannerWidth,h=ProductBannerHeight;
  roundedReward(x,top,w,h,0x1B2B36,0x526B7B);
  MemRect(x+8,top-8,w-16,94,0x20343F);
