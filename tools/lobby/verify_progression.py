@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
@@ -36,6 +37,13 @@ for height in (850, 1408):
                     assert 'PASS lobby attendance opens live progression' in checks
                     assert 'PASS premium left free right with claimable cards' in checks
                     assert 'PASS continuous pass scroll reaches tier twenty' in checks
+                    assert 'PASS promotion motion capture' in checks
+                    first = Image.open(dest/'catalog.png').convert('RGB')
+                    second = Image.open(dest/'catalog-motion.png').convert('RGB')
+                    # The banner occupies the same fixed rectangle in both frames.
+                    # Check actual rendered pixels, not an animation counter.
+                    diff = ImageChops.difference(first, second).crop((20, 465, 300, 660))
+                    assert sum(max(pixel)>16 for pixel in diff.getdata()) > 100, 'Static package promotion'
                     print(f'PASS {height}: live lobby entry, 9 progression views, catalog, claim guards, daily chest, ad completion, grid purchases and save migration', flush=True)
                     break
                 if process.poll() is not None:

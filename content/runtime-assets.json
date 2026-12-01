@@ -9630,33 +9630,6 @@
       "encoded_sha256": "7aa9fdd9de5f0d37eb59fac54ecbe3cec59f0a6a9b5a7a510873f5d4fc4211fd"
     },
     {
-      "source": "asset_library/production/runtime-fbf0162a25e19b163b201b5a341477ddac2864e0eaedce297facdd2f1b2c7a77.webp",
-      "target": "res/hero-growth-diana.png",
-      "original_source": "asset_library/production/hero-growth-diana.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "d16ad5ef118acf60ce28d61c255e6134859f48d72266c828a77f1027e3936234",
-      "original_sha256": "f569efa0419f346ad9d5485bc0595b0480ba4a7c2e6b01601745fa1c0a0c7508",
-      "encoded_sha256": "32d1b1442bbef068632097c1971ccb9cdc783c5b1e3a783af3c4619f60728815"
-    },
-    {
-      "source": "asset_library/production/runtime-78d08d8e118436833d4499fd3e3e4e5e3a23bd86dac54f18c97bdf5f97927059.webp",
-      "target": "res/hero-growth-maxx.png",
-      "original_source": "asset_library/production/hero-growth-maxx.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "d72d989356f766c7c64a7076d7e601b4824eef4bb2f43d5c8f4c320a2d410d4d",
-      "original_sha256": "30833afcde2054923d76b3a28048ec2d08e1ca292670a6c0b7e2b9c3c248ecc4",
-      "encoded_sha256": "2f2afd5a81c847ac1b6b7782842a2db5b593613e5b5e79b5a613f7ac2359d6fa"
-    },
-    {
-      "source": "asset_library/production/runtime-3ddac8db64e708e50fd76e977b3a03daa4983eda05d335e24d5646083de85104.webp",
-      "target": "res/hero-growth-robin.png",
-      "original_source": "asset_library/production/hero-growth-robin.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "72babbc2e29e4fd2a8e0c4cda07853eb61a9076da86d5964ebd0532350450ba6",
-      "original_sha256": "50c5f22673fe965b4e50279dbebeeb225c613e7e85f98a696cbc99ab883fb2b6",
-      "encoded_sha256": "f9a94beb079a3a35d1591d01e479d45fcc9284effd0ab746dc42ad1004ae6a2e"
-    },
-    {
       "source": "asset_library/production/runtime-2e659558cde93a4ae1baf370f7f523bc19697e27c7879057c07e0a4df7cc54ad.webp",
       "target": "res/hit.png",
       "original_source": "asset_library/reference/Resources/res/hit.png",

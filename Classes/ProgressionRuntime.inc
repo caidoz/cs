@@ -8,7 +8,6 @@ namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
 const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스"};
 const char* heroNames[]={u8"로빈",u8"다이애나",u8"맥스"};
-const char* art[]={"res/hero-growth-robin.png","res/hero-growth-diana.png","res/hero-growth-maxx.png"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
 const char* price(int product){const char* live=IapPriceText(product);return live&&live[0]?live:IapPlannedKrwPrice(product);}
 void text(const char* t,int x,int top,int w,float z=.55f,int color=0xF2EBD8){SetFontColor(color);FittedTextStrSolid(t,x,top,w,40,z,CENTER,false);}
@@ -16,10 +15,46 @@ void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,in
  UiAction::Button b;b.text=caption;b.command=command(cmd);b.enabled=enabled;b.fill=color;
  DrawUiActionButton(x,top,w,40,b);
 }
-void artwork(int who,int x,int top,int size){
- auto* t=cocos2d::Director::getInstance()->getTextureCache()->addImage(art[who]);if(!t)return;
- t->setAliasTexParameters();const auto d=t->getContentSizeInPixels();const float scale=std::min(size/d.width,size/d.height);
- DrawMenuBackdropCrop(t,0,0,(int)d.width,(int)d.height,x+(int)((size-d.width*scale)/2),top,(int)(d.width*scale),(int)(d.height*scale));
+// Promotional content, not a button. Native multipart heroes retain their own
+// equipment and animation; previewing never changes the player or inventory.
+void promotion(int who,int x,int top,int w,int h,bool starter=false){
+ if(top-h>clipY+8||top<clipY2-8)return;
+ DrawPixelPanel(x,top,w,h,who==1?0x173B32:who==2?0x3C2922:0x202E48,0x61758A);
+ const float time=frame/60.f;
+ // Deterministic staggered rain: no gameplay RNG or reward creation here.
+ for(int n=0;n<12;++n){
+  const float phase=std::fmod(time*(.20f+(n%3)*.025f)+n*.173f,1.f);
+  const int size=24+(n%3)*8;
+  const int px=x+18+(n*73+who*31)%std::max(1,w-62);
+  const int py=top-12-(int)(phase*(h-size-24));
+  ShopSupplyIcon(n%3,px,py,size);
+ }
+ OBJECT actor=ao[PLAYER];actor.type=actor.cmf=who;
+ std::memcpy(actor.equip,robin.charData[who].equip,sizeof(actor.equip));
+ if(cmfLoaded[who]!=who)CmfRead(who,who);
+ int motion=GetHeroLoopMotion(who,HEROLOOP_WALK,frame/5);
+ const int neutral=GetHeroLoopMotion(who,HEROLOOP_NEUTRAL,0);
+ if(motion<0)motion=std::max(0,neutral);
+ // Replay the real basic-attack poses, without executing hit, sound or skill events.
+ const int poseClock=(frame+who*37)%210;
+ if(poseClock>=90&&poseClock<150){
+  const auto* savedMotion=skillMotion;const auto* savedStart=skillStartFrame;const auto* savedEnd=skillClosingFrame;
+  GetMotionPtr(&actor);const int first=skillStartFrame[1],last=skillClosingFrame[1];
+  if(first>=0&&last>=first)motion=skillMotion[(first+(poseClock-90)*(last-first+1)/60)*4];
+  skillMotion=savedMotion;skillStartFrame=savedStart;skillClosingFrame=savedEnd;
+ }
+ if(motion<0||motion>=cmf_m_cnt[who])motion=std::max(0,neutral);
+ const auto* bounds=cmfMotionImgSize[who]+std::max(0,neutral)*4;
+ const float z=(h-36.f)/std::max(1,(int)bounds[3]);
+ DrawPlayer(&actor,motion,x+w/4,top-h+18,RIGHT,z,0,false,true);
+ const int tx=x+w*7/10,tw=w*53/100;
+ // Quiet opaque copy area keeps the reward promise legible over the loot rain.
+ MemRect(x+w*45/100,top-20,w*55/100-12,h-40,0x14202B);
+ char title[100];std::snprintf(title,sizeof(title),starter?u8"초심자 특별 보급":u8"%s 성장 지원",heroNames[who]);
+ text(title,tx,top-32,tw,.65f,0xFFE284);
+ text(starter?u8"다이아 2,000":u8"다이아 1,500",tx,top-78,tw,.64f);
+ text(starter?u8"에너지 300":u8"골드 30,000 · 에너지 60",tx,top-116,tw,.46f);
+ text(starter?u8"계정당 1회 · 1,100원":u8"Lv.1 / 10 / 20 / 30 달성 보상",tx,top-150,tw,.37f,0xC3D3D9);
 }
 void refresh(){
  for(int n=0;n<GetMaxInven();++n){const auto& it=robin.inven[n];if(it.type==ITEM_CREW&&it.count>0)Progression::discover(robin.progression,it.detail);}
@@ -95,9 +130,7 @@ void ProgressionDraw(){
  if(view<3){
   passView(x,top,w,bottom);
  }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",heroNames[who]);text(line,DX/2,top-24,w-220,.7f);
-  artwork(who,x+16,top-80,192);DrawShopGemBundle(who,x+w-184,top-92,96);
-  ShopSupplyIcon(1,x+w-272,top-110,56);ShopSupplyIcon(2,x+w-80,top-110,56);
-  text(u8"다이아 1,500 · 골드 30,000 · 에너지 60",x+w*2/3,top-230,w/2,.4f,0xFFE284);
+  promotion(who,x+16,top-80,w-32,192);
   const int levels[]={1,10,20,30};const int lv=heroLevel(who);const bool owned=robin.progressionOwned[3+who]>0;
   for(int n=0;n<4;++n){const int ty=top-292-n*68;const auto r=Progression::heroReward(n);
    std::snprintf(line,sizeof(line),u8"Lv.%d · 다이아 %lld / 골드 %lld / 번개 %lld",levels[n],r.gems,r.gold,r.energy);text(line,x+w/2-54,ty,w-180,.39f);

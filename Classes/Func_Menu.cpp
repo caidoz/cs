@@ -6866,6 +6866,7 @@ static void TreasurePurchaseDraw(int detail){
  UiButtonStyle buyStyle;buyStyle.fill=0x168044;
  DrawUiButtonIcon(bx,by,bw,bh,ShopTreasure::UsesGems(tier)?ITEM_PREMIUM_DIAMOND_ICON:ICON_GOLD,priceText,TOUCH_FUNC_SHOP_IAP_CONFIRM,false,canBuy,buyStyle);
 }
+namespace ProgressionUi { void promotion(int who,int x,int top,int w,int h,bool starter); }
 void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 {
 	bool isBox = itemType == ITEM_BOX;
@@ -6912,7 +6913,8 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 			false, false, false, artSize / 512.0f * sCdU,
 			artSize / 512.0f * sCdU, sprite[boxImg], boxImg);
 	}
-	else if(product==IAP_STARTER||product==IAP_PASS_HEART||product==IAP_PASS_GROWTH){DrawShopPackageArt(product==IAP_STARTER?0:product==IAP_PASS_HEART?4:3,(int)Loc(artX),(int)LocY(artY),(int)(artSize*sCdU));}
+	else if(product==IAP_STARTER){ProgressionUi::promotion(0,(int)Loc(70),(int)LocY(artY),(int)((CD_DESIGNW-140)*sCdU),(int)(360*sCdU),true);}
+	else if(product==IAP_PASS_HEART||product==IAP_PASS_GROWTH){DrawShopPackageArt(product==IAP_STARTER?0:product==IAP_PASS_HEART?4:3,(int)Loc(artX),(int)LocY(artY),(int)(artSize*sCdU));}
 	else if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 		int variant = product - IAP_COIN_01;
 		DrawShopGemBundle(variant,Loc(artX),LocY(artY),(int)(artSize*sCdU));

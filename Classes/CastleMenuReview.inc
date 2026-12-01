@@ -343,6 +343,7 @@ static void CastleMenuReviewStep()
         }
         if(tick==250){ProgressionOpen(-1);ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+1);}
         if(tick==270){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression catalog capture":"FAIL catalog capture");},std::string(path)+"catalog.png");}
+        if(tick==276){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS promotion motion capture":"FAIL promotion motion capture");},std::string(path)+"catalog-motion.png");}
         if(tick==280)ProgressionOpen(0);
         if(tick==284){scY[MENU_SHOP]=100000;scDir=SCROLL_NOTHING;scAccelY=0;}
         if(tick==292){CastleReviewTrace(ProgressionPassReviewChecks(true)?"PASS continuous pass scroll reaches tier twenty":"FAIL pass scroll");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS pass end capture":"FAIL pass end capture");},std::string(path)+"pass-scroll-end.png");}

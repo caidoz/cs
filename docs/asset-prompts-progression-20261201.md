@@ -4,10 +4,12 @@ Generated with the built-in `image_gen` tool, transparent backgrounds. Selected 
 
 | Final master | Native use |
 |---|---|
-| [hero-growth-robin.png](../asset_library/production/hero-growth-robin.png) | Robin growth package list and detail |
-| [hero-growth-diana.png](../asset_library/production/hero-growth-diana.png) | Diana growth package list and detail |
-| [hero-growth-maxx.png](../asset_library/production/hero-growth-maxx.png) | Maxx growth package list and detail |
+| [hero-growth-robin.png](../asset_library/production/hero-growth-robin.png) | Archived; replaced by native animated Robin |
+| [hero-growth-diana.png](../asset_library/production/hero-growth-diana.png) | Archived; replaced by native animated Diana |
+| [hero-growth-maxx.png](../asset_library/production/hero-growth-maxx.png) | Archived; replaced by native animated Maxx |
 | [turret-energy-atlas.png](../asset_library/production/turret-energy-atlas.png) | Energy cannon charge, beam, rings, cube motes and impact |
+
+The three hero portraits are archived production masters. They are no longer runtime assets: package list and detail now compose enlarged native multipart heroes, real walk/basic-attack poses, and falling currency artwork. Only the energy atlas below remains in runtime use.
 
 ## Hero prompt set
 

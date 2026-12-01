@@ -178,25 +178,26 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%2)*(cw+8),cy-(k/2)*pitch,cw,cardH,1);
   cy-=pitch*3;
  } else if(tab==ShopCatalog::Packages) {
-  const char* services[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스",u8"로빈 성장",u8"다이애나 성장",u8"맥스 성장",u8"전투 그리드 확장",u8"7일 출석",u8"매일 무료 보급"};
-  for(int i=0;i<9;++i){
-   const int left=(int)x+pad+(i%3)*(inner/3),ty=cy-(i/3)*144;
-   if(i>=3&&i<6)ProgressionUi::artwork(i-3,left+inner/6-44,ty,88);else DrawShopPackageArt(i<3?i+5:i==6?9:i==7?3:1,left+inner/6-32,ty-12,64);
-   ProgressionUi::button(services[i],left,ty-92,inner/3-8,10+i,true,i<3?0xD9971B:0x229ACF);
-  }cy-=444;
+  // Lead with the actual starter offer, then the hero growth campaigns.
+  ProgressionUi::promotion(0,(int)x+pad,cy,inner,204,true);cy-=216;
+  UiAction::Button starter;starter.text=u8"초심자 패키지 · 1,100원";
+  starter.command=TOUCH_FUNC_SHOP_IAP+IAP_STARTER;starter.fill=0xD9971B;
+  starter.enabled=IapCanPurchase(IAP_STARTER)&&!IapIsBusy();
+  DrawUiActionButton((int)x+pad,cy,inner,48,starter);cy-=68;
+  for(int who=0;who<3;++who){
+   ProgressionUi::promotion(who,(int)x+pad,cy,inner,204);cy-=216;
+   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",ProgressionUi::heroNames[who],ProgressionUi::price(IAP_ROBIN_GROWTH+who));
+   ProgressionUi::button(caption,(int)x+pad,cy,inner,13+who,true,0x229ACF);cy-=64;
+  }
+  const char* services[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스",u8"전투 그리드 확장",u8"7일 출석",u8"매일 무료 보급"};
+  for(int i=0;i<6;++i){
+   const int left=(int)x+pad+(i%3)*(inner/3),ty=cy-(i/3)*132;
+   DrawShopPackageArt(i<3?i+5:i==3?9:i==4?3:1,left+inner/6-32,ty,64);
+   ProgressionUi::button(services[i],left,ty-76,inner/3-8,i<3?10+i:13+i,true,i<3?0xD9971B:0x229ACF);
+  }cy-=280;
   const int monthlyH=(int)(490*DX/640.f);
   Monthly((int)x+pad,cy,inner,monthlyH,0);cy-=monthlyH+12;
   Monthly((int)x+pad,cy,inner,monthlyH,1);cy-=monthlyH+20;
-  int shown=0;
-  for(int i=0;i<TOTALIAPPRODUCT;++i)if(i==IAP_STARTER) {
-   ShopCard(i,x+pad+(shown%2)*(cw+8),cy-(shown/2)*216,cw,206,1);++shown;
-  }
-  if(!shown) {
-   DrawPixelPanel((int)x+pad,cy,inner,132);
-   Label("현재 구매 가능한 패키지가 없습니다",(int)(x+w/2),cy-24,inner-24,.85f);
-   Label("스토어 연결 후 현지 가격으로 안내합니다",(int)(x+w/2),cy-64,inner-24,.7f);
-   Label("광고 제거·미연결 패스는 판매하지 않습니다",(int)(x+w/2),cy-96,inner-24,.6f,0x8AA0AC);cy-=148;
-  } else cy-=((shown+1)/2)*216;
  } else {
   //---- 재화 ----
   //
