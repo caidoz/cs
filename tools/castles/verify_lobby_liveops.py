@@ -39,6 +39,16 @@ def run(height, mode):
         assert 'PASS both lobby rails render painted 64px atlases' in text
         assert text.count('PASS liveops icon opens correct detail')==36
         assert text.count('PASS liveops related menu navigation')==36
+        # Verify artwork in every package popup, not merely that its atlas loaded.
+        modal_top=(height+530)//2
+        for entry in range(18):
+            monthly=entry in (3,4)
+            left=66 if monthly else 272
+            upper=height-modal_top+(92 if monthly else 54)
+            with Image.open(dest/f'liveops-{entry+18:02}.png') as im:
+                art=im.convert('RGB').crop((left,upper,left+96,upper+96))
+                colored=sum(max(p)-min(p)>45 and max(p)>85 for p in art.getdata())
+                assert colored>200,(entry,height,'package art absent',colored)
     if mode=='castle':assert text.count('PASS castle drag bounds footer and fixed header')==19
     shots=list(dest.glob('*.png'))
     for shot in shots:

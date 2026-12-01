@@ -156,12 +156,40 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
  for(size_t i=0;i<lines.size();++i)CenterTextStrSolid(lines[i].c_str(),x+w/2,(int)std::round(first-i*pitch),zoom);
  SetFontColor(previous);
 }
+namespace UiControls {
+void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color){
+  const int edge=UiAction::Sizing::px(UiAction::Sizing::InkOutline,DX/640.f);
+  auto lines=UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
+  z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));
+  const float pitch=UiControls::font().height*z;
+  for(size_t i=0;i<lines.size();++i){
+   const auto ink=UiControls::ink(lines[i]);
+   const float cy=py-ph*.5f+ink.topToCenter*z+(lines.size()-1)*pitch*.5f;
+   const int fitHeight=std::max(1,(int)std::round(UiControls::font().height*z));
+   const int cx=(int)std::round(px+pw*.5f-ink.centerOffsetX*z),yy=(int)std::round(cy-i*pitch);
+   for(int ox=-1;ox<=1;++ox)for(int oy=-1;oy<=1;++oy)if(ox||oy){SetFontColor(0x101010);FittedTextStrSolid(lines[i].c_str(),cx+ox*edge,yy+oy*edge,pw,fitHeight,z,CENTER,false);}
+   SetFontColor(color);FittedTextStrSolid(lines[i].c_str(),cx,yy,pw,fitHeight,z,CENTER,false);
+  }
+}
+}
+void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixels,int color){
+ const int old=fontColor;UiControls::outlinedText(text,x,top,w,h,fontPixels/(float)(FONT_HEIGHT+_2X)*DX/640.f,color);SetFontColor(old);
+}
+void DrawUiOutlinedIcon(const UiAction::Icon& art,int x,int top,int size,bool enabled){
+ const int oldColor=baseColor,oldGray=grayScale;
+ const int edge=std::max(1,UiAction::Sizing::px(UiAction::Sizing::InkOutline,DX/640.f));
+ const auto paint=[&](int px,int py){if(art.paint)art.paint(px,py,size,art.tag);else if(art.legacyPaint)art.legacyPaint(px,py,size);else if(art.image>0)DrawIcon(art.image,px,py,size/(float)ITEMICONSIZE,0,false,false,1.f);};
+ grayScale=enabled?0:32;SetColor(0x101010);
+ for(int ox=-1;ox<=1;++ox)for(int oy=-1;oy<=1;++oy)if(ox||oy)paint(x+ox*edge,top+oy*edge);
+ SetColor(0);paint(x,top);grayScale=oldGray;SetColor(oldColor);
+}
 // One renderer owns frame, label, icon layout, input and grayscale in every scene.
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(w<=0||h<=0)return;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
  const float s=DX/640.f;
  const bool raised=b.surface==UiAction::Raised;
+ if(b.surface==UiAction::LobbyNavigation)h=UiAction::Sizing::navigationHeight(h,b.selected);
  const std::string amount=b.amount>=0?UiAction::Sizing::amount(b.amount):b.text?b.text:"";
  const char* text=amount.c_str();
  UiAction::SizeRole role=b.sizeRole;
@@ -183,12 +211,12 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
   const int extra=b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?action+UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap,s):action+UiAction::Sizing::px(UiAction::Sizing::Gap,s);
   const float minimum=UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s;
   const int rows=(int)UiControls::lines(text,std::max(1,w-2*inset-extra),minimum).size();
-  const int needed=UiAction::Sizing::px(UiAction::Sizing::grid((int)std::ceil(rows*UiControls::font().height*minimum/s+12)),s);
+  const int needed=UiAction::Sizing::px(UiAction::Sizing::grid((int)std::ceil(rows*UiControls::font().height*minimum/s+(h<=32*s?8:12))),s);
   if(needed>h){top+=(needed-h)/2;h=needed;}
  }
  const int pad=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s),gap=UiAction::Sizing::px(UiAction::Sizing::Gap,s);
- const int vpad=std::max(1,std::min((int)(6*s),h/6));
- const int baseSize=raised?(role==UiAction::ToolSize||b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s))):b.iconSize;
+ const int vpad=std::max(1,std::min((int)(role==UiAction::HeaderToolSize?2*s:h<=32*s?4*s:6*s),h/6));
+ const int baseSize=raised?(role==UiAction::HeaderToolSize?52:role==UiAction::ToolSize?24:b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s))):b.iconSize;
  const int size=std::max(1,std::min((int)(baseSize*s),h-2*vpad));
  const int second=std::min(size,UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon,s));
  const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
@@ -220,39 +248,24 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
- const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){
-  const int edge=std::max(1,RetroUi::Pixel(DX));
-  auto lines=UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
-  z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));
-  const float pitch=UiControls::font().height*z;
-  for(size_t i=0;i<lines.size();++i){
-   const auto ink=UiControls::ink(lines[i]);
-   const float cy=py-ph*.5f+ink.topToCenter*z+(lines.size()-1)*pitch*.5f;
-   const int fitHeight=std::max(1,(int)std::round(UiControls::font().height*z));
-   const int cx=(int)std::round(px+pw*.5f-ink.centerOffsetX*z),yy=(int)std::round(cy-i*pitch);
-   SetFontColor(0x262626);FittedTextStrSolid(lines[i].c_str(),cx+edge,yy-edge,pw,fitHeight,z,CENTER,false);
-   SetFontColor(b.enabled?b.textColor:0xD0D0D0);FittedTextStrSolid(lines[i].c_str(),cx,yy,pw,fitHeight,z,CENTER,false);
-  }
- };
- const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){
-  grayScale=b.enabled?0:32;SetColor(0);
-  if(art.paint)art.paint(ix,iy,n,art.tag);
-  else if(art.legacyPaint)art.legacyPaint(ix,iy,n);
-  else if(art.image>0)DrawIcon(art.image,ix,iy,n/(float)ITEMICONSIZE,0,false,false,1.f);
-  grayScale=b.enabled?0:32;
- };
+ const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,b.enabled?b.textColor:0xD0D0D0);};
+ const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){DrawUiOutlinedIcon(art,ix,iy,n,b.enabled);};
  if(b.surface==UiAction::Shortcut){
   const int n=std::min((int)(b.iconSize*s),std::min(w,h)),caption=std::max(0,h-n-(int)(6*s));
   icon(b.primary,x+(w-n)/2,top-down,n);
   if(text[0])paintText(text,x,top-n-(int)(6*s)-down,w,caption,b.textZoom*s);
  }else if(b.surface==UiAction::LobbyNavigation){
-  const int caption=b.selected?(int)(24*s):0,n=std::max(1,std::min(w-2*pad,h-caption-2));
-  icon(b.primary,x+(w-n)/2,top-std::max(1,(h-caption-n)/2)-down,n);
-  if(b.selected){paintText(text,x,top-h+caption,w,caption,.6f*s);
-   MemRect(x+w/2-(int)(10*s),top+(int)(2*s),std::max(1,(int)(20*s)),std::max(1,(int)(3*s)),0xFFF0AD);}
+  const float pop=std::min(1.f,h/((b.selected?90.f:74.f)*s));
+  const int caption=b.selected?UiAction::Sizing::px(UiAction::Sizing::NavCaption,s*pop):0;
+  const int n=std::max(1,std::min(UiAction::Sizing::px(b.selected?UiAction::Sizing::NavSelectedIcon:UiAction::Sizing::NavIdleIcon,s*pop),std::min(w-(int)(12*s*pop),h-caption-(int)(4*s*pop))));
+  icon(b.primary,x+(w-n)/2,top-(b.selected?(int)(2*s*pop):(h-n)/2)-down,n);
+  if(b.selected){paintText(text,x+(int)(4*s*pop),top-h+caption,w-(int)(8*s*pop),std::max(1,caption),22.f/(FONT_HEIGHT+_2X)*s*pop);
+   MemRect(x+w/2-(int)(10*s*pop),top+(int)(2*s*pop),std::max(1,(int)(20*s*pop)),std::max(1,(int)(3*s*pop)),0xFFF0AD);}
+
  }else{
   const int tw=(int)std::ceil(UiControls::width(text)*zoom);
   auto pos=UiAction::place(b.content,w,size,tw,pad,gap);
+  if(b.content==UiAction::IconText&&!text[0])pos.primary=(w-size)/2;
   if(b.resource!=UiAction::NoResource&&b.content==UiAction::IconText){pos.primary=pad;pos.text=w-pad-tw;pos.width=tw;}
   if(b.content==UiAction::SplitIcons){pos.secondary=w-pad-tw-gap-second;}
   if(b.content!=UiAction::Text)icon(b.primary,x+pos.primary,top-(h-size)/2-down,size);

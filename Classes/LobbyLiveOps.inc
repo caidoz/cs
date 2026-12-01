@@ -37,7 +37,7 @@ static void Draw(bool departing=false){
  Fit(e.name,cx,b.y-(int)(24*s),b.w-(int)(136*s),.78f,0xDEE3E8);
  const Box close=Close();DrawUiPopupClose(close.x,close.y,close.w);
  if(column){
-  Box art={cx-(int)(48*s),b.y-(int)(62*s),(int)(96*s),(int)(100*s)};RetroLobbyArt::Draw(18+selected,art,false);
+  DrawShopPackageArt(selected,cx-(int)(48*s),b.y-(int)(54*s),(int)(96*s));
   // Show the contents as tangible rewards instead of a paragraph-only proposal.
   static const int gems[18]={2000,200,500,0,0,1000,1200,2400,4000,0,300,1200,0,0,300,0,300,500};
   static const int gold[18]={0,10000,20000,0,0,30000,0,0,0,2000,10000,30000,0,0,10000,10000,10000,20000};

@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -44,3 +45,7 @@ for height in (850, 1408):
             if process.poll() is None:
                 process.terminate()
             process.wait(timeout=10)
+    with Image.open(dest/'lobby.png') as lobby:
+        # Header gear scales uniformly inside its 56px button, including its outline.
+        strip=lobby.convert('RGB').crop((630,10,640,66))
+        assert all(max(strip.getpixel((x,y)))<70 for y in range(strip.height) for x in range(strip.width)), 'settings art escaped its header button'

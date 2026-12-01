@@ -41,3 +41,5 @@ inline Placement place(Content type,int width,int size,int textWidth,int pad,int
 }
 }
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& button);
+void DrawUiOutlinedIcon(const UiAction::Icon& icon,int x,int top,int size,bool enabled=true);
+void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixels=22,int color=0xFFFFFF);

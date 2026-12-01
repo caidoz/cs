@@ -124,10 +124,9 @@ void drawPortraitLobby(const Layout& l){
  const Box castleTag={DX/2-(int)(150*s),p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
  label(line,DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
- const Box destination={(DX-(int)(360*s))/2,(int)(300*s),(int)(360*s),(int)(24*s)};portraitSkin(4,destination);
- const int textCenter=DX/2;
- std::snprintf(line,sizeof(line),u8"%s · STAGE %02d · WAVE %02d / 15",StageBg::RegionName(stage/10),stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
- SetFontColor(0xEFE5BF);FittedTextStrSolid(line,textCenter,destination.y-(int)(3*s),destination.w-(int)(16*s),(int)(18*s),.7f*s,CENTER,false);
+ const Box destination={(int)(112*s),DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
+ std::snprintf(line,sizeof(line),u8"%s \u00b7 STAGE %02d \u00b7 WAVE %02d / 15",StageBg::RegionName(stage/10),stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
+ DrawUiOutlinedText(line,destination.x,destination.y,destination.w,destination.h,18,0xEFE5BF);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
  const Box start=lobbyStart(l);drawLobbyStartButton(start);
  uiSceneMotionY=exitMotion(1);
@@ -144,22 +143,35 @@ void drawPortraitLobby(const Layout& l){
 }
 
 void drawPortraitTopbar(){
- const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(54*s);
- const int xs[5]={12,164,310,410,572},ws[5]={152,146,100,150,56};
+ const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
  portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});
- UiAction::Button settings;settings.content=UiAction::IconText;settings.command=TOUCH_FUNC_SETTING;settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
+ // No social-photo payload is supplied by the current guest login adapter.
+ MemRect((int)(20*s),top-(int)(6*s),(int)(44*s),(int)(44*s),0x293A48);
+ UiAction::Icon profile;profile.paint=[](int x,int y,int n,int){
+  const int c=baseColor?baseColor:0xD5DEE3;
+  MemRect(x+n*3/8,y-n/8,n/4,n/4,c);MemRect(x+n*5/16,y-n*3/16,n*3/8,n/8,c);
+  MemRect(x+n/4,y-n*9/16,n/2,n/4,c);MemRect(x+n*3/16,y-n*11/16,n*5/8,n/8,c);
+ };
+ DrawUiOutlinedIcon(profile,(int)(20*s),top-(int)(6*s),(int)(44*s));
+ char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);
+ DrawUiOutlinedText(n,(int)(70*s),top,(int)(70*s),h,22);
+ UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
+ settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
  DrawUiActionButton((int)(572*s),top,(int)(56*s),h,settings);
- char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);label(n,(int)(88*s),top-(int)(17*s),.62f);
- const int glyphs[3]={6,7,3};
+ const int glyphs[3]={6,7,3},left[3]={184,344,450},width[3]={112,58,98};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
- const int positions[3]={170,314,416};
- for(int i=0;i<3;++i){portraitGlyph(glyphs[i],portraitTopbarGlyph(i));
+ for(int i=0;i<3;++i){
+  const Box b=portraitTopbarGlyph(i);UiAction::Icon art;art.tag=glyphs[i];
+  art.paint=[](int x,int top,int n,int tag){portraitGlyph(tag,{x,top,n,n});};
+  DrawUiOutlinedIcon(art,b.x,b.y,b.w);
   if(i==2)std::snprintf(n,sizeof(n),"%lld/%d",values[i],GetInitHeart());
-  else if(values[i]>=1000000)std::snprintf(n,sizeof(n),"%.1fM",values[i]/1000000.);else std::snprintf(n,sizeof(n),"%lld",values[i]);
-  label(n,(int)((positions[i]+(i==1?64:86))*s),top-(int)(17*s),.60f);
+  else if(values[i]>=1000000)std::snprintf(n,sizeof(n),"%.1fM",values[i]/1000000.);
+  else if(i==1&&values[i]>=10000)std::snprintf(n,sizeof(n),"%.0fK",values[i]/1000.);
+  else std::snprintf(n,sizeof(n),"%lld",values[i]);
+  DrawUiOutlinedText(n,(int)(left[i]*s),top,(int)(width[i]*s),h,24);
  }
-
- const int actions[5]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_RAINBOW_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP,TOUCH_FUNC_SETTING};
+ const int xs[4]={12,144,302,406},ws[4]={128,156,100,154};
+ const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_RAINBOW_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
  for(int i=0;i<4;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
 }
 

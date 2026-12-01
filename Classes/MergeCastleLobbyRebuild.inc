@@ -183,7 +183,7 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
 
 Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
 //출정 단추 둘. 이름은 단추 위(영역의 윗부분)에 두고, 이 네모는 누르는 단추 자리다.
-Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.y=(int)(160*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,l.scale);return b;}
+Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.w=(int)(176*l.scale);b.x=(DX-b.w)/2;b.y=(int)(160*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,l.scale);return b;}
 Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=(int)(240*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::StandardHeight,l.scale);return b;}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
@@ -327,7 +327,8 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  if(lobbyDepartureAge>=0)interactive=false;
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
 
- const int actions[5]={TOUCH_FUNC_SHOP,TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_LOBBY_ADVENTURE,TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_POPUP_CASTLEMENU};
+ struct NavItem{const char* text;int command,icon;};
+ static const NavItem items[5]={{u8"\uC0C1\uC810",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"\uBAA8\uD5D8",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
  int selected=2;if(popUpCnt>0){const int t=popUp[0].type;if(t==POPUPTYPE_CREWLIST||t==POPUPTYPE_CREWUPGRADE)selected=3;else if(t==POPUPTYPE_COLLECTIONS)selected=1;else if(t==POPUPTYPE_SHOPINFO||t==POPUPTYPE_EVENTSHOP)selected=0;else if(t==POPUPTYPE_CASTLEMENU)selected=4;}else if(curMenu==MENU_SHOP)selected=0;
  for(int i=0;i<5;++i){
   const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};
@@ -338,9 +339,9 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
   const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)-press+lift,(int)(base.w*pop),(int)(base.h*pop)};
   const int savedAlpha=m_lgrpAlpha;
   SetAlpha(32);
-  UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::LobbyNavigation;ui.navigationIndex=i;ui.selected=current;ui.command=interactive?actions[i]:0;
-  static const char* captions[5]={u8"\uC0C1\uC810",u8"\uC7A5\uBE44",u8"\uBAA8\uD5D8",u8"\uB3D9\uB8CC",u8"\uC131"};ui.text=captions[i];
-  ui.primary.tag=i;ui.primary.paint=[](int x,int top,int n,int tag){classicLobbyNavIcon(tag,{x,top,n,n});};
+  UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::LobbyNavigation;ui.navigationIndex=i;ui.selected=current;ui.command=interactive?items[i].command:0;
+  ui.text=items[i].text;
+  ui.primary.tag=items[i].icon;ui.primary.paint=[](int x,int top,int n,int tag){classicLobbyNavIcon(tag,{x,top,n,n});};
   DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
   SetAlpha(savedAlpha);
  }

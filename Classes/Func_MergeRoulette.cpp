@@ -1429,8 +1429,8 @@ UiAction::Button sortieButton(const char* title,int image,int cost,int fill){
 bool raidCastleView=false;float raidCastleZoom=1.f;Box raidCastleHull={0,0,0,0};
 #include "MergeCastleLobbyRebuild.inc"
 //상단 자원 띠의 아이콘 자리(0 골드, 1 다이아, 2 번개). 띠를 그리는 쪽과 날아오는 동전이 같이 쓴다.
-Box portraitTopbarGlyph(int slot){const float s=DX/640.f;const int x[3]={170,314,416};
-    return {(int)(x[slot]*s),DY-(int)(10*s)-(int)(12*s),(int)(28*s),(int)(28*s)};}
+Box portraitTopbarGlyph(int slot){const float s=DX/640.f;const int x[3]={148,306,410};
+    return {(int)(x[slot]*s),DY-(int)(10*s)-(int)(12*s),(int)(32*s),(int)(32*s)};}
 #include "CastleVaultCollect.inc"   //성 금고 수거 단추와 재화 날아가기
 Box entryChoiceBox(int part){
     //공용 팝업 너비에, 선 히어로 카드와 큰 전투·원정 단추가 들어갈 높이.
@@ -1439,7 +1439,7 @@ Box entryChoiceBox(int part){
     if(part==0)return {x,y,w,h};
     if(part==3){const auto c=RetroUi::Close(r,DX);return {c.x,c.top,c.w,c.h};}
     if(part>=4)return {x+(int)((20+(part-4)*174)*s),y-(int)(310*s),(int)(168*s),(int)(138*s)};
-    const int bw=(w-(int)(44*s))/2;
+    const int bw=(int)(176*s);
     return {x+(w-bw)/2,y-(int)(498*s),bw,UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,s)};
 }
 bool entryResume(Run* destination=nullptr){

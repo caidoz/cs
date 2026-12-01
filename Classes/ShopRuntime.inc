@@ -1,4 +1,4 @@
-﻿// Included after the existing catalog/card helpers in Func_Menu.cpp.
+// Included after the existing catalog/card helpers in Func_Menu.cpp.
 #include "ShopCatalogModel.h"
 #include "DailySupplyModel.h"
 #include <memory>
@@ -91,15 +91,13 @@ void Monthly(int x,int y,int w,int h,int kind){
  DrawPixelPanel(x,y,w,h,0x14232F,0x738B98);
  Label(kind?u8"에너지 월정액 · 30일":u8"성장 월정액 · 30일",x+w/2,y-(int)(12*s),w-20,.70f*s);
  // Existing painted monthly-calendar art, shared with the lobby offer.
- static cocos2d::Texture2D* art=nullptr;
- if(!art)art=cocos2d::Director::getInstance()->getTextureCache()->addImage(cocos2d::FileUtils::getInstance()->fullPathForFilename("res/lobby-package-icons.png"));
- if(art){art->setAliasTexParameters();DrawMenuBackdropCrop(art,(kind?4:3)*64,0,64,64,x+(int)(14*s),y-(int)(44*s),(int)(80*s),(int)(80*s));}
+ DrawShopPackageArt(kind?4:3,x+(int)(14*s),y-(int)(44*s),(int)(96*s));
  char text[140];
  if(on)snprintf(text,sizeof(text),u8"이용 중 · %lld일 남음",(until-now+86399)/86400);
  else snprintf(text,sizeof(text),u8"매일 접속해 추가 보급 수령");
- Label(text,x+w/2+(int)(32*s),y-(int)(54*s),w-(int)(120*s),.45f*s,on?0x8EE6B8:0xCFD6D8);
- Label(u8"KST 00시 초기화 · 미접속분 미지급",x+w/2+(int)(32*s),y-(int)(83*s),w-(int)(120*s),.34f*s,0xA5B5C2);
- const int ry=y-(int)(136*s),row=(int)(36*s),labelX=x+(int)(65*s),before=x+w/2,after=x+w-(int)(80*s);
+ Label(text,x+w/2+(int)(44*s),y-(int)(54*s),w-(int)(144*s),.45f*s,on?0x8EE6B8:0xCFD6D8);
+ Label(u8"KST 00시 초기화 · 미접속분 미지급",x+w/2+(int)(44*s),y-(int)(83*s),w-(int)(144*s),.34f*s,0xA5B5C2);
+ const int ry=y-(int)(152*s),row=(int)(36*s),labelX=x+(int)(65*s),before=x+w/2,after=x+w-(int)(80*s);
  Label(u8"매일 보급",labelX,ry,w/3,.43f*s);
  Label("BEFORE",before,ry,w/3,.43f*s,0xA7B7C5);
  Label("AFTER",after,ry,w/3,.43f*s,0xFFE395);
@@ -223,6 +221,12 @@ void Draw(float x,float y,float w,float h,float zoom) {
  }
  Overlay(top);
 }
+}
+void DrawShopPackageArt(int entry,int x,int top,int size){
+ static cocos2d::Texture2D* atlas=nullptr;
+ if(!atlas){const auto path=cocos2d::FileUtils::getInstance()->fullPathForFilename("res/lobby-package-icons.png");if(!path.empty())atlas=cocos2d::Director::getInstance()->getTextureCache()->addImage(path);}
+ if(!atlas)return;entry=std::max(0,std::min(17,entry));atlas->setAliasTexParameters();
+ DrawMenuBackdropCrop(atlas,(entry%6)*64,(entry/6)*64,64,64,x,top,size,size);
 }
 void ShopMonthlyDraw(int x,int top,int w,int h,int kind){ShopSpec::Monthly(x,top,w,h,kind);}
 void ShopSupplyIcon(int kind,int x,int top,int size){

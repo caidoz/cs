@@ -6912,6 +6912,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 			false, false, false, artSize / 512.0f * sCdU,
 			artSize / 512.0f * sCdU, sprite[boxImg], boxImg);
 	}
+	else if(product==IAP_STARTER||product==IAP_PASS_HEART||product==IAP_PASS_GROWTH){DrawShopPackageArt(product==IAP_STARTER?0:product==IAP_PASS_HEART?4:3,(int)Loc(artX),(int)LocY(artY),(int)(artSize*sCdU));}
 	else if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 		int variant = product - IAP_COIN_01;
 		DrawShopGemBundle(variant,Loc(artX),LocY(artY),(int)(artSize*sCdU));
@@ -7092,7 +7093,8 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 	SetFontColor(COLOR_WHITE);
 	FittedTextStrSolid(name, (int)(x + w / 2), (int)(y - 12.0f * zoom), (int)(w - 12.0f * zoom), (int)(30.0f * zoom), zoom, CENTER, false);
 
-	if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
+	if(product==IAP_STARTER){DrawShopPackageArt(0,(int)artX,(int)artY,(int)artSize);}
+	else if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 		int variant = product - IAP_COIN_01;
 		// Gem bundles fill the space between the quantity and purchase button.
 		// The shared art size reserves an extra text row which these cards lack.

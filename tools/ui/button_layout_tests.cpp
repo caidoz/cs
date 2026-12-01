@@ -4,10 +4,13 @@
 #include <iostream>
 int main(){
  using namespace UiAction;
- assert(Sizing::resourceWidth(6)==128&&Sizing::resourceWidth(10)==168&&Sizing::resourceWidth(30)==200);
+ assert(Sizing::resourceWidth(6)==136&&Sizing::resourceWidth(10)==184&&Sizing::resourceWidth(30)==200);
  assert(Sizing::amount(50000)=="50,000"&&Sizing::amount(99990000)=="99,990,000");
  long long value=0;assert(Sizing::parseAmount("99,990,000",value)&&value==99990000);
  assert(!Sizing::parseAmount("999999999999999999999999",value)&&!Sizing::parseAmount("1/3",value));
+ const int selectedHeight=Sizing::navigationHeight(74,true),selectedIcon=Sizing::navigationIcon(116,selectedHeight,true);
+ assert(selectedHeight==90&&selectedIcon>Sizing::navigationIcon(116,74,false));
+ assert(selectedHeight-2-selectedIcon-Sizing::InkOutline>=Sizing::NavCaption);
  for(float scale:{.75f,1.f,1.5f}){
   const auto b=Sizing::bounds(40,200,30,20,AutoSize,scale);
   assert(b.w>=Sizing::px(Sizing::MinWidth,scale)&&b.h>=Sizing::px(Sizing::MinHeight,scale));
