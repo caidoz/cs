@@ -1,6 +1,7 @@
 #include "Data/CastleNativeEntrances.h"
 // Resting party is sourced from actual inventory, never the combat-review roster.
 int campDrawnCrew[3]={-1,-1,-1},campDrawnCrewCount=0,campFireFrame=0;
+float campFireDrawX=0,campFireDrawY=0,campFireDrawScale=1;
 int campReviewScenario=-1,campNativeReviewStage=-1;
 std::vector<LobbyCamp::Owned> portraitCampOwned(){
  std::vector<LobbyCamp::Owned> owned;
@@ -28,9 +29,9 @@ void drawCampEmbers(float x,float y,float scale,float time){
  if(campEmberClock<0||time<campEmberClock||time-campEmberClock>2){campEmbers.clear();campEmberNext=time+.24f;}
  campEmberClock=time;
  if(time>=campEmberNext){
-  const int count=campEmberRandom()%5==0?2:1;
+  const int count=campEmberRandom()%10==0?2:1;
   for(int i=0;i<count;++i){campEmbers.push_back({time,1.1f+campEmberUnit()*.7f,(campEmberUnit()-.5f)*12,15+campEmberUnit()*12,(campEmberUnit()-.5f)*9,1+(int)(campEmberRandom()%2)});++campEmbersEmitted;}
-  campEmberNext=time+.38f+campEmberUnit()*.48f;
+  campEmberNext=time+.65f+campEmberUnit()*.55f;
  }
  campEmbers.erase(std::remove_if(campEmbers.begin(),campEmbers.end(),[&](const CampEmber& e){return time-e.birth>=e.life;}),campEmbers.end());
  const int alpha=m_lgrpAlpha;SolidRects batch;
@@ -44,10 +45,12 @@ void drawCampEmbers(float x,float y,float scale,float time){
 void DrawLobbyCampFire(float x,float y,float scale,float time,bool foreground){
  if(!foreground)return;
  const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- static const int flameSequence[6]={0,1,2,3,2,1};
- campFireFrame=flameSequence[(int)(time*3.f)%6];
+ campFireDrawX=x;campFireDrawY=y;campFireDrawScale=scale;
+ campFireFrame=1; // Keep one authored shape; move its tip continuously instead of snapping silhouettes.
  const float z=63*scale/64.f;
+ SetLobbyFlameMotion(true,time);
  DrawImage(64,41,campFireFrame*64,0,x-32*z,y+64*z,false,false,false,false,false,z,sprite[img],img);
+ SetLobbyFlameMotion(false,0);
  drawCampEmbers(x,y,scale,time);
 }
 int campInteriorCount=0,campOutsideCount=0;bool campFireDrawn=false,campHeroInside=false;

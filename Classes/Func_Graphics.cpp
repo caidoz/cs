@@ -1085,6 +1085,7 @@ void AfterSpriting(cocos2d::Sprite* src) {
  const auto scenePosition=src->getPosition();if(uiSceneMotionY!=0||uiSceneMotionX!=0)src->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
  ApplyLobbyCampLight(src);
  ApplyCastleRevealMask(src);
+ if(lobbyFlameMotionActive)ApplyLobbyFireEffect(src,lobbyFlameMotionTime,true);
 	AuditDrawnTexture(src->getTexture());
 
 	if (gRenderTarget)

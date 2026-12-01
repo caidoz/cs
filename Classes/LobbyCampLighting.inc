@@ -43,7 +43,12 @@ void main(){
  state->setUniformVec4("uLight",{lobbyCampLightPosition.x,lobbyCampLightPosition.y,lobbyCampLightRadius,target->isFlippedX()?1.f:0.f});
  state->setUniformFloat("uFlicker",.70f+.035f*std::sin(lobbyCampLightTime*2.1f)+.02f*std::sin(lobbyCampLightTime*3.7f));
 }
+// Only the painted flame foreground is deformed. Logs, stones and actors stay fixed.
+static bool lobbyFlameMotionActive=false;
+static float lobbyFlameMotionTime=0;
+void SetLobbyFlameMotion(bool enabled,float time){lobbyFlameMotionActive=enabled;lobbyFlameMotionTime=time;}
 void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground){
+ if(!foreground)return;
  static cocos2d::GLProgram* program=nullptr;
  if(!program){program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,R"(
 #ifdef GL_ES
@@ -51,44 +56,35 @@ precision mediump float;
 #endif
 varying vec4 v_fragmentColor;
 varying vec2 v_texCoord;
-uniform float uTime;
-uniform float uFront;
+uniform vec4 uUv;
+uniform vec4 uTexel;
+uniform vec4 uMotion;
+uniform float uWarmth;
+vec4 painted(vec2 uv){
+ // Subpixel sampling makes the one-pixel tip motion continuous without blurring the fixed base.
+ uv=clamp(uv,uUv.xy+uTexel.xy*.5,uUv.xy+uUv.zw-uTexel.xy*.5);
+ vec2 pixel=uv/uTexel.xy-.5,part=fract(pixel),at=(floor(pixel)+.5)*uTexel.xy;
+ return mix(mix(texture2D(CC_Texture0,at),texture2D(CC_Texture0,at+vec2(uTexel.x,0.0)),part.x),
+            mix(texture2D(CC_Texture0,at+vec2(0.0,uTexel.y)),texture2D(CC_Texture0,at+uTexel.xy),part.x),part.y);
+}
 void main(){
- vec2 q=vec2((v_texCoord.x*4.0-.5)*180.0,(1.0-v_texCoord.y)*170.0-18.0);
- float t=uTime;
- if(uFront<.5){
-  float halo=exp(-dot(q-vec2(0.0,30.0),q-vec2(0.0,30.0))/1900.0);
-  float ground=exp(-q.x*q.x/3700.0-q.y*q.y/90.0);
-  gl_FragColor=vec4(1.0,.31,.035,(halo*.19+ground*.22)*(.9+.1*sin(t*9.0)));return;
- }
- // Layered, curved tongues with a hot core give the flame depth rather than a flat card.
- float h=clamp((q.y-13.0)/52.0,0.0,1.0);
- float sway=sin(t*5.1-h*6.0)*3.0+sin(t*8.7-h*10.0)*1.8;
- float width=(1.0-h)*(13.5+sin(t*6.0-h*14.0)*2.5);
- float body=(1.0-smoothstep(width-3.0,width+2.5,abs(q.x-sway*h)))*smoothstep(10.0,19.0,q.y)*(1.0-smoothstep(59.0,72.0,q.y));
- for(int k=0;k<2;k++){
-  float side=k==0?-1.0:1.0;
-  float sh=38.0+6.0*sin(t*4.3+side*2.0);
-  float sy=clamp((q.y-14.0)/sh,0.0,1.0);
-  float sx=side*(7.0-4.0*sy)+sin(t*6.0-sy*8.0+side)*sy*4.0;
-  float sw=(1.0-sy)*7.5;
-  float tongue=(1.0-smoothstep(sw-2.0,sw+2.0,abs(q.x-sx)))*smoothstep(12.0,20.0,q.y)*(1.0-smoothstep(sh+8.0,sh+16.0,q.y));
-  body=max(body,tongue*.85);
- }
- float core=(1.0-smoothstep(width*.18,width*.65+1.0,abs(q.x+sway*.25)))*(1.0-smoothstep(27.0,51.0,q.y));
- vec3 color=mix(vec3(1.0,.18,.015),vec3(1.0,.68,.10),.5+core*.5);
- color=mix(color,vec3(1.0,.94,.58),core*.85);
- float sparks=0.0;
- for(int i=0;i<12;i++){
-  float seed=float(i)*1.731;
-  float age=fract(t*(.21+fract(seed)*.13)+seed);
-  vec2 p=vec2(sin(seed*7.0)*9.0+sin(t*2.0+seed)*age*19.0,22.0+age*113.0);
-  float r=mix(2.2,.7,age);
-  sparks+=exp(-dot(q-p,q-p)/(r*r))*(1.0-age)*smoothstep(0.0,.1,age);
- }
- gl_FragColor=vec4(color*body+vec3(1.0,.47,.09)*sparks,clamp(body+sparks,0.0,1.0));
+ vec2 uv=(v_texCoord-uUv.xy)/uUv.zw;
+ float tip=1.0-smoothstep(.10,.86,uv.y);tip*=tip;
+ float sway=(sin(uMotion.x+tip*.8)*.95+sin(uMotion.y-tip*1.2)*.35)*tip;
+ float rise=sin(uMotion.z-tip*.9)*.45*tip;
+ vec4 p=painted(v_texCoord+vec2(sway,rise)*uTexel.xy)*v_fragmentColor;
+ float warmth=1.0+(.025*sin(uMotion.w)+uWarmth)*tip;
+ p.rgb*=warmth;gl_FragColor=p;
 })");if(program)program->retain();}
- auto* state=CampEffectState(target,program);if(state){state->setUniformFloat("uTime",time);state->setUniformFloat("uFront",foreground?1.f:0.f);}
+ auto* state=CampEffectState(target,program);if(!state)return;
+ const auto r=target->getTextureRect();auto* texture=target->getTexture();
+ const float width=(float)texture->getPixelsWide(),height=(float)texture->getPixelsHigh();
+ state->setUniformVec4("uUv",{r.origin.x/width,r.origin.y/height,r.size.width/width,r.size.height/height});
+ state->setUniformVec4("uTexel",{1.f/width,1.f/height,r.size.width,r.size.height});
+ // Bounded phases retain subpixel movement even on mediump mobile shaders after long sessions.
+ constexpr float tau=6.28318530718f;
+ state->setUniformVec4("uMotion",{std::fmod(time*1.9f,tau),std::fmod(time*2.73f,tau),std::fmod(time*2.11f,tau),std::fmod(time*1.53f,tau)});
+ state->setUniformFloat("uWarmth",.012f*std::sin(time*2.87f));
 }
 
 // Scoped circular cutaway uses native sprite bounds, independent of display density.
