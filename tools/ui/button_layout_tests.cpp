@@ -9,6 +9,7 @@ int main(){
  long long value=0;assert(Sizing::parseAmount("99,990,000",value)&&value==99990000);
  assert(!Sizing::parseAmount("999999999999999999999999",value)&&!Sizing::parseAmount("1/3",value));
  const int selectedHeight=Sizing::navigationHeight(74,true),selectedIcon=Sizing::navigationIcon(116,selectedHeight,true);
+ assert(Sizing::navigationIcon(116,74,false)==60&&selectedIcon==62);
  assert(selectedHeight==90&&selectedIcon>Sizing::navigationIcon(116,74,false));
  assert(selectedHeight-2-selectedIcon-Sizing::InkOutline>=Sizing::NavCaption);
  for(float scale:{.75f,1.f,1.5f}){
