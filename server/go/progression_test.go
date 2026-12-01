@@ -5,7 +5,7 @@ import "testing"
 func TestProgressionEntitlementGrants(t *testing.T) {
 	keys := []string{"adventure", "collection", "boss", "robin", "diana", "maxx", "grid32"}
 	for _, key := range keys {
-		if grantColumn[key] != "own_"+key {
+		if grantColumn[key] != "own_"+key && seasonPassColumns[key] != "own_"+key {
 			t.Fatalf("missing receipt entitlement %s", key)
 		}
 		if !knownGrants([]GrantLine{{Kind: key, Amount: 1}}) {

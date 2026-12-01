@@ -1,3 +1,4 @@
+#include "SeasonPass.h"
 #include "Core.h"
 #include "Data.h"
 #include "Func.h"
@@ -437,6 +438,8 @@ bool IapCanPurchase(int product)
 	// Both mobile adapter and production receipt verifier are currently placeholders.
 	// Existing pending journals still recover through IapUpdate; only new sales stop.
 	if(product<0||product>=TOTALIAPPRODUCT||product==IAP_INVEN_20)return false;
+	if(product==IAP_STARTER&&robin.progression[29])return false;
+	if(product>=IAP_ADV_PASS&&product<=IAP_BOSS_PASS&&(!SeasonPass::id(MC_knlCurrentTimeStamp())||SeasonPass::owned(robin.progressionOwned[product-IAP_ADV_PASS],MC_knlCurrentTimeStamp())))return false;
 	return SHOP_STORE_CONNECTED&&SHOP_RECEIPTS_VERIFIED&&IapPriceText(product)[0]!=0;
 }
 
@@ -573,6 +576,9 @@ void IapUpdate(void)
 
 			sResult = ok ? IAPRESULT_OK : IAPRESULT_REJECT;
 			sResultProduct = sPending[idx].product;
+			// Presentation state comes only from a confirmed server grant. The
+			// server's existing non-consumable purchase ledger still gates resale.
+			if(ok&&sPending[idx].product==IAP_STARTER){robin.progression[29]=1;SaveGame();}
 
 			CCLOG("Iap: %s -> %s", IapProductId(sPending[idx].product), state);
 

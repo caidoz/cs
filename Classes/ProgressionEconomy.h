@@ -16,11 +16,14 @@ inline void discover(int* state,int detail){
 inline int day(long long now){return now>0?(int)(now/86400)+1:0;}
 inline int gridLevel(int gems,int cash){return std::max(0,std::min(3,gems))+(cash>0&&gems>=3?1:0);}
 inline int gridCost(int level){const int a[]={3000,8000,15000};return level>=0&&level<3?a[level]:0;}
-inline int threshold(int pass,int tier){return (tier+1)*(pass==0?3:pass==1?2:1);}
-struct Reward {long long gold=0,gems=0,energy=0;};
+inline int threshold(int pass,int tier){return (tier+1)*(pass==0?3:pass==1?10:1);}
+struct Reward {long long gold=0,gems=0,energy=0;int boxes=0,boxTier=0,material=0;};
 inline Reward reward(int pass,int tier,bool paid){
  Reward r;r.gold=(paid?1000:250)*(tier+1);r.gems=paid?(pass==0?150:pass==1?200:250):25;
- r.energy=(tier%5==4)?(paid?20:5):0;return r;
+ r.energy=(tier%5==4)?(paid?20:5):0;
+ if(tier%5==4){r.boxes=1;r.boxTier=paid?std::min(3,1+pass):0;}
+ if(tier%3==2)r.material=paid?10+pass*5:3;
+ return r;
 }
 inline bool canClaim(int progress,int claims,int pass,int tier,bool owned){
  return owned&&tier>=0&&tier<Tiers&&progress>=threshold(pass,tier)&&!(claims&(1<<tier));

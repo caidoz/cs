@@ -365,7 +365,12 @@ static void CastleMenuReviewStep()
         if(tick==400){int cmd=0;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_PROGRESSION+160&&touchRect[i][4]<TOUCH_FUNC_PROGRESSION+191)cmd=touchRect[i][4];
             CastleReviewTrace(cmd?"PASS only today calendar tile enabled":"FAIL calendar today tile");CastleReviewClick(cmd);PlayKey(PLAYER);systemKey=0;}
         if(tick==410){CastleReviewTrace(ProgressionAttendanceReview(false)?"PASS calendar actual touch grants once and stamps":"FAIL calendar reward transaction");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS attendance claimed stamp capture":"FAIL attendance stamp capture");},std::string(path)+"attendance-claimed.png");}
-        if(tick==424)CastleReviewTrace("DONE progression review");return;
+        if(tick==424){robin.progressionOwned[3]=0;robin.progression[15]=0;ProgressionOpen(3);}
+        if(tick==432){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS growth before purchase capture":"FAIL growth before capture");},std::string(path)+"growth-before.png");}
+        if(tick==440){robin.progressionOwned[3]=1;robin.progression[15]=1;robin.charData[0].exps=NextExp(20);}
+        if(tick==448){bool purchase=false,claim=false;for(int i=0;i<touchIndex;++i){purchase|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+4;claim|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+91;}
+            CastleReviewTrace(!purchase&&claim?"PASS purchased growth switches to milestone claims":"FAIL purchased growth state");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS growth after purchase capture":"FAIL growth after capture");},std::string(path)+"growth-after.png");}
+        if(tick==464)CastleReviewTrace("DONE progression review");return;
     }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;

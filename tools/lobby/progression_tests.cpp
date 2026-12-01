@@ -1,11 +1,25 @@
 #include "../../Classes/ProgressionEconomy.h"
 #include "../../Classes/AttendanceCalendar.h"
+#include "../../Classes/SeasonPass.h"
 #include "../../Classes/DailySupplyModel.h"
 #include "../../Classes/Config/IapConfig.h"
 #include <cassert>
 #include <cstdio>
 int main(){
  using namespace Progression;
+ {
+  int seasonal[StateCount]={};const auto first=SeasonPass::Start,next=first+SeasonPass::Duration;
+  assert(SeasonPass::id(first-1)==0&&SeasonPass::id(first)==1&&SeasonPass::id(next)==2);
+  SeasonPass::sync(seasonal,first);seasonal[WaveWins]=15;seasonal[SeasonPass::CollectionCards]=40;seasonal[BossWins]=3;
+  assert(SeasonPass::progress(seasonal,0,first)==15&&SeasonPass::progress(seasonal,1,first)==40);
+  seasonal[FreeClaims]=7;seasonal[PaidClaims+1]=3;SeasonPass::sync(seasonal,next-1);assert(seasonal[FreeClaims]==7);
+  SeasonPass::sync(seasonal,next);assert(!seasonal[FreeClaims]&&!seasonal[PaidClaims+1]);
+  assert(SeasonPass::progress(seasonal,0,next)==0&&SeasonPass::progress(seasonal,1,next)==0&&SeasonPass::progress(seasonal,2,next)==0);
+  ++seasonal[WaveWins];++seasonal[SeasonPass::CollectionCards];++seasonal[BossWins];
+  for(int pass=0;pass<3;++pass)assert(SeasonPass::progress(seasonal,pass,next)==1);
+  assert(!SeasonPass::owned(1,next)&&SeasonPass::owned(2,next)&&SeasonPass::remaining(next)==30LL*86400);
+  SeasonPass::sync(seasonal,first);assert(seasonal[SeasonPass::Key]==2&&SeasonPass::progress(seasonal,0,first)==0);
+ }
  {
   using namespace AttendanceCalendar;
   assert(month(0).year==2000&&month(0).firstWeekday==6);
@@ -39,6 +53,9 @@ int main(){
   }assert(free==500&&paid==3000+pass*1000);
  }
  assert(!canClaim(999,0,0,-1,true)&&!canClaim(999,0,0,20,true));
+ assert(reward(0,4,false).boxes==1&&reward(0,4,false).boxTier==0);
+ assert(reward(1,4,true).boxTier==2&&reward(2,4,true).boxTier==3);
+ assert(reward(0,14,true).material==10&&reward(2,14,true).material==20);
  AdSession ad;unsigned first=ad.begin(0);assert(first&&ad.begin(1)==0);
  assert(!ad.earn(first+1)&&ad.earn(first)&&!ad.earn(first));ad.close(first);
  assert(!ad.earn(first));unsigned second=ad.begin(2);assert(second>first);ad.close(first);assert(ad.kind==2);

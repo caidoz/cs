@@ -106,15 +106,13 @@ void Monthly(int x,int y,int w,int h,int kind){
  const long long a[]={base.gold,base.gems,base.energy},b[]={paid.gold,paid.gems,paid.energy};
  for(int i=0;i<3;++i){const int top=ry-(i+1)*row;
   MemRect(x+10,top+6,w-20,row-2,i%2?0x1B303D:0x192B37);
-  ShopSupplyIcon(i==0?1:i==1?0:2,x+(int)(14*s),top+2,(int)(26*s));
   Label(names[i],labelX+(int)(14*s),top,w/4,.41f*s);
-  snprintf(text,sizeof(text),"%lld",a[i]);Label(text,before,top,w/4,.48f*s,0xB8C6CE);
-  snprintf(text,sizeof(text),"%lld",b[i]);Label(text,after,top,w/4,.50f*s,0xFFE395);
+  ProgressionUi::rewardChip(i,a[i],before-(int)(70*s),top+4,(int)(140*s),(int)(30*s));
+  ProgressionUi::rewardChip(i,b[i],after-(int)(70*s),top+4,(int)(140*s),(int)(30*s));
  }
  Label(kind?u8"추가 혜택: 에너지 상한 +50 · 회복 2배":u8"추가 혜택: 전투 골드 +20%",x+w/2,ry-4*row,w-24,.38f*s,0x93C9C4);
  const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
- snprintf(text,sizeof(text),u8"오늘 수령: 골드 %lld · 보석 %lld · 에너지 %lld",pending.gold,pending.gems,pending.energy);
- Label(text,x+w/2,y-h+(int)(145*s),w-24,.42f*s,0xD8E9DD);
+ ProgressionUi::currencyRewards({pending.gold,pending.gems,pending.energy},x+16,y-h+(int)(152*s),w-32,(int)(32*s));
  Button(DailySupply::Any(pending)?u8"오늘 보급 수령":u8"오늘 수령 완료",x+16,y-h+(int)(112*s),w-32,(int)(44*s),TOUCH_FUNC_SHOP_MONTHLY_CLAIM,DailySupply::Any(pending));
  const char* price=IapPriceText(product);if(!price||!price[0])price=IapPlannedKrwPrice(product);
  snprintf(text,sizeof(text),"%s%s",price,IapCanPurchase(product)?"":u8" · 판매 준비 중");
@@ -160,7 +158,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
    const int who=std::max(0,std::min(2,curHero)),slot=(bw-24)/3;
    for(int k=0;k<3;++k){
     const int left=bx+12+k*slot,center=left+slot/2;
-    if(k==1)ProgressionUi::heroArtwork(who,center,cy-bh+86,76);
+    if(k==1)ProgressionUi::illustration(who,center-38,cy-bh+162,76,76,false);
     else DrawShopPackageArt(k==0?0:5,center-32,cy-bh+150,64);
     const char* title=k==0?u8"초심자 패키지":k==1?u8"히어로 성장":u8"모험 돌파 패스";
     DrawPixelPanel(left+4,cy-bh+86,slot-8,78,0x172732,0x526B7B);

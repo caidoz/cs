@@ -51,20 +51,17 @@ import (
 // 표 이름을 문자열로 받아 SQL 에 이어붙이면 주입이 된다. 그래서 이름에서
 // 칸 이름으로 가는 길을 이 지도 하나로 좁힌다. 여기 없는 것은 못 준다.
 var grantColumn = map[string]string{
-	"gold":       "gold",
-	"heart":      "heart",
-	"medal":      "medal",
-	"star":       "star",
-	"hammer":     "hammer",
-	"coin":       "coin",
-	"inven":      "max_inven",
-	"adventure":  "own_adventure",
-	"collection": "own_collection",
-	"boss":       "own_boss",
-	"robin":      "own_robin",
-	"diana":      "own_diana",
-	"maxx":       "own_maxx",
-	"grid32":     "own_grid32",
+	"gold":   "gold",
+	"heart":  "heart",
+	"medal":  "medal",
+	"star":   "star",
+	"hammer": "hammer",
+	"coin":   "coin",
+	"inven":  "max_inven",
+	"robin":  "own_robin",
+	"diana":  "own_diana",
+	"maxx":   "own_maxx",
+	"grid32": "own_grid32",
 }
 
 // 패스. 수량이 아니라 날수를 준다.
@@ -223,6 +220,12 @@ func grantText(gs []GrantLine) string {
 // SQL 에 이어붙이는 길이 없어야 한다.
 func applyGrants(ctx context.Context, tx *sql.Tx, userID int64, gs []GrantLine) error {
 	for _, g := range gs {
+		if column, ok := seasonPassColumns[g.Kind]; ok {
+			if err := grantSeasonPass(ctx, tx, userID, column); err != nil {
+				return err
+			}
+			continue
+		}
 		if col, ok := grantColumn[g.Kind]; ok {
 			_, err := tx.ExecContext(ctx, fmt.Sprintf(`
 				UPDATE player SET %s = %s + ? WHERE user_id = ?`, col, col),
@@ -271,12 +274,16 @@ func knownGrants(gs []GrantLine) bool {
 	for _, g := range gs {
 		_, a := grantColumn[g.Kind]
 		_, b := grantPass[g.Kind]
+		_, season := seasonPassColumns[g.Kind]
 
-		if !a && !b {
+		if !a && !b && !season {
 			return false
 		}
 
 		if g.Amount <= 0 {
+			return false
+		}
+		if season && g.Amount != 1 {
 			return false
 		}
 	}
@@ -434,6 +441,11 @@ func (s *Store) Grant(ctx context.Context, v Verifier, userID int64,
 	}
 
 	if err := applyGrants(ctx, tx, userID, p.Grants); err != nil {
+		if err == errSeasonPassOwned {
+			res.State = purchaseRejected
+			res.Reason = "이번 시즌 구매 완료"
+			return res, nil
+		}
 		return res, err
 	}
 

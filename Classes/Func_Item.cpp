@@ -1,4 +1,5 @@
 ﻿#include "ProgressionEconomy.h"
+#include "SeasonPass.h"
 #include "Core.h"
 #include "Data.h"
 #include "Func.h"
@@ -2048,7 +2049,7 @@ int GetItem(int type, int lv, int detail, int grade, long long count, int set)
 		}
 	}
 
-	if(type==ITEM_CREW&&count>0)Progression::discover(robin.progression,detail);
+	if(type==ITEM_CREW&&count>0){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[SeasonPass::CollectionCards]=(int)std::min(1000000000LL,robin.progression[SeasonPass::CollectionCards]+count);Progression::discover(robin.progression,detail);}
 	arenaRewardType = type;
 	arenaRewardDetail = detail;
 	arenaRewardGrade = grade;

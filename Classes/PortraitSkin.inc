@@ -3,6 +3,8 @@ void portraitSkin(int kind,const Box& b,bool sliced=true){
  (void)sliced;DrawUiRetroSurface(b.x,b.y,b.w,b.h,kind==3,true);
 }
 void portraitGlyph(int glyph,const Box& b){
+ // Premium currency always uses the same blue diamond as prices and reward chips.
+ if(glyph==7){const int size=std::min(b.w,b.h);DrawIcon(ITEM_PREMIUM_DIAMOND_ICON,b.x+(b.w-size)/2,b.y-(b.h-size)/2,size/(float)ITEMICONSIZE,0,false,false,1.f);return;}
  const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  const int cw=(int)size.width/4,ch=(int)size.height/3;

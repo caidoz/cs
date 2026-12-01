@@ -29,51 +29,47 @@ void passReward(int pass,int tier,bool paid,int cx,int top){
  const int width=216,height=112,left=cx-width/2;
  const auto reward=Progression::reward(pass,tier,paid);
  const int claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+pass];
- const bool claimed=(claims&(1<<tier))!=0,owned=!paid||robin.progressionOwned[pass]>0;
- const bool reached=robin.progression[Progression::Adventure+pass]>=Progression::threshold(pass,tier);
+ const bool claimed=(claims&(1<<tier))!=0,owned=!paid||SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
+ const bool reached=SeasonPass::progress(robin.progression,pass,MC_knlCurrentTimeStamp())>=Progression::threshold(pass,tier);
  const bool ready=owned&&reached&&!claimed;
  const int border=ready?0xE9CA76:claimed?0x539B78:paid?0x927A4D:0x506E82;
  DrawPixelPanel(left,top,width,height,paid?0x302B22:0x192F40,border);
  MemRectFrameThick(left,top,width,height,border,3);
- if(paid)DrawShopGemBundle(std::min(5,tier/4),left+10,top-9,76);else passGold(tier,left+10,top-9,76);
- const auto primary=UiAction::Sizing::amount(paid?reward.gems:reward.gold);
- DrawUiOutlinedText(primary.c_str(),left+4,top-84,92,25,22,0xFFE28A);
- ShopSupplyIcon(paid?1:0,left+126,top-14,29);
- const auto secondary=UiAction::Sizing::amount(paid?reward.gold:reward.gems);
- DrawUiOutlinedText(secondary.c_str(),left+98,top-46,110,24,19);
- if(reward.energy){ShopSupplyIcon(2,left+114,top-78,24);const auto energy=std::to_string(reward.energy);DrawUiOutlinedText(energy.c_str(),left+144,top-78,60,24,19);}
+ const int gap=6,chipW=(width-24-gap)/2;int slot=0;
+ const auto chip=[&](int kind,long long amount,int detail=0){if(amount<=0)return;const int index=slot++;
+  rewardChip(kind,amount,left+12+(index%2)*(chipW+gap),top-20-(index/2)*28,chipW,26,detail);
+ };
+ chip(0,reward.gold);chip(1,reward.gems);chip(2,reward.energy);chip(3,reward.boxes,reward.boxTier);chip(4,reward.material);
  if(claimed)passCheck(left+width-26,top+4);else if(!owned)passLock(left+width-26,top+2);
  else if(ready){MemRect(left+7,top-7,4,4,0xFFE8A1);MemRect(left+width-48,top-2,46,24,0x276844);DrawUiOutlinedText(u8"수령",left+width-48,top-2,46,24,17);}
  if(ready)SetRectPoint(left,top,width,height,command(40+(paid?20:0)+tier));
 }
 void passView(int x,int top,int w,int bottom){
- const int pass=view,progress=robin.progression[Progression::Adventure+pass];
+ const int pass=view,progress=SeasonPass::progress(robin.progression,pass,MC_knlCurrentTimeStamp());
  int done=0;while(done<Progression::Tiers&&progress>=Progression::threshold(pass,done))++done;
  char label[160];text(passNames[pass],DX/2,top-22,w-224,.7f);
- const bool owned=robin.progressionOwned[pass]>0;
- if(owned){DrawPixelPanel(x+16,top-62,248,44,0x302B22,0xA38B50);passCheck(x+24,top-71);text(u8"프리미엄 활성",x+152,top-73,202,.54f,0xFFE28A);}
- else{std::snprintf(label,sizeof(label),u8"활성화 · %s",price(IAP_ADV_PASS+pass));button(label,x+16,top-62,248,4,IapCanPurchase(IAP_ADV_PASS+pass),0xD9971B);}
- text(u8"기간 제한 없음",x+w-142,top-73,228,.48f,0xB4C7D1);
+ const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
+ productBanner(pass,x+(w-ProductBannerWidth)/2,top-64,false,pass);
  const int previous=done?Progression::threshold(pass,done-1):0;
  const int next=done<Progression::Tiers?Progression::threshold(pass,done):previous;
  const float fraction=next>previous?std::min(1.f,(progress-previous)/(float)(next-previous)):1.f;
- const int barX=x+24,barY=top-122,barW=w-96;
+ const int barX=x+24,barY=top-206,barW=w-96;
  DrawPixelPanel(barX,barY,barW,30,0x172735,0x4C6A7E);
  MemRect(barX+3,barY-3,(int)((barW-6)*fraction),24,0xC4A44F);
- std::snprintf(label,sizeof(label),done==Progression::Tiers?u8"20단계 완료":pass==0?u8"웨이브 승리 %d / %d":pass==1?u8"동료 수집 %d / %d":u8"보스 격퇴 %d / %d",progress-previous,next-previous);
+ std::snprintf(label,sizeof(label),done==Progression::Tiers?u8"20단계 완료":pass==0?u8"웨이브 승리 %d / %d":pass==1?u8"동료 카드 %d / %d":u8"보스 격퇴 %d / %d",progress-previous,next-previous);
  DrawUiOutlinedText(label,barX+8,barY-2,barW-16,28,20);
  passMark(x+w-43,barY-15,std::min(Progression::Tiers,done+1),true);
  const int offset=(w+40)/4,left=DX/2-offset,right=DX/2+offset;
- DrawPixelPanel(x+12,top-166,w/2-44,35,0x1B3447,0x50768D);
- DrawPixelPanel(DX/2+32,top-166,w/2-44,35,0x382D1A,0x8D7847);
- text(u8"무료 보상",left,top-173,232,.52f);text(u8"프리미엄 보상",right,top-173,232,.52f,0xFFE28A);
- const int listTop=top-216,listBottom=bottom+40,visible=std::max(1,listTop-listBottom);
+ DrawPixelPanel(x+12,top-250,w/2-44,35,0x1B3447,0x50768D);
+ DrawPixelPanel(DX/2+32,top-250,w/2-44,35,0x382D1A,0x8D7847);
+ text(u8"무료 보상",left,top-257,232,.52f);text(u8"프리미엄 보상",right,top-257,232,.52f,0xFFE28A);
+ const int listTop=top-296,listBottom=bottom+90,visible=std::max(1,listTop-listBottom);
  const int content=Progression::Tiers*PassRow+32;
  scT[MENU_SHOP]=std::max(0,content-visible);
  if(passAutoScroll){scY[MENU_SHOP]=std::max(0,done-2)*PassRow;passAutoScroll=false;scRecoveryFrameY=0;}
  scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
  SetSectionClip(x+10,listTop,w-20,visible,false);
- const int start=listTop-32+scY[MENU_SHOP],boundary=start-done*PassRow+16;
+ const int start=listTop-14+scY[MENU_SHOP],boundary=start-done*PassRow+16;
  MemRect(DX/2-3,start+16,6,content,0x365568);
  if(done)MemRect(DX/2-3,start+16,6,done*PassRow+4,0xD4B052);
  firstVisibleTier=Progression::Tiers;lastVisibleTier=-1;
@@ -92,5 +88,11 @@ void passView(int x,int top,int w,int bottom){
  const int thumb=std::max(28,visible*visible/content);
  MemRect(x+w-6,listTop,3,visible,0x2E485B);
  if(scT[MENU_SHOP])MemRect(x+w-6,listTop-scY[MENU_SHOP]*(visible-thumb)/scT[MENU_SHOP],3,thumb,0xC6AE72);
- text(u8"보상 카드를 눌러 수령 · 위아래로 밀어 다음 단계 확인",DX/2,bottom+22,w-24,.36f,0xB2C2CD);
+ if(owned){int ready=0;for(int tier=0;tier<Progression::Tiers;++tier)for(int paid=0;paid<2;++paid)ready+=Progression::canClaim(progress,robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+pass],pass,tier,true);
+  std::snprintf(label,sizeof(label),u8"프리미엄 활성 · 수령 가능 %d개",ready);roundedReward(x+w/2-190,bottom+66,380,40,0x1A3B30,0x5A9E78);text(label,DX/2,bottom+58,364,.43f,0x8DDEAE);}
+ else{std::snprintf(label,sizeof(label),u8"프리미엄 구매 · %s",price(IAP_ADV_PASS+pass));button(label,x+w/2-190,bottom+66,380,4,IapCanPurchase(IAP_ADV_PASS+pass),0xD9971B);}
+ const long long leftTime=SeasonPass::remaining(MC_knlCurrentTimeStamp());
+ if(leftTime>=86400)std::snprintf(label,sizeof(label),u8"시즌 %d · 종료까지 %lld일 %02lld시간",SeasonPass::id(MC_knlCurrentTimeStamp()),leftTime/86400,leftTime/3600%24);
+ else{const long long minutes=(leftTime+59)/60;std::snprintf(label,sizeof(label),u8"시즌 %d · 종료까지 %02lld시간 %02lld분",SeasonPass::id(MC_knlCurrentTimeStamp()),minutes/60,minutes%60);}
+ text(label,DX/2,bottom+30,w-24,.38f,0xFFE284);
 }

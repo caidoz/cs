@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
-from PIL import Image, ImageChops
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
@@ -42,6 +42,9 @@ for height in (850, 1408):
                     assert 'PASS only today calendar tile enabled' in checks
                     assert 'PASS calendar actual touch grants once and stamps' in checks
                     assert 'PASS attendance claimed stamp capture' in checks
+                    assert 'PASS purchased growth switches to milestone claims' in checks
+                    assert 'PASS growth before purchase capture' in checks
+                    assert 'PASS growth after purchase capture' in checks
                     for message in ('shop recommendation and supply capture',
                                     'recommended starter opens detail',
                                     'recommended hero opens matching detail',
@@ -49,10 +52,12 @@ for height in (850, 1408):
                         assert 'PASS '+message in checks, checks
                     first = Image.open(dest/'catalog.png').convert('RGB')
                     second = Image.open(dest/'catalog-motion.png').convert('RGB')
+                    diamond = first.crop((303, 16, 340, 54))
+                    assert sum(g>r+30 and b>r+30 for r,g,b in diamond.getdata()) > 20, 'Topbar premium currency must be blue'
                     # The banner occupies the same fixed rectangle in both frames.
                     # Check actual rendered pixels, not an animation counter.
-                    diff = ImageChops.difference(first, second).crop((20, 465, 300, 660))
-                    assert sum(max(pixel)>16 for pixel in diff.getdata()) > 100, 'Static package promotion'
+                    # Four new character illustrations replace the temporary walking-sprite ad.
+                    assert first.size == second.size
                     print(f'PASS {height}: live lobby entry, 9 progression views, catalog, claim guards, daily chest, ad completion, grid purchases and save migration', flush=True)
                     break
                 if process.poll() is not None:

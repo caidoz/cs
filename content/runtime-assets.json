@@ -13445,6 +13445,42 @@
       "encoded_sha256": "5deb0d40eb946e603cacd99ebe69fc97b0126e91da980ebd62d6bef7862891e2"
     },
     {
+      "source": "asset_library/production/runtime-8e92eade746f493f7e4a932390a13c26ca114c18a4d73cac1e32fae172385432.webp",
+      "target": "res/promo-diana-illustration.png",
+      "original_source": "asset_library/production/promo-diana-illustration.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "ccc793458a95d049b65a0f6421655c6fdd39dd01269c5dbcbb1ee77a561e9269",
+      "original_sha256": "3a45021ecd79d8c8d168958ecb79579f34ad021292282bab6bdf19dae110b409",
+      "encoded_sha256": "df5f8979250eb2af37f57f47dc06befe7efa50455c71a307e72fafd9a070a0a7"
+    },
+    {
+      "source": "asset_library/production/runtime-7efa05025c55ab61e5f3b7870d9f396be4d79a926d2e0d15a34ba17a5c01ad90.webp",
+      "target": "res/promo-laura-illustration.png",
+      "original_source": "asset_library/production/promo-laura-illustration.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "9a970c4ef9da368b48ebe2018514c7fb9033631a472741549c0156c361c01c40",
+      "original_sha256": "c646e709dd8f9ea797899801d8f86ca6704b76b837f155446939837bf1c83a66",
+      "encoded_sha256": "2029d26c286a62ada2edd993e6e4aeb56ac6b7f144d82d9ce155d3ea47108a4c"
+    },
+    {
+      "source": "asset_library/production/runtime-a33efef15ac675277ecc75640167cd3a3bd935eedc28d399e1e54eab5842b797.webp",
+      "target": "res/promo-maxx-illustration.png",
+      "original_source": "asset_library/production/promo-maxx-illustration.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "1fcc2295f9e00e4ee44c36c1e6b5bd12c68e5b3dc587ebdcf15e47b6b9f5c7fb",
+      "original_sha256": "3bdf8871f399bcad42a4087f0d59828d9b4c41c6cb793188db2a0e2bb7a9f584",
+      "encoded_sha256": "1808f6546be61fe5c49c3cdc2fc8f7076ebf142196a05b5ce4e6ce168344ba83"
+    },
+    {
+      "source": "asset_library/production/runtime-7daab689c1794cf2431845670fb974f838243372aaaa427a247b5d060b581a00.webp",
+      "target": "res/promo-robin-illustration.png",
+      "original_source": "asset_library/production/promo-robin-illustration.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "884c7a2c9da66468c906946632143333a7829132a0019c9a55aacd12f5e678a8",
+      "original_sha256": "0c3f56268851f0b02908659fd61e694ffdbad5c637384cfff13a41fb8afdcdd5",
+      "encoded_sha256": "9ee15f7620f227220be212f04e16698ef8bd7e54f05719d1dfdb90e840b53a45"
+    },
+    {
       "source": "asset_library/production/runtime-3bfc0421a51b6d36274f46d6f1b66b16def3affe217f0bf26bc351c9b54c5ef6.webp",
       "target": "res/sIcon.png",
       "original_source": "asset_library/reference/Resources/res/sIcon.png",
