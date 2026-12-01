@@ -47,9 +47,8 @@ bool IsCurrencyProduct(int product) {
 void GoldCard(int tier,int x,int y,int w,int h){
  DrawMenuReferencePanel(x,y,w,h,0,0x142E43,0xD9B775);
  char text[80];sprintf(text,"골드 %lld",ShopGold::Amount(tier));Label(text,x+w/2,y-14,w-12,.85f);
- const int img=COIN_0_IMG+tier;if(!sprite[img])LoadImg(img);
  const int size=Min(w-24,h-96);
- if(sprite[img])DrawImage(448,448,32,0,x+(w-size)/2,y-44,false,0,0,0,0,size/448.f,sprite[img],img);
+ DrawUiCurrencyPile(UiAction::GoldResource,x+(w-size)/2,y-44,size,size);
  const bool can=robin.coin>=ShopGold::Price(tier)&&robin.gold<=GOLD_MAX-ShopGold::Amount(tier)&&!IapIsBusy();
  const int by=y-h+40;
  snprintf(text,sizeof(text),"%lld",(long long)ShopGold::Price(tier));
@@ -246,11 +245,7 @@ void DrawShopPackageArt(int entry,int x,int top,int size){
 }
 void ShopMonthlyDraw(int x,int top,int w,int h,int kind){ShopSpec::Monthly(x,top,w,h,kind);}
 void ShopSupplyIcon(int kind,int x,int top,int size){
- if(kind!=2){DrawIcon(kind==0?ITEM_PREMIUM_DIAMOND_ICON:ICON_GOLD,x,top,size/(float)ITEMICONSIZE,0,false,false,1.f);return;}
- const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- const auto dimensions=sprite[img]->getTexture()->getContentSizeInPixels();const int cw=(int)dimensions.width/4;
- const float z=size/216.f;
- DrawImage(180,216,3*cw+67,106,x+(int)((size-180*z)/2),top,false,0,0,0,0,z,sprite[img],img);
+ DrawUiCurrencyIcon(kind==0?UiAction::GemResource:kind==1?UiAction::GoldResource:UiAction::EnergyResource,x,top,size);
 }
 void ShopOpenPackageTab(int entry){ProgressionUi::view=-1;ShopSpec::tab=entry==12?ShopCatalog::Currency:entry==13?ShopCatalog::Gear:ShopCatalog::Packages;scY[MENU_SHOP]=scT[MENU_SHOP]=0;}
 bool ShopMonthlyClaim(){
@@ -265,7 +260,7 @@ bool ShopMonthlyClaim(){
 
 bool ShopCurrencyReviewChecks(){
  if(ShopSpec::tab!=ShopCatalog::Currency||ShopSpec::currencyCardsDrawn!=12)return false;
- for(int i=0;i<6;++i)if(!sprite[COIN_0_IMG+i])return false;
+ if(!sprite[PORTRAIT_ICONS_IMG])return false;
  for(int i=0;i<6;++i)if(!sprite[SHOP_GEM_BUNDLE_FIRST_IMG+i])return false;
  for(int i=0;i<touchIndex;++i){const int p=touchRect[i][4]-TOUCH_FUNC_SHOP_IAP;
   if(p>=0&&p<TOTALIAPPRODUCT&&!IapCanPurchase(p))return false;}

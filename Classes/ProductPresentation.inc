@@ -30,19 +30,26 @@ void illustration(int who,int x,int top,int w,int h,bool bust=false){
  const float z=std::min(w/size.width,h/(float)sourceH);
  DrawMenuBackdropCrop(texture,0,0,(int)size.width,sourceH,x+(int)((w-size.width*z)/2),top,(int)(size.width*z),(int)(sourceH*z));
 }
-// One quiet 512x128 merchandise canvas: no new scenery or replacement castle.
+// Complete 512x128 illustration: quiet pixel room, character and stocked goods.
+// Exact reward quantities belong exclusively to the separate chips below.
 void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
  const int w=ProductBannerWidth,h=ProductBannerHeight;
- roundedReward(x,top,w,h,0x14232F,0x526B7B);
- MemRect(x+176,top-111,310,2,0x253B48);
- illustration(starter?3:who,x+12,top-3,136,122,false);
+ roundedReward(x,top,w,h,0x1B2B36,0x526B7B);
+ MemRect(x+8,top-8,w-16,94,0x20343F);
+ for(int bay=0;bay<4;++bay){const int bx=x+22+bay*122;
+  MemRect(bx,top-16,104,76,0x182B35);MemRect(bx+8,top-10,88,8,0x182B35);
+ }
+ MemRect(x+6,top-104,w-12,18,0x41433F);MemRect(x+8,top-104,w-16,2,0x77715A);
+ for(int seam=0;seam<8;++seam)MemRect(x+20+seam*64,top-110,1,10,0x303A38);
+ DrawUiCurrencyPile(starter?UiAction::GemResource:UiAction::GoldResource,x+144,top-14,164,100);
+ DrawUiCurrencyPile(UiAction::GemResource,x+300,top-26,124,88);
+ for(int i=0;i<3;++i)DrawUiCurrencyIcon(UiAction::EnergyResource,x+416+i*20,top-54+(i%2)*18,42);
+ illustration(starter?3:who,x+6,top-2,146,124,false);
  const int tier=starter?1:pass>=0?std::min(3,pass+1):0;
  if(starter||pass>=0){
   const int img=BOX0_IMG+BOX_PAID0+tier-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
-  DrawImage(510,512,0,0,x+232,top-10,false,0,0,0,0,108.f/512,sprite[img],img);
-  if(starter){const int second=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[second])LoadImg(second);DrawImage(510,512,0,0,x+356,top-30,false,0,0,0,0,86.f/512,sprite[second],second);}
-  else{DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),x+366,top-52,52.f/ITEMICONSIZE,0,false,false,1);ShopSupplyIcon(0,x+428,top-67,32);}
- }else{
-  ShopSupplyIcon(1,x+222,top-37,64);ShopSupplyIcon(0,x+322,top-28,64);ShopSupplyIcon(2,x+422,top-37,64);
+  DrawImage(510,512,0,0,x+210,top-10,false,0,0,0,0,100.f/512,sprite[img],img);
+  if(starter){const int second=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[second])LoadImg(second);DrawImage(510,512,0,0,x+322,top-30,false,0,0,0,0,78.f/512,sprite[second],second);}
+  else DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),x+348,top-52,48.f/ITEMICONSIZE,0,false,false,1);
  }
 }

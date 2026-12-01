@@ -5722,6 +5722,7 @@ bool DrawSd3dPanel(int x,int y,int w,int h,int style)
  DrawUiRetroSurface(x,y,w,h,style==2,true);return true;
 }
 
+#include "CurrencyArtwork.inc"
 #include "UiButtonControls.inc"
 
 void DrawAlarmMark(int x, int y, int count, float zoom)
@@ -5748,6 +5749,14 @@ void DrawXMark(int x, int y, float zoom)
 // Item Showing
 void DrawIcon(int idx, int x, int y, float zoom, int solid, bool ani, bool shadow, float thickness)
 {
+	if(idx==ICON_GOLD||idx==ITEM_PREMIUM_DIAMOND_ICON){
+		const auto resource=idx==ICON_GOLD?UiAction::GoldResource:UiAction::GemResource;
+		const int old=baseColor,n=(int)(ITEMICONSIZE*zoom);
+		if(shadow){ShadowImage(24*_2X,16*_2X,1*_2X,1*_2X,x+(ITEMICONSIZE/2-12*_2X)*zoom,y+(-ITEMICONSIZE+10*_2X)*zoom,SHADOW_IMG,zoom);SetColor(old);}
+		if(solid){SetColor(ani?itemColor[frame/2%6]:solid);for(int i=0;i<4;++i)
+			DrawUiCurrencyArtwork(resource,x+(int)(solidPosition[i*2]*thickness*zoom),y+(int)(solidPosition[i*2+1]*thickness*zoom),n);SetColor(old);}
+		DrawUiCurrencyArtwork(resource,x,y,n);return;
+	}
 	if(NativeGearIcons::IsGlove(idx)){
 		const int type=ITEM_GUNTLET+NativeGearIcons::Hero(idx),detail=NativeGearIcons::Tier(idx);
 		if(shadow)ShadowImage(24*_2X,16*_2X,1*_2X,1*_2X,x+(ITEMICONSIZE/2-12*_2X)*zoom,y+(-ITEMICONSIZE+10*_2X)*zoom,SHADOW_IMG,zoom);

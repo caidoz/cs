@@ -1,5 +1,8 @@
 #pragma once
 #include "UiActionButton.h"
+void DrawUiCurrencyArtwork(UiAction::Resource resource,int x,int top,int size);
+void DrawUiCurrencyIcon(UiAction::Resource resource,int x,int top,int size,bool enabled=true);
+void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h);
 #define BOX_OPEN_FRAME           10
 #define BOX_OPEN_CHANGE_FRAME     6
 #define BOX_CLOSE_FRAME           8

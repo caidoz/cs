@@ -1,0 +1,17 @@
+Currency artwork contract
+
+Gold: reuse res/portrait-icons.png glyph 6 (octagonal coin).
+Diamond: reuse res/i7.png first blue-diamond cell, visible source bounds 2,5,30,23.
+Energy: reuse res/portrait-icons.png glyph 3 (yellow lightning).
+
+DrawUiCurrencyArtwork owns source selection, transparent-margin normalization,
+aspect ratio and centering in a common square. DrawUiCurrencyIcon adds the same
+2px dark silhouette through DrawUiOutlinedIcon. Buttons retain all outlines and
+disabled rendering inside DrawUiActionButton. Do not generate duplicate currency
+icons or switch to the old round dollar coin for numeric rewards or prices.
+
+Product banners are 512x128 complete illustrations: a quiet simple background,
+the existing character illustration, and stocked piles of these same currency
+resources. Exact quantities belong to rounded reward chips below the banner,
+in gold / blue diamond / yellow energy order. Banner art never contains numbers.
+Do not add new background or currency image assets for this composition.
