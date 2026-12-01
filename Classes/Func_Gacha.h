@@ -8,6 +8,8 @@
 #define GACHA_BOX_BOUNCE_HEIGHT		(32 * _2X)		// 바운스 높이
 
 #define GACHA_MAX_REWARD_CARD     12
+float GachaChestZoom();
+float GachaChestBaseY();
 
 //카드 위에 얹는 문구(ALPHA_NEWCREW / ALPHA_NEWITEM / ALPHA_LEGENDARY) 배치.
 //GAP_Y 는 카드 중심에서 위로 얼마나 띄울지다 - 아이콘과 등급별을 가리면 안 된다.

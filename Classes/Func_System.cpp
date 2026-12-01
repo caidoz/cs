@@ -4066,8 +4066,7 @@ void GotoGacha()
 	//--------------------------------------------------------
 	// 상자 크기
 	//--------------------------------------------------------
-	float boxZoom =
-		(0.3f + 0.01f * gachaBoxDetail) * 1.8f;
+	float boxZoom = GachaChestZoom();
 
 	//--------------------------------------------------------
 	// 상자 생성
@@ -4079,10 +4078,10 @@ void GotoGacha()
 		DY + 64 * _2X,
 
 		xOffset + DX / 2,
-		BOTTOMMENUHEIGHT + 32 * _2X,
+		GachaChestBaseY(),
 
 		xOffset + DX / 2,
-		BOTTOMMENUHEIGHT + 32 * _2X,
+		GachaChestBaseY(),
 
 		16 * _2X / MOTIONDIV,
 		4 * _2X / MOTIONDIV,

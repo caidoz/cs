@@ -30,9 +30,11 @@ static void CastleReviewClick(int command) {
 #include "AccountLevelReview.inc"
 #include "RetroUiReview.inc"
 bool MergeRouletteLiveOpsReview(const char*);
+#include "GachaChestSizeReview.inc"
 static void CastleMenuReviewStep()
 {
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
+    if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
     if(RetroUiReview(path))return;
     if(MergeRouletteLiveOpsReview(path))return;
@@ -196,6 +198,7 @@ static void CastleMenuReviewStep()
                 if(boxMark[0].motion==BOXSTATUS_OPENED)openedChest=true;
                 const char* originalShot=openedChest&&!openedShot?"original-chest-open.png":gachaDepth==GACHA_DEPTH_SUMMARY&&!summaryShot?"original-summary.png":nullptr;
                 if(originalShot){
+                    if(!openedShot)CastleReviewTrace(512.f*boxMark[0].zoom2<=DX*.5f?"PASS opened chest stays below half the viewport width":"FAIL oversized gacha chest");
                     if(gachaDepth==GACHA_DEPTH_SUMMARY)summaryShot=true;else openedShot=true;
                     pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS original chest capture":"FAIL original chest capture");},std::string(path)+originalShot);return;
                 }

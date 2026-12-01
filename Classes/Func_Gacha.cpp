@@ -1744,6 +1744,9 @@ int GetWeightedNormalizedReward(
 }
 
 bool gachaGrantedPresentation=false;
+// Chest tiers share one footprint; an enum ID is not an artwork size.
+float GachaChestZoom(){return Min(288.f*DX/640.f,DY*.34f)/512.f;}
+float GachaChestBaseY(){return Max(BOTTOMMENUHEIGHT+32.f*_2X,DY*.42f-256.f*GachaChestZoom());}
 
 static bool IsPaidGachaBox(void)
 {
@@ -1938,9 +1941,7 @@ void GachaDraw(void)
 		//----------------------------------------------------
 		// 상자 최하단 위치
 		//----------------------------------------------------
-		const float baseY =
-			BOTTOMMENUHEIGHT +
-			32.0f * _2X;
+		const float baseY = GachaChestBaseY();
 
 		const float apexY =
 			baseY +
@@ -2351,8 +2352,7 @@ void GachaDraw(void)
 		//----------------------------------------------------
 		// 공개 카드 위치
 		//----------------------------------------------------
-		const float CARD_START_OFFSET_Y =
-			120.0f * _2X;
+		const float CARD_START_OFFSET_Y = 512.f * boxMark[0].zoom2 * .45f;
 
 		const float CARD_END_OFFSET_Y =
 			240.0f * _2X;
@@ -3703,8 +3703,7 @@ void GachaDraw(void)
 
 		float boxExitY =
 			GachaLerp(
-				BOTTOMMENUHEIGHT +
-				32.0f * _2X,
+				GachaChestBaseY(),
 				-300.0f * _2X,
 				boxExitProgress);
 
