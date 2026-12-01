@@ -180,7 +180,7 @@ int main() {
     // 원정 고정표: 전투력이 오를수록 골드·카드·장비 레벨이 내려가지 않고, 10개 미만이면 못 간다.
     {
         using namespace MergeExpedition;
-        assert(Cost==5&&!affordable(4)&&affordable(5));
+        assert(Cost==10&&!affordable(9)&&affordable(10));
         assert(tierFor(0)==0&&tierFor(3999)==0&&tierFor(4000)==1&&tierFor(4027)==1&&tierFor(1000000000)==Tiers-1);
         for(int i=1;i<Tiers;++i){
             assert(Table[i].power>Table[i-1].power&&Table[i].gold>=Table[i-1].gold&&Table[i].cards>=Table[i-1].cards&&Table[i].gearLevel>=Table[i-1].gearLevel);
@@ -200,6 +200,17 @@ int main() {
         }
         assert(mixed>100&&mixed<400);   //70:30 동전이라 장비 둘·동료 하나가 흔하되 전부는 아니다
         std::cout<<"PASS every spin mixes gear and crew when a role is available\n";
+    }
+    {
+        Run s;s.stage=3;s.wave=7;s.lives=47;s.battleEnergy=2;s.guard=1234;s.spins=1;
+        Block b;b.family=Sword;b.x=0;b.y=0;s.board.push_back(b);
+        s.field.active=true;s.enemyMax=2000;s.enemyHp=500;
+        s.useSingleEnemy(800,23);
+        assert(!s.field.active&&s.enemyMax==800&&s.enemyHp==200&&s.enemyAttack==23);
+        assert(s.stage==3&&s.wave==7&&s.lives==47&&s.battleEnergy==2&&s.guard==1234&&s.spins==1&&s.board.size()==1);
+        s.useSingleEnemy(999,99);assert(s.enemyHp==200&&s.enemyMax==800);
+        s.field.active=true;s.enemyHp=0;s.useSingleEnemy(800,23);assert(s.enemyHp==0);
+        std::cout<<"PASS resumed ruler migrates to single enemy without healing or resetting progression\n";
     }
     std::cout<<"PASS 15 waves, bosses 5/10/15, counterattack after allies, one hit across resume, block/stun/death and v8 migration\n";
 }

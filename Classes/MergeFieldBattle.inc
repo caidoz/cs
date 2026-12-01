@@ -3,7 +3,8 @@
 bool fieldCombat(){return run.field.active&&!siegeActive;}
 bool fieldBattleView(){return active&&!siegeActive&&!nativeTitleIsolate&&run.field.active;}
 //튜토리얼·공성전·성 방어는 한 마리와 싸우는 옛 규칙 그대로다. 옛 시험 화면도 CS_FIELD_REVIEW 일 때만 눈금 전투다.
-bool fieldWanted(){return !siegeActive&&option.gameMode!=DEFENSERPG&&!MergeTutorialLive()&&(!review||std::getenv("CS_FIELD_REVIEW"));}
+// General battles retain one large opponent; the ruler is an explicit test mode.
+bool fieldWanted(){return std::getenv("CS_FIELD_REVIEW")&&!siegeActive&&option.gameMode!=DEFENSERPG&&!MergeTutorialLive();}
 //---- 포의 종류 ----
 //
 //직사포(투석기·포·기관포·석궁)는 고른 줄의 맨 앞 하나를 치고 한 칸 민다. 광역포는 줄 전체를 치고 밀지 않는다.

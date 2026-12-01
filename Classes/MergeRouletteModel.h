@@ -107,6 +107,14 @@ struct Run {
         if(!field.active)return;
         enemyHp=field.totalHp();enemyMax=std::max(std::max(1LL,enemyMax),enemyHp);
     }
+    // Preserve a resumed run when retiring the distance-ruler prototype.
+    void useSingleEnemy(long long full,long long attack) {
+        if(!field.active)return;
+        const long long remaining=std::max(0LL,enemyHp),maximum=std::max(1LL,enemyMax);
+        field=FieldBattle::State();enemyMax=std::max(1LL,full);
+        enemyHp=std::min(enemyMax,std::max(remaining>0?1LL:0LL,(long long)(enemyMax*(remaining/(long double)maximum))));
+        enemyAttack=std::max(1LL,attack);monsterNpc=-1;monsterObjects.clear();
+    }
     //지금 웨이브의 적을 눈금에 세운다. 성문 체력은 눈금 전투가 처음 켜질 때 채우고 웨이브 사이에는 그대로 간다.
     void beginField(long long monsterHp,long long bossHp,long long attack,int defenseBonusPct) {
         if(!field.active) {field.castleMax=field.castle=FieldBattle::State::castleFor(defenseBonusPct);}

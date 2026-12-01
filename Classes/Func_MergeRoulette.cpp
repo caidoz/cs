@@ -4243,6 +4243,8 @@ void reviewStep(const Layout& l) {
             Block a;a.family=0;a.crew=roster.first(0,1);a.x=0;a.y=0;
             Block b=a;b.x=2;run.board={a,b};
             const bool merged=run.place(false,0,2,0);
+            const bool savedReview=review;review=false;const bool ordinarySingle=!fieldWanted();review=savedReview;
+            reviewTrace(ordinarySingle&&!fieldBattleView()&&monsterHeroX(l)>DX*.60f?"PASS normal single enemy formation is separate from ruler siege and raid":"FAIL normal formation mode selection");
             reviewTrace(merged&&run.board.size()==1&&run.board[0].level==2?"PASS actual crew merge fixture":"FAIL crew merge fixture");
             const int mergedCrew=run.board[0].crew;
             int bullet=-1,caller=-1;
@@ -4727,7 +4729,7 @@ void MergeRouletteBegin(bool resume) {
     if(migrateVitals&&run.attacking){const Effects f=run.forecast(stats);run.effects.protect=f.protect;run.effects.charge=f.charge;run.settleGuard();}
     run.setBattleShape(run.stage,ProgressionGridLevel());
     fieldViewReset();
-    if(!fieldWanted()){if(run.field.active)fieldSpawnWave();}
+    if(!fieldWanted())run.useSingleEnemy(waveHp(run.stage,run.wave),waveAttack(run.stage,run.wave));
     else if(!run.field.active)fieldSpawnWave();
     bool starting=run.choosing&&run.start(pool,treeWeights,review&&std::getenv("CS_MERGE_ARRIVAL_REVIEW"));
     // Keep the three free starters committed while the opening reels present them.

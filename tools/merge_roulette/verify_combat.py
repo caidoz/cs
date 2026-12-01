@@ -73,7 +73,8 @@ def verify(exe, height, turn=False, arrival=False):
                                  'combat-03-requested-hero-skill', 'combat-04-complete',
                                  'combat-05-guard-charge', 'combat-06-damage-number'):
                         assert (dest / (name + '.png')).is_file(), name
-                    print(f'PASS 640x{height}: merge/deck identities, motion completion, bullet impact, hero request and bar captures', flush=True)
+                    assert 'PASS normal single enemy formation is separate from ruler siege and raid' in text
+                    print(f'PASS 640x{height}: normal single-enemy formation, merge/deck identities, motion completion, bullet impact, hero request and bar captures', flush=True)
                     return
                 if process.poll() is not None:
                     raise RuntimeError(f'Preview exited {process.returncode}: {text}')
