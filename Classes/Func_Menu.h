@@ -257,6 +257,8 @@ void ProgressionWaveWin();
 void ProgressionOpen(int view);
 void ProgressionDraw();
 bool ProgressionTouch(int command);
+bool ProgressionHasClaimable(int view);
+bool ShopHasClaimableSupply();
 bool ProgressionReviewChecks();
 bool ProgressionRecommendationReview(int choice);
 bool ProgressionAttendanceReview(bool prepare);

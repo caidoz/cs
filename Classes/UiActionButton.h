@@ -26,7 +26,7 @@ struct Button {
  Icon primary,secondary;
  int fill=0x229ACF,command=0,iconSize=40,textColor=0xFFFFFF,navigationIndex=0;
  float textZoom=1.f,titleZoom=1.f;
- bool enabled=true,selected=false,pressed=false;
+ bool enabled=true,selected=false,pressed=false,claimable=false;
 };
 #pragma pack(pop)
 struct Placement {int primary,secondary,text,width;};
@@ -43,3 +43,5 @@ inline Placement place(Content type,int width,int size,int textWidth,int pad,int
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& button);
 void DrawUiOutlinedIcon(const UiAction::Icon& icon,int x,int top,int size,bool enabled=true);
 void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixels=22,int color=0xFFFFFF);
+// Shared content feedback; no input or item-grant behavior.
+void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable);

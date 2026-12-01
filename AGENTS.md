@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User rule (2026-12-02): currently claimable package, pass and login/attendance entry icons show a thin gold rim with a bright light travelling around its border. Use shared `UiAction::Button::claimable` / `DrawUiClaimableFrame` feedback and real claim-state predicates. Free and owned premium rewards qualify; a purchase opportunity, locked reward or already claimed reward does not. Turn the effect off immediately on claim and restore it when a new daily/seasonal reward becomes available. Keep ordinary shortcut artwork unframed when no reward is due; disabled icons never glow.
+
 - User direction (2026-12-02): chest reward drops settle at the bottom of the screen, not its middle. Use the shared `GachaChestBaseY()` lower-edge anchor for drawing and tutorial touch targets; do not move the ribbon or reward-card layout with the chest.
 
 - User direction (2026-12-02): every normal encounter victory includes a chest reward scene. The tutorial ends after the first monster's chest is opened and its rewards confirmed. All chest sources use the shared `RewardPopup`/`SharedChestShow` ribbon-and-card-grid presentation. Never restore card flights to bottom-menu destinations or grant items during reveal/confirmation. Retired Gacha animation states and per-card menu targets have been deleted; run `python tools/ui/check_reward_contract.py` after reward changes.

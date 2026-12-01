@@ -12,6 +12,14 @@ static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return
 static Box Go(){Box b=Modal();const float s=DX/640.f;b.x+=(int)(28*s);b.y-=b.h-(int)(120*s);b.w-=(int)(56*s);b.h=(int)(50*s);return b;}
 static void Fit(const char* text,int x,int y,int width,float size,int color=0xF2EBD8){const float s=DX/640.f;SetFontColor(color);FittedTextStrSolid(text,x,y,width,(int)(20*s),size*s,CENTER,true);}
 static const char* RouteName(LobbyLiveOps::Route r){switch(r){case LobbyLiveOps::Castle:return u8"성 성장 메뉴";case LobbyLiveOps::Crew:return u8"동료 메뉴";case LobbyLiveOps::Equipment:return u8"영웅 / 장비 메뉴";case LobbyLiveOps::Shop:return u8"기존 상점";default:return u8"원정 준비";}}
+static bool Claimable(int c,int entry){
+ if(!c)return entry<4&&ProgressionHasClaimable(entry==0?7:entry-1);
+ if(entry==3||entry==4)return ShopHasClaimableSupply();
+ if(entry==5)return ProgressionHasClaimable(0)||ProgressionHasClaimable(1)||ProgressionHasClaimable(2);
+ if(entry==14)return ProgressionHasClaimable(3)||ProgressionHasClaimable(4)||ProgressionHasClaimable(5);
+ if(entry==13)return ProgressionHasClaimable(8);
+ return false;
+}
 static void Draw(bool departing=false){
  if(!Visible()&&!departing){selected=-1;owner=-1;return;}const float s=DX/640.f;
  if(departing){selected=-1;owner=-1;}const float savedMotionX=uiSceneMotionX;
@@ -22,7 +30,8 @@ static void Draw(bool departing=false){
    const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
    UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=e.shortName;ui.textZoom=.6f;ui.iconSize=64;ui.pressed=held;
    ui.primary.tag=c*18+first[c]+n;
-   ui.primary.paint=[](int x,int top,int size,int tag){RetroLobbyArt::Draw(tag,{x,top+6*DX/640,size,size},false);};
+   ui.claimable=Claimable(c,first[c]+n);
+   ui.primary.paint=[](int x,int top,int size,int tag){RetroLobbyArt::Draw(tag,{x,top,size,size},false);};
    DrawUiActionButton(b.x,b.y-(int)(6*s),b.w,b.h-(int)(6*s),ui);
   }
  }
@@ -64,7 +73,12 @@ static void Navigate(){const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(c
  if(r==LobbyLiveOps::Expedition){entryChoiceOpen=true;return;}
  const int key=r==LobbyLiveOps::Castle?TOUCH_FUNC_POPUP_CASTLEMENU:r==LobbyLiveOps::Crew?TOUCH_FUNC_POPUP_CREWLIST:r==LobbyLiveOps::Equipment?TOUCH_FUNC_COLLECTIONS:TOUCH_FUNC_SHOP;
  touchFunc(key);PlayKey(PLAYER);systemKey=0;
- if(package)ShopOpenPackageTab(entry);else if(entry<4){ShopOpenPackageTab(0);ProgressionOpen(entry==0?7:entry-1);}
+ if(package){
+  ShopOpenPackageTab(entry);
+  if(entry==5){for(int p=0;p<3;++p)if(ProgressionHasClaimable(p)){ProgressionOpen(p);break;}}
+  else if(entry==14){for(int who=0;who<3;++who)if(ProgressionHasClaimable(3+who)){ProgressionOpen(3+who);break;}}
+  else if(entry==13&&ProgressionHasClaimable(8))ProgressionOpen(8);
+ }else if(entry<4){ShopOpenPackageTab(0);ProgressionOpen(entry==0?7:entry-1);}
 }
 static bool Touch(int phase,int id,float x,float y){
  if(!Visible())return false;const float s=DX/640.f;
@@ -81,7 +95,7 @@ static bool Touch(int phase,int id,float x,float y){
   if(pressed<0&&y>Rail(c).y-24*s)pressed=x<Rail(c).x+Rail(c).w/2?-2:-3;return true;}
  if(owner!=id)return false;
  if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),downFirst+(int)std::round((y-downY)/(108*s))));}
- if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y)){selected=pressed;if(column==0&&selected<4)Navigate();}}
+ if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y)){selected=pressed;if((column==0&&selected<4)||(column==1&&(selected==5||selected==13||selected==14)&&Claimable(column,selected)))Navigate();}}
    else if(pressed==-2||pressed==-3)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),first[column]+(pressed==-2?-Slots():Slots())));}
   owner=-1;pressed=-1;}return true;
 }

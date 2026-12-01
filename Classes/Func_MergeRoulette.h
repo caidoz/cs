@@ -19,6 +19,7 @@ void SharedRewardShow(const ITEM* items,int count);
 void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()=nullptr);
 void SharedRewardAdvance();
 int SharedRewardPhase();
+bool RewardReadyReview(const char* path);
 bool SharedRewardOpen();
 void SharedRewardDraw();
 void SharedRewardClose();

@@ -7,6 +7,7 @@ void passSaleArtwork(int pass,int x,int top){
  if(!texture)return;
  texture->setAliasTexParameters();
  DrawMenuBackdropCrop(texture,0,0,ProductBannerWidth,ProductBannerHeight,x,top,ProductBannerWidth,ProductBannerHeight);
+ DrawUiClaimableFrame(x,top,ProductBannerWidth,ProductBannerHeight,ProgressionHasClaimable(pass));
 }
 void roundedReward(int x,int top,int w,int h,int fill=0x172B39,int edge=0x526B7B){
  const int radius=5;
@@ -55,4 +56,5 @@ void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
   if(starter){const int second=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[second])LoadImg(second);DrawImage(510,512,0,0,x+322,top-30,false,0,0,0,0,78.f/512,sprite[second],second);}
   else DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),x+348,top-52,48.f/ITEMICONSIZE,0,false,false,1);
  }
+ DrawUiClaimableFrame(x+17,top-2,124,124,!starter&&ProgressionHasClaimable(3+who));
 }

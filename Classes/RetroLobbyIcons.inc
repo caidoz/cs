@@ -14,6 +14,6 @@ static void Draw(int id,const Box& b,bool pressed){
  if(!sheet)return;
  const int size=std::max(1,(int)(64*DX/640.f));
  const int shift=pressed?std::max(1,4*DX/640):0;
- DrawMenuBackdropCrop(sheet,(index%6)*64,(index/6)*64,64,64,b.x+(b.w-size)/2,b.y-6*DX/640-shift,size,size);
+ DrawMenuBackdropCrop(sheet,(index%6)*64,(index/6)*64,64,64,b.x+(b.w-size)/2,b.y-shift,size,size);
 }
 }

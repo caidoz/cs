@@ -2,6 +2,7 @@
 #include "ProgressionEconomy.h"
 #include "AttendanceCalendar.h"
 #include "SeasonPass.h"
+#include "DailySupplyModel.h"
 #include <memory>
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 #include "platform/android/jni/JniHelper.h"
@@ -135,6 +136,20 @@ int heroLevel(int who){int lv=1;while(lv<99&&robin.charData[who].exps>=NextExp(l
 #include "AttendanceCalendarView.inc"
 }
 int ProgressionGridLevel(){return Progression::gridLevel(robin.progression[Progression::Grid],robin.progressionOwned[6]);}
+bool ProgressionHasClaimable(int view){
+ const long long now=MC_knlCurrentTimeStamp();if(now<=0)return false;
+ int state[Progression::StateCount];std::copy(robin.progression,robin.progression+Progression::StateCount,state);
+ SeasonPass::sync(state,now);AttendanceCalendar::sync(state,now);
+ if(view>=0&&view<3){const int progress=SeasonPass::progress(state,view,now);
+  for(int tier=0;tier<Progression::Tiers;++tier)if(Progression::canClaim(progress,state[Progression::FreeClaims+view],view,tier,true)||Progression::canClaim(progress,state[Progression::PaidClaims+view],view,tier,SeasonPass::owned(robin.progressionOwned[view],now)))return true;
+ }else if(view>=3&&view<6&&robin.progressionOwned[view]&&IsGetHero(view-3)){
+  const int levels[]={1,10,20,30},lv=ProgressionUi::heroLevel(view-3);
+  for(int tier=0;tier<4;++tier)if(lv>=levels[tier]&&!(state[Progression::HeroClaims+view-3]&(1<<tier)))return true;
+ }else if(view==7)return AttendanceCalendar::canClaim(state,now,AttendanceCalendar::month(now).date);
+ else if(view==8)return state[Progression::ChestDay]<Progression::day(now);
+ return false;
+}
+bool ShopHasClaimableSupply(){return DailySupply::Any(DailySupply::Pending(MC_knlCurrentTimeStamp(),robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay));}
 void ProgressionBossWin(){if(std::getenv("CS_RAID_REVIEW"))return;SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Boss]=std::min(1000000,SeasonPass::lifetime(robin.progression,2)+1);robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);SaveGame();}
 void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 void ProgressionOpen(int view){

@@ -4833,6 +4833,7 @@ namespace {
 #include "DemonRealmReview.inc"
 }
 #include "LobbyLiveOpsReview.inc"
+#include "RewardReadyReview.inc"
 bool MergeRouletteLobbyDeparting(){return lobbyDepartureAge>=0;}
 void MergeRouletteLobbyTopbarDraw(){drawPortraitTopbar();}
 void MergeRouletteBottomNavDraw(){if(MergeRouletteLobbyDockVisible())drawLobbyBottomNav();} // Shared navigation retains existing actions.

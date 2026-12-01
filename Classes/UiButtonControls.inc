@@ -1,4 +1,5 @@
 // Included by Func_Graphics.cpp. All button captions pass through these two APIs.
+#include <chrono>
 namespace UiControls {
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
 
@@ -183,6 +184,32 @@ void DrawUiOutlinedIcon(const UiAction::Icon& art,int x,int top,int size,bool en
  for(int ox=-1;ox<=1;++ox)for(int oy=-1;oy<=1;++oy)if(ox||oy)paint(x+ox*edge,top+oy*edge);
  SetColor(0);paint(x,top);grayScale=oldGray;SetColor(oldColor);
 }
+void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable){
+ if(!claimable||w<8||h<8)return;
+ const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale;
+ const int pixel=std::max(1,(int)std::round(DX/640.f)),pad=3*pixel,cut=4*pixel;
+ x-=pad;top+=pad;w+=pad*2;h+=pad*2;grayScale=0;SetColor(0);
+ SetAlpha(oldAlpha*24/32);
+ MemRect(x+cut,top,w-2*cut,pixel,0xFFD46C);MemRect(x+cut,top-h+pixel,w-2*cut,pixel,0xFFD46C);
+ MemRect(x,top-cut,pixel,h-2*cut,0xFFD46C);MemRect(x+w-pixel,top-cut,pixel,h-2*cut,0xFFD46C);
+ for(int i=0;i<4;++i){const int d=i*pixel;MemRect(x+cut-d,top-d,pixel,pixel,0xFFD46C);MemRect(x+w-cut+d-pixel,top-d,pixel,pixel,0xFFD46C);
+  MemRect(x+cut-d,top-h+d+pixel,pixel,pixel,0xFFD46C);MemRect(x+w-cut+d-pixel,top-h+d+pixel,pixel,pixel,0xFFD46C);}
+ static const auto start=std::chrono::steady_clock::now();
+ const double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
+ const float perimeter=2.f*(w+h),head=(float)std::fmod(seconds/2.4,1.)*perimeter;
+ const auto dot=[&](float distance,int size,int color){
+  distance=std::fmod(distance+perimeter,perimeter);float px=x,py=top;
+  if(distance<w)px+=distance;else if((distance-=w)<h){px+=w;py-=distance;}else if((distance-=h)<w){px+=w-distance;py-=h;}else{distance-=w;py-=h-distance;}
+  // Keep the trail on the same clipped, stepped corner silhouette as the rim.
+  px=std::max((float)x,std::min((float)(x+w-pixel),px));py=std::min((float)top,std::max((float)(top-h+pixel),py));
+  const float dx=std::min(px-x,x+w-px),dy=std::min(top-py,py-(top-h));
+  if(dx<cut&&dy<cut){const float inset=(cut-dx-dy)*.5f;if(inset>0){px+=px<x+w/2?inset:-inset;py+=py>top-h/2?-inset:inset;}}
+  MemRect((int)std::round(px)-size/2,(int)std::round(py)+size/2,size,size,color);
+ };
+ for(int i=13;i>=0;--i){SetAlpha(oldAlpha*(28-i)/32);dot(head-i*3*pixel,2*pixel,i<4?0xFFEBA8:0xECAF3F);}
+ SetAlpha(oldAlpha);dot(head,3*pixel,0xFFFFFF);
+ grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);
+}
 // One renderer owns frame, label, icon layout, input and grayscale in every scene.
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(w<=0||h<=0)return;
@@ -249,7 +276,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
  const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,b.enabled?b.textColor:0xD0D0D0);};
- const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){DrawUiOutlinedIcon(art,ix,iy,n,b.enabled);};
+ const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){DrawUiOutlinedIcon(art,ix,iy,n,b.enabled);if(&art==&b.primary)DrawUiClaimableFrame(ix,iy,n,n,b.claimable&&b.enabled);};
  if(b.surface==UiAction::Shortcut){
   const int n=std::min((int)(b.iconSize*s),std::min(w,h)),caption=std::max(0,h-n-(int)(6*s));
   icon(b.primary,x+(w-n)/2,top-down,n);

@@ -157,8 +157,9 @@ void Draw(float x,float y,float w,float h,float zoom) {
    const int who=std::max(0,std::min(2,curHero)),slot=(bw-24)/3;
    for(int k=0;k<3;++k){
     const int left=bx+12+k*slot,center=left+slot/2;
-    if(k==1)ProgressionUi::illustration(who,center-38,cy-bh+162,76,76,false);
+    if(k==1){ProgressionUi::illustration(who,center-38,cy-bh+162,76,76,false);DrawUiClaimableFrame(center-38,cy-bh+162,76,76,ProgressionHasClaimable(3+who));}
     else DrawShopPackageArt(k==0?0:5,center-32,cy-bh+150,64);
+    if(k==2)DrawUiClaimableFrame(center-32,cy-bh+150,64,64,ProgressionHasClaimable(0));
     const char* title=k==0?u8"초심자 패키지":k==1?u8"히어로 성장":u8"모험 돌파 패스";
     DrawPixelPanel(left+4,cy-bh+86,slot-8,78,0x172732,0x526B7B);
     Label(title,center,cy-bh+80,slot-16,.40f);
