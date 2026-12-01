@@ -127,4 +127,14 @@ typedef enum _iapProduct {
 } IAPPRODUCTDEF;
 #undef X
 
+// Draft KRW price ladder for development previews. Store metadata takes priority.
+// Purchase availability must continue to use IapCanPurchase, never these prices.
+inline const char* IapPlannedKrwPrice(int product){
+ static const char* prices[]={
+  u8"1,100원",u8"2,200원",u8"5,500원",u8"22,000원",u8"55,000원",u8"110,000원",
+  u8"1,100원",u8"3,300원",u8"11,000원",u8"33,000원",u8"55,000원",u8"110,000원",
+  u8"1,100원",u8"3,300원",u8"11,000원",u8"22,000원",u8"55,000원",u8"110,000원",
+  u8"3,300원",u8"5,500원",u8"1,100원",u8"3,300원"
+ };return product>=0&&product<TOTALIAPPRODUCT?prices[product]:"";
+}
 #endif

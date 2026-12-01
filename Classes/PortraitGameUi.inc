@@ -1,9 +1,4 @@
-﻿// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
-void portraitFrame(const Box& b,bool amber,bool enabled){
- const int alpha=m_lgrpAlpha;grayScale=enabled?0:8;SetAlpha(alpha);
- const bool pressed=enabled&&finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY);
- DrawUiRaisedButton(b.x,b.y,b.w,b.h,amber?RaisedButton::Yellow:RaisedButton::Blue,enabled,pressed);grayScale=0;SetAlpha(alpha);
-}
+// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
 void portraitShortAmount(char* out,size_t size,long long value){
  if(value<1000){std::snprintf(out,size,"%lld",value);return;}
  static const char units[4]={'K','M','B','T'};double n=value/1000.;int unit=0;
@@ -129,12 +124,11 @@ void drawPortraitLobby(const Layout& l){
  const Box castleTag={DX/2-(int)(150*s),p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
  label(line,DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
- const Box destination={(int)(24*s),p.stageTop+(int)(16*s),DX-(int)(48*s),(int)(88*s)};portraitSkin(4,destination);
- portraitImage(PORTRAIT_NIGHT_IMG,{destination.x+(int)(16*s),destination.y-(int)(16*s),(int)(100*s),(int)(56*s)});
- const int textCenter=destination.x+(destination.w+(int)(120*s))/2;
- label(StageBg::RegionName(stage/10),textCenter,destination.y-(int)(14*s),.62f);
+ const Box destination={(DX-(int)(360*s))/2,(int)(300*s),(int)(360*s),(int)(34*s)};portraitSkin(4,destination);
+ const int textCenter=DX/2;
+ SetFontColor(0xFFF0CD);FittedTextStrSolid(StageBg::RegionName(stage/10),textCenter,destination.y-(int)(1*s),destination.w-(int)(16*s),(int)(16*s),.65f*s,CENTER,false);
  std::snprintf(line,sizeof(line),"STAGE %02d \u00b7 WAVE %02d / 15",stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
- label(line,textCenter,destination.y-(int)(48*s),.52f,0xEFE5BF);
+ SetFontColor(0xEFE5BF);FittedTextStrSolid(line,textCenter,destination.y-(int)(17*s),destination.w-(int)(16*s),(int)(15*s),.6f*s,CENTER,false);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
  const Box start=lobbyStart(l);drawLobbyStartButton(start);
  uiSceneMotionY=exitMotion(1);
@@ -142,8 +136,10 @@ void drawPortraitLobby(const Layout& l){
  // Existing expeditions/PVP remain reachable; upgrades keep their existing UI.
  uiSceneMotionY=exitMotion(3);
  Box pvp=lobbyPvp(l);
- portraitFrame(pvp,false,true);buttonText("PVP",pvp.x+pvp.w/2,pvp.y-(int)(5*s),.46f);
- if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);portraitFrame(e,false,true);buttonText(u8"\uc131 \ubc29\uc5b4",e.x+e.w/2,e.y-(int)(5*s),.42f,0xFFD79E);}
+ UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"\uACF5\uC131\uC804";siege.textZoom=.65f;siege.iconSize=64;
+ siege.primary.paint=[](int x,int top,int n,int){const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
+ DrawUiActionButton(pvp.x,pvp.y,pvp.w,std::max(pvp.h,(int)(90*s)),siege);
+ if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}
  uiSceneMotionY=0;
  // MergeRouletteTouch owns the PVP hit box.
 }
@@ -151,7 +147,9 @@ void drawPortraitLobby(const Layout& l){
 void drawPortraitTopbar(){
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(54*s);
  const int xs[5]={12,164,310,410,572},ws[5]={152,146,100,150,56};
- portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});DrawUiRaisedButton((int)(572*s),top,(int)(56*s),h,RaisedButton::Blue);
+ portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});
+ UiAction::Button settings;settings.content=UiAction::IconText;settings.iconSize=36;settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
+ DrawUiActionButton((int)(572*s),top,(int)(56*s),h,settings);
  char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);label(n,(int)(88*s),top-(int)(17*s),.62f);
  const int glyphs[3]={6,7,3};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
@@ -161,7 +159,7 @@ void drawPortraitTopbar(){
   else if(values[i]>=1000000)std::snprintf(n,sizeof(n),"%.1fM",values[i]/1000000.);else std::snprintf(n,sizeof(n),"%lld",values[i]);
   label(n,(int)((positions[i]+(i==1?64:86))*s),top-(int)(17*s),.60f);
  }
- portraitGlyph(8,{(int)(582*s),top-(int)(10*s),(int)(36*s),(int)(34*s)});
+
  const int actions[5]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_RAINBOW_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP,TOUCH_FUNC_SETTING};
  for(int i=0;i<5;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
 }

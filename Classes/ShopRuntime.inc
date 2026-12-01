@@ -1,5 +1,6 @@
 ﻿// Included after the existing catalog/card helpers in Func_Menu.cpp.
 #include "ShopCatalogModel.h"
+#include "DailySupplyModel.h"
 #include <memory>
 #include <chrono>
 namespace ShopSpec {
@@ -81,6 +82,47 @@ void Overlay(int top) {
  char label[48];sprintf(label,"%d / %d · %d종",page+1,pages,(int)pool.size());Label(label,DX/2,y-h+34,w-140,.7f);
  Button(">",x+w-60,y-h+42,44,32,TOUCH_FUNC_SHOP_POOL_NEXT,page+1<pages);
 }
+void Monthly(int x,int y,int w,int h,int kind){
+ const float s=DX/640.f;const long long now=MC_knlCurrentTimeStamp();
+ const bool growth=IapGrowthPass(),energy=IapHeartPass();
+ const int product=kind?IAP_PASS_HEART:IAP_PASS_GROWTH;
+ const long long until=kind?robin.heartPassTs:robin.growthPassTs;
+ const bool on=until>now;
+ DrawPixelPanel(x,y,w,h,0x14232F,0x738B98);
+ Label(kind?u8"에너지 월정액 · 30일":u8"성장 월정액 · 30일",x+w/2,y-(int)(12*s),w-20,.70f*s);
+ // Existing painted monthly-calendar art, shared with the lobby offer.
+ static cocos2d::Texture2D* art=nullptr;
+ if(!art)art=cocos2d::Director::getInstance()->getTextureCache()->addImage(cocos2d::FileUtils::getInstance()->fullPathForFilename("res/lobby-package-icons.png"));
+ if(art){art->setAliasTexParameters();DrawMenuBackdropCrop(art,(kind?4:3)*64,0,64,64,x+(int)(14*s),y-(int)(44*s),(int)(80*s),(int)(80*s));}
+ char text[140];
+ if(on)snprintf(text,sizeof(text),u8"이용 중 · %lld일 남음",(until-now+86399)/86400);
+ else snprintf(text,sizeof(text),u8"매일 접속해 추가 보급 수령");
+ Label(text,x+w/2+(int)(32*s),y-(int)(54*s),w-(int)(120*s),.45f*s,on?0x8EE6B8:0xCFD6D8);
+ Label(u8"KST 00시 초기화 · 미접속분 미지급",x+w/2+(int)(32*s),y-(int)(83*s),w-(int)(120*s),.34f*s,0xA5B5C2);
+ const int ry=y-(int)(136*s),row=(int)(36*s),labelX=x+(int)(65*s),before=x+w/2,after=x+w-(int)(80*s);
+ Label(u8"매일 보급",labelX,ry,w/3,.43f*s);
+ Label("BEFORE",before,ry,w/3,.43f*s,0xA7B7C5);
+ Label("AFTER",after,ry,w/3,.43f*s,0xFFE395);
+ const char* names[]={u8"골드",u8"보석",u8"에너지"};
+ const auto base=DailySupply::Daily(false,false),paid=DailySupply::Daily(kind?false:true,kind?true:false);
+ const long long a[]={base.gold,base.gems,base.energy},b[]={paid.gold,paid.gems,paid.energy};
+ for(int i=0;i<3;++i){const int top=ry-(i+1)*row;
+  MemRect(x+10,top+6,w-20,row-2,i%2?0x1B303D:0x192B37);
+  ShopSupplyIcon(i==0?1:i==1?0:2,x+(int)(14*s),top+2,(int)(26*s));
+  Label(names[i],labelX+(int)(14*s),top,w/4,.41f*s);
+  snprintf(text,sizeof(text),"%lld",a[i]);Label(text,before,top,w/4,.48f*s,0xB8C6CE);
+  snprintf(text,sizeof(text),"%lld",b[i]);Label(text,after,top,w/4,.50f*s,0xFFE395);
+ }
+ Label(kind?u8"추가 혜택: 에너지 상한 +50 · 회복 2배":u8"추가 혜택: 전투 골드 +20%",x+w/2,ry-4*row,w-24,.38f*s,0x93C9C4);
+ const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
+ snprintf(text,sizeof(text),u8"오늘 수령: 골드 %lld · 보석 %lld · 에너지 %lld",pending.gold,pending.gems,pending.energy);
+ Label(text,x+w/2,y-h+(int)(145*s),w-24,.42f*s,0xD8E9DD);
+ Button(DailySupply::Any(pending)?u8"오늘 보급 수령":u8"오늘 수령 완료",x+16,y-h+(int)(112*s),w-32,(int)(44*s),TOUCH_FUNC_SHOP_MONTHLY_CLAIM,DailySupply::Any(pending));
+ const char* price=IapPriceText(product);if(!price||!price[0])price=IapPlannedKrwPrice(product);
+ snprintf(text,sizeof(text),"%s%s",price,IapCanPurchase(product)?"":u8" · 판매 준비 중");
+ Button(text,x+16,y-h+(int)(60*s),w-32,(int)(42*s),TOUCH_FUNC_SHOP_IAP+product,IapCanPurchase(product)&&!IapIsBusy());
+ Label(u8"30일 이용권 · 자동 갱신 없음 · 두 상품 중복 적용",x+w/2,y-h+(int)(24*s),w-20,.33f*s,0x9DADB6);
+}
 void Draw(float x,float y,float w,float h,float zoom) {
  currencyCardsDrawn=0;
  const int top=(int)y,head=58,tabH=46,pad=18;
@@ -137,8 +179,11 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%2)*(cw+8),cy-(k/2)*pitch,cw,cardH,1);
   cy-=pitch*3;
  } else if(tab==ShopCatalog::Packages) {
+  const int monthlyH=(int)(490*DX/640.f);
+  Monthly((int)x+pad,cy,inner,monthlyH,0);cy-=monthlyH+12;
+  Monthly((int)x+pad,cy,inner,monthlyH,1);cy-=monthlyH+20;
   int shown=0;
-  for(int i=0;i<TOTALIAPPRODUCT;++i)if(i!=IAP_INVEN_20&&IapCanPurchase(i)&&!IsCurrencyProduct(i)) {
+  for(int i=0;i<TOTALIAPPRODUCT;++i)if(i==IAP_STARTER) {
    ShopCard(i,x+pad+(shown%2)*(cw+8),cy-(shown/2)*216,cw,206,1);++shown;
   }
   if(!shown) {
@@ -179,6 +224,24 @@ void Draw(float x,float y,float w,float h,float zoom) {
  Overlay(top);
 }
 }
+void ShopMonthlyDraw(int x,int top,int w,int h,int kind){ShopSpec::Monthly(x,top,w,h,kind);}
+void ShopSupplyIcon(int kind,int x,int top,int size){
+ if(kind!=2){DrawIcon(kind==0?ITEM_PREMIUM_DIAMOND_ICON:ICON_GOLD,x,top,size/(float)ITEMICONSIZE,0,false,false,1.f);return;}
+ const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const auto dimensions=sprite[img]->getTexture()->getContentSizeInPixels();const int cw=(int)dimensions.width/4;
+ const float z=size/216.f;
+ DrawImage(180,216,3*cw+67,106,x+(int)((size-180*z)/2),top,false,0,0,0,0,z,sprite[img],img);
+}
+void ShopOpenPackageTab(int entry){ShopSpec::tab=entry==12?ShopCatalog::Currency:entry==13?ShopCatalog::Gear:ShopCatalog::Packages;scY[MENU_SHOP]=scT[MENU_SHOP]=0;}
+bool ShopMonthlyClaim(){
+ using namespace ShopSpec;
+ if(purchasing||IapIsBusy()||IsStageRealtime()||StageRunPersistentEquipment(0))return false;
+ const long long now=MC_knlCurrentTimeStamp();const auto p=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
+ if(!DailySupply::Any(p)||robin.gold>GOLD_MAX-p.gold||robin.coin>9000000000000000000LL-p.gems||robin.heart>9000000000000000000LL-p.energy)return false;
+ GetItem(ITEM_GOLD,0,0,0,p.gold,false);robin.coin+=p.gems;GetItem(ITEM_HEART,0,0,0,p.energy,false);
+ DailySupply::Mark(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);SaveGame();PlayMusic(M_COIN);
+ message=u8"오늘의 보급을 수령했습니다";resultUntil=frame+FPS*3;return true;
+}
 
 bool ShopCurrencyReviewChecks(){
  if(ShopSpec::tab!=ShopCatalog::Currency||ShopSpec::currencyCardsDrawn!=12)return false;
@@ -190,6 +253,7 @@ bool ShopCurrencyReviewChecks(){
 }
 bool ShopCatalogTouch(int command) {
  using namespace ShopSpec;
+ if(command==TOUCH_FUNC_SHOP_MONTHLY_CLAIM){ShopMonthlyClaim();return true;}
  if(command>=TOUCH_FUNC_SHOP_GOLD&&command<=TOUCH_FUNC_SHOP_GOLD_END){
   const int tier=command-TOUCH_FUNC_SHOP_GOLD;
   const auto now=std::chrono::steady_clock::now();

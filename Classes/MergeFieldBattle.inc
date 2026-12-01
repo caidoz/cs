@@ -24,6 +24,8 @@ void fieldSpawnWave(){
     //졸병 체력은 보스 배수를 뺀 그 웨이브의 값에서 나온다. 보스는 옛 보스 체력 그대로다.
     const int boss=BossTier(run.wave),mul=boss==3?300:boss==2?250:boss==1?200:100;
     run.beginField(std::max(1LL,full*100/mul),full,attack,CastleTeamBonus(2));
+    run.field.bossNpc=stageEnemyNpc(run.wave);
+    for(auto& e:run.field.enemies)if(e.kind==FieldRules::Boss)e.npc=stageEnemyNpc(run.wave);
 }
 //---- 눈금 ----
 int fieldHeroX(const Layout& l){
@@ -88,6 +90,7 @@ int fieldAimRow=0,fieldAimFinger=-1;
 int fieldTargetId=0,fieldTargetRow=0;
 std::vector<std::pair<int,long long>> fieldHits;
 void fieldViewReset(){
+    if(run.field.active){run.field.bossNpc=fieldNpc(FieldRules::Boss);for(auto& e:run.field.enemies)if(e.kind==FieldRules::Boss&&e.npc<3)e.npc=run.field.bossNpc;}
     fieldSprites.clear();fieldCorpses.clear();fieldFx=FieldTurnFx();fieldHits.clear();
     fieldAiming=false;fieldAimFinger=-1;fieldTargetId=0;fieldTargetRow=0;
 }
@@ -101,12 +104,16 @@ float fieldTargetX(const Layout& l,const FieldBattle::Enemy& e){return fieldRowX
 float fieldTargetY(const Layout& l,const FieldBattle::Enemy& e){return l.ground+4*l.scale+std::min(6,fieldRank(e))*13*l.scale;}
 void fieldLook(const Layout& l,FieldSprite& v){
     static const float tall[FieldRules::KindCount]={50,34,56,70,58,32,52,56,54,132};
-    v.npc=fieldNpc(v.kind);v.cmf=enemyData[v.npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+    const auto* enemy=run.field.find(v.id);
+    v.npc=enemy&&enemy->npc>=3?enemy->npc:fieldNpc(v.kind);v.cmf=enemyData[v.npc*ENEMYDATASIZE+ENEMYDATA_CMF];
     if(v.cmf<0||v.cmf>=MAXCMF){v.cmf=-1;return;}
     if(cmfLoaded[v.cmf]!=v.cmf)CmfRead(v.cmf,v.cmf);
-    const auto* b=cmfMotionImgSize[v.cmf]+crewPos[v.npc*5]*4;
+    const int idle=v.kind==FieldRules::Mini&&enemy&&enemy->npc>=3?PO_C50_BUG0:NativeRig::idle(v.npc,crewPos[v.npc*5]);
+    const auto* b=cmfMotionImgSize[v.cmf]+idle*4;
     const float h=tall[std::max(0,std::min(FieldRules::KindCount-1,v.kind))]*l.scale;
-    v.zoom=std::min(std::min(h/std::max(1,(int)b[3]),h*1.15f/std::max(1,(int)b[2])),1.25f*l.scale);
+    float left,right,top,bottom;NativeRig::bounds(v.npc,v.cmf,left,right,top,bottom);
+    const bool bug=v.kind==FieldRules::Mini&&enemy&&enemy->npc>=3;
+    v.zoom=std::min(std::min(h/(bug?std::max(1,(int)b[3]):std::max(1,(int)(top-bottom))),h*1.15f/(bug?std::max(1,(int)b[2]):std::max(1,(int)(right-left)))),1.25f*l.scale);
 }
 bool fieldIncomingShown(){return waveTransition.incomingVisible()&&(!startEventActive()||startEventElapsed>=1.25f);}
 FieldSprite& fieldSprite(const Layout& l,const FieldBattle::Enemy& e){
@@ -120,13 +127,14 @@ FieldSprite& fieldSprite(const Layout& l,const FieldBattle::Enemy& e){
 void fieldBody(const FieldSprite& v,int& cx,int& cy,int& top){
     cx=(int)v.x;cy=(int)(v.y+30*DX/640.f);top=(int)(v.y+60*DX/640.f);
     if(v.cmf<0)return;
-    const auto* b=cmfMotionImgSize[v.cmf]+crewPos[v.npc*5]*4;
+    const auto* b=cmfMotionImgSize[v.cmf]+NativeRig::idle(v.npc,crewPos[v.npc*5])*4;
     const int height=std::max(10,std::min((int)(170*DX/640.f),(int)(b[3]*v.zoom)));
     cy=(int)v.y+height/2;top=(int)v.y+height;
+    if(NativeRig::special(v.npc)&&v.kind!=FieldRules::Mini){float left,right,up,down;NativeRig::bounds(v.npc,v.cmf,left,right,up,down);cy-=(int)(down*v.zoom);top=(int)(v.y+(up-down)*v.zoom);}
 }
 int fieldDrawX(const FieldSprite& v){
     if(v.cmf<0)return (int)v.x;
-    const auto* b=cmfMotionImgSize[v.cmf]+crewPos[v.npc*5]*4;
+    const auto* b=cmfMotionImgSize[v.cmf]+NativeRig::idle(v.npc,crewPos[v.npc*5])*4;
     const float half=b[2]*v.zoom*.5f;
     //큰 보스는 맨 오른쪽 줄에서 화면 밖으로 반쯤 나가지 않게 안으로 당긴다.
     const float center=std::min((float)DX-std::min(half,70*DX/640.f),v.x);
@@ -279,7 +287,14 @@ void fieldDrawSprite(const Layout& l,const FieldSprite& v,int motion,int xShift,
     if(v.hurt>0)SetColor(0xFF9B8A);
     const int x=fieldDrawX(v)+xShift,ground=(int)v.y;
     drawDeckShadow(v.cmf,(int)v.x+xShift,ground,v.zoom);
-    DrawCmfDetail(v.cmf,motion,x,ground+yShift,LEFT,v.zoom,false,false);
+    const bool striking=fieldFx.started&&!fieldFx.done&&fieldFx.age>=FieldStrike&&fieldFx.age<FieldRockLand;
+    const float phase=striking?(fieldFx.age-FieldStrike)/(float)(FieldRockLand-FieldStrike):-1;
+    const auto* enemy=run.field.find(v.id);
+    if(enemy&&enemy->kind==FieldRules::Mini&&enemy->npc>=3){
+        const int m=PO_C50_BUG0+(ticks/8)%2;const auto* b=cmfMotionImgSize[v.cmf]+m*4;
+        DrawCmfDetail(v.cmf,m,(int)v.x-(int)((b[0]+b[2]*.5f)*v.zoom),ground+yShift,LEFT,v.zoom,false,false);
+    }else {float left,right,top,bottom;NativeRig::bounds(v.npc,v.cmf,left,right,top,bottom);
+        NativeRig::draw(v.npc,v.cmf,motion,x,ground+yShift-(NativeRig::special(v.npc)?(int)(bottom*v.zoom):0),LEFT,v.zoom,ticks/60.f,phase,run.field.turn,(float)(enemy?enemy->hp/(double)enemy->maxHp:1));}
     SetColor(0);SetAlpha(32);
 }
 void fieldDrawEnemies(const Layout& l){
@@ -314,6 +329,7 @@ void fieldDrawEnemies(const Layout& l){
             if(!poses.empty()){
                 const int at=striking?(fieldFx.age-FieldStrike)*(int)poses.size()/(FieldRockLand-FieldStrike):(ticks/4+e->id)%(int)poses.size();
                 motion=poses[std::max(0,std::min((int)poses.size()-1,at))];
+                if(!NativeRig::special(v.npc))lift=(int)(NativeRig::vertical(v.cmf,striking?pattern.attack:pattern.approach,at/(float)std::max(1,(int)poses.size()))*v.zoom);
             }
             if(striking&&e->row==0)shift=-(int)(std::sin((fieldFx.age-FieldStrike)/(float)(FieldRockLand-FieldStrike)*3.14159265f)*22*s);
             if(v.moving&&poses.empty())lift=(int)(std::abs(std::sin(ticks*.35f+e->id))*5*s);

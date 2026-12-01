@@ -172,7 +172,7 @@ std::chrono::steady_clock::time_point hintSince;
 bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     const Box nav=lobbyBottomNav();
     if(hint==HintVault){target=CastleVault::box();text=u8"성이 모은 재화를 받으세요";return CastleIncomeNow()>0;}
-    if(hint==HintExpedition){target=lobbyStart(l);text=u8"「원정」은 전투 없이 정산해요";return MergeExpedition::affordable(robin.heart);}
+    if(hint==HintExpedition){target=lobbyModeBox(l,1);text=u8"「원정」은 전투 없이 정산해요";return MergeExpedition::affordable(robin.heart);}
     if(hint==HintEquip){
         target={nav.x+nav.w/5,nav.y,nav.w/5,nav.h};text=u8"창고의 장비를 끼면 강해져요";
         for(int i=0;i<GetMaxInven();++i){const ITEM& it=robin.inven[i];if(it.type==EMPTY||!IsEquipItemType(it.type)||it.lv<=0)continue;

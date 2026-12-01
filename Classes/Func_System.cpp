@@ -2154,6 +2154,7 @@ void NewGame(void)
 
 	robin.heartPassTs = 0;
 	robin.growthPassTs = 0;
+	for(int i=0;i<3;++i)robin.dailySupplyClaimDay[i]=0;
 
 	robin.heart = GetInitHeart();
 	robin.heartTimeStamp = MC_knlCurrentTimeStamp();

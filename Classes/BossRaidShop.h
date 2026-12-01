@@ -340,8 +340,9 @@ inline std::string save(const BossRaid::State& s, const Shop& p, const Meta& m) 
     std::ostringstream o;
     o.imbue(std::locale::classic());
     o.precision(17);
-    o << "BR5\n" << m.castle << ' ' << m.region << ' ' << m.hero << '\n';
+    o << "BR6\n" << m.castle << ' ' << m.region << ' ' << m.hero << '\n';
     o << s.minionTotal << ' ' << s.bossStop << ' ' << s.bossSpeed << ' ' << s.cannonEvery << ' ' << s.cannonTimer << ' ' << s.cannonFlight << ' ' << s.cannonDamage << ' ' << s.cannonArea << '\n';
+    o << s.summonerNpc << '\n';
     o << s.time << ' ' << s.spawn << ' ' << s.rush << ' ' << s.heroTimer << ' ' << s.nextId << ' ' << s.nextShot << ' ' << s.kills << ' ' << s.spawned << '\n';
     o << s.castle << ' ' << s.castleMax << ' ' << s.hero << ' ' << s.heroMax << ' ' << s.heroDamage << ' ' << s.minionHp << '\n';
     o << s.heroEvery << ' ' << s.bossEvery << ' ' << s.bossPct << ' ' << s.minionHeroPct << ' ' << s.minionCastlePct << ' ' << s.bossGuard << ' ' << s.repair << ' ' << s.repairStore << '\n';
@@ -374,7 +375,7 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
     std::istringstream in(text);
     in.imbue(std::locale::classic());
     std::string tag;
-    if (!(in >> tag) || (tag != "BR2" && tag != "BR5")) return false;
+    if (!(in >> tag) || (tag != "BR2" && tag != "BR5" && tag != "BR6")) return false;
     const bool older = tag == "BR2";   //tag 는 끝 표시를 읽을 때 다시 쓴다
     BossRaid::State s; Shop p; Meta m;
     if (!(in >> m.castle >> m.region >> m.hero)) return false;
@@ -386,6 +387,7 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
         s.minionTotal = C::Minions; s.bossStop = C::BossStopX;
         s.bossSpeed = (BossRaidRules::BossStartX - C::BossStopX) / C::BossArriveSeconds;
     }
+    if(tag=="BR6"&&(!(in>>s.summonerNpc)||s.summonerNpc < -1||s.summonerNpc>=360))return false;
     if (!(in >> s.time >> s.spawn >> s.rush >> s.heroTimer >> s.nextId >> s.nextShot >> s.kills >> s.spawned)) return false;
     if (!(in >> s.castle >> s.castleMax >> s.hero >> s.heroMax >> s.heroDamage >> s.minionHp)) return false;
     if (!(in >> s.heroEvery >> s.bossEvery >> s.bossPct >> s.minionHeroPct >> s.minionCastlePct >> s.bossGuard >> s.repair >> s.repairStore)) return false;

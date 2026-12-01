@@ -1,4 +1,4 @@
-﻿//==========================================================================
+//==========================================================================
 // 공성전 (PVP 디버그) — 적의 성에 쳐들어간다
 //
 // 로비의 [PVP 디버그] 버튼으로 들어온다. 무대는 **상대의 성**(siegeHullStage,
@@ -399,8 +399,8 @@ void drawFoeBoard(const Layout& l){
     //(내 판은 내 차례에 늘 아래에 보인다).
     if(swapped){panelBox={0,0,0,0};expanded=false;return;}
     panelBox={DX-(int)(184*s),DY-(int)(58*s),(int)(170*s),(int)(46*s)};
-    DrawUiRaisedButton(panelBox.x,panelBox.y,panelBox.w,panelBox.h,RaisedButton::Red);
-    buttonBoxText("상대 판 보기",panelBox.x+panelBox.w/2,panelBox.y-(int)(9*s),panelBox.w-(int)(16*s),0xFFF2E0);
+    UiButtonStyle style;style.fill=RaisedButton::Red;
+    DrawUiButton(panelBox.x,panelBox.y,panelBox.w,panelBox.h,u8"\uC0C1\uB300 \uD310 \uBCF4\uAE30",0,false,true,style);
 }
 //펼친 판: 내 판 위에 같은 칸 크기로. 내 블록이 그려진 뒤에 불러야 덮인다(MergeRouletteDraw 끝).
 void drawExpanded(const Layout& l){

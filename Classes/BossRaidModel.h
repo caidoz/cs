@@ -67,6 +67,14 @@ struct State {
     float spawnGap = 0;                //0 보다 크면 정해진 3파 대신 이 간격으로 하나씩 계속 온다
     //0 보다 크면 한 판은 보스 하나 + 졸병 minionTotal 의 한 웨이브다. 모두 잡아야 이긴다.
     int minionTotal = 0;
+    int summonerNpc=-1; // C50: spawned bugs are targetable enemies, never transient shots.
+    void summonBug(float x,long long health){
+        int count=0;for(const auto& e:enemies)count+=!e.boss&&e.look==4&&e.hp>0;
+        if(count>=4||minions()>=BossRaidRules::MaxMinions)return;
+        Enemy e;e.id=nextId++;e.look=4;e.x=x;e.hp=e.maxHp=std::max(1LL,health);
+        e.speed=BossRaidRules::MinionSpeed;e.attack=BossRaidRules::MinionFirstHit;e.walking=true;
+        enemies.push_back(e);events.push_back({Spawn,e.id,0,0});
+    }
     //보스는 bossStop 까지 bossSpeed 로 앞으로만 걷는다. 멈추지도 물러서지도 않는다.
     float bossStop = BossRaidRules::BossStandX, bossSpeed = BossRaidRules::BossSpeed;
     //자리를 지키는 보스: 처음부터 제자리에 서서 움직이지 않는다.
@@ -189,11 +197,12 @@ struct State {
             rush += R::RushEvery;
         }
         }
-        int frontliners=0;
+        int frontliners=0;bool bugDue=false;float bugX=0;long long bugHp=1;
         for (auto& e : enemies) {
             if (e.hp <= 0) continue;
             e.age+=dt;
             if (e.boss) {
+                if(summonerNpc>=0&&(int)(e.age/14.f)>(int)((e.age-dt)/14.f)){bugDue=true;bugX=e.x-.08f;bugHp=std::max(1LL,e.maxHp/7);}
                 //내려치는 동안에도 걸음은 이어진다.
                 e.walking = e.x > bossStop;
                 if (e.walking) e.x = std::max(bossStop, e.x - bossSpeed * dt);
@@ -249,6 +258,7 @@ struct State {
                 if (hero <= 0) events.push_back({ HeroDown, e.id, 0, 0 });
             } else hitCastle(e.id, std::max(1LL, (long long)(castleMax * (double)minionCastlePct / 100)));
         }
+        if(bugDue)summonBug(bugX,bugHp);
         if(!party.empty()){
             for(int i=0;i<(int)party.size();++i)moveHero(i,dt);
             sumParty();
@@ -323,7 +333,7 @@ private:
         if (target.hp > 0) return;
         events.push_back({ Death, source, target.id, target.boss ? 1 : 0 });
         if (target.boss) { if (minionTotal <= 0) { won = true; events.push_back({ Won, 0, target.id, 0 }); } }
-        else ++kills;
+        else if(target.look!=4)++kills;
     }
     //가장 가까운 적에게 기본 공격이 닿는 곳까지 뛰어가 친다. 칠 것이 없으면 제자리로 돌아간다.
     void moveHero(int index, float dt) {

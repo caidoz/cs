@@ -1,4 +1,4 @@
-﻿// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
+// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 namespace UiControls {
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
 
@@ -76,24 +76,7 @@ void raised(int x,int top,int w,int h,int fill,bool enabled,bool pressed,bool se
  if(selected&&enabled&&w>2*inset)MemRect(x+inset,top-h+4*p,w-2*inset,p,0xFFF2A4);
  SetColor(previous);
 }
-int captionColor(const UiButtonStyle& style,bool enabled){
- if(!enabled)return 0xD0D7DD;
- return style.text==0xFFF0CD?0xFFFFFF:style.text;
-}
-void caption(const char* text,int x,int top,int w,int h,const UiButtonStyle& style,bool enabled,float zoom){
- //단추 안 글자는 짙은 회색 테두리를 두른다. 밝은 단추 면 위에서도 읽힌다.
- const int edge=std::max(1,2*RetroUi::Pixel(DX));
- for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)DrawUiTextBox(text,x+dx*edge,top+dy*edge,w,h,0x262B31,zoom);
- DrawUiTextBox(text,x,top,w,h,captionColor(style,enabled),zoom);
-}
-void frame(int x,int top,int w,int h,int func,bool on,bool enabled,const UiButtonStyle& style){
- const int alpha=m_lgrpAlpha,color=baseColor;
- SetAlpha(ALPHA_MAX);SetColor(0);
- if(style.frame)style.frame(x,top,w,h,enabled,style.fill);
- else raised(x,top,w,h,style.fill,enabled,UiButtonPressed(x,top,w,h),on);
- if(func&&enabled)SetRectPoint(x,top,w,h,func);
- SetAlpha(alpha);SetColor(color);
-}
+
 }
 void UiButtonPointer(int phase,int id,float x,float y){
  if(phase==0&&UiControls::pointer<0){UiControls::pointer=id;UiControls::originX=x;UiControls::originY=y;}
@@ -105,20 +88,7 @@ bool UiButtonPressed(int x,int top,int w,int h){
  const auto inside=[&](float px,float py){return px>=x&&px<=x+w&&py<=top&&py>=top-h;};
  return UiControls::pointer>=0&&inside(UiControls::originX,UiControls::originY)&&inside(UiControls::pointerX,UiControls::pointerY);
 }
-void DrawUiRaisedButton(int x,int top,int w,int h,int fill,bool enabled,bool pressed,bool selected){
- UiControls::raised(x,top,w,h,fill,enabled,pressed||UiButtonPressed(x,top,w,h),selected);
-}
-//---- 금테 단추 틀 ----
-//
-//합성 전투의 단추(mergeGoldFrame)와 같은 모양이다: 그림자 → 갈색 테 → 밝은 금 → 진한 금 → 안쪽 갈색 선 → 속(위가 밝고
-//아래가 어두운 그라데이션) → 윗변 하이라이트. 모든 DrawUiButton 의 기본 틀이다. 다른 틀은 UiButtonStyle::frame 으로만 넘긴다.
-void DrawUiGoldFrame(int x,int top,int w,int h,bool enabled,int fill){
- DrawUiRaisedButton(x,top,w,h,fill,enabled);
-}
-//---- 팝업 판 ----
-//
-//이어 하기 창과 같은 판: 바깥 그림자, 테두리(edge), 속(fill), 윗변 밝은 선, 아랫변 안쪽 어두운 선.
-//아랫변의 어두운 선은 테두리 **안쪽**에 둔다 - 전에는 테두리 위에 그려져서 아래 경계선이 안 보였다.
+// Popup panels remain independent from action-button surfaces.
 void DrawUiPanel(int x,int top,int w,int h,int fill,int edge){
  (void)fill;(void)edge;DrawUiPopupFrame(x,top,w,h);
 }
@@ -173,40 +143,96 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
  for(size_t i=0;i<lines.size();++i)CenterTextStrSolid(lines[i].c_str(),x+w/2,(int)std::round(first-i*pitch),zoom);
  SetFontColor(previous);
 }
-void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
- const float zoom=std::max(UiMinimumTextZoom(),style.zoom*DX/640.f);
- const int pad=std::max(8,(int)(12*DX/640.f));
- const auto lines=UiControls::lines(text,w-2*pad,zoom);
- const int needed=std::max((int)(48*DX/640.f),(int)(lines.size()*UiTextLineHeight(zoom))+pad);
- if(h<needed){top+=(needed-h)/2;h=needed;}
- UiControls::frame(x,top,w,h,func,on,enabled,style);
- const int down=enabled&&UiButtonPressed(x,top,w,h)?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
- UiControls::caption(text,x+pad,top-down,w-2*pad,h,style,enabled,zoom);
-}
-void DrawUiButtonIcon(int x,int top,int w,int h,int icon,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
- const float s=DX/640.f,zoom=std::max(UiMinimumTextZoom(),style.zoom*s);
- const int pad=std::max(8,(int)(12*s)),size=(int)(style.iconSize*s),gap=(text&&text[0])?(int)(10*s):0;
- const int textRoom=std::max(1,w-2*pad-(style.stacked?0:size+gap));
- const auto lines=UiControls::lines(text,textRoom,zoom);
- const int captionHeight=(int)(lines.size()*UiTextLineHeight(zoom));
- const int needed=std::max((int)(48*s),captionHeight+pad+(style.stacked?size+gap:0));
- if(h<needed){top+=(needed-h)/2;h=needed;}
- UiControls::frame(x,top,w,h,func,on,enabled,style);
- const int down=enabled&&UiButtonPressed(x,top,w,h)?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
- top-=down;
- if(style.stacked){
-  const int groupHeight=size+gap+captionHeight,iconTop=top-(h-groupHeight)/2;
-  if(style.icon)style.icon(x+(w-size)/2,iconTop,size);
-  else DrawIcon(icon,x+(w-size)/2,iconTop,size/(float)ITEMICONSIZE,0x07101B,false,false,1.f);
-  if(!lines.empty())UiControls::caption(text,x+pad,iconTop-size-gap,w-2*pad,captionHeight,style,enabled,zoom);
-  return;
+// One renderer owns frame, label, icon layout, input and grayscale in every scene.
+void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
+ if(w<=0||h<=0)return;
+ const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
+ const float s=DX/640.f;
+ const int pad=std::max(2,std::min((int)(12*s),w/12)),gap=std::max(2,(int)(8*s));
+ const int vpad=std::max(1,std::min((int)(6*s),h/6));
+ const int size=std::max(1,std::min((int)(b.iconSize*s),std::min(h-2*vpad,(w-3*pad)/ (b.content==UiAction::SplitIcons?3:2))));
+ const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
+ const int down=pressed?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
+ SetColor(0);grayScale=b.enabled?0:32;
+ if(b.surface==UiAction::Raised)UiControls::raised(x,top,w,h,b.fill,b.enabled,pressed,b.selected);
+ else if(b.surface==UiAction::PopupClose){
+  const int cell=std::max(1,std::min(w,h)/12),extent=9*cell,left=x+(w-extent)/2,upper=top-(h-extent)/2;
+  for(int row=0;row<9;++row)for(int col=0;col<9;++col)
+   if(std::abs(row-col)<=1||std::abs(row+col-8)<=1)MemRect(left+col*cell,upper-row*cell,cell,cell,b.enabled?0xE85454:0x888888);
  }
- float textWidth=0;for(const auto& line:lines)textWidth=std::max(textWidth,UiControls::width(line)*zoom);
- const int captionWidth=(int)std::ceil(textWidth);
- const int group=size+gap+captionWidth,left=x+(w-group)/2,iconTop=top-(h-size)/2;
- if(style.icon)style.icon(left,iconTop,size);
- else DrawIcon(icon,left,iconTop,size/(float)ITEMICONSIZE,0x07101B,false,false,1.f);
- if(!lines.empty())UiControls::caption(text,left+size+gap,top,captionWidth,h,style,enabled,zoom);
+ else if(b.surface==UiAction::LobbyNavigation){
+  const int source=b.navigationIndex==2?5:0,edge=std::min(std::min(w,h)/3,std::max(1,(int)(10*s)));
+  MemRect(x+edge,top-edge,w-edge*2,h-edge*2,b.enabled?(b.navigationIndex==2?0x442665:0x3A4775):0x454545);
+  if(!sprite[BOTTOMMENU_IMG])LoadImg(BOTTOMMENU_IMG);
+  if(sprite[BOTTOMMENU_IMG])for(int row=0;row<3;++row)for(int col=0;col<3;++col){
+   if(row==1&&col==1)continue;
+   const int sx=source*128+(col==0?0:col==1?16:112),sy=row==0?0:row==1?16:112;
+   const int tx=x+(col==0?0:col==1?edge:w-edge),ty=top-(row==0?0:row==1?edge:h-edge);
+   DrawImageScale(col==1?96:16,row==1?96:16,sx,sy,tx,ty,false,false,false,false,false,
+    (col==1?w-2*edge:edge)/(float)(col==1?96:16),(row==1?h-2*edge:edge)/(float)(row==1?96:16),sprite[BOTTOMMENU_IMG],BOTTOMMENU_IMG);
+  }
+ }
+ if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
+ const char* text=b.text?b.text:"";
+ float zoom=std::max(.25f*s,b.textZoom*s);
+ const int room=std::max(1,w-2*pad-(b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?2*size+2*gap:size+gap));
+ float measured=UiControls::width(text)*zoom;
+ if(measured>room)zoom*=room/measured;
+ zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
+ // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
+ const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){
+  const int edge=std::max(1,RetroUi::Pixel(DX));
+  auto lines=UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
+  z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));
+  const float pitch=UiControls::font().height*z;
+  const float cy=py-ph*.5f+UiControls::font().topToInkCenter*z+(lines.size()-1)*pitch*.5f;
+  for(size_t i=0;i<lines.size();++i){
+   const int fitHeight=std::max(1,(int)(UiControls::font().height*z));
+   SetFontColor(0x262626);FittedTextStrSolid(lines[i].c_str(),px+pw/2+edge,(int)(cy-i*pitch-edge),pw,fitHeight,z,CENTER,false);
+   SetFontColor(b.enabled?b.textColor:0xD0D0D0);FittedTextStrSolid(lines[i].c_str(),px+pw/2,(int)(cy-i*pitch),pw,fitHeight,z,CENTER,false);
+  }
+ };
+ const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){
+  grayScale=b.enabled?0:32;SetColor(0);
+  if(art.paint)art.paint(ix,iy,n,art.tag);
+  else if(art.legacyPaint)art.legacyPaint(ix,iy,n);
+  else if(art.image>0)DrawIcon(art.image,ix,iy,n/(float)ITEMICONSIZE,0,false,false,1.f);
+  grayScale=b.enabled?0:32;
+ };
+ if(b.surface==UiAction::Shortcut){
+  const int n=std::min((int)(b.iconSize*s),std::min(w,h)),caption=std::max(0,h-n-(int)(6*s));
+  icon(b.primary,x+(w-n)/2,top-down,n);
+  if(text[0])paintText(text,x,top-n-(int)(6*s)-down,w,caption,b.textZoom*s);
+ }else if(b.surface==UiAction::LobbyNavigation){
+  const int caption=b.selected?(int)(24*s):0,n=std::max(1,std::min(w-2*pad,h-caption-2));
+  icon(b.primary,x+(w-n)/2,top-std::max(1,(h-caption-n)/2)-down,n);
+  if(b.selected){paintText(text,x,top-h+caption,w,caption,.6f*s);
+   MemRect(x+w/2-(int)(10*s),top+(int)(2*s),std::max(1,(int)(20*s)),std::max(1,(int)(3*s)),0xFFF0AD);}
+ }else{
+  const int tw=(int)std::ceil(UiControls::width(text)*zoom);
+  const auto pos=UiAction::place(b.content,w,size,tw,pad,gap);
+  if(b.content!=UiAction::Text)icon(b.primary,x+pos.primary,top-(h-size)/2-down,size);
+  if(b.content==UiAction::SplitIcons)icon(b.secondary,x+pos.secondary,top-(h-size)/2-down,size);
+  if(text[0])paintText(text,x+pos.text,top-down,pos.width,h,zoom);
+ }
+ if(b.title&&b.title[0]){
+  float z=b.titleZoom*s;const float width=UiControls::width(b.title)*z;
+  if(width>w)z*=w/width;
+  const int tw=std::min(w,(int)std::ceil(UiControls::width(b.title)*z));
+  const int tx=b.titleAlign==UiAction::TitleRight?x+w-tw:b.titleAlign==UiAction::TitleLeft?x:x+(w-tw)/2;
+  paintText(b.title,tx,top+(int)(30*s),tw,(int)(26*s),z);
+ }
+ grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);SetFontColor(oldFont);
+}
+void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
+ UiAction::Button b;b.text=text;b.command=func;b.selected=on;b.enabled=enabled;b.fill=style.fill;b.textZoom=style.zoom;b.textColor=style.text==0xFFF0CD?0xFFFFFF:style.text;
+ DrawUiActionButton(x,top,w,h,b);
+}
+void DrawUiButtonIcon(int x,int top,int w,int h,int image,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
+ UiAction::Button b;b.content=UiAction::IconText;b.primary.image=image;b.primary.legacyPaint=style.icon;
+ b.text=text;b.command=func;b.selected=on;b.enabled=enabled;b.fill=style.fill;b.textZoom=style.zoom;b.iconSize=style.iconSize;b.textColor=style.text==0xFFF0CD?0xFFFFFF:style.text;
+ if(style.stacked){b.title=text;b.text="";}
+ DrawUiActionButton(x,top,w,h,b);
 }
 void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bool enabled){
  DrawUiButton(x,top,w,h,text,func,on,enabled,UiButtonStyle());

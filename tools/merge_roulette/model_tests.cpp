@@ -23,9 +23,9 @@ int main(int argc,char**) {
         r.lost=false;r.attacking=true;assert(!r.finishSupplies()&&!r.lost);
         r.attacking=false;
         r.refillBattleEnergy();assert(r.battleEnergy==5);
-        std::string v15=r.encode();v15.replace(4,2,"15");Run prior;assert(prior.decode(v15)&&prior.battleEnergy==5);
+        std::string v15=r.encode();v15.erase(v15.find_last_of(' '));v15.erase(v15.find_last_of(' '));v15.replace(4,2,"15");Run prior;assert(prior.decode(v15)&&prior.battleEnergy==5);
         assert(!r.finishSupplies()&&!r.lost);
-        std::string old=r.encode();old.erase(old.find_last_of(' '));old.replace(4,2,"14");
+        std::string old=v15;old.erase(old.find_last_of(' '));old.replace(4,2,"14");
         Run migrated;assert(migrated.decode(old)&&migrated.battleEnergy==5);
         std::string invalid=r.encode();invalid.replace(invalid.find_last_of(' ')+1,std::string::npos,"6");
         assert(!migrated.decode(invalid));

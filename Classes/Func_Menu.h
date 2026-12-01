@@ -244,3 +244,7 @@ bool EquipmentDetailStatsReview(int step);
 
 int CastleMenuGrowthBrowse();
 bool CastleMenuGrowthPending();
+void ShopMonthlyDraw(int x,int top,int w,int h,int kind);
+bool ShopMonthlyClaim();
+void ShopSupplyIcon(int kind,int x,int top,int size);
+void ShopOpenPackageTab(int entry=-1);

@@ -5,12 +5,14 @@
 #include <sstream>
 #include <vector>
 #include "Data/FieldRules.h"
+#include "Def/EnemyDef.h"
 
 #pragma pack(push, 8)
 namespace FieldBattle {
 using namespace FieldRules;
 
 struct Enemy {
+	int npc=-1; // Exact palette for independently targetable boss summons.
 	int id = 0, kind = Grunt, row = MapLength;
 	long long hp = 0, maxHp = 0;
 	bool shield = false, fresh = true;	// fresh: 이번 턴에 나왔다(고정형 능력은 아직 안 센다)
@@ -30,6 +32,7 @@ struct State {
 	long long gruntHp = 1, bossHp = 1, heroUnit = 1;
 	std::vector<Enemy> enemies;
 	std::vector<Event> events;
+	int bossNpc=-1;
 
 	static bool stationary(int kind) { return Defs[kind].stationary; }
 	long long hpOf(int kind) const {
@@ -48,6 +51,7 @@ struct State {
 		if ((int)enemies.size() >= MaxEnemies) return;
 		Enemy e;
 		e.id = nextId++; e.kind = kind;
+		if(kind==Boss)e.npc=bossNpc;
 		e.row = std::max(0, std::min((int)MapLength, row > 0 ? row : Defs[kind].spawnRow));
 		e.hp = e.maxHp = hpOf(kind);
 		e.shield = kind == Shield; e.fresh = fresh; e.cooldown = Defs[kind].cooldown;
@@ -177,6 +181,10 @@ struct State {
 			else if (e.kind == Summoner) { summonRows.push_back(e.row - 1); events.push_back({ Summon, e.id, e.row, e.row - 1, 0, false }); }
 		}
 		for (int row : summonRows) spawn(Grunt, std::max(1, row));
+		int source=-1,row=0;long long health=1;
+		for(const auto& e:enemies)if(e.kind==Boss&&e.npc>=3&&3+(e.npc-3)%51==ENEMY_CASTLE_BOSS3&&e.hp>0&&turn%2==0){source=e.npc;row=std::max(1,e.row-1);health=std::max(1LL,e.maxHp/7);break;}
+		int bugs=0;for(const auto& e:enemies)bugs+=e.kind==Mini&&e.npc>=3;
+		if(source>=0&&bugs<4&&(int)enemies.size()<MaxEnemies){spawn(Mini,row);enemies.back().npc=source;enemies.back().hp=enemies.back().maxHp=health;}
 		for (auto& e : enemies) if (e.dotTurns > 0) { hurt(e, e.dot, false); --e.dotTurns; }
 		cleanup();
 		++turn;
@@ -188,11 +196,14 @@ struct State {
 		if (!active) return;
 		o << ' ' << wave << ' ' << turn << ' ' << nextId << ' ' << kills << ' ' << killMark << ' ' << castle << ' ' << castleMax
 		  << ' ' << gruntHp << ' ' << bossHp << ' ' << heroUnit << ' ' << enemies.size();
-		for (const auto& e : enemies)
+		o << ' ' << bossNpc;
+		for (const auto& e : enemies){
 			o << ' ' << e.id << ' ' << e.kind << ' ' << e.row << ' ' << e.hp << ' ' << e.maxHp << ' ' << e.shield << ' ' << e.fresh
 			  << ' ' << e.cooldown << ' ' << e.dot << ' ' << e.dotTurns;
+			o << ' ' << e.npc;
+		}
 	}
-	bool decode(std::istringstream& in) {
+	bool decode(std::istringstream& in,bool exactNpc=true) {
 		State s;
 		if (!(in >> s.active)) return false;
 		if (!s.active) { *this = s; return true; }
@@ -201,11 +212,13 @@ struct State {
 			|| s.wave < 0 || s.wave > 14 || s.turn < 1 || s.turn > 100000 || s.nextId < 1 || s.kills < 0 || s.killMark < 0 || s.killMark > s.kills
 			|| s.castleMax < 1 || s.castle < 0 || s.castle > s.castleMax || s.gruntHp < 1 || s.bossHp < 1 || s.heroUnit < 1
 			|| count < 0 || count > MaxEnemies) return false;
+		if(exactNpc&&(!(in>>s.bossNpc)||s.bossNpc < -1||s.bossNpc>=360))return false;
 		for (int i = 0; i < count; ++i) {
 			Enemy e;
 			if (!(in >> e.id >> e.kind >> e.row >> e.hp >> e.maxHp >> e.shield >> e.fresh >> e.cooldown >> e.dot >> e.dotTurns)
 				|| e.id < 1 || e.id >= s.nextId || e.kind < 0 || e.kind >= KindCount || e.row < 0 || e.row > MapLength
 				|| e.maxHp < 1 || e.hp < 0 || e.hp > e.maxHp || e.cooldown < 0 || e.cooldown > 100 || e.dot < 0 || e.dotTurns < 0 || e.dotTurns > 100) return false;
+			if(exactNpc&&(!(in>>e.npc)||e.npc < -1||e.npc>=360))return false;
 			s.enemies.push_back(e);
 		}
 		*this = s;

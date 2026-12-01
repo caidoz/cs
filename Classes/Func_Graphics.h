@@ -1,4 +1,5 @@
 #pragma once
+#include "UiActionButton.h"
 #define BOX_OPEN_FRAME           10
 #define BOX_OPEN_CHANGE_FRAME     6
 #define BOX_CLOSE_FRAME           8
@@ -143,26 +144,22 @@ void DrawTouchLargeButton(int, int, int, int, const char*, int, int, float zoom)
 //
 //    on       지금 고른 것인가 (금빛)
 //    enabled  누를 수 있는가 (false 면 터치영역도 안 잡는다)
-// Two button types share typography, measured centering and touch bounds.
-// Reference minimum: the resume popup's title at zoom 1 on a 640px canvas.
+// Compatibility adapters only. All rendering goes through DrawUiActionButton.
 #pragma pack(push, 4)
 struct UiButtonStyle {
  int fill=0x17444A,edge=0xEAC58A,text=0xFFF0CD;
  float zoom=1.f;
  int stacked=0;
  int iconSize=32;
- void (*frame)(int,int,int,int,bool,int)=nullptr;
  void (*icon)(int,int,int)=nullptr;
 };
 #pragma pack(pop)
-static_assert(sizeof(UiButtonStyle)==24+2*sizeof(void*),"UI button style must have identical layout in every translation unit");
+static_assert(sizeof(UiButtonStyle)==24+sizeof(void*),"UI button style must have identical layout in every translation unit");
 float UiMinimumTextZoom();
 float UiTextLineHeight(float zoom);
 void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zoom=1.f);
 int UiWrappedTextHeight(const char* text,int width,float zoom);
-//금테 단추 틀(모든 DrawUiButton 의 기본 틀), 팝업 판, 단순 팝업. UiButtonControls.inc.
-void DrawUiGoldFrame(int x,int top,int w,int h,bool enabled,int fill);
-void DrawUiRaisedButton(int x,int top,int w,int h,int fill,bool enabled=true,bool pressed=false,bool selected=false);
+// Shared input, popup panels and dialogs. UiButtonControls.inc.
 void UiButtonPointer(int phase,int id,float x,float y);
 bool UiButtonPressed(int x,int top,int w,int h);
 void DrawUiPanel(int x,int top,int w,int h,int fill,int edge);

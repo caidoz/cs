@@ -1,4 +1,4 @@
-﻿//---- 성 금고 수거 (로비) ----
+//---- 성 금고 수거 (로비) ----
 //
 //성은 들어와 있지 않은 동안에도 골드를 쌓는다(Func_Item 의 CastleIncome*:
 //시간에 비례해 차고, 생산 시설이 올리는 상한에서 멈춘다). 전에는 성 메뉴
@@ -32,7 +32,7 @@ static bool pressed=false;
 static long long lastGold=0; static int lastGear=0,lastCrew=0;
 
 // 성이 생산한 재화는 전투 시작 바로 위에서 수령한다. 터치와 비행 시작점도 공유한다.
-inline Box box(){const float s=DX/640.f;const Box start=lobbyEntryArea(layout());return {start.x,start.y+(int)(40*s),start.w,(int)(30*s)};}
+inline Box box(){return lobbyUtilityBox(layout(),0);}
 inline bool busy(){return age>=0;}
 inline float ease(float t){t=std::max(0.f,std::min(1.f,t));return t<.5f?4*t*t*t:1-std::pow(-2*t+2,3.f)/2;}
 inline int percent(){const long long cap=CastleIncomeCap();return cap>0?(int)std::min(100LL,CastleIncomeNow()*100/cap):0;}
@@ -109,19 +109,11 @@ inline void drawButton(){
  const Box b=box();const float s=DX/640.f;const Plan p=plan();
  const bool ready=p.gold>0&&!busy();
  const Box d=b;
- UiButtonStyle style;style.fill=0x7A4E18;style.frame=mergeButtonFrame;style.stacked=true;
- char amount[96];std::snprintf(amount,sizeof(amount),u8"성 생산 재화 · %lld 수령",p.gold);
- grayScale=ready?0:32;
- portraitSkin(4,d);portraitGlyph(11,{d.x+(int)(8*s),d.y-(int)(3*s),(int)(24*s),(int)(24*s)});label(amount,d.x+d.w/2+(int)(12*s),d.y-(int)(6*s),.43f);grayScale=0;
- const int gw=d.w-(int)(16*s),gh=std::max(2,(int)(3*s)),gx=d.x+(int)(8*s),gy=d.y-d.h+(int)(5*s);
- MemRect(gx,gy,gw,gh,0x1A1410);
- const int fill=gw*p.percent/100;
- if(fill>0)MemRect(gx,gy,fill,gh,p.percent>=100?0xFFE27A:0x6FD28A);
- //가득 찼으면 테두리가 숨 쉰다 - "지금 걷어라".
- if(p.percent>=100&&!busy()){
-  ++pulse;const float k=.5f+.5f*std::sin(pulse*.18f);
-  SetAlpha((int)(12+18*k));MemRectFrameThick(d.x-2,d.y+2,d.w+4,d.h+4,0xFFE27A,std::max(1,(int)(2*s)));SetAlpha(32);
- }
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.iconSize=30;
+ ui.title=u8"\uC131 \uC0DD\uC0B0";ui.textZoom=.7f;
+ ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
+ char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;
+ DrawUiActionButton(d.x,d.y,d.w,d.h,ui);
 }
 //자원 띠와 하단 메뉴 위에 그린다 - 도착점이 그 위에 있다.
 inline void drawFlights(){

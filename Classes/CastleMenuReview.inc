@@ -436,7 +436,8 @@ static void CastleMenuReviewStep()
         return;
     }
     if(const char* mode=getenv("CS_TITLE_LOGIN_REVIEW")){
-        static int tick=0;static bool pending=false;if(pending)return;++tick;
+        // Allow the title entrance to finish before inspecting its input regions.
+        static int tick=-150;static bool pending=false;if(pending)return;++tick;
         const bool reset=!strcmp(mode,"reset");
         if(tick==30){
             CastleReviewTrace(MergeRouletteTitleCastlesLayoutReview()?"PASS title shares the parked castle campsite without lobby UI or companions":"FAIL title campsite");
@@ -451,17 +452,18 @@ static void CastleMenuReviewStep()
         }
         if(reset&&tick==35){robin.gold=777777;robin.stage=10;CastleReviewClick(TOUCH_FUNC_TITLE_RESET_SAVE);TitleLoginReset();}
         if(reset&&tick==50)CastleReviewTrace(drawHandle==MD_TITLE&&!TitleLoginBusy()&&robin.gold!=777777&&robin.stage==0?"PASS reset progress stays on title":"FAIL reset progress");
-        if(tick==55)CastleReviewClick(TOUCH_FUNC_TITLE_LOGIN_GUEST);
-        if(tick==58){TitleLoginStart(LOGIN_GUEST);CastleReviewTrace(TitleLoginBusy()?"PASS guest queues loading once":"FAIL guest loading");}
-        if(tick==73){
+        const int loginTick=tick-(reset?150:0);
+        if(loginTick==55)CastleReviewClick(TOUCH_FUNC_TITLE_LOGIN_GUEST);
+        if(loginTick==58){TitleLoginStart(LOGIN_GUEST);CastleReviewTrace(TitleLoginBusy()?"PASS guest queues loading once":"FAIL guest loading");}
+        if(loginTick==73){
             CastleReviewTrace(drawHandle==MD_TITLE&&TitleLoginBusy()?"PASS title loading bar before lobby":"FAIL title loading state");
             pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS title loading capture":"FAIL title loading capture");},std::string(path)+mode+"-loading.png");
         }
-        if(tick==110){
+        if(loginTick==110){
             CastleReviewTrace(drawHandle==MD_LOBBY&&NetHasRememberedGuestLogin()?"PASS manual guest login enters lobby":"FAIL guest lobby entry");
             pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS lobby entry capture":"FAIL lobby entry capture");},std::string(path)+mode+"-lobby.png");
         }
-        if(tick==115)CastleReviewTrace("PASS title login review complete");
+        if(loginTick==115)CastleReviewTrace("PASS title login review complete");
         return;
     }
     if(getenv("CS_FACILITY_ECONOMY_REVIEW")){

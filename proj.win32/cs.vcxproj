@@ -110,6 +110,8 @@
     <PreBuildEvent>
       <Message>데이터가 바뀌었으면 content.pack 을 다시 낸다</Message>
       <Command>
+                "%LOCALAPPDATA%\Python\bin\python.exe" "$(ProjectDir)..\tools\ui\check_button_contract.py"
+                if errorlevel 1 exit /b 1
 				rem 게임은 Resources/data/content.pack 을 읽는다. 내장 배열은 팩이
 				rem 없거나 깨졌을 때만 쓰인다. 이 단계가 없으면 Classes/Data/*.cpp 를
 				rem 고치고 빌드해도 화면이 안 바뀐다. 팩이 옛 값을 들고 있기 때문이다.

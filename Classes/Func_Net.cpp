@@ -308,6 +308,8 @@ static void NetBuildDump(std::string& out)
 	//---- player_flag ----
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
+	// kind 11: three claim-day integers encoded as bytes for the existing flag schema.
+	for(int n=0;n<12;++n){PutNum(gNetUserId);PutNum(11);PutNum(n);PutNum(((unsigned int)robin.dailySupplyClaimDay[n/4]>>(8*(n%4)))&255);RowEnd();}
 	for(int n=0;n<(int)sizeof(robin.mergeRouletteRun)-1 && robin.mergeRouletteRun[n];++n) {
 		PutNum(gNetUserId);PutNum(9);PutNum(n);PutNum((unsigned char)robin.mergeRouletteRun[n]);RowEnd();
 	}
@@ -867,6 +869,7 @@ static bool NetParseDump(const std::string& text, NetTableMap& out,
 //---- 표 묶음을 robin에 붓는다 ----
 static void NetApplyDump(NetTableMap& tables)
 {
+	for(int n=0;n<3;++n)robin.dailySupplyClaimDay[n]=0;
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
@@ -942,6 +945,7 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
+			case 11: if(idx<12&&val>=0&&val<=255)robin.dailySupplyClaimDay[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 9:
 				if(idx==(int)sizeof(robin.mergeRouletteRun)-1) {if(val>=1&&val<=3)robin.mergeRouletteHero=val-1;}
 				else if(idx<(int)sizeof(robin.mergeRouletteRun)-1&&val>0&&val<=127)robin.mergeRouletteRun[idx]=(char)val;
@@ -1416,6 +1420,18 @@ bool NetInventoryProtocolSelfTest(void){
  robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
 }
 
+bool NetDailySupplySelfTest(void){
+ ROBINDATA* saved=new ROBINDATA(robin);const auto overflow=InventoryOverflowSnapshot();
+ for(int i=0;i<3;++i)robin.dailySupplyClaimDay[i]=9750+i;
+ std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
+ bool ok=NetParseDump(dump,tables,&user,&revision);
+ if(ok){NetApplyDump(tables);for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==9750+i;
+  auto& flags=tables["player_flag"];const int k=ColIdx(flags,"flag_kind");
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==11;}),flags.rows.end());
+  NetApplyDump(tables);for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==0;
+ }
+ robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
+}
 bool NetCastleProtocolSelfTest(void)
 {
     MergeRoulette::Run merge;
@@ -3203,6 +3219,13 @@ bool NetChooseLogin(int provider)
 int NetBootstrapPoll(void)
 {
 	return sBootStep == NETBOOT_DONE ? sBootResult : NETRESULT_NONE;
+}
+NetLoginDisplayStage NetLoginDisplayState(void)
+{
+ if(sBootStep==NETBOOT_DONE)return NET_LOGIN_FINISHED;
+ if(sBootStep==NETBOOT_LOAD)return NET_LOGIN_DATA;
+ if(sBootStep==NETBOOT_LOGIN)return NET_LOGIN_ACCOUNT;
+ return NET_LOGIN_CONNECT;
 }
 
 //통신 중이라는 표시. 지연이 눈에 보여야 "기다리는 화면"을 만들 생각을 한다.

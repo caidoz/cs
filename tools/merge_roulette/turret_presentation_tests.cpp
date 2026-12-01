@@ -32,6 +32,9 @@ int main() {
     Sequence final;final.begin(18,0);
     assert(final.count==4&&final.projectile(0)==Missiles&&final.projectile(2)==Missiles&&final.projectile(3)==Magnetic);
     assert(final.launch(3)>final.launch(2));
+    Sequence neutron;neutron.begin(14,0);
+    assert(neutron.flight>=90&&final.flight>=80);
+    assert(neutron.impact()==neutron.launch(0)+neutron.flight);
     for(int c:{12,13,15,16}){
         Sequence energy;energy.begin(c,0);
         const auto look=TurretEnergy::look(c);

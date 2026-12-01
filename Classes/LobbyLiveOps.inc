@@ -1,4 +1,4 @@
-﻿#include "RetroLobbyIcons.inc"
+#include "RetroLobbyIcons.inc"
 #include "Data/LobbyLiveOps.h"
 namespace LiveOpsUi {
 static int first[2]={0,0},selected=-1,column=0,owner=-1,pressed=-1,downFirst=0;
@@ -20,33 +20,64 @@ static void Draw(bool departing=false){
   Fit(page,rail.x+rail.w/2,rail.y,(int)(80*s),.43f,0xB7C0C9);
   for(int n=0;n<Slots();++n){const auto& e=LobbyLiveOps::At(c,first[c]+n);Box b=Tile(c,n);b.x+=departureX;
    const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
-   RetroLobbyArt::Draw(c*18+first[c]+n,b,held);
-   //성이나 하늘 위에서도 읽히도록 이름 뒤에 옅은 받침을 깐다.
-   {const int alpha=m_lgrpAlpha;SetAlpha(alpha*24/32);MemRect(b.x+(int)(3*s),b.y-(int)(76*s),b.w-(int)(6*s),(int)(24*s),0x07111B);SetAlpha(alpha);}
-   Fit(e.shortName,b.x+b.w/2,b.y-(int)(78*s),(int)(78*s),.36f);
+   UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=e.shortName;ui.textZoom=.6f;ui.iconSize=64;ui.pressed=held;
+   ui.primary.tag=c*18+first[c]+n;
+   ui.primary.paint=[](int x,int top,int size,int tag){RetroLobbyArt::Draw(tag,{x,top+6*DX/640,size,size},false);};
+   DrawUiActionButton(b.x,b.y-(int)(6*s),b.w,b.h-(int)(6*s),ui);
   }
  }
  uiSceneMotionX=savedMotionX;
  if(selected<0)return;
  ResetRectPoint();SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(ALPHA_MAX);
  const Box b=Modal();DrawUiPopupFrame(b.x,b.y,b.w,b.h);const auto& e=LobbyLiveOps::At(column,selected);const int cx=b.x+b.w/2;
+ if(column&&(selected==3||selected==4)){
+  ShopMonthlyDraw(b.x+(int)(12*s),b.y-(int)(48*s),b.w-(int)(24*s),b.h-(int)(60*s),selected==4?1:0);
+  const Box close=Close();DrawUiPopupClose(close.x,close.y,close.w);return;
+ }
  Fit(e.name,cx,b.y-(int)(24*s),b.w-(int)(136*s),.78f,0xDEE3E8);
  const Box close=Close();DrawUiPopupClose(close.x,close.y,close.w);
- Fit(column?u8"패키지 구성안":u8"이벤트 운영안",cx,b.y-(int)(72*s),b.w-(int)(40*s),.48f,0xAEB8C3);
+ if(column){
+  Box art={cx-(int)(48*s),b.y-(int)(62*s),(int)(96*s),(int)(100*s)};RetroLobbyArt::Draw(18+selected,art,false);
+  // Show the contents as tangible rewards instead of a paragraph-only proposal.
+  static const int gems[18]={2000,200,500,0,0,1000,1200,2400,4000,0,300,1200,0,0,300,0,300,500};
+  static const int gold[18]={0,10000,20000,0,0,30000,0,0,0,2000,10000,30000,0,0,10000,10000,10000,20000};
+  static const int energy[18]={300,0,0,0,0,0,0,0,0,10,20,50,0,0,0,20,30,30};
+  const int values[]={gems[selected],gold[selected],energy[selected]};
+  const int gap=(int)(8*s),cw=(b.w-(int)(64*s))/3;
+  for(int i=0;i<3;++i){const int left=b.x+(int)(24*s)+i*(cw+gap),top=b.y-(int)(158*s);
+   DrawPixelPanel(left,top,cw,(int)(78*s),0x1B2D39,0x6F8794);
+   ShopSupplyIcon(i,left+cw/2-(int)(18*s),top-(int)(8*s),(int)(32*s));
+   char quantity[40];std::snprintf(quantity,sizeof(quantity),values[i]?"%d":"-",values[i]);
+   Fit(quantity,left+cw/2,top-(int)(49*s),cw-8,.49f);
+  }
+  Fit(e.cycle,cx,b.y-(int)(252*s),b.w-(int)(40*s),.43f,0xB6C9CA);
+  Fit(e.condition,cx,b.y-(int)(282*s),b.w-(int)(40*s),.43f);
+  Fit(selected==0?u8"보석 2,000 · 에너지 300 · 계정 1회":e.reward,cx,b.y-(int)(318*s),b.w-(int)(40*s),.46f,0xFFE0A2);
+  Fit(selected==0?u8"1,100원 · 계정 1회 · 판매 준비 중":e.terms,cx,b.y-(int)(354*s),b.w-(int)(40*s),.39f,0xB6C9CA);
+  const Box go=Go();DrawUiButton(go.x,go.y,go.w,go.h,u8"패키지 상점",0);
+  Fit(u8"판매 준비 상품은 미리보기입니다",cx,b.y-b.h+(int)(50*s),b.w-32,.36f,0xA9BBC7);return;
+ }
+ Fit(u8"이벤트 운영안",cx,b.y-(int)(72*s),b.w-(int)(40*s),.48f,0xAEB8C3);
  const char* heads[]={u8"운영 / 구매 한도",u8"해금 조건",u8"진행 방법",u8"보상 / 구성",u8"안내"};const char* lines[]={e.cycle,e.condition,e.goal,e.reward,e.terms};
  for(int i=0;i<5;++i){const int y=b.y-(int)((108+i*58)*s);Fit(heads[i],cx,y,b.w-(int)(48*s),.39f,0x8795A4);Fit(lines[i],cx,y-(int)(22*s),b.w-(int)(48*s),.51f);}
- const Box go=Go();portraitSkin(3,go,true);char text[100];std::snprintf(text,sizeof(text),u8"%s 바로가기",RouteName(e.route));Fit(text,cx,go.y-(int)(12*s),go.w-(int)(24*s),.58f);
+ const Box go=Go();char text[100];std::snprintf(text,sizeof(text),u8"%s 바로가기",RouteName(e.route));DrawUiButton(go.x,go.y,go.w,go.h,text,0);
  Fit(u8"신규 보상과 상품은 정식 개최 / 출시 후 이용",cx,b.y-b.h+(int)(50*s),b.w-(int)(40*s),.36f,0xA9BBC7);
 }
-static void Navigate(){const auto r=LobbyLiveOps::At(column,selected).route;selected=-1;
+static void Navigate(){const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(column,selected).route;const bool package=column!=0;const int entry=selected;selected=-1;
  if(r==LobbyLiveOps::Expedition){entryChoiceOpen=true;return;}
  const int key=r==LobbyLiveOps::Castle?TOUCH_FUNC_POPUP_CASTLEMENU:r==LobbyLiveOps::Crew?TOUCH_FUNC_POPUP_CREWLIST:r==LobbyLiveOps::Equipment?TOUCH_FUNC_COLLECTIONS:TOUCH_FUNC_SHOP;
  touchFunc(key);PlayKey(PLAYER);systemKey=0;
+ if(package)ShopOpenPackageTab(entry);
 }
 static bool Touch(int phase,int id,float x,float y){
  if(!Visible())return false;const float s=DX/640.f;
- if(selected>=0){if(phase==0){if(owner>=0)return true;owner=id;pressed=Close().has(x,y)?1:Go().has(x,y)?2:0;}
-  else if(owner==id&&(phase==2||phase==3)){const int p=pressed;owner=-1;pressed=-1;if(phase==2&&p==1&&Close().has(x,y))selected=-1;else if(phase==2&&p==2&&Go().has(x,y))Navigate();}return true;}
+ if(selected>=0){
+  const bool monthly=column&&(selected==3||selected==4);
+  const auto monthlyCommand=[&](){for(int i=touchIndex-1;i>=0;--i)if(x>=touchRect[i][0]&&x<=touchRect[i][0]+touchRect[i][2]&&y<=touchRect[i][1]&&y>=touchRect[i][1]-touchRect[i][3]){const int cmd=touchRect[i][4];if(cmd==TOUCH_FUNC_SHOP_MONTHLY_CLAIM||(cmd>=TOUCH_FUNC_SHOP_IAP&&cmd<TOUCH_FUNC_SHOP_IAP+TOTALIAPPRODUCT))return cmd;}return -1;};
+  if(phase==0){if(owner>=0)return true;owner=id;pressed=Close().has(x,y)?1:monthly?monthlyCommand():Go().has(x,y)?2:0;}
+  else if(owner==id&&(phase==2||phase==3)){const int p=pressed;owner=-1;pressed=-1;if(phase==2&&p==1&&Close().has(x,y))selected=-1;
+   else if(phase==2&&monthly&&p>=0&&p==monthlyCommand()){if(p==TOUCH_FUNC_SHOP_MONTHLY_CLAIM)ShopMonthlyClaim();else IapBuy(p-TOUCH_FUNC_SHOP_IAP);}
+   else if(phase==2&&!monthly&&p==2&&Go().has(x,y))Navigate();}return true;}
  if(phase==0){if(owner>=0)return true;int c=-1;for(int i=0;i<2;++i)if(Rail(i).has(x,y))c=i;if(c<0)return false;
   owner=id;column=c;downY=y;downFirst=first[c];dragged=false;pressed=-1;
   for(int n=0;n<Slots();++n)if(Tile(c,n).has(x,y))pressed=first[c]+n;

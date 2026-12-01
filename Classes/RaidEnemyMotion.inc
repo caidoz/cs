@@ -41,7 +41,7 @@ RaidMotionProfile& raidMotionProfile(int npc){
  if(p.cmf<0||p.cmf>=MAXCMF)return raidMotionProfiles.emplace(npc,p).first->second;
  if(cmfLoaded[p.cmf]!=p.cmf)CmfRead(p.cmf,p.cmf);
  if(cmf_m_cnt[p.cmf]<=0||!cmfMotionImgSize[p.cmf]){p.cmf=-1;return raidMotionProfiles.emplace(npc,p).first->second;}
- p.idle=std::max(0,std::min(cmf_m_cnt[p.cmf]-1,(int)crewPos[npc*5]));
+ p.idle=std::max(0,std::min(cmf_m_cnt[p.cmf]-1,NativeRig::idle(npc,(int)crewPos[npc*5])));
  p.segmented=TOTALCHAR+(npc-TOTALCHAR)%51==ENEMY_BAHAMUT;
  const int species=TOTALCHAR+(npc-TOTALCHAR)%51;p.cinematic=species==ENEMY_LABETH||species==ENEMY_ELKEIN;
  if(p.segmented){const auto idle=raidReadClip(p.cmf,BAHAMUT_NEUTRAL,p.idle);if(!idle.frames.empty())p.idle=idle.frames.front().motion;}
@@ -58,6 +58,11 @@ RaidMotionProfile& raidMotionProfile(int npc){
   RaidMotionPattern pattern;pattern.native=native;
   pattern.approach=raidReadClip(p.cmf,native.approach,p.idle);pattern.attack=raidReadClip(p.cmf,native.attack,p.idle);
   pattern.back=raidReadClip(p.cmf,native.back,p.idle);pattern.rest=raidReadClip(p.cmf,native.rest,p.idle);
+  if(species==ENEMY_MACHINE){
+   pattern.approach.frames.clear();pattern.attack.frames.clear();pattern.back.frames.clear();pattern.rest.frames.clear();
+   for(int f=0;f<32;++f){pattern.approach.frames.push_back({PO_C25_W0_L,(float)f,0,1});pattern.back.frames.push_back({PO_C25_W0_L,0,0,1});pattern.attack.frames.push_back({PO_C25_A0_L+f/4,0,0,1});pattern.rest.frames.push_back({PO_C25_W0_L,0,0,1});}
+   pattern.approach.distance=32;pattern.attack.distance=pattern.back.distance=pattern.rest.distance=0;
+  }
   if(p.segmented){pattern.headAttack=raidReadClip(p.cmf,BAHAMUT_HEAD_FIRE+turn,p.idle);pattern.headRest=raidReadClip(p.cmf,BAHAMUT_HEAD_NEUTRAL,p.idle);}
   if(pattern.attack.frames.empty())pattern.attack.frames.push_back({p.idle,0,0,1});
   if(pattern.approach.frames.empty())pattern.approach=pattern.rest;
@@ -78,6 +83,8 @@ RaidMotionProfile& raidMotionProfile(int npc){
   p.patterns.push_back(pattern);
  }
  p.floorPoses=(int)floorPoses.size();
+ if(NativeRig::special(npc)){float left,right,top,bottom;NativeRig::bounds(npc,p.cmf,left,right,top,bottom);
+  p.left=std::min(p.left,left-anchor);p.right=std::max(p.right,right-anchor);p.width=std::max(p.width,p.right-p.left);p.height=std::max(p.height,top-bottom);}
  // These two humanoid bosses include old full-screen skill coordinates in
  // their CMF poses. They must not shrink the actual character to a few pixels.
  if(p.cinematic){p.width=std::min(p.width,std::max(1,(int)base[2])*1.75f);p.height=std::min(p.height,std::max(1,(int)base[3])*1.75f);p.left=-p.width*.5f;p.right=p.width*.5f;}
@@ -90,6 +97,7 @@ RaidMotionFrame raidClipFrame(const RaidMotionClip& clip,float phase,int idle,bo
 }
 struct RaidActorPose {int motion=0,pattern=-1,headMotion=-1;float shift=0,lift=0,stride=1;};
 RaidActorPose raidActorPose(const Look& look,const BossRaid::Enemy& enemy,float recovery){
+ if(look.bug){RaidActorPose pose;pose.motion=PO_C50_BUG0+((int)(enemy.age*8)%2);return pose;}
  auto& profile=raidMotionProfile(look.npc);RaidActorPose pose;pose.motion=profile.idle;
  if(profile.patterns.empty())return pose;
  const int cycle=std::max(0,enemy.attacks-(recovery>0?1:0));

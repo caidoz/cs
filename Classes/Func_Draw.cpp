@@ -1,4 +1,4 @@
-﻿#include "Core.h"
+#include "Core.h"
 #include "TitleLobbyMotion.h"
 #include "Data.h"
 #include "Data/CmfData.h"
@@ -976,9 +976,6 @@ namespace
 
 		TitleGearBtnRect(&x, &y, &w, &h);
 
-		MemRectBoth(x, y, w, h,
-			titleGearStep[TitleGearHero()] > 0 ? COLOR_BROWN : COLOR_BLACK, COLOR_WHITE);
-		SetFontColor(COLOR_WHITE);
 
 		{
 			const int who = TitleGearHero();
@@ -994,8 +991,7 @@ namespace
 					step - TITLE_GEAR_FIRST, last - TITLE_GEAR_FIRST);
 		}
 
-		CenterTextStrSolid(str, x + w / 2, y - h + 10 * _2X, 1.0f);
-		SetRectPoint(x, y, w, h, TOUCH_FUNC_TITLE_GEAR);
+		DrawUiButton(x,y,w,h,str,TOUCH_FUNC_TITLE_GEAR);
 	}
 
 	//버튼을 눌렀다. 한 단 올리고, 끝까지 갔으면 처음으로 돌아온다.

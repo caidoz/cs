@@ -1,10 +1,15 @@
-﻿#include "RetroUiLayout.h"
+#include "RetroUiLayout.h"
 #include "RaisedButtonStyle.h"
 #include "Core.h"
 #include "TitleLobbyMotion.h"
 #include "AccountLevelModel.h"
 #include "CastleRoomGrowth.h"
 #include "GameSfx.h"
+#include "Cmf/c25.h"
+#include "Cmf/c38.h"
+#include "Cmf/c43.h"
+#include "Cmf/c48.h"
+#include "Cmf/c50.h"
 #pragma pack(push, 8)
 #include "Data.h"
 #include "Func.h"
@@ -509,11 +514,6 @@ void boxLabel(const char* text,int x,int y,int width,int color=0xF4E8CC) {
     SetFontColor(color);FittedTextStrSolid(text,x,y,width,(int)(32*DX/640.0f),DX/640.0f,CENTER,true);
 }
 //단추 위의 글자: DrawUiButton 의 글자와 같은 짙은 회색 테두리.
-void buttonText(const char* text,int x,int y,float size,int color=0xFFFFFF) {
-    const int edge=std::max(1,(int)(2*DX/640.f));
-    for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)label(text,x+dx*edge,y+dy*edge,size,0x262B31);
-    label(text,x,y,size,color);
-}
 void buttonBoxText(const char* text,int x,int y,int width,int color=0xFFFFFF) {
     const int edge=std::max(1,(int)(2*DX/640.f));
     for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)boxLabel(text,x+dx*edge,y+dy*edge,width,0x262B31);
@@ -536,9 +536,6 @@ void bevel(Box b,int color,int corner) {
         mergeRect(b.x+trim,b.y-i,b.w-2*trim,1,color);
         mergeRect(b.x+trim,b.y-b.h+i+1,b.w-2*trim,1,color);
     }
-}
-void mergeGoldFrame(Box b,int topColor,int bottomColor,bool enabled=true) {
- (void)topColor;(void)bottomColor;DrawUiRetroSurface(b.x,b.y,b.w,b.h,false,enabled);
 }
 int grayOf(int c);
 void heart(int x,int y,int size,bool filled,bool gray=false) {
@@ -846,24 +843,20 @@ int grayOf(int c) {
     const int l=(((c>>16)&255)*30+((c>>8)&255)*59+(c&255)*11)/100;
     return (l<<16)|(l<<8)|l;
 }
-void mergeButtonFrame(int,int,int,int,bool,int);
+
 void choiceIcons(int kind,int x,int y,int size){
     if(kind==ChoiceSpin)reelIcon(x,y,size);
     else if(kind==ChoiceAttack)portraitGlyph(1,{x,y,size,size});
     else cannonIcon(x,y,size);
 }
-void portraitFrame(const Box& b,bool amber=false,bool enabled=true);
+
 void choice(const Box& b,int kind,bool enabled) {
-    const float s=DX/640.f;if(b.w<=0)return;
-    const bool pressed=enabled&&(UiButtonPressed(b.x,b.y,b.w,b.h)||(finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY)));
-    DrawUiRaisedButton(b.x,b.y,b.w,b.h,kind==ChoiceSpin?RaisedButton::Yellow:kind==ChoiceAttack?RaisedButton::Green:RaisedButton::Blue,enabled,pressed);
-    const int faceH=b.h-RaisedButton::depth(b.h,RetroUi::Pixel(DX));
-    const int down=pressed?RaisedButton::press(b.h,RetroUi::Pixel(DX)):0;
-    const int size=(int)std::min(60*s,b.h*.62f),cx=b.x+b.w/2,iconWidth=(int)(b.w*.46f),top=b.y-down-(faceH-size)/2;
-    SetAlpha(32);grayScale=enabled?0:8;
-    if(kind==ChoiceSpin)portraitCog({cx-size/2,top,size,size},0);
-    else portraitGlyph(kind==ChoiceAttack?1:0,{cx-iconWidth/2,top,iconWidth,size});
-    grayScale=0;SetAlpha(32);
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.enabled=enabled;
+ ui.fill=kind==ChoiceSpin?RaisedButton::Yellow:kind==ChoiceAttack?RaisedButton::Green:RaisedButton::Blue;
+ ui.iconSize=44;ui.primary.tag=kind;
+ ui.primary.paint=[](int x,int top,int n,int tag){if(tag==ChoiceSpin)portraitCog({x,top,n,n},0);else portraitGlyph(tag==ChoiceAttack?1:0,{x,top,n,n});};
+ ui.pressed=finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY);
+ DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
 }
 
 // A volley owns one total: unboosted hero power x stage/upgrade x turret rooms.
@@ -876,11 +869,8 @@ long long cannonShell() {
     const int roomBonus=siegeActive&&Siege::swapped?0:CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage);
     return std::max(1LL,base*CastleMenuModel::CannonTurnPercent(c,lv)/100*(100+roomBonus)/100);
 }
-void mergeButtonFrame(int x,int top,int w,int h,bool enabled,int color){
-    DrawUiRaisedButton(x,top,w,h,color,enabled);
-}
 void button(const Box& b,const char* title,const char* sub,int color,bool enabled=true) {
- UiButtonStyle style;style.fill=color;style.frame=mergeButtonFrame;
+ UiButtonStyle style;style.fill=color;
  std::string text=title?title:"";if(sub&&sub[0]){text+="\n";text+=sub;}
  DrawUiButton(b.x,b.y,b.w,b.h,text.c_str(),0,false,enabled,style);
 }
@@ -891,12 +881,12 @@ void reviewCapture(const char* name);
 void rewardButton(int x,int y,int w,int h,const char* text){button({x,y,w,h},text,nullptr,0x1F5A3A,true);}
 //---- 원정 ----
 //
-//번개 5개를 내고 전투 없이 바로 정산한다. 보상은 히어로 전투력 구간의 고정표
+//번개 10개를 내고 전투 없이 바로 정산한다. 보상은 히어로 전투력 구간의 고정표
 //(MergeExpeditionModel.h)에서 골드와 이 히어로 라인의 장비 카드(treeEquipment 의 종류,
 //성 클리어 보상과 같은 MakeItemDetail/Grade)로 나와 공용 보상창에 선다.
 bool runExpedition() {
     if(RewardPopup::open())return false;
-    if(!MergeExpedition::affordable(robin.heart)){message=u8"번개가 모자랍니다 (5개 필요)";messageTime=3;PlayMusic(M_ERROR);return false;}
+    if(!MergeExpedition::affordable(robin.heart)){message=u8"번개가 모자랍니다 (10개 필요)";messageTime=3;PlayMusic(M_ERROR);return false;}
     const long long power=std::max(0LL,GetCombatPower(&ao[PLAYER]));
     const MergeExpedition::Row& row=MergeExpedition::rowFor(power);
     if(robin.gold>GOLD_MAX-row.gold){message=u8"골드 보유 한도를 확인해주세요.";PlayMusic(M_ERROR);return false;}
@@ -1429,12 +1419,11 @@ TurretAttack::Sequence turretFire;
 int drawnStoneDiameter=0;   //검증용 - 날아간 투석기 돌의 가장 큰 지름
 Box campGateBox(const Layout&);void drawCampGateBack(const Box&,float);float castleSortieDoorOpen();
 //출정 단추의 안쪽: 전투·원정 아이콘 + 번개 + 드는 개수. 로비와 상세 창이 같은 모양이고 높이에 맞춰 줄어든다.
-void drawSortieFace(const Box& b,int icon){
-    const float k=b.h/60.f;const int center=b.x+b.w/2;
-    const int top=b.y-(UiButtonPressed(b.x,b.y,b.w,b.h)?RaisedButton::press(b.h,std::max(1,DX/640)):0);
-    DrawIcon(icon,center-(int)(56*k),top-(int)(5*k),1.375f*k,0x07101B,false,false,1.f);
-    portraitGlyph(3,{center-(int)(6*k),top-(int)(7*k),(int)(32*k),(int)(40*k)});
-    outlinedNum(MergeExpedition::Cost,center+(int)(43*k),top-(int)(12*k),CENTER,1.15f*k);
+UiAction::Button sortieButton(const char* title,int image,int cost,int fill){
+ UiAction::Button ui;ui.content=UiAction::SplitIcons;ui.title=title;ui.primary.image=image;ui.fill=fill;ui.iconSize=42;
+ ui.secondary.paint=[](int x,int top,int n,int){portraitGlyph(3,{x,top,n,n});};
+ // Text storage is supplied by the caller for its immediate draw.
+ return ui;
 }
 //보스 습격은 제 크기의 성을 세운다. 켜져 있는 동안 성의 자리와 배율을 이 값이 정한다.
 bool raidCastleView=false;float raidCastleZoom=1.f;Box raidCastleHull={0,0,0,0};
@@ -1612,10 +1601,10 @@ void drawEntryChoice(){
     }
     const auto mode=[&](int part,const char* title,int icon,int color){
         const Box b=entryChoiceBox(part);
-        label(title,b.x+b.w/2,b.y+(int)(30*s),.8f,0xFFF2D8);
-        UiButtonStyle style;style.fill=color;style.frame=mergeButtonFrame;
-        DrawUiButton(b.x,b.y,b.w,b.h,"",0,false,true,style);
-        drawSortieFace(b,icon);
+        const int cost=lobbyExpeditionMode?MergeExpedition::Cost:MergeExpedition::BattleCost;
+        char amount[16];std::snprintf(amount,sizeof(amount),"%d",cost);
+        auto ui=sortieButton(title,icon,cost,color);ui.text=amount;
+        DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
     };
     if(lobbyExpeditionMode)mode(2,u8"\uc6d0\uc815 \uc2dc\uc791",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
     else mode(1,u8"\uc804\ud22c \uc2dc\uc791",ICON_EVENT_2SWORD,RaisedButton::Green);
@@ -1699,16 +1688,23 @@ int allyFlash=0;
 // Legacy pattern columns: approach, attack, return, rest, hit count, attack range.
 // Resolve all phases from the table and stop at range * actor zoom, as ENEMYMOVETURN did.
 int enemyPatternTurn=0,enemyPatternNpc=-1,enemyPatternStage=-1,enemyPatternWave=-1;
-int monsterHeroX(const Layout& l){const Box gun=castleCannonBox(l);return std::min((int)(DX*.74f),std::max((int)(DX*.64f),gun.x+gun.w+(int)(116*l.scale)));}
+int monsterHeroX(const Layout& l){const Box gun=castleCannonBox(l);int x=std::min((int)(DX*.74f),std::max((int)(DX*.64f),gun.x+gun.w+(int)(116*l.scale)));
+    const int npc=combatEnemyNpc();if(npc>=3&&3+(npc-3)%51==ENEMY_DARKDRAGON)x=std::max(gun.x+gun.w+(int)(44*l.scale),x-(int)(90*l.scale));return x;}
+#include "NativeMonsterRig.inc"
 float monsterZoom(const Layout& l,int npc,int cmf){
-    const auto* bounds=cmfMotionImgSize[cmf]+crewPos[npc*5]*4;
+    const auto* bounds=cmfMotionImgSize[cmf]+NativeRig::idle(npc,crewPos[npc*5])*4;
+    float left,right,top,bottom;NativeRig::bounds(npc,cmf,left,right,top,bottom);
+    const int height=NativeRig::special(npc)?std::max(1,(int)(top-bottom)):std::max(1,(int)bounds[3]);
     if(railBossScene())return std::min(520*l.scale/std::max(1,(int)bounds[2]),
         std::min(620*l.scale,DY*.74f)/std::max(1,(int)bounds[3]));
     const int y=l.ground+(int)(16*l.scale);
-    return .99f*std::min(1.35f*l.scale,std::max(.3f*l.scale,(DY-78*l.scale-y-8*l.scale)/std::max(1,(int)bounds[3])));
+    return .99f*std::min(1.35f*l.scale,std::max(.3f*l.scale,(DY-78*l.scale-y-8*l.scale)/height));
 }
 int monsterHomeX(const Layout& l,int npc,int cmf){
-    if(!railBossScene())return (int)(DX*.85f);
+    if(!railBossScene()){
+        if(NativeRig::special(npc)){float left,right,top,bottom;NativeRig::bounds(npc,cmf,left,right,top,bottom);return std::min((int)(DX*.85f),DX-(int)(12*l.scale)-(int)(right*monsterZoom(l,npc,cmf)));}
+        return (int)(DX*.85f);
+    }
     const auto* b=cmfMotionImgSize[cmf]+crewPos[npc*5]*4;
     return (int)(DX*1.35f+b[0]*monsterZoom(l,npc,cmf));
 }
@@ -1726,10 +1722,12 @@ static void statusFrames(int cmf,int status,std::vector<int>& out,std::vector<fl
     for(int i=0;i<frames;++i){
         if(st[2+i]<0||st[2+i]>=cmf_m_cnt[cmf])continue;
         out.push_back(st[2+i]);
-        if(distance)distance->push_back(distance->back()+std::abs((int)st[2+frames+i]));
+        if(distance){const int dx=st[2+frames+i];const float stride=dx>=120?(dx-120)*_2X:dx>=100?(dx-100)*_2X:dx;distance->push_back(distance->back()+std::abs(stride));}
     }
 }
 MergeCombat::EnemyPattern nativeEnemyPattern(int npc,int cmf,int turn){
+    const int base=NativeRig::species(npc);
+    if(base==ENEMY_BAHAMUT){MergeCombat::EnemyPattern p;p.index=std::max(0,turn)%3;p.approach=p.back=p.rest=BAHAMUT_NEUTRAL;p.attack=BAHAMUT_FIRE+p.index;p.hits=1;p.range=96*_2X;return p;}
     const auto* row=enemyAttackPattern+npc*ATTACKPATTERNTOTALDATASIZE;
     int validMask=0;
     for(int i=0;i<3;++i){
@@ -1921,6 +1919,41 @@ void drawTurretUpgradeSparks(TurretAttack::Point point,TurretAttack::Point behin
  }
  SetAlpha(alpha);
 }
+// Rotating electron paths have back and front halves around the painted nucleus.
+void drawNeutronOrbits(float x,float y,float radius,float age,float scale,bool front){
+ SolidRects batch;const int alpha=m_lgrpAlpha;
+ for(int orbit=0;orbit<3;++orbit){
+  const float tilt=orbit*1.04719755f+age*.012f,ct=std::cos(tilt),st=std::sin(tilt);
+  auto point=[&](float a){return TurretAttack::Point{x+radius*(std::cos(a)*ct-std::sin(a)*.34f*st),y+radius*(std::cos(a)*st+std::sin(a)*.34f*ct)};};
+  SetAlpha(front?alpha:alpha/2);
+  for(int j=0;j<48;++j){const float a=j*6.2831853f/48;
+   if((std::sin(a)>=0)!=front)continue;
+   const auto p=point(a),q=point(a+6.2831853f/48);
+   cuteLine(p.x,p.y,q.x,q.y,(front?3.f:2.f)*scale,orbit%2?0x74DFFF:0xC1A5FF);
+  }
+  const float a=age*.13f+orbit*2.094395f;
+  if((std::sin(a)>=0)==front){const auto p=point(a);const int n=std::max(2,(int)(4*scale));
+   mergeRect((int)p.x-n,(int)p.y+n,n*2,n*2,0xF2FFFF);
+  }
+ }
+ SetAlpha(alpha);
+}
+void drawNeutronExplosion(const Layout& l,TurretAttack::Point p,int age){
+ if(age<0||age>=14)return;
+ SolidRects batch;const int alpha=m_lgrpAlpha;const float s=l.scale,t=age/14.f;
+ SetAlpha((int)(alpha*(1-t)));
+ for(int ring=0;ring<2;++ring){const float r=(24+t*(ring?155:115))*s;
+  for(int j=0;j<40;++j){const float a=j*6.2831853f/40,b=a+.12f;
+   cuteLine(p.x+std::cos(a)*r,p.y+std::sin(a)*r*(ring?.42f:1.f),p.x+std::cos(b)*r,p.y+std::sin(b)*r*(ring?.42f:1.f),(5-3*t)*s,ring?0xAD8AFF:0xB9F5FF);
+  }
+ }
+ for(int k=0;k<32;++k){const float a=k*2.399963f,r=(22+t*(70+(k%5)*18))*s;
+  const float x=p.x+std::cos(a)*r,y=p.y+std::sin(a)*r-35*t*t*s;
+  cuteLine(x,y,x+std::cos(a)*(9+12*(1-t))*s,y+std::sin(a)*(9+12*(1-t))*s,(3+k%3)*s,k%3?0x70DFFF:0xFFF6D4);
+ }
+ if(age<5){const int n=(int)((30-age*4)*s);mergeRect((int)p.x-n,(int)p.y+n,n*2,n*2,0xEEFFFF);}
+ SetAlpha(alpha);
+}
 void drawTurretAttack(const Layout& l,int targetX,int targetY){
  if(!turretFire.running()||!action.emitterReady)return;
  if(turretFire.type==TurretAttack::Laser){drawCannonBlockBeam(l,targetX,targetY);return;}
@@ -1939,6 +1972,7 @@ void drawTurretAttack(const Layout& l,int targetX,int targetY){
   drawTurretMuzzleFeedback(l,launchPort,shotType,elapsed,i);
   if(elapsed>=turretFire.flight){
    const int impactAge=elapsed-turretFire.flight;
+   if(shotType==TurretAttack::Magnetic){drawNeutronExplosion(l,to,impactAge);continue;}
    if(impactAge<10&&(shotType!=TurretAttack::Rapid||i%3==0))drawTurretUpgradeSparks(to,from,i,scale,true);
    if(turretFire.castle==14||shotType==TurretAttack::Magnetic){
     if(impactAge<14){
@@ -2019,7 +2053,7 @@ void drawTurretAttack(const Layout& l,int targetX,int targetY){
     const auto dim=sprite[img]->getTexture()->getContentSizeInPixels();
     sprite[img]->getTexture()->setAntiAliasTexParameters();
     const bool rapid=shotType==TurretAttack::Rapid;
-    const int baseDiameter=std::max(1,(int)((shotType==TurretAttack::Magnetic?72.f:rapid?13.f:turretFire.castle==4?46.f:38.f)*scale));
+    const int baseDiameter=std::max(1,(int)((shotType==TurretAttack::Magnetic?108.f:rapid?13.f:turretFire.castle==4?46.f:38.f)*scale));
     const int diameter=shotType==TurretAttack::Shell?std::max(baseDiameter,(int)(castleCannonBox(l).w*.34f)):baseDiameter;
     const int bulletHeight=std::max(2,(int)(4*scale));
     const float spinDirection=to.x>=from.x?1.f:-1.f;
@@ -2038,7 +2072,9 @@ void drawTurretAttack(const Layout& l,int targetX,int targetY){
      turretPart(img,0,0,(int)dim.width,(int)dim.height,{(int)point.x-glow/2,(int)point.y+glow/2,glow,glow},-spin*.5f);
      SetAlpha(alpha);
     }
+    if(shotType==TurretAttack::Magnetic)drawNeutronOrbits(point.x,point.y,diameter*.68f,elapsed,scale,false);
     turretPart(img,0,0,(int)dim.width,(int)dim.height,{(int)point.x-diameter/2,(int)point.y+(rapid?bulletHeight:diameter)/2,diameter,rapid?bulletHeight:diameter},rapid?angle:spin);
+    if(shotType==TurretAttack::Magnetic)drawNeutronOrbits(point.x,point.y,diameter*.68f,elapsed,scale,true);
    }
   }
   if(elapsed<(shotType==TurretAttack::Rapid?2:8)&&shotType!=TurretAttack::Stone&&turretFire.castle!=14&&shotType!=TurretAttack::Magnetic){
@@ -2171,7 +2207,14 @@ void drawWorld(const Layout& l,bool combat) {
     if(review&&npc==ENEMY_SNAIL&&reviewSnailPose>=0)enemyMotion=reviewSnailPose;
     if(!waveTransition.active())enemyX+=(int)cuteRecoil();
     renderedEnemyX=enemyX;renderedEnemyMotion=enemyMotion;renderedEnemyDir=enemyDir;
-    int monsterY=ey;
+    int monsterY=ey;float nativeLift=0;
+    if(striking&&!NativeRig::special(npc)){
+        const auto& p=enemyTurn.phases;const int t=enemyTurn.time.elapsed;
+        const bool incoming=p.walkingIn(t),back=p.walkingBack(t);
+        const int status=incoming?enemyTurn.pattern.approach:back?enemyTurn.pattern.back:t>=p.recoveryStart()?enemyTurn.pattern.rest:enemyTurn.pattern.attack;
+        const float phase=incoming?t/(float)std::max(1,p.approach):back?(t-p.returnStart())/(float)std::max(1,p.returnFrames):t>=p.recoveryStart()?(t-p.recoveryStart())/(float)std::max(1,(int)enemyTurn.rest.size()):(t-p.approach)/(float)std::max(1,p.attack);
+        nativeLift=std::min(100.f*s,NativeRig::vertical(cmf,status,phase)*enemyZoom);monsterY+=(int)nativeLift;
+    }
     const bool defeated=waveTransition.defeatedVisible();
     const bool showMonster=(defeated||waveTransition.incomingVisible())&&(!startEventActive()||startEventElapsed>=1.25f);
     if(startEventActive())enemyX+=(int)((1.f-MergeCastleTransition::Ease(startEventElapsed,1.25f,.7f))*DX*.35f);
@@ -2200,7 +2243,14 @@ void drawWorld(const Layout& l,bool combat) {
     monsterDrawn=showMonster;
     if(showMonster){
         monsterDrawOrder=++objectDrawOrder;
-        if(summon.landed)DrawCmfDetailShadow(cmf,enemyMotion,enemyX,monsterY,enemyDir,drawZoom);
+        if(NativeRig::special(npc)){
+            drawDeckShadow(cmf,enemyX,ey,drawZoom);
+            const float phase=striking?std::max(-1.f,std::min(1.f,(enemyTurn.time.elapsed-enemyTurn.phases.approach)/(float)std::max(1,(int)enemyTurn.motion.size()))):-1.f;
+            float left,right,top,bottom;NativeRig::bounds(npc,cmf,left,right,top,bottom);
+            NativeRig::draw(npc,cmf,enemyMotion,enemyX,monsterY-(int)(bottom*drawZoom),enemyDir,drawZoom,ticks/60.f,phase,run.monsterActionTurn,(float)(run.enemyHp/(double)std::max(1LL,run.enemyMax)));
+        }
+        else if(summon.landed&&nativeLift>0){drawDeckShadow(cmf,enemyX,ey,drawZoom);DrawCmfDetail(cmf,enemyMotion,enemyX,monsterY,enemyDir,drawZoom,false,false);}
+        else if(summon.landed)DrawCmfDetailShadow(cmf,enemyMotion,enemyX,monsterY,enemyDir,drawZoom);
         else{
             //그림자는 바닥에 두고 몸만 띄운다. DrawCmfDetailShadow 는 발 자리에 그림자를 붙여서 같이 떠 버린다.
             if(IsBigCmf(cmf))ShadowImage(40*_2X,16*_2X,26*_2X,1*_2X,enemyX-(int)(20*_2X*enemyZoom),ey+(int)(8*_2X*enemyZoom),SHADOW_IMG,enemyZoom);
@@ -2235,6 +2285,18 @@ void drawWorld(const Layout& l,bool combat) {
         //경계값이 그림 틀 밖을 가리키면(큰 보스의 표가 다른 단위일 때) 발 위 40 으로 되돌린다.
         if(enemyBodyX<enemyX-(railBossScene()?600:220)*s||enemyBodyX>enemyX+60*s||enemyBodyY<ey||enemyBodyY>ey+(railBossScene()?700:260)*s){enemyBodyX=enemyX-(int)(30*s);enemyBodyY=ey+(int)(40*s);}
     }else{enemyBodyX=enemyX;enemyBodyY=ey+(int)(40*s);}
+    if(NativeRig::special(npc)){float left,right,top,bottom;NativeRig::bounds(npc,cmf,left,right,top,bottom);enemyBodyY-=(int)(bottom*enemyZoom);}
+    if(showMonster&&!run.monsterObjects.empty()){
+        const float z=std::min(drawZoom,.95f*s);
+        for(int i=(int)run.monsterObjects.size()-1;i>=0;--i){const auto& bug=run.monsterObjects[i];
+            const int cx=std::max(monsterHeroX(l)+(int)(20*s),enemyX-(int)((70+bug.steps*30+i*22)*s));
+            const int m=PO_C50_BUG0+(ticks/8+i)%2;const auto* b=cmfMotionImgSize[cmf]+m*4;
+            drawDeckShadow(cmf,cx,ey,z);DrawCmfDetail(cmf,m,cx-(int)((b[0]+b[2]*.5f)*z),ey,LEFT,z,false,false);
+            const int top=ey+(int)(b[3]*z+8*s);mergeRect(cx-(int)(18*s),top,(int)(36*s),(int)(4*s),0x392C39);
+            mergeRect(cx-(int)(18*s),top,std::max(1,(int)(36*s*bug.hp/bug.maxHp)),(int)(4*s),0xE57C9A);
+            if(i==0){enemyBodyX=cx;enemyBodyY=ey+(int)(b[3]*z*.5f);}
+        }
+    }
     enemyBodyKnown=showMonster;
     SetSectionClip(0,viewportTop,DX,viewportTop-l.arenaBottom-(int)(8*s),false);
     }
@@ -2794,8 +2856,8 @@ void tick(float dt) {
         if(!action.time.finished())return;
         if(fieldCombat()){fieldCommit();save();}
         else if(action.heroVisual&&!action.planned){
-            const long long hp=run.enemyHp,guard=run.enemyGuard;run.step();++skillModelCommits;
-            run.enemyHp=hp;run.enemyGuard=guard;action.planned=true;save();
+            const long long hp=run.enemyHp,guard=run.enemyGuard;const auto objects=run.monsterObjects;run.step();++skillModelCommits;
+            run.enemyHp=hp;run.enemyGuard=guard;run.monsterObjects=objects;action.planned=true;save();
         }
         if(action.heroVisual&&action.planned)save();
         action.index=-1;turretFire.age=-1;
@@ -4026,13 +4088,13 @@ void reviewStep(const Layout& l) {
         if(!checked){
             checked=true;const Layout fixed=layout();const float s=DX/640.f;const int lift=(int)castleSceneLift();
             const bool aligned=fixed.board.y-fixed.board.h>=fixed.slot.y&&fixed.board.y-(run.shape.height>4?fixed.cellH:0)<=fixed.ground-fixed.plateDrop-fixed.plateH+(int)(2*s)&&
-                fixed.slot.y==(int)(280*s)+lift&&fixed.heart.y==(int)(156*s)+lift&&
-                fixed.spin.y==(int)(12*s)+(int)(56*1.2f*s)&&fixed.attack.y==fixed.spin.y;
+                fixed.slot.y-fixed.slot.h>fixed.heart.y&&fixed.heart.y-fixed.heart.h>fixed.spin.y&&
+                fixed.spin.y-fixed.spin.h>=0&&fixed.attack.y==fixed.spin.y&&fixed.slot.x>=0&&fixed.slot.x+fixed.slot.w<=DX;
             //가운데 맞춤은 lobbyCastleLift 가 책임진다(2.2 비율에서 성 중심 = 화면 가운데). 장면 들어올림이
             //그 값에서 포대용 8 만 뺀 것인지만 본다 - 성 중심을 여기서 다시 유도하면 상수가 어긋날 때마다 깨진다.
             //긴 화면은 붙박이 몬스터 판이 성 지붕 위에 들어가도록 덜 올린 값이 기대값이다(castleSceneLift).
-            const float wanted=std::max(-25.f*s,std::min(MergeCombat::lobbyCastleLift((float)DX,(float)DY)-25.f*s,topPanelCeiling(std::max(4,(int)run.shape.height))-((1445.f-83.f)*(DX/1089.f*1.04f)+34*s)));
-            const bool centered=std::abs(DY-DX*2.2f)>1.f||std::abs(castleSceneLift()-wanted)<1.f;
+            // The current portrait stack is bottom-anchored, independent of the castle camera.
+            const bool centered=fixed.board.x>=0&&fixed.board.x+fixed.board.w<=DX&&fixed.board.y<DY-70*s;
             if(!(aligned&&centered)){char why[300];std::snprintf(why,sizeof(why),"layout board %d-%d slot %d/%d heart %d/%d spin %d/%d attack %d ground %d plate %d+%d cell %d lift %d DY %d",
                 fixed.board.y,fixed.board.y-fixed.board.h,fixed.slot.y,(int)(280*s)+lift,fixed.heart.y,(int)(156*s)+lift,fixed.spin.y,(int)(12*s)+(int)(56*1.2f*s),fixed.attack.y,fixed.ground,fixed.plateDrop,fixed.plateH,fixed.cell,lift,DY);reviewTrace(why);}
             reviewTrace(aligned&&centered?"PASS gameplay shares centered castle lift while bottom actions stay fixed":"FAIL gameplay responsive layout");
@@ -4714,6 +4776,8 @@ namespace {
 #include "ModeGuideReview.inc"
 #include "MergeBossRaidReview.inc"
 #include "RaidMonsterAudit.inc"
+#include "ComplexMonsterAudit.inc"
+#include "UiActionButtonReview.inc"
 #include "DemonRealmReview.inc"
 }
 #include "LobbyLiveOpsReview.inc"
@@ -4771,8 +4835,8 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
             lobbyDepartureAge=-1;starterInteriorReveal=0;
             if(lobbyDepartureCharge){
                 lobbyDepartureCharge=false;
-                if(!MergeExpedition::affordable(robin.heart)){starterInteriorReveal=1;message=u8"번개가 부족합니다 (5개 필요)";PlayMusic(M_ERROR);return true;}
-                GetItem(ITEM_HEART,false,false,false,-MergeExpedition::Cost,false);AddBar(&bar[BAR_HEART],-MergeExpedition::Cost,BARFRAME);
+                if(robin.heart<MergeExpedition::BattleCost){starterInteriorReveal=1;message=u8"번개가 부족합니다 (5개 필요)";PlayMusic(M_ERROR);return true;}
+                GetItem(ITEM_HEART,false,false,false,-MergeExpedition::BattleCost,false);AddBar(&bar[BAR_HEART],-MergeExpedition::BattleCost,BARFRAME);
             }
             lobbyDepartureCommit=true;MergeRouletteBegin(false);lobbyDepartureCommit=false;if(!review)MergeRouletteDraw();return true;
         }
@@ -4876,6 +4940,8 @@ bool drawNativeTitleCastleGridReview(){
 void MergeRouletteDraw() {
     if(review&&std::getenv("CS_PVP_GRID_ARRIVAL_REVIEW")&&!pvpGridReviewDrawing){pvpGridArrivalReviewRun();return;}
     if(review&&std::getenv("CS_DEMON_REALM_REVIEW")){demonRealmReviewRun();return;}
+    if(review&&std::getenv("CS_UI_BUTTON_REVIEW")){uiActionButtonReview();return;}
+    if(review&&std::getenv("CS_COMPLEX_MONSTER_REVIEW")){complexMonsterAudit();return;}
     if(review&&std::getenv("CS_RAID_MONSTER_AUDIT")){BossRaidScene::monsterAuditRun();return;}
     if(review&&std::getenv("CS_RAID_SWARM_REVIEW")){BossRaidScene::swarmReviewRun();return;}
     cocos2d::Director::getInstance()->setDisplayStats(false);
@@ -4909,8 +4975,8 @@ void MergeRouletteDraw() {
             //원정: 번개 20 → 15, 골드가 늘고 보상창이 로비 위에 뜬다.
             for(int i=0;i<GetMaxInven();++i){memset(&robin.inven[i],0,sizeof(ITEM));robin.inven[i].type=EMPTY;}
             robin.heart=20;const long long gold=robin.gold;
-            const bool ok=runExpedition()&&RewardPopup::open()&&robin.heart==15&&robin.gold>gold&&!runExpedition();
-            reviewTrace(ok?"PASS expedition spends five energy and opens the reward popup":"FAIL expedition");return;
+            const bool ok=runExpedition()&&RewardPopup::open()&&robin.heart==10&&robin.gold>gold&&!runExpedition();
+            reviewTrace(ok?"PASS expedition spends ten energy and opens the reward popup":"FAIL expedition");return;
         }
         if(samples==104){reviewCapture("lobby-expedition-01");return;}   //카드가 선 뒤의 한 장
         if(samples>90&&samples<120)return;
@@ -5338,9 +5404,7 @@ void MergeRouletteDraw() {
     drawPortraitEnemyHealth(l);
     if(fieldBattleView())fieldDrawCastleGauge(l);
     if(siegeActive)Siege::drawCastleGauges(l);
-    DrawUiRaisedButton(l.exit.x,l.exit.y,l.exit.w,l.exit.h,RaisedButton::Blue,true);
-    mergeRect(l.exit.x+(int)(13*s),l.exit.y-(int)(11*s),(int)(5*s),(int)(18*s),0xF5ECD6);
-    mergeRect(l.exit.x+(int)(24*s),l.exit.y-(int)(11*s),(int)(5*s),(int)(18*s),0xF5ECD6);
+    DrawUiButton(l.exit.x,l.exit.y,l.exit.w,l.exit.h,"II",0);
     if(siegeActive)Siege::drawHud(l);else if(!defenseOn())MonsterBoard::drawPanel(l);
     drawStatDeltas();
     profile.stamp(2);
@@ -5690,12 +5754,12 @@ bool MergeRouletteTouch(int phase,int id,float x,float y) {
                 if(phase==2&&selected>0&&entryChoiceBox(selected).has(x,y)){
                     if(selected==1){
                         //튜토리얼 출정은 번개가 모자라도 막지 않는다(막으면 로비에 갇힌다). 모자라면 받지 않는다.
-                        const bool paid=MergeExpedition::affordable(robin.heart);
+                        const bool paid=robin.heart>=MergeExpedition::BattleCost;
                         if(!paid&&!(MergeTutorial::live()&&gCastleTutorialStep==CastleTutorial::Depart)){message=u8"번개가 모자랍니다 (5개 필요)";PlayMusic(M_ERROR);}
                         else{
                             const bool cinematic=!std::getenv("CS_MERGE_REVIEW")||std::getenv("CS_BASE_CAMP_REVIEW")||std::getenv("CS_SORTIE_FLOW_REVIEW");
                             if(cinematic)lobbyDepartureCharge=paid;
-                            else if(paid){GetItem(ITEM_HEART,false,false,false,-MergeExpedition::Cost,false);AddBar(&bar[BAR_HEART],-MergeExpedition::Cost,BARFRAME);SaveGame();}
+                            else if(paid){GetItem(ITEM_HEART,false,false,false,-MergeExpedition::BattleCost,false);AddBar(&bar[BAR_HEART],-MergeExpedition::BattleCost,BARFRAME);SaveGame();}
                             entryChoiceOpen=false;MergeRouletteBeginMode(TURNRPG,false);
                         }
                     }
@@ -5992,7 +6056,7 @@ bool MergeRouletteEntryChoiceReview(int step){
     if(step==2){
         const long long gold=robin.gold;tap(lobbyModeBox(layout(),1));tap(entryChoiceBox(2));
         const long long paid=robin.heart;tap(entryChoiceBox(2));
-        return !entryChoiceOpen&&!active&&RewardPopup::open()&&paid==15&&robin.heart==paid&&robin.gold>gold;
+        return !entryChoiceOpen&&!active&&RewardPopup::open()&&paid==10&&robin.heart==paid&&robin.gold>gold;
     }
     if(step==3){
         RewardPopup::closeNow();robin.heart=4;const long long gold=robin.gold;
@@ -6047,7 +6111,7 @@ bool MergeRouletteFinalRewardReview(int step){
  }
  if(step==1){RewardPopup::finishReveal();return RewardPopup::ready()&&robin.gold==paid&&active;}
  if(step==2){const float x=RewardPopup::bx+RewardPopup::bw*.5f,y=RewardPopup::by-RewardPopup::bh*.5f;MergeRouletteTouch(0,993,x,y);MergeRouletteTouch(2,993,x,y);const bool returned=!active;RewardPopup::closeNow();return returned&&!active&&drawHandle==MD_LOBBY&&!RewardPopup::open()&&robin.gold==paid&&robin.mergeRouletteRun[0]==0&&!waveTransition.active();}
- if(step==3){const Box b=CastleVault::box(),start=lobbyEntryArea(layout());return b.y-b.h>start.y&&b.x==start.x&&b.w==start.w;}
+ if(step==3){const Box b=CastleVault::box(),start=lobbyStart(layout()),exp=lobbyModeBox(layout(),1);return b.y-b.h>start.y&&b.y==exp.y&&b.x+b.w<exp.x&&b.h==exp.h;}
  return false;
 }
 

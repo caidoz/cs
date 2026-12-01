@@ -1,4 +1,4 @@
-﻿#include "RetroUiLayout.h"
+#include "RetroUiLayout.h"
 #pragma once
 #include "Core.h"
 #include "Func_MergeRoulette.h"
@@ -471,8 +471,7 @@ static void DrawWin9(int sx, int sy, int sw, int sh, int cap,
 static void DrawWin3(int sx, int sy, int sw, int sh, int cap,
 	float x, float y, float w, float h, float z)
 {
- if(sx==WP_BLUE_X||sx==WP_YELLOW_X)DrawUiRaisedButton((int)x,(int)y,(int)w,(int)h,sx==WP_YELLOW_X?RaisedButton::Yellow:RaisedButton::Blue,grayScale==0);
- else DrawUiRetroSurface((int)x,(int)y,(int)w,(int)h,false,true);
+ DrawUiRetroSurface((int)x,(int)y,(int)w,(int)h,false,true);
  return;
 
 	if(PixelEquipmentUi()) {DrawPixelPanel((int)x,(int)y,(int)w,(int)h,0x205363,0xC49D4D);return;}
@@ -747,11 +746,8 @@ static void DrawCdCost(long long needPiece, long long havePiece,
 	if (canUp == false)
 		grayScale = CD_DISABLE_GREY;
 
-	DrawWin3(WP_YELLOW_X, WP_YELLOW_Y, WP_YELLOW_W, WP_YELLOW_H,
-		WP_YELLOW_CAP, Loc(bl), LocY(by), bw * sCdU, bh * sCdU, sCdU);
-
-	CdTextId(TEXT_UPGRADE, bl + bw / 2, by + bh * 0.28f, 2.04f, CENTER,
-		canUp ? CD_INK : COLOR_GREY);
+	UiButtonStyle upgradeStyle;upgradeStyle.fill=RaisedButton::Yellow;
+	DrawUiButton(Loc(bl),LocY(by),bw*sCdU,bh*sCdU,TEXTPTR(TEXT_UPGRADE),0,false,canUp,upgradeStyle);
 
 	grayScale = 0;
 }
@@ -1072,13 +1068,7 @@ void BossRaidDetailDraw(void)
 		else
 			grayScale = CD_DISABLE_GREY;
 
-		DrawWin3(WP_BLUE_X, WP_BLUE_Y, WP_BLUE_W, WP_BLUE_H, WP_BLUE_CAP,
-			Loc(bl), LocY(btnY),
-			(float)BR_BTN_W * sCdU, (float)BR_BTN_H * sCdU, sCdU);
-
-		CdText(canEnter ? "입장!" : "입장 불가", cx,
-			btnY + (float)BR_BTN_H * 0.28f, 2.04f, CENTER,
-			canEnter ? CD_PAPER : COLOR_GREY);
+		DrawUiButton(Loc(bl),LocY(btnY),BR_BTN_W*sCdU,BR_BTN_H*sCdU,canEnter?u8"입장!":u8"입장 불가",0,false,canEnter);
 
 		grayScale = 0;
 	}
@@ -1272,12 +1262,7 @@ void EquipDetailDraw(ITEM* it)
 			SetRectPoint(sEquipBtnX, sEquipBtnY, sEquipBtnW, sEquipBtnH,
 				TOUCH_FUNC_EQUIP_INVENTORY + GetInvenIdx(itemType, itemDetail, itemGrade));
 
-		DrawWin3(WP_BLUE_X, WP_BLUE_Y, WP_BLUE_W, WP_BLUE_H, WP_BLUE_CAP,
-			sEquipBtnX, sEquipBtnY, sEquipBtnW, sEquipBtnH, sCdU);
-
-		CdTextId(equipped ? TEXT_CREW_EQUIPPED : TEXT_EQUIP,
-			bl + (float)ED_EQUIP_W / 2, by + (float)ED_EQUIP_H * 0.30f,
-			1.7f, CENTER, equipped ? COLOR_GREY : CD_PAPER);
+		DrawUiButton(sEquipBtnX,sEquipBtnY,sEquipBtnW,sEquipBtnH,TEXTPTR(equipped?TEXT_CREW_EQUIPPED:TEXT_EQUIP),0,false,!equipped);
 	}
 
 	//----------------------------------------------------------------------
@@ -1348,12 +1333,7 @@ void EquipDetailDraw(ITEM* it)
 			const float bl = ((float)CD_DESIGNW - bw) / 2;
 			const float by = (float)ED_UPG_Y + (float)ED_UPG_H - bh - 40.0f;
 
-			DrawWin3(WP_BLUE_X, WP_BLUE_Y, WP_BLUE_W, WP_BLUE_H, WP_BLUE_CAP,
-				Loc(bl), LocY(by), bw * sCdU, bh * sCdU, sCdU);
-
-			CdText(locked ? "자물쇠를 푼다" : "자물쇠를 건다",
-				bl + bw / 2, by + bh * 0.30f, 1.7f, CENTER,
-				locked ? COLOR_YELLOW : CD_PAPER);
+			DrawUiButton(Loc(bl),LocY(by),bw*sCdU,bh*sCdU,locked?u8"자물쇠를 푼다":u8"자물쇠를 건다",0);
 
 			SetRectPoint(Loc(bl), LocY(by), (int)(bw * sCdU), (int)(bh * sCdU),
 				TOUCH_FUNC_ITEM_LOCK);
@@ -2639,17 +2619,7 @@ static const char* const optionLangName[12] = {
 //option.png 한 조각을 그대로 그린다.
 static void DrawOptionPart(int sx, int sy, int sw, int sh, float x, float y, float sc)
 {
- if(drawHandle==MD_LOBBY){
-  if(sx==OPT_XBTN_X&&sy==OPT_XBTN_Y){DrawPixelPanel((int)x,(int)y,(int)(sw*sc),(int)(sh*sc),0x152D37,0xC5A269);SetFontColor(0xF2E7CB);CenterTextStrSolid("X",(int)(x+sw*sc/2),(int)(y-8*sc),.8f);return;}
-  if((sx==OPT_TOGGLEON_X||sx==OPT_TOGGLEOFF_X)&&sy==OPT_TOGGLEON_Y){
-   DrawPixelPanel((int)x,(int)y,(int)(sw*sc),(int)(sh*sc),sx==OPT_TOGGLEON_X?0x467B55:0x435052,0xC5A269);return;
-  }
- }
-
-	if(sx==OPT_XBTN_X && sy==OPT_XBTN_Y){
-	 DrawSd3dPanel((int)x,(int)y,(int)(sw*sc),(int)(sh*sc),4);SetFontColor(COLOR_WHITE);
-	 CenterTextStrSolid("X",(int)(x+sw*sc/2),(int)(y-sh*sc/2+8),1.0f);return;
-	}
+ if(sx==OPT_XBTN_X&&sy==OPT_XBTN_Y){DrawUiPopupClose((int)x,(int)y,(int)(std::min(sw,sh)*sc));return;}
 	DrawImage(sw, sh, sx, sy, x, y, false, false, false, false, false, sc, sprite[OPTION_IMG], OPTION_IMG);
 }
 
@@ -2773,12 +2743,8 @@ static void DrawOptionToggle(bool on, float rightX, float centerY, float toggleH
 	float tx = rightX - toggleW;
 	float ty = centerY + toggleH / 2;
 
-	if (on)
-		DrawOptionPart(OPT_TOGGLEON_X, OPT_TOGGLEON_Y, OPT_TOGGLE_W, OPT_TOGGLE_H, tx, ty, sc);
-	else
-		DrawOptionPart(OPT_TOGGLEOFF_X, OPT_TOGGLEOFF_Y, OPT_TOGGLE_W, OPT_TOGGLE_H, tx, ty, sc);
-
-	SetRectPoint(tx, ty, toggleW, toggleH, touchFunc);
+	UiButtonStyle style;style.fill=on?RaisedButton::Green:RaisedButton::Blue;
+	DrawUiButton(tx,ty,toggleW,toggleH,on?"ON":"OFF",touchFunc,on,true,style);
 }
 
 //환경설정에서 갈라져 나오는 창들의 공통 껍데기.
@@ -3307,23 +3273,8 @@ void SocialSetSubTab(int tab)
 	scY[MENU_FRIENDS] = 0;
 }
 
-static void SocialButton(float x, float y, float w, float h, const char* text,
-	int touch, bool selected, float zoom)
-{
-	const bool plainTab = touch >= TOUCH_FUNC_SOCIAL_TAB_FRIENDS
-		&& touch <= TOUCH_FUNC_SOCIAL_TAB_INVITE && !selected;
-	DrawButton((int)x, (int)y, plainTab ? BUTTON_COLOR_WHITE : BUTTON_COLOR_PURPLE,
-		0, 0, 0, false, w / 176.0f, h / 40.0f);
-	float textZoom = 0.9f * zoom;
-	float textWidth = StringWidth(text, textZoom);
-	if (textWidth > w - 12.0f * zoom && textWidth > 0)
-		textZoom *= (w - 12.0f * zoom) / textWidth;
-	//탭과 버튼 문자는 밝은 배경에서도 같은 인상을 유지하도록 흰색 외곽선을 쓴다.
-	SetFontColor(COLOR_WHITE);
-	DrawTextStrSystem(text, x + w / 2,
-		y - h / 2 + (float)FONT_HEIGHT * textZoom / 2, textZoom, CENTER, true);
-	if (touch)
-		SetRectPoint(x, y, w, h, touch);
+static void SocialButton(float x,float y,float w,float h,const char* text,int touch,bool selected,float zoom){
+ UiButtonStyle style;style.zoom=.9f*zoom;DrawUiButton((int)x,(int)y,(int)w,(int)h,text,touch,selected,true,style);
 }
 
 static void SocialProfile(int idx, float x, float y, float size, float zoom)
@@ -5222,27 +5173,11 @@ void CrewMenuDraw(int x, int y, float zoom)
 
 }
 
-void DrawButton(int x, int y, int color, int size, int icon, int text, bool ani, float zoomX, float zoomY)
-{
-    if(text>0){
-        const int w=(int)(buttonImgData[color*5]*zoomX),h=(int)(buttonImgData[color*5+1]*zoomY);
-        if(icon>0)DrawUiButtonIcon(x,y,w,h,icon,TEXTPTR(text),0);
-        else DrawUiButton(x,y,w,h,TEXTPTR(text),0);
-        return;
-    }
-	float zoom = zoomY;
-	//패널 그리기
-	if(PixelEquipmentUi()) DrawPixelPanel(x,y,(int)(buttonImgData[color*5]*zoomX),(int)(buttonImgData[color*5+1]*zoomY),
-		color==BUTTON_COLOR_PURPLE?0x205363:0x102638,color==BUTTON_COLOR_PURPLE?0xEDBB58:0x43859B);
-	else DrawImageScale(buttonImgData[color * 5 + 0], buttonImgData[color * 5 + 1], buttonImgData[color * 5 + 2], buttonImgData[color * 5 + 3], x, y, false, false, false, false, false, zoomX, zoomY, sprite[buttonImgData[color * 5 + 4]], buttonImgData[color * 5 + 4]);
-
-	//아이콘 그리기(일단 생략)
-
-	//텍스트 그리기
-	if (text > 0) {
-		SetFontColor(COLOR_WHITE);
-		CenterText(text, x + (float)buttonImgData[color * 5 + 0] / 2 * zoomX, y - (float)3 * _2X * zoom, 1.2f * zoom);
-	}
+void DrawButton(int x,int y,int color,int size,int icon,int text,bool ani,float zoomX,float zoomY){
+ const int w=(int)(buttonImgData[color*5]*zoomX),h=(int)(buttonImgData[color*5+1]*zoomY);
+ UiButtonStyle style;style.fill=color==BUTTON_COLOR_BROWN?RaisedButton::Yellow:RaisedButton::Blue;
+ if(icon>0)DrawUiButtonIcon(x,y,w,h,icon,text>0?TEXTPTR(text):"",0,false,grayScale==0,style);
+ else DrawUiButton(x,y,w,h,text>0?TEXTPTR(text):"",0,false,grayScale==0,style);
 }
 
 // Ownership stays visible even when cards have no decorative background.
@@ -6854,7 +6789,7 @@ static const char* ShopPriceText(int product, bool* storeReady)
 {
 	const char* price=IapPriceText(product);
 	*storeReady=IapCanPurchase(product)&&price&&price[0];
-	return *storeReady?price:"스토어 연결 준비 중";
+	return price&&price[0]?price:IapPlannedKrwPrice(product);
 }
 
 //동료 상세보기와 같은 프레임 계열을 사용하는 구매 확인창.
@@ -7024,9 +6959,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
         DrawIcon(ICON_GOLD,Loc(230),LocY(910),1.7f*sCdU,false,false,false,true);
         sprintf(tempStr,"%d~%d",loot.goldMin,loot.goldMax);CdText(tempStr,370,913,1.8f,LEFT,COLOR_WHITE);
         sprintf(tempStr,"%d%%",loot.goldRate);CdText(tempStr,875,919,1.35f,RIGHT,COLOR_WHITE);
-        DrawWin3(WP_BLUE_X,WP_BLUE_Y,WP_BLUE_W,WP_BLUE_H,WP_BLUE_CAP,Loc(176),LocY(984),738*sCdU,58*sCdU,sCdU);
-        CdText(u8"상세 확률표 보기",545,996,1.7f,CENTER,COLOR_WHITE);
-        SetRectPoint(Loc(176),LocY(984),738*sCdU,58*sCdU,TOUCH_FUNC_SHOP_GACHA_RATES);
+        DrawUiButton(Loc(176),LocY(984),738*sCdU,58*sCdU,u8"상세 확률표 보기",TOUCH_FUNC_SHOP_GACHA_RATES);
 
 	}
 	else {
@@ -7198,14 +7131,8 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 
 	//가격은 버튼 위에 따로 두고, 동료 강화창과 같은 노란 버튼을 쓴다.
 	SetFontColor(COLOR_WHITE);
-	DrawPixelPanel((int)(x+6*zoom),(int)by,(int)(w-12*zoom),(int)bh,0x164A5B,0xC49D4D);
-	SetFontColor(canTouch ? COLOR_WHITE : COLOR_GREY);
-	FittedTextStrSolid(price, (int)(x + w / 2), (int)(by - 5.0f * zoom), (int)(w - 24.0f * zoom), (int)(bh - 8.0f * zoom), zoom, CENTER, false);
-	SetFontColor(COLOR_WHITE);
-
-	if (canTouch)
-		SetRectPoint(x + 6.0f * zoom, by, w - 12.0f * zoom, bh,
-			TOUCH_FUNC_SHOP_IAP + product);
+	UiButtonStyle priceStyle;priceStyle.fill=RaisedButton::Blue;
+	DrawUiButton((int)(x+6*zoom),(int)by,(int)(w-12*zoom),(int)bh,price,TOUCH_FUNC_SHOP_IAP+product,false,canTouch,priceStyle);
 }
 
 //코인으로 사는 상자 한 칸.
@@ -7277,7 +7204,8 @@ void ShopDraw(int x,int y,float zoom)
 	const bool rates=ShopRatesScroll::active;
 	const int ratesY=scY[MENU_SHOP],ratesLimit=scT[MENU_SHOP];
 	if(rates){scY[MENU_SHOP]=ShopRatesScroll::shopY;scT[MENU_SHOP]=ShopRatesScroll::shopLimit;}
-	if(drawHandle==MD_LOBBY) y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
+	// Keep full-page rows at their final width during the popup entrance.
+	if(drawHandle==MD_LOBBY){x=xOffset;zoom=1.f;y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;}
 	const int width=(int)(DX*zoom),height=(int)(y*zoom);
 	ResetRectPoint();DrawPixelPanel(x,y,width,height);
 	DrawMenuReferencePanel(x,y,width,(int)(58*zoom),0,0x10383D,0x49777A);

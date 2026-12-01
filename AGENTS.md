@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-01): every button must render through `DrawUiActionButton` in `UiButtonControls.inc`. Use its three content types: text; icon plus text/amount; or a left action icon and a right cost icon plus amount. Action names belong above icon buttons. Pass the fill color and enabled state to this renderer; it owns pressed offsets, true grayscale for disabled frame/icons/text, and input registration. `DrawUiButton` / `DrawUiButtonIcon` are compatibility adapters to the same renderer. Do not draw a frame, icon, caption or disabled tint separately in a screen. Icon painter callbacks draw artwork only. Preserve the authored lobby-navigation artwork through the renderer's navigation surface and the red popup X through its close surface. Interactive content cards and scene objects are not button surfaces. Run `python tools/ui/check_button_contract.py` after button changes.
+
 - User terminology (2026-11-30): "마왕의 심장" always means the existing C122.png / CMF_NPC_HEART entity: angular black/silver armor and a red central core. Use that identity for all artwork, turret, power-source and animation requests. Do not reinterpret it as an anatomical heart, a generic reactor or a new unrelated design.
 
 - User direction (2026-11-29): ultra-simple retro UI. Flat solid panels, thin pixel lines, minimal decoration. Color accents and detail belong to characters, monsters and content, with the castle as the maximum complexity reference.

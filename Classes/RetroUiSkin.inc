@@ -21,15 +21,6 @@ void DrawUiRetroSurface(int x,int top,int w,int h,bool selected,bool enabled){
  if(selected&&h>6*p)MemRect(x+3*p,top-3*p,2*p,h-6*p,0x8DB8AE);SetColor(color);
 }
 void DrawUiPopupClose(int x,int top,int size){
- if(size<=0)return;
- const int color=baseColor;
- const int cell=std::max(1,size/12),extent=9*cell;
- const int left=x+(size-extent)/2,upper=top-(size-extent)/2;
- SetColor(0);
- // Solid stepped diagonals stay legible without a font or image asset.
- for(int row=0;row<9;++row)for(int col=0;col<9;++col){
-  if(std::abs(row-col)<=1||std::abs(row+col-8)<=1)
-   MemRect(left+col*cell,upper-row*cell,cell,cell,0xE85454);
- }
- SetColor(color);
+ UiAction::Button ui;ui.surface=UiAction::PopupClose;
+ DrawUiActionButton(x,top,size,size,ui);
 }

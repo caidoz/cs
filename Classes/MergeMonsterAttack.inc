@@ -21,6 +21,10 @@ void beginEnemyTurn(){
             if(p.index>=0)statusFrames(cmf,p.attack,motion,nullptr);
             if(motion.empty())statusFrames(cmf,enemyAttackPattern[npc*ATTACKPATTERNTOTALDATASIZE],motion,nullptr);
             if(motion.empty())motion.push_back(crewPos[npc*5]);
+            if(NativeRig::species(npc)==ENEMY_MACHINE){
+                motion.clear();for(int f=0;f<32;++f)motion.push_back(PO_C25_A0_L+f/4);
+                if(weapon==0){enemyTurn.walk.assign(24,PO_C25_W0_L);enemyTurn.back=enemyTurn.walk;enemyTurn.rest.assign(16,PO_C25_W0_L);enemyTurn.walkDistance.clear();for(int f=0;f<=24;++f)enemyTurn.walkDistance.push_back((float)f);}
+            }
             enemyTurn.weaponStarts.push_back((int)enemyTurn.motion.size());
             enemyTurn.impacts.push_back((int)enemyTurn.motion.size()+(int)motion.size()/2);
             enemyTurn.motion.insert(enemyTurn.motion.end(),motion.begin(),motion.end());

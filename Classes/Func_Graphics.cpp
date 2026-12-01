@@ -1,4 +1,4 @@
-﻿#include "Core.h"
+#include "Core.h"
 #include "TitleLobbyMotion.h"
 #include "AccountLevelModel.h"
 #include "GameSfx.h"
@@ -2521,6 +2521,11 @@ void MemRectRound(int x, int y, int w, int h, int fillCol, int empty)
 
 void DrawFrame(int x, int y, int w, int h, int type)
 {
+ // Legacy frame IDs are adapters too; never keep a second button skin here.
+ if(type==FRAME_BUTTON||type==FRAME_CHOICEBUTTON||type==FRAME_CHOICEBUTTON2||type==FRAME_CHOICEBUTTON_BEIGE){
+  UiAction::Button b;b.selected=type==FRAME_CHOICEBUTTON_BEIGE;b.fill=b.selected?RaisedButton::Yellow:RaisedButton::Blue;
+  DrawUiActionButton(x,y,w,h,b);return;
+ }
  if((type==FRAME_NORMAL||type==FRAME_MENUWIN||type==FRAME_MENUWIN_QUICK||type==FRAME_MENUWIN_INFO||type==FRAME_MENUDAILY||type==FRAME_GAMEOVER||type==FRAME_SHOPBALLOON||type==FRAME_TALKWIN||type==FRAME_ANIINFO||type==FRAME_INFO||type==FRAME_NOFRAME)&&w>200&&h>120){DrawUiPopupFrame(x,y,w,h);return;}
 
 	// All shared menu windows/buttons use the same dimensional skin.
@@ -5516,52 +5521,11 @@ void DrawStar(int icon, int x, int y, int cnt, int curMax, int max, int align, b
 }
 
 
-void DrawHeartButton(int cnt, int x, int y, float zoom, bool ani, bool betFrame)
-{
-	float GOLDALPHAZOOM = 0.4f;
-
-	//하트버튼
-	float width = (float)(ITEMICONSIZE + 2 * _2X) * zoom + GetGoldNumDx(cnt, PLUS, false, false, zoom * GOLDALPHAZOOM);
-
-	if (width == 0)
-		return;
-
-	DrawIcon(ICON_HEART, xOffset + x + (float)6 * _2X * zoom, y, 1.8f * zoom, (ani == true ? itemColor[robin.playtime % 10] : COLOR_WHITE), false, false, 1.0f * zoom);
-	DrawGoldNum(cnt, xOffset + x + (float)(6 * _2X + ITEMICONSIZE * 1.6f / 2) * zoom, y - (float)5 * _2X * zoom, CENTER, false, false, false, 0.8f * zoom);
-
-	//��ų�� ������ �׷��ִ°�
-	//Test Setting
-
-	//Bet�϶��?����
-	//등급과 robin.bet을 비교해서 해당 공격이 등장할지 확인한다.
-	//���� ���?��ų������ 0�̸� �ٷ� �����?�� �ְ�,
-	//��ų������ 1�̸� ��Ʈ�� 3�̻� �����ؾ� �����?�� �ִ�.
-	//��ų�����?����
-	//�׷��� ���� ���� �ִ� ��ų�׷��̵�(GRADE_NORMAL,....) �̰� ������ �Ѵ�.
-	//그리고 뜬금포지만 골드를 어떻게 내려줄거냐.
-	//���?ü�¿� �����ϸ� �ָ��ؼ� �⺻������ �˿� � �� ȹ���ϴ� ���?�ھ��ְ�, ���ݷ°� ���ȹ��?���?�����ؾ� �ɵ�
-	//�׷��� 1Ÿ�� 
-
-	if (betFrame)
-		if (robin.heart > 1 && ani == true) {
-			zoom = zoom * 0.8f;
-			//�ִ� bet�̸� �ִ밪�ΰ� ǥ�����ְ�
-			if (IsMaxBet() == true) {
-				DrawFrame(xOffset + x, y + (float)20 * _2X * zoom + 8 - Abs(frame / MOTIONDIV % 8 - 4), (float)60 * _2X * zoom, (float)20 * _2X * zoom, FRAME_SHOPBALLOON);
-				DrawIcon(ICON_HEART, xOffset + x - (float)(- 2 * _2X) * zoom, y + (float)(20 * _2X - 2 * _2X) * zoom + 8 - Abs(frame / MOTIONDIV % 8 - 4), 1.0f * zoom, false, false, false, true);
-				DrawGoldAlpha(xOffset + x + (float)( + 4 * _2X + ITEMICONSIZE) * zoom, y + (float)(20 * _2X - 4 * _2X) * zoom + 8 - Abs(frame / MOTIONDIV % 8 - 4), ALPHA_MAX, FONT_GOLD_LARGE, 0.5f * zoom, LEFT, false, false);
-			}
-			else {
-				DrawFrame(xOffset + x, y + (float)20 * _2X * zoom + 8 - Abs(frame / MOTIONDIV % 8 - 4), (float)42 * _2X * zoom, (float)20 * _2X * zoom, FRAME_SHOPBALLOON);
-				DrawIcon(ICON_HEART, xOffset + x + (float)(2 * _2X) * zoom, y + (float)(20 * _2X - 2 * _2X) * zoom + 8 - Abs(frame / MOTIONDIV % 8 - 4), 1.0f * zoom, false, false, false, true);
-				DrawGoldAlpha(xOffset + x + (float)(4 * _2X + ITEMICONSIZE) * zoom, y + (float)(20 * _2X - 4 * _2X) * zoom + 8 - Abs(frame / MOTIONDIV % 8 - 4), ALPHA_UP, FONT_GOLD_LARGE, 0.5f * zoom, LEFT, false, false);
-			}
-
-			DrawHand(x - (float)4 * _2X * zoom, y + (float)4 * _2X * zoom, robin.playtime / MOTIONDIV, 1.5f * zoom);
-		}
-
+void DrawHeartButton(int cnt,int x,int y,float zoom,bool ani,bool betFrame){
+ char number[32];std::snprintf(number,sizeof(number),"%d",cnt);
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.primary.image=ICON_HEART;ui.text=number;ui.iconSize=32;
+ DrawUiActionButton(xOffset+x,y,(int)(104*zoom),(int)(52*zoom),ui);
 }
-
 
 void JoyStickDraw(int cnt, int x, int y, float joyDx, float joyDy, float joyPower, float zoom, bool ani, bool betFrame, int downFrame)
 {
@@ -5610,76 +5574,16 @@ void JoyStickDraw(int cnt, int x, int y, float joyDx, float joyDy, float joyPowe
 		PLAYBUTTON_IMG);
 }
 
-void DrawJumpButton(int cnt, int x, int y, float zoom, bool ani, bool betFrame, int downFrame)
-{
-	float GOLDALPHAZOOM = 0.4f;
-	int MAXPUSHDOWN = 12;
-	int i;
-
-	//하트버튼
-	float width = (float)(ITEMICONSIZE + 2 * _2X) * zoom + GetGoldNumDx(cnt, PLUS, false, false, zoom * GOLDALPHAZOOM);
-
-	if (ani == true) {
-		SetColor(itemColor[frame % 10]);
-
-		for (i = 0; i < 4; i++) {
-			DrawImage(192 / 2, 69, 0, 70, x + (float)solidPosition[2 * i + 0] * zoom, y + (float)solidPosition[2 * i + 1] * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-			DrawImage(192 / 2, 69, 192 / 2, 70, x + (float)solidPosition[2 * i + 0] * zoom, y + (float)solidPosition[2 * i + 1] * zoom, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-
-		}
-
-		SetColor(false);
-	}
-	DrawImage(192 / 2, 69, 0, 70, x, y - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-	DrawImage(192 / 2, 69, 192 / 2, 70, x, y, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-
-	ShadowImage(24 * _2X, 16 * _2X, 1 * _2X, 1 * _2X, x + (float)(192 / 2 * 0.8f - 24 * _2X) / 2 * zoom, y - (float)2.0f * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, SHADOW_IMG, zoom);
-	
-	if (ao[PLAYER].equip[EQUIP_BOOTS].type)
-		DrawIcon(GetItemIcon(ao[PLAYER].equip[EQUIP_BOOTS].type, ao[PLAYER].equip[EQUIP_BOOTS].detail, ao[PLAYER].equip[EQUIP_BOOTS].grade), x + (float)(192 / 2 * 0.8f - ITEMICONSIZE * 0.8f) / 2 * zoom, y - (float)2.0f * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, 0.8f * zoom, COLOR_BROWN, false, false, 2.0f * zoom);
-	else
-		DrawIcon(GetItemIcon(ITEM_BOOTS, 0, GRADE_NORMAL), x + (float)(192 / 2 * 0.8f - ITEMICONSIZE * 0.8f) / 2 * zoom, y - (float)2.0f * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, 0.8f * zoom, COLOR_BROWN, false, false, 2.0f * zoom);
-
-	if (ani == true) {
-		DrawHand(x - (float)4 * _2X * zoom, y + (float)4 * _2X * zoom, robin.playtime / MOTIONDIV, 1.2f * zoom);
-	}
-
+void DrawJumpButton(int cnt,int x,int y,float zoom,bool ani,bool betFrame,int downFrame){
+ UiAction::Button ui;ui.text=u8"\uC810\uD504";ui.fill=RaisedButton::Blue;ui.pressed=downFrame>0;
+ DrawUiActionButton(x,y,(int)(77*zoom),(int)(55*zoom),ui);
+}
+void DrawAttackButton(int cnt,int x,int y,float zoom,bool ani,bool betFrame,int downFrame){
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.primary.image=GetItemIcon(ao[PLAYER].equip[EQUIP_WEAPON].type,ao[PLAYER].equip[EQUIP_WEAPON].detail,ao[PLAYER].equip[EQUIP_WEAPON].grade);
+ ui.fill=RaisedButton::Green;ui.pressed=downFrame>0;
+ DrawUiActionButton(x,y,(int)(77*zoom),(int)(55*zoom),ui);
 }
 
-void DrawAttackButton(int cnt, int x, int y, float zoom, bool ani, bool betFrame, int downFrame)
-{
-	float GOLDALPHAZOOM = 0.4f;
-	int MAXPUSHDOWN = 12;
-	int i;
-
-	//하트버튼
-	float width = (float)(ITEMICONSIZE + 2 * _2X) * zoom + GetGoldNumDx(cnt, PLUS, false, false, zoom * GOLDALPHAZOOM);
-
-	if (ani == true) {
-		SetColor(itemColor[frame % 10]);
-
-		for (i = 0; i < 4; i++) {
-			DrawImage(192 / 2, 69, 0, 0, x + (float)solidPosition[2 * i + 0] * zoom, y + (float)solidPosition[2 * i + 1] * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-			DrawImage(192 / 2, 69, 192 / 2, 0, x + (float)solidPosition[2 * i + 0] * zoom, y + (float)solidPosition[2 * i + 1] * zoom, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-
-		}
-
-		SetColor(false);
-	}
-	DrawImage(192 / 2, 69, 0, 0, x, y - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-	DrawImage(192 / 2, 69, 192 / 2, 0, x, y, false, false, false, false, false, 0.8f * zoom, sprite[PLAYBUTTON_IMG], PLAYBUTTON_IMG);
-
-	ShadowImage(24 * _2X, 16 * _2X, 1 * _2X, 1 * _2X, x + (float)(192 / 2 * 0.8f - 24 * _2X) / 2 * zoom, y - (float)2.0f * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, SHADOW_IMG, zoom);
-	DrawIcon(GetItemIcon(ao[PLAYER].equip[EQUIP_WEAPON].type, ao[PLAYER].equip[EQUIP_WEAPON].detail, ao[PLAYER].equip[EQUIP_WEAPON].grade), x + (float)(192 / 2 * 0.8f - ITEMICONSIZE * 0.8f) / 2 * zoom, y - (float)2.0f * zoom - (float)Min(MAXPUSHDOWN, downFrame) * zoom * 0.8f, 0.8f * zoom, COLOR_BROWN, false, false, 2.0f * zoom);
-
-
-	if (ani == true) {
-		DrawHand(x - (float)4 * _2X * zoom, y + (float)4 * _2X * zoom, robin.playtime / MOTIONDIV, 1.2f * zoom);
-	}
-
-}
-
-//현재 최대 맥스 
 int GetMaxShield(void)
 {
 	return MAXSHIELD;

@@ -325,9 +325,10 @@ void drawCardFace(int i,int drop){
     const int left=art.x+art.w+(int)(2*s),room=card.x+card.w-(int)(5*s)-left,cx=left+room/2;
     buttonBoxText(itemName(item),cx,card.y-(int)(9*s),room,item.owned?0xFFF4DC:0xFFE27A);
     SetFontColor(0x9FD8F0);FittedTextStrSolid(itemEffect(item).c_str(),cx,card.y-(int)(35*s),room,(int)(18*s),.68f*s,CENTER,true);
-    DrawUiRaisedButton(price.x,price.y,price.w,price.h,RaisedButton::Green,buy);
-    portraitGlyph(6,{price.x+(int)(26*s),price.y-(int)(3*s),(int)(21*s),(int)(23*s)});
-    outlinedNum(shop.price(item),price.x+price.w/2+(int)(16*s),price.y-(int)(6*s),CENTER,.74f*s);
+    UiAction::Button buyButton;buyButton.content=UiAction::IconText;buyButton.fill=RaisedButton::Green;buyButton.enabled=buy;buyButton.iconSize=24;
+    buyButton.primary.paint=[](int x,int top,int n,int){portraitGlyph(6,{x,top,n,n});};
+    char priceText[32];std::snprintf(priceText,sizeof(priceText),"%lld",(long long)shop.price(item));buyButton.text=priceText;
+    DrawUiActionButton(price.x,price.y,price.w,price.h,buyButton);
     //미획득 표는 칸 윗변에 걸친 작은 딱지다.
     if(!item.owned){
         const Box tag={card.x+card.w-(int)(52*s),card.y+(int)(7*s),(int)(46*s),(int)(15*s)};
@@ -715,11 +716,12 @@ void drawShop(){
     SetFontColor(0xFFE08A);FittedTextStrSolid(text,g.x+g.w-(int)(54*s),g.y-(int)(30*s),(int)(92*s),(int)(18*s),.66f*s,CENTER,true);
     //다시 돌리기.
     const Box again=rerollBox();const bool can=shop.coins>=shop.rerollCost()&&landed(2);
-    DrawUiRaisedButton(again.x,again.y,again.w,again.h,RaisedButton::Yellow,can);
-    portraitCog({again.x+(int)(14*s),again.y-(int)(8*s),(int)(34*s),(int)(34*s)},gearAngle);
-    buttonText(u8"다시 돌리기",again.x+(int)(132*s),again.y-(int)(13*s),.48f);
-    portraitGlyph(6,{again.x+again.w-(int)(94*s),again.y-(int)(11*s),(int)(26*s),(int)(28*s)});
-    outlinedNum(shop.rerollCost(),again.x+again.w-(int)(40*s),again.y-(int)(15*s),CENTER,.9f*s);
+    UiAction::Button reroll;reroll.content=UiAction::SplitIcons;reroll.fill=RaisedButton::Yellow;reroll.enabled=can;reroll.iconSize=34;
+    reroll.title=u8"\uB2E4\uC2DC \uB3CC\uB9AC\uAE30";reroll.titleAlign=UiAction::TitleRight;reroll.titleZoom=.8f;
+    reroll.primary.paint=[](int x,int top,int n,int){portraitCog({x,top,n,n},gearAngle);};
+    reroll.secondary.paint=[](int x,int top,int n,int){portraitGlyph(6,{x,top,n,n});};
+    char costText[32];std::snprintf(costText,sizeof(costText),"%lld",(long long)shop.rerollCost());reroll.text=costText;
+    DrawUiActionButton(again.x,again.y,again.w,again.h,reroll);
     drawFlips();
 }
 //상점 터치: 10~12 = 사기(구매 칸·릴), 13 = 다시 돌리기. 리스트는 listTouch 가 따로 받는다.

@@ -1,4 +1,4 @@
-﻿// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
+// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
 // Included inside Func_MergeRoulette.cpp's private presentation namespace.
 //
 //로비 오른쪽의 우주 회오리·보스 배지로 들어간다. 성은 실내가 열린 채 서고, 보유 동료는 방에 멈춰 서서 저마다의
@@ -12,8 +12,8 @@ struct Member {
     std::vector<int> attack;
 };
 std::vector<Member> members;   //state.fighters 와 같은 순서
-struct Look {int npc=0,cmf=-1;float zoom=1;};
-Look bossLook,minionLook[4];
+struct Look {int npc=0,cmf=-1;float zoom=1;bool bug=false;};
+Look bossLook,minionLook[4],bugLook;
 struct EnemyFx {float hurt=0,strike=0;long long pending=0;};
 std::map<int,EnemyFx> enemyFx;
 struct Corpse {Look look;float x=0;int age=0;bool boss=false;int floor=0,shift=0;};
@@ -58,27 +58,27 @@ void drawLobbyButton(){
     if(!lobbyAllowed())return;
     const float s=scale();const Box b=lobbyBox();
     const int lift=lobbyFinger>=0?(int)(3*s):0;
-    const int cx=b.x+b.w/2,cy=b.y-(int)(34*s)-lift;
-    // Restore DayBarDraw's original space-area vortex, without a UI frame.
-    const int portal=MAP_OBJ_IMG+18;if(!sprite[portal])LoadImg(portal);
-    DrawNeutral(OBJ_BLACKHOLE0+(ticks/6)%15,cx,cy,0,64.f*s/(48*_2X));
-    const int region=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
-    const int npc=kRegionRoster[region].boss[2],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
-    if(cmf>=0&&cmf<MAXCMF){
+    const long long now=(long long)std::time(nullptr),period=BossRaidRules::PeriodDays*86400LL;
+    const long long remaining=period-now%period;checkSave();
+    char text[96];
+    if(savePending)std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4 \uC2B5\uACA9\n\uC774\uC5B4 \uC2F8\uC6B0\uAE30");
+    else std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4 \uC2B5\uACA9\n%d\uC77C %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
+    UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=text;ui.iconSize=64;ui.textZoom=.58f;
+    ui.primary.tag=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
+    ui.primary.paint=[](int x,int top,int size,int region){
+     const float s=size/64.f;const int cx=x+size/2,cy=top-size/2;
+     const int portal=MAP_OBJ_IMG+18;if(!sprite[portal])LoadImg(portal);
+     DrawNeutral(OBJ_BLACKHOLE0+(ticks/6)%15,cx,cy,0,64.f*s/(48*_2X));
+     const int npc=kRegionRoster[region].boss[2],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+     if(cmf>=0&&cmf<MAXCMF){
       if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
       const int motion=crewPos[npc*5]+(ticks/10)%std::max(1,(int)crewPos[npc*5+1]);
       const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
       const float zoom=std::min(48.f*s/std::max(1,(int)bounds[2]),50.f*s/std::max(1,(int)bounds[3]));
       DrawCmfDetail(cmf,motion,cx,cy,LEFT,zoom,0,true);
-    }
-    buttonBoxText(u8"보스 습격",cx,b.y-(int)(66*s)-lift,b.w,0xFFF2D8);
-    // Countdown to the next real three-day cycle; test access does not replace it with "now".
-    const long long now=(long long)std::time(nullptr),period=BossRaidRules::PeriodDays*86400LL;
-    const long long remaining=period-now%period;
-    char text[48];std::snprintf(text,sizeof(text),u8"%d일 %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
-    //중단한 전투가 있으면 남은 날 대신 알린다.
-    checkSave();
-    label(savePending?u8"이어 싸우기":text,cx,b.y-(int)(84*s)-lift,.38f,savePending?0x8CFF9E:0xE8C76C);
+     }
+    };
+    DrawUiActionButton(b.x,b.y-lift,b.w,(int)(110*s),ui);
 }
 
 //---- 들어가기 ----
@@ -163,7 +163,18 @@ Look battleLook(int type,bool boss){
  const auto& profile=raidMotionProfile(v.npc);
  const auto* body=cmfMotionImgSize[v.cmf]+profile.idle*4;
  v.zoom=actorZoom()*.75f;   //졸병은 히어로보다 한 단 작게
- if(boss)v.zoom=std::max(actorZoom()*2.f,260*scale()/std::max(1,(int)body[3]));
+ // A multipart core is only one small piece, not the whole boss silhouette.
+ // Fitting that core to 260px enlarged C43/C48 to several screen heights.
+ if(boss){
+  v.zoom=std::max(actorZoom()*2.f,260*scale()/std::max(1,(int)body[3]));
+  if(NativeRig::special(v.npc)){
+   // These room-scale CMFs are assembled from several separately anchored
+   // objects. Normalize the entire creature, rather than enlarging its tiny core.
+   // Keep it visibly larger than the hero and readable above the shop on short screens.
+   const float height=std::max(160*scale(),std::min(400*scale(),DY-ground-120*scale()));
+   v.zoom=std::min(actorZoom()*2.f,height/std::max(profile.height,profile.width*.55f));
+  }
+ }
  return v;
 }
 bool raidPaused=false;   //첫 안내가 떠 있는 동안 전투를 멈춘다
@@ -175,7 +186,7 @@ int cannonShot=-1,cannonTarget=-1;float cannonX=0,cannonY=0;
 bool raidBossStands(int npc){
  if(npc<TOTALCHAR)return false;
  const int base=TOTALCHAR+(npc-TOTALCHAR)%51;
- return base==ENEMY_BAHAMUT||base==ENEMY_MACHINE;
+ return base==ENEMY_BAHAMUT;
 }
 #include "MergeBossRaidShop.inc"
 #include "MergeBossRaidHeroes.inc"
@@ -219,6 +230,8 @@ void start(bool resume=false){
     syncMembers();
     setupHeroes();
     bossLook=battleLook(kRegionRoster[region].boss[2],true);
+    bugLook=bossLook;bugLook.zoom=actorZoom()*.75f;bugLook.bug=true;
+    state.summonerNpc=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook.npc:-1;
     for(int i=0;i<4;++i)minionLook[i]=battleLook(raidMinionType(region,i),false);
     if(raidBossStands(bossLook.npc))state.holdBoss();
     armCannon();resetCannon();raidCamera=0;cameraFinger=-1;
@@ -242,7 +255,7 @@ void close(bool keep=false){
 void suspend(){if(open)writeSave();}
 
 //---- 적의 몸 ----
-const Look& lookOf(const BossRaid::Enemy& e){return e.boss?bossLook:minionLook[std::max(0,std::min(3,e.look))];}
+const Look& lookOf(const BossRaid::Enemy& e){return e.boss?bossLook:e.look==4?bugLook:minionLook[std::max(0,std::min(3,e.look))];}
 int enemyLaneLift(const BossRaid::Enemy&){return 0;} // Logical attack queues share the side-view floor.
 int enemyLaneShift(const BossRaid::Enemy& e){return 0;}
 //몸통 한가운데의 화면 x. 걷는 보스는 화면 밖에서 성에 앞면이 닿는 곳까지 규칙 좌표에 비례해 온다.
@@ -266,6 +279,7 @@ int enemyCenter(const Look& v,bool boss,float x){
 }
 int enemyHeight(const Look& v){
     if(v.cmf<0)return (int)(50*scale());
+    if(v.bug)return std::max(10,(int)(cmfMotionImgSize[v.cmf][PO_C50_BUG0*4+3]*v.zoom));
     return std::max(10,(int)(raidMotionProfile(v.npc).height*v.zoom));
 }
 bool targetPoint(int id,float& x,float& y){
@@ -365,7 +379,7 @@ void handle(const BossRaid::Event& ev){
         const auto fx=enemyFx.find(ev.target);
         const bool boss=ev.amount!=0;
         const float x=seen!=enemySeen.end()?seen->second.x:boss?BossRaidRules::BossStandX:.5f;
-        const Look look=boss?bossLook:minionLook[seen!=enemySeen.end()?std::max(0,std::min(3,seen->second.look)):0];
+        const Look look=boss?bossLook:seen!=enemySeen.end()&&seen->second.look==4?bugLook:minionLook[seen!=enemySeen.end()?std::max(0,std::min(3,seen->second.look)):0];
         BossRaid::Enemy dead;dead.id=ev.target;dead.boss=boss;dead.lane=seen!=enemySeen.end()?seen->second.lane:0;
         corpses.push_back({look,x,0,boss,enemyLaneLift(dead),enemyLaneShift(dead)});
         dropCoins(std::min((float)enemyCenter(look,boss,x),DX-20*s),ground+enemyHeight(look)*.5f,shop.value(ev),2);
@@ -456,8 +470,11 @@ void advance(float dt){
 
 //---- 그리기 ----
 bool resultShown(){return state.over()&&resultAge>=1.2f;}
-void drawEnemy(const Look& v,int motion,int center,float alpha,int lift,int floorLift=0,int headMotion=-1){
+void drawEnemy(const Look& v,int motion,int center,float alpha,int lift,int floorLift=0,int headMotion=-1,float seconds=-1,float phase=-1,int pattern=0,float health=1.f){
     if(v.cmf<0)return;
+    if(v.bug){const int m=PO_C50_BUG0+((int)((seconds>=0?seconds:state.time)*8)%2);const auto* b=cmfMotionImgSize[v.cmf]+m*4;
+        SetAlpha(std::max(0,std::min(32,(int)(32*alpha))));drawDeckShadow(v.cmf,center,floorY(),v.zoom);
+        DrawCmfDetail(v.cmf,m,center-(int)((b[0]+b[2]*.5f)*v.zoom),floorY()+lift,LEFT,v.zoom,false,false);SetAlpha(32);return;}
     if(motion<0||motion>=cmf_m_cnt[v.cmf])motion=crewPos[v.npc*5];
     const auto& profile=raidMotionProfile(v.npc);
     const auto* b=cmfMotionImgSize[v.cmf]+profile.idle*4;
@@ -467,17 +484,11 @@ void drawEnemy(const Look& v,int motion,int center,float alpha,int lift,int floo
     // plane explicitly, including crouching / downward attack frames.
     const auto anchor=profile.cinematic?raidHumanoidAnchor(v.cmf,motion,b):std::pair<float,float>{b[0]+b[2]*.5f,(float)(current[1]+current[3])};
     const int floorCorrection=(int)(std::max(0.f,anchor.second)*v.zoom);
-    const int x=center-(int)(anchor.first*v.zoom),y=floorY()+lift+floorCorrection;
+    float left,right,top,bottom;NativeRig::bounds(v.npc,v.cmf,left,right,top,bottom);
+    const int x=center-(int)(anchor.first*v.zoom),y=floorY()+lift+(NativeRig::special(v.npc)?(int)(-bottom*v.zoom):floorCorrection);
     SetAlpha(std::max(0,std::min(32,(int)(32*alpha))));
     drawDeckShadow(v.cmf,center,floorY(),v.zoom);
-    DrawCmfDetail(v.cmf,motion,x,y,LEFT,v.zoom,false,false);
-    if(profile.segmented){
-      const auto neck=raidReadClip(v.cmf,BAHAMUT_NECK,profile.idle);
-      const int neckMotion=neck.frames.empty()?profile.idle:neck.frames.front().motion;
-      for(int part=0;part<3;++part)DrawCmfDetail(v.cmf,neckMotion,x-(int)((11+14/(part+1))*_2X*v.zoom),y+(int)((45+15*part)*_2X*v.zoom),LEFT,v.zoom,0,false);
-      if(headMotion<0){const auto head=raidReadClip(v.cmf,BAHAMUT_HEAD_NEUTRAL,profile.idle);headMotion=head.frames.empty()?profile.idle:head.frames.front().motion;}
-      DrawCmfDetail(v.cmf,headMotion,x-(int)(45*_2X*v.zoom),y+(int)(98*_2X*v.zoom),LEFT,v.zoom,0,false);
-    }
+    NativeRig::draw(v.npc,v.cmf,motion,x,y,LEFT,v.zoom,seconds>=0?seconds:state.time,phase,pattern,health);
     SetAlpha(32);
 }
 void drawEnemies(){
@@ -498,7 +509,13 @@ void drawEnemies(){
         const int center=enemyCenter(v,e->boss,e->x)+enemyLaneShift(*e)+(int)pose.shift+(hurt>0&&!e->boss?(int)(std::sin(hurt*80)*3*s):0);
         if(hurt>0)SetColor(0xFFB0A0);
         else if(e->boss&&e->windup>0&&(ticks/5)%2)SetColor(0xFF8070);
-        drawEnemy(v,pose.motion,center,1.f,(int)pose.lift,enemyLaneLift(*e),pose.headMotion);
+        const float phase=e->windup>0?1-e->windup/(e->boss?BossRaidRules::BossWindup:BossRaidRules::MinionWindup):-1;
+        if(e->look==4&&!e->boss){
+            const int motion=PO_C50_BUG0+((int)(e->age*8)%2);
+            drawDeckShadow(v.cmf,center,floorY(),v.zoom);
+            const auto* b=cmfMotionImgSize[v.cmf]+motion*4;
+            DrawCmfDetail(v.cmf,motion,center-(int)((b[0]+b[2]*.5f)*v.zoom),floorY(),LEFT,v.zoom,false,false);
+        }else drawEnemy(v,pose.motion,center,1.f,(int)pose.lift,enemyLaneLift(*e),pose.headMotion,e->age,phase,std::max(0,pose.pattern),(float)(e->hp/(double)e->maxHp));
         SetColor(0);
         if(!e->boss&&e->hp<e->maxHp){
             const int w=(int)(26*s),top=ground+enemyLaneLift(*e)+enemyHeight(v)+(int)(8*s);
@@ -626,9 +643,7 @@ void drawBars(){
     boxLabel(title,(DX-(int)(60*s))/2,DY-(int)(14*s),DX-(int)(110*s),angry?0xFF8A72:0xFFE9B3);
     portraitStat({(int)(30*s),DY-(int)(62*s),DX-(int)(54*s),(int)(48*s)},2,bossHp,boss?bossMax:keptMax,true);
     const Box out=exitBox();
-    DrawUiRaisedButton(out.x,out.y,out.w,out.h,RaisedButton::Blue);
-    mergeRect(out.x+(int)(13*s),out.y-(int)(11*s),(int)(5*s),(int)(18*s),0xF5ECD6);
-    mergeRect(out.x+(int)(24*s),out.y-(int)(11*s),(int)(5*s),(int)(18*s),0xF5ECD6);
+    DrawUiButton(out.x,out.y,out.w,out.h,"II",0);
     const int top=ground-(int)(42*s),h=(int)(48*s),w=DX/2-(int)(36*s);
     portraitStat({(int)(24*s),top,w,h},3,state.castle,state.castleMax,false);
     //히어로 셋의 체력은 오른쪽 절반을 셋으로 나눈다.

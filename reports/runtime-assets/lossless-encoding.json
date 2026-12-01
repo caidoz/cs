@@ -1,8 +1,8 @@
 {
-  "original_bytes": 261757465,
-  "optimized_bytes": 181174078,
-  "saved_bytes": 80583387,
-  "converted_files": 1656,
+  "original_bytes": 261779643,
+  "optimized_bytes": 181192646,
+  "saved_bytes": 80586997,
+  "converted_files": 1657,
   "all_rgba_exact": true,
   "images": [
     {
@@ -21507,6 +21507,22 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/lobby_nav_adventure.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "02022407763265c32cfdf7e448c715bbedb18c864223dc37a5403bd6aef3d5f7",
+      "encoded_sha256": "20b32219180ba0b4583018f31e265c69d4b791d99a5b1ffbdb3bf335d39c74a5",
+      "rgba_sha256": "21b3bc3a862aa9b9aedae3fde89a3a930b55fcc919c9ca01210e902ba4945c1f",
+      "size": [
+        128,
+        128
+      ],
+      "source_bytes": 22178,
+      "encoded_bytes": 18568,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/lobby_nav_castle.png",
       "selected_webp": true
     },
     {

@@ -1,0 +1,39 @@
+Castle Survivor lobby and monetization preview — 2026-12-01
+
+Lobby: primary battle costs 5 energy. Expedition is a secondary icon action,
+costs 10 energy and retains its separate preparation dialog. Castle collection
+shares the utility row. The region panel is text-only and compact. Siege uses
+the existing transparent castle icon; no social avatar is fabricated because
+the current opponent model has no connected social profile image.
+
+Daily supply resets at KST midnight using the existing server-adjusted game
+clock (its epoch is already midnight KST). No missed-day backfill. Daily free
+supply is 300 gold and 5 energy. Growth monthly adds 700 gold and 300 gems;
+energy monthly adds 10 energy. Both stack: 1,000 gold, 300 gems, 15 energy.
+Independent saved claim days permit premium top-up after claiming free supply,
+prevent duplicate claims, and make an expired pass fall back to the free track.
+The existing pass_growth_30 and pass_heart_30 server entitlements remain the
+authority; no purchase is fabricated, no instant premium grant is invented.
+Existing +20% combat gold / energy cap +50 and regeneration x2 remain.
+Existing passes are fixed 30-day entitlements, without automatic renewal.
+
+Display prices: starter 1,100 KRW; energy monthly 3,300 KRW; growth monthly
+5,500 KRW. Growth grants 9,000 gems over 30 daily claims, versus the standard
+6,000 gem bundle at 5,500 KRW, plus the gold and combat benefit. Starter is
+account-limited: the server's existing 2,000 gems and 300 energy, not the old
+placeholder description of 100 gems / 2,000 gold / 10 energy.
+
+All existing IAP price previews use IapPlannedKrwPrice in Config/IapConfig.h.
+Localized store metadata overrides the preview. Real purchases stay disabled
+until the existing store adapter and receipt-verification availability gates
+are satisfied. Future package proposals keep their visible KRW proposal price
+and art; they are not misrepresented as deliverable products. Gold exchanges
+and treasure chests retain their game-currency prices.
+
+Benchmarks checked on 2026-12-01 (Korean App Store listings):
+Seven Knights Idle: entry/event 1,500 KRW; monthly 9,900 KRW, returning monthly
+7,500 KRW. https://apps.apple.com/kr/app/id1658717149
+Clash Royale: low offers 1,500 / 3,000 / 4,400 / 6,000 KRW; Diamond Pass
+19,000 KRW. https://apps.apple.com/kr/app/id1053012308
+Our lower introductory/monthly ladder is a design choice, not a claim that
+their currency quantities or bonuses have the same value as ours.

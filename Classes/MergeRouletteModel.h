@@ -15,10 +15,11 @@
 #include "BoardModel.h"
 #include "MonsterPartsModel.h"
 #include "FieldBattleModel.h"
+#include "Def/EnemyDef.h"
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=17 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=18 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -112,7 +113,7 @@ struct Run {
     void beginField(long long monsterHp,long long bossHp,long long attack,int defenseBonusPct) {
         if(!field.active) {field.castleMax=field.castle=FieldBattle::State::castleFor(defenseBonusPct);}
         field.begin(wave,monsterHp,bossHp,attack);
-        enemyAttack=std::max(1LL,attack);monsterNpc=-1;dot=0;dotTurns=skipTurns=0;enemyGuard=enemyGuardMax=0;
+        enemyAttack=std::max(1LL,attack);monsterNpc=-1;monsterObjects.clear();dot=0;dotTurns=skipTurns=0;enemyGuard=enemyGuardMax=0;
         enemyMax=1;syncField();
     }
     Shape shape;
@@ -199,9 +200,17 @@ struct Run {
     int wave=0, stage=0, skipTurns=0, dotTurns=0, nextShot=0;
     long long enemyHp=330, enemyMax=330, dot=0, reward=0, damageDone=0;
     int monsterNpc=-1,monsterActionTurn=0,monsterStage=-1,monsterWave=-1;
+    struct DurableEnemy {long long hp=1,maxHp=1;int steps=0;};
+    std::vector<DurableEnemy> monsterObjects;
+    long long monsterHealth() const {long long total=enemyHp;for(const auto& e:monsterObjects)total+=e.hp;return total;}
+    void hurtMonster(long long damage){
+        for(auto& e:monsterObjects){const long long hit=std::min(std::max(0LL,damage),e.hp);e.hp-=hit;damage-=hit;}
+        monsterObjects.erase(std::remove_if(monsterObjects.begin(),monsterObjects.end(),[](const DurableEnemy& e){return e.hp<=0;}),monsterObjects.end());
+        enemyHp=std::max(0LL,enemyHp-std::max(0LL,damage));
+    }
     void configureMonster(int npc) {
         if(!MonsterParts::enemy(npc))npc=-1;
-        if(monsterNpc!=npc||monsterStage!=stage||monsterWave!=wave)monsterActionTurn=0;
+        if(monsterNpc!=npc||monsterStage!=stage||monsterWave!=wave){monsterActionTurn=0;monsterObjects.clear();}
         monsterNpc=npc;monsterStage=stage;monsterWave=wave;
     }
     MonsterParts::Loadout monsterLoadout() const {return MonsterParts::loadout(monsterNpc,wave);}
@@ -778,8 +787,8 @@ struct Run {
             for(auto& s:summons) { field.gridHit(s.damage); --s.summonTurns; }
             syncField();
         } else {
-            if(dotTurns>0) { enemyHp=std::max(0LL,enemyHp-dot); --dotTurns; }
-            for(auto& s:summons) { enemyHp=std::max(0LL,enemyHp-s.damage); --s.summonTurns; }
+            if(dotTurns>0) { hurtMonster(dot); --dotTurns; }
+            for(auto& s:summons) { hurtMonster(s.damage); --s.summonTurns; }
         }
         summons.erase(std::remove_if(summons.begin(),summons.end(),[](const Shot& s){return s.summonTurns<=0;}),summons.end());
         for(const Block& b:ordered())if(b.family!=Gloves)shots.push_back(evaluate(b,st,effects));
@@ -847,7 +856,7 @@ struct Run {
             enemyGuard-=guardHit; dmg-=guardHit/2;
         }
         const long long absorbed=std::min(enemyGuard,dmg);
-        enemyGuard-=absorbed; enemyHp=std::max(0LL,enemyHp-(dmg-absorbed));
+        enemyGuard-=absorbed; hurtMonster(dmg-absorbed);
         if(s.summonTurns>0) summons.push_back(s);
         return true;
     }
@@ -884,7 +893,10 @@ struct Run {
         const long long hit=counterHit();
         if(realVitals){const long long absorbed=monsterAbsorption();guard-=absorbed;lives=std::max(0LL,lives-(hit-absorbed));}
         else lives=std::max(0LL,lives-counterDamage());
-        if(monsterNpc>=0){enemyHp+=monsterHealing();++monsterActionTurn;}
+        if(monsterNpc>=0){enemyHp+=monsterHealing();++monsterActionTurn;
+            for(auto& e:monsterObjects)e.steps=std::min(3,e.steps+1);
+            if(3+(monsterNpc-3)%51==ENEMY_CASTLE_BOSS3&&monsterActionTurn%2==0&&monsterObjects.size()<3){DurableEnemy e;e.hp=e.maxHp=std::max(1LL,enemyMax/7);monsterObjects.push_back(e);}
+        }
     }
     bool counterattack() {
         if(!shouldCounterattack())return false;
@@ -940,7 +952,7 @@ struct Run {
             reward+=10LL*(stage+1)*(BossTier(wave)?10:1);
             if(++wave==WavesPerStage) {wave=0;++stage;lives=maxLives;guard=guardMax;}   //성을 넘기면 방어막도 다 찬다
             else chargeGuard();
-            monsterActionTurn=0;monsterStage=stage;monsterWave=wave;
+            monsterActionTurn=0;monsterObjects.clear();monsterStage=stage;monsterWave=wave;
             dot=0;dotTurns=skipTurns=0;summons.clear();
         }
         shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
@@ -971,7 +983,8 @@ struct Run {
         o<<' '<<monsterNpc<<' '<<monsterActionTurn<<' '<<passing; //v12: action cycle and spin counter turns
         o<<' '<<battleEnergy; //v15: local battle supply, separate from admission energy
         //v17: 거리 눈금 전투. 꺼져 있으면 아무것도 덧붙이지 않는다.
-        if(field.active){field.encode(o);for(const Shot& s:shots)o<<' '<<s.dot<<' '<<s.dotTurns;}
+        field.encode(o);if(field.active)for(const Shot& s:shots)o<<' '<<s.dot<<' '<<s.dotTurns;
+        o<<' '<<monsterObjects.size();for(const auto& e:monsterObjects)o<<' '<<e.hp<<' '<<e.maxHp<<' '<<e.steps;
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -980,7 +993,7 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
@@ -1066,9 +1079,10 @@ struct Run {
         if(version>=15&&(!(in>>r.battleEnergy)||r.battleEnergy<0||r.battleEnergy>BattleEnergyMax))return false;
         in>>std::ws;
         if(version>=17&&!in.eof()) {
-            if(!r.field.decode(in)||!r.field.active)return false;
-            for(Shot& s:r.shots)if(!(in>>s.dot>>s.dotTurns)||s.dot<0||s.dot>1000000000000000LL||s.dotTurns<0||s.dotTurns>100)return false;
+            if(!r.field.decode(in,version>=18)||(version==17&&!r.field.active))return false;
+            if(r.field.active)for(Shot& s:r.shots)if(!(in>>s.dot>>s.dotTurns)||s.dot<0||s.dot>1000000000000000LL||s.dotTurns<0||s.dotTurns>100)return false;
         }
+        if(version>=18){int n;if(!(in>>n)||n<0||n>3)return false;for(int i=0;i<n;++i){DurableEnemy e;if(!(in>>e.hp>>e.maxHp>>e.steps)||e.hp<1||e.hp>e.maxHp||e.maxHp>1000000000000000LL||e.steps<0||e.steps>3)return false;r.monsterObjects.push_back(e);}}
         if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.enemyHp<=0)))return false;
         in>>std::ws;if(!in.eof()) return false;
         if(r.field.active) {

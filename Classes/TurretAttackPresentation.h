@@ -23,7 +23,7 @@ struct Sequence {
         castle=c;grade=std::max(0,std::min(5,g));type=kind(c);age=0;
         count=burstCount(c);
         release=(type==Composite||type==Laser||type==Magnetic)?TurretEnergy::look(c).charge:18;
-        flight=type==Magnetic?22:type==Laser?(c==15?6:12):type==Missiles||type==Composite?42:type==Stone||type==Mortar?42:28;
+        flight=type==Magnetic?100:type==Laser?(c==15?6:12):type==Composite?84:type==Missiles?42:type==Stone||type==Mortar?42:28;
         spacing=type==Rapid?5:8;
     }
     int launch(int index) const {return release+(type==Laser?0:type==Rapid?index*spacing/2:index*spacing);}

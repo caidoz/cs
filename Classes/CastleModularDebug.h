@@ -1,4 +1,4 @@
-﻿#include "Data/CastleRoomAtlas.h"
+#include "Data/CastleRoomAtlas.h"
 #pragma once
 #include "CastlePartState.h"
 #include "Data/UniformCastleAnchors.h"
@@ -1138,8 +1138,7 @@ static void DrawCastle(int castle,int x,int yTop,int w,int h,float maxDrawW,
  for(int i=0;i<5;++i) { partAnchor[castle][i][0]=anchorX[i]; partAnchor[castle][i][1]=anchorY[i]; }
 }
 static void Button(int x,int y,int w,int h,const char* text,int command,float font) {
- MemRect(x,y,w,h,0x30464D); MemRectFrame(x,y,w,h,0xBD965C); SetFontColor(COLOR_WHITE);
- CenterTextStrSolid(text,x+w/2,y-h/2+7*_2X,font); SetRectPoint(x,y,w,h,command);
+ UiButtonStyle style;style.zoom=font;DrawUiButton(x,y,w,h,text,command,false,true,style);
 }
 }
 

@@ -183,12 +183,13 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
 
 Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
 //출정 단추 둘. 이름은 단추 위(영역의 윗부분)에 두고, 이 네모는 누르는 단추 자리다.
-Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.w=(b.w-(int)(12*l.scale))/2;b.y-=(int)(24*l.scale);b.h=(int)(48*l.scale);return b;}
+Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.y=(int)(156*l.scale);b.h=(int)(58*l.scale);return b;}
+Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);b.w=(b.w-(int)(12*l.scale))/2;b.x+=slot*(b.w+(int)(12*l.scale));b.y=(int)(236*l.scale);b.h=(int)(44*l.scale);return b;}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
-Box lobbyModeBox(const Layout& l,int mode){Box b=lobbyStart(l);b.x+=mode*(b.w+(int)(12*l.scale));return b;}
-Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(80*s),l.ground+(int)(125*s),(int)(64*s),(int)(28*s)};}
+Box lobbyModeBox(const Layout& l,int mode){return mode?lobbyUtilityBox(l,1):lobbyStart(l);}
+Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground+(int)(125*s),(int)(80*s),(int)(80*s)};}
 struct CastleMap {
  float sx[4],sy[4],dx[4],dy[4];
  float x(float p) const {int k=p<sx[1]?0:p<sx[2]?1:2;return dx[k]+(p-sx[k])*(dx[k+1]-dx[k])/(sx[k+1]-sx[k]);}
@@ -289,19 +290,6 @@ void drawCastleHull(const Layout& l,bool combat){
 }
 
 Box lobbyBottomNav(){const float s=DX/640.f;return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}
-void classicLobbyNavFrame(int index,const Box& b){
- const float s=DX/640.f;const int source=index==2?5:0;
- const int edge=std::max(1,(int)(10*s));
- mergeRect(b.x+edge,b.y-edge,b.w-edge*2,b.h-edge*2,index==2?0x442665:0x3A4775);
- // Original bottomMenu borders only. The icon is drawn separately at its own aspect ratio.
- const int sx[3]={source*128,source*128+16,source*128+112},sy[3]={0,16,112},span[3]={16,96,16};
- for(int row=0;row<3;++row)for(int col=0;col<3;++col){
-  if(row==1&&col==1)continue;
-  const int x=b.x+(col==0?0:col==1?edge:b.w-edge),y=b.y-(row==0?0:row==1?edge:b.h-edge);
-  artCut(BOTTOMMENU_IMG,{sx[col],sy[row],span[col],span[row]},
-   {x,y,col==1?b.w-edge*2:edge,row==1?b.h-edge*2:edge});
- }
-}
 void classicLobbyNavIcon(int index,const Box& b){
  if(index==2){
   // The atlas tile includes purple paint behind its swords. Use the original transparent icon.
@@ -326,12 +314,13 @@ void legacyLobbyIcon(int index,const Box& b){
  artCut(img,{index*128+q[0],q[1],w,h},{b.x+(int)((b.w-w*z)*.5f),b.y-(int)((b.h-h*z)*.5f),(int)(w*z),(int)(h*z)});
 }
 void drawLobbyStartButton(const Box& b){
- const float s=DX/640.f;
- for(int mode=0;mode<2;++mode){const Box face={b.x+mode*(b.w+(int)(12*s)),b.y,b.w,b.h};
-  buttonText(mode==0?u8"\uc804\ud22c \uc2dc\uc791":u8"\uc6d0\uc815",face.x+face.w/2,face.y+(int)(23*s),.62f,0xFFF2D8);
-  DrawUiRaisedButton(face.x,face.y,face.w,face.h,mode==0?RaisedButton::Green:RaisedButton::Blue);
-  drawSortieFace(face,mode==0?ICON_EVENT_2SWORD:GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL));
- }
+ char cost[16];std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::BattleCost);
+ auto ui=sortieButton(u8"\uC804\uD22C \uC2DC\uC791",ICON_EVENT_2SWORD,MergeExpedition::BattleCost,RaisedButton::Green);ui.text=cost;
+ DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
+ Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
+ std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
+ ui=sortieButton(u8"\uC6D0\uC815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;ui.iconSize=30;
+ DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
 }
 void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0)return;
@@ -348,16 +337,11 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
   const int lift=current?(int)(6*s*pop):0;
   const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)-press+lift,(int)(base.w*pop),(int)(base.h*pop)};
   const int savedAlpha=m_lgrpAlpha;
-  SetAlpha(current?32:24);
-  classicLobbyNavFrame(i,b);
-  const int iconWidth=(int)((nav.w*(i+1)/5-nav.w*i/5-22*s)*pop);
-  classicLobbyNavIcon(i,{b.x+(b.w-iconWidth)/2,b.y-(int)((current?4:6)*s*pop),iconWidth,b.h-(int)((current?34:12)*s*pop)});
-  if(current){
-   static const char* captions[5]={u8"상점",u8"장비",u8"모험",u8"동료",u8"성"};
-   SetAlpha(32);
-   label(captions[i],b.x+b.w/2,b.y-b.h+(int)(30*s*pop),.44f*pop,0xFFF2C2);
-   mergeRect(b.x+b.w/2-(int)(10*s*pop),b.y+(int)(2*s*pop),std::max(1,(int)(20*s*pop)),std::max(1,(int)(3*s*pop)),0xFFF0AD);
-  }
+  SetAlpha(32);
+  UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::LobbyNavigation;ui.navigationIndex=i;ui.selected=current;
+  static const char* captions[5]={u8"\uC0C1\uC810",u8"\uC7A5\uBE44",u8"\uBAA8\uD5D8",u8"\uB3D9\uB8CC",u8"\uC131"};ui.text=captions[i];
+  ui.primary.tag=i;ui.primary.paint=[](int x,int top,int n,int tag){classicLobbyNavIcon(tag,{x,top,n,n});};
+  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
   SetAlpha(savedAlpha);
   if(interactive)SetRectPoint(base.x,base.y+lift,base.w,base.h+lift,actions[i]);
  }
@@ -370,7 +354,7 @@ void drawLobbyControls(const Layout& l,float exit=0.f,bool interactive=false){
  drawLobbyStartButton(start);
  drawLobbyBottomNav((float)drop,interactive);
  if(interactive){
-  button(lobbyPvp(l),"PVP",nullptr,0x6B2D3F);
+  // The portrait scene draws the siege shortcut; this branch owns only input.
   for(int i=0;i<4;++i){const Box b=roomBox(l,i);SetRectPoint(b.x,b.y,b.w,b.h,TOUCH_FUNC_POPUP_CASTLEMENU);}
  }
 }

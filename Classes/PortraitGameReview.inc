@@ -208,7 +208,7 @@ bool portraitReviewLobby(){
    reviewTrace(std::abs(campHeroX-startX)>.1f?"PASS party rests near campfire before spreading toward castle":"FAIL camp resting movement");
    robin.heart=20;starterInteriorReveal=0;campBoardRise=0;const Box start=lobbyStart(layout());MergeRouletteTouch(0,991,start.x+start.w/2,start.y-start.h/2);MergeRouletteTouch(2,991,start.x+start.w/2,start.y-start.h/2);
    const Box fight=entryChoiceBox(1);MergeRouletteTouch(0,992,fight.x+fight.w/2,fight.y-fight.h/2);MergeRouletteTouch(2,992,fight.x+fight.w/2,fight.y-fight.h/2);
-   paid=robin.heart-MergeExpedition::Cost;reviewTrace(!active&&lobbyDepartureAge==0&&robin.heart==20&&paid==15?"PASS actual battle confirmation reserves entry without charging during recall":"FAIL recall trigger");++phase;
+   paid=robin.heart-MergeExpedition::BattleCost;reviewTrace(!active&&lobbyDepartureAge==0&&robin.heart==20&&paid==15?"PASS actual battle confirmation reserves entry without charging during recall":"FAIL recall trigger");++phase;
   }else if(phase==2&&lobbyDepartureAge>.45f){
    const float age=lobbyDepartureAge;const bool locked=MergeRouletteTouch(0,993,DX/2,DY/2);
    reviewTrace(locked&&age==lobbyDepartureAge?"PASS departure locks extra taps while villagers return":"FAIL departure input lock");

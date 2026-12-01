@@ -1,0 +1,39 @@
+#pragma once
+#include <algorithm>
+
+// The only action-button renderer is DrawUiActionButton. Icon painters may draw
+// artwork only: no captions, frames, touch registration or disabled-state policy.
+namespace UiAction {
+enum Content { Text, IconText, SplitIcons };
+enum Surface { Raised, LobbyNavigation, Shortcut, PopupClose };
+enum TitleAlign { TitleCenter, TitleLeft, TitleRight };
+#pragma pack(push, 4)
+struct Icon {
+ int image=0,tag=0;
+ void (*paint)(int x,int top,int size,int tag)=nullptr;
+ void (*legacyPaint)(int x,int top,int size)=nullptr;
+};
+struct Button {
+ Content content=Text;
+ Surface surface=Raised;
+ TitleAlign titleAlign=TitleCenter;
+ const char* title=nullptr; // Separate label ABOVE the button, never in its face.
+ const char* text="";      // Caption, price or amount inside the face.
+ Icon primary,secondary;
+ int fill=0x229ACF,command=0,iconSize=40,textColor=0xFFFFFF,navigationIndex=0;
+ float textZoom=1.f,titleZoom=1.f;
+ bool enabled=true,selected=false,pressed=false;
+};
+#pragma pack(pop)
+struct Placement {int primary,secondary,text,width;};
+inline Placement place(Content type,int width,int size,int textWidth,int pad,int gap){
+ if(type==Text)return {0,0,pad,std::max(0,width-2*pad)};
+ if(type==SplitIcons){
+  const int right=std::max(pad+size+gap,width-pad-textWidth);
+  return {pad,std::max(pad+size+gap,right-gap-size),right,std::max(0,width-pad-right)};
+ }
+ const int group=size+(textWidth?gap+textWidth:0),left=std::max(pad,(width-group)/2);
+ return {left,0,left+size+(textWidth?gap:0),textWidth};
+}
+}
+void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& button);

@@ -96,15 +96,15 @@ void advanceCombatContacts(int before){
   if(!action.planned){
    if(fieldCombat())fieldPlan();
    else{
-    const long long hp=run.enemyHp,guard=run.enemyGuard;run.step();++skillModelCommits;
-    action.plannedDamage=hp-run.enemyHp;action.plannedGuard=guard-run.enemyGuard;
-    run.enemyHp=hp;run.enemyGuard=guard;
+    const long long hp=run.enemyHp,total=run.monsterHealth(),guard=run.enemyGuard;const auto objects=run.monsterObjects;run.step();++skillModelCommits;
+    action.plannedDamage=total-run.monsterHealth();action.plannedGuard=guard-run.enemyGuard;
+    run.enemyHp=hp;run.enemyGuard=guard;run.monsterObjects=objects;
    }
    action.planned=true;action.time.applied=true;action.time.impact=action.time.elapsed;
   }
   const int n=(int)action.contacts.size();
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
-  if(!fieldCombat()){run.enemyHp=std::max(0LL,run.enemyHp-damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);}
+  if(!fieldCombat()){run.hurtMonster(damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);}
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
   }
@@ -151,12 +151,22 @@ void drawCannonBlockBeam(const Layout& l,int targetX,int targetY){
   const float x=port.x+dx*progress,y=port.y+dy*progress;
   const float fade=std::max(0.f,1.f-std::max(0,age-action.contacts.back())/14.f);
   const float pulseScale=1.f+.12f*std::sin(age*.8f+channel);
-  const float width=look.width*pulseScale*s*TurretAttack::UpgradeVisual(turretFire.grade).beamScale;
+  const float width=look.width*1.35f*pulseScale*s*TurretAttack::UpgradeVisual(turretFire.grade).beamScale;
   SetAlpha((int)(alpha*fade*.30f));turretEnergyStrip(port.x,port.y,x,y,width*1.22f,look.color,progress>=1);
   SetAlpha((int)(alpha*fade));turretEnergyStrip(port.x,port.y,x,y,width,look.color,progress>=1);
   turretEnergyStrip(port.x,port.y,x,y,width*(castle==16?.38f:.46f),look.core,progress>=1);
   turretEnergyStrip(port.x,port.y,x,y,std::max(3*s,width*.10f),0xFFFFFF,progress>=1);
   const float length=std::max(1.f,std::sqrt(dx*dx+dy*dy)),nx=-dy/length,ny=dx/length;
+  // Separate moving filaments and outward spray keep the beam alive along its length.
+  for(int k=0;k<24;++k){
+   const float t=std::fmod((age-release)*(.019f+.002f*(k%3))+k*.137f+channel*.11f,1.f);
+   if(t>progress)continue;
+   const float side=k%2?1.f:-1.f,spread=side*width*(.30f+.50f*std::fmod(k*.37f+age*.035f,1.f));
+   const float px=port.x+dx*t+nx*spread,py=port.y+dy*t+ny*spread;
+   SetAlpha((int)(alpha*fade*(.55f+.15f*(k%3))));
+   cuteLine(px,py,px+dx/length*(9+k%4*4)*s+nx*side*7*s,py+dy/length*(9+k%4*4)*s+ny*side*7*s,(2+k%3)*s,k%3?look.color:look.core);
+  }
+  SetAlpha((int)(alpha*fade));
   if(castle==13||castle==16){
    for(int side=-1;side<=1;side+=2){float px=port.x,py=port.y;
     for(int j=1;j<=12;++j){const float t=progress*j/12.f,offset=j==12?0.f:side*(width*.6f+(j%2?7:-4)*s);
@@ -173,9 +183,9 @@ void drawCannonBlockBeam(const Layout& l,int targetX,int targetY){
   const int core=std::max(3,(int)(width*.36f));
   mergeRect((int)port.x-core/2,(int)port.y+core/2,core,core,look.core);
   if(progress>=1){
-   for(int k=0;k<8;++k){const float a=k*.785398f+age*.08f,r=(width*.35f+(age%8)*3*s);
+   for(int k=0;k<18;++k){const float a=k*2.399963f+age*.08f,r=(width*.35f+(age%10)*(3+k%3)*s);
     const float qx=x+std::cos(a)*r,qy=y+std::sin(a)*r;
-    cuteLine(qx,qy,qx+std::cos(a)*12*s,qy+std::sin(a)*12*s,4*s,k%2?look.color:look.core);
+    cuteLine(qx,qy,qx+std::cos(a)*22*s,qy+std::sin(a)*22*s,(3+k%3)*s,k%2?look.color:look.core);
    }
   }
  }

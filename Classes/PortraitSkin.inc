@@ -1,15 +1,6 @@
-﻿// Only the newly authored portrait library supplies surfaces and UI icons.
+// Only the newly authored portrait library supplies surfaces and UI icons.
 void portraitSkin(int kind,const Box& b,bool sliced=true){
  (void)sliced;DrawUiRetroSurface(b.x,b.y,b.w,b.h,kind==3,true);
-}
-// The lobby dock retains its original authored gold button artwork.
-void portraitGoldNav(const Box& b,bool enabled){
- const int img=PORTRAIT_UI_FIRST_IMG+3;if(!sprite[img])LoadImg(img);
- if(!sprite[img]||b.w<=0||b.h<=0)return;
- const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
- const int previous=grayScale;grayScale=enabled?0:8;
- nineSlice(img,{0,0,(int)size.width,(int)size.height},b,48);
- grayScale=previous;
 }
 void portraitGlyph(int glyph,const Box& b){
  const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;

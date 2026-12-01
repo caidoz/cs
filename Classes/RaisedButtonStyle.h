@@ -12,7 +12,7 @@ inline Tone tone(int fill){
  return BlueTone;
 }
 inline Palette palette(int fill,bool enabled=true){
- if(!enabled)return {0x56616C,0x35404A,0x202A34,0x82909C};
+ if(!enabled)return {0x616161,0x404040,0x292929,0x909090};
  switch(tone(fill)){
   case RedTone:return {Red,0xA52F29,0x46221D,0xFF9880};
   case GreenTone:return {Green,0x3C7A24,0x243E18,0xB4E778};

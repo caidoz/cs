@@ -12131,6 +12131,15 @@
       "encoded_sha256": "5f199ca54289140e80e5a86d8fe37666f54743f6b50b962a455b64e769d0d57d"
     },
     {
+      "source": "asset_library/production/runtime-810745818182d61a30536dd5d8ba8f14364edbc50862ac42a47d42e58e8d97da.webp",
+      "target": "res/lobby_nav_castle.png",
+      "original_source": "asset_library/production/lobby_nav_castle.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "21b3bc3a862aa9b9aedae3fde89a3a930b55fcc919c9ca01210e902ba4945c1f",
+      "original_sha256": "02022407763265c32cfdf7e448c715bbedb18c864223dc37a5403bd6aef3d5f7",
+      "encoded_sha256": "20b32219180ba0b4583018f31e265c69d4b791d99a5b1ffbdb3bf335d39c74a5"
+    },
+    {
       "source": "asset_library/production/runtime-9bd09d37fd707153557e4a70e2a4d6b0d2bfad7fd15641d07816a8fe03f67c0f.webp",
       "target": "res/logo.png",
       "original_source": "asset_library/reference/Resources/res/logo.png",

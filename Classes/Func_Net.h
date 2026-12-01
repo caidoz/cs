@@ -138,6 +138,10 @@ bool NetTurnHolding(void);
 // 없다는 뜻이므로 새 게임을 시작하면 된다.
 void NetBootstrapBegin(void);
 int NetBootstrapPoll(void);
+// Read-only presentation stage; does not advance or retry a request.
+enum NetLoginDisplayStage { NET_LOGIN_CONNECT, NET_LOGIN_ACCOUNT, NET_LOGIN_DATA, NET_LOGIN_FINISHED };
+NetLoginDisplayStage NetLoginDisplayState(void);
+bool NetDailySupplySelfTest(void);
 
 //---- 약관 ----
 //
