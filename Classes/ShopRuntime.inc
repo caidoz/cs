@@ -199,7 +199,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",ProgressionUi::heroNames[who],ProgressionUi::price(IAP_ROBIN_GROWTH+who));
    ProgressionUi::button(caption,(int)x+pad,cy,inner,13+who,true,0x229ACF);cy-=64;
   }
-  const char* services[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스",u8"전투 그리드 확장",u8"7일 출석",u8"매일 무료 보급"};
+  const char* services[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스",u8"전투 그리드 확장",u8"월간 출석",u8"매일 무료 보급"};
   for(int i=0;i<6;++i){
    const int left=(int)x+pad+(i%3)*(inner/3),ty=cy-(i/3)*132;
    DrawShopPackageArt(i<3?i+5:i==3?9:i==4?3:1,left+inner/6-32,ty,64);

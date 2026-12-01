@@ -7216,6 +7216,7 @@ void ShopDraw(int x,int y,float zoom)
 	DrawMenuReferencePanel(x,y,width,(int)(58*zoom),0,0x10383D,0x49777A);
 	SetFontColor(COLOR_WHITE);
 	if(ProgressionUi::view>=0&&ProgressionUi::view<3)ProgressionUi::text(u8"패스",x+width/2,y-16*zoom,width-140,1.0f*zoom);
+	else if(ProgressionUi::view==7)ProgressionUi::text(u8"출석",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else CenterText(TEXT_MENU_SHOP,x+width/2,y-16*zoom,1.25f*zoom);
 	DrawMenuBackButton(x+12,y-4,TOUCH_FUNC_POPUP_CLOSE);
 	// The left back button is the sole page exit.

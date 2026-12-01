@@ -1,10 +1,30 @@
 #include "../../Classes/ProgressionEconomy.h"
+#include "../../Classes/AttendanceCalendar.h"
 #include "../../Classes/DailySupplyModel.h"
 #include "../../Classes/Config/IapConfig.h"
 #include <cassert>
 #include <cstdio>
 int main(){
  using namespace Progression;
+ {
+  using namespace AttendanceCalendar;
+  assert(month(0).year==2000&&month(0).firstWeekday==6);
+  assert(month(59LL*86400).date==29&&month(59LL*86400).days==29);
+  assert(month(60LL*86400).month==3&&month(60LL*86400).date==1);
+  assert(leap(2000)&&!leap(2100)&&leap(2400)&&daysInMonth(2100,2)==28);
+  const long long dec=9831LL*86400,jan=9862LL*86400;
+  const auto c=month(dec);assert(c.year==2026&&c.month==12&&c.date==1&&c.firstWeekday==2&&c.days==31);
+  int calendar[StateCount]={};calendar[AttendanceClaims]=127;calendar[AttendanceDay]=day(dec);
+  sync(calendar,dec);assert(calendar[MonthState]==202612&&calendar[AttendanceClaims]==1&&!canClaim(calendar,dec,1));
+  assert(!canClaim(calendar,dec,2)&&!canClaim(calendar,dec,0)&&!canClaim(calendar,dec,32));
+  sync(calendar,dec+86400);assert(canClaim(calendar,dec+86400,2));mark(calendar,dec+86400,2);
+  assert(!canClaim(calendar,dec+86400,2));
+  sync(calendar,jan);assert(calendar[MonthState]==202701&&calendar[AttendanceClaims]==0&&canClaim(calendar,jan,1));
+  mark(calendar,jan,1);sync(calendar,dec);assert(calendar[MonthState]==202701&&!canClaim(calendar,dec,1));
+  assert(bit(31)==0x40000000u&&bit(32)==0);
+  assert(reward(31,31).gems==300&&reward(28,28).gems==300&&reward(7,31).gems==100);
+  assert(reward(1,31).gold==500&&reward(2,31).energy==10&&reward(32,31).gems==0);
+ }
  for(int level=0;level<4;++level){assert(gridLevel(level,0)==level);assert(gridLevel(level,1)==level+(level==3));}
  assert(gridCost(0)==3000&&gridCost(1)==8000&&gridCost(2)==15000&&gridCost(3)==0);
  assert(gridLevel(-2,0)==0&&gridLevel(99,1)==4);
@@ -27,5 +47,5 @@ int main(){
  assert(adCap(0)==3&&adCap(1)==3&&adCap(2)==1);
  assert(heroReward(0).gems*4==1500&&heroReward(0).gold*4==30000);
  assert(IapPlannedKrwPrice(IAP_GRID_32)[0]=='3');
- std::puts("PASS progression: independent grids, KST reset, 120 free/premium claims, retroactive unlock, ad nonce/completion/replay, capacity, hero totals and cash price");
+ std::puts("PASS progression: monthly calendar/leap/rollover/migration/replay, independent grids, KST reset, 120 free/premium claims, retroactive unlock, ad nonce/completion/replay, capacity, hero totals and cash price");
 }

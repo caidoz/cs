@@ -1,5 +1,6 @@
 // Included by Func_Menu.cpp. Every interactive surface uses the shared renderer.
 #include "ProgressionEconomy.h"
+#include "AttendanceCalendar.h"
 #include <memory>
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 #include "platform/android/jni/JniHelper.h"
@@ -64,6 +65,7 @@ void refresh(){
  robin.progression[Progression::Adventure]=std::max(robin.progression[Progression::Adventure],std::max(robin.progression[Progression::WaveWins],(int)robin.mergeStageCleared*15));
  robin.progression[Progression::Boss]=std::max(robin.progression[Progression::Boss],robin.progression[Progression::BossWins]);
  const int today=Progression::day(MC_knlCurrentTimeStamp());if(robin.progression[Progression::AdDay]!=today){robin.progression[Progression::AdDay]=today;for(int i=0;i<3;++i)robin.progression[Progression::AdGold+i]=0;}
+ AttendanceCalendar::sync(robin.progression,MC_knlCurrentTimeStamp());
  if(!robin.progression[Progression::AttendanceStart])robin.progression[Progression::AttendanceStart]=today;
 }
 bool grant(const Progression::Reward& r){
@@ -145,12 +147,14 @@ bool dailyChest(bool reveal=true){
 }
 int heroLevel(int who){int lv=1;while(lv<99&&robin.charData[who].exps>=NextExp(lv))++lv;return lv;}
 #include "ProgressionPassView.inc"
+#include "AttendanceCalendarView.inc"
 }
 int ProgressionGridLevel(){return Progression::gridLevel(robin.progression[Progression::Grid],robin.progressionOwned[6]);}
 void ProgressionBossWin(){if(std::getenv("CS_RAID_REVIEW"))return;robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);SaveGame();}
 void ProgressionWaveWin(){robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 void ProgressionOpen(int view){
  ProgressionUi::view=std::max(-1,std::min(9,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
+ ProgressionUi::attendanceAutoScroll=view==7;
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
 }
@@ -180,14 +184,7 @@ void ProgressionDraw(){
    const bool can=n==level&&(n<3?robin.coin>=Progression::gridCost(n):IapCanPurchase(IAP_GRID_32));
    button(n<level?u8"개방 완료":u8"개방",x+w-152,ty-24,120,100+n,can,0x208C46);
   }text(u8"다이아 기준가: 1개 = 10원 · 묶음 구매 시 추가 지급",DX/2,bottom+60,w-24,.42f,0xAFC3CF);
- }else if(view==7){
-  text(u8"신입 성주 7일 출석",DX/2,top-24,w-220,.7f);const int today=Progression::day(MC_knlCurrentTimeStamp());
-  text(u8"하루 한 번 · 놓친 날도 다음 접속일에 이어서",DX/2,top-76,w-24,.46f,0xAFC3CF);
-  int next=0;while(next<7&&(robin.progression[Progression::AttendanceClaims]&(1<<next)))++next;
-  for(int n=0;n<7;++n){const int ty=top-126-n*62;const bool done=robin.progression[Progression::AttendanceClaims]&(1<<n);
-   std::snprintf(line,sizeof(line),u8"%d일차 · 골드 %d / 다이아 %d / 번개 10",n+1,500*(n+1),n==6?100:25);text(line,x+w/2-42,ty,w-152,.41f);
-   button(done?u8"완료":u8"수령",x+w-112,ty+6,96,110+n,!done&&n==next&&robin.progression[Progression::AttendanceDay]<today,0x208C46);
-  }
+ }else if(view==7){attendanceView(x,top,w,bottom);
  }else if(view==9){
   text(u8"초심자 패키지",DX/2,top-24,w-220,.7f);
   promotion(0,x+16,top-80,w-32,204,true);
@@ -200,7 +197,7 @@ void ProgressionDraw(){
   text(u8"무료상자와 선택형 광고 보상은 서로 별개입니다",DX/2,top-422,w-32,.4f,0xB4CCD2);
 
  }
- if(!notice.empty())text(notice.c_str(),DX/2,bottom+12,w-24,.38f,0xFFD183);
+ if(!notice.empty()&&view!=7)text(notice.c_str(),DX/2,bottom+12,w-24,.38f,0xFFD183);
 }
 bool ProgressionTouch(int cmd){
  using namespace ProgressionUi;if(cmd<TOUCH_FUNC_PROGRESSION||cmd>TOUCH_FUNC_PROGRESSION_END)return false;
@@ -221,10 +218,14 @@ bool ProgressionTouch(int cmd){
  if(view==6&&n>=100&&n<104){const int level=ProgressionGridLevel();if(n-100!=level||IsStageRealtime()||StageRunPersistentEquipment(0))return true;
   if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;SaveGame();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
  }
- if(view==7&&n>=110&&n<117){int next=0;while(next<7&&(robin.progression[Progression::AttendanceClaims]&(1<<next)))++next;
-  const int today=Progression::day(MC_knlCurrentTimeStamp());if(n-110==next&&robin.progression[Progression::AttendanceDay]<today&&grant({500LL*(next+1),next==6?100LL:25LL,10})){
-   robin.progression[Progression::AttendanceClaims]|=1<<next;robin.progression[Progression::AttendanceDay]=today;SaveGame();PlayMusic(M_COIN);}return true;
+ if(view==7&&n>=160&&n<191){
+  const long long now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);const int date=n-159;
+  if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,c.days))){
+   AttendanceCalendar::mark(robin.progression,now,date);attendanceStampDay=date;attendanceStampFrame=frame;
+   SaveGame();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
+  }return true;
  }
+
  return true;
 }
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
@@ -232,6 +233,20 @@ extern "C" JNIEXPORT void JNICALL Java_org_cocos2dx_cpp_AppActivity_nativeReward
 #endif
 bool ProgressionRecommendationReview(int choice){
  return ProgressionUi::view==(choice==0?9:choice==1?3+std::max(0,std::min(2,curHero)):0);
+}
+bool ProgressionAttendanceReview(bool prepare){
+ if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;
+ static long long gold,gems,energy;
+ const auto now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);
+ if(prepare){
+  robin.progression[AttendanceCalendar::MonthState]=0;robin.progression[Progression::AttendanceClaims]=0;robin.progression[Progression::AttendanceDay]=0;
+  gold=robin.gold;gems=robin.coin;energy=robin.heart;ProgressionOpen(7);return true;
+ }
+ const auto r=AttendanceCalendar::reward(c.date,c.days);
+ const bool once=robin.gold==gold+r.gold&&robin.coin==gems+r.gems&&robin.heart==energy+r.energy;
+ ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+c.date);
+ return once&&robin.gold==gold+r.gold&&robin.coin==gems+r.gems&&robin.heart==energy+r.energy
+  &&ProgressionUi::attendanceStampDay==c.date&&!AttendanceCalendar::canClaim(robin.progression,now,c.date);
 }
 bool ProgressionReviewChecks(){
  if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;
@@ -255,11 +270,14 @@ bool ProgressionReviewChecks(){
  ok=ok&&ProgressionGridLevel()==3&&robin.coin==4175;
  ProgressionTouch(TOUCH_FUNC_PROGRESSION+103);ok=ok&&ProgressionGridLevel()==3;
  robin.progressionOwned[6]=1;ok=ok&&ProgressionGridLevel()==4;
- ProgressionOpen(7);const long long before=robin.coin;ProgressionTouch(TOUCH_FUNC_PROGRESSION+110);ProgressionTouch(TOUCH_FUNC_PROGRESSION+110);ProgressionTouch(TOUCH_FUNC_PROGRESSION+111);
- ok=ok&&robin.coin==before+25;
+ ProgressionOpen(7);const long long before=robin.coin;const auto date=AttendanceCalendar::month(MC_knlCurrentTimeStamp());
+ const auto attendanceReward=AttendanceCalendar::reward(date.date,date.days);const auto beforeGold=robin.gold,beforeEnergy=robin.heart;
+ const int claim=TOUCH_FUNC_PROGRESSION+159+date.date;
+ ProgressionTouch(claim);ProgressionTouch(claim);ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+(date.date==date.days?1:date.date+1));
+ ok=ok&&robin.coin==before+attendanceReward.gems&&robin.gold==beforeGold+attendanceReward.gold&&robin.heart==beforeEnergy+attendanceReward.energy;
  const int adCount=robin.progression[Progression::AdGems];const unsigned token=ProgressionUi::ad.begin(2);
  ProgressionUi::adEvent(token,1);ProgressionUi::adEvent(token,1);ProgressionUi::adEvent(token,2);
- ok=ok&&robin.coin==before+45&&robin.progression[Progression::AdGems]==adCount+1;
+ ok=ok&&robin.coin==before+attendanceReward.gems+20&&robin.progression[Progression::AdGems]==adCount+1;
  const auto beforeChestGold=robin.gold;ok=ok&&ProgressionUi::dailyChest(false);const auto claimedGold=robin.gold;
  long long chestGold=0;for(int n=0;n<boxCardItemCnt[0];++n)if(boxCardItem[0][n].type==ITEM_GOLD){const auto gold=boxCardItem[0][n].count;ok=ok&&gold>=100&&gold<=200;chestGold+=gold;}
  ok=ok&&claimedGold==beforeChestGold+chestGold;

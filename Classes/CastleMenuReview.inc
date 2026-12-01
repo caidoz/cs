@@ -360,7 +360,12 @@ static void CastleMenuReviewStep()
         if(tick==360){CastleReviewClick(TOUCH_FUNC_PROGRESSION);PlayKey(PLAYER);systemKey=0;}
         if(tick==368){CastleReviewClick(TOUCH_FUNC_PROGRESSION+10);PlayKey(PLAYER);systemKey=0;}
         if(tick==376)CastleReviewTrace(ProgressionRecommendationReview(2)?"PASS recommended pass opens reward track":"FAIL recommended pass route");
-        if(tick==384)CastleReviewTrace("DONE progression review");return;
+        if(tick==384)ProgressionAttendanceReview(true);
+        if(tick==392){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS monthly attendance calendar capture":"FAIL attendance calendar capture");},std::string(path)+"attendance-ready.png");}
+        if(tick==400){int cmd=0;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_PROGRESSION+160&&touchRect[i][4]<TOUCH_FUNC_PROGRESSION+191)cmd=touchRect[i][4];
+            CastleReviewTrace(cmd?"PASS only today calendar tile enabled":"FAIL calendar today tile");CastleReviewClick(cmd);PlayKey(PLAYER);systemKey=0;}
+        if(tick==410){CastleReviewTrace(ProgressionAttendanceReview(false)?"PASS calendar actual touch grants once and stamps":"FAIL calendar reward transaction");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS attendance claimed stamp capture":"FAIL attendance stamp capture");},std::string(path)+"attendance-claimed.png");}
+        if(tick==424)CastleReviewTrace("DONE progression review");return;
     }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
