@@ -13445,13 +13445,13 @@
       "encoded_sha256": "5deb0d40eb946e603cacd99ebe69fc97b0126e91da980ebd62d6bef7862891e2"
     },
     {
-      "source": "asset_library/production/runtime-8e92eade746f493f7e4a932390a13c26ca114c18a4d73cac1e32fae172385432.webp",
+      "source": "asset_library/production/runtime-03ad6a5d6d1e7b5b44e7b3de05bd6b92d437711d613fbf7f4a96294677592c17.webp",
       "target": "res/promo-diana-illustration.png",
       "original_source": "asset_library/production/promo-diana-illustration.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "ccc793458a95d049b65a0f6421655c6fdd39dd01269c5dbcbb1ee77a561e9269",
-      "original_sha256": "3a45021ecd79d8c8d168958ecb79579f34ad021292282bab6bdf19dae110b409",
-      "encoded_sha256": "df5f8979250eb2af37f57f47dc06befe7efa50455c71a307e72fafd9a070a0a7"
+      "rgba_sha256": "7051353ab256afa2b95b1914e2d61d26cc0e158623780eef8cd61bf1bce334da",
+      "original_sha256": "312037fe7502678a5f5e46cee19ef3cc43d50cfb8d59f970d1a6a2e753b09159",
+      "encoded_sha256": "ad7dbd5917b0683ed9b7114d26674d42dc4030280edd549647a4447f4574bb56"
     },
     {
       "source": "asset_library/production/runtime-7efa05025c55ab61e5f3b7870d9f396be4d79a926d2e0d15a34ba17a5c01ad90.webp",
