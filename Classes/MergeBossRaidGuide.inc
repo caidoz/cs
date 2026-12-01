@@ -21,19 +21,19 @@ void drawGuide(){
     Box lit[2]={};int count=1;const Box* hand=nullptr;Box target={0,0,0,0};
     const char* title="";const char* text="";bool observe=true;
     switch(guide.page){
-    case 0:lit[0]=bossBar;lit[1]=castleBar;count=2;title=u8"보스 습격";text=u8"거대 보스와 졸병 99마리\n모두 잡으면 승리, 성이 무너지면 패배";break;
-    case 1:lit[0]=heroBars;title=u8"히어로";text=u8"셋이 알아서 뛰어가 싸워요\n쓰러지면 갑옷을 사 일으켜요";break;
-    case 2:lit[0]=goldBox();title=u8"코인";text=u8"때릴 때마다 동전이 모여요\n성도 1초에 1개씩 만들어요";break;
+    case 0:lit[0]=bossBar;lit[1]=castleBar;count=2;title=u8"보스 습격";text=u8"보스와 졸병을 모두 처치하십시오.\n성이 무너지면 패배합니다.";break;
+    case 1:lit[0]=heroBars;title=u8"히어로";text=u8"세 영웅이 스스로 싸웁니다.\n갑옷을 사시면 부활합니다.";break;
+    case 2:lit[0]=goldBox();title=u8"코인";text=u8"명중할 때마다 동전을 얻습니다.\n성도 매초 동전 하나를 만듭니다.";break;
     case GuideBuyPage:{
         lit[0]={first.x,first.y,last.x+last.w-first.x,first.h};title=u8"구입";
         const int at=guideBuyable();
-        if(at>=0){target=cardBox(at);hand=&target;observe=false;text=u8"카드를 눌러 하나 사 보세요";}
-        else if(!landed(2)){observe=false;text=u8"룰렛이 상품을 골라요";}
-        else text=u8"코인이 모이면 카드를 눌러 사요";
+        if(at>=0){target=cardBox(at);hand=&target;observe=false;text=u8"카드를 눌러 구입해 주십시오.";}
+        else if(!landed(2)){observe=false;text=u8"룰렛이 상품을 고르고 있습니다.";}
+        else text=u8"동전이 모이면 구입하실 수 있습니다.";
         break;}
-    case 4:lit[0]=listBox();title=u8"보유 목록";text=u8"산 것은 색이 켜지고 앞에 서요\n위아래로 밀어 볼 수 있어요";break;
-    case 5:lit[0]=rerollBox();title=u8"다시 돌리기";text=u8"마음에 안 들면 코인을 내고\n상품을 바꿔요";break;
-    default:lit[0]={(int)(8*s),DY-(int)(120*s),DX-(int)(16*s),DY-(int)(120*s)-ground};title=u8"전투 시작";text=u8"이제 전투는 멈추지 않아요\n버티면서 보스를 잡으세요!";break;
+    case 4:lit[0]=listBox();title=u8"보유 목록";text=u8"구입한 카드는 밝게 표시됩니다.\n위아래로 밀어 확인하십시오.";break;
+    case 5:lit[0]=rerollBox();title=u8"다시 돌리기";text=u8"동전을 내시면\n상품을 바꾸실 수 있습니다.";break;
+    default:lit[0]={(int)(8*s),DY-(int)(120*s),DX-(int)(16*s),DY-(int)(120*s)-ground};title=u8"전투 시작";text=u8"이제 전투가 계속 진행됩니다.\n성을 지키며 보스를 처치하십시오.";break;
     }
     guide.draw(lit,count,title,text,observe,hand);
 }

@@ -1,0 +1,78 @@
+{
+  "tool": "built-in image_gen",
+  "export": "Transparent 96x96 RGBA masters, nearest-neighbor export, dialogue portraits preserve original identity.",
+  "faces": [
+    {
+      "face": 0,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-77d14923-7865-44ff-8852-68bba9772712.png",
+      "runtime": "res/dialogue-face0.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face0 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 1,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-1c2adc9c-0247-442a-8886-5a8c1c972b6d.png",
+      "runtime": "res/dialogue-face1.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face1 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 2,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-d54fc7bf-0114-415d-ac08-a96d5073aa0d.png",
+      "runtime": "res/dialogue-face2.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face2 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 3,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-f73fb9dc-b771-4760-8ca2-45343e432eb0.png",
+      "runtime": "res/dialogue-face3.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face3 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 4,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-21e48298-05a8-4ed2-8e73-5f995252a713.png",
+      "runtime": "res/dialogue-face4.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face4 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 5,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-b4f07da9-b5d8-49c3-bf66-f538811fc801.png",
+      "runtime": "res/dialogue-face5.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face5 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 6,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-91176e4f-7ecf-4570-915a-5c228e95738d.png",
+      "runtime": "res/dialogue-face6.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face6 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 7,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-45667d01-e793-49d4-8a5a-5e03905114b8.png",
+      "runtime": "res/dialogue-face7.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face7 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 8,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-0720350f-ca07-4083-a047-027dcea392a5.png",
+      "runtime": "res/dialogue-face8.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face8 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 9,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-b4bb47bc-695c-4ea5-9646-9884e854e7ff.png",
+      "runtime": "res/dialogue-face9.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face9 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 10,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-c520a817-90a1-43f3-b7e2-c24ba05d5deb.png",
+      "runtime": "res/dialogue-face10.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face10 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    },
+    {
+      "face": 11,
+      "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a22656-d689-7050-b8c3-826ebdfac5c7\\exec-c6c1dc1f-0afb-472d-b09f-d6bdda8fdd9e.png",
+      "runtime": "res/dialogue-face11.png",
+      "prompt": "Use case: style-transfer. Create dialogue portrait face11 for Castle Survivor from input1. Preserve EXACT character identity, hair color and hairstyle, clothing, accessories, expression, bust crop and facing direction. Input2 defines STRICT coarse pixel rendering style only. Single head-and-shoulders portrait built on a 96x96 logical grid with LARGE hard square pixels and stepped edges, dark brown outlines, limited palette, two or three flat shade clusters per material. SNES RPG hand placed pixel art, not smooth anime, not high resolution pixel-styled painting. Simplify tiny facial detail while preserving identity. Transparent background, no frame, no text, no scenery, no glow. Full existing bust fits inside square canvas with a little transparent margin. Preserve face11 as a cloth doll, not a human. For face6 preserve the middle-aged court minister's brown curled hair, big moustache, purple cape and formal attire. Do not add weapons or reinterpret any character."
+    }
+  ]
+}

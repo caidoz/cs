@@ -44,6 +44,8 @@ void TitleLoginStart(int provider);
 void TitleLoginReset(void);
 void TitleLoginStep(bool dataReady);
 extern int gCastleTutorialStep;
+// Dialogue busts face0..face11, with face6 reserved for the court minister.
+void DrawDialoguePortrait(int face,int x,int top,int size);
 extern int gCastleTutorialHints;
 void CastleTutorialNewGame(void);
 void CastleTutorialLoad(int step);

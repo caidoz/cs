@@ -1,5 +1,21 @@
 ﻿#include "CastleTutorialModel.h"
 #include <chrono>
+void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
+namespace DialoguePortrait {
+constexpr int Count=12,Minister=6;
+// Shared dialogue artwork: native portraits retain a square 96px pixel grid.
+void Draw(int face,int x,int top,int size){
+ if(face<0||face>=Count)return;
+ char path[64];snprintf(path,sizeof(path),"res/dialogue-face%d.png",face);
+ auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(path);
+ if(!texture)return;
+ texture->setAliasTexParameters();const auto pixels=texture->getContentSizeInPixels();
+ const float scale=std::min(size/pixels.width,size/pixels.height);
+ const int w=(int)(pixels.width*scale),h=(int)(pixels.height*scale);
+ DrawMenuBackdropCrop(texture,0,0,(int)pixels.width,(int)pixels.height,x+(size-w)/2,top,w,h);
+}
+}
+void DrawDialoguePortrait(int face,int x,int top,int size){DialoguePortrait::Draw(face,x,top,size);}
 int gCastleTutorialStep=-1;
 int gCastleTutorialHints=0;   //로비 힌트 비트(CastleTutorial::Hint). 단계와 다른 행에 저장한다
 namespace CastleGuide {
@@ -76,7 +92,8 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
  const float s=DX/640.f;
  const bool skip=skipBox!=nullptr;
  const int x=(int)(24*s),w=DX-2*x,inner=w-(int)(32*s);
- const int head=(int)(52*s),body=UiWrappedTextHeight(text,inner,1.f*s)+(int)(8*s),foot=observe||skip?(int)(60*s):(int)(12*s);
+ const int portrait=(int)(96*s),gap=(int)(16*s),textX=x+(int)(16*s)+portrait+gap,textW=inner-portrait-gap;
+ const int head=(int)(68*s),body=Max((int)(44*s),UiWrappedTextHeight(text,textW,1.f*s)+(int)(8*s)),foot=observe||skip?(int)(60*s):(int)(12*s);
  const int height=head+body+foot;
  const int candidates[]={(int)(DY*.78f),(int)(DY*.62f),(int)(DY*.48f),(int)(DY*.34f),DY-(int)(80*s),height+(int)(24*s)};
  int top=candidates[0];float best=-1.e9f;
@@ -91,11 +108,13 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
   if(clearance>16*s)break;
  }
  DrawUiPanel(x,top,w,height,0x163C46,0xE4C374);
- DrawUiTextBox(title,x+(int)(16*s),top-(int)(6*s),inner,head-(int)(6*s),0xFFE29A,1.2f*s);
+ DrawDialoguePortrait(DialoguePortrait::Minister,x+(int)(16*s),top-(int)(12*s),portrait);
+ DrawUiTextBox(u8"궁정대신",textX,top-(int)(6*s),textW-(int)(100*s),(int)(28*s),0xFFE29A,.85f*s);
+ DrawUiTextBox(title,textX,top-(int)(32*s),textW,(int)(32*s),0xFFE29A,1.1f*s);
  DrawUiTextBox(progress,x+w-(int)(112*s),top-(int)(6*s),(int)(96*s),head-(int)(6*s),0x9FC6C4,1.f*s);
- DrawUiTextBox(text,x+(int)(16*s),top-head,inner,body,0xFFFFFF,1.f*s);
+ DrawUiTextBox(text,textX,top-head,textW,body,0xFFFFFF,1.f*s);
  const int footTop=top-head-body;
- if(observe)DrawUiTextBox(u8"화면을 누르면 계속",x+(int)(16*s),footTop,skip?inner-(int)(176*s):inner,(int)(48*s),0x9FC6C4,1.f*s);
+ if(observe)DrawUiTextBox(u8"화면을 눌러 주십시오",x+(int)(16*s),footTop,skip?inner-(int)(176*s):inner,(int)(48*s),0x9FC6C4,1.f*s);
  if(skip){
   skipBox[0]=x+w-(int)(176*s);skipBox[1]=footTop;skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
   DrawUiButton(skipBox[0],skipBox[1],skipBox[2],skipBox[3],u8"건너뛰기",skipCommand);

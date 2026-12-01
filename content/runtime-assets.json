@@ -7155,6 +7155,114 @@
       "encoded_sha256": "5e88a67e023401e2481e4e2f70c84cf58304fee8dee189dcd73f0a5cdc2dec33"
     },
     {
+      "source": "asset_library/production/runtime-9b53a6c5ee4d5ce81ff9b5bcf89ed45f38c91b8c79d5cea543bf73bf6460b348.webp",
+      "target": "res/dialogue-face0.png",
+      "original_source": "asset_library/production/dialogue-face0.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "244b52f759aa01cdb7f1fa39384e1b85429ff980a2db22deaed07e9da31cb12d",
+      "original_sha256": "06c23af81d532ae98f06c80869fadda82daea53e206bd7c7732ecb573537edc7",
+      "encoded_sha256": "8458ca2a443a69f23b16264bd9da24456d71e988169d29908f3d8d862a6f0660"
+    },
+    {
+      "source": "asset_library/production/runtime-2cc138c03f7144dd47b5cbfa16db487cc71afeb8af142b10203f394214969df6.webp",
+      "target": "res/dialogue-face1.png",
+      "original_source": "asset_library/production/dialogue-face1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "eed14d3218b473e2afe656c16367798de59dd46ed66db73652d445c2ba77c5d4",
+      "original_sha256": "4fbeec9a27129085d42ed426566428f30f1f8f8e2d539083886d8dcec4289753",
+      "encoded_sha256": "c1fddf60bfe779f084d144dd58f62287622b230a33d18aa71921b0b26224f2e4"
+    },
+    {
+      "source": "asset_library/production/runtime-6343687b5a56a567c981b70fe434104bf9b9898dbcd1dbd898c0a10867cc181c.webp",
+      "target": "res/dialogue-face10.png",
+      "original_source": "asset_library/production/dialogue-face10.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "677f6986d92278802268bc169293993ec04a7c148307d197ce5cd021258a3466",
+      "original_sha256": "9ac17e171528569b2c6676a6f01e4586b5b529c0d8229b5cf1341be8fc676a24",
+      "encoded_sha256": "3d4785f46b4e43fda9fbcd9820bbf26456ed5a3cf46bc9f4e9a9144f874faf04"
+    },
+    {
+      "source": "asset_library/production/runtime-3f20d84d7b76b8c517df7fa30d9f6495a9e9680ce3a20d0adb90a2676398994f.webp",
+      "target": "res/dialogue-face11.png",
+      "original_source": "asset_library/production/dialogue-face11.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "170d043ebabb52039396ae8f8f0efda3c0b2ab0b4331df140612476cf2208937",
+      "original_sha256": "707327fb384ad094f8365e1c6830967936382976efc6f42b66e5f6ce5f4a3eaa",
+      "encoded_sha256": "52f10c7a879a3377e6c6ce5b04d371c4db03af729e59776fe1a5d29204e720d8"
+    },
+    {
+      "source": "asset_library/production/runtime-b20540de910cc69a6d4839ff5cc67953278ad894df0cd5efd26eae7a0b3dbd66.webp",
+      "target": "res/dialogue-face2.png",
+      "original_source": "asset_library/production/dialogue-face2.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "b6528b18e3b08850f9b82c71741503b6eb8104e9ed060653f1718d25df5de5f9",
+      "original_sha256": "661e0a14084192589b5b684f82f34e88a8a68ffc812b7f06e3fc6035013fab57",
+      "encoded_sha256": "807c550d03b6edcd5d397b685229d816efb216bf79341d71d656a49f027ca3bb"
+    },
+    {
+      "source": "asset_library/production/runtime-58f755aefa8b6f64267e1d5e22c0c678aacf2764eb3696f311ab46548ca618dc.webp",
+      "target": "res/dialogue-face3.png",
+      "original_source": "asset_library/production/dialogue-face3.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "e6fbee43d8e5e770df57945f229a692ba888d0464e032ff4a9de6a24d2a7971b",
+      "original_sha256": "abd58f48ff6163aa7cb9629d09991a418d45e7c9516c9be118daf1313ee1a725",
+      "encoded_sha256": "db88d497d8fd5c56b4ae0faaac37bfada4f4973b2771eb1df1207fa28f981d54"
+    },
+    {
+      "source": "asset_library/production/runtime-a0bab8639e8defd4299d3528a501189ca074f0e5d9ee5417337dce5e02fdb01d.webp",
+      "target": "res/dialogue-face4.png",
+      "original_source": "asset_library/production/dialogue-face4.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "f0961384c0128ca2157d8c93a1d4378ab76aad7e6a964bae3b848315efc3efec",
+      "original_sha256": "1177669fab7635faf0aa1db554282e67b86edbacdaf3f102c065a304a14c1b62",
+      "encoded_sha256": "4bec29989ff771d315afb606fbabf7515ea19b2cd8be554a8dad5db8ecae9e4d"
+    },
+    {
+      "source": "asset_library/production/runtime-53b174745063fc1b2b9557f410a0ea7d6c09d54d01d0abcc1db359da00a1e604.webp",
+      "target": "res/dialogue-face5.png",
+      "original_source": "asset_library/production/dialogue-face5.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "37bc2cbaaec4ed435bd7b3bee87c66bdf554305c01db0174fcee92a423662a86",
+      "original_sha256": "a2c14a2290b40dd1b5602f9a31f17868e8de977683fad934a912e2a411b7a0c3",
+      "encoded_sha256": "e57db46ae605aff49ae8a99175121aee588f48d7267b1c9b54125ed555b8e95c"
+    },
+    {
+      "source": "asset_library/production/runtime-2ca106273176162f949c32c2c558a575f06a0a982923ce74e31427af65ba4615.webp",
+      "target": "res/dialogue-face6.png",
+      "original_source": "asset_library/production/dialogue-face6.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "4753773784790c20616a42f95147da8fef1aa80d635e676ed9c9670641e4c927",
+      "original_sha256": "e016140312390f624216d1dc120dd59c017249028de9e0e6f2ccb52078adf8f5",
+      "encoded_sha256": "bb947120c9e60c605ddb90ed57f6aefb64fce022e9442f2a5c30f21ad69fcc92"
+    },
+    {
+      "source": "asset_library/production/runtime-7f8372e0bf517127656b1e55c89d22a9b58d6e5cf3212ad6f7f8440e105ae033.webp",
+      "target": "res/dialogue-face7.png",
+      "original_source": "asset_library/production/dialogue-face7.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "d83e4c224b6904f99050b7ebb4c8ed8dd17b4877f33fe8b822dc02007248143a",
+      "original_sha256": "5ad1bb32ab2d31e07f930eb3b6ac5bc0e98ef90287c178c75c816404c385db34",
+      "encoded_sha256": "53d318ec1d1fb22e4be755afe523498c4006b48c5e82f66f4722ea0da304f365"
+    },
+    {
+      "source": "asset_library/production/runtime-4fae3cb1b27beaac3eee79759a10fafff4231d6f0f2c62f430dba0a473827d9b.webp",
+      "target": "res/dialogue-face8.png",
+      "original_source": "asset_library/production/dialogue-face8.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "57c1609c5fde0a17c1a06f224e96df21518058b388cd47aae9652705224a0d99",
+      "original_sha256": "a33a11e80bd5ef9faa2f32ceabe056723d7172f01d96a04667a52ec4315498ac",
+      "encoded_sha256": "8787a3725fe237c48d17079996caf41433182dc4f376573afb044b194e0c8502"
+    },
+    {
+      "source": "asset_library/production/runtime-12f2b4b76b2951af514205616a6714fd78a5f2e1d6e1a12f9f61d36c60408f1a.webp",
+      "target": "res/dialogue-face9.png",
+      "original_source": "asset_library/production/dialogue-face9.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "65d35ac2ecd9cce9b63c0f2e778f41fdf97cc55a44a1ed8bff0cf6bb463912b8",
+      "original_sha256": "bc5c55d435889675b2677105013bc0eaaf59b4ea2cf4c513615ab0358d5771f6",
+      "encoded_sha256": "ea9df8dd637108916926f8a768e5fa6ac5ac820e0cdb326db602e5a4ca00d90d"
+    },
+    {
       "source": "asset_library/production/runtime-eb1de9bb2b6092a9ca8c3e9e7e28406637137fcb9cb01944245aec533071c184.webp",
       "target": "res/door.png",
       "original_source": "asset_library/reference/Resources/res/door.png",

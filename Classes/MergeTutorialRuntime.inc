@@ -68,20 +68,20 @@ int focus(int rects[2][4]){
 //
 //한 줄은 20자 안. 한 단계에 두 줄까지.
 struct Words {const char* title;const char* text;};
-const Words LobbyStartWords={u8"출정",u8"「전투 시작」을 누르세요"};
-const Words EntryWords={u8"출정",u8"「전투」를 누르세요\n번개 5개를 쓰고 출발합니다"};
-const Words FreeEntryWords={u8"출정",u8"「전투」를 누르세요\n이번 연습은 번개가 안 들어요"};
-const Words ResumeWords={u8"이어하기",u8"하던 연습을 이어서 해 봅시다"};
-const Words StuckWords={u8"정리",u8"블록을 빈 칸으로 옮기세요"};
+const Words LobbyStartWords={u8"출정",u8"성주님, 「전투 시작」을\n눌러 주십시오."};
+const Words EntryWords={u8"출정",u8"「전투」를 눌러 주십시오.\n번개 5개로 출정합니다."};
+const Words FreeEntryWords={u8"출정",u8"「전투」를 눌러 주십시오.\n이번 연습은 번개가 들지 않습니다."};
+const Words ResumeWords={u8"이어하기",u8"성주님, 진행하시던 연습을\n이어서 해 보시겠습니까?"};
+const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
-    {u8"룰렛",u8"룰렛을 돌려 블록을 얻으세요\n한 번에 번개 1칸"},
-    {u8"반격",u8"행동하면 적이 반격합니다\n방어막이 먼저, 다음이 체력"},
-    {u8"합성",u8"같은 것끼리 끌어 겹치세요\n합치면 더 강해집니다"},
-    {u8"공격",u8"공격! 판의 블록이 모두 나가요"},
-    {u8"번개",u8"처치하면 번개가 다시 찹니다\n다 쓰도록 못 잡으면 패배"},
-    {u8"대포",u8"성의 대포를 쏘세요\n블록과 상관없이 번개 1칸"},
-    {u8"목표",u8"15번째 보스를 잡으면 보상!\n5·10번째에도 보스가 나와요"},
+    {u8"룰렛",u8"룰렛으로 블록을 얻으십시오.\n한 번에 번개 1칸이 듭니다."},
+    {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
+    {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
+    {u8"공격",u8"공격을 명령해 주십시오.\n판의 블록이 모두 출격합니다."},
+    {u8"번개",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
+    {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
+    {u8"목표",u8"15번째 보스 처치가 목표입니다.\n5·10번째에도 보스가 나옵니다."},
 };
 bool caption(const char** title,const char** text){
     if(!live())return false;
@@ -232,7 +232,7 @@ bool captionsFit(){
             if(*p=='\n'){glyphs=0;++lines;}
             else if((*p&0xC0)!=0x80&&++glyphs>20)return false;
         }
-        if(lines>2||UiWrappedTextHeight(words->text,DX-(int)(80*s),s)>(int)std::ceil(lines*UiWrappedTextHeight(u8"가",DX,s)+1.f))return false;
+        if(lines>2||UiWrappedTextHeight(words->text,DX-(int)(176*s),s)>(int)std::ceil(lines*UiWrappedTextHeight(u8"가",DX,s)+1.f))return false;
     }
     return true;
 }
