@@ -5,7 +5,7 @@
 namespace CastleTutorial {
 enum Step { Welcome, Depart, Spin, Counter, Merge, Attack, Energy, Cannon, Goal, Done };
 enum Event { Next, Entered, Placed, Setup, Started, ShopOpened, Bought, Spun, Merged, Attacked, Observed, CannonFired };
-enum { Version=3, StepCount=Done-Depart };   //v3: completed older guides receive Sebastian's recap once.
+enum { Version=4, StepCount=Done-Depart };   //v4: show the floating dialogue and animated gestures once.
 inline int Clamp(int step){return step<0?-1:step>Done?Done:step;}
 inline bool Observing(int step,bool recap=false){return recap?(step>Depart&&step<Done):step==Counter||step==Energy||step==Goal;}   //조작 없이 읽는 단계
 inline bool Skippable(int step){return step>=Attack&&step<Done;}                   //룰렛·합성까지 해 본 뒤에만 건너뛴다

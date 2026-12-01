@@ -84,39 +84,44 @@ void main(){
  AfterSpriting(target);
 }
 
-//---- 안내 카드 ----
-//
-//공용 팝업 판(DrawUiPanel) 하나: 제목 · 단계 번호 · 한두 줄 · (읽는 단계면) 넘기는 법 · 건너뛰기.
-//밝힌 자리를 가리지 않는 높이를 고른다. skipBox 가 오면 「건너뛰기」를 그리고 그 네모를 돌려준다.
+// Floating portrait and centered dialogue; only actions have button surfaces.
+static void Speech(const char* text,int x,int top,int w,int h,int color,float size){
+ const int edge=Max(1,(int)(2*DX/640.f));
+ for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)
+  DrawUiTextBox(text,x+dx*edge,top+dy*edge,w,h,0x080B12,size);
+ DrawUiTextBox(text,x,top,w,h,color,size);
+}
+static int HandFrame(float age){return (int)(age*8.f);}
+static void Hand(float x,float y,int frame,float zoom){
+ // DrawHand supplies the authored press frames and the legacy bounce.
+ DrawHand((int)roundf(x-17*_2X*zoom),(int)roundf(y+3*_2X*zoom),frame,zoom);
+}
 static void CardBody(const float holes[2][4],int count,const char* title,const char* text,const char* progress,bool observe,int* skipBox,int skipCommand){
  const float s=DX/640.f;
  const bool skip=skipBox!=nullptr;
- const int x=(int)(24*s),w=DX-2*x,inner=w-(int)(32*s);
- const int portrait=(int)(96*s),gap=(int)(16*s),textX=x+(int)(16*s)+portrait+gap,textW=inner-portrait-gap;
- const int head=(int)(68*s),body=Max((int)(44*s),UiWrappedTextHeight(text,textW,1.f*s)+(int)(8*s)),foot=observe||skip?(int)(60*s):(int)(12*s);
+ const int x=(int)(32*s),w=DX-2*x;
+ const int head=(int)(42*s),body=UiWrappedTextHeight(text,w,1.35f*s)+(int)(8*s),foot=observe?(int)(42*s):0;
  const int height=head+body+foot;
- const int candidates[]={(int)(DY*.78f),(int)(DY*.62f),(int)(DY*.48f),(int)(DY*.34f),DY-(int)(80*s),height+(int)(24*s)};
+ const int candidates[]={DY/2+height/2,(int)(DY*.62f)+height/2,(int)(DY*.38f)+height/2,(int)(DY*.72f)+height/2,(int)(DY*.28f)+height/2};
  int top=candidates[0];float best=-1.e9f;
  for(int y:candidates){
-  y=Max(height+(int)(24*s),Min(DY-(int)(80*s),y));
+  y=Max(height+(int)(96*s),Min(DY-(int)((skip?248:184)*s),y));
   float clearance=1.e9f;
   for(int i=0;i<count;++i){
-   //카드와 밝힌 네모 사이의 빈 높이(카드는 가로로 화면을 거의 다 쓴다). 겹치면 음수.
    clearance=Min(clearance,Max((y-height)-(holes[i][1]+holes[i][3]),(holes[i][1]-holes[i][3])-y));
   }
   if(clearance>best){best=clearance;top=y;}
   if(clearance>16*s)break;
  }
- DrawUiPanel(x,top,w,height,0x163C46,0xE4C374);
- DrawDialoguePortrait(DialoguePortrait::Minister,x+(int)(16*s),top-(int)(12*s),portrait);
- DrawUiTextBox(u8"세바스찬 · 궁정대신",textX,top-(int)(6*s),textW-(int)(100*s),(int)(28*s),0xFFE29A,.85f*s);
- DrawUiTextBox(title,textX,top-(int)(32*s),textW,(int)(32*s),0xFFE29A,1.1f*s);
- DrawUiTextBox(progress,x+w-(int)(112*s),top-(int)(6*s),(int)(96*s),head-(int)(6*s),0x9FC6C4,1.f*s);
- DrawUiTextBox(text,textX,top-head,textW,body,0xFFFFFF,1.f*s);
+ DrawDialoguePortrait(DialoguePortrait::Minister,(int)(24*s),DY-(int)(24*s),(int)(112*s));
+ Speech(u8"세바스찬",(int)(8*s),DY-(int)(140*s),(int)(144*s),(int)(30*s),0xFFE29A,.85f*s);
+ Speech(progress,DX-(int)(128*s),DY-(int)(140*s),(int)(104*s),(int)(36*s),0x9FC6C4,1.f*s);
+ Speech(title,x,top,w,head,0xFFE29A,1.1f*s);
+ Speech(text,x,top-head,w,body,0xFFFFFF,1.35f*s);
  const int footTop=top-head-body;
- if(observe)DrawUiTextBox(u8"화면을 눌러 주십시오",x+(int)(16*s),footTop,skip?inner-(int)(176*s):inner,(int)(48*s),0x9FC6C4,1.f*s);
+ if(observe)Speech(u8"화면을 눌러 주십시오",x,footTop,w,foot,0x9FC6C4,.85f*s);
  if(skip){
-  skipBox[0]=x+w-(int)(176*s);skipBox[1]=footTop;skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
+  skipBox[0]=(int)(24*s);skipBox[1]=DY-(int)(184*s);skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
   DrawUiButton(skipBox[0],skipBox[1],skipBox[2],skipBox[3],u8"건너뛰기",skipCommand);
  }
 }
@@ -155,7 +160,7 @@ void CastleModeGuideDraw(const int rects[2][4],int count,const char* title,const
  SetAlpha(32);
  char progress[16];snprintf(progress,sizeof(progress),"%d / %d",page+1,pages);
  CardBody(lit,count,title,text,progress,observe,skip,0);
- if(hand)DrawHandAtTarget(hand[0],hand[1],robin.playtime/MOTIONDIV,1.8f);
+ if(hand)Hand(hand[0],hand[1],HandFrame(age),1.8f);
  SetAlpha(savedAlpha);
 }
 //저장 값: 형식 번호 · 단계 · 힌트 비트. 서버의 값 칸은 0..255 라 단계와 힌트를 한 값에 담지 않는다.
@@ -246,24 +251,25 @@ void CastleTutorialDraw(){
  //읽기만 하는 단계에는 손가락을 올리지 않는다 - 누를 것이 없다.
  if(!(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck())){
   const bool drag=count==2&&MergeTutorialDrag();
-  const float phase=(robin.playtime%100)/100.f;
-  const float t=drag?Min(1.f,Max(0.f,(phase-.15f)/.6f)):0.f;
+  const float handAge=Max(0.f,seconds-MaskDelay);
+  const float phase=std::fmod(handAge,2.2f);
+  const float t=drag?Min(1.f,Max(0.f,(phase-.3f)/1.2f)):0.f;
   const float eased=t*t*(3-2*t);
   float hx=holes[0][0]+holes[0][2]*.5f,hy=holes[0][1]-holes[0][3]*.5f;
   if(drag){
    const float dx=holes[1][0]+holes[1][2]*.5f-hx,dy=holes[1][1]-holes[1][3]*.5f-hy;
-   // Keep the entire drag route readable even while the animated hand pauses.
-   // A fixed, small number of pooled sprites avoids a growing trail buffer.
-   for(int i=1;i<=6;++i){
-    const float along=i/7.f;
-    const int alpha=Max(4,(int)((6+4*(1-fabsf(along-eased)))*fade));
-    SetAlpha(alpha);
-    DrawHandAtTarget((int)(hx+dx*along),(int)(hy+dy*along),0,1.8f);
+   // Recent positions follow the moving hand; never stamp the full future path.
+   for(int i=5;i>=1;--i){
+    const float past=(phase-.07f*i-.3f)/1.2f;
+    if(past<=0||past>=1||t>=1)continue;
+    const float along=past*past*(3-2*past);
+    SetAlpha((int)((18-3*i)*fade));
+    Hand(hx+dx*along,hy+dy*along,5,1.8f);
    }
    hx+=dx*eased;hy+=dy*eased;
   }
   SetAlpha(32);
-  DrawHandAtTarget((int)hx,(int)hy,robin.playtime/MOTIONDIV,1.8f);
+  Hand(hx,hy,drag&&t>0&&t<1?5:HandFrame(handAge),1.8f);
  }
  SetAlpha(savedAlpha);
 }
