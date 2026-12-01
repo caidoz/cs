@@ -4092,6 +4092,7 @@ const char* const textId[] = {
 #include "CastleInteriorPartNames.inc"
 	"portrait-castle-20",
 	"portrait-castle-interior-20",
+	"turret-energy-atlas",
 
 
 	"인벤토리",//TEXT_GAMEMENU_SINGLEINVEN

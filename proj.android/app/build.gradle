@@ -16,6 +16,7 @@ def keyProp = { String name -> project.hasProperty(name) ? project.property(name
 
 android {
     namespace "kr.bigpixel.cs"
+    buildFeatures { buildConfig true }
     compileSdkVersion PROP_COMPILE_SDK_VERSION.toInteger()
     ndkVersion PROP_NDK_VERSION
 
@@ -35,6 +36,9 @@ android {
 
     defaultConfig {
         applicationId "kr.bigpixel.cs"
+        manifestPlaceholders = [admobAppId: project.findProperty('ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713']
+        buildConfigField 'String', 'REWARDED_AD_UNIT', '"' + (project.hasProperty('ADMOB_APP_ID') ? (project.findProperty('ADMOB_REWARDED_UNIT_ID') ?: '') : '') + '"'
+
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
         versionCode 2
@@ -140,4 +144,6 @@ android {
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     implementation project(':libcocos2dx')
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
 }

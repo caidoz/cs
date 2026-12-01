@@ -51,13 +51,20 @@ import (
 // 표 이름을 문자열로 받아 SQL 에 이어붙이면 주입이 된다. 그래서 이름에서
 // 칸 이름으로 가는 길을 이 지도 하나로 좁힌다. 여기 없는 것은 못 준다.
 var grantColumn = map[string]string{
-	"gold":   "gold",
-	"heart":  "heart",
-	"medal":  "medal",
-	"star":   "star",
-	"hammer": "hammer",
-	"coin":   "coin",
-	"inven":  "max_inven",
+	"gold":       "gold",
+	"heart":      "heart",
+	"medal":      "medal",
+	"star":       "star",
+	"hammer":     "hammer",
+	"coin":       "coin",
+	"inven":      "max_inven",
+	"adventure":  "own_adventure",
+	"collection": "own_collection",
+	"boss":       "own_boss",
+	"robin":      "own_robin",
+	"diana":      "own_diana",
+	"maxx":       "own_maxx",
+	"grid32":     "own_grid32",
 }
 
 // 패스. 수량이 아니라 날수를 준다.

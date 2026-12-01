@@ -25,6 +25,11 @@ THE SOFTWARE.
 package org.cocos2dx.cpp;
 
 import android.os.Bundle;
+import com.google.android.gms.ads.*;
+import com.google.android.gms.ads.rewarded.*;
+import com.google.android.ump.*;
+import kr.bigpixel.cs.BuildConfig;
+
 import org.cocos2dx.lib.Cocos2dxActivity;
 import android.os.Build;
 import android.view.WindowManager;
@@ -104,9 +109,64 @@ public class AppActivity extends Cocos2dxActivity {
 
 	@Override
 	protected void onDestroy() {
-		if (instance == this)
-			instance = null;
+		if (instance == this) {
+            if (rewardedToken != 0) finishRewarded(rewardedToken, 3);
+            instance = null;
+        }
 		super.onDestroy();
 	}
+
+    private static native void nativeRewardedEvent(long token, int event);
+    public static boolean rewardedAdsAvailable() { return BuildConfig.DEBUG || !BuildConfig.REWARDED_AD_UNIT.isEmpty(); }
+    private long rewardedToken;
+    private void rewardEvent(long token, int event) {
+        runOnGLThread(() -> nativeRewardedEvent(token, event));
+    }
+    // Calls originate from the Cocos GL thread. All SDK/consent calls run on Android UI.
+    public static void requestRewardedAd(long token) {
+        final AppActivity activity = instance;
+        if (activity == null) return;
+        activity.runOnUiThread(() -> activity.prepareRewarded(token));
+    }
+    private void prepareRewarded(long token) {
+        if (rewardedToken != 0 || isFinishing()) { rewardEvent(token, 3); return; }
+        final String unit = BuildConfig.DEBUG
+            ? "ca-app-pub-3940256099942544/5224354917" : BuildConfig.REWARDED_AD_UNIT;
+        if (unit.isEmpty()) { rewardEvent(token, 3); return; }
+        rewardedToken = token;
+        // Development builds use Google's sample unit exclusively, never live inventory.
+        if (BuildConfig.DEBUG) { loadRewarded(token, unit); return; }
+        final ConsentInformation consent = UserMessagingPlatform.getConsentInformation(this);
+        consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+            () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, error -> {
+                if (consent.canRequestAds()) loadRewarded(token, unit);
+                else finishRewarded(token, 3);
+            }), error -> {
+                if (consent.canRequestAds()) loadRewarded(token, unit);
+                else finishRewarded(token, 3);
+            });
+    }
+    private void finishRewarded(long token, int event) {
+        if (rewardedToken != token) return;
+        rewardedToken = 0;
+        rewardEvent(token, event);
+    }
+    private void loadRewarded(long token, String unit) {
+        MobileAds.initialize(this, status -> runOnUiThread(() -> {
+            if (rewardedToken != token || isFinishing()) { finishRewarded(token, 3); return; }
+            RewardedAd.load(this, unit, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+                @Override public void onAdFailedToLoad(LoadAdError error) { finishRewarded(token, 3); }
+                @Override public void onAdLoaded(RewardedAd ad) {
+                    if (rewardedToken != token || isFinishing()) { finishRewarded(token, 3); return; }
+                    ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+                        @Override public void onAdDismissedFullScreenContent() { finishRewarded(token, 2); }
+                        @Override public void onAdFailedToShowFullScreenContent(AdError error) { finishRewarded(token, 3); }
+                    });
+                    // Closing/loading/showing never grants rewards. Only this completion callback does.
+                    ad.show(AppActivity.this, reward -> rewardEvent(token, 1));
+                }
+            });
+        }));
+    }
 
 }

@@ -200,7 +200,7 @@ func (s *Store) bumpPlayer(ctx context.Context, tx *sql.Tx,
 
 	for i, c := range player.Cols {
 		// revision 은 서버가 정한다. user_id 는 열쇠로 이미 정해져 있다.
-		if c == "revision" || c == "user_id" {
+		if c == "revision" || c == "user_id" || strings.HasPrefix(c, "own_") {
 			continue
 		}
 
@@ -270,7 +270,7 @@ func (s *Store) insertPlayer(ctx context.Context, tx *sql.Tx,
 	args := []any{userID, int64(1)}
 
 	for i, c := range player.Cols {
-		if c == "revision" || c == "user_id" {
+		if c == "revision" || c == "user_id" || strings.HasPrefix(c, "own_") {
 			continue
 		}
 

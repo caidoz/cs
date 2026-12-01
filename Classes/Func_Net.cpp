@@ -308,6 +308,7 @@ static void NetBuildDump(std::string& out)
 	//---- player_flag ----
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
+	for(int n=0;n<128;++n){PutNum(gNetUserId);PutNum(12);PutNum(n);PutNum(((unsigned int)robin.progression[n/4]>>(8*(n%4)))&255);RowEnd();}
 	// kind 11: three claim-day integers encoded as bytes for the existing flag schema.
 	for(int n=0;n<12;++n){PutNum(gNetUserId);PutNum(11);PutNum(n);PutNum(((unsigned int)robin.dailySupplyClaimDay[n/4]>>(8*(n%4)))&255);RowEnd();}
 	for(int n=0;n<(int)sizeof(robin.mergeRouletteRun)-1 && robin.mergeRouletteRun[n];++n) {
@@ -870,6 +871,7 @@ static bool NetParseDump(const std::string& text, NetTableMap& out,
 static void NetApplyDump(NetTableMap& tables)
 {
 	for(int n=0;n<3;++n)robin.dailySupplyClaimDay[n]=0;
+	memset(robin.progression,0,sizeof(robin.progression));memset(robin.progressionOwned,0,sizeof(robin.progressionOwned));
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
@@ -894,6 +896,8 @@ static void NetApplyDump(NetTableMap& tables)
 		robin.coin = RowNum(v, ColIdx(t, "coin"), 0);
 		robin.heartPassTs = (long)RowNum(v, ColIdx(t, "heart_pass_ts"), 0);
 		robin.growthPassTs = (long)RowNum(v, ColIdx(t, "growth_pass_ts"), 0);
+		const char* owns[]={"own_adventure","own_collection","own_boss","own_robin","own_diana","own_maxx","own_grid32"};
+		for(int n=0;n<7;++n)robin.progressionOwned[n]=(int)RowNum(v,ColIdx(t,owns[n]),0);
 		robin.shield = (int)RowNum(v, ColIdx(t, "shield"), 0);
 		robin.castle = (int)RowNum(v, ColIdx(t, "castle"), 0);
 		robin.stage = (int)RowNum(v, ColIdx(t, "stage"), 0);
@@ -945,6 +949,7 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
+			case 12: if(idx<128&&val>=0&&val<=255)robin.progression[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 11: if(idx<12&&val>=0&&val<=255)robin.dailySupplyClaimDay[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 9:
 				if(idx==(int)sizeof(robin.mergeRouletteRun)-1) {if(val>=1&&val<=3)robin.mergeRouletteHero=val-1;}
@@ -1423,12 +1428,16 @@ bool NetInventoryProtocolSelfTest(void){
 bool NetDailySupplySelfTest(void){
  ROBINDATA* saved=new ROBINDATA(robin);const auto overflow=InventoryOverflowSnapshot();
  for(int i=0;i<3;++i)robin.dailySupplyClaimDay[i]=9750+i;
+ const auto expected=[](int i){return i==23?-2147483647:i==24?-1:(1<<20)-1-i;};
+ for(int i=0;i<32;++i)robin.progression[i]=expected(i);
  std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
  bool ok=NetParseDump(dump,tables,&user,&revision);
  if(ok){NetApplyDump(tables);for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==9750+i;
+  for(int i=0;i<32;++i)ok=ok&&robin.progression[i]==expected(i);
   auto& flags=tables["player_flag"];const int k=ColIdx(flags,"flag_kind");
-  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==11;}),flags.rows.end());
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==11||RowNum(row,k,0)==12;}),flags.rows.end());
   NetApplyDump(tables);for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==0;
+  for(int i=0;i<32;++i)ok=ok&&robin.progression[i]==0;
  }
  robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
 }

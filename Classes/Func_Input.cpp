@@ -3046,7 +3046,7 @@ void touchFunc(int func)
 	//다음 프레임까지 기다릴 이유가 없어서다.
 	if(func>=TOUCH_FUNC_SELECT_HERO && func<TOUCH_FUNC_SELECT_HERO+TOTALCHAR) { systemKey=AVK_SELECT_HERO+func-TOUCH_FUNC_SELECT_HERO; return; }
 	if(func>=TOUCH_FUNC_EQUIPMENT_V2_CATEGORY && func<TOUCH_FUNC_EQUIPMENT_V2_CATEGORY_END) { menuX=func-TOUCH_FUNC_EQUIPMENT_V2_CATEGORY;scY[MENU_COLLECTIONS]=0;systemKey=0;return; }
-	if(ShopCatalogTouch(func)) {systemKey=0;return;}
+	if(ProgressionTouch(func)||ShopCatalogTouch(func)) {systemKey=0;return;}
 	if (func == TOUCH_FUNC_GRIDTEST_TOGGLE) {
 		GridTestToggle();
 		systemKey = 0;

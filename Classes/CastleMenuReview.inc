@@ -321,6 +321,28 @@ static void CastleMenuReviewStep()
         if(tick==100)CastleReviewTrace("DONE shared navigation review");
         return;
     }
+    if(getenv("CS_PROGRESSION_REVIEW")){
+        static int tick=0;static bool pending=false;if(pending)return;++tick;
+        if(tick==1){robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
+        if(tick==20){MergeRouletteTouch(0,91,48*DX/640.f,DY-210*DX/640.f);MergeRouletteTouch(2,91,48*DX/640.f,DY-210*DX/640.f);}
+        if(tick==25){bool live=false;for(int i=0;i<touchIndex;++i)live=live||touchRect[i][4]==TOUCH_FUNC_PROGRESSION;CastleReviewTrace(live?"PASS lobby attendance opens live progression":"FAIL lobby progression route");}
+        if(tick==28){CastleReviewClick(TOUCH_FUNC_POPUP_CLOSE);PlayKey(PLAYER);systemKey=0;}
+        if(tick==32){CastleReviewClick(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+        if(tick==30){CastleReviewTrace(ProgressionReviewChecks()?"PASS progression native grant and purchase guards":"FAIL progression transactions");CastleReviewTrace(NetDailySupplySelfTest()?"PASS progression protocol roundtrip":"FAIL progression protocol");}
+        if(tick>=40&&tick<238&&(tick-40)%22==0){const int view=(tick-40)/22;ProgressionOpen(view);}
+        if(tick>=48&&tick<246&&(tick-48)%22==0){
+            const int view=(tick-48)/22;bool okay=true;
+            for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_PROGRESSION&&touchRect[i][4]<=TOUCH_FUNC_PROGRESSION_END){
+                okay=okay&&touchRect[i][0]>=0&&touchRect[i][0]+touchRect[i][2]<=DX&&touchRect[i][1]<=DY&&touchRect[i][1]-touchRect[i][3]>=MergeRouletteBottomNavHeight();
+            }
+            CastleReviewTrace(okay?"PASS progression button bounds":"FAIL progression bounds");
+            pending=true;const std::string file=std::string(path)+"progression-"+std::to_string(view)+".png";
+            cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression capture":"FAIL progression capture");},file);
+        }
+        if(tick==250){ProgressionOpen(-1);ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+1);}
+        if(tick==270){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression catalog capture":"FAIL catalog capture");},std::string(path)+"catalog.png");}
+        if(tick==280)CastleReviewTrace("DONE progression review");return;
+    }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(tick==1){robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt>0)ClosePopUp();}

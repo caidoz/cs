@@ -1,0 +1,47 @@
+"""Exercise progression transactions and capture all nine real native views."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+parser = argparse.ArgumentParser()
+parser.add_argument('--exe', default='cs_complex_monsters.exe')
+args = parser.parse_args()
+for height in (850, 1408):
+    dest = ROOT / f'output/progression/{height}'
+    dest.mkdir(parents=True, exist_ok=True)
+    trace = dest / 'phases.log'
+    trace.write_text('')
+    env = dict(os.environ, CS_PROGRESSION_REVIEW='1', CS_BATTLE_MENU_REVIEW='1',
+               CS_BATTLE_MENU_HEIGHT=str(height), CS_CASTLE_REVIEW_PATH=dest.as_posix()+'/')
+    startup = subprocess.STARTUPINFO()
+    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow = 0
+    with (dest/'run.log').open('w') as log:
+        process = subprocess.Popen([str(ROOT/'proj.win32/Debug.win32'/args.exe)],
+                                   cwd=ROOT/'Resources', env=env, startupinfo=startup,
+                                   stdout=log, stderr=log)
+        try:
+            deadline = time.monotonic()+90
+            while time.monotonic()<deadline:
+                checks = trace.read_text()
+                assert 'FAIL' not in checks, checks
+                if 'DONE progression review' in checks:
+                    assert checks.count('PASS progression capture') == 9, checks
+                    assert checks.count('PASS progression button bounds') == 9, checks
+                    assert 'PASS progression native grant and purchase guards' in checks
+                    assert 'PASS progression protocol roundtrip' in checks
+                    assert 'PASS lobby attendance opens live progression' in checks
+                    print(f'PASS {height}: live lobby entry, 9 progression views, catalog, claim guards, daily chest, ad completion, grid purchases and save migration', flush=True)
+                    break
+                if process.poll() is not None:
+                    raise RuntimeError(f'Game exited: {process.returncode}')
+                time.sleep(.2)
+            else:
+                raise TimeoutError(checks)
+        finally:
+            if process.poll() is None:
+                process.terminate()
+            process.wait(timeout=10)

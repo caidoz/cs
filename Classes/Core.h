@@ -765,6 +765,8 @@ typedef struct _robin {
 	unsigned char mergeStageCleared = 0;
 	// Independent claim days allow a newly purchased pass to top up today's free claim.
 	int dailySupplyClaimDay[3] = {};
+	int progression[32] = {};
+	int progressionOwned[7] = {}; // Server receipt grants only.
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -852,7 +854,9 @@ typedef struct _robin {
 			mergeRouletteRun,
 			mergeRouletteHero,
 			mergeStageCleared,
-			dailySupplyClaimDay
+			dailySupplyClaimDay,
+			progression,
+			progressionOwned
 		);
 	}
 } ROBINDATA;

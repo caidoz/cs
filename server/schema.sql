@@ -149,6 +149,14 @@ CREATE TABLE player (
     -- *_ts 라 덤프에 실려 클라이언트로 간다 (이 파일 맨 위의 규칙).
     heart_pass_ts      BIGINT          NOT NULL DEFAULT 0,
     growth_pass_ts     BIGINT          NOT NULL DEFAULT 0,
+    own_adventure TINYINT NOT NULL DEFAULT 0,
+    own_collection TINYINT NOT NULL DEFAULT 0,
+    own_boss TINYINT NOT NULL DEFAULT 0,
+    own_robin TINYINT NOT NULL DEFAULT 0,
+    own_diana TINYINT NOT NULL DEFAULT 0,
+    own_maxx TINYINT NOT NULL DEFAULT 0,
+    own_grid32 TINYINT NOT NULL DEFAULT 0,
+
     shield             INT             NOT NULL DEFAULT 0,
 
     -- 진행도
@@ -651,4 +659,4 @@ CREATE TABLE schema_version (
     PRIMARY KEY (version)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-INSERT INTO schema_version (version) VALUES (6);
+INSERT INTO schema_version (version) VALUES (7);

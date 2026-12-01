@@ -249,3 +249,11 @@ void ShopMonthlyDraw(int x,int top,int w,int h,int kind);
 bool ShopMonthlyClaim();
 void ShopSupplyIcon(int kind,int x,int top,int size);
 void ShopOpenPackageTab(int entry=-1);
+
+int ProgressionGridLevel();
+void ProgressionBossWin();
+void ProgressionWaveWin();
+void ProgressionOpen(int view);
+void ProgressionDraw();
+bool ProgressionTouch(int command);
+bool ProgressionReviewChecks();

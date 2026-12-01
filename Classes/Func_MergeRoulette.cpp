@@ -364,7 +364,7 @@ int mistReviewSample=0,mistReviewHold=0;
 std::vector<std::string> reviewCaptureQueue;
 constexpr float IntroDuration=4.6f;
 bool introActive() {return introElapsed>=0&&introElapsed<IntroDuration;}
-Shape castleShape(int stage) {return BattleShape(stage);}
+Shape castleShape(int stage) {return BattleShape(stage,ProgressionGridLevel());}
 bool usesCastleGrid() {
     Shape expected=castleShape(run.stage);
     if(run.shape.width!=expected.width||run.shape.height!=expected.height)return false;
@@ -2651,7 +2651,7 @@ void finishCombatTurn() {
     action=CombatAction();animation=0;turretFire.age=-1;
     if(attackWeaponLevel)showAttackWeapon(0);
     if(run.lives>previousLives)combatNumbers.push_back({"+"+std::to_string(run.lives-previousLives),DX*.66f,(float)(layout().ground+68*DX/640.f),0x8DFFA2});
-    run.setBattleShape(run.stage);
+    run.setBattleShape(run.stage,ProgressionGridLevel());
     // Equipment restores the local supply; a kill always fills all five slots.
     run.battleEnergy=std::min((int)Run::BattleEnergyMax,run.battleEnergy+hearts);
     if(killed){refillFrom=heartDisplay;refillElapsed=-1.f;refillPending=true;run.refillBattleEnergy();heartBlink=0;spentHeart=-1;}
@@ -2660,6 +2660,7 @@ void finishCombatTurn() {
     if(!killed&&!siegeActive)run.finishSupplies();
     if(siegeActive){if(refillPending){refillPending=false;refillElapsed=0.f;}Siege::afterAttack(killed);return;}   //공성전: 웨이브가 아니라 상대 턴
     if(killed) {
+        if(!review&&LobbyCastleDebugCastle()<0)ProgressionWaveWin();
         PlayMusic(M_ENEMYDEAD);
         message=overkill>0?"오버킬! 다음 웨이브":"처치! 다음 웨이브";
         // Waves 1-14 retain the pending reward in the saved run; only boss 15 pays.
@@ -3214,7 +3215,7 @@ void reviewStep(const Layout& l) {
     if(std::getenv("CS_GATLING_ROTOR_REVIEW")){
         static int phase=0;if(reviewCapturePending||phase>=5)return;
         if(phase==0){
-            run=Run();run.roster=&roster;run.stage=9;robin.castle=9;run.setBattleShape(9);run.choosing=false;
+            run=Run();run.roster=&roster;run.stage=9;robin.castle=9;run.setBattleShape(9,ProgressionGridLevel());run.choosing=false;
             run.enemyHp=run.enemyMax=1000000;run.enemyAttack=0;stats.weapon=1000;
             introElapsed=-1;entryElapsed=MergeCastleTransition::Duration;startEventElapsed=-1;waveTransition=MergeCombat::WaveTransition();
             automaticMerge=AutomaticMerge();animation=0;spinFlightFrame=-1;pendingPass=false;cuteCameraAge=100;
@@ -3244,7 +3245,7 @@ void reviewStep(const Layout& l) {
         if(phase==0){
             const char* value=std::getenv("CS_COVER_STYLE_STAGE");
             run=Run();run.roster=&roster;run.choosing=false;run.stage=value?std::max(0,std::min(9,std::atoi(value)-1)):1;
-            run.setBattleShape(run.stage);run.enemyHp=run.enemyMax=waveHp(run.stage,0);
+            run.setBattleShape(run.stage,ProgressionGridLevel());run.enemyHp=run.enemyMax=waveHp(run.stage,0);
             automaticMerge=AutomaticMerge();pendingPass=false;picked=finger=-1;
             entryElapsed=MergeCastleTransition::Duration;introElapsed=-1;animation=0;spinFlightFrame=-1;
             waveTransition=MergeCombat::WaveTransition();action=CombatAction();
@@ -3368,7 +3369,7 @@ void reviewStep(const Layout& l) {
         const int rank=ranks[sample];
         auto capture=[&](const char* state){char name[80];snprintf(name,sizeof(name),"quality-%d-%s",rank,state);reviewCapture(name);};
         if(phase==0){
-            run=Run();run.roster=&roster;run.stage=18;run.setBattleShape(18);run.choosing=false;
+            run=Run();run.roster=&roster;run.stage=18;run.setBattleShape(18,ProgressionGridLevel());run.choosing=false;
             run.spins=3;run.battleEnergy=5;run.enemyHp=run.enemyMax=100000000;run.enemyAttack=0;run.setVitals(100000,10000);run.lives=run.maxLives;
             entryElapsed=MergeCastleTransition::Duration;introElapsed=-1;animation=0;spinFlightFrame=-1;
             action=CombatAction();enemyTurn=EnemyTurn();automaticMerge=AutomaticMerge();pendingPass=false;picked=finger=-1;
@@ -3599,7 +3600,7 @@ void reviewStep(const Layout& l) {
             debugFirstBoss=false;reviewEnemyNpc=-1;entryElapsed=introElapsed=-1;startEventElapsed=-1;
             waveTransition=MergeCombat::WaveTransition();enemyTurn=EnemyTurn();action=CombatAction();animation=0;
             pendingPass=false;run.tray.clear();run.board.clear();run.attacking=run.choosing=run.lost=false;
-            run.stage=sample<2?1:sample-2;run.wave=sample<2?1:14;run.setBattleShape(run.stage);
+            run.stage=sample<2?1:sample-2;run.wave=sample<2?1:14;run.setBattleShape(run.stage,ProgressionGridLevel());
             run.battleEnergy=sample==0?0:5;run.lives=sample==1?0:run.maxLives;
             if(sample==1)run.lost=true;
             run.enemyHp=run.enemyMax=waveHp(run.stage,run.wave);MonsterBoard::build(run.stage,run.wave,combatEnemyNpc());
@@ -4358,10 +4359,10 @@ void reviewStep(const Layout& l) {
             Shape shape=castleShape(c);int count=0;
             for(int y=0;y<shape.height;++y)for(int x=0;x<shape.width;++x)count+=shape.contains(x,y);
             Run check=run;
-            growth=growth&&shape.valid()&&count==16+c&&count>=previous&&check.setShape(shape)&&check.board.size()==3;
+            growth=growth&&shape.valid()&&count==16+4*ProgressionGridLevel()&&count>=previous&&check.setShape(shape)&&check.board.size()==3;
             previous=count;
         }
-        reviewTrace(growth&&previous==34?"PASS castle grids grow from 16 to 34 playable cells":"FAIL castle grid growth");
+        reviewTrace(growth&&previous==16+4*ProgressionGridLevel()?"PASS account grid remains independent of castle":"FAIL castle grid growth");
     }
     const int t=ticks-reviewCombatTick;
     if(t==9)MergeRouletteSetHeartCapacity(5);
@@ -4456,10 +4457,10 @@ void reviewStep(const Layout& l) {
         }
         reviewTrace(!run.attacking&&retained&&run.spins>=10?"PASS sequential actions preserve every board element":"FAIL retained inventory");
     }
-    if(a==5) {run.stage=4;run.setBattleShape(run.stage);run.enemyHp=run.enemyMax=hpFor(run.stage,0);}
+    if(a==5) {run.stage=4;run.setBattleShape(run.stage,ProgressionGridLevel());run.enemyHp=run.enemyMax=hpFor(run.stage,0);}
     if(a==6){reviewLayout(l,"10-castle5-nine-columns");reviewCapture("10-castle5-nine-columns");
         reviewTrace(l.cell==(int)(64*l.scale)&&l.cellH==l.cell&&l.board.w==6*l.cell?"PASS expanded castle grid retains fixed 64px cells":"FAIL expanded grid size");}
-    if(a==10) {run.stage=9;run.setBattleShape(run.stage);run.enemyHp=run.enemyMax=hpFor(run.stage,0);}
+    if(a==10) {run.stage=9;run.setBattleShape(run.stage,ProgressionGridLevel());run.enemyHp=run.enemyMax=hpFor(run.stage,0);}
     if(a>=12&&!reviewCapturePending&&!reviewFinalCapture) {
         reviewFinalCapture=true;reviewLayout(l,"05-castle10");reviewCapture("05-castle10");
     } else if(a>=13&&reviewFinalCapture&&!reviewCapturePending&&reviewCaptureQueue.empty()) {
@@ -4716,7 +4717,7 @@ void MergeRouletteBegin(bool resume) {
     run.setVitals(stats.heroHealth,stats.heroArmor);
     run.enemyAttack=waveAttack(run.stage,run.wave);
     if(migrateVitals&&run.attacking){const Effects f=run.forecast(stats);run.effects.protect=f.protect;run.effects.charge=f.charge;run.settleGuard();}
-    run.setBattleShape(run.stage);
+    run.setBattleShape(run.stage,ProgressionGridLevel());
     fieldViewReset();
     if(!fieldWanted()){if(run.field.active)fieldSpawnWave();}
     else if(!run.field.active)fieldSpawnWave();
@@ -4813,7 +4814,7 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
     run.stage=std::max(0,std::min(18,previewCastle>=0?previewCastle:(int)robin.castle));
     if(review&&!std::getenv("CS_PORTRAIT_DEBUG19")&&!std::getenv("CS_NATIVE_CAMP_REVIEW")&&std::getenv("CS_PORTRAIT_LOBBY")&&std::getenv("CS_PORTRAIT_STAGE"))run.stage=std::max(0,std::min(18,std::atoi(std::getenv("CS_PORTRAIT_STAGE"))));
     if(review&&std::getenv("CS_NATIVE_CAMP_REVIEW")&&campNativeReviewStage>=0)run.stage=campNativeReviewStage;
-    run.setBattleShape(run.stage);
+    run.setBattleShape(run.stage,ProgressionGridLevel());
     static float idleRemainder=0;
     if(!(review&&reviewCapturePending)){
         idleRemainder+=std::min(.1f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
@@ -5249,7 +5250,7 @@ void MergeRouletteDraw() {
         if(mistReviewSample>=35)return;
         cocos2d::Director::getInstance()->setDisplayStats(false);
         castleScrollSeconds=mistReviewSample*23.5f; // Inspect different repeat boundaries in live captures.
-        run.stage=mistReviewSample<20?mistReviewSample/2:(mistReviewSample-20)%10;run.setBattleShape(run.stage);
+        run.stage=mistReviewSample<20?mistReviewSample/2:(mistReviewSample-20)%10;run.setBattleShape(run.stage,ProgressionGridLevel());
         run.attacking=false;run.choosing=false;introElapsed=-1;entryElapsed=-1;animation=0;
         const Layout fixedGrid=layout();
         if(fixedGrid.cell!=(int)(64*fixedGrid.scale)||fixedGrid.cellH!=fixedGrid.cell||run.shape.width>8||

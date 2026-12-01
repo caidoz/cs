@@ -34,13 +34,11 @@ struct Shape {
     bool contains(int x,int y) const {return x>=0&&y>=0&&x<width&&y<height&&(rows[y]&(1u<<x));}
 };
 enum Trait { Expose, Inspire, Strike, Volley, Chill, Burn };
-// Four fixed rows: start at4x4 and add one cell per castle upgrade, capped at9x4.
-inline Shape BattleShape(int stage) {
+// Castle appearance never changes capacity. Four paid columns unlock independently.
+inline Shape BattleShape(int stage,int expansion=0) {
     Shape out;for(auto& row:out.rows)row=0;
-    const int extra=std::max(0,std::min(20,stage));
-    out.width=4+(extra+3)/4;out.height=4;
-    for(int y=0;y<4;++y)out.rows[y]=15;
-    for(int i=0;i<extra;++i)out.rows[3-i%4]|=1u<<(4+i/4);
+    out.width=4+std::max(0,std::min(4,expansion));out.height=4;
+    for(int y=0;y<4;++y)out.rows[y]=(1u<<out.width)-1;
     return out;
 }
 struct Block {
@@ -320,8 +318,8 @@ struct Run {
     //그 칸의 블록. 겹쳐 있으면 맨 위(뒤 번호)를 준다 - 보이는 것이 집히고, 보이는 것 위에 합쳐진다.
     // Shrinking old six-row saves keeps every excess item in the existing result
     // queue. The three visible slots advance as items are placed or discarded.
-    bool setBattleShape(int castleStage) {
-        const Shape wanted=BattleShape(castleStage);
+    bool setBattleShape(int castleStage,int expansion=0) {
+        const Shape wanted=BattleShape(castleStage,expansion);
         if(setShape(wanted))return true;
         if(attacking)return false;
         Run next=*this;next.shape=wanted;next.board.clear();

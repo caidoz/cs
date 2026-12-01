@@ -6771,7 +6771,7 @@ static void DrawShopGemBundle(int tier,int x,int top,int size){
 }
 static const char* ShopProductName(int product)
 {
-	static const char* gemName[]={"다이아 1,000","다이아 2,200","다이아 6,000","다이아 25,000","다이아 65,000","다이아 140,000"};
+	static const char* gemName[]={"다이아 110","다이아 220","다이아 600","다이아 2,500","다이아 6,500","다이아 14,000"};
 	if(product>=IAP_COIN_01&&product<=IAP_COIN_06)return gemName[product-IAP_COIN_01];
 	static const char* rainbowName[6] = {
 		"레인보우 코인 60", "레인보우 코인 180", "레인보우 코인 600",
@@ -6964,7 +6964,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 
 	}
 	else {
-		static const long long coinAmount[6] = { 1000, 2200, 6000, 25000, 65000, 140000 };
+		static const long long coinAmount[6] = { 110, 220, 600, 2500, 6500, 14000 };
 		static const long long heartAmount[6] = { 100, 300, 1000, 5000, 15000, 50000 };
 		static const long long cashAmount[6] = { 60, 180, 600, 1500, 3500, 8000 };
 		long long amount = 0;
@@ -7194,6 +7194,7 @@ void ShopSelectPixelCategory(int category)
 }
 
 //상점 전체 상품을 한 목록으로 이어서 그린다.
+#include "ProgressionRuntime.inc"
 #include "ShopRuntime.inc" // Catalog UI and isolated grant / all-owned castle regression checks.
 
 void ShopDraw(int x,int y,float zoom)
@@ -7214,7 +7215,7 @@ void ShopDraw(int x,int y,float zoom)
 	SetFontColor(COLOR_WHITE);CenterText(TEXT_MENU_SHOP,x+width/2,y-16*zoom,1.25f*zoom);
 	DrawMenuBackButton(x+12,y-4,TOUCH_FUNC_POPUP_CLOSE);
 	// The left back button is the sole page exit.
-	ShopSpec::Draw(x,y,width,height,zoom);
+	if(ProgressionUi::view>=0)ProgressionDraw();else ShopSpec::Draw(x,y,width,height,zoom);
 	if(rates){scY[MENU_SHOP]=ratesY;scT[MENU_SHOP]=ratesLimit;}
 }
 

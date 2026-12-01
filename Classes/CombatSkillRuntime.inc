@@ -152,10 +152,22 @@ void drawCannonBlockBeam(const Layout& l,int targetX,int targetY){
   const float fade=std::max(0.f,1.f-std::max(0,age-action.contacts.back())/14.f);
   const float pulseScale=1.f+.12f*std::sin(age*.8f+channel);
   const float width=look.width*1.35f*pulseScale*s*TurretAttack::UpgradeVisual(turretFire.grade).beamScale;
-  SetAlpha((int)(alpha*fade*.30f));turretEnergyStrip(port.x,port.y,x,y,width*1.22f,look.color,progress>=1);
-  SetAlpha((int)(alpha*fade));turretEnergyStrip(port.x,port.y,x,y,width,look.color,progress>=1);
-  turretEnergyStrip(port.x,port.y,x,y,width*(castle==16?.38f:.46f),look.core,progress>=1);
-  turretEnergyStrip(port.x,port.y,x,y,std::max(3*s,width*.10f),0xFFFFFF,progress>=1);
+  SetAlpha((int)(alpha*fade));
+  const float beamLength=std::max(1.f,std::sqrt((x-port.x)*(x-port.x)+(y-port.y)*(y-port.y)));
+  const float angle=-std::atan2(dy,dx)*57.29578f;
+  energyAtlas(0,(port.x+x)/2,(port.y+y)/2,beamLength,width*1.5f,angle);
+  // Muzzle rings rotate against each other; traveling rings expand toward impact.
+  energyAtlas(1,port.x,port.y,width*.76f,width*1.65f,age*2.3f);
+  for(int ring=0;ring<3;++ring){const float t=std::fmod((age-release)*.022f+ring/3.f,1.f);
+   if(t>progress)continue;const float diameter=width*(1.1f+.7f*t);
+   SetAlpha((int)(alpha*fade*(.75f-.4f*t)));energyAtlas(1,port.x+dx*t,port.y+dy*t,diameter*.35f,diameter,-age*2.f+ring*47);
+  }
+  SetAlpha((int)(alpha*fade));
+  if(progress>=1){const float hitPulse=1.f+.20f*std::sin(age*.9f);energyAtlas(2,x,y,width*2.3f*hitPulse,width*2.3f*hitPulse,age*3.f);}
+  for(int cube=0;cube<12;++cube){const float t=std::fmod(cube*.127f+(age-release)*.016f,1.f);if(t>progress)continue;
+   const float side=cube%2?1.f:-1.f,offset=side*width*(.7f+.5f*std::sin(age*.045f+cube));
+   energyAtlas(3,port.x+dx*t,port.y+dy*t+offset,(12+cube%3*5)*s,(12+cube%3*5)*s,age*2.f+cube*31);
+  }
   const float length=std::max(1.f,std::sqrt(dx*dx+dy*dy)),nx=-dy/length,ny=dx/length;
   // Separate moving filaments and outward spray keep the beam alive along its length.
   for(int k=0;k<24;++k){
@@ -175,13 +187,7 @@ void drawCannonBlockBeam(const Layout& l,int targetX,int targetY){
     }
    }
   }
-  for(int pulse=0;pulse<3;++pulse){const float t=std::fmod((age-release)*.045f+pulse/3.f,1.f);
-   if(t>progress)continue;const float end=std::min(progress,t+.08f);
-   turretEnergyStrip(port.x+dx*t,port.y+dy*t,port.x+dx*end,port.y+dy*end,width*.45f,look.core,false);
-  }
-  // Compact muzzle compression flash and directional target shards.
-  const int core=std::max(3,(int)(width*.36f));
-  mergeRect((int)port.x-core/2,(int)port.y+core/2,core,core,look.core);
+  // The textured core and portal provide the muzzle flash; no opaque block overlays.
   if(progress>=1){
    for(int k=0;k<18;++k){const float a=k*2.399963f+age*.08f,r=(width*.35f+(age%10)*(3+k%3)*s);
     const float qx=x+std::cos(a)*r,qy=y+std::sin(a)*r;

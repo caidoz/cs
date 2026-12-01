@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+﻿#include "ProgressionEconomy.h"
+#include "Core.h"
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
@@ -2047,6 +2048,7 @@ int GetItem(int type, int lv, int detail, int grade, long long count, int set)
 		}
 	}
 
+	if(type==ITEM_CREW&&count>0)Progression::discover(robin.progression,detail);
 	arenaRewardType = type;
 	arenaRewardDetail = detail;
 	arenaRewardGrade = grade;

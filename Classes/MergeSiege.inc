@@ -153,7 +153,7 @@ void begin(){
     dressFoe();
     //상대 판은 내 판과 같은 크기다(상대 성이 내 성과 같은 단계). 실제 상대 데이터가 오면 loadFoe().
     foe.roster=&roster;foe.rng=review?987654321u:((unsigned)MC_knlCurrentTimeStamp()*2654435761u)|1;
-    foe.stage=castle;foe.setBattleShape(castle);   //두 판의 칸 수와 모양이 같다
+    foe.stage=castle;foe.setBattleShape(castle,ProgressionGridLevel());   //두 판의 칸 수와 모양이 같다
     refRows=std::max(run.shape.height,foe.shape.height);
     foe.start(pool,treeWeights);
     //리뷰: 상대의 첫 차례에 끌어 합치기가 반드시 나오게 같은 블록을 하나 더 놓는다.

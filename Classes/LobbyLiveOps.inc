@@ -67,7 +67,7 @@ static void Navigate(){const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(c
  if(r==LobbyLiveOps::Expedition){entryChoiceOpen=true;return;}
  const int key=r==LobbyLiveOps::Castle?TOUCH_FUNC_POPUP_CASTLEMENU:r==LobbyLiveOps::Crew?TOUCH_FUNC_POPUP_CREWLIST:r==LobbyLiveOps::Equipment?TOUCH_FUNC_COLLECTIONS:TOUCH_FUNC_SHOP;
  touchFunc(key);PlayKey(PLAYER);systemKey=0;
- if(package)ShopOpenPackageTab(entry);
+ if(package)ShopOpenPackageTab(entry);else if(entry<4){ShopOpenPackageTab(0);ProgressionOpen(entry==0?7:entry-1);}
 }
 static bool Touch(int phase,int id,float x,float y){
  if(!Visible())return false;const float s=DX/640.f;
@@ -84,7 +84,7 @@ static bool Touch(int phase,int id,float x,float y){
   if(pressed<0&&y>Rail(c).y-24*s)pressed=x<Rail(c).x+Rail(c).w/2?-2:-3;return true;}
  if(owner!=id)return false;
  if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),downFirst+(int)std::round((y-downY)/(108*s))));}
- if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y))selected=pressed;}
+ if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y)){selected=pressed;if(column==0&&selected<4)Navigate();}}
    else if(pressed==-2||pressed==-3)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),first[column]+(pressed==-2?-Slots():Slots())));}
   owner=-1;pressed=-1;}return true;
 }

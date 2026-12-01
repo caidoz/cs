@@ -178,8 +178,8 @@ int main() {
 			Run r = fieldRun(pick(15)); r.lives = 1 + pick(40); r.guard = pick(20); Stats st; st.weapon = 20 + pick(200); st.realVitals = true; r.families[0] = 0;
 			for (int c = 0; c < 64; ++c) { st.crew[c].power = 20 + pick(150); st.crew[c].trait = (Trait)pick(6); }
 			st.armor[Armor - Sword][0] = pick(40);
-			r.setBattleShape(18);	// 9x4: 아래 다섯 블록이 모두 판 안에 선다
-			r.board = { block(Sword, 1 + pick(3), 0, 0), block(Armor, 1, 4, 0), block(0, 1 + pick(3), 6, 0), block(0, 1, 7, 0), block(Boots, 1, 8, 3) };
+			r.setBattleShape(18,4);	// 9x4: 아래 다섯 블록이 모두 판 안에 선다
+			r.board = { block(Sword, 1 + pick(3), 0, 0), block(Armor, 1, 4, 0), block(0, 1 + pick(3), 6, 0), block(0, 1, 7, 0), block(Boots, 1, 5, 3) };
 			const auto same = [&]() { ++saves; Run c; if (!c.decode(r.encode()) || c.encode() != r.encode()) { if (!bad++) std::printf("DETAIL save %s\n", r.encode().c_str()); } };
 			const int wave = r.wave;
 			for (int turn = 0; turn < 120 && !r.lost && r.wave == wave && r.stage == 0; ++turn) {

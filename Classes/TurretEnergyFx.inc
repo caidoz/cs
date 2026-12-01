@@ -1,3 +1,10 @@
+// The atlas supplies painted beam material; geometry only places/animates it.
+void energyAtlas(int tile,float x,float y,float w,float h,float rotation=0){
+ const int img=TURRET_ENERGY_ATLAS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ sprite[img]->getTexture()->setAliasTexParameters();const int q=(int)sprite[img]->getTexture()->getContentSizeInPixels().width/2;
+ const int sy=tile==0?(int)(q*.35f):(tile/2)*q,sh=tile==0?(int)(q*.35f):q;
+ turretPart(img,(tile%2)*q,sy,q,sh,{(int)(x-w/2),(int)(y+h/2),(int)w,(int)h},rotation,.5f,.5f,false,0xFFFFFF,true);
+}
 void drawTurretEnergyCharge(const Layout& l,TurretAttack::Point port,int castle,int age,int release,int channel){
  SolidRects batch;const int alpha=m_lgrpAlpha;const float s=l.scale;
  const auto look=TurretEnergy::look(castle);const float t=std::max(0.f,std::min(1.f,age/(float)std::max(1,release)));
@@ -11,6 +18,15 @@ void drawTurretEnergyCharge(const Layout& l,TurretAttack::Point port,int castle,
   const int size=std::max(2,(int)((2+3*progress+2*t)*s));
   SetAlpha((int)(alpha*(.40f+.60f*progress)));
   cuteLine(x+std::cos(angle)*length,y+std::sin(angle)*length,x,y,(float)size,i%3?look.color:look.core);
+ }
+ SetAlpha(alpha);
+ if(turretFire.type==TurretAttack::Laser){
+  for(int ring=0;ring<2;++ring){const float d=(48+ring*34+38*t)*s;
+   SetAlpha((int)(alpha*(.25f+.65f*t)));energyAtlas(1,port.x,port.y,d*(.44f+.08f*ring),d,age*(ring?-1.7f:2.1f));
+  }
+  for(int i=0;i<6;++i){const float a=i*1.0472f+age*.035f,r=(82-60*t)*s;
+   energyAtlas(3,port.x+std::cos(a)*r,port.y+std::sin(a)*r,16*s,16*s,-age*2.f+i*30);
+  }
  }
  SetAlpha(alpha);
  // Three distinct stages: gather, compress, then a bright ready core.

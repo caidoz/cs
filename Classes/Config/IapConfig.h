@@ -93,12 +93,12 @@ enum {
 //넷째 칸은 카드에 그릴 아이콘이다(Def/IconDef.h). 상품 그림을 따로
 //그리기 전까지 게임에 있는 아이콘을 빌려 쓴다.
 #define IAP_PRODUCT_LIST \
-	X(IAP_COIN_01,     "coin_01",        "코인 1,000",        ICON_GOLDBAG) \
-	X(IAP_COIN_02,     "coin_02",        "코인 2,200",        ICON_GOLDBAG) \
-	X(IAP_COIN_03,     "coin_03",        "코인 6,000",        ITEM_GOLDBAR_ICON) \
-	X(IAP_COIN_04,     "coin_04",        "코인 25,000",       ITEM_GOLDBAR_ICON) \
-	X(IAP_COIN_05,     "coin_05",        "코인 65,000",       ITEM_GOLDBAR_ICON) \
-	X(IAP_COIN_06,     "coin_06",        "코인 140,000",      ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_01,     "coin_01",        "다이아 110",        ICON_GOLDBAG) \
+	X(IAP_COIN_02,     "coin_02",        "다이아 220",        ICON_GOLDBAG) \
+	X(IAP_COIN_03,     "coin_03",        "다이아 600",        ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_04,     "coin_04",        "다이아 2,500",       ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_05,     "coin_05",        "다이아 6,500",       ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_06,     "coin_06",        "다이아 14,000",      ITEM_GOLDBAR_ICON) \
 	X(IAP_HEART_01,    "heart_01",       "하트 100",          ICON_HEART) \
 	X(IAP_HEART_02,    "heart_02",       "하트 300",          ICON_HEART) \
 	X(IAP_HEART_03,    "heart_03",       "하트 1,000",        ICON_HEART) \
@@ -114,7 +114,14 @@ enum {
 	X(IAP_PASS_HEART,  "pass_heart_30",  "하트 패스 30일",       ICON_HEART) \
 	X(IAP_PASS_GROWTH, "pass_growth_30", "성장 패스 30일",       ICON_CROWN) \
 	X(IAP_STARTER,     "starter",        "초심자 패키지",         ITEM_GACHABOX_ICON) \
-	X(IAP_INVEN_20,    "inven_20",       "가방 +20칸",         ITEM_SHOP_ICON)
+	X(IAP_INVEN_20,    "inven_20",       "가방 +20칸",         ITEM_SHOP_ICON) \
+	X(IAP_ADV_PASS, "pass_adventure", "모험 돌파 패스", ICON_CROWN) \
+	X(IAP_COLLECT_PASS, "pass_collection", "동료 수집 패스", ICON_CROWN) \
+	X(IAP_BOSS_PASS, "pass_boss", "보스 토벌 패스", ICON_CROWN) \
+	X(IAP_ROBIN_GROWTH, "growth_robin", "로빈 성장 패키지", ICON_CROWN) \
+	X(IAP_DIANA_GROWTH, "growth_diana", "다이애나 성장 패키지", ICON_CROWN) \
+	X(IAP_MAXX_GROWTH, "growth_maxx", "맥스 성장 패키지", ICON_CROWN) \
+	X(IAP_GRID_32, "grid_32", "전투 그리드 32칸", ICON_CROWN)
 
 //상품 번호.
 //
@@ -134,7 +141,8 @@ inline const char* IapPlannedKrwPrice(int product){
   u8"1,100원",u8"2,200원",u8"5,500원",u8"22,000원",u8"55,000원",u8"110,000원",
   u8"1,100원",u8"3,300원",u8"11,000원",u8"33,000원",u8"55,000원",u8"110,000원",
   u8"1,100원",u8"3,300원",u8"11,000원",u8"22,000원",u8"55,000원",u8"110,000원",
-  u8"3,300원",u8"5,500원",u8"1,100원",u8"3,300원"
+  u8"3,300원",u8"5,500원",u8"1,100원",u8"3,300원",
+  u8"9,900원",u8"14,900원",u8"19,900원",u8"14,900원",u8"14,900원",u8"14,900원",u8"39,999원"
  };return product>=0&&product<TOTALIAPPRODUCT?prices[product]:"";
 }
 #endif

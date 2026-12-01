@@ -159,6 +159,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
   cy-=bh+14;
  }
  if(tab==ShopCatalog::Gear) {
+  ProgressionUi::button(u8"일일 무료상자 · 광고 보급",(int)x+pad,cy,inner,18,true,0x208C46);cy-=60;
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {
    const long long now=MC_knlCurrentTimeStamp(),next=robin.freeRewardTimeStamp+SHOP_DAILY_RESET_SECONDS;
@@ -177,6 +178,12 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%2)*(cw+8),cy-(k/2)*pitch,cw,cardH,1);
   cy-=pitch*3;
  } else if(tab==ShopCatalog::Packages) {
+  const char* services[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스",u8"로빈 성장",u8"다이애나 성장",u8"맥스 성장",u8"전투 그리드 확장",u8"7일 출석",u8"매일 무료 보급"};
+  for(int i=0;i<9;++i){
+   const int left=(int)x+pad+(i%3)*(inner/3),ty=cy-(i/3)*144;
+   if(i>=3&&i<6)ProgressionUi::artwork(i-3,left+inner/6-44,ty,88);else DrawShopPackageArt(i<3?i+5:i==6?9:i==7?3:1,left+inner/6-32,ty-12,64);
+   ProgressionUi::button(services[i],left,ty-92,inner/3-8,10+i,true,i<3?0xD9971B:0x229ACF);
+  }cy-=444;
   const int monthlyH=(int)(490*DX/640.f);
   Monthly((int)x+pad,cy,inner,monthlyH,0);cy-=monthlyH+12;
   Monthly((int)x+pad,cy,inner,monthlyH,1);cy-=monthlyH+20;
@@ -236,7 +243,7 @@ void ShopSupplyIcon(int kind,int x,int top,int size){
  const float z=size/216.f;
  DrawImage(180,216,3*cw+67,106,x+(int)((size-180*z)/2),top,false,0,0,0,0,z,sprite[img],img);
 }
-void ShopOpenPackageTab(int entry){ShopSpec::tab=entry==12?ShopCatalog::Currency:entry==13?ShopCatalog::Gear:ShopCatalog::Packages;scY[MENU_SHOP]=scT[MENU_SHOP]=0;}
+void ShopOpenPackageTab(int entry){ProgressionUi::view=-1;ShopSpec::tab=entry==12?ShopCatalog::Currency:entry==13?ShopCatalog::Gear:ShopCatalog::Packages;scY[MENU_SHOP]=scT[MENU_SHOP]=0;}
 bool ShopMonthlyClaim(){
  using namespace ShopSpec;
  if(purchasing||IapIsBusy()||IsStageRealtime()||StageRunPersistentEquipment(0))return false;
@@ -270,7 +277,7 @@ bool ShopCatalogTouch(int command) {
   resultUntil=frame+FPS*3;return true;
  }
  if(command>=TOUCH_FUNC_SHOP_MAIN_TAB&&command<TOUCH_FUNC_SHOP_MAIN_TAB+3) {
-  tab=command-TOUCH_FUNC_SHOP_MAIN_TAB;detail=-1;resultOpen=false;granted.clear();message.clear();
+  ProgressionUi::view=-1;tab=command-TOUCH_FUNC_SHOP_MAIN_TAB;detail=-1;resultOpen=false;granted.clear();message.clear();
   if(tab==ShopCatalog::Gear)hero=Max(0,Min(TOTALCHAR-1,(int)curHero));
   scY[MENU_SHOP]=scT[MENU_SHOP]=0;return true;
  }

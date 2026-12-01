@@ -410,7 +410,7 @@ void handle(const BossRaid::Event& ev){
     case BossRaid::HeroDown:
         message=std::string(heroNames[std::max(0,std::min(BossShop::Heroes-1,ev.target))])+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
         messageTime=2.5f;PlayMusic(M_KUNG);break;
-    case BossRaid::Won:message.clear();messageTime=0;cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;
+    case BossRaid::Won:ProgressionBossWin();message.clear();messageTime=0;cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;
     case BossRaid::Lost:PlayMusic(M_KUNG);break;
     }
 }
@@ -746,7 +746,7 @@ void draw(){
 }
 void frame(){
     const float dt=review&&reviewCapturePending?0.f:std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
-    run.stage=castle;run.setBattleShape(castle);
+    run.stage=castle;run.setBattleShape(castle,ProgressionGridLevel());
     if(!std::getenv("CS_RAID_REVIEW")||!review)advance(dt);
     draw();
 }
