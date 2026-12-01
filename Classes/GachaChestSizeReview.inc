@@ -18,13 +18,13 @@ static bool GachaChestSizeReview(const char* path){
   if(!GotoGachaGranted(&reward,1,BOX_PAID0+tier)){CastleReviewTrace("FAIL chest opening entry");phase=3;return true;}
   phase=2;ticks=0;opened=summary=false;return true;
  }
- if(drawHandle==MD_GACHA){
+ if(SharedRewardOpen()){
   ++ticks;
-  if(!opened&&gachaDepth==GACHA_DEPTH_CARD){
-   opened=true;CastleReviewTrace(512.f*boxMark[0].zoom2<=DX*.5f?"PASS opened chest stays below half the viewport width":"FAIL oversized gacha chest");capture("open");return true;
+  if(!opened&&SharedRewardPhase()==1){
+   opened=true;CastleReviewTrace(512.f*GachaChestZoom()<=DX*.5f?"PASS opened chest stays below half the viewport width":"FAIL oversized gacha chest");capture("open");return true;
   }
-  if(!summary&&gachaDepth==GACHA_DEPTH_SUMMARY){summary=true;capture("summary");return true;}
-  if(opened&&ticks%8==0)GachaKey();
+  if(!summary&&SharedRewardPhase()==2){summary=true;capture("summary");return true;}
+  if(ticks%8==0)GachaKey();
   return true;
  }
  CastleReviewTrace(opened&&summary&&!gachaGrantedPresentation&&robin.gold==gold&&robin.coin==gems?"PASS chest reveal and close preserve already granted rewards":"FAIL chest reveal or duplicate grant");

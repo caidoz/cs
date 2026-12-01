@@ -3933,7 +3933,6 @@ void NewCollectionDraw(int x, int y, float zoom)
 		else if (newCollectionFrame == FPS * 2) {
 			drawHandle = before_DrawHandle_Collections;
 			keyHandle = before_KeyHandle_Collections;
-			gachaFrame = 0;
 		}
 	}
 

@@ -21,15 +21,17 @@ int main() {
     {
         using namespace CastleTutorial;
         int step=Welcome;
-        const Event sequence[]={Next,Started,Spun,Observed,Merged,Attacked,Observed,CannonFired,Observed};
-        assert(StepCount==8&&Observing(Counter)&&Observing(Energy)&&Observing(Goal)&&!Observing(Merge));
+        const Event sequence[]={Next,Started,Spun,Observed,Merged,Attacked,RewardClaimed};
+        const int steps[]={Welcome,Depart,Spin,Counter,Merge,CastleTutorial::Attack,Goal};
+        assert(StepCount==6&&Observing(Counter)&&!Observing(Goal)&&!Observing(Merge));
         assert(!Skippable(Merge)&&Skippable(CastleTutorial::Attack)&&Skippable(Goal)&&!Skippable(Done));
         //옛 저장(형식 1): 끝은 끝, 도중이던 것은 출정부터.
         assert(FromVersion1(-1)==-1&&FromVersion1(0)==Welcome&&FromVersion1(1)==Depart&&FromVersion1(5)==Depart&&FromVersion1(11)==Depart&&FromVersion1(12)==Done);
         assert(UpgradeStep(2,Done)==Depart&&UpgradeHints(2,Done,HintRaid)==(HintRaid|HintSebastianRecap));
         assert(UpgradeStep(3,Done)==Depart&&UpgradeHints(3,Done,HintRaid)==(HintRaid|HintSebastianRecap));
         assert(UpgradeStep(4,Done)==Depart&&UpgradeHints(4,Done,HintRaid)==(HintRaid|HintSebastianRecap));
-        assert(UpgradeStep(4,Energy,HintSebastianRecap)==Depart&&UpgradeStep(4,Energy,HintVault)==Energy);
+        assert(UpgradeStep(4,Energy,HintSebastianRecap)==Depart&&UpgradeStep(4,Energy,HintVault)==CastleTutorial::Attack);
+        assert(UpgradeStep(5,Done)==Done&&UpgradeStep(5,Cannon)==CastleTutorial::Attack);
         assert(UpgradeStep(Version,Done)==Done&&UpgradeHints(Version,Done,HintRaid)==HintRaid);
         assert(UpgradeStep(2,Merge)==Merge&&UpgradeHints(2,Merge,HintVault)==HintVault);
         assert(UpgradeStep(1,12)==Depart&&UpgradeStep(1,5)==Depart);
@@ -39,9 +41,9 @@ int main() {
             if(!Observing(recapStep))assert(Advance(recapStep,Observed,true)==recapStep);
         }
         assert(Skippable(Spin,true)&&!Skippable(Spin));
-        for(int i=0;i<Done;++i){
-            assert(step==i);
-            for(int e=Next;e<=CannonFired;++e)if(e!=sequence[i])assert(Advance(step,(Event)e)==step);
+        for(int i=0;i<7;++i){
+            assert(step==steps[i]);
+            for(int e=Next;e<=RewardClaimed;++e)if(e!=sequence[i])assert(Advance(step,(Event)e)==step);
             step=Advance(step,sequence[i]);
             assert(Advance(step,sequence[i])==step);
         }

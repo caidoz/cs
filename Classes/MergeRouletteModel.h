@@ -19,7 +19,7 @@
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=18 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=19 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -94,6 +94,10 @@ struct Effects {
     int dotTurns=0;
 };
 struct Run {
+    struct PendingCard {int type=0,detail=0,grade=0,lv=1;long long count=1;};
+    std::vector<PendingCard> pendingRewards;
+    int pendingChest=-1;
+    bool pendingTutorial=false;
     //---- 거리 눈금 전투 ----
     //
     //active 면 몬스터 한 마리 대신 0(성문)~8 눈금 위의 여러 적과 싸운다(FieldBattleModel.h). 꺼져 있으면
@@ -991,6 +995,8 @@ struct Run {
         //v17: 거리 눈금 전투. 꺼져 있으면 아무것도 덧붙이지 않는다.
         field.encode(o);if(field.active)for(const Shot& s:shots)o<<' '<<s.dot<<' '<<s.dotTurns;
         o<<' '<<monsterObjects.size();for(const auto& e:monsterObjects)o<<' '<<e.hp<<' '<<e.maxHp<<' '<<e.steps;
+        o<<' '<<pendingChest<<' '<<pendingTutorial<<' '<<pendingRewards.size();
+        for(const auto& e:pendingRewards)o<<' '<<e.type<<' '<<e.detail<<' '<<e.grade<<' '<<e.lv<<' '<<e.count;
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -999,7 +1005,7 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
@@ -1089,6 +1095,8 @@ struct Run {
             if(r.field.active)for(Shot& s:r.shots)if(!(in>>s.dot>>s.dotTurns)||s.dot<0||s.dot>1000000000000000LL||s.dotTurns<0||s.dotTurns>100)return false;
         }
         if(version>=18){int n;if(!(in>>n)||n<0||n>3)return false;for(int i=0;i<n;++i){DurableEnemy e;if(!(in>>e.hp>>e.maxHp>>e.steps)||e.hp<1||e.hp>e.maxHp||e.maxHp>1000000000000000LL||e.steps<0||e.steps>3)return false;r.monsterObjects.push_back(e);}}
+        if(version>=19){int n;if(!(in>>r.pendingChest>>r.pendingTutorial>>n)||n<0||n>64||r.pendingChest< -1||r.pendingChest>1024||(n==0)!=(r.pendingChest==-1))return false;
+            for(int i=0;i<n;++i){PendingCard e;if(!(in>>e.type>>e.detail>>e.grade>>e.lv>>e.count)||e.type<0||e.type>255||e.detail<0||e.detail>1000000||e.grade<0||e.grade>255||e.lv<0||e.lv>100000||e.count<1||e.count>1000000000000000LL)return false;r.pendingRewards.push_back(e);}}
         if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.enemyHp<=0)))return false;
         in>>std::ws;if(!in.eof()) return false;
         if(r.field.active) {

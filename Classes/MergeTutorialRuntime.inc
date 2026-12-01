@@ -84,7 +84,7 @@ const Words StepWords[Done]={
     {u8"공격",u8"공격을 명령해 주십시오.\n판의 블록이 모두 출격합니다."},
     {u8"번개",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
-    {u8"목표",u8"15번째 보스 처치가 목표입니다.\n5·10번째에도 보스가 나옵니다."},
+    {u8"첫 승리",u8"첫 전투에서 승리하셨습니다.\n상자를 열어 보상을 받으십시오."},
 };
 bool caption(const char** title,const char** text){
     if(!live())return false;
@@ -243,6 +243,19 @@ bool captionsFit(){
 bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop){
     if(step()==Done){trace("PASS tutorial reaches done");return true;}
     if(reviewWait>0){--reviewWait;return false;}
+    if(step()==Goal&&RewardPopup::open()){
+        if(reviewActed!=Goal*4){
+            if(RewardPopup::ticks()<RewardPopup::DropFrames+14)return false;
+            trace(run.wave==reviewBaseWave+1?"PASS first monster kill ends at the reward chest":"FAIL tutorial continued beyond first monster");
+            {Run restored;trace(restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial&&!restored.pendingRewards.empty()?"PASS first reward presentation is saved for resume without another grant":"FAIL missing tutorial chest journal");}
+            capture("tutorial-first-kill-chest");reviewActed=Goal*4;reviewWait=100;return false;
+        }
+        if(!RewardPopup::chestOpened){tapBox({DX/2-20,(int)(DY*.44f)+20,40,40});trace(RewardPopup::chestOpened?"PASS tutorial chest opens on actual touch":"FAIL tutorial chest touch");return false;}
+        if(!RewardPopup::ready())return false;
+        if(reviewShot!=Goal*4){capture("tutorial-first-kill-rewards");reviewShot=Goal*4;reviewWait=100;return false;}
+        tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
+        trace(step()==Done&&!active?"PASS reward confirmation completes tutorial and returns to lobby":"FAIL tutorial reward completion");return false;
+    }
     if(stuck()){trace("FAIL tutorial board got stuck");return true;}
     int rects[2][4]={};const int n=focus(rects);
     if(!n)return false;

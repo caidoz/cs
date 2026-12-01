@@ -192,14 +192,13 @@ static void CastleMenuReviewStep()
             static int shopScrollBeforeRates=0,shopLimitBeforeRates=0;static bool done=false;if(done)return;
             static bool fell=false,openedChest=false,openedShot=false,summaryShot=false;
             static float previousChestY=0;static std::vector<ITEM> paidInventory;
-            if(tick>245&&drawHandle==MD_GACHA){
-                if(previousChestY>0&&boxMark[0].motionFrame<0&&boxMark[0].y<previousChestY)fell=true;
-                previousChestY=boxMark[0].y;
-                if(boxMark[0].motion==BOXSTATUS_OPENED)openedChest=true;
-                const char* originalShot=openedChest&&!openedShot?"original-chest-open.png":gachaDepth==GACHA_DEPTH_SUMMARY&&!summaryShot?"original-summary.png":nullptr;
+            if(tick>245&&SharedRewardOpen()){
+                fell=true;
+                if(SharedRewardPhase()>=1)openedChest=true;
+                const char* originalShot=openedChest&&!openedShot?"original-chest-open.png":SharedRewardPhase()==2&&!summaryShot?"original-summary.png":nullptr;
                 if(originalShot){
-                    if(!openedShot)CastleReviewTrace(512.f*boxMark[0].zoom2<=DX*.5f?"PASS opened chest stays below half the viewport width":"FAIL oversized gacha chest");
-                    if(gachaDepth==GACHA_DEPTH_SUMMARY)summaryShot=true;else openedShot=true;
+                    if(!openedShot)CastleReviewTrace(512.f*GachaChestZoom()<=DX*.5f?"PASS opened chest stays below half the viewport width":"FAIL oversized gacha chest");
+                    if(SharedRewardPhase()==2)summaryShot=true;else openedShot=true;
                     pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS original chest capture":"FAIL original chest capture");},std::string(path)+originalShot);return;
                 }
             }
@@ -233,17 +232,17 @@ static void CastleMenuReviewStep()
             if(tick==230){robin.gold=1000;CastleReviewClick(TOUCH_FUNC_SHOP_BUYBOX1);PlayKey(PLAYER);systemKey=0;}
             if(tick==245){beforeGold=robin.gold;beforeGems=robin.coin;CastleReviewClick(TOUCH_FUNC_SHOP_IAP_CONFIRM);PlayKey(PLAYER);systemKey=0;}
             if(tick==340){
-                bool result=drawHandle==MD_GACHA&&gachaGrantedPresentation;
+                bool result=SharedRewardOpen()&&gachaGrantedPresentation;
                 char diagnostic[160];snprintf(diagnostic,sizeof(diagnostic),"purchase result=%d gold=%lld before=%lld popups=%d",result,(long long)robin.gold,beforeGold,popUpCnt);CastleReviewTrace(diagnostic);
                 pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS box capture":"FAIL box capture");},std::string(path)+"purchase-result.png");
             }
             if(tick==350){
-                bool result=drawHandle==MD_GACHA&&gachaGrantedPresentation;
+                bool result=SharedRewardOpen()&&gachaGrantedPresentation;
                 CastleReviewTrace(result&&robin.gold<=beforeGold-GetBoxPrice(BOX_PAID0,GRADE_NORMAL)+ShopTreasure::LootFor(0).goldMax&&robin.gold>=beforeGold-GetBoxPrice(BOX_PAID0,GRADE_NORMAL)&&robin.coin==beforeGems?"PASS purchase confirms then shows granted rewards":"FAIL purchase result flow");
             }
             if(tick==355){beforeGold=robin.gold;beforeGems=robin.coin;paidInventory.clear();for(int i=0;i<GetMaxInven();++i)paidInventory.push_back(robin.inven[i]);}
-            if(tick>355&&drawHandle==MD_GACHA&&tick%8==0)GachaKey();
-            if(tick>355&&drawHandle!=MD_GACHA){
+            if(tick>355&&SharedRewardOpen()&&tick%8==0)GachaKey();
+            if(tick>355&&!SharedRewardOpen()){
                 bool inventorySame=paidInventory.size()==(size_t)GetMaxInven();
                 for(int i=0;inventorySame&&i<GetMaxInven();++i)inventorySame=!memcmp(&paidInventory[i],&robin.inven[i],sizeof(ITEM));
                 CastleReviewTrace(inventorySame?"PASS original reveal preserves all granted item instances and counts":"FAIL duplicate item grant");
@@ -451,7 +450,7 @@ static void CastleMenuReviewStep()
         {int r[2][4]={};if(MergeTutorialFocus(r)==0)focusSince=std::chrono::steady_clock::now();}   //밝힐 것이 끊기면 안내도 다시 1.3초 뒤에 뜬다
         if(captureArmed){
             const auto now=std::chrono::steady_clock::now();
-            const bool masked=gCastleTutorialStep<CastleTutorial::Done;   //끝난 뒤의 로비 힌트는 마스크가 없다
+            const bool masked=gCastleTutorialStep<CastleTutorial::Done&&!SharedRewardOpen();
             if(now<captureAt||(masked&&std::chrono::duration<float>(now-focusSince).count()<1.5f))return;
             captureArmed=false;pending=true;
             cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS tutorial capture":"FAIL tutorial capture");},capturePath+captureName+".png");

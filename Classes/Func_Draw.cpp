@@ -11761,7 +11761,6 @@ void LobbyDraw(void)
 		ResetRectPoint();SetAlpha(ALPHA_MAX);SetColor(0);grayScale=0;
 		MemRect(0,DY,DX,DY,0x102B37);
 		SharedRewardDraw();
-		MergeRouletteLobbyTopbarDraw();
 		++frame;return;
 	}
 	if(!gRenewDungeon && MergeRouletteLobbySceneDraw())return;

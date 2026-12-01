@@ -2642,10 +2642,25 @@ void endSpinTurn() {
     if(run.passTurn(stats)){action=CombatAction();enemyTurn=EnemyTurn();animation=0;save();}
 }
 static const char* OverlapMessage=u8"장비가 겹쳐 있습니다.\n빈 칸으로 옮겨 주세요.";
+void closeEncounterReward(){
+    const bool lesson=run.pendingTutorial;
+    run.pendingRewards.clear();run.pendingChest=-1;run.pendingTutorial=false;
+    if(lesson){CastleTutorialEvent(CastleTutorial::RewardClaimed);waveTransition=MergeCombat::WaveTransition();leaveBattle(true);}
+    else save();
+}
+void showPendingEncounterReward(){
+    std::vector<RewardPopup::Entry> entries;
+    for(const auto& e:run.pendingRewards){RewardPopup::Entry item;item.type=e.type;item.detail=e.detail;item.grade=e.grade;item.lv=e.lv;item.count=e.count;entries.push_back(item);}
+    RewardPopup::drawButton=rewardButton;RewardPopup::onClose=closeEncounterReward;
+    RewardPopup::show(u8"보상",entries,run.pendingTutorial?u8"로비로":u8"계속",-1,-1,run.pendingChest);
+    if(run.pendingTutorial)RewardPopup::summaryNote=u8"첫 승리! 상자를 열어 보상을 받으세요";
+}
 void finishCombatTurn() {
     const int accountBefore=robin.lv;
     const long long accountExpBefore=AccountLevel::normalizedTotal(robin.lv,robin.exps);
     bool killed=run.enemyHp==0;
+    const bool lessonKill=killed&&!siegeActive&&!defenseOn()&&CastleTutorialLive()&&gCastleTutorialStep>=CastleTutorial::Attack&&gCastleTutorialStep<CastleTutorial::Done;
+    const int defeatedStage=run.stage;
     const bool stageClear=killed&&!siegeActive&&run.wave==WavesPerStage-1;
     const bool field=fieldCombat(),fed=run.fieldFed(),fell=fieldFx.fell;
     long long overkill=field?0:std::max(0LL,run.damageDone-run.enemyMax);
@@ -2671,8 +2686,19 @@ void finishCombatTurn() {
         if(!review&&LobbyCastleDebugCastle()<0)ProgressionWaveWin();
         PlayMusic(M_ENEMYDEAD);
         message=overkill>0?"오버킬! 다음 웨이브":"처치! 다음 웨이브";
-        // Waves 1-14 retain the pending reward in the saved run; only boss 15 pays.
+        // Every normal encounter ends in a committed chest; no menu-bound flight.
         std::vector<RewardPopup::Entry> rewards;
+        const bool encounterChest=!defenseOn()||stageClear;
+        const int chest=SelectCastleRewardBox(defeatedStage);
+        if(encounterChest){
+            const long long gold=run.reward;run.reward=0;
+            if(gold>0){GetItem(ITEM_GOLD,0,0,0,gold,false);RewardPopup::Entry g;g.type=ITEM_GOLD;g.count=gold;rewards.push_back(g);}
+            if(!review||getenv("CS_TUTORIAL_REVIEW")||getenv("CS_FINAL_BOSS_REWARD_REVIEW")){
+                if(GenerateCastleBoxReward(chest)&&GrantChestItems(boxCardItem[0],boxCardItemCnt[0])){
+                    for(int n=0;n<boxCardItemCnt[0];++n){const auto& it=boxCardItem[0][n];RewardPopup::Entry e;e.type=it.type;e.detail=it.detail;e.grade=it.grade;e.lv=it.lv;e.count=it.count;rewards.push_back(e);}
+                }
+            }
+        }
         if(stageClear) {
             // Retire the run before LevelUp saves: reload cannot replay boss EXP.
             robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;
@@ -2680,9 +2706,6 @@ void finishCombatTurn() {
             if(!defenseOn()&&LobbyCastleDebugCastle()<0)
                 robin.mergeStageCleared=(unsigned char)std::max((int)robin.mergeStageCleared,std::min((int)CastleMenuModel::VisualCount,run.stage));
             AccountLevelGain(AccountLevel::bossExp(std::max(0,run.stage-1)),false);
-            const long long gold=run.reward;run.reward=0;
-            GetItem(ITEM_GOLD,false,false,false,gold,false);
-            RewardPopup::Entry g;g.type=ITEM_GOLD;g.count=gold;rewards.push_back(g);
             PlayMusic(M_CHEER);
             message="스테이지 클리어! 보상 획득 후 로비로";
             if(!review) {
@@ -2693,15 +2716,23 @@ void finishCombatTurn() {
                 }
             }
         }
-        if(stageClear){
+        if(encounterChest){
             RewardPopup::drawButton=rewardButton;
-            RewardPopup::onClose=[](){waveTransition=MergeCombat::WaveTransition();leaveBattle(true);};
-            RewardPopup::show(u8"스테이지 클리어",rewards,u8"로비로",enemyBodyKnown?(float)enemyBodyX:DX*.85f,enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f);
-            if(accountBefore<AccountLevel::Max){char note[96];std::snprintf(note,sizeof(note),u8"모험 EXP +%lld  ·  Lv.%d",std::max(0LL,(long long)robin.exps-accountExpBefore),robin.lv+1);RewardPopup::summaryNote=note;}
-            else RewardPopup::summaryNote=u8"모험가 최고 레벨 달성";
+            if(stageClear){
+                RewardPopup::onClose=[](){waveTransition=MergeCombat::WaveTransition();leaveBattle(true);};
+                RewardPopup::show(u8"보상",rewards,u8"로비로",enemyBodyKnown?(float)enemyBodyX:DX*.85f,enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f,chest);
+            }else{
+                run.pendingRewards.clear();run.pendingChest=chest;run.pendingTutorial=lessonKill;
+                for(const auto& e:rewards){Run::PendingCard item;item.type=e.type;item.detail=e.detail;item.grade=e.grade;item.lv=e.lv;item.count=e.count;run.pendingRewards.push_back(item);}
+                showPendingEncounterReward();RewardPopup::sourceX=enemyBodyKnown?(float)enemyBodyX:DX*.85f;RewardPopup::sourceY=enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f;
+            }
+            if(stageClear&&accountBefore<AccountLevel::Max){char note[96];std::snprintf(note,sizeof(note),u8"모험 EXP +%lld  ·  Lv.%d",std::max(0LL,(long long)robin.exps-accountExpBefore),robin.lv+1);RewardPopup::summaryNote=note;}
+            else if(stageClear)RewardPopup::summaryNote=u8"모험가 최고 레벨 달성";
+            else if(lessonKill)RewardPopup::summaryNote=u8"첫 승리! 상자를 열어 보상을 받으세요";
             // The payout and removal of the completed run share one save snapshot.
-            robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;SaveGame();
+            if(stageClear){robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;SaveGame();}
         }
+        if(lessonKill){waveTransition.begin();picked=finger=-1;save();return;}
         fieldSpawnWave();
         if(!stageClear&&!defenseOn())MergeTutorialMonsterSpawned();   //튜토리얼: 둘째 몬스터 체력
         waveTransition.begin();picked=finger=-1;
@@ -2785,7 +2816,8 @@ void tick(float dt) {
     }
     if(waveTransition.active()){
         if(RewardPopup::open()&&waveTransition.age>=MergeCombat::WaveTransition::DefeatFrames){
-            if(review&&!std::getenv("CS_REWARD_REVEAL_REVIEW")){   //리뷰는 첫 보상창만 한 장 남기고 저절로 닫는다
+            if(review&&!std::getenv("CS_REWARD_REVEAL_REVIEW")&&!std::getenv("CS_TUTORIAL_REVIEW")){
+                if(!RewardPopup::chestOpened&&RewardPopup::ticks()>=RewardPopup::DropFrames+14)RewardPopup::advance();
                 static bool captured=false;
                 static bool shot=false;
                 if(!captured&&RewardPopup::ready()){captured=true;reviewCapture("kill-reward");}   //카드가 다 선 뒤
@@ -4553,11 +4585,16 @@ void reviewStep(const Layout& l) {
 
 bool MergeCrewAvailable(int crew) {const int h=MergeTrees::OwnerHero(crew);return h<0||IsGetHero(h);}
 void SharedRewardShow(const ITEM* items,int count){
+ SharedChestShow(items,count,BOX_PAID0);
+}
+void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()){
  std::vector<RewardPopup::Entry> entries;
  for(int i=0;i<count;++i){const ITEM& item=items[i];RewardPopup::Entry e;e.type=item.type;e.detail=item.detail;e.grade=item.grade;e.lv=item.lv;e.count=item.count;entries.push_back(e);}
- RewardPopup::onClose=nullptr;RewardPopup::drawButton=rewardButton;
- RewardPopup::show(u8"보상",entries,u8"확인");
+ RewardPopup::onClose=closed;RewardPopup::drawButton=rewardButton;
+ RewardPopup::show(u8"보상",entries,u8"확인",-1,-1,detail);
 }
+void SharedRewardAdvance(){RewardPopup::advance();}
+int SharedRewardPhase(){return !RewardPopup::open()?-1:!RewardPopup::chestOpened?0:RewardPopup::age<RewardPopup::summaryStart()?1:2;}
 bool SharedRewardOpen(){return RewardPopup::open();}
 void SharedRewardDraw(){ResetRectPoint();RewardPopup::draw();}
 void SharedRewardClose(){RewardPopup::closeNow();}
@@ -4776,6 +4813,10 @@ void MergeRouletteBegin(bool resume) {
     RewardPopup::onClose=nullptr;
     if(!defenseOn()&&(!resume||gCastleTutorialStep==CastleTutorial::Depart))CastleTutorialEvent(CastleTutorial::Started);
     autoPlay=false;autoFrame=-1;touchDisable=false;mustRefresh=true;
+    if(!run.pendingRewards.empty()){
+        entryElapsed=MergeCastleTransition::Duration;introElapsed=startEventElapsed=-1;animation=0;
+        waveTransition.begin();waveTransition.age=MergeCombat::WaveTransition::DefeatFrames;showPendingEncounterReward();
+    }
     if(!run.choosing)save();
 }
 namespace {
@@ -5722,6 +5763,7 @@ void writePlacementDiagnostic(const Layout& l,const Block& source,bool fromTray,
  out<<"---\r\n";
 }
 bool MergeRouletteTouch(int phase,int id,float x,float y) {
+    if(drawHandle==MD_GACHA&&RewardPopup::open())return RewardPopup::touch(x,y,phase,id);
     if(!active&&drawHandle==MD_LOBBY&&phase==0)MergeTutorial::dismissHint();   //로비 힌트는 아무 데나 누르면 걷힌다(입력은 그대로)
     if(!MergeTutorial::live()&&LiveOpsUi::Touch(phase,id,x,y))return true;   //튜토리얼 중에는 이벤트·패키지 줄을 잠근다
     if(!MergeTutorial::live()&&!active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&defenseEventAvailableId>=0&&phase==0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&defenseEventBox(layout()).has(x,y)){
@@ -6114,11 +6156,18 @@ bool MergeRouletteFinalRewardReview(int step){
    run.attacking=true;run.enemyHp=0;run.damageDone=run.enemyMax;finishCombatTurn();
    expected+=10*(BossTier(wave)?10:1);
    Run restored;
-   if(RewardPopup::open()||robin.gold!=balance||run.wave!=wave+1||run.reward!=expected||!restored.decode(robin.mergeRouletteRun)||restored.reward!=expected)return false;
+   if(!RewardPopup::open()||robin.gold<balance+expected||run.wave!=wave+1||run.reward!=0||!restored.decode(robin.mergeRouletteRun)||restored.reward!=0)return false;
+   if(wave==0){
+    const long long gold=robin.gold,energy=robin.heart;
+    RewardPopup::onClose=nullptr;RewardPopup::closeNow();active=false;option.gameMode=TURNRPG;MergeRouletteBegin(true);
+    if(!RewardPopup::open()||run.pendingRewards.empty()||run.wave!=1||robin.gold!=gold||robin.heart!=energy)return false;
+   }
+   const long long after=robin.gold;RewardPopup::closeNow();RewardPopup::closeNow();if(robin.gold!=after)return false;
+   waveTransition=MergeCombat::WaveTransition();
   }
   run.attacking=true;run.enemyHp=0;run.damageDone=run.enemyMax;finishCombatTurn();expected+=100;
   paid=robin.gold;
-  return RewardPopup::open()&&paid==balance+expected&&run.reward==0&&robin.mergeRouletteRun[0]==0&&run.stage==1;
+  return RewardPopup::open()&&paid>=balance+expected&&run.reward==0&&robin.mergeRouletteRun[0]==0&&run.stage==1;
  }
  if(step==1){RewardPopup::finishReveal();return RewardPopup::ready()&&robin.gold==paid&&active;}
  if(step==2){const float x=RewardPopup::bx+RewardPopup::bw*.5f,y=RewardPopup::by-RewardPopup::bh*.5f;MergeRouletteTouch(0,993,x,y);MergeRouletteTouch(2,993,x,y);const bool returned=!active;RewardPopup::closeNow();return returned&&!active&&drawHandle==MD_LOBBY&&!RewardPopup::open()&&robin.gold==paid&&robin.mergeRouletteRun[0]==0&&!waveTransition.active();}

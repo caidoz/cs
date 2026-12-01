@@ -6,7 +6,7 @@
 //
 //여기서는 로비에 금고 단추(아이콘) 하나를 두고, 누르면 걷은 것이 제자리로
 //날아간다. 옛 뽑기의 "요약 카드가 하단 메뉴로 날아가는 연출"
-//(Func_Gacha 의 GACHA_DEPTH_FLYTOBAR)과 같은 규칙이다:
+//Resource collection feedback follows the shared reward presentation:
 //  · 골드  → 상단 자원 띠의 골드 동전 자리(portraitTopbarGlyph)
 //  · 장비  → 하단 메뉴 '영웅'(장비·컬렉션)
 //  · 동료  → 하단 메뉴 '동료'

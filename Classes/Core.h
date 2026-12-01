@@ -1689,10 +1689,6 @@ extern ICONMARK goldAlphaMark[TOTALGOLDALPHAMARK];
 //상자 카드 위에 얹는 문구. GachaDraw()가 매 프레임 세우고 Core::Run()이
 //카드 마크를 다 그린 뒤에 그린다. -1 이면 이번 프레임에는 문구가 없다.
 //카드보다 늦게 그려야 하므로 상태를 여기 둔다.
-extern int gachaAlphaBannerIdx;
-extern float gachaAlphaBannerX;
-extern float gachaAlphaBannerY;
-extern float gachaAlphaBannerZoom;
 
 //배틀에서 쓰이는 전투
 extern OBJECT ao[TOTALOBJECT];
@@ -1798,7 +1794,6 @@ extern unsigned char extraArmor;
 extern signed char yesNo;
 extern signed char menuDepth;
 extern signed char rewardDepth;
-extern signed char gachaDepth;
 extern signed char newCardDepth;
 extern signed char newCollectionDepth;
 extern signed char stageInfoDepth;
@@ -1823,12 +1818,10 @@ extern int menuAni;
 extern int winAniFrame;
 extern int winUpgradeFrame;
 extern int rewardFrame;
-extern int gachaFrame;
 extern int newCardFrame;
 extern int newCollectionFrame;
 extern int stageInfoFrame;
 extern int gachaIndex;//현재 뽑고 있는 상자의 인덱스
-extern int gachaCardIdx;
 extern int stageRewardIdx;
 extern int helpPage;
 extern int helpScene;
@@ -2635,35 +2628,4 @@ extern bool gachaLuckyBox;
 
 extern bool gachaPrepared;
 
-
-// 현재 적에게서 획득한 상자 정보
-extern int gachaBoxDetail;
-extern int gachaBoxGrade;
-
-// 카드 한 장씩 공개할 때 사용하는 인덱스
-extern int gachaOpenCardIdx;
-
-// 현재 카드의 등장 완료 여부
-extern bool gachaCurrentCardReady;
-
-// 보상을 실제 인벤토리에 넣었는지
-extern bool gachaRewardReceived;
-
-extern int manualCardMarkIdx;
-
-extern int previousOpenCardIdx;
-
-extern int trayCardCount;
-
-extern bool waitingForTrayComplete;
-
-extern int previousGachaDepth;
-
-extern int summaryFrame;
-
-extern int flyToBarFrame;
-
-extern int getItemFrame;
-
-extern bool gachaCardSkipRequested;
 #endif

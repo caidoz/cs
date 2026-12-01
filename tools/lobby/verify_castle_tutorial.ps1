@@ -27,6 +27,11 @@ try{
     if($process.HasExited){throw "Review exited: $mode`n$log"}
    }while([DateTime]::UtcNow-lt $limit)
    if($log-notmatch 'PASS tutorial complete'){throw "Review timeout: $mode`n$log"}
+   if($mode-in @('fresh','resume','recap')){
+    foreach($required in @('PASS first monster kill ends at the reward chest','PASS tutorial chest opens on actual touch','PASS reward confirmation completes tutorial and returns to lobby','PASS first reward presentation is saved for resume without another grant')){
+     if(!$log.Contains($required)){throw "Missing $required in $mode`n$log"}
+    }
+   }
    Copy-Item (Join-Path $review 'phases.log') (Join-Path $review "$mode.log")
    Stop-Process -Id $process.Id;$process=$null
    "PASS tutorial $mode at 640 x $height"

@@ -2,10 +2,6 @@
 #ifndef _FUNC_GACHA_H_
 #define _FUNC_GACHA_H_
 
-#define GACHA_BOX_BOUNCE_FALL		(FPS * 8 / 30)	// 낙하
-#define GACHA_BOX_BOUNCE_UP		(FPS * 5 / 30)	// Ƣ�� ����
-#define GACHA_BOX_BOUNCE_DOWN		(FPS * 5 / 30)	// �ٽ� ������
-#define GACHA_BOX_BOUNCE_HEIGHT		(32 * _2X)		// 바운스 높이
 
 #define GACHA_MAX_REWARD_CARD     12
 float GachaChestZoom();
@@ -13,74 +9,8 @@ float GachaChestBaseY();
 
 //카드 위에 얹는 문구(ALPHA_NEWCREW / ALPHA_NEWITEM / ALPHA_LEGENDARY) 배치.
 //GAP_Y 는 카드 중심에서 위로 얼마나 띄울지다 - 아이콘과 등급별을 가리면 안 된다.
-#define GACHA_BANNER_GAP_Y		(96 * _2X)
-#define GACHA_BANNER_ZOOM		0.8f
-#define GACHA_BANNER_ZOOM_BIG		1.2f
 #define REWARD_BOX_COUNT		8
 #define BOX_GRADE_COUNT			6
-
-enum GACHA_DEPTH
-{
-	GACHA_DEPTH_BOX = 0,       // ���� ���� �� ����
-	GACHA_DEPTH_CARD,          // 보상 한 장씩 공개
-	GACHA_DEPTH_SUMMARY,       // ���� ���� ���
-	GACHA_DEPTH_FLYTOBAR,		//���ī�尡 �� ��ư���� ���󰡴� ��.
-	GACHA_DEPTH_GETITEM        // 인벤토리 반영 후 종료
-};
-
-//------------------------------------------------------------
-// ������ ���� ī���� �̵� ���� ����
-//------------------------------------------------------------
-typedef struct GACHA_REWARD_CARD_ANIM
-{
-	bool active;
-
-	bool movingToTray;
-	bool arrivedTray;
-
-	bool movingToPopup;
-	bool arrivedPopup;
-
-	int moveFrame;
-
-	float startX;
-	float startY;
-	float startZoom;
-
-	float trayX;
-	float trayY;
-	float trayZoom;
-
-	float popupX;
-	float popupY;
-	float popupZoom;
-
-	//--------------------------------------------------------
-	// �ϴ� �޴��� ���ư��� ���� ����
-	//--------------------------------------------------------
-	bool movingToBar;
-	bool arrivedBar;
-	bool finishedBar;
-
-	int barMoveFrame;
-	int barHoldFrame;
-
-	float barStartX;
-	float barStartY;
-	float barStartZoom;
-
-	float barTargetX;
-	float barTargetY;
-	float barTargetZoom;
-
-} GACHA_REWARD_CARD_ANIM;
-
-static GACHA_REWARD_CARD_ANIM
-gachaRewardCardAnim[GACHA_MAX_REWARD_CARD];
-
-static bool gachaCardCanAdvance = false;
-static bool gachaConfirmReady = false;
-
 
 struct REWARD_BOX_DATA
 {
@@ -375,7 +305,9 @@ int GetWeightedNormalizedReward(
 	int maxValue);
 
 void GachaDraw(void);
-void GachaBackdropDraw(void);
+void DrawChestRewardBackdrop(int detail);
+bool GrantChestItems(const ITEM* items,int count);
+void FinishChestPresentation();
 
 void GachaKey(void);
 

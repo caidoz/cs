@@ -233,6 +233,7 @@ bool AllRegionBackgroundReviewAt(int sample){
 }
 void StageBgDebugDrawButton(void)
 {
+ if(SharedRewardOpen())return;
  if(getenv("CS_HIDE_DEBUG"))return;
  if(drawHandle!=MD_LOBBY && drawHandle!=MD_PLAY && !getenv("CS_DEBUG_CONTROLS"))return;
  //손가락으로 누르는 크기다. 높이 24단위(48px) 아래로 내려가면 터치가 자주 빗나간다.

@@ -7,6 +7,8 @@ namespace RewardPopup {
 struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; };
 enum { PanelFrames=12, DropFrames=38, OpenFrame=60, CardStart=78, CardStep=6, SlideFrames=12, FlipInterval=3, BackFrames=7 };
 static bool opened=false;
+static bool chestOpened=false;
+static int chestDetail=BOX_PAID0;
 static int age=0;
 static float sourceX=0,sourceY=0;
 struct CardCache {cocos2d::RenderTexture* target=nullptr; cocos2d::Sprite* image=nullptr;};
@@ -29,20 +31,22 @@ inline int cardFlipEnd(int i){return starts[i]+SlideFrames;}
 inline int summaryStart(){return entries.empty()?CardStart:cardFlipEnd((int)entries.size()-1)+12;}
 inline int endFrame(){return summaryStart()+26;}
 inline bool ready(){return opened&&age>=endFrame();}
-inline void show(const char*,const std::vector<Entry>& list,const char* button,float originX=-1,float originY=-1){
- clearCards();cards.resize(list.size());opened=true;age=0;title=u8"보상";buttonText=button?button:u8"확인";summaryNote.clear();
+inline void show(const char*,const std::vector<Entry>& list,const char* button,float originX=-1,float originY=-1,int box=BOX_PAID0){
+ clearCards();cards.resize(list.size());opened=true;chestOpened=false;chestDetail=box;age=0;title=u8"보상";buttonText=button?button:u8"확인";summaryNote.clear();
  sourceX=originX>=0?originX:DX*.5f;sourceY=originY>=0?originY:DY*.72f;bx=by=bw=bh=0;
  entries=list;revealed.assign(entries.size(),false);starts.clear();
  int start=CardStart;
  for(const auto& e:entries){starts.push_back(start);start+=CardStep+(tier(e)>=5?10:0);}
  scroll=0;pointer=-1;manualScroll=dragged=buttonDown=false;
 }
-inline void closeNow(){if(!opened)return;opened=false;clearCards();entries.clear();starts.clear();pointer=-1;if(onClose)onClose();}
-inline void finishReveal(){age=endFrame();for(size_t i=0;i<revealed.size();++i)revealed[i]=true;}
+inline void closeNow(){if(!opened)return;opened=false;clearCards();entries.clear();starts.clear();pointer=-1;const auto closed=onClose;onClose=nullptr;if(closed)closed();}
+inline void finishReveal(){chestOpened=true;age=endFrame();for(size_t i=0;i<revealed.size();++i)revealed[i]=true;}
+inline void advance(){if(!opened)return;if(!chestOpened){if(age>=DropFrames+14){chestOpened=true;age=OpenFrame;PlayMusic(M_CARDSPLIT);}}else if(!ready())finishReveal();else closeNow();}
 inline bool touch(float x,float y,int phase=0,int id=0){
  if(!opened)return false;
  const RewardReveal::Layout l(DX,DY,(int)entries.size());
  const bool onButton=x>=bx&&x<bx+bw&&y<=by&&y>by-bh;
+ if(!chestOpened&&age>=DropFrames+14){if(phase==2)advance();return true;}
  if(phase==0&&pointer<0){pointer=id;downY=previousY=y;dragged=false;buttonDown=onButton;}
  else if(pointer==id&&phase==1){
   if(std::abs(y-downY)>6*l.scale)dragged=true;
@@ -91,7 +95,9 @@ inline void front(int i,int x,int y,const RewardReveal::Layout& l){
 }
 inline void draw(){
  if(!opened)return;
- ++age;const RewardReveal::Layout l(DX,DY,(int)entries.size());const float s=l.scale;
+ if(chestOpened||age<DropFrames+14)++age;
+ const RewardReveal::Layout l(DX,DY,(int)entries.size());const float s=l.scale;
+ DrawChestRewardBackdrop(chestDetail);
  SetAlpha((int)(26*easeOut(age/12.f)));MemRect(0,DY,DX,DY,0x050C19);SetAlpha(32);
  int active=-1,visible=0;
  for(int i=0;i<(int)entries.size();++i){
@@ -129,15 +135,17 @@ inline void draw(){
  if(summaryAge<18){
   const float t=std::min(1.f,age/(float)DropFrames),q=t*t*(3-2*t);
   const float cx=sourceX+(DX*.5f-sourceX)*q;
-  float base=sourceY+(96*s-sourceY)*q+std::sin(t*3.14159265f)*52*s;
+  const float restingBase=std::max(140*s,DY*.44f-112*s);
+  float base=sourceY+(restingBase-sourceY)*q+std::sin(t*3.14159265f)*52*s;
   if(age>=DropFrames&&age<DropFrames+14)base+=std::sin((age-DropFrames)/14.f*3.14159265f)*7*s;
   const float size=(60+164*easeOut(t))*s;
-  const int img=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
+  const int img=BOX0_IMG+chestDetail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
   if(age==DropFrames)PlayMusic(M_BUTTON);
   if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
   SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));
   if(sprite[img])DrawImageScale(512,512,age>=OpenFrame?512:0,0,(int)(cx-size*.5f),(int)(base+size),true,0,0,0,0,size/512.f,size/512.f,sprite[img],img);
   SetAlpha(32);
+  if(!chestOpened&&age>=DropFrames+14)DrawUiTextBox(u8"상자를 터치해 열어 주세요",(int)(40*s),(int)(restingBase-20*s),DX-(int)(80*s),(int)(36*s),0xFFF0C9,.8f);
  }
  // Final summary header: reveal native ribbon art through a centered clip.
  if(summaryAge>=0){

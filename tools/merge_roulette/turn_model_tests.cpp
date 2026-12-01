@@ -212,5 +212,20 @@ int main() {
         s.field.active=true;s.enemyHp=0;s.useSingleEnemy(800,23);assert(s.enemyHp==0);
         std::cout<<"PASS resumed ruler migrates to single enemy without healing or resetting progression\n";
     }
+    {
+        Run r=armed();r.pendingChest=25;r.pendingTutorial=true;
+        Run::PendingCard card;card.type=32;card.count=100;r.pendingRewards.push_back(card);
+        Run restored;assert(restored.decode(r.encode()));
+        assert(restored.pendingChest==25&&restored.pendingTutorial&&restored.pendingRewards.size()==1&&restored.pendingRewards[0].count==100);
+        r.pendingChest=-1;assert(!restored.decode(r.encode()));
+        assert(restored.pendingChest==25&&restored.pendingRewards[0].count==100);
+        std::cout<<"PASS committed chest journal survives resume without another grant\n";
+        Run old=armed();std::vector<std::string> fields;std::string word;std::istringstream input(old.encode());
+        while(input>>word)fields.push_back(word);
+        fields.resize(fields.size()-3);fields[1]="18";std::ostringstream encoded;
+        for(const auto& value:fields)encoded<<value<<' ';
+        Run v18;assert(v18.decode(encoded.str())&&v18.pendingRewards.empty()&&v18.pendingChest==-1);
+        std::cout<<"PASS v18 runs migrate without inventing pending rewards\n";
+    }
     std::cout<<"PASS 15 waves, bosses 5/10/15, counterattack after allies, one hit across resume, block/stun/death and v8 migration\n";
 }

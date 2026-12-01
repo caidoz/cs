@@ -595,10 +595,6 @@ ICONMARK boxCardMark[TOTALCARDMARK];//보조박스에서 나온 리워드마크
 ICONMARK soulMark;
 ICONMARK goldAlphaMark[TOTALGOLDALPHAMARK];
 
-int gachaAlphaBannerIdx = -1;
-float gachaAlphaBannerX = 0;
-float gachaAlphaBannerY = 0;
-float gachaAlphaBannerZoom = 1.0f;
 
 //배틀에서 쓰이는 전투
 OBJECT ao[TOTALOBJECT];
@@ -704,7 +700,6 @@ unsigned char extraArmor;
 signed char yesNo;
 signed char menuDepth;
 signed char rewardDepth;
-signed char gachaDepth;
 signed char newCardDepth;
 signed char newCollectionDepth;
 signed char stageInfoDepth;
@@ -738,12 +733,10 @@ int menuAni;
 int winAniFrame;
 int winUpgradeFrame;
 int rewardFrame;
-int gachaFrame;
 int newCardFrame;
 int newCollectionFrame;
 int stageInfoFrame;
 int gachaIndex;//현재 뽑고 있는 상자의 인덱스
-int gachaCardIdx;
 int stageRewardIdx;
 int helpPage;
 int helpScene;
@@ -1552,34 +1545,3 @@ float joyReturnSpeed;
 bool gachaLuckyBox;
 
 bool gachaPrepared;
-
-// 현재 적에게서 획득한 상자 정보
-int gachaBoxDetail;
-int gachaBoxGrade;
-
-// 카드 한 장씩 공개할 때 사용하는 인덱스
-int gachaOpenCardIdx;
-
-// 현재 카드의 등장 완료 여부
-bool gachaCurrentCardReady;
-
-// 보상을 실제 인벤토리에 넣었는지
-bool gachaRewardReceived;
-
-int manualCardMarkIdx;
-
-int previousOpenCardIdx;
-
-int trayCardCount;
-
-bool waitingForTrayComplete;
-
-int previousGachaDepth;
-
-int summaryFrame;
-
-int flyToBarFrame;
-
-int getItemFrame;
-
-bool gachaCardSkipRequested;

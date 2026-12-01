@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-02): every normal encounter victory includes a chest reward scene. The tutorial ends after the first monster's chest is opened and its rewards confirmed. All chest sources use the shared `RewardPopup`/`SharedChestShow` ribbon-and-card-grid presentation. Never restore card flights to bottom-menu destinations or grant items during reveal/confirmation. Retired Gacha animation states and per-card menu targets have been deleted; run `python tools/ui/check_reward_contract.py` after reward changes.
+
 - User direction (2026-12-02): mode formations are distinct. Normal battles show one large enemy, the hero close enough for melee contact, and summoned companions behind the hero. Do not enable the experimental distance-ruler/multiple-enemy field in ordinary play (`CS_FIELD_REVIEW` only). PVP uses its siege formation and boss raids use their own side-view lane and enlarged bosses. Preserve run progress and remaining enemy-health ratio when migrating an old field-mode resume.
 
 - User direction (2026-12-02): reward/obtained-resource displays use `DrawRewardIconCard`: an outlined icon with its outlined quantity centered underneath, never horizontal icon/amount pills. `cardFrame=false` removes only the outer content-card frame; retain the artwork outline and quantity. `DrawItemCard` exposes the same optional final flag. Use the common renderer for pass rewards, product totals, growth milestones, attendance, monthly supplies, ad rewards and currency reveals; preserve canonical gold/blue-diamond/energy art and existing full equipment/companion card fronts. Reserve enough height or scroll/wrap the content instead of squeezing icons and numbers into one line.

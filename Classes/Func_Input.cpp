@@ -1977,45 +1977,7 @@ void PlayKey(int obj)
 			newCardFrame = 0;
 			break;
 		case AVK_GETGACHACARD:
-			curNewCollection = 0;
-			//��í���� ���� ī�����?�κ��丮�� �־��ش�.
-			for (i = 0; i < boxCardItemCnt[gachaIndex]; i++) {
-				GetItem(boxCardItem[gachaIndex][i].type, boxCardItem[gachaIndex][i].lv, boxCardItem[gachaIndex][i].detail, boxCardItem[gachaIndex][i].grade, 1, false);
-
-				//튜토리얼에서 장착을 가르치기 전까지는 자동장착하지 않는다(Func_Gacha.cpp 주석 참고).
-				if (!(IsTutorialPlaying() && !robin.demoSeen[DEMO_TUTORIAL_EQUIP]))
-				SetStrongestEquip(boxCardItem[gachaIndex][i].type, boxCardItem[gachaIndex][i].detail, boxCardItem[gachaIndex][i].grade);
-			}
-
-			//���� �÷����� �ϼ��Ǹ� �ϴ� GotoCollection
-			if (CollectionCheck() != -1) {
-				do {
-					newCollectionIdx[curNewCollection] = CollectionCheck();
-					curNewCollection++;
-				} while (curNewCollection < TOTAL_COLLECTIONS);
-
-				GotoNewCollection();
-			}
-			else {
-				newItemCnt = 0;
-				curNewItemIdx = 0;
-				for (i = 0; i < gachaCardIdx; i++) {
-					if (GetInvenIdx(boxCardItem[gachaIndex][i].type, boxCardItem[gachaIndex][i].detail, boxCardItem[gachaIndex][i].grade) == -1) {
-						newItemType[newItemCnt] = boxCardItem[gachaIndex][i].type;
-						newItemDetail[newItemCnt] = boxCardItem[gachaIndex][i].detail;
-						newItemGrade[newItemCnt] = boxCardItem[gachaIndex][i].grade;
-						newItemCnt++;
-					}
-				}
-
-				//if (newItemCnt > 0)
-				//	GotoNewCard();
-			}
-
-			curNewCollection = 0;
-			gachaDepth = 1;
-			gachaFrame = 0;
-			break;
+			SharedRewardAdvance();break;
 		case AVK_GETRAIDGOLD:
 			attackDelay = ATTACKDELAY_RAIDREWARD_COIN_BOOTS_RESULT - 2;
 			break;

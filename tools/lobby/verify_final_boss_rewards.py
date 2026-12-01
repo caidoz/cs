@@ -1,13 +1,14 @@
-"""Native nineteen-stage final-boss-only payout and return to lobby review."""
-import os,subprocess,time
+"""Native per-encounter chest grants and final-boss return-to-lobby review."""
+import argparse,os,subprocess,time
 from pathlib import Path
 root=Path(__file__).resolve().parents[2];w=root/'output/final-boss-rewards';w.mkdir(parents=True,exist_ok=True)
+parser=argparse.ArgumentParser();parser.add_argument('--exe',default='cs_final_boss_rewards.exe');args=parser.parse_args()
 for height in (850,1408):
  out=w/str(height);out.mkdir(exist_ok=True);trace=out/'phases.log';trace.write_text('')
  env=dict(os.environ,CS_FINAL_BOSS_REWARD_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
  si=subprocess.STARTUPINFO();si.dwFlags|=subprocess.STARTF_USESHOWWINDOW;si.wShowWindow=0
  with (out/'stdout.log').open('w') as log:
-  p=subprocess.Popen([str(root/'proj.win32/Debug.win32/cs_final_boss_rewards.exe')],cwd=root/'Resources',env=env,startupinfo=si,stdout=log,stderr=log)
+  p=subprocess.Popen([str(root/'proj.win32/Debug.win32'/args.exe)],cwd=root/'Resources',env=env,startupinfo=si,stdout=log,stderr=log)
   try:
    end=time.monotonic()+55
    while time.monotonic()<end:

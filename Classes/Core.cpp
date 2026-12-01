@@ -1700,8 +1700,7 @@ void PaintClet(int x, int y, int w, int h)
 				AlertDraw();
 				break;
 			case MD_GACHA:
-                if(gachaGrantedPresentation){++frame;MemRect(0,DY,DX,DY,0x080716);GachaBackdropDraw();}
-                else Play();
+                ++frame;MemRect(0,DY,DX,DY,0x080716);
 				GachaDraw();
 				break;
 			case MD_STAGECLEAR:
@@ -2454,11 +2453,6 @@ void PaintClet(int x, int y, int w, int h)
 	//카드 위에 얹는 문구(처음 얻은 것 / 5성 이상). GachaDraw()가 세워 둔다.
 	//카드를 다 그린 다음이라야 글자가 카드에 안 덮인다.
 
-	if (gachaAlphaBannerIdx >= 0) {
-		DrawGoldAlpha((int)(xOffset + gachaAlphaBannerX),
-			(int)gachaAlphaBannerY, gachaAlphaBannerIdx, FONT_GOLD_LARGE,
-			gachaAlphaBannerZoom, CENTER, true, false);
-	}
 
 	//커런시 효과를 생성하는 함수
 	for (i = 0; i < TOTALCURRENCYMARKARR; i++) {

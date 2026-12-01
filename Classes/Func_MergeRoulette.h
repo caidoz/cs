@@ -16,6 +16,9 @@ bool MergeTutorialReviewMonsterReal();    //지금 몬스터 체력이 실제 �
 bool MergeRouletteTitleCastlesDraw();
 bool MergeRouletteTitleCastlesLayoutReview();
 void SharedRewardShow(const ITEM* items,int count);
+void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()=nullptr);
+void SharedRewardAdvance();
+int SharedRewardPhase();
 bool SharedRewardOpen();
 void SharedRewardDraw();
 void SharedRewardClose();
