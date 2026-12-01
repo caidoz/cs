@@ -109,7 +109,7 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
  }
  DrawUiPanel(x,top,w,height,0x163C46,0xE4C374);
  DrawDialoguePortrait(DialoguePortrait::Minister,x+(int)(16*s),top-(int)(12*s),portrait);
- DrawUiTextBox(u8"궁정대신",textX,top-(int)(6*s),textW-(int)(100*s),(int)(28*s),0xFFE29A,.85f*s);
+ DrawUiTextBox(u8"세바스찬 · 궁정대신",textX,top-(int)(6*s),textW-(int)(100*s),(int)(28*s),0xFFE29A,.85f*s);
  DrawUiTextBox(title,textX,top-(int)(32*s),textW,(int)(32*s),0xFFE29A,1.1f*s);
  DrawUiTextBox(progress,x+w-(int)(112*s),top-(int)(6*s),(int)(96*s),head-(int)(6*s),0x9FC6C4,1.f*s);
  DrawUiTextBox(text,textX,top-head,textW,body,0xFFFFFF,1.f*s);
