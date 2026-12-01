@@ -64,9 +64,9 @@ void passView(int x,int top,int w,int bottom){
  DrawUiOutlinedText(label,barX+8,barY-2,barW-16,28,20);
  passMark(x+w-43,barY-15,std::min(Progression::Tiers,done+1),true);
  const int offset=(w+40)/4,left=DX/2-offset,right=DX/2+offset;
- DrawPixelPanel(x+12,top-166,w/2-44,35,0x382D1A,0x8D7847);
- DrawPixelPanel(DX/2+32,top-166,w/2-44,35,0x1B3447,0x50768D);
- text(u8"프리미엄 보상",left,top-173,232,.52f,0xFFE28A);text(u8"무료 보상",right,top-173,232,.52f);
+ DrawPixelPanel(x+12,top-166,w/2-44,35,0x1B3447,0x50768D);
+ DrawPixelPanel(DX/2+32,top-166,w/2-44,35,0x382D1A,0x8D7847);
+ text(u8"무료 보상",left,top-173,232,.52f);text(u8"프리미엄 보상",right,top-173,232,.52f,0xFFE28A);
  const int listTop=top-216,listBottom=bottom+40,visible=std::max(1,listTop-listBottom);
  const int content=Progression::Tiers*PassRow+32;
  scT[MENU_SHOP]=std::max(0,content-visible);
@@ -81,7 +81,7 @@ void passView(int x,int top,int w,int bottom){
   if(row<listBottom||row-112>=listTop)continue;
   firstVisibleTier=std::min(firstVisibleTier,tier);lastVisibleTier=tier;
   MemRect(x+12,row-PassRow+8,w-24,1,0x294251);
-  passReward(pass,tier,true,left,row);passReward(pass,tier,false,right,row);
+  passReward(pass,tier,false,left,row);passReward(pass,tier,true,right,row);
   passMark(DX/2,row-56,tier+1,tier<done);
  }
  MemRect(x+12,boundary+2,w-24,3,0xD4B052);

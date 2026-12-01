@@ -109,7 +109,9 @@ inline void drawButton(){
  const Box b=box();const float s=DX/640.f;const Plan p=plan();
  const bool ready=p.gold>0&&!busy();
  const Box d=b;
- UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.resource=UiAction::GoldResource;ui.amount=p.gold;
+ // The chest is the collection action, not a currency glyph. Use the same
+ // action-icon size/zoom as the adjacent expedition boot; amount still formats gold.
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.amount=p.gold;
  ui.title=u8"\uC131 \uC0DD\uC0B0";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;

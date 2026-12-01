@@ -337,7 +337,7 @@ static void CastleMenuReviewStep()
                 okay=okay&&touchRect[i][0]>=0&&touchRect[i][0]+touchRect[i][2]<=DX&&touchRect[i][1]<=DY&&touchRect[i][1]-touchRect[i][3]>=MergeRouletteBottomNavHeight();
             }
             CastleReviewTrace(okay?"PASS progression button bounds":"FAIL progression bounds");
-            if(view==1)CastleReviewTrace(ProgressionPassReviewChecks(false)?"PASS premium left free right with claimable cards":"FAIL pass reward lanes");
+            if(view==1)CastleReviewTrace(ProgressionPassReviewChecks(false)?"PASS free left premium right with claimable cards":"FAIL pass reward lanes");
             pending=true;const std::string file=std::string(path)+"progression-"+std::to_string(view)+".png";
             cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression capture":"FAIL progression capture");},file);
         }

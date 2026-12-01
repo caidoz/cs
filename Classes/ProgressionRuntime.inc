@@ -281,7 +281,7 @@ bool ProgressionPassReviewChecks(bool bottom){
  if(bottom)return ProgressionUi::lastVisibleTier==19&&ProgressionUi::firstVisibleTier>0&&scY[MENU_SHOP]==scT[MENU_SHOP];
  bool paid=false,free=false,arrows=false;
  for(int i=0;i<touchIndex;++i){const int cmd=touchRect[i][4]-TOUCH_FUNC_PROGRESSION;
-  paid=paid||(cmd==62&&touchRect[i][0]<DX/2);free=free||(cmd==43&&touchRect[i][0]>DX/2);arrows=arrows||cmd==2||cmd==3;
+  paid=paid||(cmd==62&&touchRect[i][0]>DX/2);free=free||(cmd==43&&touchRect[i][0]<DX/2);arrows=arrows||cmd==2||cmd==3;
  }
  return paid&&free&&!arrows&&scT[MENU_SHOP]>0;
 }
