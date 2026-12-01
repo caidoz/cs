@@ -1246,7 +1246,10 @@ void drawBlock(const Block& b,const Box& box,bool ghost=false) {
 Box blockBox(const Block& b,const Layout& l) {
     return {l.board.x+b.x*l.cell,l.board.y-b.y*l.cellH,Wide(b)*l.cell,Tall(b)*l.cellH};
 }
-bool automaticMergesEnabled(){return (!siegeActive||!Siege::swapped)&&(review?std::getenv("CS_AUTO_MERGE_REVIEW")!=nullptr:MERGE_AUTO_MERGE!=0);}
+bool automaticMergesEnabled(){
+ const bool manualLesson=CastleTutorialLive()&&!siegeActive&&!defenseOn()&&gCastleTutorialStep>=CastleTutorial::Depart&&gCastleTutorialStep<CastleTutorial::Done;
+ return !manualLesson&&(!siegeActive||!Siege::swapped)&&(review?std::getenv("CS_AUTO_MERGE_REVIEW")!=nullptr:MERGE_AUTO_MERGE!=0);
+}
 bool beginAutomaticMerge(){
     if(!automaticMergesEnabled()||automaticMerge.active()||picked>=0)return false;
     AutomaticMerge next;
@@ -2661,6 +2664,10 @@ void finishCombatTurn() {
     if(!killed&&!siegeActive)run.finishSupplies();
     if(siegeActive){if(refillPending){refillPending=false;refillElapsed=0.f;}Siege::afterAttack(killed);return;}   //공성전: 웨이브가 아니라 상대 턴
     if(killed) {
+        if(!defenseOn()){
+            if(gCastleTutorialStep==CastleTutorial::Attack)CastleTutorialEvent(CastleTutorial::Attacked);
+            else if(gCastleTutorialStep==CastleTutorial::Cannon)CastleTutorialEvent(CastleTutorial::CannonFired);
+        }
         if(!review&&LobbyCastleDebugCastle()<0)ProgressionWaveWin();
         PlayMusic(M_ENEMYDEAD);
         message=overkill>0?"오버킬! 다음 웨이브":"처치! 다음 웨이브";
@@ -5951,12 +5958,12 @@ bool MergeRouletteTouch(int phase,int id,float x,float y) {
         }
         if(run.board.empty()){message="인벤토리가 비어 있습니다.";return true;}
         if(!run.boardResolved()){message=OverlapMessage;messageTime=3;PlayMusic(M_ERROR);return true;}
-        {MergeTutorial::beforeAttack();if(!run.attack(stats))return true;run.spendBattleEnergy();spentHeart=run.battleEnergy;heartBlink=.36f;action=CombatAction();enemyTurn=EnemyTurn();animation=0;message="출격!";save();CastleTutorialEvent(CastleTutorial::Attacked);}
+        {MergeTutorial::beforeAttack();if(!run.attack(stats))return true;run.spendBattleEnergy();spentHeart=run.battleEnergy;heartBlink=.36f;action=CombatAction();enemyTurn=EnemyTurn();animation=0;message="출격!";save();}
     } else if(!siegeActive&&l.cannon.has(x,y)&&l.cannon.has(downX,downY)) {
         //성의 대포. 판이 비어 있어도 쏜다 - 블록이 없을 때의 마지막 수단이기도 하다.
         if(!run.boardResolved()){message=OverlapMessage;messageTime=3;PlayMusic(M_ERROR);return true;}
         if(fieldCombat()){if(fieldAiming)fieldCancelAim();else fieldBeginAim();PlayMusic(M_BUTTON);return true;}
-        {MergeTutorial::beforeCannon();if(!run.fireCannon(stats,cannonShell()))return true;run.spendBattleEnergy();spentHeart=run.battleEnergy;heartBlink=.36f;action=CombatAction();enemyTurn=EnemyTurn();animation=0;message="포격!";save();CastleTutorialEvent(CastleTutorial::CannonFired);}
+        {MergeTutorial::beforeCannon();if(!run.fireCannon(stats,cannonShell()))return true;run.spendBattleEnergy();spentHeart=run.battleEnergy;heartBlink=.36f;action=CombatAction();enemyTurn=EnemyTurn();animation=0;message="포격!";save();}
     }
     return true;
 }

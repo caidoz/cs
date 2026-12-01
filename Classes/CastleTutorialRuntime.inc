@@ -130,7 +130,7 @@ static void Card(const float holes[2][4],int count){
  if(!MergeTutorialCaption(&title,&text))return;
  const bool battle=drawHandle==MD_PLAY;
  const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0)&&!MergeTutorialStuck();
- const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep);
+ const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0);
  char progress[16];snprintf(progress,sizeof(progress),"%d / %d",Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
  CardBody(holes,count,title,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP);
 }
@@ -171,7 +171,7 @@ void CastleTutorialLoadSaved(int version,int step,int hints){
   version=2;
  }
  gCastleTutorialHints=CastleTutorial::UpgradeHints(version,step,hints);
- gCastleTutorialStep=CastleTutorial::UpgradeStep(version,step);
+ gCastleTutorialStep=CastleTutorial::UpgradeStep(version,step,hints);
 }
 //새 게임·리뷰 픽스처: 지금 형식의 단계 하나를 넣는다(-1 은 아직 정하지 않음).
 void CastleTutorialLoad(int step){CastleTutorialLoadSaved(CastleTutorial::Version,step,0);}
@@ -203,8 +203,7 @@ void CastleTutorialUpdate(){
  if(gCastleTutorialStep>=Done)return;
  //이어 할 판이 없는데 로비에서 전투 단계에 있으면 처음으로 돌린다 - 다시 들어가면 새 판이다.
  if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(Depart);return;}
- //합칠 짝이 판에 없으면(자리가 모자란 판) 합성 단계에 가두지 않는다.
- if(gCastleTutorialStep==Merge&&!(gCastleTutorialHints&HintSebastianRecap)&&MergeTutorialMergeUnavailable()){CastleTutorialEvent(Merged);return;}
+ // A missing pair is recovered by another spin; never invent a merge event.
  if(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck()){
   int rects[2][4]={};
   if(MergeTutorialFocus(rects)==0){sObservedStep=-1;return;}   //아직 밝힐 것이 안 보이면 시계도 안 돈다

@@ -28,14 +28,17 @@ int main() {
         assert(FromVersion1(-1)==-1&&FromVersion1(0)==Welcome&&FromVersion1(1)==Depart&&FromVersion1(5)==Depart&&FromVersion1(11)==Depart&&FromVersion1(12)==Done);
         assert(UpgradeStep(2,Done)==Depart&&UpgradeHints(2,Done,HintRaid)==(HintRaid|HintSebastianRecap));
         assert(UpgradeStep(3,Done)==Depart&&UpgradeHints(3,Done,HintRaid)==(HintRaid|HintSebastianRecap));
+        assert(UpgradeStep(4,Done)==Depart&&UpgradeHints(4,Done,HintRaid)==(HintRaid|HintSebastianRecap));
+        assert(UpgradeStep(4,Energy,HintSebastianRecap)==Depart&&UpgradeStep(4,Energy,HintVault)==Energy);
         assert(UpgradeStep(Version,Done)==Done&&UpgradeHints(Version,Done,HintRaid)==HintRaid);
         assert(UpgradeStep(2,Merge)==Merge&&UpgradeHints(2,Merge,HintVault)==HintVault);
         assert(UpgradeStep(1,12)==Depart&&UpgradeStep(1,5)==Depart);
         for(int recapStep=Spin;recapStep<Done;++recapStep){
-            assert(Observing(recapStep,true));
-            assert(Advance(recapStep,Observed,true)==recapStep+1);
-            assert(Advance(recapStep,Observed)==recapStep||Observing(recapStep));
+            assert(Observing(recapStep,true)==Observing(recapStep));
+            assert(Advance(recapStep,Observed,true)==Advance(recapStep,Observed));
+            if(!Observing(recapStep))assert(Advance(recapStep,Observed,true)==recapStep);
         }
+        assert(Skippable(Spin,true)&&!Skippable(Spin));
         for(int i=0;i<Done;++i){
             assert(step==i);
             for(int e=Next;e<=CannonFired;++e)if(e!=sequence[i])assert(Advance(step,(Event)e)==step);

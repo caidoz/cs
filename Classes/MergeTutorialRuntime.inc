@@ -12,7 +12,7 @@ inline int step(){return gCastleTutorialStep;}
 inline bool recap(){return (gCastleTutorialHints&HintSebastianRecap)!=0;}
 inline bool animating(){return automaticMerge.active()||entering()||introActive()||startEventActive()||spinFlying()||deckArriving()||waveTransition.active()||refillPending||refillElapsed>=0.f||animation!=0||run.attacking;}
 //판이 막혔다: 결과가 트레이에 남았거나 블록이 겹쳐 있다. 어느 단계든 먼저 풀게 한다.
-inline bool stuck(){return !recap()&&inBattle()&&!run.lost&&!animating()&&(!run.tray.empty()||!run.boardResolved());}
+inline bool stuck(){return inBattle()&&!run.lost&&!animating()&&(!run.tray.empty()||!run.boardResolved());}
 inline bool settled(){return !animating()&&!pendingPass&&run.tray.empty()&&run.boardResolved();}
 inline void put(int r[4],const Box& b){r[0]=b.x;r[1]=b.y;r[2]=b.w;r[3]=b.h;}
 inline Box energyBox(const Layout& l){const float s=l.scale;return {l.heart.x-(int)(36*s),l.heart.y+(int)(6*s),l.heart.w+(int)(40*s),l.heart.h+(int)(12*s)};}
@@ -56,8 +56,8 @@ int focus(int rects[2][4]){
     case Spin:put(rects[0],l.spin);put(rects[1],energyBox(l));return 2;
     case Counter:if(lastAllyPlate.w<=0)return 0;put(rects[0],lastAllyPlate);return 1;
     case Merge:{
-        if(recap()){put(rects[0],l.board);return 1;}
-        int a=-1,b=-1;if(picked>=0||!mergePair(&a,&b))return 0;
+        int a=-1,b=-1;if(picked>=0)return 0;
+        if(!mergePair(&a,&b)){put(rects[0],l.spin);return 1;}
         put(rects[0],blockBox(run.board[a],l));put(rects[1],blockBox(run.board[b],l));dragFocus=true;return 2;}
     case Attack:put(rects[0],l.attack);return 1;
     case Energy:put(rects[0],energyBox(l));return 1;
@@ -75,6 +75,7 @@ const Words EntryWords={u8"출정",u8"「전투」를 눌러 주십시오.\n번�
 const Words FreeEntryWords={u8"출정",u8"「전투」를 눌러 주십시오.\n이번 연습은 번개가 들지 않습니다."};
 const Words ResumeWords={u8"이어하기",u8"성주님, 진행하시던 연습을\n이어서 해 보시겠습니까?"};
 const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오."};
+const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
     {u8"룰렛",u8"룰렛으로 블록을 얻으십시오.\n한 번에 번개 1칸이 듭니다."},
@@ -85,16 +86,6 @@ const Words StepWords[Done]={
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
     {u8"목표",u8"15번째 보스 처치가 목표입니다.\n5·10번째에도 보스가 나옵니다."},
 };
-const Words RecapWords[Done]={
-    {"",""},{"",""},
-    {u8"룰렛",u8"룰렛으로 블록을 얻으십니다.\n한 번에 번개 1칸이 듭니다."},
-    {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
-    {u8"합성",u8"같은 블록을 겹치시면\n더 강한 블록이 됩니다."},
-    {u8"공격",u8"공격을 명령하시면\n판의 블록이 모두 출격합니다."},
-    {u8"번개",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
-    {u8"대포",u8"성의 대포로 공격하실 수 있습니다.\n발사에는 번개 1칸이 듭니다."},
-    {u8"목표",u8"15번째 보스 처치가 목표입니다.\n성주님의 승리를 기원합니다."},
-};
 bool caption(const char** title,const char** text){
     if(!live())return false;
     const Words* words=nullptr;
@@ -102,7 +93,8 @@ bool caption(const char** title,const char** text){
         if(resumePromptOpen)words=&ResumeWords;
         else if(step()==Depart)words=!entryChoiceOpen?&LobbyStartWords:MergeExpedition::affordable(robin.heart)?&EntryWords:&FreeEntryWords;
     }else if(stuck())words=&StuckWords;
-    else if(step()>Depart)words=recap()?&RecapWords[step()]:&StepWords[step()];
+    else if(step()==Merge&&settled()&&!mergePair(nullptr,nullptr))words=&NeedPairWords;
+    else if(step()>Depart)words=&StepWords[step()];
     if(!words)return false;
     *title=words->title;*text=words->text;return true;
 }
@@ -120,7 +112,7 @@ bool earlyTouch(int phase,int id,float x,float y){
         return true;
     }
     if(phase!=0||!inBattle()||quitPromptOpen||RewardPopup::open()||run.lost||layout().exit.has(x,y))return false;
-    if(Skippable(step())&&onSkip(x,y)){heldFinger=id;heldSkip=true;return true;}
+    if(Skippable(step(),recap())&&onSkip(x,y)){heldFinger=id;heldSkip=true;return true;}
     if(Observing(step(),recap())&&!stuck()){
         heldFinger=id;heldSkip=false;
         if(!animating()&&CastleTutorialReadable()){PlayMusic(M_BUTTON);CastleTutorialEvent(Observed);}
@@ -137,7 +129,7 @@ bool gate(int phase,float x,float y){
     switch(step()){
     case Spin:return !l.spin.has(x,y)&&!l.lever.has(x,y);
     case Merge:{
-        int a=-1,b=-1;if(!mergePair(&a,&b))return true;
+        int a=-1,b=-1;if(!mergePair(&a,&b))return !l.spin.has(x,y)&&!l.lever.has(x,y);
         return !blockBox(run.board[a],l).has(x,y)&&!blockBox(run.board[b],l).has(x,y);}
     case Attack:return !l.attack.has(x,y);
     case Cannon:return !l.cannon.has(x,y);
@@ -157,11 +149,11 @@ inline long long firstHealth(){return std::max(1LL,std::min(waveHp(run.stage,run
 inline long long secondHealth(){return std::max(1LL,std::min(waveHp(run.stage,run.wave),cannonShell()*80/100));}
 inline void capEnemy(long long cap){if(run.enemyHp>cap){run.enemyHp=cap;enemyHealthDisplay.set(cap);enemyHealthDisplay.advance(1);}}
 void onStepEntered(){if(!recap()&&inBattle()&&step()==Spin&&run.wave==0&&!run.attacking)setEnemy(firstHealth());}
-void beforeAttack(){if(!recap()&&inBattle()&&step()==Attack)capEnemy(firstHealth());}   //합성으로 판이 바뀌었어도 한 번에 죽는다
-void beforeCannon(){if(!recap()&&inBattle()&&step()==Cannon)capEnemy(secondHealth());}
+void beforeAttack(){if(inBattle()&&step()==Attack)capEnemy(firstHealth());}   //Applied only after a real attack input.
+void beforeCannon(){if(inBattle()&&step()==Cannon)capEnemy(secondHealth());}
 void monsterSpawned(){if(!recap()&&inBattle()&&step()==Energy)setEnemy(secondHealth());}
 void afterSpin(){
-    if(recap()||!inBattle()||step()!=Spin||run.tray.empty())return;
+    if(!inBattle()||(step()!=Spin&&step()!=Merge)||run.tray.empty())return;
     int pick=-1;
     for(int pass=0;pass<2&&pick<0;++pass)for(int k=0;k<(int)run.board.size();++k){
         const Block& b=run.board[k];
@@ -227,7 +219,7 @@ void beginBattle(){heldFinger=-1;heldSkip=false;visitHint=0;}
 //
 //사람처럼 누르고 끌어 단계를 지난다. 단계마다 "밝힌 화면을 찍고 → 잠시 뒤 그 조작" 한 번.
 //stop 단계의 화면이 서면(그 조작은 하지 않고) true. Done 에 닿아도 true.
-int reviewShot=-1,reviewActed=-1,reviewWait=0,reviewSeq=0;
+int reviewShot=-1,reviewActed=-1,reviewWait=0,reviewSeq=0,reviewBaseWave=0;
 inline void tapBox(const Box& b){const float x=b.x+b.w*.5f,y=b.y-b.h*.5f;MergeRouletteTouch(0,777,x,y);MergeRouletteTouch(2,777,x,y);}
 inline void dragBox(const Box& a,const Box& b){
     const float x0=a.x+a.w*.5f,y0=a.y-a.h*.5f,x1=b.x+b.w*.5f,y1=b.y-b.h*.5f;
@@ -282,7 +274,10 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         check(captionsFit(),"PASS captions stay within two short lines","FAIL caption length");
         {char line[200];std::snprintf(line,sizeof(line),"INFO first monster hp=%lld real=%lld preview=%lld cannon=%lld",run.enemyHp,waveHp(run.stage,run.wave),run.preview(stats),cannonShell());trace(line);}
         //시작 블록이 앉으며 히어로 차림·공격력이 바뀌므로 여기서는 "낮춰 두었다" 만 본다. 한 번에 죽는지는 공격 단계가 본다.
-        check(run.enemyHp>0&&run.enemyHp<waveHp(run.stage,run.wave)&&run.enemyHp==run.enemyMax,"PASS first monster health is set when the battle begins","FAIL first monster fixture");
+        if(!recap())check(run.enemyHp>0&&run.enemyHp<waveHp(run.stage,run.wave)&&run.enemyHp==run.enemyMax,"PASS first monster health is set when the battle begins","FAIL first monster fixture");
+        {const int beforeStep=step();const auto beforeRun=run.encode();
+        tapBox({DX/2-4,DY/2+4,8,8});
+        check(step()==beforeStep&&run.encode()==beforeRun,"PASS reading cannot replace the required spin","FAIL spin skipped by reading");}
         tapBox(l.attack);tapBox(l.cannon);
         if(!check(!run.attacking&&run.battleEnergy==Run::BattleEnergyMax,"PASS spin step blocks attack and cannon","FAIL spin gate"))return true;
         tapBox(box(0));break;
@@ -300,27 +295,27 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         break;}
     case Attack:
         tapBox(box(0));
-        check(run.attacking&&run.enemyHp<=firstHealth(),"PASS attack starts against the fixture monster","FAIL attack start");break;
+        check(run.attacking&&step()==Attack&&run.enemyHp<=firstHealth(),"PASS attack waits for actual kill before advancing","FAIL attack advanced before kill");break;
     case Energy:
         if(!CastleTutorialReadable())return false;
-        check(run.wave==1&&run.battleEnergy==Run::BattleEnergyMax,"PASS one attack kills and refills the lightning","FAIL first kill");
-        check(run.enemyHp==secondHealth(),"PASS second monster fits one cannon shell","FAIL cannon fixture");
+        check(run.wave==reviewBaseWave+1&&run.battleEnergy==Run::BattleEnergyMax,"PASS one attack kills and refills the lightning","FAIL first kill");
+        if(!recap())check(run.enemyHp==secondHealth(),"PASS second monster fits one cannon shell","FAIL cannon fixture");
         tapBox(l.cannon);
         check(!run.attacking&&step()==Cannon,"PASS a tap only advances the reading step","FAIL tap to continue");break;
     case Cannon:
         tapBox(l.attack);tapBox(l.spin);
         check(!run.attacking&&animation==0,"PASS cannon step blocks attack and spin","FAIL cannon gate");
-        tapBox(box(0));check(run.attacking,"PASS cannon fires","FAIL cannon start");break;
+        tapBox(box(0));check(run.attacking&&step()==Cannon,"PASS cannon waits for actual kill before advancing","FAIL cannon advanced before kill");break;
     case Goal:
         if(!CastleTutorialReadable())return false;
         {char line[200];std::snprintf(line,sizeof(line),"INFO third monster hp=%lld preview=%lld cannon=%lld energy=%d lives=%lld/%lld attack=%lld",run.enemyHp,run.preview(stats),cannonShell(),run.battleEnergy,run.lives,run.maxLives,run.enemyAttack);trace(line);}
-        check(run.wave==2&&run.enemyHp==waveHp(run.stage,run.wave),"PASS cannon kills and the third monster is real","FAIL cannon kill");
+        check(run.wave==reviewBaseWave+2&&run.enemyHp==waveHp(run.stage,run.wave),"PASS cannon kills and the third monster is real","FAIL cannon kill");
         tapBox(l.spin);break;
     default:return false;
     }
     reviewActed=key;reviewWait=10;return false;
 }
-void reviewRestart(){reviewShot=reviewActed=-1;reviewWait=0;}
+void reviewRestart(){reviewShot=reviewActed=-1;reviewWait=0;reviewBaseWave=run.wave;}
 }
 int MergeTutorialFocus(int rects[2][4]){return MergeTutorial::focus(rects);}
 bool MergeTutorialDrag(){return MergeTutorial::dragFocus;}
