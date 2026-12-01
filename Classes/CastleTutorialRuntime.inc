@@ -27,7 +27,7 @@ static bool DisabledReview(){
  for(const char* key:keys)if(getenv(key))return true;
  return false;
 }
-static void SaveStep(int step){if(gCastleTutorialStep==step)return;gCastleTutorialStep=step;MergeTutorialStepChanged();SaveGame();}
+static void SaveStep(int step){if(gCastleTutorialStep==step)return;gCastleTutorialStep=step;if(step>=CastleTutorial::Done)gCastleTutorialHints&=~CastleTutorial::HintSebastianRecap;MergeTutorialStepChanged();SaveGame();}
 static bool Scene(){return drawHandle==MD_LOBBY||drawHandle==MD_PLAY;}
 static int sShownStep=-1,sShownScene=-1;
 static std::chrono::steady_clock::time_point sAppeared;
@@ -124,7 +124,7 @@ static void Card(const float holes[2][4],int count){
  const char* title="";const char* text="";
  if(!MergeTutorialCaption(&title,&text))return;
  const bool battle=drawHandle==MD_PLAY;
- const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep)&&!MergeTutorialStuck();
+ const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0)&&!MergeTutorialStuck();
  const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep);
  char progress[16];snprintf(progress,sizeof(progress),"%d / %d",Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
  CardBody(holes,count,title,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP);
@@ -161,10 +161,12 @@ void CastleModeGuideDraw(const int rects[2][4],int count,const char* title,const
 //저장 값: 형식 번호 · 단계 · 힌트 비트. 서버의 값 칸은 0..255 라 단계와 힌트를 한 값에 담지 않는다.
 void CastleTutorialLoadSaved(int version,int step,int hints){
  if(step<0){gCastleTutorialStep=-1;gCastleTutorialHints=0;return;}
- if(version<CastleTutorial::Version){   //형식 1: 한 값 = 단계 | 힌트<<8
+ if(version<2){   //형식 1: 한 값 = 단계 | 힌트<<8
   hints=(step>>8)&0xFF;step=CastleTutorial::FromVersion1(step&0xFF);
+  version=2;
  }
- gCastleTutorialStep=CastleTutorial::Clamp(step);gCastleTutorialHints=hints&0xFF;
+ gCastleTutorialHints=CastleTutorial::UpgradeHints(version,step,hints);
+ gCastleTutorialStep=CastleTutorial::UpgradeStep(version,step);
 }
 //새 게임·리뷰 픽스처: 지금 형식의 단계 하나를 넣는다(-1 은 아직 정하지 않음).
 void CastleTutorialLoad(int step){CastleTutorialLoadSaved(CastleTutorial::Version,step,0);}
@@ -174,7 +176,7 @@ bool CastleTutorialHintSeen(int bit){return (gCastleTutorialHints&bit)!=0;}
 void CastleTutorialHintMark(int bit){if(gCastleTutorialHints&bit)return;gCastleTutorialHints|=bit;SaveGame();}
 void CastleTutorialEvent(int event){
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
- CastleGuide::SaveStep(CastleTutorial::Advance(gCastleTutorialStep,(CastleTutorial::Event)event));
+ CastleGuide::SaveStep(CastleTutorial::Advance(gCastleTutorialStep,(CastleTutorial::Event)event,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0));
 }
 //안내 카드가 다 나타나 읽을 수 있는가. 뜨기도 전에 누른 손가락이 읽는 단계를 넘기지 않게 한다.
 bool CastleTutorialReadable(){
@@ -191,14 +193,14 @@ static int sObservedStep=-1;static std::chrono::steady_clock::time_point sObserv
 void CastleTutorialUpdate(){
  using namespace CastleTutorial;
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
- if(gCastleTutorialStep<0){CastleGuide::SaveStep(robin.stage>0||robin.demoSeen[DEMO_TUTORIAL_END]?Done:Welcome);}
+ if(gCastleTutorialStep<0){if(robin.stage>0||robin.demoSeen[DEMO_TUTORIAL_END])gCastleTutorialHints|=HintSebastianRecap;CastleGuide::SaveStep(Welcome);}
  if(gCastleTutorialStep==Welcome)CastleGuide::SaveStep(Depart);
  if(gCastleTutorialStep>=Done)return;
  //이어 할 판이 없는데 로비에서 전투 단계에 있으면 처음으로 돌린다 - 다시 들어가면 새 판이다.
  if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(Depart);return;}
  //합칠 짝이 판에 없으면(자리가 모자란 판) 합성 단계에 가두지 않는다.
- if(gCastleTutorialStep==Merge&&MergeTutorialMergeUnavailable()){CastleTutorialEvent(Merged);return;}
- if(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep)&&!MergeTutorialStuck()){
+ if(gCastleTutorialStep==Merge&&!(gCastleTutorialHints&HintSebastianRecap)&&MergeTutorialMergeUnavailable()){CastleTutorialEvent(Merged);return;}
+ if(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck()){
   int rects[2][4]={};
   if(MergeTutorialFocus(rects)==0){sObservedStep=-1;return;}   //아직 밝힐 것이 안 보이면 시계도 안 돈다
   const auto now=std::chrono::steady_clock::now();
@@ -242,7 +244,7 @@ void CastleTutorialDraw(){
  SetAlpha(32); // Keep cached per-glyph labels fully legible throughout the mask fade.
  Card(lit,count);
  //읽기만 하는 단계에는 손가락을 올리지 않는다 - 누를 것이 없다.
- if(!(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep)&&!MergeTutorialStuck())){
+ if(!(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck())){
   const bool drag=count==2&&MergeTutorialDrag();
   const float phase=(robin.playtime%100)/100.f;
   const float t=drag?Min(1.f,Max(0.f,(phase-.15f)/.6f)):0.f;

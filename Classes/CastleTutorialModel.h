@@ -5,11 +5,12 @@
 namespace CastleTutorial {
 enum Step { Welcome, Depart, Spin, Counter, Merge, Attack, Energy, Cannon, Goal, Done };
 enum Event { Next, Entered, Placed, Setup, Started, ShopOpened, Bought, Spun, Merged, Attacked, Observed, CannonFired };
-enum { Version=2, StepCount=Done-Depart };   //저장 형식 번호 · 화면에 보이는 단계 수(출정 ~ 목표)
+enum { Version=3, StepCount=Done-Depart };   //v3: completed older guides receive Sebastian's recap once.
 inline int Clamp(int step){return step<0?-1:step>Done?Done:step;}
-inline bool Observing(int step){return step==Counter||step==Energy||step==Goal;}   //조작 없이 읽는 단계
+inline bool Observing(int step,bool recap=false){return recap?(step>Depart&&step<Done):step==Counter||step==Energy||step==Goal;}   //조작 없이 읽는 단계
 inline bool Skippable(int step){return step>=Attack&&step<Done;}                   //룰렛·합성까지 해 본 뒤에만 건너뛴다
-inline int Advance(int step,Event event){
+inline int Advance(int step,Event event,bool recap=false){
+ if(recap&&event==Observed&&step>Depart&&step<Done)return step+1;
  if((step==Welcome&&event==Next)||(step==Depart&&event==Started)||
     (step==Spin&&event==Spun)||(step==Counter&&event==Observed)||
     (step==Merge&&event==Merged)||(step==Attack&&event==Attacked)||
@@ -21,5 +22,13 @@ inline int Advance(int step,Event event){
 inline int FromVersion1(int step){return step<0?-1:step>=12?(int)Done:step>Depart?(int)Depart:step;}
 // 로비 힌트(튜토리얼 뒤 처음 쓸 수 있게 된 순간 한 번).
 //HintRaid · HintSiege 는 보스 습격·공성전에 처음 들어갔을 때의 안내를 본 표시다(ModeGuide.inc).
-enum Hint { HintVault=1, HintExpedition=2, HintEquip=4, HintCastle=8, HintStartEvent=16, HintRaid=32, HintSiege=64 };
+enum Hint { HintVault=1, HintExpedition=2, HintEquip=4, HintCastle=8, HintStartEvent=16, HintRaid=32, HintSiege=64, HintSebastianRecap=128 };
+inline int UpgradeStep(int version,int step){
+ if(version<2)step=FromVersion1(step);
+ return version<Version&&step>=Done?(int)Depart:Clamp(step);
+}
+inline int UpgradeHints(int version,int step,int hints){
+ if(version<2)step=FromVersion1(step);
+ return (hints|(version<Version&&step>=Done?HintSebastianRecap:0))&255;
+}
 }

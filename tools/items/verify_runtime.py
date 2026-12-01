@@ -49,7 +49,9 @@ def run(height, flags, folder, done, captures):
         finally:
             if process.poll() is None:
                 process.terminate()
-            process.wait(timeout=5)
+            # Windows graphics teardown can outlive the capture run, especially
+            # while compact and tall native reviews run side by side.
+            process.wait(timeout=30)
 
 
 if __name__ == '__main__':

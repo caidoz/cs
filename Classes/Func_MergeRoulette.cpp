@@ -4765,7 +4765,7 @@ void MergeRouletteBegin(bool resume) {
     if(!review)PlayMusic(M_TITLE);
     if(!defenseOn())MergeTutorialBeginBattle();
     RewardPopup::onClose=nullptr;
-    if(!resume&&!defenseOn())CastleTutorialEvent(CastleTutorial::Started);
+    if(!defenseOn()&&(!resume||gCastleTutorialStep==CastleTutorial::Depart))CastleTutorialEvent(CastleTutorial::Started);
     autoPlay=false;autoFrame=-1;touchDisable=false;mustRefresh=true;
     if(!run.choosing)save();
 }
@@ -4795,9 +4795,8 @@ void drawDepartureBattleUi(float age){
  const bool wasActive=active;active=true;const Layout l=layout();active=wasActive;
  const float s=l.scale;
  const auto slide=[&](float begin,float duration=.65f){return -(DY+100*s)*(1-BaseCamp::ease(age,begin,begin+duration));};
- uiSceneMotionY=slide(1.15f,1.25f);
- portraitSkin(0,{l.board.x-(int)(8*s),l.board.y+(int)(8*s),l.board.w+(int)(16*s),l.board.h+(int)(16*s)});
- for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x)if(run.shape.contains(x,y))portraitTile({l.board.x+x*l.cell,l.board.y-y*l.cellH,l.cell,l.cellH},0);
+ // Grid cells belong to the battle's reel-to-board assembly only. Showing a
+ // completed board here flashes it before the first tile has launched.
  uiSceneMotionY=slide(1.45f);drawSlotFrame(l.slot);slotRim(l.slot);
  uiSceneMotionY=slide(1.65f);drawPortraitEnergy(l);choice(l.cannon,ChoiceCannon,false);choice(l.attack,ChoiceAttack,false);choice(l.spin,ChoiceSpin,false);
  uiSceneMotionY=slide(2.05f,.70f);
@@ -4805,6 +4804,7 @@ void drawDepartureBattleUi(float age){
  uiSceneMotionY=0;
 }
 bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
+    drawnPortraitGridTiles=0;
     if(!BossRaidScene::open&&(!review||std::getenv("CS_CAMP_AUDIO_REVIEW")))PlayCampMusic(!titleCampOnly);
     cocos2d::Director::getInstance()->setDisplayStats(false);
     static bool needsConfigure=true;

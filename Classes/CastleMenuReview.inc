@@ -449,7 +449,7 @@ static void CastleMenuReviewStep()
         if(tick==1){
             capturePath=path;
             NetBootstrapBegin();NetChooseLogin(LOGIN_GUEST);
-            const bool fresh=!strcmp(mode,"fresh")||!strcmp(mode,"break");
+            const bool fresh=!strcmp(mode,"fresh")||!strcmp(mode,"break")||!strcmp(mode,"recap");
             if(fresh)NewGame();
             if(!strcmp(mode,"done"))robin.mergeRouletteRun[0]=0;   //힌트를 보려면 이어하기 물음이 없어야 한다
             GotoLobby();while(popUpCnt>0)ClosePopUp();
@@ -478,6 +478,25 @@ static void CastleMenuReviewStep()
             }
             if(driven&&tick==mark+40)CastleReviewTrace("PASS tutorial complete");
             return;
+        }
+        if(!strcmp(mode,"recap")&&driven){
+            static bool migrated=false;static int seen=-1;static std::string savedRun;
+            static long long gold=0,gems=0,energy=0;
+            if(!migrated){
+                savedRun.assign(robin.mergeRouletteRun,sizeof(robin.mergeRouletteRun));gold=robin.gold;gems=robin.coin;energy=robin.heart;
+                CastleTutorialLoadSaved(2,CastleTutorial::Done,gCastleTutorialHints);
+                CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart&&(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)?"PASS older completed guide schedules Sebastian recap once":"FAIL guide upgrade");
+                CastleTutorialEvent(CastleTutorial::Started);migrated=true;return;
+            }
+            if(gCastleTutorialStep<CastleTutorial::Done){
+                if(seen!=gCastleTutorialStep){seen=gCastleTutorialStep;captureFn(("recap-"+std::to_string(seen)).c_str());return;}
+                if(CastleTutorialReadable()){MergeRouletteTouch(0,919,DX/2,DY/2);MergeRouletteTouch(2,919,DX/2,DY/2);}
+                return;
+            }
+            CastleReviewTrace(savedRun==std::string(robin.mergeRouletteRun,sizeof(robin.mergeRouletteRun))&&gold==robin.gold&&gems==robin.coin&&energy==robin.heart?"PASS recap leaves saved battle and currencies unchanged":"FAIL recap changed progress");
+            CastleTutorialLoadSaved(CastleTutorial::Version,CastleTutorial::Done,gCastleTutorialHints);
+            CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Done&&!(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)?"PASS completed Sebastian recap stays completed on reload":"FAIL recap repeats");
+            CastleReviewTrace("PASS tutorial complete");return;
         }
         const bool breaking=!strcmp(mode,"break"),resuming=!strcmp(mode,"resume");
         if(tick==20&&!resuming)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart?"PASS new game tutorial starts at depart":"FAIL tutorial welcome");

@@ -9,9 +9,10 @@ using namespace CastleTutorial;
 inline bool live(){return CastleTutorialLive()&&!defenseOn()&&!siegeActive&&gCastleTutorialStep>Welcome&&gCastleTutorialStep<Done;}
 inline bool inBattle(){return live()&&active;}
 inline int step(){return gCastleTutorialStep;}
+inline bool recap(){return (gCastleTutorialHints&HintSebastianRecap)!=0;}
 inline bool animating(){return automaticMerge.active()||entering()||introActive()||startEventActive()||spinFlying()||deckArriving()||waveTransition.active()||refillPending||refillElapsed>=0.f||animation!=0||run.attacking;}
 //판이 막혔다: 결과가 트레이에 남았거나 블록이 겹쳐 있다. 어느 단계든 먼저 풀게 한다.
-inline bool stuck(){return inBattle()&&!run.lost&&!animating()&&(!run.tray.empty()||!run.boardResolved());}
+inline bool stuck(){return !recap()&&inBattle()&&!run.lost&&!animating()&&(!run.tray.empty()||!run.boardResolved());}
 inline bool settled(){return !animating()&&!pendingPass&&run.tray.empty()&&run.boardResolved();}
 inline void put(int r[4],const Box& b){r[0]=b.x;r[1]=b.y;r[2]=b.w;r[3]=b.h;}
 inline Box energyBox(const Layout& l){const float s=l.scale;return {l.heart.x-(int)(36*s),l.heart.y+(int)(6*s),l.heart.w+(int)(40*s),l.heart.h+(int)(12*s)};}
@@ -40,7 +41,7 @@ int focus(int rects[2][4]){
     const Layout l=layout();
     if(!active){
         if(drawHandle!=MD_LOBBY||popUpCnt>0||LoadoutOpen()||lobbyDepartureAge>=0||titleLobbyClock>=0||RewardPopup::open())return 0;
-        if(resumePromptOpen){if(step()<=Depart)return 0;put(rects[0],resumeChoiceBox(1));return 1;}
+        if(resumePromptOpen){if(step()<=Depart&&!recap())return 0;put(rects[0],resumeChoiceBox(1));return 1;}
         if(step()!=Depart)return 0;
         put(rects[0],entryChoiceOpen?entryChoiceBox(1):lobbyStart(l));return 1;
     }
@@ -55,6 +56,7 @@ int focus(int rects[2][4]){
     case Spin:put(rects[0],l.spin);put(rects[1],energyBox(l));return 2;
     case Counter:if(lastAllyPlate.w<=0)return 0;put(rects[0],lastAllyPlate);return 1;
     case Merge:{
+        if(recap()){put(rects[0],l.board);return 1;}
         int a=-1,b=-1;if(picked>=0||!mergePair(&a,&b))return 0;
         put(rects[0],blockBox(run.board[a],l));put(rects[1],blockBox(run.board[b],l));dragFocus=true;return 2;}
     case Attack:put(rects[0],l.attack);return 1;
@@ -83,6 +85,16 @@ const Words StepWords[Done]={
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
     {u8"목표",u8"15번째 보스 처치가 목표입니다.\n5·10번째에도 보스가 나옵니다."},
 };
+const Words RecapWords[Done]={
+    {"",""},{"",""},
+    {u8"룰렛",u8"룰렛으로 블록을 얻으십니다.\n한 번에 번개 1칸이 듭니다."},
+    {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
+    {u8"합성",u8"같은 블록을 겹치시면\n더 강한 블록이 됩니다."},
+    {u8"공격",u8"공격을 명령하시면\n판의 블록이 모두 출격합니다."},
+    {u8"번개",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
+    {u8"대포",u8"성의 대포로 공격하실 수 있습니다.\n발사에는 번개 1칸이 듭니다."},
+    {u8"목표",u8"15번째 보스 처치가 목표입니다.\n성주님의 승리를 기원합니다."},
+};
 bool caption(const char** title,const char** text){
     if(!live())return false;
     const Words* words=nullptr;
@@ -90,7 +102,7 @@ bool caption(const char** title,const char** text){
         if(resumePromptOpen)words=&ResumeWords;
         else if(step()==Depart)words=!entryChoiceOpen?&LobbyStartWords:MergeExpedition::affordable(robin.heart)?&EntryWords:&FreeEntryWords;
     }else if(stuck())words=&StuckWords;
-    else if(step()>Depart)words=&StepWords[step()];
+    else if(step()>Depart)words=recap()?&RecapWords[step()]:&StepWords[step()];
     if(!words)return false;
     *title=words->title;*text=words->text;return true;
 }
@@ -109,7 +121,7 @@ bool earlyTouch(int phase,int id,float x,float y){
     }
     if(phase!=0||!inBattle()||quitPromptOpen||RewardPopup::open()||run.lost||layout().exit.has(x,y))return false;
     if(Skippable(step())&&onSkip(x,y)){heldFinger=id;heldSkip=true;return true;}
-    if(Observing(step())&&!stuck()){
+    if(Observing(step(),recap())&&!stuck()){
         heldFinger=id;heldSkip=false;
         if(!animating()&&CastleTutorialReadable()){PlayMusic(M_BUTTON);CastleTutorialEvent(Observed);}
         return true;
@@ -144,12 +156,12 @@ inline void setEnemy(long long hp){run.enemyHp=run.enemyMax=hp;enemyHealthDispla
 inline long long firstHealth(){return std::max(1LL,std::min(waveHp(run.stage,run.wave),run.preview(stats)*70/100));}
 inline long long secondHealth(){return std::max(1LL,std::min(waveHp(run.stage,run.wave),cannonShell()*80/100));}
 inline void capEnemy(long long cap){if(run.enemyHp>cap){run.enemyHp=cap;enemyHealthDisplay.set(cap);enemyHealthDisplay.advance(1);}}
-void onStepEntered(){if(inBattle()&&step()==Spin&&run.wave==0&&!run.attacking)setEnemy(firstHealth());}
-void beforeAttack(){if(inBattle()&&step()==Attack)capEnemy(firstHealth());}   //합성으로 판이 바뀌었어도 한 번에 죽는다
-void beforeCannon(){if(inBattle()&&step()==Cannon)capEnemy(secondHealth());}
-void monsterSpawned(){if(inBattle()&&step()==Energy)setEnemy(secondHealth());}
+void onStepEntered(){if(!recap()&&inBattle()&&step()==Spin&&run.wave==0&&!run.attacking)setEnemy(firstHealth());}
+void beforeAttack(){if(!recap()&&inBattle()&&step()==Attack)capEnemy(firstHealth());}   //합성으로 판이 바뀌었어도 한 번에 죽는다
+void beforeCannon(){if(!recap()&&inBattle()&&step()==Cannon)capEnemy(secondHealth());}
+void monsterSpawned(){if(!recap()&&inBattle()&&step()==Energy)setEnemy(secondHealth());}
 void afterSpin(){
-    if(!inBattle()||step()!=Spin||run.tray.empty())return;
+    if(recap()||!inBattle()||step()!=Spin||run.tray.empty())return;
     int pick=-1;
     for(int pass=0;pass<2&&pick<0;++pass)for(int k=0;k<(int)run.board.size();++k){
         const Block& b=run.board[k];
@@ -160,7 +172,7 @@ void afterSpin(){
     Block t=run.board[pick];t.x=t.y=-1;t.rot=false;run.tray[0]=t;
 }
 void unlockFixture(){   //건너뛰기: 그 자리 몬스터 체력을 실제 값으로
-    if(!active||siegeActive||defenseOn())return;
+    if(recap()||!active||siegeActive||defenseOn())return;
     const long long hp=waveHp(run.stage,run.wave);
     if(run.enemyMax!=hp){setEnemy(hp);save();}
 }

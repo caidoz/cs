@@ -15,7 +15,9 @@ void portraitGlyph(int glyph,const Box& b){
   {b.x+(int)((b.w-w*z)*.5f),b.y-(int)((b.h-h*z)*.5f),(int)(w*z),(int)(h*z)});
 }
 bool enemyBoardTint=false;   //공성전: 상대의 판은 붉은 칸으로 그린다
+int drawnPortraitGridTiles=0;
 void portraitTile(const Box& b,float angle){
+ ++drawnPortraitGridTiles;
  const int depthColor=enemyBoardTint?0x5A1E22:0x24464E,faceColor=enemyBoardTint?0xFF7C72:0xD0FFFF;
  const int img=PORTRAIT_UI_FIRST_IMG+1;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();

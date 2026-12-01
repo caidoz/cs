@@ -14,7 +14,7 @@ try{
   $env:CS_BATTLE_MENU_REVIEW='1';$env:CS_BATTLE_MENU_HEIGHT=[string]$height
   # fresh: new game to the end / done: completion, lobby hint, replay and skip
   # break: stop at the merge step / resume: relaunch and finish the same battle
-  foreach($mode in @('fresh','done','break','resume')){
+  foreach($mode in @('fresh','done','break','resume','recap')){
    $env:CS_TUTORIAL_REVIEW=$mode
    Set-Content (Join-Path $review 'phases.log') ''
    $process=Start-Process (Join-Path $root $Executable) -WorkingDirectory (Join-Path $root 'Resources') -WindowStyle Hidden -PassThru
