@@ -13463,13 +13463,13 @@
       "encoded_sha256": "2029d26c286a62ada2edd993e6e4aeb56ac6b7f144d82d9ce155d3ea47108a4c"
     },
     {
-      "source": "asset_library/production/runtime-a33efef15ac675277ecc75640167cd3a3bd935eedc28d399e1e54eab5842b797.webp",
+      "source": "asset_library/production/runtime-8d7cdc506c8312f7297d70983752d38b945fcea040bcf97df811f0e726010188.webp",
       "target": "res/promo-maxx-illustration.png",
       "original_source": "asset_library/production/promo-maxx-illustration.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "1fcc2295f9e00e4ee44c36c1e6b5bd12c68e5b3dc587ebdcf15e47b6b9f5c7fb",
-      "original_sha256": "3bdf8871f399bcad42a4087f0d59828d9b4c41c6cb793188db2a0e2bb7a9f584",
-      "encoded_sha256": "1808f6546be61fe5c49c3cdc2fc8f7076ebf142196a05b5ce4e6ce168344ba83"
+      "rgba_sha256": "673d988077c07ccd5bfe2633fbdfc78dbcbd81e1957ef25ef3d9e714bb367a50",
+      "original_sha256": "ec1a6353f57023f53a6385c1ace68f57698bedfb2c0a1e60e777dc5ebc4c447c",
+      "encoded_sha256": "954ff376339d34cf3fe41f7f0d0514c589b8b99d630f6fc1c9175760ec48d1f4"
     },
     {
       "source": "asset_library/production/runtime-7daab689c1794cf2431845670fb974f838243372aaaa427a247b5d060b581a00.webp",
