@@ -21,7 +21,7 @@ static bool GachaChestSizeReview(const char* path){
  if(SharedRewardOpen()){
   ++ticks;
   if(!opened&&SharedRewardPhase()==1){
-   opened=true;CastleReviewTrace(512.f*GachaChestZoom()<=DX*.5f?"PASS opened chest stays below half the viewport width":"FAIL oversized gacha chest");capture("open");return true;
+   opened=true;CastleReviewTrace(512.f*GachaChestZoom()<=DX*.5f&&GachaChestBaseY()+224.f*DX/640.f<DY*.45f?"PASS opened chest stays below half the viewport width":"FAIL chest size or lower-screen position");capture("open");return true;
   }
   if(!summary&&SharedRewardPhase()==2){summary=true;capture("summary");return true;}
   if(ticks%8==0)GachaKey();

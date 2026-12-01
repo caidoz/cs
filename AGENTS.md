@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-02): chest reward drops settle at the bottom of the screen, not its middle. Use the shared `GachaChestBaseY()` lower-edge anchor for drawing and tutorial touch targets; do not move the ribbon or reward-card layout with the chest.
+
 - User direction (2026-12-02): every normal encounter victory includes a chest reward scene. The tutorial ends after the first monster's chest is opened and its rewards confirmed. All chest sources use the shared `RewardPopup`/`SharedChestShow` ribbon-and-card-grid presentation. Never restore card flights to bottom-menu destinations or grant items during reveal/confirmation. Retired Gacha animation states and per-card menu targets have been deleted; run `python tools/ui/check_reward_contract.py` after reward changes.
 
 - User direction (2026-12-02): mode formations are distinct. Normal battles show one large enemy, the hero close enough for melee contact, and summoned companions behind the hero. Do not enable the experimental distance-ruler/multiple-enemy field in ordinary play (`CS_FIELD_REVIEW` only). PVP uses its siege formation and boss raids use their own side-view lane and enlarged bosses. Preserve run progress and remaining enemy-health ratio when migrating an old field-mode resume.

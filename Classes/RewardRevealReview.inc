@@ -39,7 +39,7 @@ bool rewardRevealReview(){
   return true;
  }
  if(phase==1){
-  if(!RewardPopup::chestOpened&&RewardPopup::ticks()>=RewardPopup::DropFrames+14){RewardPopup::touch(DX/2,DY*.44f,0,97);RewardPopup::touch(DX/2,DY*.44f,2,97);return true;}
+  if(!RewardPopup::chestOpened&&RewardPopup::ticks()>=RewardPopup::DropFrames+14){const int y=(int)(GachaChestBaseY()+112*DX/640.f);RewardPopup::touch(DX/2,y,0,97);RewardPopup::touch(DX/2,y,2,97);return true;}
   if(n==3&&!capturedFirstFlight&&RewardPopup::ticks()>=RewardPopup::CardStart+3){
    capturedFirstFlight=true;capture("first-flight");
    reviewTrace(!RewardPopup::cards.empty()&&RewardPopup::cards[0].image?"PASS complete crew card front exists during its first flight":"FAIL delayed crew card front");return true;

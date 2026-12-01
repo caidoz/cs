@@ -1669,7 +1669,7 @@ int GetWeightedNormalizedReward(
 // All chest openings use the shared ribbon and reward-card grid.
 bool gachaGrantedPresentation=false;
 float GachaChestZoom(){return Min(224.f*DX/640.f,DY*.34f)/512.f;}
-float GachaChestBaseY(){return Max(140.f*DX/640.f,DY*.44f-112.f*DX/640.f);}
+float GachaChestBaseY(){return 96.f*DX/640.f;}
 
 bool GrantChestItems(const ITEM* items,int count){
  if(!items||count<1)return false;

@@ -135,7 +135,7 @@ inline void draw(){
  if(summaryAge<18){
   const float t=std::min(1.f,age/(float)DropFrames),q=t*t*(3-2*t);
   const float cx=sourceX+(DX*.5f-sourceX)*q;
-  const float restingBase=std::max(140*s,DY*.44f-112*s);
+  const float restingBase=GachaChestBaseY();
   float base=sourceY+(restingBase-sourceY)*q+std::sin(t*3.14159265f)*52*s;
   if(age>=DropFrames&&age<DropFrames+14)base+=std::sin((age-DropFrames)/14.f*3.14159265f)*7*s;
   const float size=(60+164*easeOut(t))*s;

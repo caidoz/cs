@@ -250,7 +250,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
             {Run restored;trace(restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial&&!restored.pendingRewards.empty()?"PASS first reward presentation is saved for resume without another grant":"FAIL missing tutorial chest journal");}
             capture("tutorial-first-kill-chest");reviewActed=Goal*4;reviewWait=100;return false;
         }
-        if(!RewardPopup::chestOpened){tapBox({DX/2-20,(int)(DY*.44f)+20,40,40});trace(RewardPopup::chestOpened?"PASS tutorial chest opens on actual touch":"FAIL tutorial chest touch");return false;}
+        if(!RewardPopup::chestOpened){tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});trace(RewardPopup::chestOpened?"PASS tutorial chest opens on actual touch":"FAIL tutorial chest touch");return false;}
         if(!RewardPopup::ready())return false;
         if(reviewShot!=Goal*4){capture("tutorial-first-kill-rewards");reviewShot=Goal*4;reviewWait=100;return false;}
         tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
