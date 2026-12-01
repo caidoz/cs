@@ -139,15 +139,19 @@ void DrawMenuBackButton(int x,int top,int command){
 }
 // Rectangular, source-cropped background quads never bleed across window chrome.
 void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int sh,int x,int top,int w,int h){
+ DrawMenuBackdropCrop(texture,sx,sy,sw,sh,x,top,w,h,false);
+}
+void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int sh,int x,int top,int w,int h,bool mirror){
  if(!texture||w<=0||h<=0||sw<=0||sh<=0)return;
  const int left=Max(x,clipX),right=Min(x+w,clipX2),upper=Min(top,clipY),lower=Max(top-h,clipY2);
  if(left>=right||upper<=lower)return;
  static std::vector<cocos2d::Sprite*> quads;static int stamp=-1,slot=0;
  if(stamp!=frame){stamp=frame;slot=0;}
  if(slot>=(int)quads.size()){auto* q=cocos2d::Sprite::createWithTexture(texture);q->retain();quads.push_back(q);}
- auto* q=quads[slot++];q->setTexture(texture);q->setFlippedY(false);
+ auto* q=quads[slot++];q->setTexture(texture);q->setFlippedY(false);q->setFlippedX(mirror);
  const float zx=sw/(float)w,zy=sh/(float)h;
- q->setTextureRect(cocos2d::Rect(sx+(left-x)*zx,sy+(top-upper)*zy,(right-left)*zx,(upper-lower)*zy));
+ const float sourceX=sx+(mirror?sw-(right-x)*zx:(left-x)*zx);
+ q->setTextureRect(cocos2d::Rect(sourceX,sy+(top-upper)*zy,(right-left)*zx,(upper-lower)*zy));
  q->setAnchorPoint({0,1});q->setPosition({(float)left,(float)upper});q->setScaleX(1/zx);q->setScaleY(1/zy);
  q->setColor(baseColor?cocos2d::Color3B((baseColor>>16)&255,(baseColor>>8)&255,baseColor&255):cocos2d::Color3B::WHITE);
  q->setGLProgram(cocos2d::GLProgramCache::getInstance()->getGLProgram(grayScale?"grayscale":cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP));

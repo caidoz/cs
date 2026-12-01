@@ -4,7 +4,7 @@ void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 namespace DialoguePortrait {
 constexpr int Count=12,Minister=6;
 // Shared dialogue artwork: native portraits retain a square 96px pixel grid.
-void Draw(int face,int x,int top,int size){
+void Draw(int face,int x,int top,int size,bool mirror=false){
  if(face<0||face>=Count)return;
  char path[64];snprintf(path,sizeof(path),"res/dialogue-face%d.png",face);
  auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(path);
@@ -12,7 +12,7 @@ void Draw(int face,int x,int top,int size){
  texture->setAliasTexParameters();const auto pixels=texture->getContentSizeInPixels();
  const float scale=std::min(size/pixels.width,size/pixels.height);
  const int w=(int)(pixels.width*scale),h=(int)(pixels.height*scale);
- DrawMenuBackdropCrop(texture,0,0,(int)pixels.width,(int)pixels.height,x+(size-w)/2,top,w,h);
+ DrawMenuBackdropCrop(texture,0,0,(int)pixels.width,(int)pixels.height,x+(size-w)/2,top,w,h,mirror);
 }
 }
 void DrawDialoguePortrait(int face,int x,int top,int size){DialoguePortrait::Draw(face,x,top,size);}
@@ -105,7 +105,7 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
  const int candidates[]={DY/2+height/2,(int)(DY*.62f)+height/2,(int)(DY*.38f)+height/2,(int)(DY*.72f)+height/2,(int)(DY*.28f)+height/2};
  int top=candidates[0];float best=-1.e9f;
  for(int y:candidates){
-  y=Max(height+(int)(96*s),Min(DY-(int)((skip?248:184)*s),y));
+  y=Max(height+(int)(96*s),Min(DY-(int)((skip?304:240)*s),y));
   float clearance=1.e9f;
   for(int i=0;i<count;++i){
    clearance=Min(clearance,Max((y-height)-(holes[i][1]+holes[i][3]),(holes[i][1]-holes[i][3])-y));
@@ -113,15 +113,15 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
   if(clearance>best){best=clearance;top=y;}
   if(clearance>16*s)break;
  }
- DrawDialoguePortrait(DialoguePortrait::Minister,(int)(24*s),DY-(int)(24*s),(int)(112*s));
- Speech(u8"세바스찬",(int)(8*s),DY-(int)(140*s),(int)(144*s),(int)(30*s),0xFFE29A,.85f*s);
- Speech(progress,DX-(int)(128*s),DY-(int)(140*s),(int)(104*s),(int)(36*s),0x9FC6C4,1.f*s);
+ DialoguePortrait::Draw(DialoguePortrait::Minister,(int)(24*s),DY-(int)(24*s),(int)(168*s),true);
+ Speech(u8"세바스찬",(int)(12*s),DY-(int)(196*s),(int)(192*s),(int)(30*s),0xFFE29A,.85f*s);
+ Speech(progress,DX-(int)(128*s),DY-(int)(196*s),(int)(104*s),(int)(36*s),0x9FC6C4,1.f*s);
  Speech(title,x,top,w,head,0xFFE29A,1.1f*s);
  Speech(text,x,top-head,w,body,0xFFFFFF,1.35f*s);
  const int footTop=top-head-body;
  if(observe)Speech(u8"화면을 눌러 주십시오",x,footTop,w,foot,0x9FC6C4,.85f*s);
  if(skip){
-  skipBox[0]=(int)(24*s);skipBox[1]=DY-(int)(184*s);skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
+  skipBox[0]=(int)(24*s);skipBox[1]=DY-(int)(240*s);skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
   DrawUiButton(skipBox[0],skipBox[1],skipBox[2],skipBox[3],u8"건너뛰기",skipCommand);
  }
 }
