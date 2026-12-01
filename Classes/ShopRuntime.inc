@@ -155,11 +155,24 @@ void Draw(float x,float y,float w,float h,float zoom) {
     DrawMenuBackdropCrop(sprite[keeper]->getTexture(),235,36,748,1135,bx+(bw-kw)/2,counter+kh-(int)(5*DX/640.f),kw,kh);
    }
    MemRectFrameThick(bx,cy,bw,bh,0x49777A,Max(1,(int)(2*DX/640.f)));
+   // Merchandise stands on the painted counter/floor, not in a separate menu.
+   Label(u8"추천 상품",bx+66,cy-14,120,.46f,0xFFE284);
+   const int who=std::max(0,std::min(2,curHero)),slot=(bw-24)/3;
+   for(int k=0;k<3;++k){
+    const int left=bx+12+k*slot,center=left+slot/2;
+    if(k==1)ProgressionUi::heroArtwork(who,center,cy-bh+86,76);
+    else DrawShopPackageArt(k==0?0:5,center-32,cy-bh+150,64);
+    const char* title=k==0?u8"초심자 패키지":k==1?u8"히어로 성장":u8"모험 돌파 패스";
+    DrawPixelPanel(left+4,cy-bh+86,slot-8,78,0x172732,0x526B7B);
+    Label(title,center,cy-bh+80,slot-16,.40f);
+    const int product=k==0?IAP_STARTER:k==1?IAP_ROBIN_GROWTH+who:IAP_ADV_PASS;
+    ProgressionUi::button(ProgressionUi::price(product),left+8,cy-bh+54,slot-16,k==0?19:k==1?13+who:10,true,0xD9971B);
+   }
   }
   cy-=bh+14;
  }
  if(tab==ShopCatalog::Gear) {
-  ProgressionUi::button(u8"일일 무료상자 · 광고 보급",(int)x+pad,cy,inner,18,true,0x208C46);cy-=60;
+  ProgressionUi::supply((int)x+pad,cy,inner);cy-=308;
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {
    const long long now=MC_knlCurrentTimeStamp(),next=robin.freeRewardTimeStamp+SHOP_DAILY_RESET_SECONDS;
@@ -180,10 +193,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
  } else if(tab==ShopCatalog::Packages) {
   // Lead with the actual starter offer, then the hero growth campaigns.
   ProgressionUi::promotion(0,(int)x+pad,cy,inner,204,true);cy-=216;
-  UiAction::Button starter;starter.text=u8"초심자 패키지 · 1,100원";
-  starter.command=TOUCH_FUNC_SHOP_IAP+IAP_STARTER;starter.fill=0xD9971B;
-  starter.enabled=IapCanPurchase(IAP_STARTER)&&!IapIsBusy();
-  DrawUiActionButton((int)x+pad,cy,inner,48,starter);cy-=68;
+  ProgressionUi::button(u8"초심자 패키지 · 1,100원 · 보상 보기",(int)x+pad,cy,inner,19,true,0xD9971B);cy-=68;
   for(int who=0;who<3;++who){
    ProgressionUi::promotion(who,(int)x+pad,cy,inner,204);cy-=216;
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",ProgressionUi::heroNames[who],ProgressionUi::price(IAP_ROBIN_GROWTH+who));

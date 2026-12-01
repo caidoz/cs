@@ -257,5 +257,6 @@ void ProgressionOpen(int view);
 void ProgressionDraw();
 bool ProgressionTouch(int command);
 bool ProgressionReviewChecks();
+bool ProgressionRecommendationReview(int choice);
 void ProgressionReviewPassFixtures();
 bool ProgressionPassReviewChecks(bool bottom);

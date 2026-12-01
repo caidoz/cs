@@ -38,6 +38,11 @@ for height in (850, 1408):
                     assert 'PASS premium left free right with claimable cards' in checks
                     assert 'PASS continuous pass scroll reaches tier twenty' in checks
                     assert 'PASS promotion motion capture' in checks
+                    for message in ('shop recommendation and supply capture',
+                                    'recommended starter opens detail',
+                                    'recommended hero opens matching detail',
+                                    'recommended pass opens reward track'):
+                        assert 'PASS '+message in checks, checks
                     first = Image.open(dest/'catalog.png').convert('RGB')
                     second = Image.open(dest/'catalog-motion.png').convert('RGB')
                     # The banner occupies the same fixed rectangle in both frames.

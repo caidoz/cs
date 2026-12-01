@@ -110,63 +110,115 @@ public class AppActivity extends Cocos2dxActivity {
 	@Override
 	protected void onDestroy() {
 		if (instance == this) {
-            if (rewardedToken != 0) finishRewarded(rewardedToken, 3);
+            adHandler.removeCallbacksAndMessages(null);
+            ++loadGeneration; cachedRewarded = null;
+            if (rewardedToken != 0) { rewardEvent(rewardedToken, 3); rewardedToken = 0; }
             instance = null;
         }
 		super.onDestroy();
 	}
 
     private static native void nativeRewardedEvent(long token, int event);
-    public static boolean rewardedAdsAvailable() { return BuildConfig.DEBUG || !BuildConfig.REWARDED_AD_UNIT.isEmpty(); }
-    private long rewardedToken;
+    // UI-thread cache; only this small state value crosses to the Cocos GL thread.
+    // -2: not configured, 0: idle, 1: loading, 2: ready, 3: showing,
+    // 4: retry backoff, 5: consent unavailable.
+    private volatile int rewardedState;
+    private long rewardedToken, loadedAt, retryAt;
+    private int loadGeneration, failedLoads;
+    private boolean consentStarted, consentReady, sdkStarted, sdkReady;
+    private RewardedAd cachedRewarded;
+    private final android.os.Handler adHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private String rewardedUnit() {
+        return BuildConfig.DEBUG ? "ca-app-pub-3940256099942544/5224354917" : BuildConfig.REWARDED_AD_UNIT;
+    }
+    public static int rewardedAdStatus() {
+        final AppActivity activity = instance;
+        if (activity == null || activity.rewardedUnit().isEmpty()) return -2;
+        activity.runOnUiThread(activity::warmRewarded);
+        return activity.rewardedState;
+    }
+    public static boolean rewardedAdsAvailable() { return rewardedAdStatus() == 2; }
+    private boolean liveActivity() { return instance == this && !isFinishing() && !isDestroyed(); }
     private void rewardEvent(long token, int event) {
         runOnGLThread(() -> nativeRewardedEvent(token, event));
     }
-    // Calls originate from the Cocos GL thread. All SDK/consent calls run on Android UI.
     public static void requestRewardedAd(long token) {
         final AppActivity activity = instance;
-        if (activity == null) return;
-        activity.runOnUiThread(() -> activity.prepareRewarded(token));
+        if (activity != null) activity.runOnUiThread(() -> activity.showRewarded(token));
     }
-    private void prepareRewarded(long token) {
-        if (rewardedToken != 0 || isFinishing()) { rewardEvent(token, 3); return; }
-        final String unit = BuildConfig.DEBUG
-            ? "ca-app-pub-3940256099942544/5224354917" : BuildConfig.REWARDED_AD_UNIT;
-        if (unit.isEmpty()) { rewardEvent(token, 3); return; }
-        rewardedToken = token;
-        // Development builds use Google's sample unit exclusively, never live inventory.
-        if (BuildConfig.DEBUG) { loadRewarded(token, unit); return; }
-        final ConsentInformation consent = UserMessagingPlatform.getConsentInformation(this);
-        consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
-            () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, error -> {
-                if (consent.canRequestAds()) loadRewarded(token, unit);
-                else finishRewarded(token, 3);
-            }), error -> {
-                if (consent.canRequestAds()) loadRewarded(token, unit);
-                else finishRewarded(token, 3);
-            });
+    private void warmRewarded() {
+        if (!liveActivity() || rewardedToken != 0 || rewardedUnit().isEmpty()) return;
+        final long now = android.os.SystemClock.elapsedRealtime();
+        if (cachedRewarded != null && now - loadedAt < 55 * 60 * 1000L) { rewardedState = 2; return; }
+        cachedRewarded = null;
+        if (now < retryAt) { rewardedState = 4; return; }
+        if (!consentReady) {
+            if (consentStarted) return;
+            consentStarted = true; rewardedState = 1;
+            if (BuildConfig.DEBUG) { consentReady = true; warmRewarded(); return; }
+            final ConsentInformation consent = UserMessagingPlatform.getConsentInformation(this);
+            consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
+                () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, error -> {
+                    if (!liveActivity()) return;
+                    consentReady = consent.canRequestAds();
+                    if (consentReady) warmRewarded(); else rewardedState = 5;
+                }), error -> {
+                    if (!liveActivity()) return;
+                    consentReady = consent.canRequestAds();
+                    if (consentReady) warmRewarded(); else rewardedState = 5;
+                });
+            return;
+        }
+        if (!sdkReady) {
+            if (sdkStarted) return;
+            sdkStarted = true; rewardedState = 1;
+            MobileAds.initialize(this, status -> runOnUiThread(() -> {
+                if (liveActivity()) { sdkReady = true; rewardedState = 0; warmRewarded(); }
+            }));
+            return;
+        }
+        if (rewardedState == 1) return;
+        rewardedState = 1;
+        final int generation = ++loadGeneration;
+        adHandler.postDelayed(() -> {
+            if (liveActivity() && loadGeneration == generation && rewardedState == 1) {
+                ++loadGeneration; failedLoad();
+            }
+        }, 30000);
+        RewardedAd.load(this, rewardedUnit(), new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+            @Override public void onAdFailedToLoad(LoadAdError error) {
+                if (liveActivity() && loadGeneration == generation) failedLoad();
+            }
+            @Override public void onAdLoaded(RewardedAd ad) {
+                if (!liveActivity() || loadGeneration != generation) return;
+                cachedRewarded = ad; loadedAt = android.os.SystemClock.elapsedRealtime();
+                failedLoads = 0; rewardedState = 2;
+            }
+        });
+    }
+    private void failedLoad() {
+        ++loadGeneration;
+        cachedRewarded = null; rewardedState = 4;
+        retryAt = android.os.SystemClock.elapsedRealtime() + Math.min(60000L, 5000L << Math.min(failedLoads++, 4));
     }
     private void finishRewarded(long token, int event) {
         if (rewardedToken != token) return;
-        rewardedToken = 0;
+        rewardedToken = 0; rewardedState = 0;
         rewardEvent(token, event);
+        warmRewarded();
     }
-    private void loadRewarded(long token, String unit) {
-        MobileAds.initialize(this, status -> runOnUiThread(() -> {
-            if (rewardedToken != token || isFinishing()) { finishRewarded(token, 3); return; }
-            RewardedAd.load(this, unit, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
-                @Override public void onAdFailedToLoad(LoadAdError error) { finishRewarded(token, 3); }
-                @Override public void onAdLoaded(RewardedAd ad) {
-                    if (rewardedToken != token || isFinishing()) { finishRewarded(token, 3); return; }
-                    ad.setFullScreenContentCallback(new FullScreenContentCallback() {
-                        @Override public void onAdDismissedFullScreenContent() { finishRewarded(token, 2); }
-                        @Override public void onAdFailedToShowFullScreenContent(AdError error) { finishRewarded(token, 3); }
-                    });
-                    // Closing/loading/showing never grants rewards. Only this completion callback does.
-                    ad.show(AppActivity.this, reward -> rewardEvent(token, 1));
-                }
-            });
-        }));
+    private void showRewarded(long token) {
+        if (!liveActivity() || rewardedToken != 0 || rewardedState != 2 || cachedRewarded == null
+                || android.os.SystemClock.elapsedRealtime() - loadedAt >= 55 * 60 * 1000L) {
+            rewardEvent(token, 3); warmRewarded(); return;
+        }
+        final RewardedAd ad = cachedRewarded;
+        cachedRewarded = null; rewardedToken = token; rewardedState = 3;
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override public void onAdDismissedFullScreenContent() { finishRewarded(token, 2); }
+            @Override public void onAdFailedToShowFullScreenContent(AdError error) { finishRewarded(token, 3); }
+        });
+        // Completion is the only reward event. Closing/clicking/loading are never grants.
+        ad.show(this, reward -> rewardEvent(token, 1));
     }
-
 }

@@ -347,7 +347,20 @@ static void CastleMenuReviewStep()
         if(tick==280)ProgressionOpen(0);
         if(tick==284){scY[MENU_SHOP]=100000;scDir=SCROLL_NOTHING;scAccelY=0;}
         if(tick==292){CastleReviewTrace(ProgressionPassReviewChecks(true)?"PASS continuous pass scroll reaches tier twenty":"FAIL pass scroll");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS pass end capture":"FAIL pass end capture");},std::string(path)+"pass-scroll-end.png");}
-        if(tick==304)CastleReviewTrace("DONE progression review");return;
+        if(tick==304){ProgressionOpen(-1);ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB);}
+        if(tick==312){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS shop recommendation and supply capture":"FAIL shop supply capture");},std::string(path)+"shop-recommendations.png");}
+        if(tick==320){CastleReviewClick(TOUCH_FUNC_PROGRESSION+19);PlayKey(PLAYER);systemKey=0;}
+        if(tick==328){
+            CastleReviewTrace(ProgressionRecommendationReview(0)?"PASS recommended starter opens detail":"FAIL recommended starter route");
+            pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS starter detail capture":"FAIL starter detail capture");},std::string(path)+"starter-detail.png");
+        }
+        if(tick==336){CastleReviewClick(TOUCH_FUNC_PROGRESSION);PlayKey(PLAYER);systemKey=0;}
+        if(tick==344){CastleReviewClick(TOUCH_FUNC_PROGRESSION+13+std::max(0,std::min(2,curHero)));PlayKey(PLAYER);systemKey=0;}
+        if(tick==352)CastleReviewTrace(ProgressionRecommendationReview(1)?"PASS recommended hero opens matching detail":"FAIL recommended hero route");
+        if(tick==360){CastleReviewClick(TOUCH_FUNC_PROGRESSION);PlayKey(PLAYER);systemKey=0;}
+        if(tick==368){CastleReviewClick(TOUCH_FUNC_PROGRESSION+10);PlayKey(PLAYER);systemKey=0;}
+        if(tick==376)CastleReviewTrace(ProgressionRecommendationReview(2)?"PASS recommended pass opens reward track":"FAIL recommended pass route");
+        if(tick==384)CastleReviewTrace("DONE progression review");return;
     }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;

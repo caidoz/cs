@@ -15,20 +15,7 @@ void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,in
  UiAction::Button b;b.text=caption;b.command=command(cmd);b.enabled=enabled;b.fill=color;
  DrawUiActionButton(x,top,w,40,b);
 }
-// Promotional content, not a button. Native multipart heroes retain their own
-// equipment and animation; previewing never changes the player or inventory.
-void promotion(int who,int x,int top,int w,int h,bool starter=false){
- if(top-h>clipY+8||top<clipY2-8)return;
- DrawPixelPanel(x,top,w,h,who==1?0x173B32:who==2?0x3C2922:0x202E48,0x61758A);
- const float time=frame/60.f;
- // Deterministic staggered rain: no gameplay RNG or reward creation here.
- for(int n=0;n<12;++n){
-  const float phase=std::fmod(time*(.20f+(n%3)*.025f)+n*.173f,1.f);
-  const int size=24+(n%3)*8;
-  const int px=x+18+(n*73+who*31)%std::max(1,w-62);
-  const int py=top-12-(int)(phase*(h-size-24));
-  ShopSupplyIcon(n%3,px,py,size);
- }
+void heroArtwork(int who,int x,int foot,float height){
  OBJECT actor=ao[PLAYER];actor.type=actor.cmf=who;
  std::memcpy(actor.equip,robin.charData[who].equip,sizeof(actor.equip));
  if(cmfLoaded[who]!=who)CmfRead(who,who);
@@ -45,8 +32,24 @@ void promotion(int who,int x,int top,int w,int h,bool starter=false){
  }
  if(motion<0||motion>=cmf_m_cnt[who])motion=std::max(0,neutral);
  const auto* bounds=cmfMotionImgSize[who]+std::max(0,neutral)*4;
- const float z=(h-36.f)/std::max(1,(int)bounds[3]);
- DrawPlayer(&actor,motion,x+w/4,top-h+18,RIGHT,z,0,false,true);
+ const float z=height/std::max(1,(int)bounds[3]);
+ DrawPlayer(&actor,motion,x,foot,RIGHT,z,0,false,true);
+}
+// Promotional content, not a button. Native multipart heroes retain their own
+// equipment and animation; previewing never changes the player or inventory.
+void promotion(int who,int x,int top,int w,int h,bool starter=false){
+ if(top-h>clipY+8||top<clipY2-8)return;
+ DrawPixelPanel(x,top,w,h,who==1?0x173B32:who==2?0x3C2922:0x202E48,0x61758A);
+ const float time=frame/60.f;
+ // Deterministic staggered rain: no gameplay RNG or reward creation here.
+ for(int n=0;n<12;++n){
+  const float phase=std::fmod(time*(.20f+(n%3)*.025f)+n*.173f,1.f);
+  const int size=24+(n%3)*8;
+  const int px=x+18+(n*73+who*31)%std::max(1,w-62);
+  const int py=top-12-(int)(phase*(h-size-24));
+  ShopSupplyIcon(n%3,px,py,size);
+ }
+ heroArtwork(who,x+w/4,top-h+18,h-36.f);
  const int tx=x+w*7/10,tw=w*53/100;
  // Quiet opaque copy area keeps the reward promise legible over the loot rain.
  MemRect(x+w*45/100,top-20,w*55/100-12,h-40,0x14202B);
@@ -75,10 +78,13 @@ void adEvent(unsigned token,int event){
   if(!ad.awarded&&robin.progression[Progression::AdGold+kind]<Progression::adCap(kind)&&Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX)&&ad.earn(token)){
    grant(Progression::adReward(kind));++robin.progression[Progression::AdGold+kind];SaveGame();notice=u8"시청 완료! 보상을 받았습니다";PlayMusic(M_COIN);
   }
- }else if(event==2||event==3){ad.close(token);if(event==3)notice=u8"광고를 불러오지 못했습니다. 잠시 후 다시 시도하세요";}
+ }else if(event==2||event==3){const bool earned=ad.awarded;ad.close(token);if(event==3)notice=u8"광고를 불러오지 못했습니다. 잠시 후 다시 시도하세요";else if(!earned)notice=u8"시청을 완료하지 않아 보상이 지급되지 않았습니다";}
 }
+bool adsAvailable();
 void requestAd(int kind){
+ if(kind<0||kind>2)return;
  refresh();if(robin.progression[Progression::AdGold+kind]>=Progression::adCap(kind)||!Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX))return;
+ if(!adsAvailable()){notice=u8"시청 가능한 광고를 준비하고 있습니다";return;}
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
  const unsigned token=ad.begin(kind);if(!token)return;
  cocos2d::JniMethodInfo m;
@@ -89,13 +95,39 @@ void requestAd(int kind){
  notice=u8"보상형 광고는 Android에서 이용할 수 있습니다";
 #endif
 }
-bool adsAvailable(){
+int adStatus(){
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
- cocos2d::JniMethodInfo m;if(!cocos2d::JniHelper::getStaticMethodInfo(m,"org/cocos2dx/cpp/AppActivity","rewardedAdsAvailable","()Z"))return false;
- const bool okay=m.env->CallStaticBooleanMethod(m.classID,m.methodID);m.env->DeleteLocalRef(m.classID);return okay;
+ cocos2d::JniMethodInfo m;if(!cocos2d::JniHelper::getStaticMethodInfo(m,"org/cocos2dx/cpp/AppActivity","rewardedAdStatus","()I"))return -2;
+ const int state=m.env->CallStaticIntMethod(m.classID,m.methodID);m.env->DeleteLocalRef(m.classID);return state;
 #else
- return false;
+ return -1;
 #endif
+}
+bool adsAvailable(){return adStatus()==2;}
+// The same reward surfaces live in the shop and the lobby supply shortcut.
+// Claiming the free chest never starts an advertisement.
+void supply(int x,int top,int w){
+ refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());
+ const bool chest=robin.progression[Progression::ChestDay]<today;
+ DrawPixelPanel(x,top,w,96,0x172732,0x526B7B);
+ const int chestImg=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[chestImg])LoadImg(chestImg);
+ DrawImage(510,512,0,0,x+12,top-14,false,false,false,false,false,64.f/512,sprite[chestImg],chestImg);
+ text(u8"매일 무료 브론즈 상자",x+(w-72)/2,top-14,w-240,.47f);
+ text(u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
+ button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
+ const int status=adStatus();const bool ads=status==2;const int cw=(w-16)/3;
+ const char* names[]={u8"골드 1,000",u8"에너지 10",u8"다이아 20"};
+ for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
+  DrawPixelPanel(left,ty,cw,158,0x172732,0x526B7B);
+  ShopSupplyIcon(k==0?1:k==1?2:0,left+12,ty-14,40);
+  text(names[k],left+cw/2+19,ty-18,cw-62,.40f,0xFFE284);
+  const int used=robin.progression[Progression::AdGold+k],cap=Progression::adCap(k);
+  char remaining[64];std::snprintf(remaining,sizeof(remaining),u8"오늘 남은 횟수 %d / %d",std::max(0,cap-used),cap);
+  text(remaining,left+cw/2,ty-66,cw-12,.33f,0xB4CCD2);
+  const char* action=used>=cap?u8"오늘 완료":ad.kind>=0?u8"광고 진행 중":ads?u8"광고 시청":status==-1?u8"모바일 전용":status==-2?u8"연결 준비 중":status==4?u8"재시도 대기":status==5?u8"광고 이용 불가":u8"불러오는 중";
+  button(action,left+8,ty-108,cw-16,121+k,ads&&ad.kind<0&&used<cap,0x229ACF);
+ }
+ if(!notice.empty())text(notice.c_str(),x+w/2,top-280,w-12,.35f,0xFFD183);
 }
 bool dailyChest(bool reveal=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());if(robin.progression[Progression::ChestDay]>=today)return false;
@@ -118,7 +150,7 @@ int ProgressionGridLevel(){return Progression::gridLevel(robin.progression[Progr
 void ProgressionBossWin(){if(std::getenv("CS_RAID_REVIEW"))return;robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);SaveGame();}
 void ProgressionWaveWin(){robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 void ProgressionOpen(int view){
- ProgressionUi::view=std::max(-1,std::min(8,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
+ ProgressionUi::view=std::max(-1,std::min(9,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
 }
@@ -156,18 +188,17 @@ void ProgressionDraw(){
    std::snprintf(line,sizeof(line),u8"%d일차 · 골드 %d / 다이아 %d / 번개 10",n+1,500*(n+1),n==6?100:25);text(line,x+w/2-42,ty,w-152,.41f);
    button(done?u8"완료":u8"수령",x+w-112,ty+6,96,110+n,!done&&n==next&&robin.progression[Progression::AttendanceDay]<today,0x208C46);
   }
+ }else if(view==9){
+  text(u8"초심자 패키지",DX/2,top-24,w-220,.7f);
+  promotion(0,x+16,top-80,w-32,204,true);
+  text(u8"다이아 2,000 · 에너지 300 즉시 지급",DX/2,top-320,w-32,.55f,0xFFE284);
+  text(u8"계정당 1회 구매 · 장비나 히어로는 포함하지 않습니다",DX/2,top-370,w-32,.39f,0xB4CCD2);
+  button(u8"구매 · 1,100원",x+w/2-144,bottom+66,288,4,IapCanPurchase(IAP_STARTER)&&!IapIsBusy(),0xD9971B);
  }else{
-  const bool ads=adsAvailable();
-  text(u8"매일 무료 보급",DX/2,top-24,w-220,.7f);DrawShopPackageArt(1,x+w/2-48,top-80,96);
-  const bool chest=robin.progression[Progression::ChestDay]<Progression::day(MC_knlCurrentTimeStamp());
-  text(u8"브론즈 보물상자 · 매일 KST 00시 초기화",DX/2,top-186,w-24,.48f);
-  button(chest?u8"무료상자 열기":u8"오늘 수령 완료",x+w/2-144,top-230,288,120,chest,0x208C46);
-  for(int k=0;k<3;++k){const int ty=top-310-k*88;
-   std::snprintf(line,sizeof(line),k==0?u8"광고 시청 · 골드 1,000":k==1?u8"광고 시청 · 에너지 10":u8"광고 시청 · 다이아 20");text(line,x+w/2-60,ty,w-180,.5f);
-   const int used=robin.progression[Progression::AdGold+k];std::snprintf(line,sizeof(line),"%d / %d",used,Progression::adCap(k));text(line,x+w/2-60,ty-30,w-180,.42f,0xAFC3CF);
-   button(ads?u8"시청":u8"준비 중",x+w-128,ty+2,112,121+k,ads&&ad.kind<0&&used<Progression::adCap(k),0x229ACF);
-  }
-  if(!ads)text(u8"광고 보상은 모바일 광고 연결 후 이용할 수 있습니다",DX/2,bottom+32,w-24,.38f,0xAFC3CF);
+  text(u8"매일 무료 보급",DX/2,top-24,w-220,.7f);
+  supply(x+16,top-92,w-32);
+  text(u8"무료상자와 선택형 광고 보상은 서로 별개입니다",DX/2,top-422,w-32,.4f,0xB4CCD2);
+
  }
  if(!notice.empty())text(notice.c_str(),DX/2,bottom+12,w-24,.38f,0xFFD183);
 }
@@ -175,10 +206,12 @@ bool ProgressionTouch(int cmd){
  using namespace ProgressionUi;if(cmd<TOUCH_FUNC_PROGRESSION||cmd>TOUCH_FUNC_PROGRESSION_END)return false;
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
  if(n==0){ProgressionOpen(-1);return true;}
- if(n>=10&&n<=18){ProgressionOpen(n-10);return true;}
+ if(n>=10&&n<=19){ProgressionOpen(n-10);return true;}
+ if((view==-1||view==8)&&n==120){dailyChest();return true;}
+ if((view==-1||view==8)&&n>=121&&n<124){requestAd(n-121);return true;}
  if(view<0)return true;
 
- if(n==4){if(view<3&&!robin.progressionOwned[view])buy(IAP_ADV_PASS+view);else if(view>=3&&view<6&&!robin.progressionOwned[view]&&IsGetHero(view-3))buy(IAP_ROBIN_GROWTH+view-3);return true;}
+ if(n==4){if(view==9)buy(IAP_STARTER);else if(view<3&&!robin.progressionOwned[view])buy(IAP_ADV_PASS+view);else if(view>=3&&view<6&&!robin.progressionOwned[view]&&IsGetHero(view-3))buy(IAP_ROBIN_GROWTH+view-3);return true;}
  if(view<3&&n>=40&&n<80){const bool paid=n>=60;const int tier=n-(paid?60:40);int& claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+view];
   if(Progression::canClaim(robin.progression[Progression::Adventure+view],claims,view,tier,!paid||robin.progressionOwned[view]>0)&&grant(Progression::reward(view,tier,paid))){claims|=1<<tier;SaveGame();PlayMusic(M_COIN);}return true;
  }
@@ -192,11 +225,14 @@ bool ProgressionTouch(int cmd){
   const int today=Progression::day(MC_knlCurrentTimeStamp());if(n-110==next&&robin.progression[Progression::AttendanceDay]<today&&grant({500LL*(next+1),next==6?100LL:25LL,10})){
    robin.progression[Progression::AttendanceClaims]|=1<<next;robin.progression[Progression::AttendanceDay]=today;SaveGame();PlayMusic(M_COIN);}return true;
  }
- if(view==8&&n==120){dailyChest();return true;}if(view==8&&n>=121&&n<124){requestAd(n-121);return true;}return true;
+ return true;
 }
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 extern "C" JNIEXPORT void JNICALL Java_org_cocos2dx_cpp_AppActivity_nativeRewardedEvent(JNIEnv*,jclass,jlong token,jint event){ProgressionUi::adEvent((unsigned)token,(int)event);}
 #endif
+bool ProgressionRecommendationReview(int choice){
+ return ProgressionUi::view==(choice==0?9:choice==1?3+std::max(0,std::min(2,curHero)):0);
+}
 bool ProgressionReviewChecks(){
  if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;
  const auto saved=std::unique_ptr<ROBINDATA>(new ROBINDATA(robin));
