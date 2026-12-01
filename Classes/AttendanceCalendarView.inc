@@ -29,11 +29,8 @@ void attendanceView(int x,int top,int w,int bottom){
   const auto number=std::to_string(date);DrawUiOutlinedText(number.c_str(),lx+5,ty-4,26,20,16);
   if(today)DrawUiOutlinedText(u8"오늘",lx+cw-37,ty-4,34,20,13,0xFFE284);
   const auto r=AttendanceCalendar::reward(date,c.days);
-  const int size=std::min(42,ch-44),kind=r.gold?1:r.gems?0:2;
   const int oldAlpha=m_lgrpAlpha;if(done||date<c.date)SetAlpha(done?14:20);
-  ShopSupplyIcon(kind,lx+(cw-size)/2,ty-24,size);SetAlpha(oldAlpha);
-  const auto amount=UiAction::Sizing::amount(r.gold?r.gold:r.gems?r.gems:r.energy);
-  DrawUiOutlinedText(amount.c_str(),lx+3,ty-ch+24,cw-6,22,17,special?0xFFE284:0xF2EBD8);
+  rewardChip(r.gold?0:r.gems?1:2,r.gold?r.gold:r.gems?r.gems:r.energy,lx+3,ty-23,cw-6,ch-26);SetAlpha(oldAlpha);
   if(done){
    const int age=frame-attendanceStampFrame;
    const int inset=date==attendanceStampDay&&age>=0&&age<18?(18-age)/3:0;

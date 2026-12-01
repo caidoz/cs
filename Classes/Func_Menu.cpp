@@ -5219,8 +5219,10 @@ void DrawItemCard(
 	int buttonTouchFunc,
 	int cardTouchFunc,
 	int selectedFrame,
-	int backFrame)
+	int backFrame,
+	bool cardFrame)
 {
+	if(!cardFrame){DrawRewardIconCard(itemType,itemDetail,itemGrade,itemCnt,x,y,(int)(240*zoom),(int)(332*zoom),false);return;}
 	int i;
 	int itemStar = 1;
 	int invenIdx = 0;
@@ -5248,6 +5250,9 @@ void DrawItemCard(
 
 	if (empty == false)
 		itemStar = GetItemStar(itemType, itemDetail, itemGrade);
+	if(!empty&&(itemType==ITEM_GOLD||itemType==ITEM_HEART)){
+		DrawRewardIconCard(itemType,itemDetail,itemGrade,itemCnt,x,y,(int)(240*zoom),(int)(332*zoom),true);return;
+	}
 
 	invenIdx = GetInvenIdx(itemType, itemDetail, itemGrade);
 

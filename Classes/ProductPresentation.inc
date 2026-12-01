@@ -16,16 +16,11 @@ void roundedReward(int x,int top,int w,int h,int fill=0x172B39,int edge=0x526B7B
  }
 }
 // kind order is always gold, blue diamond, energy, chest, crafting material.
-void rewardChip(int kind,long long amount,int x,int top,int w,int h=32,int detail=0){
- roundedReward(x,top,w,h);
- const int size=std::min(28,h-6),iy=top-(h-size)/2;
- if(kind<3)ShopSupplyIcon(kind==0?1:kind==1?0:2,x+6,iy,size);
- else if(kind==3){const int img=BOX0_IMG+BOX_PAID0+detail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);DrawImage(510,512,0,0,x+6,iy,false,0,0,0,0,size/512.f,sprite[img],img);}
- else DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),x+6,iy,size/(float)ITEMICONSIZE,0,false,false,1);
- const auto value=UiAction::Sizing::amount(amount);
- DrawUiOutlinedText(value.c_str(),x+size+14,top,w-size-22,h,h<=30?16:20);
+void rewardChip(int kind,long long amount,int x,int top,int w,int h=80,int detail=0){
+ const int type=kind==0||kind==1?ITEM_GOLD:kind==2?ITEM_HEART:kind==3?ITEM_BOX:ITEM_IRON;
+ DrawRewardIconCard(type,detail,GRADE_NORMAL,amount,x,top,w,h,false,kind==1?UiAction::GemResource:UiAction::NoResource);
 }
-void currencyRewards(const Progression::Reward& r,int x,int top,int w,int h=34){
+void currencyRewards(const Progression::Reward& r,int x,int top,int w,int h=80){
  const long long amounts[]={r.gold,r.gems,r.energy};int count=0;for(auto amount:amounts)if(amount>0)++count;
  const int width=(w-6*std::max(0,count-1))/std::max(1,count);int slot=0;
  for(int kind=0;kind<3;++kind)if(amounts[kind]>0)rewardChip(kind,amounts[kind],x+(width+6)*slot++,top,width,h);

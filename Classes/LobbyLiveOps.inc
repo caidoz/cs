@@ -45,10 +45,7 @@ static void Draw(bool departing=false){
   const int values[]={gems[selected],gold[selected],energy[selected]};
   const int gap=(int)(8*s),cw=(b.w-(int)(64*s))/3;
   for(int i=0;i<3;++i){const int left=b.x+(int)(24*s)+i*(cw+gap),top=b.y-(int)(158*s);
-   DrawPixelPanel(left,top,cw,(int)(78*s),0x1B2D39,0x6F8794);
-   ShopSupplyIcon(i,left+cw/2-(int)(18*s),top-(int)(8*s),(int)(32*s));
-   char quantity[40];std::snprintf(quantity,sizeof(quantity),values[i]?"%d":"-",values[i]);
-   Fit(quantity,left+cw/2,top-(int)(49*s),cw-8,.49f);
+   DrawRewardIconCard(i==2?ITEM_HEART:ITEM_GOLD,0,GRADE_NORMAL,values[i],left,top,cw,(int)(78*s),true,i==0?UiAction::GemResource:UiAction::NoResource);
   }
   Fit(e.cycle,cx,b.y-(int)(252*s),b.w-(int)(40*s),.43f,0xB6C9CA);
   Fit(e.condition,cx,b.y-(int)(282*s),b.w-(int)(40*s),.43f);

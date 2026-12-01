@@ -23,7 +23,7 @@ void promotion(int who,int x,int top,int w,int h,bool starter=false){
  if(top-h>clipY+8||top<clipY2-8)return;
  productBanner(who,x+(w-ProductBannerWidth)/2,top,starter);
  text(starter?u8"초심자 보급 구성":u8"전체 단계 총보상",x+w/2,top-136,w-24,.43f,0xFFE284);
- currencyRewards(starter?Progression::Reward{0,2000,300}:Progression::Reward{30000,1500,60},x+12,top-168,w-24,32);
+ currencyRewards(starter?Progression::Reward{0,2000,300}:Progression::Reward{30000,1500,60},x+12,top-162,w-24,80);
 
 }
 void refresh(){
@@ -105,14 +105,12 @@ void supply(int x,int top,int w){
  text(u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
  const int status=adStatus();const bool ads=status==2;const int cw=(w-16)/3;
- const char* names[]={u8"골드 1,000",u8"에너지 10",u8"다이아 20"};
  for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
   DrawPixelPanel(left,ty,cw,158,0x172732,0x526B7B);
-  ShopSupplyIcon(k==0?1:k==1?2:0,left+12,ty-14,40);
-  text(names[k],left+cw/2+19,ty-18,cw-62,.40f,0xFFE284);
+  rewardChip(k==0?0:k==1?2:1,k==0?1000:k==1?10:20,left+8,ty-6,cw-16,64);
   const int used=robin.progression[Progression::AdGold+k],cap=Progression::adCap(k);
   char remaining[64];std::snprintf(remaining,sizeof(remaining),u8"오늘 남은 횟수 %d / %d",std::max(0,cap-used),cap);
-  text(remaining,left+cw/2,ty-66,cw-12,.33f,0xB4CCD2);
+  text(remaining,left+cw/2,ty-78,cw-12,.33f,0xB4CCD2);
   const char* action=used>=cap?u8"오늘 완료":ad.kind>=0?u8"광고 진행 중":ads?u8"광고 시청":status==-1?u8"모바일 전용":status==-2?u8"연결 준비 중":status==4?u8"재시도 대기":status==5?u8"광고 이용 불가":u8"불러오는 중";
   button(action,left+8,ty-108,cw-16,121+k,ads&&ad.kind<0&&used<cap,0x229ACF);
  }
@@ -153,16 +151,20 @@ void ProgressionDraw(){
  if(view<3){
   passView(x,top,w,bottom);
  }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",heroNames[who]);text(line,DX/2,top-24,w-220,.7f);
-  promotion(who,x+16,top-80,w-32,192);
+  promotion(who,x+16,top-72,w-32,248);
   const int levels[]={1,10,20,30};const int lv=heroLevel(who);const bool owned=robin.progressionOwned[3+who]>0;
   int received=0,available=0;
-  for(int n=0;n<4;++n){const int ty=top-292-n*68;const auto r=Progression::heroReward(n);
+  const int listTop=top-332,listBottom=bottom+104,listHeight=std::max(1,listTop-listBottom);
+  scT[MENU_SHOP]=std::max(0,4*84-listHeight);scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
+  SetSectionClip(x+10,listTop,w-20,listHeight,false);
+  for(int n=0;n<4;++n){const int ty=listTop-n*84+scY[MENU_SHOP];const auto r=Progression::heroReward(n);
    const bool done=(robin.progression[Progression::HeroClaims+who]&(1<<n))!=0;
    const bool ready=owned&&lv>=levels[n]&&!done;if(done)++received;if(ready)++available;
    const auto level=std::string("Lv.")+std::to_string(levels[n]);DrawUiOutlinedText(level.c_str(),x+16,ty,64,34,18);
-   currencyRewards(r,x+86,ty,w-216,32);
-   button(done?u8"완료":ready?u8"받기":owned?u8"잠김":u8"구매 후",x+w-112,ty,96,90+n,ready,0x208C46);
+   currencyRewards(r,x+86,ty,w-216,76);
+   button(done?u8"완료":ready?u8"받기":owned?u8"잠김":u8"구매 후",x+w-112,ty-18,96,90+n,ready&&ty-58>=listBottom&&ty-18<=listTop,0x208C46);
   }
+  UnSectionClip(false);
   if(owned){
    std::snprintf(line,sizeof(line),received==4?u8"전체 성장 보상 수령 완료":u8"성장 패키지 활성 · 수령 %d / 4",received);
    roundedReward(x+16,bottom+72,w-32,44,0x1B3B30,0x5A9E78);text(line,DX/2,bottom+62,w-48,.46f,0x8DDEAE);
@@ -184,9 +186,9 @@ void ProgressionDraw(){
  }else if(view==7){attendanceView(x,top,w,bottom);
  }else if(view==9){
   text(u8"초심자 패키지",DX/2,top-24,w-220,.7f);
-  promotion(0,x+16,top-80,w-32,204,true);
-  text(u8"구매 즉시 지급 · 뽑기와 출정 준비 지원",DX/2,top-320,w-32,.47f,0xFFE284);
-  text(u8"계정당 1회 구매",DX/2,top-370,w-32,.44f,0xB4CCD2);
+  promotion(0,x+16,top-80,w-32,248,true);
+  text(u8"구매 즉시 지급 · 뽑기와 출정 준비 지원",DX/2,top-356,w-32,.47f,0xFFE284);
+  text(u8"계정당 1회 구매",DX/2,top-402,w-32,.44f,0xB4CCD2);
   if(robin.progression[29]){roundedReward(x+16,bottom+72,w-32,44,0x1B3B30,0x5A9E78);text(u8"구매 완료 · 구성품 지급 완료",DX/2,bottom+62,w-48,.48f,0x8DDEAE);}
   else button(u8"구매 · 1,100원",x+w/2-144,bottom+66,288,4,IapCanPurchase(IAP_STARTER)&&!IapIsBusy(),0xD9971B);
  }else{

@@ -46,6 +46,8 @@ for height in (850, 1408):
                     assert 'PASS purchased growth switches to milestone claims' in checks
                     assert 'PASS growth before purchase capture' in checks
                     assert 'PASS growth after purchase capture' in checks
+                    assert 'PASS energy subscription reward cards capture' in checks
+                    assert 'PASS growth subscription reward cards capture' in checks
                     for message in ('shop recommendation and supply capture',
                                     'recommended starter opens detail',
                                     'recommended hero opens matching detail',

@@ -82,7 +82,7 @@ void Overlay(int top) {
  Button(">",x+w-60,y-h+42,44,32,TOUCH_FUNC_SHOP_POOL_NEXT,page+1<pages);
 }
 void Monthly(int x,int y,int w,int h,int kind){
- const float s=DX/640.f;const long long now=MC_knlCurrentTimeStamp();
+ const float s=std::min(DX/640.f,h/650.f);const long long now=MC_knlCurrentTimeStamp();
  const bool growth=IapGrowthPass(),energy=IapHeartPass();
  const int product=kind?IAP_PASS_HEART:IAP_PASS_GROWTH;
  const long long until=kind?robin.heartPassTs:robin.growthPassTs;
@@ -96,22 +96,22 @@ void Monthly(int x,int y,int w,int h,int kind){
  else snprintf(text,sizeof(text),u8"매일 접속해 추가 보급 수령");
  Label(text,x+w/2+(int)(44*s),y-(int)(54*s),w-(int)(144*s),.45f*s,on?0x8EE6B8:0xCFD6D8);
  Label(u8"KST 00시 초기화 · 미접속분 미지급",x+w/2+(int)(44*s),y-(int)(83*s),w-(int)(144*s),.34f*s,0xA5B5C2);
- const int ry=y-(int)(152*s),row=(int)(36*s),labelX=x+(int)(65*s),before=x+w/2,after=x+w-(int)(80*s);
+ const int ry=y-(int)(152*s),row=(int)(68*s),labelX=x+(int)(65*s),before=x+w/2,after=x+w-(int)(80*s);
  Label(u8"매일 보급",labelX,ry,w/3,.43f*s);
  Label("BEFORE",before,ry,w/3,.43f*s,0xA7B7C5);
  Label("AFTER",after,ry,w/3,.43f*s,0xFFE395);
- const char* names[]={u8"골드",u8"보석",u8"에너지"};
+ const char* names[]={u8"골드",u8"다이아",u8"에너지"};
  const auto base=DailySupply::Daily(false,false),paid=DailySupply::Daily(kind?false:true,kind?true:false);
  const long long a[]={base.gold,base.gems,base.energy},b[]={paid.gold,paid.gems,paid.energy};
  for(int i=0;i<3;++i){const int top=ry-(i+1)*row;
   MemRect(x+10,top+6,w-20,row-2,i%2?0x1B303D:0x192B37);
   Label(names[i],labelX+(int)(14*s),top,w/4,.41f*s);
-  ProgressionUi::rewardChip(i,a[i],before-(int)(70*s),top+4,(int)(140*s),(int)(30*s));
-  ProgressionUi::rewardChip(i,b[i],after-(int)(70*s),top+4,(int)(140*s),(int)(30*s));
+  ProgressionUi::rewardChip(i,a[i],before-(int)(70*s),top+4,(int)(140*s),(int)(64*s));
+  ProgressionUi::rewardChip(i,b[i],after-(int)(70*s),top+4,(int)(140*s),(int)(64*s));
  }
  Label(kind?u8"추가 혜택: 에너지 상한 +50 · 회복 2배":u8"추가 혜택: 전투 골드 +20%",x+w/2,ry-4*row,w-24,.38f*s,0x93C9C4);
  const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
- ProgressionUi::currencyRewards({pending.gold,pending.gems,pending.energy},x+16,y-h+(int)(152*s),w-32,(int)(32*s));
+ ProgressionUi::currencyRewards({pending.gold,pending.gems,pending.energy},x+16,y-h+(int)(194*s),w-32,(int)(76*s));
  Button(DailySupply::Any(pending)?u8"오늘 보급 수령":u8"오늘 수령 완료",x+16,y-h+(int)(112*s),w-32,(int)(44*s),TOUCH_FUNC_SHOP_MONTHLY_CLAIM,DailySupply::Any(pending));
  const char* price=IapPriceText(product);if(!price||!price[0])price=IapPlannedKrwPrice(product);
  snprintf(text,sizeof(text),"%s%s",price,IapCanPurchase(product)?"":u8" · 판매 준비 중");
@@ -197,10 +197,10 @@ void Draw(float x,float y,float w,float h,float zoom) {
    std::snprintf(caption,sizeof(caption),u8"%s · %s",ProgressionUi::passNames[pass],owned?u8"활성화됨 · 보상 보기":ProgressionUi::price(IAP_ADV_PASS+pass));
    ProgressionUi::button(caption,(int)x+pad,cy,inner,10+pass,true,0xD9971B);cy-=62;
   }
-  ProgressionUi::promotion(0,(int)x+pad,cy,inner,204,true);cy-=216;
+  ProgressionUi::promotion(0,(int)x+pad,cy,inner,248,true);cy-=260;
   ProgressionUi::button(u8"초심자 패키지 · 1,100원 · 보상 보기",(int)x+pad,cy,inner,19,true,0xD9971B);cy-=68;
   for(int who=0;who<3;++who){
-   ProgressionUi::promotion(who,(int)x+pad,cy,inner,204);cy-=216;
+   ProgressionUi::promotion(who,(int)x+pad,cy,inner,248);cy-=260;
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",ProgressionUi::heroNames[who],ProgressionUi::price(IAP_ROBIN_GROWTH+who));
    ProgressionUi::button(caption,(int)x+pad,cy,inner,13+who,true,0x229ACF);cy-=64;
   }
@@ -211,7 +211,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
    DrawShopPackageArt(serviceArt[i],left+inner/4-32,cy,64);
    ProgressionUi::button(services[i],left,cy-76,inner/2-8,serviceCommands[i],true,0x229ACF);
   }cy-=148;
-  const int monthlyH=(int)(490*DX/640.f);
+  const int monthlyH=(int)(650*DX/640.f);
   Monthly((int)x+pad,cy,inner,monthlyH,0);cy-=monthlyH+12;
   Monthly((int)x+pad,cy,inner,monthlyH,1);cy-=monthlyH+20;
  } else {

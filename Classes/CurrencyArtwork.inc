@@ -27,3 +27,22 @@ void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h){
   for(int col=0;col<count;++col)DrawUiCurrencyIcon(resource,x+(w-width)/2+(int)(col*n*.6f),firstTop-(int)(row*n*.6f),n);
  }
 }
+void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame,UiAction::Resource currency,const char* amountText){
+ if(w<=0||h<=0)return;
+ if(cardFrame)DrawQuietCardFrame(x,top,w,h,0,false,type);
+ const int caption=std::min(24,std::max(16,h/4)),gap=4;
+ const int size=std::max(1,std::min(64,std::min(w-10,h-caption-gap-6)));
+ const int left=x+(w-size)/2,iy=top-std::max(3,(h-size-gap-caption)/2);
+ if(currency==UiAction::NoResource){if(type==ITEM_GOLD)currency=UiAction::GoldResource;else if(type==ITEM_HEART)currency=UiAction::EnergyResource;}
+ if(currency!=UiAction::NoResource)DrawUiCurrencyIcon(currency,left,iy,size);
+ else {
+  UiAction::Icon art;art.tag=GetItemIcon(type,detail,grade);
+  if(type==ITEM_BOX){art.tag=detail;art.paint=[](int px,int py,int n,int tier){
+   const int img=BOX0_IMG+BOX_PAID0+tier-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
+   if(sprite[img])DrawImage(510,512,0,0,px,py,false,0,0,0,0,n/512.f,sprite[img],img);
+  };}else art.paint=[](int px,int py,int n,int icon){DrawIcon(icon,px,py,n/(float)ITEMICONSIZE,0,false,false,true);};
+  DrawUiOutlinedIcon(art,left,iy,size,true);
+ }
+ const auto value=amountText?std::string(amountText):UiAction::Sizing::amount(count);
+ DrawUiOutlinedText(value.c_str(),x+2,iy-size-gap,w-4,caption,std::min(22,caption));
+}

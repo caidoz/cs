@@ -6420,6 +6420,10 @@ void DrawLevelUpCard(int type, int lv, bool locked, int x, int y, float zoom)
 
 void DrawRewardCardRange(int type, int detail, int grade, long long startCnt, long long endCnt, int x, int y, float zoom, bool cardFrame)
 {
+	if(type==ITEM_GOLD||type==ITEM_HEART){
+		const auto amount=UiAction::Sizing::amount(startCnt)+(startCnt==endCnt?std::string():"~"+UiAction::Sizing::amount(endCnt));
+		DrawRewardIconCard(type,detail,grade,endCnt,x,y,(int)(REWARDCARDSIZE_X*zoom),(int)(REWARDCARDSIZE_Y*zoom),cardFrame,UiAction::NoResource,amount.c_str());return;
+	}
 	int icon;
 	float w = (float)REWARDCARDSIZE_X * zoom;
 	float h = (float)REWARDCARDSIZE_Y * zoom;

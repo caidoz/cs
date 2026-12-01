@@ -2,7 +2,7 @@
 // not action buttons; activation/navigation still use DrawUiActionButton.
 int firstVisibleTier=0,lastVisibleTier=0;
 bool passAutoScroll=false;
-constexpr int PassRow=144;
+constexpr int PassRow=192,PassCardHeight=160;
 void passMark(int cx,int cy,int number,bool reached){
  const int radius=23,edge=reached?0xE6BE5A:0x597688;
  for(int dy=-radius;dy<=radius;++dy){const int half=radius-std::abs(dy);
@@ -21,12 +21,8 @@ void passLock(int x,int top){
  DrawPixelPanel(x+2,top-9,22,17,0x718594,0x243543);
  MemRect(x+11,top-14,3,7,0x182532);
 }
-void passGold(int tier,int x,int top,int size){
- const int img=COIN_0_IMG+std::min(5,tier/4);if(!sprite[img])LoadImg(img);
- if(sprite[img])DrawImage(448,448,32,0,x,top,false,0,0,0,0,size/448.f,sprite[img],img);
-}
 void passReward(int pass,int tier,bool paid,int cx,int top){
- const int width=216,height=112,left=cx-width/2;
+ const int width=216,height=PassCardHeight,left=cx-width/2;
  const auto reward=Progression::reward(pass,tier,paid);
  const int claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+pass];
  const bool claimed=(claims&(1<<tier))!=0,owned=!paid||SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
@@ -35,9 +31,12 @@ void passReward(int pass,int tier,bool paid,int cx,int top){
  const int border=ready?0xE9CA76:claimed?0x539B78:paid?0x927A4D:0x506E82;
  DrawPixelPanel(left,top,width,height,paid?0x302B22:0x192F40,border);
  MemRectFrameThick(left,top,width,height,border,3);
- const int gap=6,chipW=(width-24-gap)/2;int slot=0;
+ const long long values[]={reward.gold,reward.gems,reward.energy,reward.boxes,reward.material};
+ int count=0;for(auto value:values)if(value>0)++count;
+ const int columns=std::min(3,std::max(1,count)),rows=(count+columns-1)/columns;
+ const int gap=4,chipW=(width-20-gap*(columns-1))/columns,chipH=(height-28-gap*(rows-1))/rows;int slot=0;
  const auto chip=[&](int kind,long long amount,int detail=0){if(amount<=0)return;const int index=slot++;
-  rewardChip(kind,amount,left+12+(index%2)*(chipW+gap),top-20-(index/2)*28,chipW,26,detail);
+  rewardChip(kind,amount,left+10+(index%columns)*(chipW+gap),top-18-(index/columns)*(chipH+gap),chipW,chipH,detail);
  };
  chip(0,reward.gold);chip(1,reward.gems);chip(2,reward.energy);chip(3,reward.boxes,reward.boxTier);chip(4,reward.material);
  if(claimed)passCheck(left+width-26,top+4);else if(!owned)passLock(left+width-26,top+2);
@@ -74,11 +73,11 @@ void passView(int x,int top,int w,int bottom){
  if(done)MemRect(DX/2-3,start+16,6,done*PassRow+4,0xD4B052);
  firstVisibleTier=Progression::Tiers;lastVisibleTier=-1;
  for(int tier=0;tier<Progression::Tiers;++tier){const int row=start-tier*PassRow;
-  if(row<listBottom||row-112>=listTop)continue;
+  if(row<listBottom||row-PassCardHeight>=listTop)continue;
   firstVisibleTier=std::min(firstVisibleTier,tier);lastVisibleTier=tier;
   MemRect(x+12,row-PassRow+8,w-24,1,0x294251);
   passReward(pass,tier,false,left,row);passReward(pass,tier,true,right,row);
-  passMark(DX/2,row-56,tier+1,tier<done);
+  passMark(DX/2,row-PassCardHeight/2,tier+1,tier<done);
  }
  MemRect(x+12,boundary+2,w-24,3,0xD4B052);
  for(int dy=-14;dy<=14;++dy){const int half=(int)std::sqrt(196.f-dy*dy);MemRect(DX/2-half,boundary+dy,half*2+1,1,0x6E5832);

@@ -3,6 +3,8 @@
 void DrawUiCurrencyArtwork(UiAction::Resource resource,int x,int top,int size);
 void DrawUiCurrencyIcon(UiAction::Resource resource,int x,int top,int size,bool enabled=true);
 void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h);
+// Content-only reward card: outlined artwork above a centered quantity.
+void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame=false,UiAction::Resource currency=UiAction::NoResource,const char* amountText=nullptr);
 #define BOX_OPEN_FRAME           10
 #define BOX_OPEN_CHANGE_FRAME     6
 #define BOX_CLOSE_FRAME           8

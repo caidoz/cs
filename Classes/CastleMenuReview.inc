@@ -378,7 +378,11 @@ static void CastleMenuReviewStep()
         if(tick==440){robin.progressionOwned[3]=1;robin.progression[15]=1;robin.charData[0].exps=NextExp(20);}
         if(tick==448){bool purchase=false,claim=false;for(int i=0;i<touchIndex;++i){purchase|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+4;claim|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+91;}
             CastleReviewTrace(!purchase&&claim?"PASS purchased growth switches to milestone claims":"FAIL purchased growth state");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS growth after purchase capture":"FAIL growth after capture");},std::string(path)+"growth-after.png");}
-        if(tick==464)CastleReviewTrace("DONE progression review");return;
+        if(tick==456){ProgressionOpen(-1);ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+1);scY[MENU_SHOP]=100000;scDir=SCROLL_NOTHING;scAccelY=0;}
+        if(tick==464){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS energy subscription reward cards capture":"FAIL energy subscription capture");},std::string(path)+"monthly-energy.png");}
+        if(tick==472){scY[MENU_SHOP]=std::max(0,scT[MENU_SHOP]-662);scDir=SCROLL_NOTHING;scAccelY=0;}
+        if(tick==480){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS growth subscription reward cards capture":"FAIL growth subscription capture");},std::string(path)+"monthly-growth.png");}
+        if(tick==496)CastleReviewTrace("DONE progression review");return;
     }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
