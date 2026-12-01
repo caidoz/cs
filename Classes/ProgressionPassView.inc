@@ -1,0 +1,96 @@
+// Included inside ProgressionUi. Reward tiles are interactive content cards,
+// not action buttons; activation/navigation still use DrawUiActionButton.
+int firstVisibleTier=0,lastVisibleTier=0;
+bool passAutoScroll=false;
+constexpr int PassRow=144;
+void passMark(int cx,int cy,int number,bool reached){
+ const int radius=23,edge=reached?0xE6BE5A:0x597688;
+ for(int dy=-radius;dy<=radius;++dy){const int half=radius-std::abs(dy);
+  MemRect(cx-half,cy+dy,2*half+1,1,0x0B141D);
+  if(half>3)MemRect(cx-half+3,cy+dy,2*half-5,1,edge);
+ }
+ const auto value=std::to_string(number);DrawUiOutlinedText(value.c_str(),cx-22,cy+16,44,32,22);
+}
+void passCheck(int x,int top){
+ MemRect(x,top,25,25,0x289B61);MemRectFrameThick(x,top,25,25,0x134F3C,2);
+ for(int i=0;i<6;++i)MemRect(x+4+i,top-10-i,3,3,0xFFFFFF);
+ for(int i=0;i<10;++i)MemRect(x+10+i,top-16+i,3,3,0xFFFFFF);
+}
+void passLock(int x,int top){
+ MemRectFrameThick(x+6,top,13,13,0xAAB6C0,3);
+ DrawPixelPanel(x+2,top-9,22,17,0x718594,0x243543);
+ MemRect(x+11,top-14,3,7,0x182532);
+}
+void passGold(int tier,int x,int top,int size){
+ const int img=COIN_0_IMG+std::min(5,tier/4);if(!sprite[img])LoadImg(img);
+ if(sprite[img])DrawImage(448,448,32,0,x,top,false,0,0,0,0,size/448.f,sprite[img],img);
+}
+void passReward(int pass,int tier,bool paid,int cx,int top){
+ const int width=216,height=112,left=cx-width/2;
+ const auto reward=Progression::reward(pass,tier,paid);
+ const int claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+pass];
+ const bool claimed=(claims&(1<<tier))!=0,owned=!paid||robin.progressionOwned[pass]>0;
+ const bool reached=robin.progression[Progression::Adventure+pass]>=Progression::threshold(pass,tier);
+ const bool ready=owned&&reached&&!claimed;
+ const int border=ready?0xE9CA76:claimed?0x539B78:paid?0x927A4D:0x506E82;
+ DrawPixelPanel(left,top,width,height,paid?0x302B22:0x192F40,border);
+ MemRectFrameThick(left,top,width,height,border,3);
+ if(paid)DrawShopGemBundle(std::min(5,tier/4),left+10,top-9,76);else passGold(tier,left+10,top-9,76);
+ const auto primary=UiAction::Sizing::amount(paid?reward.gems:reward.gold);
+ DrawUiOutlinedText(primary.c_str(),left+4,top-84,92,25,22,0xFFE28A);
+ ShopSupplyIcon(paid?1:0,left+126,top-14,29);
+ const auto secondary=UiAction::Sizing::amount(paid?reward.gold:reward.gems);
+ DrawUiOutlinedText(secondary.c_str(),left+98,top-46,110,24,19);
+ if(reward.energy){ShopSupplyIcon(2,left+114,top-78,24);const auto energy=std::to_string(reward.energy);DrawUiOutlinedText(energy.c_str(),left+144,top-78,60,24,19);}
+ if(claimed)passCheck(left+width-26,top+4);else if(!owned)passLock(left+width-26,top+2);
+ else if(ready){MemRect(left+7,top-7,4,4,0xFFE8A1);MemRect(left+width-48,top-2,46,24,0x276844);DrawUiOutlinedText(u8"수령",left+width-48,top-2,46,24,17);}
+ if(ready)SetRectPoint(left,top,width,height,command(40+(paid?20:0)+tier));
+}
+void passView(int x,int top,int w,int bottom){
+ const int pass=view,progress=robin.progression[Progression::Adventure+pass];
+ int done=0;while(done<Progression::Tiers&&progress>=Progression::threshold(pass,done))++done;
+ char label[160];text(passNames[pass],DX/2,top-22,w-224,.7f);
+ const bool owned=robin.progressionOwned[pass]>0;
+ if(owned){DrawPixelPanel(x+16,top-62,248,44,0x302B22,0xA38B50);passCheck(x+24,top-71);text(u8"프리미엄 활성",x+152,top-73,202,.54f,0xFFE28A);}
+ else{std::snprintf(label,sizeof(label),u8"활성화 · %s",price(IAP_ADV_PASS+pass));button(label,x+16,top-62,248,4,IapCanPurchase(IAP_ADV_PASS+pass),0xD9971B);}
+ text(u8"기간 제한 없음",x+w-142,top-73,228,.48f,0xB4C7D1);
+ const int previous=done?Progression::threshold(pass,done-1):0;
+ const int next=done<Progression::Tiers?Progression::threshold(pass,done):previous;
+ const float fraction=next>previous?std::min(1.f,(progress-previous)/(float)(next-previous)):1.f;
+ const int barX=x+24,barY=top-122,barW=w-96;
+ DrawPixelPanel(barX,barY,barW,30,0x172735,0x4C6A7E);
+ MemRect(barX+3,barY-3,(int)((barW-6)*fraction),24,0xC4A44F);
+ std::snprintf(label,sizeof(label),done==Progression::Tiers?u8"20단계 완료":pass==0?u8"웨이브 승리 %d / %d":pass==1?u8"동료 수집 %d / %d":u8"보스 격퇴 %d / %d",progress-previous,next-previous);
+ DrawUiOutlinedText(label,barX+8,barY-2,barW-16,28,20);
+ passMark(x+w-43,barY-15,std::min(Progression::Tiers,done+1),true);
+ const int offset=(w+40)/4,left=DX/2-offset,right=DX/2+offset;
+ DrawPixelPanel(x+12,top-166,w/2-44,35,0x382D1A,0x8D7847);
+ DrawPixelPanel(DX/2+32,top-166,w/2-44,35,0x1B3447,0x50768D);
+ text(u8"프리미엄 보상",left,top-173,232,.52f,0xFFE28A);text(u8"무료 보상",right,top-173,232,.52f);
+ const int listTop=top-216,listBottom=bottom+40,visible=std::max(1,listTop-listBottom);
+ const int content=Progression::Tiers*PassRow+32;
+ scT[MENU_SHOP]=std::max(0,content-visible);
+ if(passAutoScroll){scY[MENU_SHOP]=std::max(0,done-2)*PassRow;passAutoScroll=false;scRecoveryFrameY=0;}
+ scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
+ SetSectionClip(x+10,listTop,w-20,visible,false);
+ const int start=listTop-32+scY[MENU_SHOP],boundary=start-done*PassRow+16;
+ MemRect(DX/2-3,start+16,6,content,0x365568);
+ if(done)MemRect(DX/2-3,start+16,6,done*PassRow+4,0xD4B052);
+ firstVisibleTier=Progression::Tiers;lastVisibleTier=-1;
+ for(int tier=0;tier<Progression::Tiers;++tier){const int row=start-tier*PassRow;
+  if(row<listBottom||row-112>=listTop)continue;
+  firstVisibleTier=std::min(firstVisibleTier,tier);lastVisibleTier=tier;
+  MemRect(x+12,row-PassRow+8,w-24,1,0x294251);
+  passReward(pass,tier,true,left,row);passReward(pass,tier,false,right,row);
+  passMark(DX/2,row-56,tier+1,tier<done);
+ }
+ MemRect(x+12,boundary+2,w-24,3,0xD4B052);
+ for(int dy=-14;dy<=14;++dy){const int half=(int)std::sqrt(196.f-dy*dy);MemRect(DX/2-half,boundary+dy,half*2+1,1,0x6E5832);
+  if(std::abs(dy)<=11){const int inner=(int)std::sqrt(121.f-dy*dy);MemRect(DX/2-inner,boundary+dy,inner*2+1,1,0xC5A54E);}}
+ const auto step=std::to_string(done);DrawUiOutlinedText(step.c_str(),DX/2-14,boundary+14,28,28,20);
+ UnSectionClip(false);
+ const int thumb=std::max(28,visible*visible/content);
+ MemRect(x+w-6,listTop,3,visible,0x2E485B);
+ if(scT[MENU_SHOP])MemRect(x+w-6,listTop-scY[MENU_SHOP]*(visible-thumb)/scT[MENU_SHOP],3,thumb,0xC6AE72);
+ text(u8"보상 카드를 눌러 수령 · 위아래로 밀어 다음 단계 확인",DX/2,bottom+22,w-24,.36f,0xB2C2CD);
+}

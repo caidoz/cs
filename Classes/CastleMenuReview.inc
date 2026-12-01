@@ -329,6 +329,7 @@ static void CastleMenuReviewStep()
         if(tick==28){CastleReviewClick(TOUCH_FUNC_POPUP_CLOSE);PlayKey(PLAYER);systemKey=0;}
         if(tick==32){CastleReviewClick(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
         if(tick==30){CastleReviewTrace(ProgressionReviewChecks()?"PASS progression native grant and purchase guards":"FAIL progression transactions");CastleReviewTrace(NetDailySupplySelfTest()?"PASS progression protocol roundtrip":"FAIL progression protocol");}
+        if(tick==36)ProgressionReviewPassFixtures();
         if(tick>=40&&tick<238&&(tick-40)%22==0){const int view=(tick-40)/22;ProgressionOpen(view);}
         if(tick>=48&&tick<246&&(tick-48)%22==0){
             const int view=(tick-48)/22;bool okay=true;
@@ -336,12 +337,16 @@ static void CastleMenuReviewStep()
                 okay=okay&&touchRect[i][0]>=0&&touchRect[i][0]+touchRect[i][2]<=DX&&touchRect[i][1]<=DY&&touchRect[i][1]-touchRect[i][3]>=MergeRouletteBottomNavHeight();
             }
             CastleReviewTrace(okay?"PASS progression button bounds":"FAIL progression bounds");
+            if(view==1)CastleReviewTrace(ProgressionPassReviewChecks(false)?"PASS premium left free right with claimable cards":"FAIL pass reward lanes");
             pending=true;const std::string file=std::string(path)+"progression-"+std::to_string(view)+".png";
             cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression capture":"FAIL progression capture");},file);
         }
         if(tick==250){ProgressionOpen(-1);ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+1);}
         if(tick==270){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS progression catalog capture":"FAIL catalog capture");},std::string(path)+"catalog.png");}
-        if(tick==280)CastleReviewTrace("DONE progression review");return;
+        if(tick==280)ProgressionOpen(0);
+        if(tick==284){scY[MENU_SHOP]=100000;scDir=SCROLL_NOTHING;scAccelY=0;}
+        if(tick==292){CastleReviewTrace(ProgressionPassReviewChecks(true)?"PASS continuous pass scroll reaches tier twenty":"FAIL pass scroll");pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS pass end capture":"FAIL pass end capture");},std::string(path)+"pass-scroll-end.png");}
+        if(tick==304)CastleReviewTrace("DONE progression review");return;
     }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;

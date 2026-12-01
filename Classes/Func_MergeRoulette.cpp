@@ -4725,7 +4725,7 @@ void MergeRouletteBegin(bool resume) {
     // Keep the three free starters committed while the opening reels present them.
     automaticMerge=AutomaticMerge();pendingPass=false;
     quitPromptOpen=false;quitPromptFinger=quitPromptChoice=exitPromptFinger=-1;
-    entryElapsed=(restoredRun||lobbyDepartureCommit)?MergeCastleTransition::Duration:0.f;entryCaptures=0;panicSeed=run.rng;
+    entryElapsed=MergeCastleTransition::InitialClock(restoredRun,lobbyDepartureCommit);entryCaptures=0;panicSeed=run.rng;
     const bool firstEvent=option.gameMode==TURNRPG&&!restoredRun&&!resume&&gCastleTutorialStep<=CastleTutorial::Depart&&!(gCastleTutorialHints&CastleTutorial::HintStartEvent);
     startEventElapsed=(!review&&firstEvent)||(review&&!resume&&std::getenv("CS_START_EVENT_REVIEW"))?0.f:-1.f;
     if(lobbyDepartureCommit)startEventElapsed=-1;

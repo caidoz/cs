@@ -4,6 +4,8 @@
 // Each fixed-size tile travels independently from the reel center.
 namespace MergeCastleTransition {
 constexpr float PanicEnd=.65f, CoverEnd=1.20f, Duration=2.30f;
+// Boarding has already closed the castle, but the grid must still assemble.
+inline float InitialClock(bool restored,bool boarded){return restored?Duration:boarded?CoverEnd:0.f;}
 inline float Ease(float elapsed,float begin,float duration) {
  const float t=std::max(0.f,std::min(1.f,(elapsed-begin)/duration));
  return 1.f-std::pow(1.f-t,3.f);

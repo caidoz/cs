@@ -5,7 +5,7 @@
 #include "platform/android/jni/JniHelper.h"
 #endif
 namespace ProgressionUi {
-int view=-1,page=0;std::string notice;Progression::AdSession ad;
+int view=-1;std::string notice;Progression::AdSession ad;
 const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스"};
 const char* heroNames[]={u8"로빈",u8"다이애나",u8"맥스"};
 const char* art[]={"res/hero-growth-robin.png","res/hero-growth-diana.png","res/hero-growth-maxx.png"};
@@ -77,40 +77,23 @@ bool dailyChest(bool reveal=true){
  robin.progression[Progression::ChestDay]=today;SaveGame();if(reveal&&!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());PlayMusic(M_COIN);return true;
 }
 int heroLevel(int who){int lv=1;while(lv<99&&robin.charData[who].exps>=NextExp(lv))++lv;return lv;}
+#include "ProgressionPassView.inc"
 }
 int ProgressionGridLevel(){return Progression::gridLevel(robin.progression[Progression::Grid],robin.progressionOwned[6]);}
 void ProgressionBossWin(){if(std::getenv("CS_RAID_REVIEW"))return;robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);SaveGame();}
 void ProgressionWaveWin(){robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
-void ProgressionOpen(int view){ProgressionUi::view=std::max(-1,std::min(8,view));ProgressionUi::page=0;ProgressionUi::notice.clear();ProgressionUi::refresh();}
+void ProgressionOpen(int view){
+ ProgressionUi::view=std::max(-1,std::min(8,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
+ scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
+ ProgressionUi::notice.clear();ProgressionUi::refresh();
+}
 void ProgressionDraw(){
  using namespace ProgressionUi;refresh(); // ShopDraw already registered the page's back button.
  const int x=24,w=DX-48,top=DY-136,bottom=MergeRouletteBottomNavHeight()+24;
  DrawUiPopupFrame(x,top,w,std::max(400,top-bottom));button(u8"목록",x+12,top-12,88,0);
  char line[180];
  if(view<3){
-  text(passNames[view],DX/2,top-20,w-224,.7f);const int p=robin.progression[Progression::Adventure+view];
-  std::snprintf(line,sizeof(line),view==0?u8"웨이브 승리 %d · 3회마다 1단계":view==1?u8"동료 수집 %d종 · 2종마다 1단계":u8"보스 습격 격퇴 %d회 · 1회마다 1단계",p);
-  text(line,DX/2,top-64,w-24,.48f,0xAFC3CF);
-  text(u8"FREE",x+w/4,top-102,w/2,.65f,0x9FE4B4);text(u8"PREMIUM",x+w*3/4,top-102,w/2,.65f,0xFFE284);
-  const int rows=std::max(1,std::min(8,(top-bottom-230)/108));page=std::min(page,(Progression::Tiers-1)/rows);const int first=page*rows;
-  for(int n=0;n<rows&&first+n<Progression::Tiers;++n){const int tier=first+n,ty=top-140-n*108;
-   std::snprintf(line,sizeof(line),u8"단계 %d / 목표 %d",tier+1,Progression::threshold(view,tier));text(line,DX/2,ty,w-24,.43f);
-   for(int paid=0;paid<2;++paid){const int left=x+12+paid*w/2,cw=w/2-24;const auto r=Progression::reward(view,tier,paid!=0);
-    DrawPixelPanel(left,ty-23,cw,72,paid?0x302A1A:0x17312C,paid?0x9F8749:0x54786B);
-    ShopSupplyIcon(1,left+8,ty-27,22);ShopSupplyIcon(0,left+cw/3+8,ty-27,22);ShopSupplyIcon(2,left+cw*2/3+8,ty-27,22);
-    const auto gold=UiAction::Sizing::amount(r.gold),gems=UiAction::Sizing::amount(r.gems);
-    text(gold.c_str(),left+cw/6+16,ty-29,cw/3-28,.37f);
-    text(gems.c_str(),left+cw/2+16,ty-29,cw/3-28,.4f,0xFFE284);
-    std::snprintf(line,sizeof(line),r.energy?"%lld":"-",r.energy);text(line,left+cw*5/6+16,ty-29,cw/3-28,.4f);
-    const int claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+view];const bool owned=!paid||robin.progressionOwned[view]>0;
-    const bool ready=Progression::canClaim(p,claims,view,tier,owned);
-    button(claims&(1<<tier)?u8"완료":!owned?u8"잠김":p<Progression::threshold(view,tier)?u8"진행 중":u8"수령",left+8,ty-51,cw-16,40+paid*20+tier,ready,paid?0xD9971B:0x208C46);
-   }
-  }
-  button("<",x+12,bottom+94,88,2,page>0);button(">",x+w-100,bottom+94,88,3,(page+1)*rows<Progression::Tiers);
-  std::snprintf(line,sizeof(line),u8"%d–%d / 20 · 기간 제한 없음 · 이전 단계 소급 수령",first+1,std::min(20,first+rows));text(line,DX/2,bottom+88,w-220,.34f);
-  const int product=IAP_ADV_PASS+view;std::snprintf(line,sizeof(line),robin.progressionOwned[view]?u8"프리미엄 이용 중":u8"프리미엄 해금 · %s",price(product));
-  button(line,x+w/2-152,bottom+44,304,4,!robin.progressionOwned[view]&&IapCanPurchase(product),0xD9971B);
+  passView(x,top,w,bottom);
  }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",heroNames[who]);text(line,DX/2,top-24,w-220,.7f);
   artwork(who,x+16,top-80,192);DrawShopGemBundle(who,x+w-184,top-92,96);
   ShopSupplyIcon(1,x+w-272,top-110,56);ShopSupplyIcon(2,x+w-80,top-110,56);
@@ -158,10 +141,10 @@ void ProgressionDraw(){
 bool ProgressionTouch(int cmd){
  using namespace ProgressionUi;if(cmd<TOUCH_FUNC_PROGRESSION||cmd>TOUCH_FUNC_PROGRESSION_END)return false;
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
- if(n==0){view=-1;return true;}
+ if(n==0){ProgressionOpen(-1);return true;}
  if(n>=10&&n<=18){ProgressionOpen(n-10);return true;}
  if(view<0)return true;
- if(n==2){page=std::max(0,page-1);return true;}if(n==3){page=std::min(19,page+1);return true;}
+
  if(n==4){if(view<3&&!robin.progressionOwned[view])buy(IAP_ADV_PASS+view);else if(view>=3&&view<6&&!robin.progressionOwned[view]&&IsGetHero(view-3))buy(IAP_ROBIN_GROWTH+view-3);return true;}
  if(view<3&&n>=40&&n<80){const bool paid=n>=60;const int tier=n-(paid?60:40);int& claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+view];
   if(Progression::canClaim(robin.progression[Progression::Adventure+view],claims,view,tier,!paid||robin.progressionOwned[view]>0)&&grant(Progression::reward(view,tier,paid))){claims|=1<<tier;SaveGame();PlayMusic(M_COIN);}return true;
@@ -213,4 +196,23 @@ bool ProgressionReviewChecks(){
  ok=ok&&claimedGold==beforeChestGold+chestGold;
  ok=ok&&robin.progression[Progression::ChestDay]==Progression::day(MC_knlCurrentTimeStamp())&&!ProgressionUi::dailyChest(false)&&robin.gold==claimedGold;
  robin=*saved;InventoryRestoreOverflow(overflow);ProgressionUi::view=oldView;return ok;
+}
+
+void ProgressionReviewPassFixtures(){
+ if(!std::getenv("CS_PROGRESSION_REVIEW"))return;
+ robin.progression[Progression::Adventure]=robin.progression[Progression::WaveWins]=8;
+ robin.progression[Progression::Collection]=8;
+ robin.progression[Progression::Boss]=robin.progression[Progression::BossWins]=18;
+ robin.progression[Progression::FreeClaims]=3;robin.progression[Progression::PaidClaims]=0;robin.progressionOwned[0]=0;
+ robin.progression[Progression::FreeClaims+1]=7;robin.progression[Progression::PaidClaims+1]=3;robin.progressionOwned[1]=1;
+ robin.progression[Progression::FreeClaims+2]=(1<<17)-1;robin.progression[Progression::PaidClaims+2]=(1<<16)-1;robin.progressionOwned[2]=1;
+}
+bool ProgressionPassReviewChecks(bool bottom){
+ if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;
+ if(bottom)return ProgressionUi::lastVisibleTier==19&&ProgressionUi::firstVisibleTier>0&&scY[MENU_SHOP]==scT[MENU_SHOP];
+ bool paid=false,free=false,arrows=false;
+ for(int i=0;i<touchIndex;++i){const int cmd=touchRect[i][4]-TOUCH_FUNC_PROGRESSION;
+  paid=paid||(cmd==62&&touchRect[i][0]<DX/2);free=free||(cmd==43&&touchRect[i][0]>DX/2);arrows=arrows||cmd==2||cmd==3;
+ }
+ return paid&&free&&!arrows&&scT[MENU_SHOP]>0;
 }

@@ -34,6 +34,8 @@ for height in (850, 1408):
                     assert 'PASS progression native grant and purchase guards' in checks
                     assert 'PASS progression protocol roundtrip' in checks
                     assert 'PASS lobby attendance opens live progression' in checks
+                    assert 'PASS premium left free right with claimable cards' in checks
+                    assert 'PASS continuous pass scroll reaches tier twenty' in checks
                     print(f'PASS {height}: live lobby entry, 9 progression views, catalog, claim guards, daily chest, ad completion, grid purchases and save migration', flush=True)
                     break
                 if process.poll() is not None:

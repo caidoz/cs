@@ -5,11 +5,13 @@
 int main(){
  using namespace MergeCastleTransition;
  assert(LobbyExit(0)==0&&LobbyExit(.4f)==1);
+ assert(InitialClock(false,false)==0&&InitialClock(false,true)==CoverEnd&&InitialClock(true,true)==Duration);
  assert(BoardEnter(CoverEnd)==0&&BoardEnter(CoverEnd+.75f)==1);
  assert(ControlsEnter(0)==0&&ControlsEnter(.28f)==1&&ControlsEnter(Duration)==1);
  float previous=0;
  for(int n=0;n<=230;++n){const float value=BoardEnter(n*.01f);assert(value>=previous&&value<=1);previous=value;}
- for(int count:{20,24,28,32,36,40,45,48,54})for(int i=0;i<count;++i){
+ for(int count:{16,20,24,28,32,36,40,45,48,54})for(int i=0;i<count;++i){
+  assert(InitialClock(false,true)<TileLaunch(i,count));
   assert(TileProgress(TileLaunch(i,count)-.001f,i,count)==0);
   assert(TileProgress(TileLand(i,count)+.001f,i,count)==1);
   assert(TileLand(i,count)+.09f<=Duration+.0001f);

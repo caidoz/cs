@@ -12,12 +12,15 @@ bool castleSortieFlowReview(){
  }
  if(phase==1){
   active=false;drawHandle=MD_LOBBY;MergeRouletteLobbySceneDraw();
-  if(active){phase=2;char state[160];snprintf(state,sizeof(state),"SORTIE_CASTLE stage=%d selected=%d debug=%d",run.stage,robin.castle,LobbyCastleDebugCastle());reviewTrace(state);reviewTrace(robin.heart==energy-5&&!entering()?"PASS boarding hands off once to the already-entered battle UI":"FAIL sortie handoff");return false;}
+  if(active){phase=2;char state[160];snprintf(state,sizeof(state),"SORTIE_CASTLE stage=%d selected=%d debug=%d",run.stage,robin.castle,LobbyCastleDebugCastle());reviewTrace(state);reviewTrace(robin.heart==energy-5&&entering()&&entryElapsed<MergeCastleTransition::TileLaunch(0,portraitGridCapacity())?"PASS boarding hands off once before grid assembly":"FAIL sortie handoff");return false;}
   const float ages[3]={.20f,.65f,1.95f};
   for(int i=0;i<3;++i)if(!(mask&(1<<i))&&lobbyDepartureAge>=ages[i]){mask|=1<<i;char name[48];snprintf(name,sizeof(name),"sortie-departure-%d",i);reviewCapture(name);break;}
   active=true;drawHandle=MD_PLAY;return true;
  }
  if(phase==2){
+  const int cells=portraitGridCapacity();
+  if(!(mask&128)&&entering()&&entryElapsed>=MergeCastleTransition::TileLaunch(0,cells)+.12f){mask|=128;reviewTrace(introElapsed==0?"PASS grid tiles fly from roulette before opening spin":"FAIL grid setup clock");reviewCapture("sortie-grid-flying");return false;}
+  if(!(mask&256)&&entering()&&entryElapsed>=MergeCastleTransition::TileLand(cells-1,cells)+.02f){mask|=256;reviewTrace(introElapsed==0?"PASS all grid cells land before opening reels advance":"FAIL grid setup ordering");reviewCapture("sortie-grid-assembled");return false;}
   if(!(mask&8)&&introElapsed>.60f){mask|=8;bool weapon=false;for(const auto& b:run.board)weapon|=b.family==Sword;
    reviewTrace(weapon&&openingWeaponPending?"PASS opening reel guarantees hero weapon while hands remain empty":"FAIL opening weapon visibility");reviewCapture("sortie-unarmed-hero");return false;}
   if(!(mask&16))for(const auto& a:castleSorties)if(a.age-a.delay>=26&&a.age-a.delay<50){mask|=16;
