@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import csv
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,12 +32,25 @@ for height in (850, 1408):
                 if 'FAIL' in result:
                     raise RuntimeError(result)
                 if 'DONE shared button review' in result:
-                    for name in ('buttons-enabled-disabled', 'buttons-pressed', 'buttons-compact'):
+                    for name in ('buttons-enabled-disabled', 'buttons-pressed', 'buttons-compact', 'buttons-currency-limits', 'buttons-text-centers'):
                         shot = dest / f'{name}.png'
                         if not shot.exists():
                             break
                         with Image.open(shot) as img:
                             img.load()
+                            if name == 'buttons-text-centers':
+                                for box in csv.DictReader((dest/'centers.csv').open()):
+                                    x, top, w, h, down = (int(box[k]) for k in ('x','top','w','h','down'))
+                                    region = img.convert('RGB').crop((x+4, height-top+3, x+w-4, height-top+h-3))
+                                    ink = [(xx+x+4, yy+height-top+3) for yy in range(region.height) for xx in range(region.width) if min(region.getpixel((xx,yy))) > 240]
+                                    assert ink, (height, box, 'no text ink')
+                                    cx = (min(p[0] for p in ink)+max(p[0] for p in ink))/2
+                                    cy = (min(p[1] for p in ink)+max(p[1] for p in ink))/2
+                                    assert abs(cx-(x+(w-1)/2)) <= 2, (height, box, 'horizontal center', cx)
+                                    assert abs(cy-(height-top+(h-1)/2+down)) <= 2, (height, box, 'vertical center', cy)
+                                continue
+                            if name == 'buttons-currency-limits':
+                                continue
                             for row in (1, 3, 5, 7):
                                 for col in range(3):
                                     x, top = 16 + col * 208, 62 + row * 94
@@ -45,7 +59,7 @@ for height in (850, 1408):
                                     pixels = (crop.getpixel((x,y)) for y in range(crop.height) for x in range(crop.width))
                                     assert all(max(p)-min(p) <= 2 for p in pixels), (height, name, row, col, 'colored disabled pixels')
                     else:
-                        print(f'PASS {height}: 3 layouts x 4 colors x enabled/disabled; pressed state, input and grayscale pixels', flush=True)
+                        print(f'PASS {height}: layouts, colors, grayscale, currency limits, exact input and text ink centers', flush=True)
                         break
                 if game.poll() is not None:
                     raise RuntimeError(f'game exited {game.returncode}')

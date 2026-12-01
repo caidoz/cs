@@ -347,16 +347,18 @@ static void DragInfoDraw(const std::vector<DragPreview::Item>& before,const std:
  else if(held.kind==Cannon) star=held.detail/2+1;
  char title[180];sprintf(title,"%s  %d성 %dx%d  %s",DragInfoName(held).c_str(),star,held.w,held.h,expanded?"상세":"미리보기");
  if(star<=0) sprintf(title,"%s  %dx%d  %s",DragInfoName(held).c_str(),held.w,held.h,expanded?"상세":"미리보기");
- SetFontColor(COLOR_WHITE);CenterTextStrSolid(title,x+width/2,top-21,.85f);
+ const bool inspectionControls=dragInfoInspect>=0&&gLoadoutDrag<0&&!gGridDragOn;
+ const int titleRoom=width-(inspectionControls?168:24);
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(title,x+12,top-12,titleRoom,28,.85f,LEFT,false);
  for(int i=0;i<count;++i) {
   const auto& line=wrapped[textPage*limit+i];SetFontColor(line.color);
   DrawTextStrSystem(line.text.c_str(),x+12,top-52-i*lineH,zoom,LEFT,true);
  }
- if(textPages>1) {char t[64];sprintf(t,"%d/%d",textPage+1,textPages);SetFontColor(kInfoWait);CenterTextStrSolid(t,x+width-28,top-21,.55f);}
- if(dragInfoInspect>=0 && gLoadoutDrag<0 && !gGridDragOn) {
+ if(textPages>1&&!inspectionControls) {char t[64];sprintf(t,"%d/%d",textPage+1,textPages);SetFontColor(kInfoWait);CenterTextStrSolid(t,x+width-28,top-21,.55f);}
+ if(inspectionControls) {
   SetRectPoint(x,top,width,height,TOUCH_FUNC_LOADOUT_INFO_HOLD);
-  DrawUiButton(x+width-34,top-25,28,20,"X",TOUCH_FUNC_LOADOUT_INFO_CLOSE);
-  if(textPages>1 || pages>1) DrawUiButton(x+width-72,top-25,34,20,">",TOUCH_FUNC_LOADOUT_INFO_NEXT);
+  DrawUiButton(x+width-56,top-8,UiAction::Sizing::CloseEdge,UiAction::Sizing::CloseEdge,"X",TOUCH_FUNC_LOADOUT_INFO_CLOSE);
+  if(textPages>1 || pages>1){char next[32];std::snprintf(next,sizeof(next),"%d/%d >",textPage+1,textPages);DrawUiButton(x+width-152,top-10,88,UiAction::Sizing::ToolEdge,next,TOUCH_FUNC_LOADOUT_INFO_NEXT);}
  }
  clipX=savedX;clipY=savedY;clipX2=savedX2;clipY2=savedY2;++dragInfoRendered;
 }

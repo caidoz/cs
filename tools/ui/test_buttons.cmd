@@ -8,4 +8,8 @@ cl /nologo /EHsc /O2 /std:c++14 /utf-8 /W4 tools\ui\button_layout_tests.cpp /Fo:
 if errorlevel 1 exit /b 1
 output\shared-buttons\layout.exe
 if errorlevel 1 exit /b 1
+cl /nologo /EHsc /O2 /std:c++14 /utf-8 /W4 tools\castles\retro_ui_layout_tests.cpp /Fo:output\shared-buttons\popup-layout.obj /Fe:output\shared-buttons\popup-layout.exe
+if errorlevel 1 exit /b 1
+output\shared-buttons\popup-layout.exe
+if errorlevel 1 exit /b 1
 python tools\ui\check_button_contract.py

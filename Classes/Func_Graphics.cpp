@@ -237,7 +237,7 @@ void StageBgDebugDrawButton(void)
  if(drawHandle!=MD_LOBBY && drawHandle!=MD_PLAY && !getenv("CS_DEBUG_CONTROLS"))return;
  //손가락으로 누르는 크기다. 높이 24단위(48px) 아래로 내려가면 터치가 자주 빗나간다.
  const int y=DY-30*_2X,h=24*_2X;
- DrawUiButton(4*_2X,y,48*_2X,h,sDebugControlsOpen?"디버그 닫기":"디버그",TOUCH_FUNC_DEBUG_TOGGLE,sDebugControlsOpen);
+ DrawUiButton(4*_2X,y,48*_2X,h,sDebugControlsOpen?"닫기":"디버그",TOUCH_FUNC_DEBUG_TOGGLE,sDebugControlsOpen);
  if(!sDebugControlsOpen)return;
  LobbyCastleDebugDraw();
  if(drawHandle==MD_LOBBY){
@@ -5523,7 +5523,7 @@ void DrawStar(int icon, int x, int y, int cnt, int curMax, int max, int align, b
 
 void DrawHeartButton(int cnt,int x,int y,float zoom,bool ani,bool betFrame){
  char number[32];std::snprintf(number,sizeof(number),"%d",cnt);
- UiAction::Button ui;ui.content=UiAction::IconText;ui.primary.image=ICON_HEART;ui.text=number;ui.iconSize=32;
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.primary.image=ICON_HEART;ui.text=number;
  DrawUiActionButton(xOffset+x,y,(int)(104*zoom),(int)(52*zoom),ui);
 }
 

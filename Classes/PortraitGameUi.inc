@@ -124,11 +124,10 @@ void drawPortraitLobby(const Layout& l){
  const Box castleTag={DX/2-(int)(150*s),p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
  label(line,DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
- const Box destination={(DX-(int)(360*s))/2,(int)(300*s),(int)(360*s),(int)(34*s)};portraitSkin(4,destination);
+ const Box destination={(DX-(int)(360*s))/2,(int)(300*s),(int)(360*s),(int)(24*s)};portraitSkin(4,destination);
  const int textCenter=DX/2;
- SetFontColor(0xFFF0CD);FittedTextStrSolid(StageBg::RegionName(stage/10),textCenter,destination.y-(int)(1*s),destination.w-(int)(16*s),(int)(16*s),.65f*s,CENTER,false);
- std::snprintf(line,sizeof(line),"STAGE %02d \u00b7 WAVE %02d / 15",stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
- SetFontColor(0xEFE5BF);FittedTextStrSolid(line,textCenter,destination.y-(int)(17*s),destination.w-(int)(16*s),(int)(15*s),.6f*s,CENTER,false);
+ std::snprintf(line,sizeof(line),u8"%s · STAGE %02d · WAVE %02d / 15",StageBg::RegionName(stage/10),stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
+ SetFontColor(0xEFE5BF);FittedTextStrSolid(line,textCenter,destination.y-(int)(3*s),destination.w-(int)(16*s),(int)(18*s),.7f*s,CENTER,false);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
  const Box start=lobbyStart(l);drawLobbyStartButton(start);
  uiSceneMotionY=exitMotion(1);
@@ -148,7 +147,7 @@ void drawPortraitTopbar(){
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(54*s);
  const int xs[5]={12,164,310,410,572},ws[5]={152,146,100,150,56};
  portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});
- UiAction::Button settings;settings.content=UiAction::IconText;settings.iconSize=36;settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
+ UiAction::Button settings;settings.content=UiAction::IconText;settings.command=TOUCH_FUNC_SETTING;settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
  DrawUiActionButton((int)(572*s),top,(int)(56*s),h,settings);
  char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);label(n,(int)(88*s),top-(int)(17*s),.62f);
  const int glyphs[3]={6,7,3};
@@ -161,7 +160,7 @@ void drawPortraitTopbar(){
  }
 
  const int actions[5]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_RAINBOW_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP,TOUCH_FUNC_SETTING};
- for(int i=0;i<5;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
+ for(int i=0;i<4;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
 }
 
 //wheelTravel 가 0 이상이면 그만큼 굴러간 각도로 바퀴를 돌린다(제목 화면). 음수면 그대로 선 바퀴.

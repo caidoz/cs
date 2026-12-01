@@ -1,5 +1,6 @@
 #pragma once
 #include <algorithm>
+#include "UiButtonSizing.h"
 
 // The only action-button renderer is DrawUiActionButton. Icon painters may draw
 // artwork only: no captions, frames, touch registration or disabled-state policy.
@@ -17,6 +18,9 @@ struct Button {
  Content content=Text;
  Surface surface=Raised;
  TitleAlign titleAlign=TitleCenter;
+ SizeRole sizeRole=AutoSize;
+ Resource resource=NoResource;
+ long long amount=-1;
  const char* title=nullptr; // Separate label ABOVE the button, never in its face.
  const char* text="";      // Caption, price or amount inside the face.
  Icon primary,secondary;

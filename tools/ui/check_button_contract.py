@@ -19,6 +19,14 @@ for path in sorted((ROOT / 'Classes').rglob('*')):
             errors.append(f'{relative}: forbidden separate button path {pattern}')
     if path.name != 'UiButtonControls.inc' and re.search(r'\b(?:UiControls::raised|RaisedButton::palette)\s*\(', clean):
         errors.append(f'{relative}: button frame implementation outside shared renderer')
+    if path.name != 'UiButtonControls.inc':
+        for declaration in re.finditer(r'UiAction::Button\s+(\w+)\s*;', clean):
+            var = declaration.group(1)
+            chunk = clean[declaration.end():].split('DrawUiActionButton(', 1)[0]
+            if re.search(rf'\b{var}\.surface\s*=\s*UiAction::(?:Shortcut|LobbyNavigation)', chunk):
+                continue
+            if re.search(rf'\b{var}\.(?:iconSize|textZoom|titleZoom)\s*=', chunk):
+                errors.append(f'{relative}: raised button {var} overrides shared sizing/typography')
     for match in re.finditer(r'\b(DrawUiActionButton|DrawUiButtonIcon|DrawUiButton)\s*\(', clean):
         inventory.append(f'{relative}: {match.group(1)}')
     # Audit named action drawing functions, including dormant legacy/debug screens.

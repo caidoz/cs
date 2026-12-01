@@ -6412,8 +6412,8 @@ static void BattleInventoryArrows(int top) {
  const int pad=(int)(GRID_FRAME_PAD*(float)cell/GRID_FRAME_CELL);
  const int maximum=BattleMenuLayout::ScrollMax(DX,gGridW,cell,pad);
  if(!maximum) return;
- DrawUiButton(4,top,36,28,"<",TOUCH_FUNC_BATTLE_GRID_PREV,false,gBattleInventoryPan>0);
- DrawUiButton(DX-40,top,36,28,">",TOUCH_FUNC_BATTLE_GRID_NEXT,false,gBattleInventoryPan<maximum);
+ DrawUiButton(4,top,UiAction::Sizing::ToolEdge,UiAction::Sizing::ToolEdge,"<",TOUCH_FUNC_BATTLE_GRID_PREV,false,gBattleInventoryPan>0);
+ DrawUiButton(DX-44,top,UiAction::Sizing::ToolEdge,UiAction::Sizing::ToolEdge,">",TOUCH_FUNC_BATTLE_GRID_NEXT,false,gBattleInventoryPan<maximum);
 }
 #define LOADOUT_BOARD_GAP 2		//판 사이. 성급이 갈리는 것이 보여야 한다
 #define LOADOUT_COLMAX    240
@@ -8155,8 +8155,8 @@ void LoadoutDraw(void)
 	LoadoutGoButtonDraw();
 	BattleInventoryArrows(gLoadoutGridY);
 	if(LoadoutStoreHeight()<LOADOUT_STORE_H*sCell) {
-		DrawUiButton(DX-86,storeTop+23,38,21,"위",TOUCH_FUNC_WAREHOUSE_UP);
-		DrawUiButton(DX-44,storeTop+23,40,21,"아래",TOUCH_FUNC_WAREHOUSE_DOWN);
+		DrawUiButton(DX-88,storeTop+40,UiAction::Sizing::ToolEdge,UiAction::Sizing::ToolEdge,"^",TOUCH_FUNC_WAREHOUSE_UP);
+		DrawUiButton(DX-44,storeTop+40,UiAction::Sizing::ToolEdge,UiAction::Sizing::ToolEdge,"v",TOUCH_FUNC_WAREHOUSE_DOWN);
 	}
 
 	//---- 손에 든 것 ----

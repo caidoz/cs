@@ -853,7 +853,7 @@ void choiceIcons(int kind,int x,int y,int size){
 void choice(const Box& b,int kind,bool enabled) {
  UiAction::Button ui;ui.content=UiAction::IconText;ui.enabled=enabled;
  ui.fill=kind==ChoiceSpin?RaisedButton::Yellow:kind==ChoiceAttack?RaisedButton::Green:RaisedButton::Blue;
- ui.iconSize=44;ui.primary.tag=kind;
+ ui.primary.tag=kind;
  ui.primary.paint=[](int x,int top,int n,int tag){if(tag==ChoiceSpin)portraitCog({x,top,n,n},0);else portraitGlyph(tag==ChoiceAttack?1:0,{x,top,n,n});};
  ui.pressed=finger>=0&&b.has(downX,downY)&&b.has(pointerX,pointerY);
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
@@ -1420,7 +1420,7 @@ int drawnStoneDiameter=0;   //검증용 - 날아간 투석기 돌의 가장 큰 
 Box campGateBox(const Layout&);void drawCampGateBack(const Box&,float);float castleSortieDoorOpen();
 //출정 단추의 안쪽: 전투·원정 아이콘 + 번개 + 드는 개수. 로비와 상세 창이 같은 모양이고 높이에 맞춰 줄어든다.
 UiAction::Button sortieButton(const char* title,int image,int cost,int fill){
- UiAction::Button ui;ui.content=UiAction::SplitIcons;ui.title=title;ui.primary.image=image;ui.fill=fill;ui.iconSize=42;
+ UiAction::Button ui;ui.content=UiAction::SplitIcons;ui.title=title;ui.primary.image=image;ui.fill=fill;
  ui.secondary.paint=[](int x,int top,int n,int){portraitGlyph(3,{x,top,n,n});};
  // Text storage is supplied by the caller for its immediate draw.
  return ui;
@@ -1440,7 +1440,7 @@ Box entryChoiceBox(int part){
     if(part==3){const auto c=RetroUi::Close(r,DX);return {c.x,c.top,c.w,c.h};}
     if(part>=4)return {x+(int)((20+(part-4)*174)*s),y-(int)(310*s),(int)(168*s),(int)(138*s)};
     const int bw=(w-(int)(44*s))/2;
-    return {x+(w-bw)/2,y-(int)(498*s),bw,(int)(60*s)};
+    return {x+(w-bw)/2,y-(int)(498*s),bw,UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,s)};
 }
 bool entryResume(Run* destination=nullptr){
     Run saved;saved.roster=&roster;

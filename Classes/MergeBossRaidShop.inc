@@ -231,7 +231,7 @@ Box cardBox(int i){
     const float s=scale();const int w=(int)(168*s),gap=(int)(8*s),h=(int)(98*s);
     return {(DX-(3*w+2*gap))/2+i*(w+gap),shopSlot().y+(int)(6*s)+h,w,h};
 }
-Box priceBox(int i){const float s=scale();const Box c=cardBox(i);return {c.x+(int)(6*s),c.y-c.h+(int)(35*s),c.w-(int)(12*s),(int)(30*s)};}
+Box priceBox(int i){const float s=scale();const Box c=cardBox(i);return {c.x+(int)(4*s),c.y-c.h+(int)(35*s),c.w-(int)(8*s),UiAction::Sizing::px(UiAction::Sizing::MinHeight,s)};}
 //발판 위에 선 것이 차지하는 자리.
 Box artBox(int i){const float s=scale();const Box c=cardBox(i);return {c.x+(int)(3*s),c.y-(int)(3*s),(int)(62*s),c.h-(int)(39*s)};}
 //릴이 선 뒤: 돌며 날아가기 → 모로 서기 → 앞면 펼치기.
@@ -325,7 +325,7 @@ void drawCardFace(int i,int drop){
     const int left=art.x+art.w+(int)(2*s),room=card.x+card.w-(int)(5*s)-left,cx=left+room/2;
     buttonBoxText(itemName(item),cx,card.y-(int)(9*s),room,item.owned?0xFFF4DC:0xFFE27A);
     SetFontColor(0x9FD8F0);FittedTextStrSolid(itemEffect(item).c_str(),cx,card.y-(int)(35*s),room,(int)(18*s),.68f*s,CENTER,true);
-    UiAction::Button buyButton;buyButton.content=UiAction::IconText;buyButton.fill=RaisedButton::Green;buyButton.enabled=buy;buyButton.iconSize=24;
+    UiAction::Button buyButton;buyButton.content=UiAction::IconText;buyButton.fill=RaisedButton::Green;buyButton.enabled=buy;buyButton.resource=UiAction::GoldResource;buyButton.amount=shop.price(item);
     buyButton.primary.paint=[](int x,int top,int n,int){portraitGlyph(6,{x,top,n,n});};
     char priceText[32];std::snprintf(priceText,sizeof(priceText),"%lld",(long long)shop.price(item));buyButton.text=priceText;
     DrawUiActionButton(price.x,price.y,price.w,price.h,buyButton);
@@ -716,8 +716,8 @@ void drawShop(){
     SetFontColor(0xFFE08A);FittedTextStrSolid(text,g.x+g.w-(int)(54*s),g.y-(int)(30*s),(int)(92*s),(int)(18*s),.66f*s,CENTER,true);
     //다시 돌리기.
     const Box again=rerollBox();const bool can=shop.coins>=shop.rerollCost()&&landed(2);
-    UiAction::Button reroll;reroll.content=UiAction::SplitIcons;reroll.fill=RaisedButton::Yellow;reroll.enabled=can;reroll.iconSize=34;
-    reroll.title=u8"\uB2E4\uC2DC \uB3CC\uB9AC\uAE30";reroll.titleAlign=UiAction::TitleRight;reroll.titleZoom=.8f;
+    UiAction::Button reroll;reroll.content=UiAction::SplitIcons;reroll.fill=RaisedButton::Yellow;reroll.enabled=can;
+    reroll.title=u8"\uB2E4\uC2DC \uB3CC\uB9AC\uAE30";reroll.titleAlign=UiAction::TitleRight;
     reroll.primary.paint=[](int x,int top,int n,int){portraitCog({x,top,n,n},gearAngle);};
     reroll.secondary.paint=[](int x,int top,int n,int){portraitGlyph(6,{x,top,n,n});};
     char costText[32];std::snprintf(costText,sizeof(costText),"%lld",(long long)shop.rerollCost());reroll.text=costText;

@@ -24,6 +24,19 @@ Metrics font(){
  }
  return value;
 }
+struct InkMetrics {float topToCenter=0,centerOffsetX=0;};
+InkMetrics ink(const std::string& text){
+ static std::unordered_map<std::string,InkMetrics> cache;
+ const auto found=cache.find(text);if(found!=cache.end())return found->second;
+ auto* label=cocos2d::Label::createWithTTF(text,"fonts/neodgm.ttf",FONT_HEIGHT+_2X);
+ const auto size=label->getContentSize();float lo=size.height,hi=0,left=size.width,right=0;int index=0;
+ for(const char* p=text.c_str();*p;p+=CharByteLen(p),++index)if(auto* glyph=label->getLetter(index)){
+  const auto r=glyph->getBoundingBox();lo=std::min(lo,r.getMinY());hi=std::max(hi,r.getMaxY());left=std::min(left,r.getMinX());right=std::max(right,r.getMaxX());
+ }
+ InkMetrics result;result.topToCenter=hi>lo?size.height-(lo+hi)*.5f:font().topToInkCenter;
+ result.centerOffsetX=right>left?(left+right-size.width)*.5f:0;
+ if(cache.size()>2048)cache.clear();cache[text]=result;return result;
+}
 std::vector<std::string> lines(const char* text,int width,float zoom){
  std::vector<std::string> result;std::string line;
  if(!text)return result;
@@ -148,15 +161,42 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(w<=0||h<=0)return;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
  const float s=DX/640.f;
- const int pad=std::max(2,std::min((int)(12*s),w/12)),gap=std::max(2,(int)(8*s));
+ const bool raised=b.surface==UiAction::Raised;
+ const std::string amount=b.amount>=0?UiAction::Sizing::amount(b.amount):b.text?b.text:"";
+ const char* text=amount.c_str();
+ UiAction::SizeRole role=b.sizeRole;
+ if(role==UiAction::AutoSize&&b.content==UiAction::IconText&&!text[0]&&w<=UiAction::Sizing::MinWidth*s)role=UiAction::ToolSize;
+ if(raised){
+  int preferred=b.resource!=UiAction::NoResource?std::max(std::min(UiAction::Sizing::PriceMaxWidth,(int)std::round(w/s)),UiAction::Sizing::resourceWidth(std::max(b.resource==UiAction::GoldResource?6:b.resource==UiAction::EnergyResource?3:5,(int)amount.size()))):0;
+  if(b.content==UiAction::SplitIcons){
+   const int logicalH=UiAction::Sizing::height(role,(int)std::round(h/s));
+   const int needed=2*UiAction::Sizing::Padding+UiAction::Sizing::actionIcon(logicalH)+UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap+(int)std::ceil(UiControls::width(text)*UiAction::Sizing::font(logicalH)/(FONT_HEIGHT+_2X));
+   preferred=std::max((int)std::round(w/s),std::max(128,needed));
+  }
+  const auto r=UiAction::Sizing::bounds(x,top,w,h,role,s,preferred);x=r.x;top=r.top;w=r.w;h=r.h;
+ }else if(b.surface==UiAction::PopupClose){
+  const int edge=UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
+ }
+ if(raised&&text[0]){
+  const int inset=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s);
+  const int action=UiAction::Sizing::px(b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s)),s);
+  const int extra=b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?action+UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap,s):action+UiAction::Sizing::px(UiAction::Sizing::Gap,s);
+  const float minimum=UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s;
+  const int rows=(int)UiControls::lines(text,std::max(1,w-2*inset-extra),minimum).size();
+  const int needed=UiAction::Sizing::px(UiAction::Sizing::grid((int)std::ceil(rows*UiControls::font().height*minimum/s+12)),s);
+  if(needed>h){top+=(needed-h)/2;h=needed;}
+ }
+ const int pad=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s),gap=UiAction::Sizing::px(UiAction::Sizing::Gap,s);
  const int vpad=std::max(1,std::min((int)(6*s),h/6));
- const int size=std::max(1,std::min((int)(b.iconSize*s),std::min(h-2*vpad,(w-3*pad)/ (b.content==UiAction::SplitIcons?3:2))));
+ const int baseSize=raised?(role==UiAction::ToolSize||b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s))):b.iconSize;
+ const int size=std::max(1,std::min((int)(baseSize*s),h-2*vpad));
+ const int second=std::min(size,UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon,s));
  const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
  const int down=pressed?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
  SetColor(0);grayScale=b.enabled?0:32;
  if(b.surface==UiAction::Raised)UiControls::raised(x,top,w,h,b.fill,b.enabled,pressed,b.selected);
  else if(b.surface==UiAction::PopupClose){
-  const int cell=std::max(1,std::min(w,h)/12),extent=9*cell,left=x+(w-extent)/2,upper=top-(h-extent)/2;
+  const int cell=std::max(1,UiAction::Sizing::px(UiAction::Sizing::CloseMark,s)/9),extent=9*cell,left=x+(w-extent)/2,upper=top-(h-extent)/2;
   for(int row=0;row<9;++row)for(int col=0;col<9;++col)
    if(std::abs(row-col)<=1||std::abs(row+col-8)<=1)MemRect(left+col*cell,upper-row*cell,cell,cell,b.enabled?0xE85454:0x888888);
  }
@@ -173,11 +213,11 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
   }
  }
  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
- const char* text=b.text?b.text:"";
- float zoom=std::max(.25f*s,b.textZoom*s);
- const int room=std::max(1,w-2*pad-(b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?2*size+2*gap:size+gap));
+ const int fontSize=b.resource!=UiAction::NoResource?(h<=UiAction::Sizing::MinHeight*s?UiAction::Sizing::CompactFont:UiAction::Sizing::StandardFont):UiAction::Sizing::font((int)std::round(h/s));
+ float zoom=raised?fontSize/(float)(FONT_HEIGHT+_2X)*s:std::max(.25f*s,b.textZoom*s);
+ const int room=std::max(1,w-2*pad-(b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?size+second+2*gap:size+gap));
  float measured=UiControls::width(text)*zoom;
- if(measured>room)zoom*=room/measured;
+ if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
  const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){
@@ -185,11 +225,13 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
   auto lines=UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
   z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));
   const float pitch=UiControls::font().height*z;
-  const float cy=py-ph*.5f+UiControls::font().topToInkCenter*z+(lines.size()-1)*pitch*.5f;
   for(size_t i=0;i<lines.size();++i){
-   const int fitHeight=std::max(1,(int)(UiControls::font().height*z));
-   SetFontColor(0x262626);FittedTextStrSolid(lines[i].c_str(),px+pw/2+edge,(int)(cy-i*pitch-edge),pw,fitHeight,z,CENTER,false);
-   SetFontColor(b.enabled?b.textColor:0xD0D0D0);FittedTextStrSolid(lines[i].c_str(),px+pw/2,(int)(cy-i*pitch),pw,fitHeight,z,CENTER,false);
+   const auto ink=UiControls::ink(lines[i]);
+   const float cy=py-ph*.5f+ink.topToCenter*z+(lines.size()-1)*pitch*.5f;
+   const int fitHeight=std::max(1,(int)std::round(UiControls::font().height*z));
+   const int cx=(int)std::round(px+pw*.5f-ink.centerOffsetX*z),yy=(int)std::round(cy-i*pitch);
+   SetFontColor(0x262626);FittedTextStrSolid(lines[i].c_str(),cx+edge,yy-edge,pw,fitHeight,z,CENTER,false);
+   SetFontColor(b.enabled?b.textColor:0xD0D0D0);FittedTextStrSolid(lines[i].c_str(),cx,yy,pw,fitHeight,z,CENTER,false);
   }
  };
  const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){
@@ -210,27 +252,38 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
    MemRect(x+w/2-(int)(10*s),top+(int)(2*s),std::max(1,(int)(20*s)),std::max(1,(int)(3*s)),0xFFF0AD);}
  }else{
   const int tw=(int)std::ceil(UiControls::width(text)*zoom);
-  const auto pos=UiAction::place(b.content,w,size,tw,pad,gap);
+  auto pos=UiAction::place(b.content,w,size,tw,pad,gap);
+  if(b.resource!=UiAction::NoResource&&b.content==UiAction::IconText){pos.primary=pad;pos.text=w-pad-tw;pos.width=tw;}
+  if(b.content==UiAction::SplitIcons){pos.secondary=w-pad-tw-gap-second;}
   if(b.content!=UiAction::Text)icon(b.primary,x+pos.primary,top-(h-size)/2-down,size);
-  if(b.content==UiAction::SplitIcons)icon(b.secondary,x+pos.secondary,top-(h-size)/2-down,size);
+  if(b.content==UiAction::SplitIcons)icon(b.secondary,x+pos.secondary,top-(h-second)/2-down,second);
   if(text[0])paintText(text,x+pos.text,top-down,pos.width,h,zoom);
  }
  if(b.title&&b.title[0]){
-  float z=b.titleZoom*s;const float width=UiControls::width(b.title)*z;
-  if(width>w)z*=w/width;
+  float z=raised?UiAction::Sizing::StandardFont/(float)(FONT_HEIGHT+_2X)*s:b.titleZoom*s;
+  const int titleMax=b.titleAlign==UiAction::TitleRight?std::min(w,(int)(112*s)):w;
+  const float width=UiControls::width(b.title)*z;if(width>titleMax)z*=titleMax/width;
   const int tw=std::min(w,(int)std::ceil(UiControls::width(b.title)*z));
   const int tx=b.titleAlign==UiAction::TitleRight?x+w-tw:b.titleAlign==UiAction::TitleLeft?x:x+(w-tw)/2;
-  paintText(b.title,tx,top+(int)(30*s),tw,(int)(26*s),z);
+  paintText(b.title,tx,top+UiAction::Sizing::px(UiAction::Sizing::TitleHeight+UiAction::Sizing::TitleGap,s),tw,UiAction::Sizing::px(UiAction::Sizing::TitleHeight,s),z);
  }
  grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);SetFontColor(oldFont);
 }
 void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
  UiAction::Button b;b.text=text;b.command=func;b.selected=on;b.enabled=enabled;b.fill=style.fill;b.textZoom=style.zoom;b.textColor=style.text==0xFFF0CD?0xFFFFFF:style.text;
+ const std::string label=text?text:"";
+ if(label=="X"){b.surface=UiAction::PopupClose;b.text="";}
+ else if(label=="<"||label==">"||label==u8"\u2039"||label=="+"||label=="-"||label=="II"||label=="?"||func==TOUCH_FUNC_WAREHOUSE_UP||func==TOUCH_FUNC_WAREHOUSE_DOWN)b.sizeRole=UiAction::ToolSize;
  DrawUiActionButton(x,top,w,h,b);
 }
 void DrawUiButtonIcon(int x,int top,int w,int h,int image,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){
  UiAction::Button b;b.content=UiAction::IconText;b.primary.image=image;b.primary.legacyPaint=style.icon;
  b.text=text;b.command=func;b.selected=on;b.enabled=enabled;b.fill=style.fill;b.textZoom=style.zoom;b.iconSize=style.iconSize;b.textColor=style.text==0xFFF0CD?0xFFFFFF:style.text;
+ long long amount=0;
+ if(UiAction::Sizing::parseAmount(text,amount)){
+  b.resource=image==ICON_GOLD?UiAction::GoldResource:image==ITEM_PREMIUM_DIAMOND_ICON?UiAction::GemResource:image==ICON_HEART?UiAction::EnergyResource:UiAction::NoResource;
+  if(b.resource!=UiAction::NoResource)b.amount=amount;
+ }
  if(style.stacked){b.title=text;b.text="";}
  DrawUiActionButton(x,top,w,h,b);
 }
