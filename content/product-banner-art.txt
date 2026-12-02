@@ -1,0 +1,29 @@
+Product banner presentation, 2026-12-02
+
+Four complete 512x128 illustrations replace the procedural package scenes:
+res/product-banner-starter.png (Laura, blue diamonds and energy)
+res/product-banner-robin.png (Robin growth resources)
+res/product-banner-diana.png (Diana, two pistols and held doll)
+res/product-banner-maxx.png (Max, ornate boomerang)
+
+ProductPresentation.inc loads the same finished artwork in the package catalog
+and corresponding product details. Faces and merchandise have visual priority;
+the quiet background supports them. Do not overlay extra room art, characters,
+duplicated resource symbols, prices or quantities on the banner. Shared claimable
+feedback can surround the complete content rectangle.
+
+The numeric reward row below remains independent and authoritative. Prices,
+reward grants, purchase eligibility and purchased milestone states are unchanged.
+Pass banners and small recommendation thumbnails retain their existing assets.
+
+Tracked final paths and exact built-in image_gen prompts:
+content/product-banner-art-prompts.json
+The external authoring selection also records its source images and crop areas:
+asset_library/work/product-banners-20261202/selected.json
+The same directory keeps source images, proportion-preserving export.py and
+the four final 512x128 exports. Production masters use the matching flat names
+under asset_library/production. Only selected finals enter the runtime catalog.
+
+Validation: runtime_assets check, exact RGBA lossless encoding checks, native
+progression/shop review at 850 and 1408 high including catalog, starter detail,
+all three hero views and before/after purchase presentation.

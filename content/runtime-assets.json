@@ -13571,6 +13571,42 @@
       "encoded_sha256": "c5fd5369a24dbbcf7458458f5772e55efbd878c38bd70428d7d85fe79b32e8ea"
     },
     {
+      "source": "asset_library/production/runtime-2ec430f9395a2a970c75f212a93194891c2c3bffb83633d82840b46f09511122.webp",
+      "target": "res/product-banner-diana.png",
+      "original_source": "asset_library/production/product-banner-diana.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "255c670529dda85c3e1ec4553b6a93bf93f4ccef4777ca6683bc6e374b567472",
+      "original_sha256": "421575289f25ce91d70124a1e3497ce39f4666cc6753fa3b36e2f110cc5a3c7b",
+      "encoded_sha256": "c08d6916b083e5aaafd3e135f0db52b7c38bbd445e057e09b9a7a87e908a7b7f"
+    },
+    {
+      "source": "asset_library/production/runtime-8785553e197d3d1861a079d077d8537b02151ab9db35123972e38df3b72daab5.webp",
+      "target": "res/product-banner-maxx.png",
+      "original_source": "asset_library/production/product-banner-maxx.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "447636f34b21ad52dbe47dc318a7fdb97138e20ff2ce848cb9156cef10bedb17",
+      "original_sha256": "bc8c4d0fe64f367e7f774ca92c1aeebcb2ce4bccbf9f3dc23a89f705e55c953a",
+      "encoded_sha256": "1c435d825f23ab79479260e3a0c60b29247c567eaff8b2f3b86f5a23d7f9dc6c"
+    },
+    {
+      "source": "asset_library/production/runtime-5dc5b22f994b21c34e222f7e1b15fe802ecf2e97c354f28468d031f0405137f8.webp",
+      "target": "res/product-banner-robin.png",
+      "original_source": "asset_library/production/product-banner-robin.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "e6e287dc4ce42a4c7f8e70b3cc143fd134f0a6160ad1da6a22ffc2c0978f77ca",
+      "original_sha256": "ff844dfac18a12b03fc84ee1bbe2d2001af7a91ea26ad6ae88ebf64e9fb6a159",
+      "encoded_sha256": "00480c50f9ee424f9de91443bac11325df7c5c08056a3ddc536cc17609e939c1"
+    },
+    {
+      "source": "asset_library/production/runtime-a20e092ed709c8fae54c366ebe0ae3c923faf1bcacbfbc21159b76892904644c.webp",
+      "target": "res/product-banner-starter.png",
+      "original_source": "asset_library/production/product-banner-starter.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "1a5328c30f1692fcda556a193431e599ccf6c4bb209e147ef67cca44368a1e21",
+      "original_sha256": "272b2d892f68427c91416cf7c3a826c001091e9e64b27d4ccb3c72f3fe6796fc",
+      "encoded_sha256": "2de98c2a078fc2d457927f00a79f3050008edae265e2b8f896e0e93bf3bbfedd"
+    },
+    {
       "source": "asset_library/production/runtime-d5f1dbc181e6bdaaf616f3c18394776f0c3dbe9561fdab2e37b09653b6bc151f.webp",
       "target": "res/profile.png",
       "original_source": "asset_library/reference/Resources/res/profile.png",

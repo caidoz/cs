@@ -1,6 +1,7 @@
 // Content art and reward chips. Buttons remain exclusively in DrawUiActionButton.
 constexpr int ProductBannerWidth=512,ProductBannerHeight=128;
 const char* illustrationFiles[]={"res/promo-robin-illustration.png","res/promo-diana-illustration.png","res/promo-maxx-illustration.png","res/promo-laura-illustration.png"};
+const char* productBannerFiles[]={"res/product-banner-robin.png","res/product-banner-diana.png","res/product-banner-maxx.png","res/product-banner-starter.png"};
 const char* passBannerFiles[]={"res/pass-sale-adventure.png","res/pass-sale-collection.png","res/pass-sale-boss.png"};
 void passSaleArtwork(int pass,int x,int top){
  auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(passBannerFiles[std::max(0,std::min(2,pass))]);
@@ -38,23 +39,10 @@ void illustration(int who,int x,int top,int w,int h,bool bust=false){
 void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
  if(pass>=0){passSaleArtwork(pass,x,top);return;}
  const int w=ProductBannerWidth,h=ProductBannerHeight;
- roundedReward(x,top,w,h,0x1B2B36,0x526B7B);
- MemRect(x+8,top-8,w-16,94,0x20343F);
- for(int bay=0;bay<4;++bay){const int bx=x+22+bay*122;
-  MemRect(bx,top-16,104,76,0x182B35);MemRect(bx+8,top-10,88,8,0x182B35);
- }
- MemRect(x+6,top-104,w-12,18,0x41433F);MemRect(x+8,top-104,w-16,2,0x77715A);
- for(int seam=0;seam<8;++seam)MemRect(x+20+seam*64,top-110,1,10,0x303A38);
- DrawUiCurrencyPile(starter?UiAction::GemResource:UiAction::GoldResource,x+144,top-14,164,100);
- DrawUiCurrencyPile(UiAction::GemResource,x+300,top-26,124,88);
- for(int i=0;i<3;++i)DrawUiCurrencyIcon(UiAction::EnergyResource,x+416+i*20,top-54+(i%2)*18,42);
- illustration(starter?3:who,x+6,top-2,146,124,false);
- const int tier=starter?1:pass>=0?std::min(3,pass+1):0;
- if(starter||pass>=0){
-  const int img=BOX0_IMG+BOX_PAID0+tier-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
-  DrawImage(510,512,0,0,x+210,top-10,false,0,0,0,0,100.f/512,sprite[img],img);
-  if(starter){const int second=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[second])LoadImg(second);DrawImage(510,512,0,0,x+322,top-30,false,0,0,0,0,78.f/512,sprite[second],second);}
-  else DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),x+348,top-52,48.f/ITEMICONSIZE,0,false,false,1);
- }
- DrawUiClaimableFrame(x+17,top-2,124,124,!starter&&ProgressionHasClaimable(3+who));
+ const int product=starter?3:std::max(0,std::min(2,who));
+ auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(productBannerFiles[product]);if(!texture)return;
+ texture->setAliasTexParameters();const auto size=texture->getContentSizeInPixels();
+ // Complete authored fronts: no tiny character, repeated icon piles or extra room drawing.
+ DrawMenuBackdropCrop(texture,0,0,(int)size.width,(int)size.height,x,top,w,h);
+ DrawUiClaimableFrame(x,top,w,h,!starter&&ProgressionHasClaimable(3+who));
 }

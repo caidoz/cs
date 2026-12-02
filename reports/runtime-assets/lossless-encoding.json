@@ -1,8 +1,8 @@
 {
-  "original_bytes": 265028800,
-  "optimized_bytes": 183574336,
-  "saved_bytes": 81454464,
-  "converted_files": 1661,
+  "original_bytes": 265512828,
+  "optimized_bytes": 183932730,
+  "saved_bytes": 81580098,
+  "converted_files": 1665,
   "all_rgba_exact": true,
   "images": [
     {
@@ -23875,6 +23875,70 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/portrait-wheel-19.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "421575289f25ce91d70124a1e3497ce39f4666cc6753fa3b36e2f110cc5a3c7b",
+      "encoded_sha256": "c08d6916b083e5aaafd3e135f0db52b7c38bbd445e057e09b9a7a87e908a7b7f",
+      "rgba_sha256": "255c670529dda85c3e1ec4553b6a93bf93f4ccef4777ca6683bc6e374b567472",
+      "size": [
+        512,
+        128
+      ],
+      "source_bytes": 119443,
+      "encoded_bytes": 88736,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/product-banner-diana.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "bc8c4d0fe64f367e7f774ca92c1aeebcb2ce4bccbf9f3dc23a89f705e55c953a",
+      "encoded_sha256": "1c435d825f23ab79479260e3a0c60b29247c567eaff8b2f3b86f5a23d7f9dc6c",
+      "rgba_sha256": "447636f34b21ad52dbe47dc318a7fdb97138e20ff2ce848cb9156cef10bedb17",
+      "size": [
+        512,
+        128
+      ],
+      "source_bytes": 117844,
+      "encoded_bytes": 88780,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/product-banner-maxx.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "ff844dfac18a12b03fc84ee1bbe2d2001af7a91ea26ad6ae88ebf64e9fb6a159",
+      "encoded_sha256": "00480c50f9ee424f9de91443bac11325df7c5c08056a3ddc536cc17609e939c1",
+      "rgba_sha256": "e6e287dc4ce42a4c7f8e70b3cc143fd134f0a6160ad1da6a22ffc2c0978f77ca",
+      "size": [
+        512,
+        128
+      ],
+      "source_bytes": 125198,
+      "encoded_bytes": 93202,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/product-banner-robin.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "272b2d892f68427c91416cf7c3a826c001091e9e64b27d4ccb3c72f3fe6796fc",
+      "encoded_sha256": "2de98c2a078fc2d457927f00a79f3050008edae265e2b8f896e0e93bf3bbfedd",
+      "rgba_sha256": "1a5328c30f1692fcda556a193431e599ccf6c4bb209e147ef67cca44368a1e21",
+      "size": [
+        512,
+        128
+      ],
+      "source_bytes": 121543,
+      "encoded_bytes": 87676,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/product-banner-starter.png",
       "selected_webp": true
     },
     {
