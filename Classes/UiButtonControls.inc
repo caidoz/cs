@@ -221,6 +221,13 @@ void DrawUiRedDot(int x,int y,bool visible){
  MemRect(x-r/2,y+r/2,2,2,0xFFC4B9);
  grayScale=gray;SetColor(color);SetAlpha(a);
 }
+void DrawUiVideoArtwork(int x,int top,int size,int){
+ const int p=std::max(1,size/16),w=14*p,h=10*p,left=x+(size-w)/2,upper=top-(size-h)/2;
+ const int light=baseColor?baseColor:0xF0F5F3,dark=baseColor?baseColor:0x162B38;
+ UiControls::rounded(left,upper,w,h,light,p);
+ for(int row=0;row<7;++row){const int half=3-std::abs(row-3);MemRect(left+5*p,upper-(2+row)*p,(half+1)*p,p,dark);}
+ for(int side=0;side<2;++side)for(int row=0;row<3;++row)MemRect(left+(side?12:1)*p,upper-(2+row*3)*p,p,p,dark);
+}
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(w<=0||h<=0)return;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;

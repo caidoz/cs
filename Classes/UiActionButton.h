@@ -46,3 +46,5 @@ void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixel
 // Shared content feedback; no input or item-grant behavior.
 void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable);
 void DrawUiRedDot(int centerX,int centerY,bool visible=true);
+// Artwork-only callback for rewarded-video actions; the button owns its frame.
+void DrawUiVideoArtwork(int x,int top,int size,int tag);

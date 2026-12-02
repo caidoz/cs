@@ -9,6 +9,7 @@
 #endif
 namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
+constexpr int SupplyHeight=360;
 const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스"};
 const char* heroNames[]={u8"로빈",u8"다이애나",u8"맥스"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
@@ -107,15 +108,17 @@ void supply(int x,int top,int w){
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
  const int status=adStatus();const bool ads=status==2;const int cw=(w-16)/3;
  for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
-  DrawPixelPanel(left,ty,cw,158,0x172732,0x526B7B);
+  DrawPixelPanel(left,ty,cw,196,0x172732,0x526B7B);
   rewardChip(k==0?0:k==1?2:1,k==0?1000:k==1?10:20,left+8,ty-6,cw-16,64);
   const int used=robin.progression[Progression::AdGold+k],cap=Progression::adCap(k);
   char remaining[64];std::snprintf(remaining,sizeof(remaining),u8"오늘 남은 횟수 %d / %d",std::max(0,cap-used),cap);
   text(remaining,left+cw/2,ty-78,cw-12,.33f,0xB4CCD2);
   const char* action=used>=cap?u8"오늘 완료":ad.kind>=0?u8"광고 진행 중":ads?u8"광고 시청":status==-1?u8"모바일 전용":status==-2?u8"연결 준비 중":status==4?u8"재시도 대기":status==5?u8"광고 이용 불가":u8"불러오는 중";
-  button(action,left+8,ty-108,cw-16,121+k,ads&&ad.kind<0&&used<cap,0x229ACF);
+  UiAction::Button video;video.content=UiAction::IconText;video.title=action;video.text="";video.primary.paint=DrawUiVideoArtwork;
+  video.command=command(121+k);video.enabled=ads&&ad.kind<0&&used<cap;video.fill=0x229ACF;video.sizeRole=UiAction::StandardSize;
+  DrawUiActionButton(left+8,ty-140,cw-16,48,video);
  }
- if(!notice.empty())text(notice.c_str(),x+w/2,top-280,w-12,.35f,0xFFD183);
+ if(!notice.empty())text(notice.c_str(),x+w/2,top-316,w-12,.35f,0xFFD183);
 }
 bool dailyChest(bool reveal=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());if(robin.progression[Progression::ChestDay]>=today)return false;
@@ -218,7 +221,7 @@ void ProgressionDraw(){
  }else{
   text(u8"매일 무료 보급",DX/2,top-24,w-220,.7f);
   supply(x+16,top-92,w-32);
-  text(u8"무료상자와 선택형 광고 보상은 서로 별개입니다",DX/2,top-422,w-32,.4f,0xB4CCD2);
+  text(u8"무료상자와 선택형 광고 보상은 서로 별개입니다",DX/2,top-92-SupplyHeight-16,w-32,.4f,0xB4CCD2);
 
  }
  if(!notice.empty()&&view!=7)text(notice.c_str(),DX/2,bottom+12,w-24,.38f,0xFFD183);

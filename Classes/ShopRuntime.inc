@@ -171,7 +171,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
   cy-=bh+14;
  }
  if(tab==ShopCatalog::Gear) {
-  ProgressionUi::supply((int)x+pad,cy,inner);cy-=308;
+  ProgressionUi::supply((int)x+pad,cy,inner);cy-=ProgressionUi::SupplyHeight;
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {
    const long long now=MC_knlCurrentTimeStamp(),next=robin.freeRewardTimeStamp+SHOP_DAILY_RESET_SECONDS;
