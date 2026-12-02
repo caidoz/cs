@@ -14,7 +14,20 @@ bool RailStoryNativeReview(const char* directory){
  if(!getenv("CS_RAIL_STORY_REVIEW"))return false;
  using namespace RailStoryReview;RailStoryReview::directory=directory;
  if(done||pending)return true;
- if(!started){NewGame();GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;started=true;return true;}
+ if(!started){NewGame();GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;
+  if(getenv("CS_RAIL_STORY_LEGACY")){
+   robin.railStory=RailStoryModel::Legacy;CastleTutorialLoad(CastleTutorial::Done);robin.gold=2000;CastleMenuModel::ActualRoomSlot(robin.castleProgress,0)=1;
+   auto before=std::unique_ptr<ROBINDATA>(new ROBINDATA(robin));
+   Run pending;pending.choosing=false;pending.drafted=true;Block block;block.family=Sword;block.level=1;block.x=block.y=0;pending.board.push_back(block);const auto encoded=pending.encode();
+   snprintf(robin.mergeRouletteRun,sizeof(robin.mergeRouletteRun),"%s",encoded.c_str());robin.railStory=RailStoryModel::Warning;RailStory::set(RailStoryModel::Battle);
+   trace(robin.railStory==RailStoryModel::Complete&&encoded==robin.mergeRouletteRun?"PASS returning player keeps an unfinished battle after the event":"FAIL saved battle overwritten by opening");
+   robin=*before;
+   const auto gold=robin.gold;const auto castle=robin.castle;const auto count=robin.count;
+   RailStoryUpdate();
+   trace(robin.railStory==RailStoryModel::Ruins&&gCastleTutorialStep==CastleTutorial::Done&&robin.gold==gold&&robin.castle==castle&&robin.count==count&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)==1?"PASS existing account starts synopsis on first lobby without losing progress":"FAIL legacy opening migration");
+   trace(NetCastleRepairRoundtripSelfTest()&&robin.railStory==RailStoryModel::Ruins?"PASS migrated opening persists across account reload":"FAIL migrated story persistence");
+  }
+  started=true;return true;}
  const int step=robin.railStory;
  if(step!=previous){previous=step;wait=0;char line[64];snprintf(line,sizeof(line),"INFO story step %d",step);trace(line);}++wait;
  if(step==RailStoryModel::Battle){MergeTutorialReviewDrive(trace,capture,-1);return true;}
@@ -34,7 +47,9 @@ bool RailStoryNativeReview(const char* directory){
  if(step==RailStoryModel::Complete){
   const auto id=robin.railStoryGear;const int day=robin.progression[Progression::ChestDay];
   bool ok=RailStory::worn()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>0&&day==Progression::day(MC_knlCurrentTimeStamp());
-  ok=ok&&NetCastleRepairRoundtripSelfTest()&&robin.railStory==RailStoryModel::Complete&&robin.railStoryGear==id;
+  const int target=robin.railStoryRoomLevel;ok=ok&&target==(getenv("CS_RAIL_STORY_LEGACY")?2:1)&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)==target;
+  ok=ok&&NetCastleRepairRoundtripSelfTest()&&robin.railStory==RailStoryModel::Complete&&robin.railStoryGear==id&&robin.railStoryRoomLevel==target;
+  RailStoryUpdate();ok=ok&&robin.railStory==RailStoryModel::Complete;
   trace(ok?"PASS real equip room upgrade free chest and story persistence":"FAIL story completion state");
   const Box siege=lobbyPvp(layout()),boss=BossRaidScene::lobbyBox();trace(boss.x==siege.x&&boss.y<siege.y-siege.h?"PASS boss badge below siege with aligned hitbox":"FAIL boss badge layout");
   trace("DONE rail story review");done=true;return true;

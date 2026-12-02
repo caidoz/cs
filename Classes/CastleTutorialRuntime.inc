@@ -175,7 +175,7 @@ void CastleTutorialLoadSaved(int version,int step,int hints){
 }
 //새 게임·리뷰 픽스처: 지금 형식의 단계 하나를 넣는다(-1 은 아직 정하지 않음).
 void CastleTutorialLoad(int step){CastleTutorialLoadSaved(CastleTutorial::Version,step,0);}
-void CastleTutorialNewGame(){robin.railStory=1;robin.railStoryGear=0;gCastleTutorialStep=CastleTutorial::Welcome;gCastleTutorialHints=0;robin.demoSeen[DEMO_TUTORIAL_END]=true;}
+void CastleTutorialNewGame(){robin.railStory=1;robin.railStoryGear=0;robin.railStoryRoomLevel=0;gCastleTutorialStep=CastleTutorial::Welcome;gCastleTutorialHints=0;robin.demoSeen[DEMO_TUTORIAL_END]=true;}
 bool CastleTutorialLive(){return !CastleGuide::DisabledReview()&&gCastleTutorialStep>=0;}
 bool CastleTutorialHintSeen(int bit){return (gCastleTutorialHints&bit)!=0;}
 void CastleTutorialHintMark(int bit){if(gCastleTutorialHints&bit)return;gCastleTutorialHints|=bit;SaveGame();}

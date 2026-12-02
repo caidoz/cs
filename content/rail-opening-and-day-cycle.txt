@@ -1,6 +1,6 @@
 Rail opening and local-time lighting (2026-12-02)
 
-Opening, new accounts
+Opening, first lobby entry after this update
 - Three short pages appear before lobby controls: the demon king's ruined
   kingdoms, rails connecting survivors, and a small train castle one evening.
 - Reuse the original painted pixel skyline, rail and starter castle. The
@@ -18,11 +18,19 @@ Opening, new accounts
 - Guide only the permitted actual control using the shared spotlight/DrawHand.
   Wrong taps cannot spend or advance. Dialogue has an explicit Continue.
 - Store the story phase and exact tutorial equipment ID after each transition.
-  Existing accounts default to phase 0 (legacy), keeping completed progress.
+  Phase 0 (including existing accounts) begins the synopsis immediately on lobby
+  entry, before normal controls. Preserve inventory, gold, castle and stage.
+  Persist phase 1 immediately; completed phase 18 never restarts automatically.
   Leaving during a guide resumes its saved phase. Skip skips the introduction
   to battle preparation, or finishes the post-battle tour; it grants nothing.
 - Append the two fields to the save layout; encode them as player_flag kind 14
-  (phase plus eight little-endian ID bytes) using the existing server schema.
+  (phase, eight little-endian ID bytes, and required room level) using the existing
+  server schema. The room target is the pre-upgrade level plus one, so an already
+  upgraded room cannot silently complete a later upgrade-confirmation lesson.
+- After the camp event, returning accounts with no unfinished battle replay the
+  actual combat lesson. If a valid saved battle exists, keep it and its regular
+  resume prompt instead of replacing it with a fresh tutorial run. Maxed rooms
+  and today's already-claimed free chest do not block the remaining menu tour.
 
 Lobby shortcuts
 - Keep siege at its established right-side position. Put boss raid directly

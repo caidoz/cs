@@ -310,6 +310,7 @@ static void NetBuildDump(std::string& out)
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
  PutNum(gNetUserId);PutNum(14);PutNum(0);PutNum(robin.railStory);RowEnd();
  for(int n=0;n<8;++n){PutNum(gNetUserId);PutNum(14);PutNum(n+1);PutNum(((unsigned long long)robin.railStoryGear>>(n*8))&255);RowEnd();}
+ PutNum(gNetUserId);PutNum(14);PutNum(9);PutNum(robin.railStoryRoomLevel);RowEnd();
  for(int n=0;n<(int)sizeof(robin.castleRepair);++n){PutNum(gNetUserId);PutNum(13);PutNum(n);PutNum(((const unsigned char*)&robin.castleRepair)[n]);RowEnd();}
 	for(int n=0;n<128;++n){PutNum(gNetUserId);PutNum(12);PutNum(n);PutNum(((unsigned int)robin.progression[n/4]>>(8*(n%4)))&255);RowEnd();}
 	// kind 11: three claim-day integers encoded as bytes for the existing flag schema.
@@ -879,7 +880,7 @@ static void NetApplyDump(NetTableMap& tables)
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
 	robin.castleProgress=CastleMenuModel::Progress();
- robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;
+ robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;
 	NetTableMap::iterator it;
 	size_t r;
 	int i, j;
@@ -953,7 +954,7 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
-			case 14: if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
+			case 14: if(idx==9&&val>=0&&val<=5)robin.railStoryRoomLevel=val;else if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
 			case 13: if(idx<(int)sizeof(robin.castleRepair)&&val>=0&&val<=255)((unsigned char*)&robin.castleRepair)[idx]=(unsigned char)val;break;
 			case 12: if(idx<128&&val>=0&&val<=255)robin.progression[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 11: if(idx<12&&val>=0&&val<=255)robin.dailySupplyClaimDay[idx/4]|=(unsigned int)val<<(8*(idx%4));break;

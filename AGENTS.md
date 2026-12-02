@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User correction (2026-12-02): first lobby entry must immediately start the synopsis and campfire event for existing accounts too. Story phase 0 schedules this once; persist the first phase before normal lobby controls appear, resume in-progress phases and never restart completed phase 18 automatically. Preserve account assets/progression and valid unfinished battles. Track the actual required next room level for post-battle upgrading; an existing nonzero room level alone cannot complete the upgrade lesson.
+
 - User clarification (2026-12-02): the background below the rail and through bridge arches belongs to the same outdoor world. Continue time-of-day lighting and distant terrain to the bottom; never cut to black at rail height. Keep dark fills confined to actual UI panels. Remove the original skyline texture's below-platform black filler when rendering the continuous world background.
 
 - Day/night correction (2026-12-02): afternoon sky stays blue; sunrise/sunset use warm horizons, night uses a visible pixel moon. Celestial bodies must remain visible beside the castle and below title artwork. Preserve the original skyline/forest pixel artwork; remove its opaque sky only above the derived terrain boundary, ignoring star pixels when finding that boundary. Do not colour-key dark pixels across the whole image or wash the scene with a flat purple tint. Review title as well as lobby captures, including terrain opacity and sun/moon visibility.

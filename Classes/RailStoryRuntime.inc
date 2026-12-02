@@ -9,7 +9,16 @@ static bool live(){return enabled()&&RailStoryModel::active(robin.railStory);}
 static bool overlay(){return live()&&robin.railStory!=Battle&&drawHandle==MD_LOBBY&&lobbyDepartureAge<0;}
 static int gear(){for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&&robin.inven[i].id==robin.railStoryGear)return i;return -1;}
 static bool worn(){if(!robin.railStoryGear)return false;for(int s=0;s<TOTALEQUIP;++s)if(ao[PLAYER].equip[s].id==robin.railStoryGear)return true;return false;}
-static void set(int step){if(robin.railStory==step)return;robin.railStory=step;shown=-1;SaveGame();if(step==EquipmentCard)EquipmentMenuFocusItem(robin.railStoryGear);if(step==Camp){titleLobbyClock=-1;campGatherAge=0;} }
+static void set(int step){
+ if(robin.railStory==step)return;
+ if(step==Battle&&gCastleTutorialStep>=CastleTutorial::Done){
+  // A returning player's unfinished run takes priority over replaying a lesson.
+  Run saved;const bool pending=saved.decode(robin.mergeRouletteRun)&&!saved.lost&&!saved.choosing;
+  if(pending)step=Complete;
+  else {CastleTutorialLoadSaved(CastleTutorial::Version,CastleTutorial::Depart,gCastleTutorialHints&~CastleTutorial::HintSebastianRecap);pendingBattleMode=TURNRPG;}
+ }
+ robin.railStory=step;shown=-1;SaveGame();if(step==EquipmentCard)EquipmentMenuFocusItem(robin.railStoryGear);if(step==Camp){titleLobbyClock=-1;campGatherAge=0;}
+}
 static void closeMenu(){while(popUpCnt)ClosePopUp();menuDepth=0;}
 static bool find(int command,Box* box){for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==command&&touchRect[i][2]>0&&touchRect[i][3]>0){*box={touchRect[i][0],touchRect[i][1],touchRect[i][2],touchRect[i][3]};return true;}return false;}
 static int target(){
@@ -50,14 +59,17 @@ static bool introDraw(){
  return true;
 }
 static void update(){
+ if(enabled()&&RailStoryModel::beginOnLobby(robin.railStory,drawHandle==MD_LOBBY,MergeRouletteActive())&&lobbyDepartureAge<0&&!RewardPopup::open()){
+  closeMenu();LoadoutSetOpen(false);set(Ruins);titleLobbyClock=-1;return;
+ }
  if(!live())return;const int s=robin.railStory;
  if(s==Battle){if(gCastleTutorialStep>=CastleTutorial::Done&&!MergeRouletteActive()&&!RewardPopup::open())set(AfterBattle);return;}
  if(s==Equipment&&popUpCnt>0&&curMenu==MENU_COLLECTIONS)set(EquipmentCard);
  else if(s==EquipmentCard&&popUpCnt>0&&curMenu==MENU_COLLECTIONS&&menuDepth==1&&menuItem==gear())set(Equip);
- else if(s==Equip&&worn()){closeMenu();set(Castle);}
+ else if(s==Equip&&worn()){closeMenu();set(CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>=5?Shop:Castle);}
  else if(s==Castle&&popUpCnt>0&&curMenu==MENU_CASTLE){CastleMenuFocusFacility(0);CastleMenuOpen();set(CastlePart);}
  else if(s==CastlePart){Box box;if(find(TOUCH_FUNC_CASTLE_NEW_CONFIRM,&box))set(CastleConfirm);}
- else if(s==CastleConfirm&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>0){closeMenu();set(Shop);}
+ else if(s==CastleConfirm&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>=std::max(1,robin.railStoryRoomLevel)){closeMenu();set(Shop);}
  else if(s==Shop&&popUpCnt>0&&curMenu==MENU_SHOP)set(FreeChest);
  else if(s==FreeChest&&robin.progression[Progression::ChestDay]==Progression::day(MC_knlCurrentTimeStamp())&&!RewardPopup::open()){closeMenu();set(Finish);}
 }

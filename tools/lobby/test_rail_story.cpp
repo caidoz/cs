@@ -4,6 +4,9 @@
 int main(){
  using namespace RailStoryModel;
  assert(!active(Legacy)&&active(Ruins)&&!active(Complete));
+ assert(beginOnLobby(Legacy,true,false));
+ assert(!beginOnLobby(Legacy,false,false)&&!beginOnLobby(Legacy,true,true));
+ assert(!beginOnLobby(Camp,true,false)&&!beginOnLobby(Complete,true,false));
  assert(next(Ruins)==Rails&&next(Evening)==Camp&&next(Warning)==Battle);
  assert(next(Equipment)==Equipment&&next(Equip)==Equip&&next(CastleConfirm)==CastleConfirm&&next(FreeChest)==FreeChest);
  assert(next(Finish)==Complete);
