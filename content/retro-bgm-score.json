@@ -1,0 +1,72 @@
+[
+  {
+    "name": "lobby-embers-at-rest",
+    "bpm": 60,
+    "seconds": 48.0,
+    "sha256": "de1418f3cd5d194bd01ca95173bc6fe51af7b5580186ec00d7ce15c01585e9d8",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "lobby-base-morning-patrol",
+    "bpm": 96,
+    "seconds": 40.0,
+    "sha256": "1f1879f8735470b49937c4cf5417af365f1297dd236ab9edcd3a29e06f64295f",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-shop-clockwork-bazaar",
+    "bpm": 108,
+    "seconds": 35.5555625,
+    "sha256": "7db9ed7ec3e30b010905de6badc3f4d61c673738bc940ccde5d84a8829e47e3c",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-equipment-pixel-forge",
+    "bpm": 112,
+    "seconds": 34.28571875,
+    "sha256": "5605dec258018950bbb68ab1453aa1e7b0544bdf9904e1c65249b1b3ad99410b",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-companions-caravan-tales",
+    "bpm": 92,
+    "seconds": 41.739125,
+    "sha256": "839efb4a8b6a434c5df013bf2c8992e9986757a36e24130e31d48c6496da9142",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-castle-railway-keep",
+    "bpm": 84,
+    "seconds": 45.71428125,
+    "sha256": "21cce05b90f208198077fc80dadf270305b6d2bc9b4d4798ee5710e437764ef2",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-event-star-ticket",
+    "bpm": 116,
+    "seconds": 33.1034375,
+    "sha256": "3f0b58fad4c58fb52c97293ae8ac0bfb21a46d97a93b818a265797d2214a171b",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-battle-rails-of-courage",
+    "bpm": 140,
+    "seconds": 54.85715625,
+    "sha256": "9ef6841d1ef413061d721833555d08d1118939efe30636574b6e465dd7c0e36d",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-siege-iron-standard",
+    "bpm": 132,
+    "seconds": 58.1818125,
+    "sha256": "195d93bfea8a5ddbd9ed32b4e59a6c6d7f87e757c7f26cf5685d2accfcf107a1",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  },
+  {
+    "name": "bgm-raid-heart-of-the-abyss",
+    "bpm": 152,
+    "seconds": 50.5263125,
+    "sha256": "566376598ee50f9e4795ea0fc209bc73f236f916a69e4256374042f93b084a36",
+    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+  }
+]

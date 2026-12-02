@@ -1208,6 +1208,7 @@ void Core::Run(float delta) {
 	}
 
 	TitleLoginStep(netBooted);
+    UpdateGameBgm();
 	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();}
 	//결제를 한 칸 굴린다. 스토어 답을 받고, 못 보낸 영수증을 다시 보낸다.
 	//

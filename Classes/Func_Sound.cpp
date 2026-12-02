@@ -7,29 +7,55 @@
 #include <cstdio>
 #include <cstdlib>
 
-namespace { int campMusicId=-1,campFadeId=-1;bool campLobbyTrack=false;float campFadeAge=.75f; }
-static void StopCampMusic(){
- if(campMusicId>=0)AudioEngine::stop(campMusicId);
- if(campFadeId>=0)AudioEngine::stop(campFadeId);
- campMusicId=campFadeId=-1;campFadeAge=.75f;
+namespace BgmPlayback {
+int current=-1,outgoing=-1,scene=-1,reviewScene=-1,starts=0;
+float age=.75f,outgoingVolume=0;
+constexpr float Fade=.75f;
+float gain(){return std::getenv("CS_BGM_REVIEW")||std::getenv("CS_BATTLE_MENU_REVIEW")?0.f:VOLUME_BGM;}
+void stop(){
+ if(current>=0)AudioEngine::stop(current);
+ if(outgoing>=0)AudioEngine::stop(outgoing);
+ current=outgoing=scene=-1;age=Fade;curID=-1;
 }
-void PlayCampMusic(bool lobby){
- if(!option.bgm){StopCampMusic();return;}
- if(campMusicId<0||campLobbyTrack!=lobby){
-  if(campFadeId>=0)AudioEngine::stop(campFadeId);
-  campFadeId=campMusicId;campLobbyTrack=lobby;campFadeAge=0;
-  if(curID>=0){AudioEngine::stop(audioID[curID]);curID=-1;}
-  campMusicId=AudioEngine::play2d(lobby?"res/lobby-base-morning-patrol.ogg":"res/lobby-embers-at-rest.ogg",true,0,nullptr);
+void ensure(int next){
+ if(!option.bgm){stop();return;}
+ if(next==scene&&current>=0&&AudioEngine::getState(current)!=AudioEngine::AudioState::ERROR)return;
+ if(outgoing>=0)AudioEngine::stop(outgoing);
+ outgoing=current;outgoingVolume=current>=0?AudioEngine::getVolume(current):0;
+ current=AudioEngine::play2d(GameBgm::path(next),true,0,nullptr);scene=next;age=0;++starts;
+ curID=-1;
+}
+}
+int GameBgmCurrentScene(){
+ using namespace GameBgm;
+ if(BgmPlayback::reviewScene>=0)return BgmPlayback::reviewScene;
+ if(drawHandle==MD_TITLE||drawHandle==MD_LOGO||drawHandle==MD_OPENING)return Title;
+ const int combat=MergeRouletteMusicScene();if(combat>=0)return combat;
+ if(drawHandle==MD_RAID||drawHandle==MD_BOSSRAID)return Raid;
+ if(drawHandle==MD_PVP)return Siege;
+ if(drawHandle==MD_BATTLE||drawHandle==MD_PLAY)return Stage;
+ if(robin.railStory>=1&&robin.railStory<=6)return Title;
+ if(popUpCnt>0){
+  if(curMenu==MENU_SHOP)return ProgressionMusicEvent()?GameBgm::Event:Shop;
+  if(curMenu==MENU_COLLECTIONS)return Equipment;
+  if(curMenu==MENU_CREW)return Companions;
+  if(curMenu==MENU_CASTLE)return Castle;
  }
- campFadeAge+=std::max(0.f,std::min(.1f,cocos2d::Director::getInstance()->getDeltaTime()));
- const float fade=std::min(1.f,campFadeAge/.75f);
- if(campMusicId>=0)AudioEngine::setVolume(campMusicId,VOLUME_BGM*fade);
- if(campFadeId>=0){AudioEngine::setVolume(campFadeId,VOLUME_BGM*(1-fade));if(fade>=1){AudioEngine::stop(campFadeId);campFadeId=-1;}}
+ return Lobby;
+}
+void UpdateGameBgm(){
+ using namespace BgmPlayback;
+ ensure(GameBgmCurrentScene());if(!option.bgm)return;
+ age+=std::max(0.f,std::min(.1f,cocos2d::Director::getInstance()->getDeltaTime()));
+ const float t=std::min(1.f,age/Fade);
+ if(current>=0)AudioEngine::setVolume(current,gain()*t);
+ if(outgoing>=0){AudioEngine::setVolume(outgoing,outgoingVolume*(1-t));if(t>=1){AudioEngine::stop(outgoing);outgoing=-1;}}
  static bool logged[2]={false,false};
- if(!logged[lobby]&&std::getenv("CS_CAMP_AUDIO_REVIEW")&&campMusicId>=0&&AudioEngine::getState(campMusicId)==AudioEngine::AudioState::PLAYING&&AudioEngine::getDuration(campMusicId)>(lobby?39:47)){
-  logged[lobby]=true;std::printf("PASS native %s loop decoded and playing\n",lobby?"40-second calm base camp":"48-second original title");std::fflush(stdout);
+ if(std::getenv("CS_CAMP_AUDIO_REVIEW")&&scene<=GameBgm::Lobby&&scene>=0&&!logged[scene]&&current>=0&&AudioEngine::getState(current)==AudioEngine::AudioState::PLAYING){
+  logged[scene]=true;std::printf("PASS native %s loop decoded and playing\n",scene==GameBgm::Title?"48-second original title":"40-second calm base camp");std::fflush(stdout);
  }
 }
+void PlayCampMusic(bool){BgmPlayback::ensure(GameBgmCurrentScene());}
 
 namespace NewSfx {
 struct Voice{int audio,cue,priority;};
@@ -69,29 +95,10 @@ void PlayMusic(int idx){
  if(DispatchGameSfx(idx)){effect.sound=-1;return;}
  // Music and one-shots share enum IDs, but never share mute or playback state.
  if(!option.bgm){Stop();return;}
- StopCampMusic();
- idx=M_TITLE; // 전투 BGM 은 한 곡이다. 옛 곡 번호는 모두 여기로 모인다(docs/기획_사운드.md).
- if(idx==curID)return;
- if(curID>=0)AudioEngine::stop(audioID[curID]);
- audioID[idx]=AudioEngine::play2d(GetResourceName(RES_SOUND,idx),true,VOLUME_BGM,nullptr);
- curID=idx;effect.sound=-1;
+ BgmPlayback::ensure(GameBgmCurrentScene());effect.sound=-1;
 }
-
-void Stop()
-{
- StopCampMusic();
-	if (curID != -1)
-		AudioEngine::stop(audioID[curID]);
-
-	curID = -1;
-}
-
-void TimerMusic()
-{
-	//플레이중이면 배경음을 틀어준다.
-	if (drawHandle == MD_PLAY || drawHandle == MD_BATTLE || drawHandle == MD_RAID)
-		PlayMusic(M_TITLE);
-}
+void Stop(){BgmPlayback::stop();}
+void TimerMusic(){BgmPlayback::ensure(GameBgmCurrentScene());}
 
 void EffectSound(int music){
  if(music>=M_ROULETTEUP){effect.sound=music;DispatchGameSfx(music);}
@@ -105,3 +112,5 @@ void Vibration(void)
 		cocos2d::Device::vibrate(0.01f);
 	}
 }
+
+#include "GameBgmReview.inc"

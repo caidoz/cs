@@ -1,5 +1,7 @@
 ﻿#pragma once
 bool MergeRouletteActive();
+int MergeRouletteMusicScene();
+bool MergeRouletteMusicRoutingReview();
 void MergeRouletteCloseCastleInterior();
 long long MergeRouletteDetailCrewPower(int crew,int level);
 long long MergeRouletteDetailCrewDamage(int crew,int level,bool field);

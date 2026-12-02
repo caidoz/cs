@@ -43,6 +43,7 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(GameBgmNativeReview(path))return;
     if(EquipmentMergeNativeReview(path))return;
     if(RailStoryNativeReview(path))return;
     if(RailDayNativeReview(path))return;

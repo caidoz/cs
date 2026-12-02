@@ -621,6 +621,38 @@
       "encoded_sha256": "e93f03426795845cf291e9acc025e5539e8893c0906cfc1f367fb85fa1041f5f"
     },
     {
+      "source": "asset_library/production/bgm-battle-rails-of-courage.ogg",
+      "target": "res/bgm-battle-rails-of-courage.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-castle-railway-keep.ogg",
+      "target": "res/bgm-castle-railway-keep.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-companions-caravan-tales.ogg",
+      "target": "res/bgm-companions-caravan-tales.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-equipment-pixel-forge.ogg",
+      "target": "res/bgm-equipment-pixel-forge.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-event-star-ticket.ogg",
+      "target": "res/bgm-event-star-ticket.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-raid-heart-of-the-abyss.ogg",
+      "target": "res/bgm-raid-heart-of-the-abyss.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-shop-clockwork-bazaar.ogg",
+      "target": "res/bgm-shop-clockwork-bazaar.ogg"
+    },
+    {
+      "source": "asset_library/production/bgm-siege-iron-standard.ogg",
+      "target": "res/bgm-siege-iron-standard.ogg"
+    },
+    {
       "source": "asset_library/production/runtime-4d01ad03b45c4f57e0cda4d5d5fb9d6e4e0aad137abb4c0ea2ccce923feccd1d.webp",
       "target": "res/bottomMenu.png",
       "original_source": "asset_library/reference/Resources/res/bottomMenu.png",
@@ -15314,10 +15346,6 @@
       "rgba_sha256": "864ceaa1784d345a0402d66d9aaadd1e733125d4d151654ed51dd71ec148bcab",
       "original_sha256": "fca1555618d6728430230a572b99c5e98858bef9089fdc0219925a90abfde05b",
       "encoded_sha256": "6d30ce9947bb135d5038d2de56dd837b86502289dfcfab99369a28897844b7db"
-    },
-    {
-      "source": "Resources/sounds/0.mp3",
-      "target": "sounds/0.mp3"
     }
   ],
   "max_image_bytes": 209715200

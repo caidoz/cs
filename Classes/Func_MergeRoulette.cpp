@@ -6299,3 +6299,12 @@ bool CollectionImpactReviewChecks(int step){
 }
 
 #include "RailStoryReview.inc"
+
+int MergeRouletteMusicScene(){return BossRaidScene::open?GameBgm::Raid:active?(siegeActive?GameBgm::Siege:GameBgm::Stage):-1;}
+bool MergeRouletteMusicRoutingReview(){
+ const bool wasActive=active,wasSiege=siegeActive,wasRaid=BossRaidScene::open;
+ active=true;siegeActive=false;BossRaidScene::open=false;bool ok=GameBgmCurrentScene()==GameBgm::Stage;
+ siegeActive=true;ok=ok&&GameBgmCurrentScene()==GameBgm::Siege;
+ active=false;BossRaidScene::open=true;ok=ok&&GameBgmCurrentScene()==GameBgm::Raid;
+ active=wasActive;siegeActive=wasSiege;BossRaidScene::open=wasRaid;return ok;
+}

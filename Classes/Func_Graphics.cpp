@@ -1228,7 +1228,7 @@ std::string  GetResourceName(int type, int idx)
 	}
 	break;
 	case RES_SOUND:
-		fileName = idx>=M_ROULETTEUP?GameSfxPath(idx):std::string("sounds/0.mp3"); //파일이 있는 옛 번호 BGM 은 전투곡 하나
+		fileName = idx>=M_ROULETTEUP?GameSfxPath(idx):std::string(GameBgm::path(GameBgm::Stage)); // Retired numeric BGM paths resolve to the new score.
 		break;
 	}
 

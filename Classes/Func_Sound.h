@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "GameBgm.h"
 
 #ifndef _FUNC_SOUND_H_
 #define _FUNC_SOUND_H_

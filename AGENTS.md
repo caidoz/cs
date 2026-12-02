@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- BGM direction (2026-12-02): every active track uses the shared retro PSG/wavetable palette inspired by MSX/PC-Engine-era sound. Preserve the title/lobby themes while revoicing them. Use `GameBgm.h` and the central `Func_Sound.cpp` scene selector for title, lobby, shop, equipment, companions, castle, event menus and separate stage/siege/boss-raid music. Never restore the legacy MP3 battle track or redirect all BGM IDs to one song. Keep 0.75-second crossfades, no restart on redraw/SFX/detail dialogs, at most two BGM voices, and independent BGM/SFX mute. Existing SFX are unchanged. Author audio outside Resources and promote only approved OGG finals; see `docs/기획_사운드.md` and `tools/audio/verify_bgm.py`.
+
 - Hero fragment acquisition is split across daily free chest (2), monthly attendance (5 on dates 7/14/21/28; 10 on the last day, replacing that day's fragment amount), and boss clears (3 per clear, first 3 daily using the existing raid reward limit). Award to the locked hero with fewer fragments, stop once both are unlocked, and retain original currency/material rewards. Include the actual hero and quantity in shared reward reveals; previewing, replaying animation or reopening a claimed source never grants again.
 
 - Locked hero tiles show actual fragments owned / 100 instead of 미해금. Gunner and Boomerang Hunter unlock automatically at 100 fragments; account level no longer unlocks them after migration. Preserve heroes unlocked under the prior level rule. Keep fragment state in account saves and player_flag kind 15. Use `GrantHeroFragments` for future reward grants; do not invent acquisition sources without product direction. Hero tiles reserve enough portrait/name spacing for 부메랑헌터 on one line.

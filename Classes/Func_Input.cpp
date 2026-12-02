@@ -123,7 +123,7 @@ void TitleKey(void)
 		if (option.bgm)
 			TimerMusic();
 		else
-			for (i = 0; i < TOTALMUSIC; i++) AudioEngine::stop(audioID[i]);
+			Stop();
 		return;
 	case AVK_OPTION_SE:
 		option.se = !option.se;
