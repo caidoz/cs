@@ -168,6 +168,8 @@ int UiWrappedTextHeight(const char* text,int width,float zoom);
 void UiButtonPointer(int phase,int id,float x,float y);
 bool UiButtonPressed(int x,int top,int w,int h);
 void DrawUiPanel(int x,int top,int w,int h,int fill,int edge);
+// Existing cached rounded information surface, independent of button styling.
+bool DrawRenewalPanel(int x,int top,int w,int h,int fill,int edge);
 void DrawUiPopupFrame(int x,int top,int w,int h);
 void DrawUiRetroSurface(int x,int top,int w,int h,bool selected=false,bool enabled=true);
 void DrawUiPopupClose(int x,int top,int size);

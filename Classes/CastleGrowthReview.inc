@@ -21,6 +21,7 @@ static bool CastleGrowthReview(const char* path){
  }
  if(tick==38)CastleMenuTurretReviewPosition(0,true);
  if(tick==40)CastleMenuTurretReviewPosition(0,false);
+ if(tick==43)CastleMenuInteriorPartsReviewPosition(0,0);
  if(tick==45){CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_NEXT);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_NEXT);CastleReviewTrace(CastleMenuGrowthBrowse()==1&&robin.castle==0?"PASS browse limited to current and next castle":"FAIL stage browsing");}
  if(tick==80)CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_BUY);
  if(tick==100){const auto before=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);CastleReviewTrace(robin.castle==0&&robin.gold==before?"PASS incomplete rooms block expansion without charging":"FAIL incomplete expansion");CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_PREV);}
@@ -29,7 +30,7 @@ static bool CastleGrowthReview(const char* path){
  if(tick==145){CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_PREV);CastleReviewTrace(CastleMenuGrowthBrowse()==1?"PASS previous castle cannot be revisited":"FAIL previous castle browsing");CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_NEXT);}
  if(tick==155){CastleMenuTurretReviewPosition(18,false);robin.castle=18;robin.castleProgress.owned=(1u<<19)-1;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_SELECT);CastleReviewTrace(!CastleMenuGrowthPending()?"PASS final castle has no expansion":"FAIL final castle expansion");}
  if(tick==170)CastleReviewTrace("DONE castle growth review");
- const char* shot=tick==30?"castle-first.png":tick==42?"castle-wheel-motion.png":tick==70?"castle-last-top.png":tick==90?"castle-last-scroll.png":tick==110?"castle-interiors.png":tick==130?"castle-growth-confirm.png":tick==150?"castle-next-after-expansion.png":tick==160?"castle-terminal.png":nullptr;
+ const char* shot=tick==30?"castle-first.png":tick==37?"castle-turret-upgrade.png":tick==42?"castle-wheel-motion.png":tick==44?"castle-room-upgrade.png":tick==70?"castle-last-top.png":tick==90?"castle-last-scroll.png":tick==110?"castle-interiors.png":tick==130?"castle-growth-confirm.png":tick==150?"castle-next-after-expansion.png":tick==160?"castle-terminal.png":nullptr;
  if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS growth capture":"FAIL growth capture");},std::string(path)+shot);}
  return true;
 }

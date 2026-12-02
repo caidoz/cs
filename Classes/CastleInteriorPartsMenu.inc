@@ -28,9 +28,9 @@ static void InteriorGallery(int c,int x,int top,int width){
  const int begin=CastleInteriorParts::Begin(c),end=CastleInteriorParts::End(c),cw=(width-12)/2;
  for(int i=begin;i<end;++i){
   const int r=i-begin,px=x+(r%2)*(cw+12),pt=top-CastleUpgradeBlocks::InteriorHeaderHeight-(r/2)*CastleUpgradeBlocks::InteriorRowHeight;
-  if(pt<BodyBottom()||pt-288>BodyTop())continue;
+  if(pt<BodyBottom()||pt-308>BodyTop())continue;
   const auto& part=CastleInteriorParts::Parts[i];
-  MemRectFrame(px,pt,cw,288,0x293D47);
+  DrawRenewalPanel(px,pt,cw,308,0x182D38,0x90ADB8);
   CastleLabel(part.structure?"성 구조":part.name,px+cw/2,pt-10,cw-16,.67f);
   InteriorPartImage(i,px+10,pt-36,cw-20,82);
   if(part.structure){
@@ -49,7 +49,12 @@ static void InteriorGallery(int c,int x,int top,int width){
   else if(level>=5)snprintf(label,sizeof(label),"MAX");
   else snprintf(label,sizeof(label),u8"\uac15\ud654 / %d \uace8\ub4dc",cost);
   UiButtonStyle style;style.fill=0x164EAD;
-  DrawUiButton(px+10,pt-230,cw-20,48,label,TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r,false,ready,style);
+  if(!preview&&level<5&&c==robin.castle){
+   UiAction::Button action;action.content=UiAction::IconText;action.title="강화";action.resource=UiAction::GoldResource;
+   action.primary.image=ICON_GOLD;action.amount=cost;action.fill=0x72BB27;action.enabled=ready;
+   action.command=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r;action.sizeRole=UiAction::StandardSize;
+   DrawUiActionButton(px+10,pt-250,cw-20,48,action);
+  }else DrawUiButton(px+10,pt-250,cw-20,48,level>=5&&!preview?"강화 완료":label,TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r,false,ready,style);
  }
 }
 }

@@ -65,7 +65,7 @@ void main(){
 
 // Static menu surfaces share a bounded raster cache. Dynamic labels, prices,
 // characters and hit regions are still drawn/registered every frame.
-static bool DrawRenewalPanel(int x,int y,int w,int h,int fill,int edge){
+bool DrawRenewalPanel(int x,int y,int w,int h,int fill,int edge){
  if(IsOffscreenTarget()||!LobbySectionOwnsPopups())return DrawRenewalPanelRaw(x,y,w,h,fill,edge);
  if(w<2||h<2||x+w<=clipX||x>=clipX2||y<=clipY2||y-h>=clipY)return true;
  struct Entry {int w=0,h=0,fill=0,edge=0,style=0,used=-1;cocos2d::RenderTexture* target=nullptr;};

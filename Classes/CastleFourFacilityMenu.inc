@@ -24,7 +24,7 @@ static void UpgradeBlock(int c,int index,int x,int top,int width,bool preview){
  const bool owned=CastleMenuModel::Owned(robin.castleProgress,c);
  const int price=CastleMenuModel::UpgradeCost(c,level,!turret);
  const bool ready=c==robin.castle&&owned&&level<5&&robin.gold>=price&&!SaveConflict();
- MemRectFrame(x,top,width,h,0x293D47);
+ DrawRenewalPanel(x,top,width,h,0x182D38,0x90ADB8);
  const char* name=turret?CastleFacilities::TurretName(c):CastleFacilities::Rooms[Min(9,c)][room].name;
  Text(name,x+16,top-12,width-32,Min(.8f,(width-32)/Max(1.f,StringWidth(name,1.f))),0xFFE5A0);
  char s[180],a[64],b[64];const int half=width/2,vw=half-38;
@@ -41,13 +41,17 @@ static void UpgradeBlock(int c,int index,int x,int top,int width,bool preview){
  BlockEffect(a,sizeof(a),c,room,level);BlockEffect(b,sizeof(b),c,room,next);
  if(turret)snprintf(s,sizeof(s),u8"기본 화력 계수 · %d%% > %d%%",CastleMenuModel::CannonTurnPercent(c,level),CastleMenuModel::CannonTurnPercent(c,next));
  else snprintf(s,sizeof(s),"기능: %s · %s > %s",item.title,a,b);
- Text(s,x+16,top-180,width-32,.61f,0x82DAC4);
+ Text(s,x+16,top-158,width-32,.68f,0x82DAC4);
  if(preview)snprintf(s,sizeof(s),"무료 단계 비교 · %d > %d",level,next);
  else if(level>=5)snprintf(s,sizeof(s),"MAX · 강화 완료");
  else if(c!=robin.castle)snprintf(s,sizeof(s),"성장 단계 미리보기");
  else snprintf(s,sizeof(s),"강화 · %d 골드",price);
  if(preview||ready)SetRectPoint(x,top,width,h,command);
- UpgradeAction(s,x+half,top-h+56,half-16,command,preview||ready);
+ if(!preview&&level<5&&c==robin.castle){
+  UiAction::Button action;action.content=UiAction::IconText;action.title="강화";action.resource=UiAction::GoldResource;
+  action.primary.image=ICON_GOLD;action.amount=price;action.fill=0x72BB27;action.enabled=ready;action.command=command;action.sizeRole=UiAction::StandardSize;
+  DrawUiActionButton(x+half,top-h+56,half-16,48,action);
+ }else UpgradeAction(level>=5&&!preview?"강화 완료":s,x+half,top-h+56,half-16,command,preview||ready);
  Text(turret?(c>0?u8"이전 성 최대 화력 계승":"이 성의 포대 강화"):"모든 성에서 방 단계 유지",x+16,top-h+40,half-32,.57f);
  if(turret)castleRow=3;
 }
