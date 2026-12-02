@@ -28,6 +28,7 @@ def main():
         art[key]='data:image/webp;base64,'+base64.b64encode(data.getvalue()).decode()
     add('castle','res/portrait-castle-01.png',size=(400,400))
     add('wheel','res/portrait-wheel-01.png')
+    add('roulette','res/portrait-ui-05.png',size=(720,240))
     add('turret','res/castle_cannon_v2-atlas.png',(21,12,363,256),size=(128,128))
     add('night','res/portrait-night.png',size=(960,320))
     add('rail','res/portrait-rail-stone.png')

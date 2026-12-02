@@ -31,6 +31,11 @@ def main():
         assert abs(scene['width']-body['width'])<2
         assert controls['y']>=scene['y']+scene['height']-1 and side['y']>=controls['y']-1
         assert not app.locator('.pc-nav').is_visible()
+        assert app.locator('.pc-tray .pc-machine').is_visible()
+        assert app.locator('.pc-tray span').count()==3
+        machine=app.locator('.pc-tray').bounding_box()
+        assert machine['width']>=300 and machine['height']>=100
+        assert app.locator('.pc-tray').evaluate("e=>e.classList.contains('rolling')")
         app.screenshot(path=str(dest/'pc-stage.png'))
         app.locator('[data-mode="보스레이드"]').first.click();app.screenshot(path=str(dest/'pc-raid.png'))
         app.locator('[data-mode="공성전"]').first.click();app.screenshot(path=str(dest/'pc-siege.png'))
@@ -40,6 +45,9 @@ def main():
         second.locator('[data-mode="일반 전투"]').first.click()
         assert not second.locator('.pc-under-grid').is_visible()
         assert second.locator('.pc-side .pc-card').count()==16
+        assert second.locator('.pc-tray .pc-machine').is_visible()
+        assert second.locator('.pc-tray span').count()==3
+        assert second.locator('[data-command="attack"]').bounding_box()['y']<second.bounding_box()['y']+second.bounding_box()['height']
         second.screenshot(path=str(dest/'pc-stage-right-grid.png'))
         # Compact conversation width must reflow instead of shrinking a 1280px screenshot.
         page.locator('iframe').evaluate("e=>e.style.width='360px'")
