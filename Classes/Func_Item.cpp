@@ -1501,46 +1501,20 @@ int MergeItemsBest(void)
 
 int MergeItems(bool doMerge)
 {
-	int done = 0;
-	bool again = true;
-
-	//한 번 합치면 그 결과가 또 재료가 될 수 있다(일반 아홉 점 -> 고급 셋
-	//-> 희귀 하나). 더 합칠 것이 없을 때까지 돈다.
-	while (again) {
-		again = false;
-
-		for (int i = 0; i < GetMaxInven(); i++) {
-			ITEM* head = &robin.inven[i];
-			int found[6];const int needed=EquipmentMergeRequired(head);
-			int cnt = 0;
-
-			if (!ItemMergeUsable(head))
-				continue;
-
-			found[cnt++] = i;
-
-			for (int k = i + 1; k < GetMaxInven() && cnt < needed; k++) {
-				const ITEM* it = &robin.inven[k];
-
-				if (it->type != head->type || it->detail != head->detail
-					|| it->grade != head->grade)
-					continue;
-
-				if (!ItemMergeUsable(it))
-					continue;
-
-				found[cnt++] = k;
-			}
-
-			if (cnt < needed)
-				continue;
-
-            const long long price=EquipmentMergeGold(head);
-            const int mithril=EquipmentMergeMaterial(head,0),orichalcum=EquipmentMergeMaterial(head,1),proof=EquipmentMergeMaterial(head,2);
-            if(robin.gold<price||GetItemCount(ITEM_IRON,5,0)<mithril||GetItemCount(ITEM_IRON,6,0)<orichalcum||GetItemCount(ITEM_ESSENCE,18,0)<proof)continue;
-            ++done;if(!doMerge)return done;
-            if(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)return 0;
-            robin.gold-=price;ConsumeMergeMaterial(ITEM_IRON,5,mithril);ConsumeMergeMaterial(ITEM_IRON,6,orichalcum);ConsumeMergeMaterial(ITEM_ESSENCE,18,proof);
+ const auto plan=BuildEquipmentMergePlan();
+ if(!plan.ready)return 0;
+ if(!doMerge)return 1;
+ if(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)return 0;
+ int done=0;
+ for(const auto& operation:plan.steps){
+  ITEM* head=&robin.inven[operation.indices.front()];
+  const int needed=(int)operation.indices.size();int found[6];
+  for(int k=0;k<needed;++k)found[k]=operation.indices[k];
+  robin.gold-=operation.gold;
+  ConsumeMergeMaterial(ITEM_IRON,5,operation.materials[0]);
+  ConsumeMergeMaterial(ITEM_IRON,6,operation.materials[1]);
+  ConsumeMergeMaterial(ITEM_ESSENCE,18,operation.materials[2]);
+  ++done;
 
 			//재료를 비우고, 첫 칸에 한 등급 위를 새로 만든다.
 			const int type = head->type;
@@ -1603,27 +1577,39 @@ int MergeItems(bool doMerge)
 				if (refreshed[h] && ao[h].type >= ROBIN && ao[h].type < TOTALCHAR)
 					RefreshStat(&ao[h]);
 
-			again = true;
-			break;
-		}
 	}
 
 	if(doMerge&&done)SaveGame();
 	return done;
 }
 
-int EquipmentMergePreview(long long& gold){
- std::vector<ITEM> items(GetMaxInven());for(int i=0;i<(int)items.size();++i)items[i]=robin.inven[i];gold=0;int done=0;
+EquipmentMergePlan BuildEquipmentMergePlan(){
+ EquipmentMergePlan plan;plan.fingerprint=1469598103934665603ULL;
+ const auto hash=[&](long long value){plan.fingerprint^=(unsigned long long)value;plan.fingerprint*=1099511628211ULL;};
+ std::vector<ITEM> items(GetMaxInven());for(int i=0;i<(int)items.size();++i){items[i]=robin.inven[i];const auto& it=items[i];hash(it.type);hash(it.detail);hash(it.grade);hash(it.id);hash(it.lv);hash(it.cooldown);hash(it.locked);hash(it.count);}
  int materials[3]={GetItemCount(ITEM_IRON,5,0),GetItemCount(ITEM_IRON,6,0),GetItemCount(ITEM_ESSENCE,18,0)};
- bool again=true;while(again){again=false;for(int i=0;i<(int)items.size();++i){auto& head=items[i];if(!ItemMergeUsable(&head))continue;
-  const int needed=EquipmentMergeRequired(&head);std::vector<int> found;
-  for(int j=i;j<(int)items.size()&&(int)found.size()<needed;++j)if(items[j].type==head.type&&items[j].detail==head.detail&&items[j].grade==head.grade&&ItemMergeUsable(&items[j]))found.push_back(j);
-  if((int)found.size()<needed)continue;const auto cost=EquipmentMergeGold(&head);if(cost>robin.gold-gold)continue;
-  int require[3];bool available=true;for(int m=0;m<3;++m){require[m]=EquipmentMergeMaterial(&head,m);available=available&&materials[m]>=require[m];}if(!available)continue;
-  for(int m=0;m<3;++m)materials[m]-=require[m];gold+=cost;++done;
-  const int next=EquipmentMergeTarget(&head);for(int n=1;n<needed;++n)items[found[n]].type=EMPTY;head.detail=next;head.grade=0;again=true;break;
- }}return done;
+ hash(robin.gold);for(int n:materials)hash(n);
+ EquipmentMergeStep blocked;bool hasBlocked=false,again=true;
+ while(again){again=false;for(int i=0;i<(int)items.size();++i){auto& head=items[i];if(!ItemMergeUsable(&head))continue;
+  const int needed=EquipmentMergeRequired(&head);EquipmentMergeStep step;
+  for(int j=i;j<(int)items.size()&&(int)step.indices.size()<needed;++j)if(items[j].type==head.type&&items[j].detail==head.detail&&items[j].grade==head.grade&&ItemMergeUsable(&items[j])){step.indices.push_back(j);step.inputs.push_back(items[j]);}
+  if((int)step.indices.size()<needed)continue;
+  step.gold=EquipmentMergeGold(&head);step.output=head;step.output.detail=EquipmentMergeTarget(&head);step.output.grade=0;step.output.count=1;step.output.lv=Max(1,(int)head.lv);
+  for(const auto& it:step.inputs)step.output.cooldown=Max(step.output.cooldown,it.cooldown);
+  bool available=step.gold<=robin.gold-plan.gold;
+  for(int m=0;m<3;++m){step.materials[m]=EquipmentMergeMaterial(&head,m);available=available&&materials[m]>=step.materials[m];}
+  if(!available){if(!hasBlocked){blocked=step;hasBlocked=true;}continue;}
+  for(int m=0;m<3;++m){materials[m]-=step.materials[m];plan.materials[m]+=step.materials[m];}
+  plan.gold+=step.gold;plan.steps.push_back(step);
+  for(int n=1;n<needed;++n)items[step.indices[n]].type=EMPTY;
+  head=step.output;again=true;break;
+ }}
+ plan.ready=!plan.steps.empty();
+ // Even an unaffordable recipe explains which cards and resources are needed.
+ if(!plan.ready&&hasBlocked){plan.steps.push_back(blocked);plan.gold=blocked.gold;for(int m=0;m<3;++m)plan.materials[m]=blocked.materials[m];}
+ return plan;
 }
+int EquipmentMergePreview(long long& gold){const auto plan=BuildEquipmentMergePlan();gold=plan.ready?plan.gold:0;return plan.ready?(int)plan.steps.size():0;}
 
 //---- 일반 등급 일괄 판매 ----
 //

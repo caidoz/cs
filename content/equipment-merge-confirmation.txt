@@ -1,0 +1,28 @@
+Batch equipment merge confirmation (2026-12-02)
+
+The popup uses RetroUi::Dialog and DrawUiPopupFrame. Its only dismissal is the
+standard red X through DrawUiButton's PopupClose adapter. One confirmation
+button remains below a fixed full-width cost bar.
+
+Every row shows the physical source cards and the resulting card in execution
+order, using DrawItemCard and the original rarity backgrounds. Results may feed
+later rows. Sources with different hammer enhancement retain their separate
+labels; the result preserves the maximum enhancement of its consumed cards.
+Dragging scrolls these recipes without moving or selecting the inventory behind.
+
+BuildEquipmentMergePlan drives both preview and MergeItems. It selects the same
+funded sequential recipes, retains their physical inventory indices, sums gold
+and actual promotion materials (existing ITEM_IRON details 5/6 and ITEM_ESSENCE
+detail 18), and never spends during preview. Same-star merges use no promotion
+materials, so those zero-cost categories are omitted from the cost bar.
+
+If cards exist but resources are insufficient, the first blocked recipe still
+shows its cards and real costs, with shortages in red and confirmation disabled.
+No matching cards produces an explicit empty state. A fingerprint of physical
+cards and available resources catches changes while the popup is open and
+requires a fresh confirmation before spending. Closing never consumes anything.
+
+Native validation: tools/lobby/verify_equipment_merge.py at 850/1408 checks all
+three real material totals, list-only drag, actual X input, cancellation without
+spending, stale re-quote, every resulting physical card, exact gold/material
+debit, retained enhancement, duplicate confirmation, empty and blocked states.

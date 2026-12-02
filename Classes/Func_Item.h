@@ -37,6 +37,21 @@ int EquipmentMergeTarget(const ITEM*);
 int EquipmentMergeRequired(const ITEM*);
 long long EquipmentMergeGold(const ITEM*);
 int EquipmentMergeMaterial(const ITEM*,int);
+struct EquipmentMergeStep {
+ std::vector<int> indices;
+ std::vector<ITEM> inputs;
+ ITEM output={};
+ long long gold=0;
+ int materials[3]={};
+};
+struct EquipmentMergePlan {
+ std::vector<EquipmentMergeStep> steps;
+ long long gold=0;
+ int materials[3]={};
+ unsigned long long fingerprint=0;
+ bool ready=false;
+};
+EquipmentMergePlan BuildEquipmentMergePlan();
 int EquipmentMergePreview(long long& gold);
 int CastleEffectiveRoomBonus(const CastleMenuModel::Progress&,int,int);
 int CastleEffectiveCrewBonus(const CastleMenuModel::Progress&,int,int);
@@ -44,7 +59,7 @@ void CastleRepairUpdate();
 bool CastleReceiveInvasion(long long result,bool defended);
 bool CastleStartRepair(int part);
 bool CastleRepairBusy();
-int MergeItems(bool doMerge);		//같은 장비 셋을 한 등급 위로
+int MergeItems(bool doMerge);		//Execute the same funded recipe plan shown in the confirmation.
 int MergeItemsBest(void);		//가장 많이 모인 같은 장비가 몇 점인가
 extern bool gInvenFullNotice;		//가방이 차서 못 받은 것이 있다
 int GetHeroCnt(void);

@@ -2,8 +2,9 @@
 namespace EquipmentV2 {
 static int heroOffset=0;static long long storyFocusId=0;
 static bool mergeOpen=false;
-static long long mergeGold=0;
-static int mergeCount=0;
+static EquipmentMergePlan mergePlan;
+static int mergeScroll=0,mergeLimit=0;
+static bool mergeChanged=false;
 static int Bottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int Top(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int PreviewHeight(){return Min(420,Max(250,(Top()-16)/2));}
@@ -52,24 +53,27 @@ static void HeroStrip(){
 }
 }
 
+#include "EquipmentMergeModal.inc"
 void EquipmentMenuFocusItem(long long id){EquipmentV2::storyFocusId=id;}
 int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
 bool EquipmentMenuV2MergeCommand(int cmd){
  using namespace EquipmentV2;
  if(curMenu!=MENU_COLLECTIONS||menuDepth!=0||IsTutorialPlaying())return false;
- if(cmd==TOUCH_FUNC_EQUIPTAB_MERGE){mergeCount=EquipmentMergePreview(mergeGold);mergeOpen=true;return true;}
+ if(cmd==TOUCH_FUNC_EQUIPTAB_MERGE){mergePlan=BuildEquipmentMergePlan();mergeScroll=0;mergeChanged=false;mergeOpen=true;return true;}
  if(!mergeOpen)return false;
  if(cmd==1900000300){mergeOpen=false;return true;}
  if(cmd==1900000301){
-  long long price=0;const int count=EquipmentMergePreview(price);
-  if(price!=mergeGold||count!=mergeCount){mergeGold=price;mergeCount=count;return true;}
-  if(count>0&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){mergeOpen=false;PlayMusic(MergeItems(true)>0?M_CARDSPLIT:M_ERROR);}return true;
+  const auto fresh=BuildEquipmentMergePlan();
+  if(fresh.fingerprint!=mergePlan.fingerprint){mergePlan=fresh;mergeScroll=0;mergeChanged=true;return true;}
+  if(fresh.ready&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){mergeOpen=false;const int count=MergeItems(true);UiAttentionInvalidate();PlayMusic(count>0?M_CARDSPLIT:M_ERROR);}return true;
  }return true;
 }
 
 bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int previousY)
 {
- if(curMenu!=MENU_COLLECTIONS || menuDepth!=0 || gTouchRectLocked || IsTutorialPlaying()) return false;
+ if(curMenu!=MENU_COLLECTIONS || menuDepth!=0 || IsTutorialPlaying()) return false;
+ if(EquipmentV2::mergeOpen){const auto list=EquipmentV2::MergeList();if(startX>=list.x&&startX<=list.x+list.w&&startY<=list.top&&startY>=list.top-list.h){EquipmentV2::mergeScroll=Max(0,Min(EquipmentV2::mergeLimit,EquipmentV2::mergeScroll+previousY-y));scDir=SCROLL_VERTICAL;scAccelY=0;}return true;}
+ if(gTouchRectLocked)return false;
  if(curEquipTab==EQUIPTAB_CODEX)return false; // Keep the codex's own filters and scrolling.
  if(Abs(startX-x)<8 && Abs(startY-y)<8 && scDir==SCROLL_NOTHING) return true;
  if(startY<=EquipmentV2::HeroY() && startY>=EquipmentV2::HeroY()-76){
@@ -201,12 +205,7 @@ static void EquipmentMenuV2Draw()
    SetSpotlight(sEquipBtnX+sEquipBtnW/2,sEquipBtnY-sEquipBtnH/2,sEquipBtnH,sEquipBtnH*1.6f,0.25f);
   }
  }
- if(mergeOpen&&menuDepth==0){
-  ResetRectPoint();ScreenDarken(SCREENDARKEN);char body[128];snprintf(body,sizeof(body),"합성 %d건 · 총 %lld 골드",mergeCount,mergeGold);
-  const char* labels[]={"취소","합성 확정"};const int commands[]={1900000300,1900000301},fills[]={0x229ACF,0x72BB27};
-  const bool enabled[]={true,mergeCount>0&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)};
-  DrawUiDialog("일괄 합성",body,mergeCount?"해당 카드와 승급 재료 소모 · 해머 강화 유지":"같은 카드 수량·골드·승급 재료를 확인하세요",2,labels,commands,fills,enabled);gTouchRectLocked=true;
- }
+ if(mergeOpen&&menuDepth==0){DrawMergeModal();gTouchRectLocked=true;}
 }
 
 bool EquipmentMenuV2ReviewChecks()
@@ -254,3 +253,5 @@ bool EquipmentMenuV2ReviewEquipping()
  delete saved;curHero=oldHero;menuDepth=oldDepth;systemKey=oldKey;
  return ok;
 }
+
+#include "EquipmentMergeReview.inc"

@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-02): batch equipment merge confirmation shows the exact sequential source cards and result cards, with a fixed full-width cost bar immediately above one confirmation button. Sum gold and the existing promotion materials across all steps; show only actual costs, never example/invented materials. Keep recipes scrollable independently of the equipment list. Use the shared red popup X as the only dismissal, and re-quote changed inventory before spending. Preview and execution must use the same merge plan, including chained results and retained hammer enhancement.
+
 - Product banner correction (2026-12-02): starter and hero-growth banners are complete authored 512x128 painted pixel illustrations, with a large readable character and a coherent merchandise haul against a quiet backdrop. Do not rebuild them from a tiny standing sprite, repeated currency icons or a procedural room. Keep exact reward types/counts below the illustration via shared reward cards. Diana retains two pistols and her held doll with two arms; Max retains his boomerang. Product artwork must not invent rewards or use purple premium currency.
 
 - User direction (2026-12-02): the opening camp cast is only the selected hero and the actual minister Sebastian NPC (`NPC_SEBASTIAN` / `CMF_NPC_SEBASTIAN`, C93). Hide owned companions both outdoors and inside the castle until the opening battle begins. Do not substitute the combat companion named Sebastian, grant the NPC to inventory, or delete owned companions. Existing combat-card deployments and normal post-opening lobby population remain inventory-driven.
