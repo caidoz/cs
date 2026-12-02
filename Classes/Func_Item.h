@@ -65,6 +65,11 @@ extern bool gInvenFullNotice;		//가방이 차서 못 받은 것이 있다
 int GetHeroCnt(void);
 int GetHeroIdx(int type);
 bool IsGetHero(int type);
+void HeroFragmentsEnsure();
+int HeroFragmentCount(int hero);
+int HeroFragmentRequired(int hero);
+bool GrantHeroFragments(int hero,int count,bool persist=true);
+bool HeroFragmentsNativeReview();
 int GetItemName(int, int, int);
 int GetItemIcon(int, int, int);
 int GetItemIronPrice(ITEM *);

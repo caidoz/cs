@@ -772,6 +772,8 @@ typedef struct _robin {
 	int railStory=0; // Zero schedules the new opening on the next lobby entry.
 	long long railStoryGear=0;
 	int railStoryRoomLevel=0;
+	int heroFragments[3]={};
+	int heroFragmentVersion=0;
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -865,7 +867,9 @@ typedef struct _robin {
 			castleRepair,
 			railStory,
 			railStoryGear,
-			railStoryRoomLevel
+			railStoryRoomLevel,
+			heroFragments,
+			heroFragmentVersion
 		);
 	}
 } ROBINDATA;

@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Locked hero tiles show actual fragments owned / 100 instead of 미해금. Gunner and Boomerang Hunter unlock automatically at 100 fragments; account level no longer unlocks them after migration. Preserve heroes unlocked under the prior level rule. Keep fragment state in account saves and player_flag kind 15. Use `GrantHeroFragments` for future reward grants; do not invent acquisition sources without product direction. Hero tiles reserve enough portrait/name spacing for 부메랑헌터 on one line.
+
 - Hero display names are 검사 / 거너 / 부메랑헌터. Use `HeroDisplayName` / `HeroNames.h` for UI and product titles; do not add per-screen name arrays. Old personal names must not reappear in displayed strings. Preserve internal character/save/store IDs. Fit the longer hunter name inside its hero tile.
 
 - User direction (2026-12-02): batch equipment merge confirmation shows the exact sequential source cards and result cards, with a fixed full-width cost bar immediately above one confirmation button. Sum gold and the existing promotion materials across all steps; show only actual costs, never example/invented materials. Keep recipes scrollable independently of the equipment list. Use the shared red popup X as the only dismissal, and re-quote changed inventory before spending. Preview and execution must use the same merge plan, including chained results and retained hammer enhancement.

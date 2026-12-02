@@ -11,7 +11,8 @@ static int PreviewHeight(){return Min(420,Max(250,(Top()-16)/2));}
 static int ListTop(){return Top()-PreviewHeight()-124;}
 static int HeroY(){return Top()-58;}
 static int DisplayCastle(){const int preview=LobbyCastleDebugCastle();return Max(0,Min(9,preview>=0?preview:(int)robin.castle));}
-static int HeroMax(int count){return Max(0,count*184-(DX-32));}
+static int HeroWidth(){return Max(190,(DX-68)/3);}
+static int HeroMax(int count){return Max(0,count*(HeroWidth()+10)-10-(DX-48));}
 static int OwnedIndex(const ITEM& it){
  if(it.id)for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==it.type&&robin.inven[n].id==it.id)return n;
  return GetInvenIdx(it.type,it.detail,it.grade);
@@ -36,17 +37,17 @@ static void HeroStrip(){
  for(int h=0;h<TOTALCHAR;++h){
   //안 깨운 히어로는 자리를 안 차지한다. 상점의 줄 고르기와 같은 규칙이다.
   const bool unlocked=IsGetHero(h);
-  const int x=24+shown*184-heroOffset;
+  const int x=24+shown*(HeroWidth()+10)-heroOffset;
   ++shown;
-  DrawPixelPanel(x,HeroY(),174,72,h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
+  DrawPixelPanel(x,HeroY(),HeroWidth(),72,h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
   OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=h;
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
-  DrawPlayer(&portrait,0,x+44,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
-  SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+125,HeroY()-26,86,24,.78f,CENTER,false);
-  if(!unlocked){SetFontColor(0xAAC1C2);DrawTextStrSystem(u8"\uBBF8\uD574\uAE08",x+82,HeroY()-48,.5f,LEFT,false);}
-  if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),174,72,TOUCH_FUNC_SELECT_HERO+h);
-  DrawUiRedDot(x+165,HeroY()-9,unlocked&&UiHeroHasAttention(h));
+  DrawPlayer(&portrait,0,x+32,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
+  SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-26,HeroWidth()-72,24,.72f,CENTER,false);
+  if(!unlocked){char fragments[64];std::snprintf(fragments,sizeof(fragments),u8"\uC870\uAC01 %d/%d",HeroFragmentCount(h),HeroFragmentRequired(h));SetFontColor(0xAAC1C2);FittedTextStrSolid(fragments,x+64+(HeroWidth()-72)/2,HeroY()-49,HeroWidth()-72,20,.52f,CENTER,false);}
+  if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
+  DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
  UnSectionClip(false);
 }

@@ -308,6 +308,9 @@ static void NetBuildDump(std::string& out)
 	//---- player_flag ----
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
+ HeroFragmentsEnsure();
+ PutNum(gNetUserId);PutNum(15);PutNum(0);PutNum(robin.heroFragmentVersion);RowEnd();
+ for(int n=0;n<12;++n){PutNum(gNetUserId);PutNum(15);PutNum(n+1);PutNum(((unsigned int)robin.heroFragments[n/4]>>(8*(n%4)))&255);RowEnd();}
  PutNum(gNetUserId);PutNum(14);PutNum(0);PutNum(robin.railStory);RowEnd();
  for(int n=0;n<8;++n){PutNum(gNetUserId);PutNum(14);PutNum(n+1);PutNum(((unsigned long long)robin.railStoryGear>>(n*8))&255);RowEnd();}
  PutNum(gNetUserId);PutNum(14);PutNum(9);PutNum(robin.railStoryRoomLevel);RowEnd();
@@ -880,7 +883,7 @@ static void NetApplyDump(NetTableMap& tables)
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
 	robin.castleProgress=CastleMenuModel::Progress();
- robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;
+ robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;memset(robin.heroFragments,0,sizeof(robin.heroFragments));robin.heroFragmentVersion=0;
 	NetTableMap::iterator it;
 	size_t r;
 	int i, j;
@@ -954,7 +957,8 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
-			case 14: if(idx==9&&val>=0&&val<=5)robin.railStoryRoomLevel=val;else if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
+			case 15: if(idx==0&&val==1)robin.heroFragmentVersion=1;else if(idx>=1&&idx<=12&&val>=0&&val<=255)robin.heroFragments[(idx-1)/4]|=(unsigned int)val<<(8*((idx-1)%4));break;
+            case 14: if(idx==9&&val>=0&&val<=5)robin.railStoryRoomLevel=val;else if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
 			case 13: if(idx<(int)sizeof(robin.castleRepair)&&val>=0&&val<=255)((unsigned char*)&robin.castleRepair)[idx]=(unsigned char)val;break;
 			case 12: if(idx<128&&val>=0&&val<=255)robin.progression[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 11: if(idx<12&&val>=0&&val<=255)robin.dailySupplyClaimDay[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
@@ -1449,10 +1453,10 @@ bool NetDailySupplySelfTest(void){
  robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
 }
 bool NetCastleRepairRoundtripSelfTest(){
- const auto expected=robin.castleRepair;const auto gold=robin.gold;
+ const auto expected=robin.castleRepair;const auto gold=robin.gold;HeroFragmentsEnsure();const int fragmentVersion=robin.heroFragmentVersion;int fragments[3];memcpy(fragments,robin.heroFragments,sizeof(fragments));
  std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,rev=0;
  if(!NetParseDump(dump,tables,&user,&rev))return false;
- NetApplyDump(tables);return memcmp(&expected,&robin.castleRepair,sizeof(expected))==0&&gold==robin.gold;
+ NetApplyDump(tables);return memcmp(&expected,&robin.castleRepair,sizeof(expected))==0&&gold==robin.gold&&fragmentVersion==robin.heroFragmentVersion&&memcmp(fragments,robin.heroFragments,sizeof(fragments))==0;
 }
 bool NetCastleProtocolSelfTest(void)
 {

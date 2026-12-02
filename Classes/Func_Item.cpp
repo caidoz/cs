@@ -2144,16 +2144,27 @@ int GetHeroIdx(int type)
 //
 //동료 스킬로 부르는 소환은 이 검사를 타지 않는다. 그쪽은 ao[SOLDIER] 칸에
 //따로 세우므로(Func_Movement 의 SUMMONHERO) 여기와 상관이 없다.
-bool IsGetHero(int type)
-{
-	//if (type != MAXX)
-	//	return true;
-#ifdef GAMEDEBUG
-	//return true;
-#endif
-	if (robin.lv < getHeroLv[type])
-		return false;
-	return true;
+void HeroFragmentsEnsure(){
+ if(robin.heroFragmentVersion==1)return;
+ for(int h=0;h<3;++h){
+  robin.heroFragments[h]=Max(0,robin.heroFragments[h]);
+  if(h==ROBIN||robin.lv>=getHeroLv[h])robin.heroFragments[h]=Max(100,robin.heroFragments[h]);
+ }
+ robin.heroFragmentVersion=1;
+}
+int HeroFragmentRequired(int hero){return hero>=0&&hero<3?100:0;}
+int HeroFragmentCount(int hero){HeroFragmentsEnsure();return hero>=0&&hero<3?robin.heroFragments[hero]:0;}
+bool IsGetHero(int type){
+ HeroFragmentsEnsure();
+ return type>=0&&type<3&&(type==ROBIN||HeroFragmentCount(type)>=HeroFragmentRequired(type));
+}
+bool GrantHeroFragments(int hero,int count,bool persist){
+ if(hero<=ROBIN||hero>=3||count<=0)return false;
+ HeroFragmentsEnsure();
+ if(count>1000000000-robin.heroFragments[hero])return false;
+ robin.heroFragments[hero]+=count;UiAttentionInvalidate();
+ if(persist)SaveGame();
+ return true;
 }
 
 int GetItemName(int type, int detail, int grade)
@@ -4589,3 +4600,5 @@ void ResurrectionEffect(OBJECT* pObj)
 	pObj->dead = false;
 	pObj->O2 = OXYGEN;
 }
+
+#include "HeroFragmentsReview.inc"

@@ -6131,9 +6131,9 @@ bool MergeRouletteEntryChoiceReview(int step){
         const int selected=curHero;
         tap(entryChoiceBox(5));
         const bool locked=IsGetHero(DIANA)?curHero==DIANA:curHero==selected;
-        const int level=robin.lv;robin.lv=std::max(getHeroLv[DIANA],level);
+        const int fragments=HeroFragmentCount(DIANA);GrantHeroFragments(DIANA,Max(1,100-fragments),false);
         tap(entryChoiceBox(5));const bool switched=curHero==DIANA;
-        tap(entryChoiceBox(4));robin.lv=level;
+        tap(entryChoiceBox(4));robin.heroFragments[DIANA]=fragments;
         return entryChoiceOpen&&!active&&robin.heart==20&&locked&&switched&&curHero==ROBIN;
     }
     if(step==1){robin.mergeRouletteRun[0]=0;tap(entryChoiceBox(3));return !entryChoiceOpen&&!active&&robin.heart==20;}
