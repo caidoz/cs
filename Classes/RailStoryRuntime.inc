@@ -6,6 +6,8 @@ static std::chrono::steady_clock::time_point entered;
 static std::chrono::steady_clock::time_point openingEntered;
 static bool openingStarted=false;
 static bool openingFromTitle=false;
+static int openingTicks=0;
+static constexpr float OpeningArrival=14.f,OpeningCamp=19.5f;
 static constexpr bool ShowOpeningControls=false;
 static Box nextBox={0,0,0,0},skipBox={0,0,0,0};
 static bool enabled(){return getenv("CS_RAIL_STORY_REVIEW")||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_TUTORIAL_REVIEW"));}
@@ -56,11 +58,38 @@ static void words(const char** title,const char** text){
  default:*title=u8"다음 역을 향해";*text=u8"준비가 되셨습니다, 성주님.\n동료들과 레일 너머로 가시지요.";break;
  }
 }
+static void disembark(const Layout& l,float age){
+ const float s=l.scale,foot=l.ground+20*s,fireX=campFirePosition(l);
+ const Box gate=campGateBox(l);const float doorX=gate.x+gate.w*.5f,doorFoot=gate.y-gate.h;
+ const float open=BaseCamp::ease(age,14.f,14.65f)*(1.f-BaseCamp::ease(age,18.5f,19.2f));
+ drawCampGateBack(gate,1);
+ const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
+ for(int actor=0;actor<2;++actor){
+  const float start=14.65f+actor*.8f,p=std::max(0.f,std::min(1.f,(age-start)/2.9f));
+  if(p<=0)continue;
+  const float destination=actor?fireX+64*s:campOutsidePositionAt(l,0,0);
+  const CampBoard b=campBoard(1.f-p,destination,foot,doorX,doorFoot,s);
+  if(b.gate){clipX=std::max(cx,gate.x);clipX2=std::min(cx2,gate.x+gate.w);clipY=std::min(cy,gate.y);clipY2=std::max(cy2,gate.y-gate.h);}
+  SetAlpha((int)(32*b.alpha));
+  if(!actor)campHeroSprite(b.x,b.y,88*s*b.size,false,p<1?RIGHT:(b.x<fireX?RIGHT:LEFT),b.ground,p<1);
+  else {
+   const int cmf=CMF_NPC_SEBASTIAN;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+   const auto* bounds=cmfMotionImgSize[cmf]+SEBASTIAN_NEUTRAL*4;
+   DrawCmfDetailShadow(cmf,SEBASTIAN_NEUTRAL,(int)b.x,(int)b.y,p<1?RIGHT:LEFT,63*s*b.size/std::max(1,(int)bounds[3]));
+  }
+  clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;SetAlpha(32);
+ }
+ drawCampGateDoors(gate,1,open);
+ const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);const float z=63*s/64.f;
+ turretPart(img,0,41,64,23,{(int)(fireX-32*z),(int)(foot-10*s+23*z),(int)(64*z),(int)(23*z)});
+ DrawLobbyCampFire(fireX,foot-10*s,s,ticks/60.f,true);
+}
 static bool introDraw(){
  if(!live()||!intro(robin.railStory)||drawHandle!=MD_LOBBY)return false;
- if(!openingStarted){openingStarted=true;openingFromTitle=titleLobbyClock>=0;titleLobbyClock=-1;openingEntered=std::chrono::steady_clock::now();configure();portraitCameraY=0;starterInteriorReveal=0;}
+ if(!openingStarted){openingStarted=true;openingTicks=ticks;openingFromTitle=titleLobbyClock>=0;titleLobbyClock=-1;openingEntered=std::chrono::steady_clock::now();configure();portraitCameraY=0;starterInteriorReveal=0;}
  const float age=std::chrono::duration<float>(std::chrono::steady_clock::now()-openingEntered).count();
- const float t=std::min(1.f,age/14.f),arrival=1.f-std::pow(1.f-t,1.4f);
+ ticks=openingTicks+(int)(age*60.f);
+ const float t=std::min(1.f,age/OpeningArrival),arrival=1.f-std::pow(1.f-t,1.4f);
  run.stage=std::max(0,std::min(18,(int)robin.castle));
  castleScrollSeconds=arrival*140.f/110.f;
  ResetRectPoint();SetAlpha(32);SetColor(0);
@@ -69,7 +98,7 @@ static bool introDraw(){
  // Use the campsite renderer and its exact parked bounds, rather than a thumbnail.
  uiSceneMotionX=-(hull.x+hull.w+24*l.scale)*(1.f-arrival);
  drawCastleHull(l,false);drawCastleCannon(l,run.stage,false);uiSceneMotionX=previousX;
- if(age>=14.f)drawPortraitLobbyCamp(l);
+ if(age>=OpeningArrival)disembark(l,age);
  UnSectionClip(false);
  if(age<.7f){SetAlpha((int)(32*(1.f-age/.7f)));MemRect(0,DY,DX,DY,0);SetAlpha(32);}
  if(openingFromTitle&&age<.6f){titleLobbyClock=age;DrawTitleLobbyDeparture();titleLobbyClock=-1;}
@@ -80,7 +109,9 @@ static void update(){
   closeMenu();LoadoutSetOpen(false);set(Ruins);return;
  }
  if(!live())return;const int s=robin.railStory;
- if(intro(s)&&shown==s&&std::chrono::duration<float>(std::chrono::steady_clock::now()-entered).count()>=5.f){set(next(s));return;}
+ if(intro(s)&&shown==s&&std::chrono::duration<float>(std::chrono::steady_clock::now()-entered).count()>=5.f){
+  if(s!=Evening||std::chrono::duration<float>(std::chrono::steady_clock::now()-openingEntered).count()>=OpeningCamp)set(next(s));return;
+ }
  if(s==Battle){if(gCastleTutorialStep>=CastleTutorial::Done&&!MergeRouletteActive()&&!RewardPopup::open())set(AfterBattle);return;}
  if(s==Equipment&&popUpCnt>0&&curMenu==MENU_COLLECTIONS)set(EquipmentCard);
  else if(s==EquipmentCard&&popUpCnt>0&&curMenu==MENU_COLLECTIONS&&menuDepth==1&&menuItem==gear())set(Equip);
