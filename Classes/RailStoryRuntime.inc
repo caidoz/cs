@@ -3,6 +3,9 @@ namespace RailStory {
 using namespace RailStoryModel;
 static int shown=-1,finger=-1,held=0;static bool passing=false;
 static std::chrono::steady_clock::time_point entered;
+static std::chrono::steady_clock::time_point openingEntered;
+static bool openingStarted=false;
+static constexpr bool ShowOpeningControls=false;
 static Box nextBox={0,0,0,0},skipBox={0,0,0,0};
 static bool enabled(){return getenv("CS_RAIL_STORY_REVIEW")||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_TUTORIAL_REVIEW"));}
 static bool live(){return enabled()&&RailStoryModel::active(robin.railStory);}
@@ -11,6 +14,7 @@ static int gear(){for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&
 static bool worn(){if(!robin.railStoryGear)return false;for(int s=0;s<TOTALEQUIP;++s)if(ao[PLAYER].equip[s].id==robin.railStoryGear)return true;return false;}
 static void set(int step){
  if(robin.railStory==step)return;
+ if(step==Ruins)openingStarted=false;
  if(step==Battle&&gCastleTutorialStep>=CastleTutorial::Done){
   // A returning player's unfinished run takes priority over replaying a lesson.
   Run saved;const bool pending=saved.decode(robin.mergeRouletteRun)&&!saved.lost&&!saved.choosing;
@@ -53,9 +57,19 @@ static void words(const char** title,const char** text){
 }
 static bool introDraw(){
  if(!live()||!intro(robin.railStory)||drawHandle!=MD_LOBBY)return false;
+ if(!openingStarted){openingStarted=true;openingEntered=std::chrono::steady_clock::now();}
+ const float age=std::chrono::duration<float>(std::chrono::steady_clock::now()-openingEntered).count();
+ const float t=std::min(1.f,age/14.f),arrival=1.f-std::pow(1.f-t,1.4f);
+ const float savedScroll=castleScrollSeconds;
+ castleScrollSeconds=age*.065f;
  ResetRectPoint();SetAlpha(32);SetColor(0);portraitNight((int)(DY*.22f));
+ castleScrollSeconds=savedScroll;
  SetAlpha(32);const float scale=DX/640.f;const int height=(int)(180*scale);
- DrawOriginalCastlePreview(0,DX/2-(int)(110*scale),(int)(DY*.22f)+height+(int)(8*scale),(int)(220*scale),height,true);
+ const int width=(int)(220*scale),destination=DX/2-width/2;
+ const int x=(int)(DX+(24*scale)-(DX+24*scale-destination)*arrival);
+ // Preview bounds' lower edge is the wheel contact plane, not the hull floor.
+ drawPortraitCastlePreview(0,{x,portraitRailGround+height,width,height},
+  DX+24*scale-x-age*7.15f*scale,true);
  return true;
 }
 static void update(){
@@ -63,6 +77,7 @@ static void update(){
   closeMenu();LoadoutSetOpen(false);set(Ruins);titleLobbyClock=-1;return;
  }
  if(!live())return;const int s=robin.railStory;
+ if(intro(s)&&shown==s&&std::chrono::duration<float>(std::chrono::steady_clock::now()-entered).count()>=5.f){set(next(s));return;}
  if(s==Battle){if(gCastleTutorialStep>=CastleTutorial::Done&&!MergeRouletteActive()&&!RewardPopup::open())set(AfterBattle);return;}
  if(s==Equipment&&popUpCnt>0&&curMenu==MENU_COLLECTIONS)set(EquipmentCard);
  else if(s==EquipmentCard&&popUpCnt>0&&curMenu==MENU_COLLECTIONS&&menuDepth==1&&menuItem==gear())set(Equip);
@@ -97,8 +112,10 @@ static void draw(){
   int rects[2][4]={{focus.x,focus.y,focus.w,focus.h},{}};const int hand[]={focus.x+focus.w/2,focus.y-focus.h/2};
   CastleModeGuideDraw(rects,focus.w>0?1:0,title,text,camp(robin.railStory)?robin.railStory-Camp:robin.railStory-AfterBattle,camp(robin.railStory)?3:Complete-AfterBattle,false,age,!conversation&&located?hand:nullptr,nullptr);
  }
- if(dialogue(robin.railStory)){nextBox={DX/2-(int)(100*scale),(int)(140*scale),(int)(200*scale),(int)(48*scale)};DrawUiButton(nextBox.x,nextBox.y,nextBox.w,nextBox.h,robin.railStory==Warning?u8"출정 준비":robin.railStory==Finish?u8"출발하겠습니다":u8"계속",1900000600,true,true);}
- DrawUiButton(skipBox.x,skipBox.y,skipBox.w,skipBox.h,intro(robin.railStory)||camp(robin.railStory)?u8"건너뛰기":u8"나중에",1900000601);
+ const bool controls=ShowOpeningControls||!intro(robin.railStory);
+ if(controls&&dialogue(robin.railStory)){nextBox={DX/2-(int)(100*scale),(int)(140*scale),(int)(200*scale),(int)(48*scale)};DrawUiButton(nextBox.x,nextBox.y,nextBox.w,nextBox.h,robin.railStory==Warning?u8"출정 준비":robin.railStory==Finish?u8"출발하겠습니다":u8"계속",1900000600,true,true);}
+ if(controls)DrawUiButton(skipBox.x,skipBox.y,skipBox.w,skipBox.h,intro(robin.railStory)||camp(robin.railStory)?u8"건너뛰기":u8"나중에",1900000601);
+ else skipBox={0,0,0,0};
 }
 static bool command(int command){
  if(command>=1900000700&&command<=1900000702){if(DebugControlsOpen())RailDayPreview(command-1900000700);return true;}

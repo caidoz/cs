@@ -42,7 +42,11 @@ bool RailStoryNativeReview(const char* directory){
   trace(UiWrappedTextHeight(text,DX-(int)(64*scale),zoom)<=2*UiTextLineHeight(zoom)+1?"PASS story caption fits two lines":"FAIL story caption wraps past two lines");
   if(RailStoryModel::camp(step))trace(campStoryNpc==NPC_SEBASTIAN&&campStoryHero&&campDrawnCrewCount==0&&campResidentIds().empty()?"PASS opening camp has only hero and minister NPC":"FAIL opening camp cast");
   if(step==RailStoryModel::AfterBattle)trace(campStoryNpc==-1?"PASS story-only NPC leaves the normal companion roster intact":"FAIL story NPC remains after opening");
-  if(RailStoryModel::intro(step))trace(!RailStory::find(TOUCH_FUNC_GOTOBATTLE,&RailStory::nextBox)?"PASS synopsis precedes lobby controls":"FAIL lobby shown behind synopsis");
+  if(RailStoryModel::intro(step)){
+   Box box;
+   trace(!RailStory::find(TOUCH_FUNC_GOTOBATTLE,&box)?"PASS synopsis precedes lobby controls":"FAIL lobby shown behind synopsis");
+   trace(!RailStory::find(1900000600,&box)&&!RailStory::find(1900000601,&box)?"PASS opening controls hidden without invisible touch targets":"FAIL opening controls remain interactive");
+  }
   return true;
  }
  if(wait<24)return true;
@@ -56,6 +60,7 @@ bool RailStoryNativeReview(const char* directory){
   const Box siege=lobbyPvp(layout()),boss=BossRaidScene::lobbyBox();trace(boss.x==siege.x&&boss.y<siege.y-siege.h?"PASS boss badge below siege with aligned hitbox":"FAIL boss badge layout");
   trace("DONE rail story review");done=true;return true;
  }
+ if(RailStoryModel::intro(step))return true; // Hidden opening controls advance by narration time.
  if(dialogue){if(!tap(1900000600))trace("FAIL dialogue next input");wait=0;return true;}
  const int command=RailStory::target();Box box;if(!command||!RailStory::find(command,&box)){
   if(wait>240){trace("FAIL story target absent");done=true;}return true;}
