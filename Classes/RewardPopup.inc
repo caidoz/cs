@@ -116,6 +116,23 @@ inline void draw(){
  const RewardReveal::Layout l(DX,DY,(int)entries.size());const float s=l.scale;
  DrawChestRewardBackdrop(chestDetail);
  SetAlpha((int)(26*easeOut(age/12.f)));MemRect(0,DY,DX,DY,0x050C19);SetAlpha(32);
+ // The chest is presentation only: rewards were committed by the caller.
+ const int summaryAge=age-summaryStart();
+ if(!collection&&summaryAge<18){
+  const float t=std::min(1.f,age/(float)DropFrames),q=t*t*(3-2*t);
+  const float cx=sourceX+(DX*.5f-sourceX)*q;
+  const float restingBase=GachaChestBaseY();
+  float base=sourceY+(restingBase-sourceY)*q+std::sin(t*3.14159265f)*52*s;
+  if(age>=DropFrames&&age<DropFrames+14)base+=std::sin((age-DropFrames)/14.f*3.14159265f)*7*s;
+  const float size=(60+164*easeOut(t))*s;
+  const int img=BOX0_IMG+chestDetail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
+  if(age==DropFrames)PlayMusic(M_BUTTON);
+  if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
+  SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));
+  if(sprite[img])DrawImageScale(512,512,age>=OpenFrame?512:0,0,(int)(cx-size*.5f),(int)(base+size),true,0,0,0,0,size/512.f,size/512.f,sprite[img],img);
+  SetAlpha(32);
+  if(!chestOpened&&age>=DropFrames+14)DrawUiTextBox(u8"상자를 터치해 열어 주세요",(int)(40*s),(int)(restingBase-20*s),DX-(int)(80*s),(int)(36*s),0xFFF0C9,.8f);
+ }
  int active=-1,visible=0;
  for(int i=0;i<(int)entries.size();++i){
   if(age>=starts[i])active=i;
@@ -152,23 +169,6 @@ inline void draw(){
   }
  }
  UnSectionClip(false);
- // The chest is presentation only: rewards were committed by the caller.
- const int summaryAge=age-summaryStart();
- if(!collection&&summaryAge<18){
-  const float t=std::min(1.f,age/(float)DropFrames),q=t*t*(3-2*t);
-  const float cx=sourceX+(DX*.5f-sourceX)*q;
-  const float restingBase=GachaChestBaseY();
-  float base=sourceY+(restingBase-sourceY)*q+std::sin(t*3.14159265f)*52*s;
-  if(age>=DropFrames&&age<DropFrames+14)base+=std::sin((age-DropFrames)/14.f*3.14159265f)*7*s;
-  const float size=(60+164*easeOut(t))*s;
-  const int img=BOX0_IMG+chestDetail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
-  if(age==DropFrames)PlayMusic(M_BUTTON);
-  if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
-  SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));
-  if(sprite[img])DrawImageScale(512,512,age>=OpenFrame?512:0,0,(int)(cx-size*.5f),(int)(base+size),true,0,0,0,0,size/512.f,size/512.f,sprite[img],img);
-  SetAlpha(32);
-  if(!chestOpened&&age>=DropFrames+14)DrawUiTextBox(u8"상자를 터치해 열어 주세요",(int)(40*s),(int)(restingBase-20*s),DX-(int)(80*s),(int)(36*s),0xFFF0C9,.8f);
- }
  // Final summary header: reveal native ribbon art through a centered clip.
  if(summaryAge>=0){
   const float reveal=easeOut(summaryAge/22.f),rw=420*s,rh=91*s;

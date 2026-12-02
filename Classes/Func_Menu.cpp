@@ -5286,11 +5286,14 @@ void DrawItemCard(
 				RIGHT, enemyZoom[crewType] * 2.2f * zoom);
 		}
 		else {
+			// All item icons share a 32px logical canvas. Reserve the same
+			// 160px artwork area as currency rewards, independent of equipment type.
+			const float iconZoom=160.f*zoom/ITEMICONSIZE;
 			DrawIcon(
 				GetItemIcon(itemType, itemDetail, itemGrade),
-				x + (float)72 * zoom,
-				y - (float)122 * zoom,
-				3.3f * zoom,
+				x + (float)40 * zoom,
+				y - (float)96 * zoom,
+				iconZoom,
 				COLOR_BROWN,
 				false,
 				true,

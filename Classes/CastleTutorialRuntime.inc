@@ -34,7 +34,7 @@ static std::chrono::steady_clock::time_point sAppeared;
 static int sSkip[4]={0,0,0,0};   //이번 틀에 그린 「건너뛰기」 네모. 안 그렸으면 폭 0
 const float MaskDelay=.9f,MaskFade=.4f;
 
-// One full-screen quad; rounded-rectangle holes are feathered in the fragment shader.
+// One full-screen quad; circular target holes are feathered in the fragment shader.
 // Avoid hundreds of rectangle sprites for the rounded mask on mobile.
 //holes 는 {가운데 x, 가운데 y, 반너비, 반높이} - 대상 모양 그대로라 넓은 줄을 밝혀도 둘레가 새지 않는다.
 static void Spotlight(const float holes[2][4],int count,float fade){
@@ -49,12 +49,10 @@ uniform vec2 uUvExtent;
 uniform vec2 uScreen;
 uniform vec4 uHole0;
 uniform vec4 uHole1;
-uniform float uRadius;
 uniform float uCount;
 uniform float uFade;
 float hole(vec2 p,vec4 b){
- vec2 q=abs(p-b.xy)-b.zw+vec2(uRadius);
- return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0)-uRadius;
+ return length(p-b.xy)-max(b.z,b.w);
 }
 void main(){
  vec2 uv=v_texCoord/uUvExtent;
@@ -78,7 +76,6 @@ void main(){
  state->setUniformVec2("uScreen",cocos2d::Vec2(DX,DY));
  state->setUniformVec4("uHole0",cocos2d::Vec4(holes[0][0],holes[0][1],holes[0][2],holes[0][3]));
  state->setUniformVec4("uHole1",cocos2d::Vec4(holes[1][0],holes[1][1],holes[1][2],holes[1][3]));
- state->setUniformFloat("uRadius",18.f*DX/640.f);
  state->setUniformFloat("uCount",(float)count);state->setUniformFloat("uFade",fade);
  target->setGLProgramState(state);target->setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
  AfterSpriting(target);
@@ -115,7 +112,6 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
  }
  DialoguePortrait::Draw(DialoguePortrait::Minister,(int)(24*s),DY-(int)(24*s),(int)(168*s),true);
  Speech(u8"세바스찬",(int)(12*s),DY-(int)(196*s),(int)(192*s),(int)(30*s),0xFFE29A,.85f*s);
- Speech(progress,DX-(int)(128*s),DY-(int)(196*s),(int)(104*s),(int)(36*s),0x9FC6C4,1.f*s);
  Speech(title,x,top,w,head,0xFFE29A,1.1f*s);
  Speech(text,x,top-head,w,body,0xFFFFFF,1.35f*s);
  const int footTop=top-head-body;
