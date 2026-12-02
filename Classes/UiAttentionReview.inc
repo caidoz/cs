@@ -18,7 +18,7 @@ static bool UiAttentionReview(const char* path){
   touchFunc(TOUCH_FUNC_ITEMDETAIL);PlayKey(PLAYER);systemKey=0;
   const bool ok=menuDepth==1&&robin.inven[0].seen&&!UiItemHasAttention(0)&&!UiHasAttention(TOUCH_FUNC_COLLECTIONS);menuDepth=0;
   CastleReviewTrace(ok?"PASS detail acknowledgement clears only unseen reason":"FAIL acknowledgement");
-  robin.hammer=EquipmentEnhanceCost(&robin.inven[0]);refresh();
+  robin.hammer=EquipmentEnhanceCost(&robin.inven[0]);robin.gold=EquipmentEnhanceGold(&robin.inven[0]);for(int m=0;m<2;++m){const auto need=EquipmentEnhanceMaterial(&robin.inven[0],m);if(need.count)GetItem(need.type,1,need.detail,0,need.count,false);}refresh();
   CastleReviewTrace(UiItemHasAttention(0)&&UiHasAttention(TOUCH_FUNC_COLLECTIONS)?"PASS affordable enhancement survives acknowledgement":"FAIL affordable enhancement");
  }
  if(tick==30){
@@ -42,7 +42,7 @@ static bool UiAttentionReview(const char* path){
  if(tick==40){
   robin.castle=0;robin.castleProgress={};robin.castleProgress.version=4;robin.castleProgress.owned=1;robin.castleRepair={};CastleRepair::normalize(robin.castleRepair,0);
   robin.castleIncomeTs=MC_knlCurrentTimeStamp();robin.gold=119;refresh();bool ok=!UiCastlePartHasAttention(0);
-  robin.gold=120;refresh();ok=ok&&UiCastlePartHasAttention(0)&&UiHasAttention(TOUCH_FUNC_POPUP_CASTLEMENU);
+  robin.gold=120;for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(0,0,0,m);if(need.count)GetItem(need.type,1,need.detail,0,need.count,false);}refresh();ok=ok&&UiCastlePartHasAttention(0)&&UiHasAttention(TOUCH_FUNC_POPUP_CASTLEMENU);
   robin.castleRepair.damage[0]=25;robin.gold=CastleRepair::price(robin.castleRepair,0,0);refresh();ok=ok&&UiCastlePartHasAttention(0);
   robin.castleRepair.until[0]=MC_knlCurrentTimeStamp()+600;refresh();ok=ok&&!UiCastlePartHasAttention(0);
   CastleReviewTrace(ok?"PASS castle upgrade repair affordability and busy worker":"FAIL castle attention");

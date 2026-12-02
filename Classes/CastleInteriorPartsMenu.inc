@@ -28,9 +28,9 @@ static void InteriorGallery(int c,int x,int top,int width){
  const int begin=CastleInteriorParts::Begin(c),end=CastleInteriorParts::End(c),cw=(width-12)/2;
  for(int i=begin;i<end;++i){
   const int r=i-begin,px=x+(r%2)*(cw+12),pt=top-CastleUpgradeBlocks::InteriorHeaderHeight-(r/2)*CastleUpgradeBlocks::InteriorRowHeight;
-  if(pt<BodyBottom()||pt-308>BodyTop())continue;
+  if(pt<BodyBottom()||pt-CastleUpgradeBlocks::InteriorCardHeight>BodyTop())continue;
   const auto& part=CastleInteriorParts::Parts[i];
-  DrawRenewalPanel(px,pt,cw,308,0x182D38,0x90ADB8);
+  DrawRenewalPanel(px,pt,cw,CastleUpgradeBlocks::InteriorCardHeight,0x182D38,0x90ADB8);
   CastleLabel(part.structure?"성 구조":part.name,px+cw/2,pt-10,cw-16,.67f);
   InteriorPartImage(i,px+10,pt-36,cw-20,82);
   if(part.structure){
@@ -45,23 +45,24 @@ static void InteriorGallery(int c,int x,int top,int width){
   snprintf(label,sizeof(label),"+%d%% > +%d%%",CastleRoomGrowth::Value(c,r,level),CastleRoomGrowth::Value(c,r,next));
   if(damaged)snprintf(label,sizeof(label),"손상 %d%% · 기능 %d%%",robin.castleRepair.damage[r],100-robin.castleRepair.damage[r]/2);
   CastleLabel(label,px+cw/2,pt-192,cw-16,.64f);
-  const bool ready=preview||(c==robin.castle&&CastleMenuModel::Owned(robin.castleProgress,c)&&level<5&&robin.gold>=cost&&!SaveConflict());
+  const bool ready=preview||(c==robin.castle&&CastleMenuModel::Owned(robin.castleProgress,c)&&level<5&&CastleUpgradeMaterialsReady(c,r,level)&&robin.gold>=cost&&!SaveConflict());
   if(preview)snprintf(label,sizeof(label),u8"\ubb34\ub8cc \ub2e8\uacc4 \ube44\uad50");
   else if(c!=robin.castle)snprintf(label,sizeof(label),u8"\uc131 \ubbf8\ub9ac\ubcf4\uae30");
   else if(level>=5)snprintf(label,sizeof(label),"MAX");
   else snprintf(label,sizeof(label),u8"\uac15\ud654 / %d \uace8\ub4dc",cost);
+  if(!preview&&level<5&&!damaged&&c==robin.castle)for(int m=0;m<2;++m)DrawUpgradeMaterialCost(CastleUpgradeMaterial(c,r,level,m),px+10+m*(cw-16)/2,pt-220,(cw-24)/2,24);
   UiButtonStyle style;style.fill=0x164EAD;
   if(damaged){
    const auto until=robin.castleRepair.until[r];snprintf(label,sizeof(label),until>0?"수리 중 · %lld초":"수리 · %lld초",until>0?Max(0LL,(long long)until-MC_knlCurrentTimeStamp()):(long long)CastleRepair::seconds(robin.castleRepair,r,level));
    UiAction::Button action;action.content=UiAction::IconText;action.title=label;action.resource=UiAction::GoldResource;action.primary.image=ICON_GOLD;
    action.amount=CastleRepair::price(robin.castleRepair,r,level);action.fill=0xDDA623;action.command=1900000200+r;action.enabled=!CastleRepairBusy()&&robin.gold>=action.amount&&!SaveConflict();
-   DrawUiActionButton(px+10,pt-250,cw-20,48,action);
+   DrawUiActionButton(px+10,pt-274,cw-20,48,action);
   }else if(!preview&&level<5&&c==robin.castle){
    UiAction::Button action;action.content=UiAction::IconText;action.title="강화";action.resource=UiAction::GoldResource;
    action.primary.image=ICON_GOLD;action.amount=cost;action.fill=0x72BB27;action.enabled=ready;
    action.command=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r;action.sizeRole=UiAction::StandardSize;
-   DrawUiActionButton(px+10,pt-250,cw-20,48,action);
-  }else DrawUiButton(px+10,pt-250,cw-20,48,level>=5&&!preview?"강화 완료":label,TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r,false,ready,style);
+   DrawUiActionButton(px+10,pt-274,cw-20,48,action);
+  }else DrawUiButton(px+10,pt-274,cw-20,48,level>=5&&!preview?"강화 완료":label,TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r,false,ready,style);
  }
 }
 }

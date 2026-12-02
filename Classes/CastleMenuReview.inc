@@ -27,6 +27,7 @@ static void CastleReviewClick(int command) {
 #include "CastleGrowthReview.inc"
 #include "CastleEconomyRepairReview.inc"
 #include "UiAttentionReview.inc"
+#include "MaterialEconomyReview.inc"
 #include <chrono>
 #include "CurrentVersionTour.inc"
 #include "AccountLevelReview.inc"
@@ -38,6 +39,7 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(MaterialEconomyReview(path))return;
     if(UiAttentionReview(path))return;
     if(CastleEconomyRepairReview(path))return;
     if(RewardReadyReview(path))return;

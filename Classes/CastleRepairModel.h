@@ -10,12 +10,13 @@ struct State {
  unsigned char damage[Parts]={};
  int64_t until[Parts]={};
  int32_t raidProofDay=0; // Appended: preserve the raw-save prefix and starter ownership.
- template<class A>void serialize(A& a){a(version,castle,day,invasions,losses,liability,lastResult,damage,until,raidProofDay);}
+ int64_t materialIncomeTs=0;
+ template<class A>void serialize(A& a){a(version,castle,day,invasions,losses,liability,lastResult,damage,until,raidProofDay,materialIncomeTs);}
 };
 #pragma pack(pop)
-static_assert(sizeof(State)==261,"Repair flag transport must be identical on Win32 and Android");
+static_assert(sizeof(State)==269,"Repair flag transport must be identical on Win32 and Android");
 inline void normalize(State& s,int castle){
- if(s.version!=1||s.castle!=castle){const int proof=s.raidProofDay;s=State();s.version=1;s.castle=castle;s.raidProofDay=proof;}
+ if(s.version!=1||s.castle!=castle){const int proof=s.raidProofDay;const auto stamp=s.materialIncomeTs;s=State();s.version=1;s.castle=castle;s.raidProofDay=proof;s.materialIncomeTs=stamp;}
  for(int i=0;i<Parts;++i){s.damage[i]=std::min<int>(100,s.damage[i]);if(s.until[i]<0||!s.damage[i])s.until[i]=0;}
 }
 inline void settle(State& s,int64_t now){for(int i=0;i<Parts;++i)if(s.until[i]>0&&s.until[i]<=now){s.until[i]=0;s.damage[i]=0;}}

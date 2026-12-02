@@ -97,7 +97,7 @@ bool CastleMenuCommand(int func) {
             actualRoomPreview[c][r]=(CastleMenuActualRoomLevel(c,r,true)+1)%6;return true;
         }
         const int lv=CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,r);
-        if(c==robin.castle&&!CastleRepair::damaged(robin.castleRepair,r)&&CastleMenuModel::Owned(robin.castleProgress,c)&&lv<5&&robin.gold>=CastleMenuModel::ActualRoomCost(c,lv)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){
+        if(c==robin.castle&&!CastleRepair::damaged(robin.castleRepair,r)&&CastleMenuModel::Owned(robin.castleProgress,c)&&lv<5&&CastleUpgradeMaterialsReady(c,r,lv)&&robin.gold>=CastleMenuModel::ActualRoomCost(c,lv)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){
             castleUpgradeIsRoom=true;castleUpgradeCastle=c;castleUpgradePart=r;castleUpgradeLevel=lv;
             castleUpgradePrice=CastleMenuModel::ActualRoomCost(c,lv);castleModal=4;
         }return true;
@@ -124,7 +124,7 @@ bool CastleMenuCommand(int func) {
             return true;
         }
         const int lv=CastleMenuModel::RoomLevel(robin.castleProgress,c,i);
-        if(i<CastleFacilities::RoomCount && CastleMenuModel::Owned(robin.castleProgress,c) && lv<5 && robin.gold>=CastleMenuModel::UpgradeCost(c,lv,true) && !(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT)){
+        if(i<CastleFacilities::RoomCount && CastleMenuModel::Owned(robin.castleProgress,c) && lv<5 && CastleUpgradeMaterialsReady(c,i,lv) && robin.gold>=CastleMenuModel::UpgradeCost(c,lv,true) && !(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT)){
             castleUpgradeIsRoom=true;castleUpgradeCastle=c;castleUpgradePart=i;castleUpgradeLevel=lv;
             castleUpgradePrice=CastleMenuModel::UpgradeCost(c,lv,true);castleModal=2;
         }return true;
@@ -161,16 +161,18 @@ bool CastleMenuCommand(int func) {
             if(!CastleRepair::damaged(robin.castleRepair,castleUpgradePart)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&c==castleUpgradeCastle&&c==robin.castle&&
                 CastleMenuModel::ActualRoomLevel(p,c,castleUpgradePart)==castleUpgradeLevel&&
                 CastleMenuModel::ActualRoomCost(c,castleUpgradeLevel)==castleUpgradePrice&&
-                CastleMenuModel::UpgradeActualRoom(p,c,castleUpgradePart,robin.gold)){
+                CastleUpgradeMaterialsReady(c,castleUpgradePart,castleUpgradeLevel)&&CastleMenuModel::UpgradeActualRoom(p,c,castleUpgradePart,robin.gold)){
+                CastleSpendUpgradeMaterials(c,castleUpgradePart,castleUpgradeLevel);
                 CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges();castleMessage=u8"\ubc29 \uac15\ud654 \uc644\ub8cc";
             }else castleMessage=u8"\ub808\ubca8\uacfc \uc794\uc561\uc744 \ub2e4\uc2dc \ud655\uc778\ud574\uc8fc\uc138\uc694.";
         }
         else if(castleModal==2) {
             castleModal=0; // Consume this confirmation before charging or saving.
-            if(!CastleRepair::damaged(robin.castleRepair,CastleRepair::Turret)&&c==castleUpgradeCastle && (castleUpgradeIsRoom || castleRow==castleUpgradePart) &&
+            if(!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&!CastleRepair::damaged(robin.castleRepair,CastleRepair::Turret)&&c==castleUpgradeCastle && (castleUpgradeIsRoom || castleRow==castleUpgradePart) &&
                (castleUpgradeIsRoom?CastleMenuModel::RoomLevel(p,c,castleUpgradePart):CastleMenuModel::TurretLevel(p,c))==castleUpgradeLevel &&
                CastleMenuModel::UpgradeCost(c,castleUpgradeLevel,castleUpgradeIsRoom)==castleUpgradePrice &&
-               CastleMenuModel::Upgrade(p,c,castleUpgradePart,castleUpgradeIsRoom,robin.gold)) {
+               CastleUpgradeMaterialsReady(c,castleUpgradeIsRoom?castleUpgradePart:CastleRepair::Turret,castleUpgradeLevel)&&CastleMenuModel::Upgrade(p,c,castleUpgradePart,castleUpgradeIsRoom,robin.gold)) {
+                CastleSpendUpgradeMaterials(c,castleUpgradeIsRoom?castleUpgradePart:CastleRepair::Turret,castleUpgradeLevel);
                 CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges();castleMessage="업그레이드 완료 · 저장 요청됨";
             } else castleMessage="레벨 또는 골드가 변경되었습니다. 다시 확인해주세요.";
         }
@@ -189,7 +191,7 @@ bool CastleMenuCommand(int func) {
         if(CastleRepair::damaged(robin.castleRepair,CastleRepair::Turret))return true;
         if(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT) {castleMessage="저장 충돌 해결 후 다시 시도해주세요.";break;}
         if(CastleMenuModel::Owned(p,c) && CastleMenuModel::TurretLevel(p,c)<CastleMenuModel::MaxLevel &&
-           robin.gold>=CastleMenuModel::UpgradeCost(c,CastleMenuModel::TurretLevel(p,c),false)) {
+           CastleUpgradeMaterialsReady(c,CastleRepair::Turret,CastleMenuModel::TurretLevel(p,c))&&robin.gold>=CastleMenuModel::UpgradeCost(c,CastleMenuModel::TurretLevel(p,c),false)) {
             castleUpgradeIsRoom=false;castleUpgradeCastle=c;castleUpgradePart=castleRow;castleUpgradeLevel=CastleMenuModel::TurretLevel(p,c);
             castleUpgradePrice=CastleMenuModel::UpgradeCost(c,castleUpgradeLevel,false);castleModal=2;
         } else castleMessage="최대 단계이거나 골드가 부족합니다.";

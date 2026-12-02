@@ -16,5 +16,5 @@ int main(){
  assert(s.invasions==DailyInvasions&&s.losses==DailyLosses&&s.liability<=1200);
  for(int day=2;day<20;++day)incoming(s,20+day,false,86400LL*day,1,1200,level);
  assert(price(s,0,5)+price(s,Turret,5)<=1200);
- s.raidProofDay=123456;normalize(s,1);assert(healthy(s)&&s.castle==1&&s.raidProofDay==123456);
+ s.raidProofDay=123456;s.materialIncomeTs=98765;normalize(s,1);assert(healthy(s)&&s.castle==1&&s.raidProofDay==123456&&s.materialIncomeTs==98765);
 }

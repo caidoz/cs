@@ -20,7 +20,7 @@ static void refresh(){
   if(it.type==ITEM_CREW){state.items[i]=(!it.seen?Unseen:0)|(CanCrewLevelUp(&it)?Enhance:0);state.crew|=state.items[i]!=0;continue;}
   if(!IsEquipItemType(it.type)||it.type>=ITEM_NECK)continue;
   int flags=!it.seen?Unseen:0;const auto cost=EquipmentEnhanceCost(&it);
-  if(cost>=0&&robin.hammer>=cost)flags|=Enhance;
+  if(EquipmentEnhanceReady(&it))flags|=Enhance;
   if(ItemMergeUsable(&it)&&groups[(it.type*256+it.detail)*256+it.grade]>=EquipmentMergeRequired(&it)&&robin.gold>=EquipmentMergeGold(&it)){
    bool enough=true;for(int m=0;m<3;++m)enough&=mats[m]>=EquipmentMergeMaterial(&it,m);if(enough)flags|=Merge;
   }
@@ -37,7 +37,7 @@ static void refresh(){
   if(part!=CastleRepair::Turret&&part>=CastleMenuModel::ActualRoomCount(c))continue;
   const int lv=part==CastleRepair::Turret?CastleMenuModel::TurretLevel(p,c):CastleMenuModel::ActualRoomLevel(p,c,part);
   if(CastleRepair::damaged(repair,part))state.parts[part]=!busy&&robin.gold>=CastleRepair::price(repair,part,lv);
-  else state.parts[part]=lv<5&&robin.gold>=(part==CastleRepair::Turret?CastleMenuModel::UpgradeCost(c,lv,false):CastleMenuModel::ActualRoomCost(c,lv));
+  else state.parts[part]=lv<5&&CastleUpgradeMaterialsReady(c,part,lv)&&robin.gold>=(part==CastleRepair::Turret?CastleMenuModel::UpgradeCost(c,lv,false):CastleMenuModel::ActualRoomCost(c,lv));
   state.castle|=state.parts[part];
  }
  state.expand=!conflict&&c+1<CastleMenuModel::VisualCount&&CastleRepair::healthy(repair)&&CastleMenuModel::ActualRoomsReady(p,c)&&robin.gold>=CastleMenuModel::GoldPrice(c+1);

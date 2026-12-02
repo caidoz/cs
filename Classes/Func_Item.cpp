@@ -6,9 +6,11 @@
 #include "Text.h"
 #include "Data/CastleFacilities.h"
 #include "CastleRoomGrowth.h"
+#include "MaterialEconomy.h"
 #include "Data/MergeTreeData.h"
 #include "NativeGearIcons.h"
 #include <deque>
+#include <memory>
 namespace { std::deque<ITEM> inventoryOverflow; }
 ITEM& InventoryOverflowAt(int index){
  while(index>=(int)inventoryOverflow.size()){
@@ -1470,6 +1472,7 @@ static void ConsumeMergeMaterial(int type,int detail,int count){
  const int use=Min(count,Max(1,it.count));count-=use;it.count=Max(1,it.count)-use;if(!it.count){it={};it.type=EMPTY;if(robin.count)--robin.count;}}
 }
 
+#include "MaterialEconomyRuntime.inc"
 int MergeItemsBest(void)
 {
 	int best = 0;
@@ -1725,7 +1728,9 @@ void CastleRepairUpdate(){
  auto& s=robin.castleRepair;
  // Older preview builds shared the starter ownership slot with the raid day counter.
  if(robin.progression[29]>1){s.raidProofDay=robin.progression[29];robin.progression[29]=0;}
- CastleRepair::normalize(s,robin.castle);for(int r=CastleMenuModel::ActualRoomCount(robin.castle);r<CastleRepair::Turret;++r){s.damage[r]=0;s.until[r]=0;}bool changed=false;const auto now=MC_knlCurrentTimeStamp();
+ CastleRepair::normalize(s,robin.castle);
+ if(s.materialIncomeTs<=0)s.materialIncomeTs=robin.castleIncomeTs>0?robin.castleIncomeTs:MC_knlCurrentTimeStamp();
+ for(int r=CastleMenuModel::ActualRoomCount(robin.castle);r<CastleRepair::Turret;++r){s.damage[r]=0;s.until[r]=0;}bool changed=false;const auto now=MC_knlCurrentTimeStamp();
  long long deadline=now;for(auto t:s.until)if(t>0&&t<=now){changed=true;deadline=Min(deadline,(long long)t);}
  if(changed){
   const auto oldRate=CastleIncomePerHour(),oldCap=CastleIncomeCap();const int oldInterval=CastleEnergyRecoverySeconds();
@@ -1868,14 +1873,19 @@ long long CastleIncomeNow(void)
 //금고를 걷는다. 걷은 양을 돌려준다.
 long long CastleIncomeTake(void)
 {
-	const long long got = CastleIncomeNow();
-
-	robin.castleIncomeTs = MC_knlCurrentTimeStamp();
-
-	if (got > 0)
-		GetItem(ITEM_GOLD, false, false, false, got, false);
-
-	return got;
+ const long long got=CastleIncomeNow(),now=MC_knlCurrentTimeStamp();
+ ITEM materials[4];const int count=CastleMaterialIncomeNow(materials,4);
+ if(got<=0&&count==0)return 0;
+ if(got<0||robin.gold>GOLD_MAX-got)return 0;
+ std::unique_ptr<ROBINDATA> before(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ const long long begin=robin.castleRepair.materialIncomeTs>0?robin.castleRepair.materialIncomeTs:robin.castleIncomeTs;
+ for(int i=0;i<count;++i)if(!GetItem(materials[i].type,1,materials[i].detail,0,materials[i].count,false)){
+  robin=*before;InventoryRestoreOverflow(overflow);return 0;
+ }
+ if(got>0&&!GetItem(ITEM_GOLD,0,0,0,got,false)){robin=*before;InventoryRestoreOverflow(overflow);return 0;}
+ robin.castleIncomeTs=now;
+ robin.castleRepair.materialIncomeTs=count?now-(now-begin)%MaterialEconomy::ProductionSeconds:(begin>0&&begin<=now?begin:now);
+ return got;
 }
 
 //---- 지금 쓸 수 있는 가방 칸 ----
@@ -2230,8 +2240,9 @@ long long EquipmentEnhanceCost(const ITEM* it){
 bool EnhanceEquipmentInventory(int index){
  if(index<0||index>=GetMaxInven()||(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return false;
  ITEM& it=robin.inven[index];const long long cost=EquipmentEnhanceCost(&it);
- if(cost<0||it.lv==0||robin.hammer<cost)return false;
- robin.hammer-=cost;++it.cooldown;
+ if(!EquipmentEnhanceReady(&it))return false;
+ const auto gold=EquipmentEnhanceGold(&it);UpgradeMaterial materials[2]={EquipmentEnhanceMaterial(&it,0),EquipmentEnhanceMaterial(&it,1)};
+ robin.hammer-=cost;robin.gold-=gold;for(const auto& need:materials)ConsumeMergeMaterial(need.type,need.detail,need.count);++it.cooldown;
  // Update only this physical item, never another copy with the same artwork.
  if(it.id)for(int h=0;h<TOTALCHAR;++h)for(int s=0;s<TOTALEQUIP;++s)
   if(robin.charData[h].equip[s].id==it.id)robin.charData[h].equip[s].cooldown=it.cooldown;

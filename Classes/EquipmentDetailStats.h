@@ -1,4 +1,11 @@
-﻿namespace EquipDetailStats {
+﻿void DrawUpgradeMaterialCost(const UpgradeMaterial& need,int x,int top,int w,int h){
+ if(need.count<=0)return;const long long owned=need.type==ITEM_GOLD?robin.gold:GetItemCount(need.type,need.detail,0);
+ DrawRenewalPanel(x,top,w,h,0x182D38,owned>=need.count?0x50767A:0x9E5555);
+ UiAction::Icon art;art.image=GetItemIcon(need.type,need.detail,0);const int size=Max(16,h-4);if(need.type==ITEM_GOLD)DrawUiCurrencyIcon(UiAction::GoldResource,x+3,top-2,size);else DrawUiOutlinedIcon(art,x+3,top-2,size);
+ const std::string amount=std::to_string(owned)+" / "+std::to_string(need.count);
+ DrawUiOutlinedText(amount.c_str(),x+size+8,top,w-size-12,h,Max(14,Min(18,h-4)),owned>=need.count?0xFFFFFF:0xFF9287);
+}
+namespace EquipDetailStats {
 struct Row {int icon;std::string text,value;};
 static int selected=-1,finger=-1,left=0,top=0,width=0,height=0;
 static float scroll=0,limit=0,lastY=0;
@@ -60,6 +67,11 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
   if(!nextRows.empty())stats.push_back({nextRows[0].icon,u8"강화 후 "+nextRows[0].text,nextRows[0].value});
   stats.push_back({ICON_HAMMER,u8"필요 해머 / 보유",std::to_string(enhanceCost)+" / "+std::to_string(robin.hammer)});
  }
+ if(enhanceCost>=0){
+  stats.push_back({ICON_GOLD,u8"\uac15\ud654 \uace8\ub4dc / \ubcf4\uc720",std::to_string(EquipmentEnhanceGold(it))+" / "+std::to_string(robin.gold)});
+  for(int m=0;m<2;++m){const auto need=EquipmentEnhanceMaterial(it,m);if(need.count>0)stats.push_back({GetItemIcon(need.type,need.detail,0),textId[TEXT_ITEMNAME_START+GetItemName(need.type,need.detail,0)],std::to_string(GetItemCount(need.type,need.detail,0))+" / "+std::to_string(need.count)});}
+  stats.push_back({ICON_HAMMER,u8"\uc7ac\ub8cc \ud68d\ub4dd\ucc98",u8"\uc131 \uc0dd\uc0b0 / \uc6d0\uc815"});
+ }
  const int mergeTarget=EquipmentMergeTarget(it);
  if(mergeTarget>=0){
   stats.push_back({GetItemIcon(it->type,mergeTarget,0),u8"합성 결과",textId[TEXT_ITEMNAME_START+GetItemName(it->type,mergeTarget,0)]});
@@ -81,7 +93,7 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  SetFontColor(0xFFF0C9);FittedTextStrSolid(name,DX/2,foot-14,popup.w-48,32,1.f,CENTER,false);
  const int footer=upper-dialogH+76;
  if(it->locked)DrawUiButton(DX/2-150,foot-45,300,32,u8"판매·합성 보호 해제",TOUCH_FUNC_ITEM_LOCK);
- left=popup.x+20;top=foot-(it->locked?95:60);width=popup.w-40;height=Max(40,top-footer-64);visible=true;
+ left=popup.x+20;top=foot-(it->locked?95:60);width=popup.w-40;height=Max(40,top-footer-(enhanceCost>=0?124:64));visible=true;
  limit=Max(0.f,(float)stats.size()*40-height);scroll=Max(0.f,Min(limit,scroll));
  DrawPixelPanel(left,top,width,height,0x102F36,0x43859B);
  SetSectionClip(left+4,top-4,width-8,height-8,false);
@@ -96,11 +108,17 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  }
  UnSectionClip(false);
  if(limit>0){const int thumb=Max(24,height*height/((int)stats.size()*40));MemRect(left+width-6,top-(int)(scroll*(height-thumb)/limit),3,thumb,0xEBC587);}
+ if(enhanceCost>=0){
+  DrawUiOutlinedText(u8"\uac15\ud654 \ube44\uc6a9 / \ubcf4\uc720\ub7c9 / \ud544\uc694\ub7c9",left,footer+108,width,20,16);
+  const auto rare=EquipmentEnhanceMaterial(it,1);const int count=rare.count>0?3:2,cw=(width-8*(count-1))/count;
+  DrawUpgradeMaterialCost({ITEM_GOLD,0,(int)EquipmentEnhanceGold(it)},left,footer+80,cw,28);
+  for(int m=0;m<count-1;++m)DrawUpgradeMaterialCost(EquipmentEnhanceMaterial(it,m),left+(m+1)*(cw+8),footer+80,cw,28);
+ }
  sEquipBtnX=popup.x+20;sEquipBtnY=footer;sEquipBtnW=(popup.w-52)/2;sEquipBtnH=48;
  DrawUiButton(popup.x+20,footer,(popup.w-52)/2,48,worn?"현재 장착 중":"장착하기",TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx),true,!worn&&idx>=0);
  UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.title=u8"강화";upgrade.primary.image=ICON_HAMMER;upgrade.fill=0x72BB27;
  upgrade.amount=Max(0LL,enhanceCost);upgrade.command=TOUCH_FUNC_ITEM_UPGRADE;
- upgrade.enabled=enhanceCost>=0&&robin.hammer>=enhanceCost&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT);
+ upgrade.enabled=EquipmentEnhanceReady(it)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT);
  if(enhanceCost<0){upgrade.content=UiAction::Text;upgrade.amount=-1;upgrade.text=u8"강화 완료";}
  DrawUiActionButton(DX/2+6,footer,(popup.w-52)/2,48,upgrade);
  SetFontColor(COLOR_WHITE);
@@ -134,7 +152,9 @@ bool EquipmentDetailStatsReview(int step){
   int target=-1,duplicate=-1;for(int n=0;n<GetMaxInven();++n){if(robin.inven[n].id==880002)target=n;if(robin.inven[n].id==880001)duplicate=n;}
   if(target<0||duplicate<0)return false;
   ITEM& item=robin.inven[target];const auto before=item.cooldown,other=robin.inven[duplicate].cooldown;
-  const auto cost=EquipmentEnhanceCost(&item);robin.hammer=cost;menuItem=target;
+  const auto cost=EquipmentEnhanceCost(&item);robin.hammer=cost;robin.gold=EquipmentEnhanceGold(&item);
+  for(int m=0;m<2;++m){const auto need=EquipmentEnhanceMaterial(&item,m);if(need.count)GetItem(need.type,1,need.detail,0,need.count,false);}
+  menuItem=target;
   touchFunc(TOUCH_FUNC_ITEM_UPGRADE);PlayKey(PLAYER);systemKey=0;
   bool ok=item.cooldown==before+1&&robin.hammer==0&&ao[PLAYER].equip[EQUIP_WEAPON].cooldown==item.cooldown&&robin.inven[duplicate].cooldown==other;
   ok=ok&&!EnhanceEquipmentInventory(target)&&item.cooldown==before+1;

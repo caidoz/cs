@@ -64,7 +64,9 @@ inline bool collect(){
  if(p.gold<=0){message=u8"금고가 비어 있습니다";PlayMusic(M_ERROR);return false;}
  if(robin.gold>GOLD_MAX-p.gold){message=u8"골드 보유 한도를 확인해주세요.";PlayMusic(M_ERROR);return false;}
  const Box b=box();const float s=DX/640.f,cx=b.x+b.w*.5f,cy=b.y-b.h*.5f;
+ ITEM materialRewards[4];const int materialCount=CastleMaterialIncomeNow(materialRewards,4);
  const long long got=CastleIncomeTake();   //여기서 골드가 들어가고 금고 시계가 다시 선다
+ if(got!=p.gold)return false;
  flights.clear();age=0;lastGold=got;lastGear=lastCrew=0;
  const Box coin=portraitTopbarGlyph(0);const float gx=coin.x+coin.w*.5f,gy=coin.y-coin.h*.5f;
  const int coins=(int)std::max((long long)VAULT_COIN_MIN,std::min((long long)VAULT_COIN_MAX,got/50));
@@ -101,6 +103,12 @@ inline bool collect(){
    }
   }
  }
+ if(materialCount>0){
+  std::vector<RewardPopup::Entry> summary;RewardPopup::Entry gold;gold.type=ITEM_GOLD;gold.count=got;if(got>0)summary.push_back(gold);
+  for(int m=0;m<materialCount;++m){RewardPopup::Entry e;e.type=materialRewards[m].type;e.detail=materialRewards[m].detail;e.count=materialRewards[m].count;summary.push_back(e);}
+  for(const auto& f:flights)if(f.type!=ITEM_GOLD){RewardPopup::Entry e;e.type=f.type;e.detail=f.detail;e.grade=f.grade;e.lv=f.lv;e.count=f.count;summary.push_back(e);}
+  RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::show("",summary,u8"\ud655\uc778");RewardPopup::finishReveal();
+ }
  SaveGame();PlayMusic(M_COIN);message.clear();
  return true;
 }
@@ -114,7 +122,7 @@ inline void drawButton(){
  UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.amount=p.gold;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  ui.claimable=ready;
- ui.title=u8"\uC131 \uC0DD\uC0B0";
+ ITEM materials[4];ui.title=CastleMaterialIncomeNow(materials,4)>0?u8"\uc131 \uc0dd\uc0b0 / \uc7ac\ub8cc":u8"\uC131 \uC0DD\uC0B0";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;
  DrawUiActionButton(d.x,d.y,d.w,d.h,ui);

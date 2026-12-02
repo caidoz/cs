@@ -35,6 +35,7 @@ float nativeSkillObjectScale=1.f;
 int nativeSkillObjectFloor=0,nativeSkillObjectCeiling=0;
 int (*nativeSkillObjectHit)(int)=nullptr;
 #include "MergeExpeditionModel.h"
+#include "MaterialEconomy.h"
 #include "MergeWaveCurve.h"
 #include "CastleTutorialModel.h"
 //튜토리얼 훅(MergeTutorialRuntime.inc 가 정의). 포함 지점보다 앞에서 쓰는 것만 전역 함수로 뺐다.
@@ -909,6 +910,11 @@ bool runExpedition() {
         }
         RewardPopup::Entry it;it.type=type;it.detail=detail;it.grade=grade;it.lv=lv;it.count=1;rewards.push_back(it);
     }
+    for(int f=0;f<4;++f){
+        const auto material=MaterialEconomy::expedition(f,MergeExpedition::tierFor(power));const int type=MaterialFamilyType(f);
+        if(!GetItem(type,1,material.detail,0,material.count,false)){robin=*before;InventoryRestoreOverflow(overflowBefore);SaveGame();return false;}
+        RewardPopup::Entry reward;reward.type=type;reward.detail=material.detail;reward.lv=1;reward.count=material.count;rewards.push_back(reward);
+    }
     RewardPopup::drawButton=rewardButton;
     RewardPopup::onClose=nullptr;
     RewardPopup::show(u8"원정 보상",rewards,u8"확인");
@@ -1583,6 +1589,9 @@ void drawEntryChoice(){
         }
     }
     label(u8"출전 히어로 선택",DX/2,yy(281),.67f,0xFFF0CD);
+    if(lobbyExpeditionMode){const int tier=MergeExpedition::tierFor(std::max(0LL,GetCombatPower(&ao[PLAYER]))),cw=scene.w/4;
+        for(int f=0;f<4;++f){const auto m=MaterialEconomy::expedition(f,tier);DrawRewardIconCard(MaterialFamilyType(f),m.detail,0,m.count,scene.x+f*cw,scene.y-12,cw,scene.h-20,false);}
+    }
     for(int i=0;i<3;++i){
         const int who=ROBIN+i;const bool owned=IsGetHero(who),selected=who==curHero;
         const Box b=entryChoiceBox(4+i);
@@ -6221,4 +6230,28 @@ void MergeRouletteRetroUiReviewDraw(int view){
  if(view==5)drawQuitPrompt();
  if(view==6)drawGameOver();
  if(view==7){static const char* words[]={u8"OK"};DrawUiDialog(u8"NOTICE",u8"Retro popup",nullptr,1,words,nullptr,nullptr,nullptr);}
+}
+
+bool MaterialExpeditionRewardReview(){
+ RewardPopup::closeNow();const auto energy=robin.heart;robin.heart=20;
+ const int tier=MergeExpedition::tierFor(std::max(0LL,GetCombatPower(&ao[PLAYER])));
+ int before[4];for(int f=0;f<4;++f)before[f]=GetItemCount(MaterialFamilyType(f),0,0);
+ bool ok=runExpedition()&&robin.heart==10&&RewardPopup::open();
+ for(int f=0;f<4;++f){const int expected=MaterialEconomy::expedition(f,tier).count;bool shown=false;
+  for(const auto& e:RewardPopup::entries)if(e.type==MaterialFamilyType(f)&&e.detail==0&&e.count==expected)shown=true;
+  ok=ok&&shown&&GetItemCount(MaterialFamilyType(f),0,0)==before[f]+expected;
+ }
+ ok=ok&&!runExpedition()&&robin.heart==10;RewardPopup::finishReveal();return ok;
+}
+
+bool MaterialVaultRewardReview(){
+ RewardPopup::closeNow();CastleVault::age=-1;CastleVault::flights.clear();gLobbyGoldInFlight=0;robin.gold=0;
+ const auto now=MC_knlCurrentTimeStamp();robin.castleIncomeTs=now-601;robin.castleRepair.materialIncomeTs=now-601;
+ int before[4];for(int f=0;f<4;++f)before[f]=GetItemCount(MaterialFamilyType(f),0,0);
+ bool ok=CastleVault::collect()&&RewardPopup::open()&&!CastleVault::collect();
+ for(int f=0;f<4;++f){const int expected=MaterialEconomy::production(f,1).count;bool shown=false;
+  for(const auto& e:RewardPopup::entries)if(e.type==MaterialFamilyType(f)&&e.detail==0&&e.count==expected)shown=true;
+  ok=ok&&shown&&GetItemCount(MaterialFamilyType(f),0,0)==before[f]+expected;
+ }
+ return ok&&NetCastleRepairRoundtripSelfTest();
 }

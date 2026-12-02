@@ -5249,7 +5249,7 @@ void DrawItemCard(
 
 	if (empty == false)
 		itemStar = GetItemStar(itemType, itemDetail, itemGrade);
-	if(!empty&&(itemType==ITEM_GOLD||itemType==ITEM_HEART)){
+	if(!empty&&(itemType==ITEM_GOLD||itemType==ITEM_HEART||(itemType>=ITEM_IRON&&itemType<=ITEM_ESSENCE))){
 		DrawRewardIconCard(itemType,itemDetail,itemGrade,itemCnt,x,y,(int)(240*zoom),(int)(332*zoom),true);return;
 	}
 
