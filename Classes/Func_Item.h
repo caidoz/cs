@@ -68,6 +68,7 @@ bool IsGetHero(int type);
 void HeroFragmentsEnsure();
 int HeroFragmentCount(int hero);
 int HeroFragmentRequired(int hero);
+int HeroFragmentRewardTarget();
 bool GrantHeroFragments(int hero,int count,bool persist=true);
 bool HeroFragmentsNativeReview();
 int GetItemName(int, int, int);

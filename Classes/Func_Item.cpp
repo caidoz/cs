@@ -2154,6 +2154,11 @@ void HeroFragmentsEnsure(){
 }
 int HeroFragmentRequired(int hero){return hero>=0&&hero<3?100:0;}
 int HeroFragmentCount(int hero){HeroFragmentsEnsure();return hero>=0&&hero<3?robin.heroFragments[hero]:0;}
+int HeroFragmentRewardTarget(){
+ HeroFragmentsEnsure();int target=-1;
+ for(int h=1;h<3;++h)if(robin.heroFragments[h]<100&&(target<0||robin.heroFragments[h]<robin.heroFragments[target]))target=h;
+ return target;
+}
 bool IsGetHero(int type){
  HeroFragmentsEnsure();
  return type>=0&&type<3&&(type==ROBIN||HeroFragmentCount(type)>=HeroFragmentRequired(type));

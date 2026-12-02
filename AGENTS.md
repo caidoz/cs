@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Hero fragment acquisition is split across daily free chest (2), monthly attendance (5 on dates 7/14/21/28; 10 on the last day, replacing that day's fragment amount), and boss clears (3 per clear, first 3 daily using the existing raid reward limit). Award to the locked hero with fewer fragments, stop once both are unlocked, and retain original currency/material rewards. Include the actual hero and quantity in shared reward reveals; previewing, replaying animation or reopening a claimed source never grants again.
+
 - Locked hero tiles show actual fragments owned / 100 instead of 미해금. Gunner and Boomerang Hunter unlock automatically at 100 fragments; account level no longer unlocks them after migration. Preserve heroes unlocked under the prior level rule. Keep fragment state in account saves and player_flag kind 15. Use `GrantHeroFragments` for future reward grants; do not invent acquisition sources without product direction. Hero tiles reserve enough portrait/name spacing for 부메랑헌터 on one line.
 
 - Hero display names are 검사 / 거너 / 부메랑헌터. Use `HeroDisplayName` / `HeroNames.h` for UI and product titles; do not add per-screen name arrays. Old personal names must not reappear in displayed strings. Preserve internal character/save/store IDs. Fit the longer hunter name inside its hero tile.

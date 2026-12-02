@@ -37,9 +37,9 @@ void refresh(){
  if(!robin.progression[Progression::AttendanceStart])robin.progression[Progression::AttendanceStart]=today;
 }
 std::vector<ITEM> extraGrantLoot;
-int extraGrantTier=-1;
+int extraGrantTier=-1,extraFragmentHero=-1,extraFragments=0;long long extraFragmentGems=0;
 bool grant(const Progression::Reward& r){
- extraGrantLoot.clear();extraGrantTier=r.boxes?r.boxTier:-1;
+ extraGrantLoot.clear();extraGrantTier=r.boxes?r.boxTier:-1;extraFragmentHero=-1;extraFragments=0;
  if(!Progression::fits(r,robin.gold,robin.coin,robin.heart,GOLD_MAX)){notice=u8"재화 보유 한도를 확인하세요";return false;}
  std::unique_ptr<ROBINDATA> backup;std::vector<ITEM> items;
  if(r.boxes||r.material){
@@ -57,9 +57,14 @@ bool grant(const Progression::Reward& r){
  for(const auto& it:items)if(!GetItem(it.type,it.lv,it.detail,it.grade,it.count,false)){
   robin=*backup;InventoryRestoreOverflow(overflow);SaveGame();notice=u8"보관함 여유를 확인하세요";return false;
  }
+ if(r.heroFragments>0){const int hero=HeroFragmentRewardTarget();if(hero>=0&&GrantHeroFragments(hero,r.heroFragments,false)){extraFragmentHero=hero;extraFragments=r.heroFragments;}}
+ if(extraFragmentHero>=0){
+  for(int kind=0;kind<2;++kind){const long long amount=kind?r.energy:r.gold;if(amount>0){ITEM currency={};currency.type=kind?ITEM_HEART:ITEM_GOLD;currency.count=amount;items.push_back(currency);}}
+  extraFragmentGems=r.gems;
+ }
  extraGrantLoot=items;return true;
 }
-void revealExtraGrant(){if(extraGrantLoot.empty())return;const auto items=extraGrantLoot;extraGrantLoot.clear();if(extraGrantTier<0||!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0+extraGrantTier))SharedRewardShow(items.data(),(int)items.size());}
+void revealExtraGrant(){if(extraFragmentHero>=0){SharedRewardShow(extraGrantLoot.data(),(int)extraGrantLoot.size(),extraFragmentHero,extraFragments,extraFragmentGems);extraGrantLoot.clear();extraFragmentHero=-1;extraFragments=0;return;}if(extraGrantLoot.empty())return;const auto items=extraGrantLoot;extraGrantLoot.clear();if(extraGrantTier<0||!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0+extraGrantTier))SharedRewardShow(items.data(),(int)items.size());}
 void rewardText(const Progression::Reward& r,char* out,size_t size){std::snprintf(out,size,u8"골드 %lld · 다이아 %lld%s",r.gold,r.gems,r.energy?u8" · 번개 포함":"");}
 void buy(int product){if(IapCanPurchase(product)&&!IapIsBusy())IapBuy(product);else notice=u8"스토어 상품·영수증 검증 연결 후 구매할 수 있습니다";}
 void adEvent(unsigned token,int event){
@@ -103,7 +108,7 @@ void supply(int x,int top,int w){
  const int chestImg=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[chestImg])LoadImg(chestImg);
  DrawImage(510,512,0,0,x+12,top-14,false,false,false,false,false,64.f/512,sprite[chestImg],chestImg);
  text(u8"매일 무료 브론즈 상자",x+(w-72)/2,top-14,w-240,.47f);
- text(u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
+ text(HeroFragmentRewardTarget()>=0?u8"매일 1회 · 히어로 조각 2개 포함":u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
  const int status=adStatus();const bool ads=status==2;const int cw=(w-16)/3;
  for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
@@ -131,7 +136,9 @@ bool dailyChest(bool reveal=true){
   ITEM actual=it;if((IsEquipItemType(it.type)||it.type==ITEM_CREW)&&itemObj>=0&&itemObj<GetMaxInven()){actual=robin.inven[itemObj];actual.count=it.count;}items.push_back(actual);
  }
  if(items.empty()){robin=*backup;InventoryRestoreOverflow(overflow);return false;}
- robin.progression[Progression::ChestDay]=today;SaveGame();if(reveal&&!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());PlayMusic(M_COIN);return true;
+ const int fragmentHero=HeroFragmentRewardTarget();const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,2,false)?2:0;
+ robin.progression[Progression::ChestDay]=today;SaveGame();
+ if(reveal){if(fragments)SharedRewardShow(items.data(),(int)items.size(),fragmentHero,fragments);else if(!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());}PlayMusic(M_COIN);return true;
 }
 int heroLevel(int who){int lv=1;while(lv<99&&robin.charData[who].exps>=NextExp(lv))++lv;return lv;}
 #include "ProgressionPassView.inc"
@@ -159,7 +166,10 @@ void ProgressionBossWin(){
  robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);
  const int day=Progression::day(MC_knlCurrentTimeStamp()),old=robin.castleRepair.raidProofDay;
  const int count=old/4==day?old%4:0;
- if(count<3&&GetItem(ITEM_ESSENCE,1,18,0,1,false))robin.castleRepair.raidProofDay=day*4+count+1;
+ if(count<3&&GetItem(ITEM_ESSENCE,1,18,0,1,false)){
+  const int hero=HeroFragmentRewardTarget();if(hero>=0)GrantHeroFragments(hero,3,false);
+  robin.castleRepair.raidProofDay=day*4+count+1;
+ }
  SaveGame();
 }
 void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
@@ -249,7 +259,7 @@ bool ProgressionTouch(int cmd){
   const long long now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);const int date=n-159;
   if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,c.days))){
    AttendanceCalendar::mark(robin.progression,now,date);attendanceStampDay=date;attendanceStampFrame=frame;
-   SaveGame();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
+   SaveGame();revealExtraGrant();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
   }return true;
  }
 
@@ -334,4 +344,21 @@ bool ProgressionPassReviewChecks(bool bottom){
   paid=paid||(cmd==62&&touchRect[i][0]>DX/2);free=free||(cmd==43&&touchRect[i][0]<DX/2);arrows=arrows||cmd==2||cmd==3;
  }
  return paid&&free&&!arrows&&scT[MENU_SHOP]>0;
+}
+
+bool HeroFragmentSourcesNativeReview(){
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ robin.heroFragmentVersion=1;robin.heroFragments[1]=robin.heroFragments[2]=0;
+ const int day=Progression::day(MC_knlCurrentTimeStamp());robin.progression[Progression::ChestDay]=day-1;robin.gold=1000;
+ bool ok=ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)+HeroFragmentCount(2)==2;
+ ok=ok&&!ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)+HeroFragmentCount(2)==2;
+ const auto r=AttendanceCalendar::reward(7,31);ok=ok&&r.heroFragments==5&&AttendanceCalendar::reward(31,31).heroFragments==10&&AttendanceCalendar::reward(6,31).heroFragments==0;
+ ok=ok&&ProgressionUi::grant(r)&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
+ robin.castleRepair.raidProofDay=day*4;
+ for(int n=0;n<3;++n)ProgressionBossWin();
+ ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==16;
+ ProgressionBossWin();ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==16;
+ ok=ok&&NetCastleRepairRoundtripSelfTest();
+ GrantHeroFragments(1,100,false);GrantHeroFragments(2,100,false);ok=ok&&HeroFragmentRewardTarget()==-1;
+ robin=*saved;InventoryRestoreOverflow(overflow);ProgressionUi::extraFragmentHero=-1;ProgressionUi::extraFragments=0;ProgressionUi::extraGrantLoot.clear();SaveGame();return ok;
 }

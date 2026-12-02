@@ -46,3 +46,16 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
  const auto value=amountText?std::string(amountText):UiAction::Sizing::amount(count);
  DrawUiOutlinedText(value.c_str(),x+2,iy-size-gap,w-4,caption,std::min(22,caption));
 }
+
+void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame){
+ if(hero<1||hero>2||w<=0||h<=0)return;
+ if(cardFrame)DrawQuietCardFrame(x,top,w,h,3,false,ITEM_CREW);
+ const bool compact=w<64;const int caption=Max(16,Min(23,h/5)),body=Max(1,h-caption*(compact?1:2)-8);
+ OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=hero;
+ for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[hero].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
+ const float z=std::min(body/64.f,(w-12)/64.f);
+ DrawPlayer(&portrait,0,x+w/2,top-body-3,RIGHT,z,false,false,true);
+ if(!compact)DrawUiOutlinedText(HeroDisplayName(hero),x+3,top-body-7,w-6,caption,Min(16,caption));
+ const std::string amount=std::string(u8"\uC870\uAC01 ")+std::to_string(count);
+ DrawUiOutlinedText(compact?std::to_string(count).c_str():amount.c_str(),x+3,top-h+caption+(compact?3:8),w-6,caption,Min(18,caption),0xFFE284);
+}

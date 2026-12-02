@@ -15,7 +15,7 @@ void MergeTutorialReviewSkip();           //그려진 「건너뛰기」 를 누
 bool MergeTutorialReviewMonsterReal();    //지금 몬스터 체력이 실제 값인가
 bool MergeRouletteTitleCastlesDraw();
 bool MergeRouletteTitleCastlesLayoutReview();
-void SharedRewardShow(const ITEM* items,int count);
+void SharedRewardShow(const ITEM* items,int count,int fragmentHero=-1,int fragments=0,long long gems=0);
 void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()=nullptr);
 void SharedRewardAdvance();
 int SharedRewardPhase();

@@ -15,4 +15,5 @@ subprocess.run([sys.executable, str(root/'tools/lobby/verify_equipment_stats.py'
 for height in (850, 1408):
     trace = (root/f'output/equipment-stats/{height}/phases.log').read_text()
     assert 'PASS hero fragments unlock migration and account roundtrip' in trace, trace
+    assert 'PASS hero fragment sources and daily claim limits' in trace, trace
 print('PASS 99/100 lock, 100/100 unlock, level independence, legacy ownership and saved fragment counts')

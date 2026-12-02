@@ -257,6 +257,7 @@ void ShopOpenPackageTab(int entry=-1);
 
 int ProgressionGridLevel();
 void ProgressionBossWin();
+bool HeroFragmentSourcesNativeReview();
 void ProgressionWaveWin();
 void ProgressionOpen(int view);
 void ProgressionDraw();

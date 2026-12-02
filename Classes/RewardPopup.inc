@@ -5,7 +5,7 @@
 #include "RewardRevealLayout.h"
 #include "CollectionRewardMotion.h"
 namespace RewardPopup {
-struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; };
+struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; int fragmentHero=-1; UiAction::Resource currency=UiAction::NoResource; };
 enum { PanelFrames=12, DropFrames=38, OpenFrame=60, CardStart=78, CardStep=6, SlideFrames=12, FlipInterval=3, BackFrames=7 };
 static bool opened=false;
 static bool chestOpened=false;
@@ -28,7 +28,7 @@ static bool manualScroll=false,dragged=false,buttonDown=false;
 inline bool open(){return opened;}
 inline int ticks(){return age;}
 inline float easeOut(float t){t=std::max(0.f,std::min(1.f,t));return 1-(1-t)*(1-t)*(1-t);}
-inline int tier(const Entry& e){return e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
+inline int tier(const Entry& e){return e.fragmentHero>=0?3:e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
 inline bool valuable(const Entry& e){
  const auto kind=e.type==ITEM_CREW?CollectionRewardMotion::Crew:e.type>=ITEM_SWORD&&e.type<ITEM_NECK?CollectionRewardMotion::Gear:e.type==ITEM_IRON?CollectionRewardMotion::Ore:e.type==ITEM_ESSENCE?CollectionRewardMotion::Essence:CollectionRewardMotion::Other;
  return CollectionRewardMotion::valuable(kind,e.detail,tier(e));
@@ -88,13 +88,13 @@ inline void front(int i,int x,int y,const RewardReveal::Layout& l,float scale=1,
   if(c.target){
    c.target->retain();const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2,a=m_lgrpAlpha;
    PushRenderTarget(c.target,nullptr,true);SetSectionClip(0,h,w,h,true);SetAlpha(32);
-   DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,4*l.scale,h-4*l.scale,false,l.zoom,false,0,0,0,0);
+   if(e.fragmentHero>=0)DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,4*l.scale,h-4*l.scale,l.w,l.h);else if(e.currency!=UiAction::NoResource)DrawRewardIconCard(e.type,e.detail,e.grade,e.count,4*l.scale,h-4*l.scale,l.w,l.h,true,e.currency);else DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,4*l.scale,h-4*l.scale,false,l.zoom,false,0,0,0,0);
    PopRenderTarget();clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;SetAlpha(a);
    c.image=cocos2d::Sprite::createWithTexture(c.target->getSprite()->getTexture());c.image->retain();
    c.image->setFlippedY(true);c.image->setAnchorPoint({0,1});
   }
  }
- if(!c.image){DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0);return;}
+ if(!c.image){if(e.fragmentHero>=0){DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,x,y,l.w,l.h);return;}if(e.currency!=UiAction::NoResource){DrawRewardIconCard(e.type,e.detail,e.grade,e.count,x,y,l.w,l.h,true,e.currency);return;}DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0);return;}
  if(collection&&(scale!=1||angle!=0)){
   if(!c.clip){c.clip=cocos2d::ClippingRectangleNode::create();c.clip->retain();c.clip->addChild(c.image);}
   c.clip->setClippingRegion(cocos2d::Rect(clipX,clipY2,clipX2-clipX,clipY-clipY2));

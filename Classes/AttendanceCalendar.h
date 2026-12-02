@@ -24,11 +24,16 @@ inline bool canClaim(const int* state,long long now,int date){
  return date==c.date&&state[MonthState]==c.key&&state[Progression::AttendanceDay]<Progression::day(now)
   &&!((uint32_t)state[Progression::AttendanceClaims]&bit(date));
 }
-inline Progression::Reward reward(int date,int days){
+inline Progression::Reward baseReward(int date,int days){
  if(date<1||date>days)return {};
  if(date==days)return {0,300,0};
  switch((date-1)%7){case 0:return {500,0,0};case 1:return {0,0,10};case 2:return {0,25,0};
  case 3:return {1000,0,0};case 4:return {0,0,15};case 5:return {0,50,0};default:return {0,100,0};}
+}
+inline Progression::Reward reward(int date,int days){
+ auto r=baseReward(date,days);
+ if(date>0&&date<=days)r.heroFragments=date==days?10:date%7==0?5:0;
+ return r;
 }
 inline void mark(int* state,long long now,int date){
  state[Progression::AttendanceClaims]|=(int)bit(date);state[Progression::AttendanceDay]=Progression::day(now);

@@ -410,7 +410,9 @@ void handle(const BossRaid::Event& ev){
     case BossRaid::HeroDown:
         message=std::string(HeroDisplayName(std::max(0,std::min(BossShop::Heroes-1,ev.target))))+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
         messageTime=2.5f;PlayMusic(M_KUNG);break;
-    case BossRaid::Won:{const int before=GetItemCount(ITEM_ESSENCE,18,0);ProgressionBossWin();const bool proof=GetItemCount(ITEM_ESSENCE,18,0)>before;
+    case BossRaid::Won:{const int hero=HeroFragmentRewardTarget(),fragments=hero>=0?HeroFragmentCount(hero):0;
+        const int before=GetItemCount(ITEM_ESSENCE,18,0);ProgressionBossWin();const bool proof=GetItemCount(ITEM_ESSENCE,18,0)>before;
+        if(hero>=0&&HeroFragmentCount(hero)>fragments){ITEM reward={};reward.type=ITEM_ESSENCE;reward.detail=18;reward.lv=1;reward.count=proof?1:0;SharedRewardShow(&reward,proof?1:0,hero,HeroFragmentCount(hero)-fragments);}
         message=proof?u8"용맹의 증표 +1 · 일일 최대 3개":"";messageTime=proof?3.5f:0;
         cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;}
     case BossRaid::Lost:PlayMusic(M_KUNG);break;
@@ -745,7 +747,7 @@ void draw(){
     }
     if(!confirming&&!state.over())drawGuide();
     drawDialogs();
-    ResetRectPoint();
+    ResetRectPoint();if(RewardPopup::open())RewardPopup::draw();
 }
 void frame(){
     const float dt=review&&reviewCapturePending?0.f:std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
@@ -756,6 +758,7 @@ void frame(){
 
 //---- 입력 ----
 bool touch(int phase,int id,float x,float y){
+    if(RewardPopup::open())return RewardPopup::touch(x,y,phase,id);
     int part=0;
     //첫 안내 중에는 일시정지 단추만 그대로 눌린다.
     if(guide.running()&&!confirming&&!state.over()&&id!=finger&&!(phase==0&&exitBox().has(x,y)))return guideTouch(phase,id,x,y);
@@ -815,6 +818,7 @@ bool lobbyTouch(int phase,int id,float x,float y){
     return true;
 }
 bool back(){
+    if(RewardPopup::open()){RewardPopup::advance();return true;}
     if(!open){
         if(resumeAsk&&lobbyAllowed()){resumeAsk=false;PlayMusic(M_BUTTON);return true;}   //묻는 창만 닫는다. 저장은 남는다.
         return false;

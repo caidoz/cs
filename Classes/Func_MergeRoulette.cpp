@@ -4604,8 +4604,13 @@ void reviewStep(const Layout& l) {
 }
 
 bool MergeCrewAvailable(int crew) {const int h=MergeTrees::OwnerHero(crew);return h<0||IsGetHero(h);}
-void SharedRewardShow(const ITEM* items,int count){
+void SharedRewardShow(const ITEM* items,int count,int fragmentHero,int fragments,long long gems){
  SharedChestShow(items,count,BOX_PAID0);
+ if(fragmentHero>=1&&fragmentHero<3&&fragments>0){
+  auto list=RewardPopup::entries;RewardPopup::Entry e;e.fragmentHero=fragmentHero;e.count=fragments;list.push_back(e);
+  if(gems>0){RewardPopup::Entry gem;gem.type=ITEM_GOLD;gem.currency=UiAction::GemResource;gem.count=gems;list.push_back(gem);}
+  RewardPopup::show(u8"\uBCF4\uC0C1",list,u8"\uD655\uC778");
+ }
 }
 void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()){
  std::vector<RewardPopup::Entry> entries;

@@ -136,7 +136,7 @@ static void CastleMenuReviewStep()
     if(getenv("CS_EQUIP_STATS_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(tick==1){
-            NewGame();if(getenv("CS_HERO_FRAGMENTS_REVIEW")){CastleReviewTrace(HeroFragmentsNativeReview()?"PASS hero fragments unlock migration and account roundtrip":"FAIL hero fragments");GrantHeroFragments(DIANA,37,false);GrantHeroFragments(MAXX,99,false);}robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);
+            NewGame();if(getenv("CS_HERO_FRAGMENTS_REVIEW")){CastleReviewTrace(HeroFragmentsNativeReview()?"PASS hero fragments unlock migration and account roundtrip":"FAIL hero fragments");CastleReviewTrace(HeroFragmentSourcesNativeReview()?"PASS hero fragment sources and daily claim limits":"FAIL hero fragment reward sources");GrantHeroFragments(DIANA,37,false);GrantHeroFragments(MAXX,99,false);}robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);
             for(int i=0;i<TOTALINVENTORY;++i){memset(&robin.inven[i],0,sizeof(ITEM));robin.inven[i].type=EMPTY;}
             ITEM item;MakeItem(&item,ITEM_SWORD,1,GRADE_NORMAL,1,0);item.cooldown=0;item.value=100;item.id=880002;item.count=1;
             const int options[]={PREFIX_CRITICAL,PREFIX_PIERCE,PREFIX_EXTRA,PREFIX_GOLD,PREFIX_EXP,SUFFIX_CRITICAL,SUFFIX_EVASION,SUFFIX_HP,SUFFIX_MP,SUFFIX_HPDRAIN,SUFFIX_MPDRAIN,SUFFIX_ARMOR};
@@ -157,7 +157,13 @@ static void CastleMenuReviewStep()
         }CastleReviewTrace(ok?"PASS equipment stats instance and input":"FAIL inventory scroll tap gesture");}
         const char* shot=tick==55?"stats.png":tick==80?"stats-scroll.png":tick==115?"equipped.png":tick==150?"duplicate-not-equipped.png":tick==175?"equipment-main.png":tick==187?"equipment-scrolled.png":nullptr;
         if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS equipment stats capture":"FAIL equipment stats capture");},std::string(path)+shot);}
-        if(tick==210)CastleReviewTrace("DONE equipment stats review");
+        if(getenv("CS_HERO_FRAGMENTS_REVIEW")){
+            if(tick==196)SharedRewardShow(nullptr,0,DIANA,2);
+            if(tick==254||tick==256)SharedRewardAdvance();
+            if(tick==260){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS hero fragment reward card capture":"FAIL hero fragment reward card capture");},std::string(path)+"hero-fragment-reward.png");}
+            if(tick==265)SharedRewardClose();
+        }
+        if(tick==(getenv("CS_HERO_FRAGMENTS_REVIEW")?280:210))CastleReviewTrace("DONE equipment stats review");
         return;
     }
     if(getenv("CS_ENTRY_CHOICE_REVIEW")){

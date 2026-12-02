@@ -30,7 +30,9 @@ void attendanceView(int x,int top,int w,int bottom){
   if(today)DrawUiOutlinedText(u8"오늘",lx+cw-37,ty-4,34,20,13,0xFFE284);
   const auto r=AttendanceCalendar::reward(date,c.days);
   const int oldAlpha=m_lgrpAlpha;if(done||date<c.date)SetAlpha(done?14:20);
-  rewardChip(r.gold?0:r.gems?1:2,r.gold?r.gold:r.gems?r.gems:r.energy,lx+3,ty-23,cw-6,ch-26);SetAlpha(oldAlpha);
+  const int fragmentHero=r.heroFragments>0?HeroFragmentRewardTarget():-1;
+  if(fragmentHero>=0){rewardChip(r.gold?0:r.gems?1:2,r.gold?r.gold:r.gems?r.gems:r.energy,lx+3,ty-23,(cw-6)/2,ch-26);DrawHeroFragmentRewardCard(fragmentHero,r.heroFragments,lx+cw/2,ty-23,cw/2-3,ch-26,false);}
+  else rewardChip(r.gold?0:r.gems?1:2,r.gold?r.gold:r.gems?r.gems:r.energy,lx+3,ty-23,cw-6,ch-26);SetAlpha(oldAlpha);
   if(done){
    const int age=frame-attendanceStampFrame;
    const int inset=date==attendanceStampDay&&age>=0&&age<18?(18-age)/3:0;
@@ -43,5 +45,5 @@ void attendanceView(int x,int top,int w,int bottom){
  }
  UnSectionClip(false);
  text(claimed?u8"오늘 출석 완료! 내일 다시 만나요":u8"하루 1회 · KST 00시 초기화 · 지난 날짜 수령 불가",DX/2,bottom+52,w-28,.38f,claimed?0x80D7A7:0xB4CCD2);
- text(u8"매월 새 달력 · 마지막 날 다이아 300",DX/2,bottom+25,w-28,.38f,0xFFE284);
+ text(HeroFragmentRewardTarget()>=0?u8"7일마다 조각 5개 · 월말 다이아 300 + 조각 10개":u8"매월 새 달력 · 마지막 날 다이아 300",DX/2,bottom+25,w-28,.38f,0xFFE284);
 }
