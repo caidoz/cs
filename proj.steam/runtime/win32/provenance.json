@@ -1,0 +1,10 @@
+{
+  "library": "libuv",
+  "version": "1.23.1",
+  "upstream": "https://github.com/libuv/libuv",
+  "revision": "d2282b3d67821dc53c907c2155fa8c5c6ce25180",
+  "architecture": "x86",
+  "configuration": "Release",
+  "rebuild": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/steam/build_libuv.ps1",
+  "reason": "Existing bundled Windows DLL imports the debug CRT; use the same-version Release DLL in the Steam depot only."
+}

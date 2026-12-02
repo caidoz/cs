@@ -100,7 +100,10 @@ bool AppDelegate::applicationDidFinishLaunching() {
 	auto glview = director->getOpenGLView();
 	if(!glview) {
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) || (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
-		glview = GLViewImpl::createWithRect("Castle Survivor", cocos2d::Rect(0, 0, designResolutionSize.width, designResolutionSize.height));
+		#if defined(CS_STEAM_PC)
+        glview = GLViewImpl::createWithRect("Castle Survivor - PC Preview", cocos2d::Rect(0,0,1280,720),1.0f,true);
+#else
+        glview = GLViewImpl::createWithRect("Castle Survivor", cocos2d::Rect(0, 0, designResolutionSize.width, designResolutionSize.height));
 		// Set the design resolution
 		glview->setFrameSize(640, 640 * 134 / 100);//WINDOWS
 		if(const char* height=getenv("CS_WINDOW_HEIGHT"))glview->setFrameSize(640,Max(850,Min(1600,atoi(height))));
@@ -116,6 +119,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
 		//glview->setFrameSize(640, 640 * 167 / 100);//WINDOWS
 		//glview->setFrameSize(640, 640 * 167 / 100);//WINDOWS
 		//glview->setFrameSize(640, 640 * 220 / 100);//WINDOWS
+#endif
 
 #else
 		glview = GLViewImpl::create("Castle Survivor");
@@ -128,11 +132,18 @@ bool AppDelegate::applicationDidFinishLaunching() {
 	auto frameSize = glview->getFrameSize();
 	float designW = 640.0f;
 	float designH = designW * frameSize.height / frameSize.width;
+#if defined(CS_STEAM_PC)
+    designH=850.0f;
+#endif
 
 	glview->setDesignResolutionSize(
 		designW,
 		designH,
-		ResolutionPolicy::FIXED_WIDTH
+		#if defined(CS_STEAM_PC)
+        ResolutionPolicy::SHOW_ALL
+#else
+        ResolutionPolicy::FIXED_WIDTH
+#endif
 	);
 
 	// turn on display FPS

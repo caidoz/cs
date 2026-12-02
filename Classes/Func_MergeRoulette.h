@@ -1,5 +1,6 @@
 ﻿#pragma once
 bool MergeRouletteActive();
+bool MergeRouletteEntryChoiceReviewReady();
 int MergeRouletteMusicScene();
 bool MergeRouletteMusicRoutingReview();
 void MergeRouletteCloseCastleInterior();

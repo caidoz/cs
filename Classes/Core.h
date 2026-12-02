@@ -2158,7 +2158,7 @@ extern int EQUIP_WIN_HEIGHT;
 #ifdef DEVELOPMENT
 extern int DEBUG_STAR;
 #else
-extern int TOTAL_OPENED_TIER;
+// Removed unused legacy tier gate; the former TIER_GOLD enum no longer exists.
 extern int DEBUG_STAR;
 #endif
 

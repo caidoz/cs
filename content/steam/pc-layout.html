@@ -1,0 +1,167 @@
+<div id="cs-steam-mock" class="viz-carousel" aria-label="Castle Survivor PC 화면 배치" data-previous-label="이전 시안" data-next-label="다음 시안">
+  <section data-variant="전장·전술 분할형" aria-label="전장과 오른쪽 전술 패널"><div class="cs-pc-app" data-layout="tactical"></div></section>
+  <section data-variant="넓은 전장·하단 그리드형" aria-label="넓은 전장과 아래쪽 합성 그리드" hidden><div class="cs-pc-app" data-layout="cinematic"></div></section>
+</div>
+<style>
+@font-face{font-family:CsSteamPixel;src:url('__FONT_URI__') format('woff');font-display:swap}
+#cs-steam-mock{width:100%}
+#cs-steam-mock .cs-pc-app{--pc-bg:#0d1722;--pc-panel:#182631;--pc-edge:#566b7b;--pc-ink:#f4ecd5;--pc-gold:#ffd56e;--pc-side:316px;color:var(--pc-ink);background:var(--pc-bg);font-family:CsSteamPixel,monospace;font-size:16px;line-height:1.25;height:720px;display:flex;flex-direction:column;border:2px solid var(--pc-edge);box-sizing:border-box;overflow:hidden;color-scheme:dark}
+#cs-steam-mock *{box-sizing:border-box}
+#cs-steam-mock button{font:inherit;color:inherit;cursor:inherit}
+#cs-steam-mock button:focus-visible{outline:3px solid #fff4ac;outline-offset:2px}
+#cs-steam-mock .pc-top{min-height:62px;display:flex;align-items:center;gap:24px;padding:10px 20px;border-bottom:2px solid var(--pc-edge);background:#14202d}
+#cs-steam-mock .pc-brand{font-size:20px;color:var(--pc-gold);white-space:nowrap;margin-right:auto}
+#cs-steam-mock .pc-wallet{display:flex;gap:20px;align-items:center}
+#cs-steam-mock .pc-currency{display:flex;align-items:center;gap:7px;white-space:nowrap;text-shadow:1px 1px #000}
+#cs-steam-mock .pc-currency img{width:28px;height:28px;object-fit:contain;filter:drop-shadow(1px 0 #000) drop-shadow(-1px 0 #000)}
+#cs-steam-mock .pc-modes{display:flex;gap:5px}
+#cs-steam-mock .pc-mode{background:#253a4c;border:1px solid #657987;padding:7px 11px;border-radius:3px;white-space:nowrap}
+#cs-steam-mock .pc-mode[aria-pressed="true"]{background:#236d87;border-color:#b2e8ec}
+#cs-steam-mock .pc-body{display:grid;grid-template-columns:100px minmax(0,1fr) var(--pc-side);min-height:0;flex:1}
+#cs-steam-mock .pc-nav{display:flex;flex-direction:column;gap:12px;padding:16px 9px;background:#111e2b;border-right:1px solid var(--pc-edge)}
+#cs-steam-mock .pc-nav button{position:relative;background:#2c3e65;border:2px solid #5d7194;border-bottom:6px solid #1c2947;border-radius:5px;min-height:76px;padding:5px;font-size:15px}
+#cs-steam-mock .pc-nav button[aria-pressed="true"]{border-color:#ffdb76;background:#573190;transform:translateY(-2px)}
+#cs-steam-mock .pc-nav img{display:block;width:42px;height:42px;object-fit:contain;margin:auto;image-rendering:pixelated}
+#cs-steam-mock .pc-nav button[aria-pressed="true"] img{width:48px;height:48px}
+#cs-steam-mock .pc-dot{position:absolute;right:2px;top:2px;width:9px;height:9px;border-radius:50%;background:#f44960;border:1px solid #651b2c}
+#cs-steam-mock .pc-center{display:flex;min-height:0;flex-direction:column;position:relative;background:#08121e}
+#cs-steam-mock .pc-scene{flex:1;position:relative;min-height:300px;background-color:#07131e;background-size:auto 100%;background-position:50% 100%;overflow:hidden}
+#cs-steam-mock .pc-stage{position:absolute;left:18px;top:18px;padding:9px 15px;background:#142330;border:1px solid #5d7484;z-index:3}
+#cs-steam-mock .pc-stage strong{display:block;color:var(--pc-gold);font-size:20px;margin-bottom:6px;font-weight:400}
+#cs-steam-mock .pc-stage small{font-size:13px;color:#c8d6da}
+#cs-steam-mock .pc-world img{position:absolute;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#cs-steam-mock .pc-castle{left:3%;bottom:42px;width:46%;max-height:78%;max-width:440px}
+#cs-steam-mock .pc-hero{bottom:36px;width:100px;height:100px;left:35%;z-index:2}
+#cs-steam-mock .pc-crew-a{bottom:36px;width:88px;height:88px;left:47%;z-index:2}
+#cs-steam-mock .pc-crew-b{bottom:36px;width:88px;height:88px;left:57%;z-index:2}
+#cs-steam-mock .pc-fire{bottom:36px;left:75%;width:64px;height:64px}
+#cs-steam-mock .pc-rail{position:absolute;bottom:0;left:0;width:100%;height:45px;background-repeat:repeat-x;background-size:640px 45px;z-index:3}
+#cs-steam-mock .pc-enemy{display:none;bottom:37px;right:7%;width:22%;height:55%;object-position:center bottom}
+#cs-steam-mock .pc-battle .pc-castle{width:30%;left:-2%;max-height:65%}
+#cs-steam-mock .pc-battle .pc-hero{left:52%}
+#cs-steam-mock .pc-battle .pc-crew-a{left:36%}
+#cs-steam-mock .pc-battle .pc-crew-b{left:43%}
+#cs-steam-mock .pc-battle .pc-enemy{display:block}
+#cs-steam-mock .pc-battle .pc-fire{display:none}
+#cs-steam-mock .pc-raid .pc-enemy{width:32%;height:70%;right:1%}
+#cs-steam-mock .pc-siege .pc-enemy{width:31%;height:66%;right:-1%;transform:scaleX(-1)}
+#cs-steam-mock .pc-pips{position:absolute;top:22px;right:20px;display:flex;gap:5px}
+#cs-steam-mock .pc-pips i{width:11px;height:11px;background:#3e5669;border-radius:50%}
+#cs-steam-mock .pc-pips i:first-child{background:var(--pc-gold)}
+#cs-steam-mock .pc-hp{height:8px;background:#50313d;margin-top:9px}
+#cs-steam-mock .pc-hp span{display:block;height:100%;background:#ef5470;transition:width .2s}
+#cs-steam-mock .pc-battle-info{padding:13px 18px;display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--pc-edge);background:#152430;min-height:48px}
+#cs-steam-mock .pc-side{padding:16px;display:flex;flex-direction:column;gap:15px;background:var(--pc-panel);border-left:1px solid var(--pc-edge);overflow:hidden}
+#cs-steam-mock .pc-section-title{font-size:19px;color:var(--pc-gold);margin:0;font-weight:400}
+#cs-steam-mock .pc-event-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cs-steam-mock .pc-event{background:#223544;border:1px solid #607384;border-radius:4px;padding:11px 5px;position:relative;min-height:58px;font-size:14px}
+#cs-steam-mock .pc-event span{display:block;color:#b7d3d6;font-size:12px;margin-top:5px}
+#cs-steam-mock .pc-panel{padding:12px;border:1px solid #546e7d;border-radius:5px;background:#11212d}
+#cs-steam-mock .pc-panel p{margin:6px 0;font-size:14px;color:#bfd4d9}
+#cs-steam-mock .pc-actions{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+#cs-steam-mock .pc-action-label{text-align:center;display:block;margin-bottom:7px;font-size:16px}
+#cs-steam-mock .pc-action{width:100%;border:1px solid #172029;border-top:2px solid #d2eea9;border-bottom:7px solid #458824;border-radius:5px;background:#70bc2b;min-height:55px;display:flex;align-items:center;justify-content:space-between;padding:7px 14px;text-shadow:1px 1px #19201c;font-size:22px;box-shadow:0 1px #080c11}
+#cs-steam-mock .pc-action:active{transform:translateY(3px);border-bottom-width:4px}
+#cs-steam-mock .pc-action[data-fill="blue"]{background:#229cce;border-top-color:#a2e8f2;border-bottom-color:#146c97}
+#cs-steam-mock .pc-action[data-fill="gold"]{background:#efb81b;border-top-color:#fff0b6;border-bottom-color:#aa7711}
+#cs-steam-mock .pc-action:disabled{filter:grayscale(1);opacity:.65}
+#cs-steam-mock .pc-action img{width:36px;height:36px;object-fit:contain;filter:drop-shadow(1px 1px #16131c) drop-shadow(-1px -1px #16131c)}
+#cs-steam-mock .pc-cost{display:flex;align-items:center;gap:6px}
+#cs-steam-mock .pc-cost img{width:28px;height:28px}
+#cs-steam-mock .pc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;min-width:0}
+#cs-steam-mock .pc-card{height:72px;background:#0a1923;border:2px solid #628083;border-radius:6px;color:#79989e;display:flex;position:relative;align-items:center;justify-content:center;font-size:24px;padding:0;overflow:hidden}
+#cs-steam-mock .pc-card[data-occupied="true"]{border-color:#75bdd3;background-size:cover;background-position:center}
+#cs-steam-mock .pc-card img{height:62px;width:62px;object-fit:contain;image-rendering:pixelated}
+#cs-steam-mock .pc-card small{position:absolute;bottom:1px;right:4px;font-size:12px;color:#ffda6c;text-shadow:1px 1px #000}
+#cs-steam-mock .pc-card[aria-pressed="true"]{outline:2px solid #f6d784;outline-offset:-4px}
+#cs-steam-mock .pc-energy{display:flex;gap:5px;align-items:center;justify-content:center}
+#cs-steam-mock .pc-energy i{height:10px;flex:1;background:#ffdb49}
+#cs-steam-mock .pc-energy i.empty{background:#41525d}
+#cs-steam-mock .pc-energy img{width:24px;height:24px}
+#cs-steam-mock .pc-tray{border:2px solid #d9a527;border-bottom-width:5px;border-radius:7px;background:#4b3115;display:flex;justify-content:center;gap:3px;padding:5px}
+#cs-steam-mock .pc-tray span{display:flex;justify-content:center;align-items:center;flex:1;background:#f5dfb2;border:1px solid #8f661c;height:57px}
+#cs-steam-mock .pc-tray img{height:52px;width:52px;object-fit:contain;image-rendering:pixelated}
+#cs-steam-mock .pc-board-title{display:flex;justify-content:space-between;color:var(--pc-gold);font-size:17px}
+#cs-steam-mock .pc-key{font-family:inherit;font-size:12px;color:#c2d1d8;border:1px solid #667985;padding:1px 5px;border-radius:3px}
+#cs-steam-mock .pc-under-grid{display:none}
+#cs-steam-mock .pc-footer{min-height:29px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 18px;border-top:1px solid #425969;color:#b8cdd7;background:#11202c;font-size:12px}
+#cs-steam-mock [data-layout="cinematic"].pc-battle .pc-under-grid{display:block;padding:12px 18px;background:#14232f;border-top:1px solid var(--pc-edge)}
+#cs-steam-mock [data-layout="cinematic"].pc-battle .pc-under-grid .pc-grid{grid-template-columns:repeat(8,1fr)}
+#cs-steam-mock [data-layout="cinematic"].pc-battle .pc-under-grid .pc-card{height:65px}
+#cs-steam-mock [data-layout="cinematic"] .pc-scene{min-height:330px}
+#cs-steam-mock .pc-hidden{display:none!important}
+#cs-steam-mock .pc-castle-rig{position:absolute;left:3%;bottom:45px;width:46%;max-width:440px}
+#cs-steam-mock .pc-world .pc-castle{position:relative;left:0;bottom:0;width:100%;max-width:none;max-height:none;display:block}
+#cs-steam-mock .pc-world .pc-wheel{bottom:-10px;width:23%;height:auto}
+#cs-steam-mock .pc-wheel.front{left:4%}
+#cs-steam-mock .pc-wheel.rear{right:4%}
+#cs-steam-mock .pc-world .pc-turret{bottom:23%;right:3%;width:30%;height:auto}
+#cs-steam-mock .pc-battle .pc-castle-rig{left:-2%;width:30%}
+#cs-steam-mock .pc-battle .pc-world .pc-castle{left:0;width:100%;max-height:none}
+#cs-steam-mock .pc-actions{display:grid;grid-template-columns:1fr 1fr}
+#cs-steam-mock .pc-actions>div:last-child{grid-column:1/-1}
+#cs-steam-mock .pc-battle .pc-card{height:54px}
+#cs-steam-mock .pc-battle .pc-card img{height:45px;width:45px}
+#cs-steam-mock .pc-battle .pc-actions{gap:9px}
+#cs-steam-mock .pc-battle .pc-actions>div:last-child{grid-column:auto}
+#cs-steam-mock .pc-battle .pc-tray,#cs-steam-mock .pc-battle .pc-energy{grid-column:1/-1}
+#cs-steam-mock .pc-battle .pc-action{min-height:48px;font-size:20px}
+#cs-steam-mock .pc-battle .pc-action-label{font-size:14px;margin-bottom:5px}
+#cs-steam-mock .pc-small{font-size:13px;color:#b4cbd1}
+@media(max-width:900px){#cs-steam-mock .pc-top{gap:12px;flex-wrap:wrap}#cs-steam-mock .pc-wallet{gap:10px}#cs-steam-mock .pc-brand{font-size:17px}#cs-steam-mock .pc-body{grid-template-columns:78px minmax(0,1fr) 286px}#cs-steam-mock .pc-nav{padding:10px 5px}#cs-steam-mock .pc-nav button{font-size:13px}#cs-steam-mock .pc-modes{width:100%}#cs-steam-mock .cs-pc-app{height:790px}}
+@media(max-width:620px){#cs-steam-mock .cs-pc-app{height:auto;min-height:1420px}#cs-steam-mock .pc-body{display:flex;flex-direction:column}#cs-steam-mock .pc-nav{flex-direction:row;gap:4px;padding:8px;border-right:0;border-bottom:1px solid var(--pc-edge)}#cs-steam-mock .pc-nav button{flex:1;min-width:0;min-height:65px;padding:3px}#cs-steam-mock .pc-nav img{width:34px;height:34px}#cs-steam-mock .pc-nav button[aria-pressed="true"] img{width:38px;height:38px}#cs-steam-mock .pc-center{min-height:360px}#cs-steam-mock .pc-scene{min-height:340px}#cs-steam-mock .pc-side{border-left:0;border-top:1px solid var(--pc-edge);overflow:visible;flex:1}#cs-steam-mock .pc-grid{grid-template-columns:repeat(4,1fr)!important}#cs-steam-mock .pc-wallet{flex-wrap:wrap}#cs-steam-mock .pc-top{padding:12px;gap:10px}#cs-steam-mock .pc-brand{width:100%}#cs-steam-mock .pc-mode{padding:8px;font-size:14px;flex:1}#cs-steam-mock .pc-stage{font-size:13px;padding:8px;left:10px;top:10px}#cs-steam-mock .pc-stage strong{font-size:17px}#cs-steam-mock .pc-hero{width:70px;height:70px}#cs-steam-mock .pc-crew-a,#cs-steam-mock .pc-crew-b{width:60px;height:60px}#cs-steam-mock .pc-footer{flex-wrap:wrap}#cs-steam-mock .pc-pips{display:none}}
+</style>
+<script id="cs-steam-art" type="application/json">__ASSET_JSON__</script>
+<script>
+(()=>{
+ const root=document.getElementById('cs-steam-mock');
+ const art=JSON.parse(document.getElementById('cs-steam-art').textContent);
+ const modes=['로비','일반 전투','공성전','보스레이드'];
+ const nav=['상점','장비','모험','동료','성'];
+ const image=(key,cls='')=>`<img class="${cls}" src="${art[key]}" alt="" draggable="false">`;
+ function action(label,icon,amount,fill='green',command=''){
+  const content=command==='collect'?`${image(icon)}<span>1,042</span>`:amount==null?`<span></span><span>${label}</span><span></span>`:`${image(icon)}<span class="pc-cost">${image('energy')}<span>${amount}</span></span>`;
+  return `<div><span class="pc-action-label">${label}</span><button class="pc-action" data-fill="${fill}" data-command="${command}" type="button">${content}</button></div>`;
+ }
+ const saved=window.openai?.widgetState?.modelContent||{};
+ root.querySelectorAll('.cs-pc-app').forEach((app,index)=>{
+  const state={mode:saved.mode||'로비',selected:2,energy:5,hp:100,drawn:3,selectedCard:-1};
+  app.innerHTML=`<header class="pc-top"><div class="pc-brand">CASTLE SURVIVOR</div><div class="pc-wallet"><span class="pc-currency">${image('gold')}5,259</span><span class="pc-currency">${image('gem')}320</span><span class="pc-currency">${image('energy')}35/35</span></div><div class="pc-modes" aria-label="미리 볼 게임 모드">${modes.map(m=>`<button class="pc-mode" type="button" data-mode="${m}">${m}</button>`).join('')}</div></header><div class="pc-body"><nav class="pc-nav" aria-label="메인 메뉴">${nav.map((n,i)=>`<button type="button" data-nav="${i}" aria-label="${n}">${image('nav'+i)}${n}${i===0||i===1?'<i class="pc-dot"></i>':''}</button>`).join('')}</nav><main class="pc-center"><div class="pc-scene" role="img" aria-label="기차성, 레일과 동료가 보이는 게임 전장"><div class="pc-stage"></div><div class="pc-pips">${'<i></i>'.repeat(10)}</div><div class="pc-world"><div class="pc-castle-rig">${image('castle','pc-castle')}${image('wheel','pc-wheel front')}${image('wheel','pc-wheel rear')}${image('turret','pc-turret')}</div>${image('hero0','pc-hero')}${image('hero1','pc-crew-a')}${image('hero2','pc-crew-b')}${image('fire','pc-fire')}${image('enemy','pc-enemy')}</div><div class="pc-rail"></div></div><div class="pc-battle-info"><span class="pc-location">새싹 마차</span><span class="pc-info">동료와 함께 다음 지역으로 출발하세요</span></div><div class="pc-under-grid"><div class="pc-grid"></div></div></main><aside class="pc-side" aria-label="목표와 전투 조작"></aside></div><footer class="pc-footer"><span class="pc-status" aria-live="polite">모험</span><span>마우스 드래그 합성 · Space 공격 · R 룰렛 · Esc 닫기</span></footer>`;
+  app.querySelector('.pc-scene').style.backgroundImage=`url(${art.night})`;
+  app.querySelector('.pc-rail').style.backgroundImage=`url(${art.rail})`;
+  function cards(){return Array.from({length:16},(_,i)=>`<button class="pc-card" type="button" data-card="${i}" data-occupied="${i<state.drawn}" aria-pressed="${state.selectedCard===i}" aria-label="${i<state.drawn?'배치 카드':'빈 슬롯'} ${i+1}" style="${i<state.drawn?`background-image:url(${art.card})`:''}">${i<state.drawn?image('hero'+i%3)+'<small>★ 1</small>':'+'}</button>`).join('');}
+  function render(){
+   const battle=state.mode!=='로비',cinema=app.dataset.layout==='cinematic';
+   app.classList.toggle('pc-battle',battle);app.classList.toggle('pc-raid',state.mode==='보스레이드');app.classList.toggle('pc-siege',state.mode==='공성전');
+   app.querySelector('.pc-enemy').src=state.mode==='공성전'?art.castle:state.mode==='보스레이드'?art.boss:art.enemy;
+   app.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+   app.querySelectorAll('[data-nav]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.nav)===state.selected)));
+   app.querySelector('.pc-stage').innerHTML=battle?`<strong>${state.mode==='보스레이드'?'늪의 주인':state.mode==='공성전'?'성벽 돌파': '늪지대'}</strong><small>${state.mode==='공성전'?'상대 성 · 수비 부대':state.mode==='보스레이드'?'BOSS RAID · WAVE 01 / 100':'STAGE 01 · WAVE 01 / 15'}</small><div class="pc-hp"><span style="width:${state.hp}%"></span></div>`:'<strong>늪지대</strong><small>STAGE 01 · WAVE 01 / 15</small>';
+   app.querySelector('.pc-location').textContent=battle?'공격 163 · 방어 60 · 체력 60/60':'새싹 마차';
+   app.querySelector('.pc-info').textContent=battle?`적 체력 ${Math.round(3735*state.hp/100).toLocaleString()}/3,735`:'성 생산과 원정을 관리하고 다음 전투를 준비하세요';
+   const side=app.querySelector('.pc-side');
+   if(!battle){side.innerHTML=`<h2 class="pc-section-title">모험 준비</h2><div class="pc-event-list"><button class="pc-event" type="button" data-notice="월간 출석"><i class="pc-dot"></i>월간 출석<span>오늘의 보상</span></button><button class="pc-event" type="button" data-notice="모험 패스">모험 패스<span>시즌 28일</span></button><button class="pc-event" type="button" data-mode="공성전">공성전<span>다른 성 공략</span></button><button class="pc-event" type="button" data-mode="보스레이드">보스 습격<span>토벌 진행 중</span></button></div><div class="pc-panel"><span class="pc-section-title">현재 목표</span><p>첫 지역을 돌파하세요</p><p>모든 성 파츠를 강화하고 다음 성으로 증축합니다.</p></div><div class="pc-actions">${action('성 생산','nav0',null,'gold','collect')}${action('원정','nav3',10,'blue','expedition')}${action('전투 시작','nav2',5,'green','start')}</div>`;}
+   else{side.innerHTML=`<div class="pc-board-title"><span>${cinema?'전투 지휘':'전투 그리드'}</span><span class="pc-key">16칸</span></div>${cinema?'<div class="pc-panel"><p>같은 카드 두 장을 합성해 전투력을 올리세요.</p><p>추가 칸은 그리드 확장으로 해금합니다.</p></div>':'<div class="pc-grid"></div>'}<div class="pc-panel pc-selection">${state.selectedCard>=0?'카드 선택 · 같은 카드를 끌어 합성':'카드를 눌러 선택하거나 끌어 합성'}</div><div class="pc-actions"><div class="pc-tray">${[0,1,2].map(i=>`<span>${image('hero'+i)}</span>`).join('')}</div><div class="pc-energy">${image('energy')}${Array.from({length:5},(_,i)=>`<i class="${i>=state.energy?'empty':''}"></i>`).join('')}<span>${state.energy}/5</span></div>${action('룰렛','nav0',null,'gold','spin')}${action('공격','nav2',null,'green','attack')}</div>`;}
+   app.querySelectorAll('.pc-grid').forEach(grid=>grid.innerHTML=cards());
+   app.querySelector('.pc-under-grid').classList.toggle('pc-hidden',!battle||!cinema);
+   if(battle)side.querySelector('[data-command="spin"]').disabled=state.energy===0;
+  }
+  app.addEventListener('click',event=>{
+   const button=event.target.closest('button');if(!button)return;
+   if(button.dataset.mode){state.mode=button.dataset.mode;state.selected=2;}
+   if(button.dataset.nav){state.selected=Number(button.dataset.nav);if(state.selected===2)state.mode='로비';app.querySelector('.pc-status').textContent=nav[state.selected];}
+   if(button.dataset.notice)app.querySelector('.pc-status').textContent=button.dataset.notice+' · 수령 가능한 보상';
+   if(button.dataset.card){state.selectedCard=Number(button.dataset.card);app.querySelector('.pc-status').textContent='카드 '+(state.selectedCard+1)+' 선택';}
+   const command=button.dataset.command;
+   if(command==='start'){state.mode='일반 전투';state.hp=100;}
+   if(command==='attack'){state.hp=Math.max(0,state.hp-13);app.querySelector('.pc-status').textContent=state.hp?'공격 명중 · 피해 486':'전투 승리 · 보상 상자';}
+   if(command==='spin'&&state.energy>0){--state.energy;state.drawn=Math.min(16,state.drawn+2);app.querySelector('.pc-status').textContent='카드 2장 배치';}
+   if(command==='collect')app.querySelector('.pc-status').textContent='성 생산 · 골드와 재료 수령';
+   if(command==='expedition')app.querySelector('.pc-status').textContent='원정 준비 · 에너지 10';
+   render();window.openai?.setWidgetState?.({modelContent:{mode:state.mode,layout:app.dataset.layout},privateContent:{selected:state.selected}})?.catch(()=>{});
+  });
+  render();
+  if(globalThis.Tweak){const settings={panel:316};const tweak=new Tweak({container:app,onChange:()=>app.style.setProperty('--pc-side',settings.panel+'px')});tweak.addSlider(settings,'panel',{label:'전술 패널 너비',min:286,max:370,step:4,unit:'px'});}
+ });
+})();
+</script>

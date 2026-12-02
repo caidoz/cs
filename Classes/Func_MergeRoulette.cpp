@@ -6122,6 +6122,9 @@ bool MergeRouletteVaultReview(int step){
     if(step==5)return !CastleVault::busy()&&gLobbyGoldInFlight==0;
     return false;
 }
+bool MergeRouletteEntryChoiceReviewReady(){
+ return active&&!startEventActive()&&!automaticMerge.active()&&!entering()&&!introActive()&&!spinFlying()&&!deckArriving()&&!waveTransition.active()&&!pendingPass&&!run.attacking;
+}
 bool MergeRouletteEntryChoiceReview(int step){
     if(!getenv("CS_ENTRY_CHOICE_REVIEW"))return false;
     const auto tap=[](const Box& b){const float x=b.x+b.w*.5f,y=b.y-b.h*.5f;
@@ -6160,11 +6163,13 @@ bool MergeRouletteEntryChoiceReview(int step){
         tap(entryChoiceBox(1));return !entryChoiceOpen&&!active&&lobbyDepartureAge==0&&robin.heart==5;
     }
     if(step==5){
+        std::printf("DETAIL entry5 active=%d heart=%lld departure=%f spins=%d energy=%d\n",active,robin.heart,lobbyDepartureAge,run.spins,run.battleEnergy);std::fflush(stdout);
         if(!active||robin.heart!=0||lobbyDepartureAge>=0)return false;
         const long long energy=robin.heart;
         run.choosing=false;run.attacking=false;run.lost=false;
         run.tray.clear();run.board.clear();run.spins=3;entryElapsed=-1;introElapsed=-1;animation=0;
         tap(layout().spin);
+        std::printf("DETAIL entry5 after spin heart=%lld expected=%lld spins=%d energy=%d\n",robin.heart,energy,run.spins,run.battleEnergy);std::fflush(stdout);
         return robin.heart==energy&&run.spins==2&&run.battleEnergy==4;
     }
     if(step==6){

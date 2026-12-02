@@ -67,6 +67,12 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
 #endif
     }
 
+#if defined(CS_STEAM_PC)
+    // Support Steam, a shortcut or a launch from an unrelated working directory.
+    wchar_t module[MAX_PATH]={};GetModuleFileNameW(nullptr,module,MAX_PATH);
+    if(wchar_t* end=wcsrchr(module,L'\\')){*(end+1)=0;std::wstring resources=std::wstring(module)+L"Resources";
+        if(GetFileAttributesW(resources.c_str())!=INVALID_FILE_ATTRIBUTES)SetCurrentDirectoryW(resources.c_str());}
+#endif
     // create the application instance
     AppDelegate app;
     return Application::getInstance()->run();

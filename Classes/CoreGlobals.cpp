@@ -1085,7 +1085,7 @@ int EQUIP_WIN_HEIGHT = MINDY;
 #ifdef DEVELOPMENT
 int DEBUG_STAR = STAR8;
 #else
-int TOTAL_OPENED_TIER = TIER_GOLD;
+// Removed unused legacy tier gate; the former TIER_GOLD enum no longer exists.
 int DEBUG_STAR = 3;
 #endif
 

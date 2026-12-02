@@ -72,7 +72,9 @@ static void Draw(){
  Button(x,guestY+(h+gap)*row++,w,h,"Apple 로그인",TOUCH_FUNC_TITLE_LOGIN_APPLE,NetLoginProviderAvailable(LOGIN_APPLE));
 #endif
  Button(x,guestY,w,h,"게스트 로그인",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
+#if !defined(CS_STEAM_PC)
  Button(DX-110,DY-14,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
+#endif
  if(titleEntranceClock<1.95f&&titleLobbyClock<0)ResetRectPoint();
 }
 }

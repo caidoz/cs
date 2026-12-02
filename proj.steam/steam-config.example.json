@@ -1,0 +1,7 @@
+{
+  "app_id": 0,
+  "windows_depot_id": 0,
+  "description": "Castle Survivor Windows preview",
+  "executable": "CastleSurvivor.exe",
+  "architecture": "x86"
+}

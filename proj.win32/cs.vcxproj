@@ -476,6 +476,7 @@
   <PropertyGroup Condition="'$(PreviewIntDir)'!=''">
     <IntDir>$(PreviewIntDir)</IntDir>
   </PropertyGroup>
+  <Import Project="..\proj.steam\SteamBuild.props" Condition="'$(SteamPcBuild)'=='true'" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

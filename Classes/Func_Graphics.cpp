@@ -202,6 +202,9 @@ void StageBgDebugNextBackdrop(void){
 
 static bool sDebugControlsOpen=false;
 void DebugControlsToggle(void){
+#if defined(CS_STEAM_PC)
+ return;
+#endif
  sDebugControlsOpen=!sDebugControlsOpen;
  if(!sDebugControlsOpen)LobbyCastleDebugEnd();
  else if(drawHandle==MD_LOBBY){
@@ -210,6 +213,9 @@ void DebugControlsToggle(void){
  }
 }
 bool DebugControlsOpen(void){
+#if defined(CS_STEAM_PC)
+ return false;
+#endif
 #ifdef GAMEDEBUG
  return sDebugControlsOpen;
 #else
@@ -233,6 +239,9 @@ bool AllRegionBackgroundReviewAt(int sample){
 }
 void StageBgDebugDrawButton(void)
 {
+#if defined(CS_STEAM_PC)
+ return;
+#endif
  if(SharedRewardOpen())return;
  if(getenv("CS_HIDE_DEBUG"))return;
  if(drawHandle!=MD_LOBBY && drawHandle!=MD_PLAY && !getenv("CS_DEBUG_CONTROLS"))return;

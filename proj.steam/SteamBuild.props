@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <SteamBuildRoot Condition="'$(SteamBuildRoot)'==''">$(ProjectDir)..\output\steam\build\win32</SteamBuildRoot>
+    <TargetName>CastleSurvivor</TargetName>
+    <OutDir>$(SteamBuildRoot)\bin\</OutDir>
+    <IntDir>$(SteamBuildRoot)\obj\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <PreprocessorDefinitions>CS_STEAM_PC=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>$(ProjectDir)..\Classes\SteamPcProfile.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(ProjectDir)Release.win32;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+</Project>
