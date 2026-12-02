@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-02): the lobby castle-income and expedition row shares one top anchor at Y=252 and a 52px button height in 640px logical coordinates (12px upward, 4px taller than the former row). Use `LobbyUtilitySize` in the common button renderer so normalization cannot shift one control. Titles move with the shared anchor. The castle nameplate shows its name only; the former `stage + 1` suffix was a castle-list ordinal, not a part-upgrade level.
+
 - User rule (2026-12-02): currently claimable package, pass and login/attendance entry icons show a thin gold rim with a bright light travelling around its border. Use shared `UiAction::Button::claimable` / `DrawUiClaimableFrame` feedback and real claim-state predicates. Free and owned premium rewards qualify; a purchase opportunity, locked reward or already claimed reward does not. Turn the effect off immediately on claim and restore it when a new daily/seasonal reward becomes available. Keep ordinary shortcut artwork unframed when no reward is due; disabled icons never glow.
 
 - User direction (2026-12-02): chest reward drops settle at the bottom of the screen, not its middle. Use the shared `GachaChestBaseY()` lower-edge anchor for drawing and tutorial touch targets; do not move the ribbon or reward-card layout with the chest.

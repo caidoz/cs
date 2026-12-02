@@ -184,7 +184,7 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
 Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
 //출정 단추 둘. 이름은 단추 위(영역의 윗부분)에 두고, 이 네모는 누르는 단추 자리다.
 Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.w=(int)(176*l.scale);b.x=(DX-b.w)/2;b.y=(int)(160*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,l.scale);return b;}
-Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=(int)(240*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::StandardHeight,l.scale);return b;}
+Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=UiAction::Sizing::px(252,l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::LobbyUtilityHeight,l.scale);return b;}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
@@ -320,6 +320,7 @@ void drawLobbyStartButton(const Box& b){
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
  ui=sortieButton(u8"\uC6D0\uC815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
+ ui.sizeRole=UiAction::LobbyUtilitySize;
  DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
 }
 void drawLobbyBottomNav(float drop=0.f,bool interactive=true){

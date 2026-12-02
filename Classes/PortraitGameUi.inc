@@ -119,10 +119,10 @@ void drawPortraitLobby(const Layout& l){
  const float leaving=exitMotion(2);
  // Keep the rail arches and fading piers visible behind the separate lobby panels.
  const int stage=std::max(0,std::min(18,run.stage));
- char line[96];std::snprintf(line,sizeof(line),u8"%s \u00b7 %d\ub2e8\uacc4",PortraitCastleArt::Names[stage],stage+1);
+ char line[96];
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-160*s*(1.f-TitleLobbyEase(.64f,1.1f)):0);
  const Box castleTag={DX/2-(int)(150*s),p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
- label(line,DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
+ label(PortraitCastleArt::Names[stage],DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
  const Box destination={(int)(112*s),DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
  std::snprintf(line,sizeof(line),u8"%s \u00b7 STAGE %02d \u00b7 WAVE %02d / 15",StageBg::RegionName(stage/10),stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));

@@ -13,6 +13,9 @@ int main(){
  assert(selectedHeight==90&&selectedIcon>Sizing::navigationIcon(116,74,false));
  assert(selectedHeight-2-selectedIcon-Sizing::InkOutline>=Sizing::NavCaption);
  for(float scale:{.75f,1.f,1.5f}){
+  const int utilityTop=Sizing::px(252,scale),utilityHeight=Sizing::px(52,scale);
+  const auto utility=Sizing::bounds(40,utilityTop,176,utilityHeight,LobbyUtilitySize,scale);
+  assert(utility.top==utilityTop&&utility.h==utilityHeight);
   const auto b=Sizing::bounds(40,200,30,20,AutoSize,scale);
   assert(b.w>=Sizing::px(Sizing::MinWidth,scale)&&b.h>=Sizing::px(Sizing::MinHeight,scale));
   assert(std::abs((b.x+b.w*.5f)-55.f)<=1&&std::abs((b.top-b.h*.5f)-190.f)<=1);

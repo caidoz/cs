@@ -6,11 +6,12 @@
 
 namespace UiAction {
 // All values below are logical pixels at a 640-pixel viewport width.
-enum SizeRole { AutoSize, CompactSize, PriceSize, StandardSize, PrimarySize, ToolSize, HeaderToolSize };
+enum SizeRole { AutoSize, CompactSize, PriceSize, StandardSize, PrimarySize, ToolSize, HeaderToolSize, LobbyUtilitySize };
 enum Resource { NoResource, GoldResource, GemResource, EnergyResource };
 namespace Sizing {
 constexpr int Grid=8,MinWidth=80,MinHeight=32,Padding=16,Gap=8;
 constexpr int PriceHeight=40,StandardHeight=48,PrimaryHeight=64;
+constexpr int LobbyUtilityHeight=52; // User-authored +4px utility row exception.
 constexpr int PriceMaxWidth=200,CurrencyIcon=30,ActionIcon=36,PrimaryIcon=44;
 constexpr int ToolEdge=40,CloseEdge=44,CloseMark=28,TitleHeight=24,TitleGap=8;
 constexpr int CompactFont=18,StandardFont=22,PrimaryFont=28;
@@ -22,6 +23,7 @@ inline int px(float value,float scale){return (int)std::round(value*scale);}
 inline int height(SizeRole role,int requested){
  if(role==ToolSize)return ToolEdge;
  if(role==HeaderToolSize)return 56;
+ if(role==LobbyUtilitySize)return LobbyUtilityHeight;
  if(role==CompactSize)return MinHeight;
  if(role==PriceSize)return PriceHeight;
  if(role==StandardSize)return StandardHeight;

@@ -6172,7 +6172,7 @@ bool MergeRouletteFinalRewardReview(int step){
  }
  if(step==1){RewardPopup::finishReveal();return RewardPopup::ready()&&robin.gold==paid&&active;}
  if(step==2){const float x=RewardPopup::bx+RewardPopup::bw*.5f,y=RewardPopup::by-RewardPopup::bh*.5f;MergeRouletteTouch(0,993,x,y);MergeRouletteTouch(2,993,x,y);const bool returned=!active;RewardPopup::closeNow();return returned&&!active&&drawHandle==MD_LOBBY&&!RewardPopup::open()&&robin.gold==paid&&robin.mergeRouletteRun[0]==0&&!waveTransition.active();}
- if(step==3){const Box b=CastleVault::box(),start=lobbyStart(layout()),exp=lobbyModeBox(layout(),1);return b.y-b.h>start.y&&b.y==exp.y&&b.x+b.w<exp.x&&b.h==exp.h;}
+ if(step==3){const Box b=CastleVault::box(),start=lobbyStart(layout()),exp=lobbyModeBox(layout(),1);const float s=DX/640.f;return b.y-b.h>start.y&&b.y==exp.y&&b.x+b.w<exp.x&&b.h==exp.h&&b.y==UiAction::Sizing::px(252,s)&&b.h==UiAction::Sizing::px(52,s);}
  return false;
 }
 
