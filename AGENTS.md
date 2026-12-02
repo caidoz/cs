@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Consumed menu releases must dispatch their queued action exactly once before clearing input state. Equipment taps open details on release; drags must only scroll. Onboarding regression checks must exercise Core pointer callbacks, without manually calling PlayKey to compensate for a dropped release.
+
 - Opening arrival (2026-12-02): after the castle stops, open its extracted native doorway, let the selected hero and minister Sebastian disembark individually and move to their actual camp positions, then close the door before beginning dialogue. Do not pop the actors directly into the campsite or substitute a generic door.
 
 - Reward/tutorial correction (2026-12-02): equipment fronts use a common 160px artwork area per 240px logical card, centered with the same scale for every equipment type. Draw chest presentation before reward fronts so emerging cards always appear in front of it. Tutorial spotlights are circular and feathered; hide the page/total counter while preserving actual tutorial state and input gating.

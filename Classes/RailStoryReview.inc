@@ -5,6 +5,19 @@ static int previous=-1,wait=0;static std::set<int> captured;
 static void trace(const char* line){if(!directory)return;FILE* f=fopen((std::string(directory)+"phases.log").c_str(),"a");if(f){fprintf(f,"%s\n",line);fclose(f);}}
 static void capture(const char* name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;trace(ok?"PASS story capture":"FAIL story capture");},std::string(directory)+name+".png");}
 static bool tap(int command){Box box;if(!RailStory::find(command,&box))return false;const float x=box.x+box.w*.5f,y=box.y-box.h*.5f;
+ if(robin.railStory==RailStoryModel::EquipmentCard&&command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE){
+  Core* layer=nullptr;for(auto node:curScene->getChildren())if((layer=dynamic_cast<Core*>(node)))break;
+  if(!layer)return false;
+  cocos2d::Touch touch;auto move=[&](float px,float py){const auto p=cocos2d::Director::getInstance()->convertToUI({px,py});touch.setTouchInfo(991,p.x,p.y);};
+  move(x,y);layer->onTouchBegan(&touch,nullptr);
+  move(x,y-18);layer->onTouchMoved(&touch,nullptr);layer->onTouchEnded(&touch,nullptr);
+  trace(menuDepth==0?"PASS real equipment drag does not open details":"FAIL equipment drag opens details");
+  move(x,y);layer->onTouchBegan(&touch,nullptr);
+  trace(menuDepth==0?"PASS equipment pointer down defers action":"FAIL equipment opens on pointer down");
+  move(x+1,y-1);layer->onTouchMoved(&touch,nullptr);layer->onTouchEnded(&touch,nullptr);
+  const bool opened=menuDepth==1&&menuItem==command-TOUCH_FUNC_ITEMDETAIL;
+  trace(opened?"PASS real Core pointer release opens guided equipment without manual key dispatch":"FAIL guided equipment tap lost");return opened;
+ }
  const bool blocked=RailStoryTouch(0,991,x,y);const bool ended=RailStoryTouch(2,991,x,y);
  if(blocked||ended)return command==1900000600||command==1900000601;
  ExecTouchFunc(x,y);PlayKey(PLAYER);systemKey=0;return gTouchHitFunc==command;

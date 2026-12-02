@@ -97,7 +97,13 @@ bool EquipmentMenuV2Touch(int phase,int id,float x,float y){
  if(Abs((int)(x-downX))>=8||Abs((int)(y-downY))>=8)dragged=true;
  if(phase==1){if(dragged)EquipmentMenuV2Drag(downX,downY,x,y,lastX,lastY);lastX=x;lastY=y;return true;}
  finger=-1;
- if(phase==2&&!dragged&&command&&GetTouchFunc(x,y)==command){startTouchCheck=true;ExecTouchFunc(x,y);startTouchCheck=false;}
+ if(phase==2&&!dragged&&command&&GetTouchFunc(x,y)==command){
+  // This handler consumes the release, so Core cannot dispatch its queued key.
+  // Execute it here once before clearing the input flags; drags never dispatch.
+  systemKey=0;startTouchCheck=true;ExecTouchFunc(x,y);startTouchCheck=false;
+  if(systemKey)PlayKey(PLAYER);
+  systemKey=0;
+ }
  is_key_pressed=is_touchkey_pressed=is_key_released=false;is_press_finished=is_release_finished=true;scDir=SCROLL_NOTHING;return true;
 }
 

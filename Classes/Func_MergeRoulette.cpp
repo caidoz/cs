@@ -1,6 +1,7 @@
 #include "RetroUiLayout.h"
 #include "RaisedButtonStyle.h"
 #include "Core.h"
+#include "CoreClass.h"
 #include "TitleLobbyMotion.h"
 #include "AccountLevelModel.h"
 #include "CastleRoomGrowth.h"
