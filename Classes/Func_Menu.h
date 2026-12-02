@@ -266,6 +266,7 @@ bool ShopHasClaimableSupply();
 bool RailStoryActive();
 bool RailStoryOverlayActive();
 bool RailStoryCampActive();
+bool RailStoryOpeningCast();
 bool RailStoryIntroDraw();
 void RailStoryUpdate();
 void RailStoryDraw();

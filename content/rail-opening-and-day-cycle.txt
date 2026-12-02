@@ -5,8 +5,12 @@ Opening, first lobby entry after this update
   kingdoms, rails connecting survivors, and a small train castle one evening.
 - Reuse the original painted pixel skyline, rail and starter castle. The
   castle's wheels turn. Do not introduce a new castle or generated background.
-- Sebastian speaks politely beside the campfire. Companions remain gathered
-  until the conversation ends. Existing monster silhouettes suggest danger.
+- Sebastian speaks politely beside the selected hero and campfire. This scene
+  contains only that hero and the actual C93 minister NPC, never the combat
+  companion named Sebastian. Hide owned companions outdoors and inside the
+  castle through departure without changing their ownership. Combat summons
+  still deploy from their cards normally; the regular lobby roster resumes
+  after the opening. Existing monster silhouettes suggest danger.
 - Battle preparation leads to the existing real spin, merge, attack and first
   monster reward-chest tutorial. Reading never substitutes for these actions.
 - After reward confirmation, guide actual equipment selection and equipping,

@@ -121,6 +121,7 @@ static bool touch(int phase,int id,float x,float y){
 bool RailStoryActive(){return RailStory::live();}
 bool RailStoryOverlayActive(){return RailStory::overlay();}
 bool RailStoryCampActive(){return RailStory::live()&&RailStoryModel::camp(robin.railStory);}
+bool RailStoryOpeningCast(){return RailStory::live()&&robin.railStory>=RailStoryModel::Camp&&robin.railStory<=RailStoryModel::Battle;}
 bool RailStoryIntroDraw(){return RailStory::introDraw();}
 void RailStoryUpdate(){RailStory::update();}
 void RailStoryDraw(){RailStory::draw();}

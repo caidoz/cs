@@ -1,11 +1,13 @@
 #include "Data/CastleNativeEntrances.h"
 // Resting party is sourced from actual inventory, never the combat-review roster.
 int campDrawnCrew[3]={-1,-1,-1},campDrawnCrewCount=0,campFireFrame=0;
+int campStoryNpc=-1;bool campStoryHero=false;
 float campFireDrawX=0,campFireDrawY=0,campFireDrawScale=1;
 int campReviewScenario=-1,campNativeReviewStage=-1;
 std::vector<LobbyCamp::Owned> portraitCampOwned(){
  std::vector<LobbyCamp::Owned> owned;
  if(titleCampOnly)return owned;
+ if(RailStoryOpeningCast())return owned; // Story actors do not come from the owned-companion roster.
  if(campAllCrewPreview()){for(int id=0;id<64;++id)owned.push_back({id,MergeTrees::Star(id),1});return owned;}
  if(review&&(std::getenv("CS_PORTRAIT_CAMP_REVIEW")||std::getenv("CS_BASE_CAMP_REVIEW")||std::getenv("CS_CALM_CAMP_REVIEW"))&&campReviewScenario>=0){
   if(campReviewScenario==1)owned.push_back({0,MergeTrees::Star(0),1});
@@ -243,6 +245,7 @@ CampBoard campBoard(float t,float from,float ground,float doorX,float doorFoot,f
  return b;
 }
 void drawPortraitLobbyCamp(const Layout& l){
+ campStoryNpc=-1;campStoryHero=false;
  campBoardedCount=0;campBoardHeight=0;
  campDrawnCrewCount=campInteriorCount=campOutsideCount=0;campFireDrawn=campHeroInside=false;for(int& id:campDrawnCrew)id=-1;
  for(int i=0;i<3;++i)campPatrolX[i]=campPatrolY[i]=0;
@@ -281,12 +284,19 @@ void drawPortraitLobbyCamp(const Layout& l){
   campHeroX=campOutsidePosition(l,0);
   const float speed=campOutsideVelocity(l,0);const bool walking=std::abs(speed)>2*s;
   campHeroSprite(campHeroX,foot,88*s,false,walking?(speed<0?LEFT:RIGHT):(campHeroX<fireX?RIGHT:LEFT),true,walking);
+  campStoryHero=RailStoryOpeningCast();
  }else if(heroAt<1.f){
   const CampBoard b=campBoard(heroAt,lobbyRecallX[0],lobbyRecallY[0]+l.ground-lobbyRecallGround,doorX,doorFoot,s);
   campHeroX=b.x;campBoardHeight=88*s*b.size;campBoardRise=std::max(campBoardRise,b.y-foot);
   if(b.gate)throughGate();
   SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,88*s*b.size,b.ground,b.dir,b.ground);SetAlpha(32);restore();
  }else{campHeroInside=true;++campBoardedCount;}
+ if(RailStoryOpeningCast()&&fireVisibility>0){
+  const int cmf=CMF_NPC_SEBASTIAN,motion=SEBASTIAN_NEUTRAL;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+  if(cmf_m_cnt[cmf]>motion){const auto* bounds=cmfMotionImgSize[cmf]+motion*4;const float zoom=63*s/std::max(1,(int)bounds[3]);
+   SetAlpha((int)(32*fireVisibility));DrawCmfDetailShadow(cmf,motion,(int)(fireX+64*s),(int)foot,LEFT,zoom);SetAlpha(32);campStoryNpc=NPC_SEBASTIAN;
+  }
+ }
  for(int i=0;i<(int)selected.size();++i){
   const int id=selected[i].id;const bool resident=i<indoor;const float at=resident?1.f:BaseCamp::boarding(lobbyDepartureAge,i+1);
   if(departing&&!resident&&at>=1.f){++campBoardedCount;continue;}   //성 안으로 들어갔다

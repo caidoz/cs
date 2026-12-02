@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-02): the opening camp cast is only the selected hero and the actual minister Sebastian NPC (`NPC_SEBASTIAN` / `CMF_NPC_SEBASTIAN`, C93). Hide owned companions both outdoors and inside the castle until the opening battle begins. Do not substitute the combat companion named Sebastian, grant the NPC to inventory, or delete owned companions. Existing combat-card deployments and normal post-opening lobby population remain inventory-driven.
+
 - User correction (2026-12-02): first lobby entry must immediately start the synopsis and campfire event for existing accounts too. Story phase 0 schedules this once; persist the first phase before normal lobby controls appear, resume in-progress phases and never restart completed phase 18 automatically. Preserve account assets/progression and valid unfinished battles. Track the actual required next room level for post-battle upgrading; an existing nonzero room level alone cannot complete the upgrade lesson.
 
 - User clarification (2026-12-02): the background below the rail and through bridge arches belongs to the same outdoor world. Continue time-of-day lighting and distant terrain to the bottom; never cut to black at rail height. Keep dark fills confined to actual UI panels. Remove the original skyline texture's below-platform black filler when rendering the continuous world background.

@@ -40,6 +40,8 @@ bool RailStoryNativeReview(const char* directory){
  if(wait==18&&!captured.count(step)){captured.insert(step);char name[64];snprintf(name,sizeof(name),"story-%02d",step);capture(name);
   const char *title="",*text="";RailStory::words(&title,&text);const float scale=DX/640.f,zoom=(RailStoryModel::intro(step)?1.2f:1.35f)*scale;
   trace(UiWrappedTextHeight(text,DX-(int)(64*scale),zoom)<=2*UiTextLineHeight(zoom)+1?"PASS story caption fits two lines":"FAIL story caption wraps past two lines");
+  if(RailStoryModel::camp(step))trace(campStoryNpc==NPC_SEBASTIAN&&campStoryHero&&campDrawnCrewCount==0&&campResidentIds().empty()?"PASS opening camp has only hero and minister NPC":"FAIL opening camp cast");
+  if(step==RailStoryModel::AfterBattle)trace(campStoryNpc==-1?"PASS story-only NPC leaves the normal companion roster intact":"FAIL story NPC remains after opening");
   if(RailStoryModel::intro(step))trace(!RailStory::find(TOUCH_FUNC_GOTOBATTLE,&RailStory::nextBox)?"PASS synopsis precedes lobby controls":"FAIL lobby shown behind synopsis");
   return true;
  }
