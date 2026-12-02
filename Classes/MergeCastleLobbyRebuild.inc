@@ -21,11 +21,11 @@ Box drawnFrontCoverBounds={0,0,0,0};
 Box drawnFrontInnerBounds={0,0,0,0};
 float castleWheelTravel=0.f;
 float castleWheelAngle(float radius){return std::fmod(castleWheelTravel/std::max(1.f,radius)*57.2957795f,360.f);}
-void drawPortraitFarWheels(int c,const Box& hull,float z,float travel,bool mirror=false,bool rollLeft=false){
+void drawPortraitFarWheels(int c,const Box& hull,float z,float travel,bool mirror=false,bool rollLeft=false,int tint=0xABB3C0){
  const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  const float angle=(mirror||rollLeft?-1.f:1.f)*std::fmod(std::max(0.f,travel)/std::max(1.f,size.height*z*.5f)*57.2957795f,360.f);
- const int previous=baseColor;SetColor(0xABB3C0);
+ const int previous=baseColor;SetColor(tint);
  const float depth=PortraitCastleArt::Sizes[c].w/256.f;
  const int count=PortraitCastleArt::WheelCount(c);
  for(int i=0;i<count;++i){const float at=PortraitCastleArt::WheelAt(c,i);

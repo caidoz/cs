@@ -176,7 +176,7 @@ void drawPortraitTopbar(){
 }
 
 //wheelTravel 가 0 이상이면 그만큼 굴러간 각도로 바퀴를 돌린다(제목 화면). 음수면 그대로 선 바퀴.
-void drawPortraitCastlePreview(int castle,const Box& b,float wheelTravel,bool rollLeft,float fixedScale){
+void drawPortraitCastlePreview(int castle,const Box& b,float wheelTravel,bool rollLeft,float fixedScale,bool silhouette){
  const int c=std::max(0,std::min(18,castle));const auto& size=PortraitCastleArt::Sizes[c];
  const float wheel=PortraitCastleArt::WheelSize(c);
  const float z=fixedScale>0?fixedScale:std::min(b.w/(size.w+80.f),b.h/(size.h+wheel));
@@ -188,7 +188,7 @@ void drawPortraitCastlePreview(int castle,const Box& b,float wheelTravel,bool ro
   const float right=std::max((float)w,w*PortraitCastleArt::FrontWheelAt(c)-CastleTurrets::Of(c).foot*z+gw);
   x=b.x+(int)((b.w-right)/2);
  }
- drawPortraitFarWheels(c,{x,bottom+h,w,h},z,wheelTravel,false,rollLeft);
+ drawPortraitFarWheels(c,{x,bottom+h,w,h},z,wheelTravel,false,rollLeft,silhouette?0x080B10:0xABB3C0);
  // Management thumbnails keep the complete exterior, independent of lobby reveal.
  portraitImage(PORTRAIT_CASTLE_FIRST_IMG+c,{x,bottom+h,w,h});
  const int diameter=(int)(wheel*z);for(int i=0;i<PortraitCastleArt::WheelCount(c);++i){const float at=PortraitCastleArt::WheelAt(c,i);
@@ -210,8 +210,9 @@ void drawPortraitCastlePreview(int castle,const Box& b,float wheelTravel,bool ro
   }
   const int gw=(int)(dim.width*z),gh=(int)(dim.height*z);
   const int axle=x+(int)(w*PortraitCastleArt::FrontWheelAt(c));
-  drawMountedPortraitGun(gun,{axle-(int)(CastleTurrets::Of(c).foot*z),bottom+(int)(PortraitCastleArt::CannonBaseFromFloor(c)*z)+gh,gw,gh},
-   {x,bottom+h,w,h},false);}
+  const Box mount={axle-(int)(CastleTurrets::Of(c).foot*z),bottom+(int)(PortraitCastleArt::CannonBaseFromFloor(c)*z)+gh,gw,gh};
+  if(silhouette)portraitImage(gun,mount);
+  else drawMountedPortraitGun(gun,mount,{x,bottom+h,w,h},false);}
 
 }
 

@@ -27,7 +27,7 @@ static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight
 static int PreviewHeight(){return MergeRouletteCastleUpgradeHeight(castleBrowse);}
 static int InteriorGalleryOffset(){return PreviewHeight()+12+60+(CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap);}
 static int InteriorGalleryHeight(){return CastleUpgradeBlocks::InteriorHeaderHeight+((CastleInteriorParts::Size(castleBrowse)+1)/2)*CastleUpgradeBlocks::InteriorRowHeight;}
-static int ContentHeight(){return InteriorGalleryOffset()+InteriorGalleryHeight()+16;}
+static int ContentHeight(){return castleBrowse>robin.castle?PreviewHeight()+16:InteriorGalleryOffset()+InteriorGalleryHeight()+16;}
 static int ScrollMax(){return Max(0,ContentHeight()-(BodyTop()-BodyBottom()));}
 static int panelDrawSlot=0;
 // The rounded panel shader is expensive on large overlapping menu surfaces.
@@ -70,6 +70,25 @@ static bool SaveConflict(){return NetLastRequest()==NETREQ_SAVE && NetLastResult
 }
 #include "CastleInteriorPartsMenu.inc"
 #include "CastleFourFacilityMenu.inc"
+// Capture the whole gesture before legacy press dispatch: a scroll must never
+// open a facility confirmation on pointer-down. Release requires the same hit.
+bool CastleMenuTouch(int phase,int id,float x,float y){
+ static int finger=-1,command=0;static float downX=0,downY=0,lastY=0;static bool dragged=false;
+ const bool visible=curMenu==MENU_CASTLE&&popUpCnt&&popUp[popUpCnt-1].type==POPUPTYPE_CASTLEMENU;
+ if(!visible){finger=-1;return false;}
+ if(phase==0){finger=id;downX=x;downY=lastY=y;dragged=false;command=GetTouchFunc(x,y);scAccelY=0;return true;}
+ if(finger!=id)return false;
+ if(Abs((int)(x-downX))>=8||Abs((int)(y-downY))>=8)dragged=true;
+ if(phase==1){
+  if(dragged&&!castleModal&&downY<=CastleFinal::BodyTop()&&downY>=CastleFinal::BodyBottom())
+   scY[MENU_CASTLE]=Min(CastleFinal::ScrollMax(),Max(0,scY[MENU_CASTLE]+(int)(y-lastY)));
+  lastY=y;return true;
+ }
+ finger=-1;
+ if(phase==2&&!dragged&&command&&GetTouchFunc(x,y)==command){startTouchCheck=true;ExecTouchFunc((int)x,(int)y);startTouchCheck=false;}
+ is_key_pressed=is_touchkey_pressed=is_key_released=false;
+ is_press_finished=is_release_finished=true;scDir=SCROLL_NOTHING;return true;
+}
 void CastleMenuTurretReviewPosition(int c,bool focus){
  castleBrowse=Min(18,Max(0,c));castleModal=0;
  scY[MENU_CASTLE]=focus?Min(CastleFinal::ScrollMax(),CastleFinal::PreviewHeight()+72):0;

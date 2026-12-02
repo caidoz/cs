@@ -14,7 +14,7 @@ static void BlockEffect(char* out,size_t size,int c,int room,int level){
 }
 static void Condition(const char* text,int x,int top,int width,bool met){
  SetFontColor(met?0x82DAC4:0xFFC27A);
- FittedTextStrSolid(text,x,top,width,22,.6f,CENTER);
+ FittedTextStrSolid(text,x+width/2,top,width,22,.6f,CENTER);
 }
 static void UpgradeBlock(int c,int index,int x,int top,int width,bool preview){
  const auto& item=CastleUpgradeBlocks::Items[index];const int room=item.room;
@@ -64,46 +64,45 @@ void CastleMenuNewDraw(){
  SetSectionClip(12,body,DX-24,body-bottom,false);
  const int ph=PreviewHeight();
  MergeRouletteCastleUpgradePreview(c,left+4,y-44,width-8,ph-140);
- CastleLabel(PortraitCastleArt::Names[c],left+width/2,y-14,width-32,.85f);
+ CastleLabel(owned?"현재 성":"다음 성 · 미리보기",left+width/2,y-14,width-32,.7f);
  if(!castleModal)GameDetailEntry(DetailCastle,c,left+width-140,y-40,136,36);
  const bool grow=c==robin.castle&&c+1<CastleMenuModel::VisualCount;
- if(grow){
-  //증축 조건 둘을 단추 위에 나란히, 골드는 단추에 적는다.
-  const bool ready=CastleMenuModel::Unlocked(p,c+1),cleared=CastleMenuModel::StageMet(c+1,robin.mergeStageCleared);
+ if(grow||!owned){
+  const bool ready=CastleMenuModel::Unlocked(p,robin.castle+1);
   int done=CastleMenuModel::TurretLevel(p,c)>=5?1:0;
   const int parts=CastleMenuModel::ActualRoomCount(c);
   for(int r=0;r<parts;++r)if(CastleMenuModel::ActualRoomLevel(p,c,r)>=5)++done;
-  snprintf(s,sizeof(s),cleared?"스테이지 %d 클리어 · 완료":"스테이지 %d 클리어 · 필요",CastleMenuModel::RequiredStage(c+1));
-  Condition(s,left+width/4,y-ph+86,width/2-16,cleared);
-  snprintf(s,sizeof(s),"방·포탑 Lv.5 · %d / %d",done,parts+1);
-  Condition(s,left+width*3/4,y-ph+86,width/2-16,ready);
-  snprintf(s,sizeof(s),"성 증축 · %d 골드",CastleMenuModel::GoldPrice(c+1));
-  Button(s,DX/2-150,y-ph+58,300,48,TOUCH_FUNC_CASTLE_NEW_SELECT,ready&&cleared);
- }else CastleLabel(c==robin.castle?"현재 성장 단계":"성장 단계 미리보기",DX/2,y-ph+38,width-32,.65f);
+  snprintf(s,sizeof(s),"모든 방·포탑 Lv.5 · %d / %d",done,parts+1);
+  Condition(owned?s:"모든 방과 포탑 강화 완료 후 증축 가능",left,y-ph+86,width,ready);
+  if((grow&&ready)||!owned)Button("성 증축",DX/2-150,y-ph+58,300,48,TOUCH_FUNC_CASTLE_NEW_SELECT);
+ }else CastleLabel("최종 성 · 증축 완료",DX/2,y-ph+38,width-32,.65f);
  y-=ph+12;
+ if(owned){
  MemRectFrame(left,y,width,48,0x293D47);
  snprintf(s,sizeof(s),"생산 %lld/시간",CastleIncomePerHour());Text(s,left+12,y-13,width/2,.64f,0x82DAC4);
  snprintf(s,sizeof(s),"%lld 골드 수금",CastleIncomeNow());
  Button(s,left+width/2,y,width/2,48,TOUCH_FUNC_CASTLE_INCOME,CastleIncomeNow()>0&&!SaveConflict());y-=60;
  UpgradeBlock(c,4,left,y,width,preview);
  InteriorGallery(c,left,y-(CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap),width);
+ }
  if(scT[MENU_CASTLE]>0){
   const int track=body-bottom,thumb=Max(36,track*track/ContentHeight());
   MemRect(DX-20,body,4,track,0x142E43);
   MemRect(DX-20,body-scY[MENU_CASTLE]*(track-thumb)/scT[MENU_CASTLE],4,thumb,0x82DAC4);
  }
  UnSectionClip(false);Panel(0,top,DX,54,0x102638,0x43859B);
- snprintf(s,sizeof(s),"성 성장 · %d / 19",c+1);
+ snprintf(s,sizeof(s),"%s",PortraitCastleArt::Names[c]);
  CastleLabel(s,(DX-20)/2,top-15,DX-236,.85f);DrawMenuBackButton(12,top-4,TOUCH_FUNC_POPUP_CLOSE);
- Button("<",DX-120,top-3,52,48,TOUCH_FUNC_CASTLE_NEW_PREV,c>0);
- Button(">",DX-62,top-3,52,48,TOUCH_FUNC_CASTLE_NEW_NEXT,c<18);
+ Button("<",DX-120,top-3,52,48,TOUCH_FUNC_CASTLE_NEW_PREV,c>robin.castle);
+ Button(">",DX-62,top-3,52,48,TOUCH_FUNC_CASTLE_NEW_NEXT,c==robin.castle&&c+1<CastleMenuModel::VisualCount);
  if(castleModal){
   ResetRectPoint();SetAlpha(24);MemRect(0,top,DX,top,COLOR_BLACK);SetAlpha(ALPHA_MAX);
   const bool actual=castleModal==4,upgrade=castleModal==2||actual;const auto dialog=RetroUi::Dialog(DX,DY);const int mt=dialog.top;
   DrawUiPopupFrame(dialog.x,mt,dialog.w,dialog.h);
   CastleLabel(upgrade?"시설 강화":"성 업그레이드 확인",DX/2,mt-16,DX-80,.95f);
   const int room=castleUpgradeIsRoom?castleUpgradePart:-1;
-  const char* title=PortraitCastleArt::Names[Min(18,robin.castle+1)];
+  const int nextCastle=Min(CastleMenuModel::VisualCount-1,robin.castle+1);
+  const char* title=PortraitCastleArt::Names[nextCastle];
   if(upgrade)title=actual?CastleRoomGrowth::Room(c,room).name:room<0?CastleFacilities::TurretName(c):CastleFacilities::Rooms[Min(9,c)][room].name;
   snprintf(s,sizeof(s),upgrade?"%s · Lv.%d > Lv.%d":"%s",title,castleUpgradeLevel,castleUpgradeLevel+1);
   CastleLabel(s,DX/2,mt-58,DX-80,.8f);
@@ -119,12 +118,17 @@ void CastleMenuNewDraw(){
    else if(room==0)snprintf(s,sizeof(s),"생산 저장 한도 +%d%% > +%d%%",castleUpgradeLevel*50,(castleUpgradeLevel+1)*50);
    else snprintf(s,sizeof(s),room<0?"선택한 성의 지원 포격에 적용":"히어로에게 적용 · 모든 성에서 단계 유지");
    Text(s,dialog.x+160,mt-150,dialog.w-184,.62f);
+  }else{
+   MergeRouletteOriginalPreview(nextCastle,dialog.x+24,mt-94,dialog.w-48,Max(80,dialog.h-310),true);
+   CastleLabel("증축 시간 · 즉시 완료",DX/2,mt-dialog.h+210,dialog.w-48,.68f);
+   if(!CastleMenuModel::Unlocked(p,nextCastle))
+    Condition("모든 방과 포탑을 최대로 강화해야 증축할 수 있습니다.",dialog.x+24,mt-dialog.h+180,dialog.w-48,false);
   }
   snprintf(s,sizeof(s),"필요 골드 %d · 보유 %lld",castleUpgradePrice,robin.gold);
   CastleLabel(s,DX/2,mt-dialog.h+148,DX-80,.68f);
   const int bx=dialog.x+24,bw=(dialog.w-60)/3;
   Button("취소",bx,mt-dialog.h+88,bw,48,TOUCH_FUNC_CASTLE_NEW_CANCEL);
-  const bool enough=robin.gold>=castleUpgradePrice&&!SaveConflict();
+  const bool enough=robin.gold>=castleUpgradePrice&&!SaveConflict()&&(upgrade||CastleMenuModel::Unlocked(p,nextCastle));
   UpgradeAction(upgrade?"강화 확정":"업그레이드 확정",bx+bw+12,mt-dialog.h+88,dialog.w-48-bw-12,TOUCH_FUNC_CASTLE_NEW_CONFIRM,enough);
  }
  CastleMenuToast(1.f);

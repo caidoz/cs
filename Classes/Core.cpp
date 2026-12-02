@@ -114,6 +114,7 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 	if (MergeRouletteTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (GameDetailTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (EquipDetailStatsTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
+ if(CastleMenuTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	//log("onTouchBegan id = %d, x = %f, y = %f", touch->getID(), touchPoint.x, touchPoint.y);
 
 	//로비 성 카메라. 두 번째 손가락이면 핀치라 일반 터치로 넘기지 않는다.
@@ -183,6 +184,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 	if (GameDetailTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailOverlayOpen()) return;
 	if (EquipDetailStatsTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
+ if(CastleMenuTouch(1,touch->getID(),touchPoint.x,touchPoint.y))return;
 
 	//로비 성 카메라. 핀치 중이면 여기서 끝낸다.
 	if (drawHandle == MD_LOBBY
@@ -440,6 +442,7 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (EquipDetailStatsTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
+ if(CastleMenuTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	rapidSwipe = false;
 
 	//두 번째 손가락을 뗀 것이면 일반 터치의 뗌으로 치지 않는다.
@@ -529,6 +532,7 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(CastleMenuTouch(2,touch->getID(),p.x,p.y))return;}
 	rapidSwipe = false;
 
 	//두 번째 손가락을 뗀 것이면 일반 터치의 뗌으로 치지 않는다.

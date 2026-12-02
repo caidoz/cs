@@ -59,7 +59,7 @@ int main() {
     assert(!Upgrade(p,3,3,false,gold)&&!Upgrade(p,2,-1,false,gold));
     while(p.parts[2][3]<5)assert(Upgrade(p,2,3,false,gold));
     for(int r=0;r<ActualRoomCount(2);++r)while(ActualRoomLevel(p,2,r)<5)assert(UpgradeActualRoom(p,2,r,gold));
-    assert(Unlocked(p,3)&&!Advance(p,2,gold,2)&&Advance(p,2,gold,3));
+    assert(Unlocked(p,3)&&Advance(p,2,gold,0));
     long long paid=cash;assert(!Buy(p,3,cash)&&cash==paid);
     Progress fresh={};fresh.version=2;fresh.owned=1023;
     const int capacity=Inventory(fresh,3,40,4,999),equipment=Equipment(fresh,3,30);

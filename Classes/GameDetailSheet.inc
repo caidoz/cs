@@ -124,7 +124,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   if(lv<5){add(out,u8"다음 포탑 배율",number(CastleTurrets::Percent(c,lv))+"% > "+number(CastleTurrets::Percent(c,lv+1))+"%",0x82D6B4);add(out,u8"포탑 강화 비용",number(CastleMenuModel::UpgradeCost(c,lv,false))+u8" 골드");}
   if(c+1<CastleMenuModel::VisualCount){
    add(out,u8"다음 성 해금",u8"현재 성의 모든 방·포탑 Lv.5 달성");
-   add(out,u8"다음 성 스테이지",u8"스테이지 "+number(CastleMenuModel::RequiredStage(c+1))+u8" 클리어",CastleMenuModel::StageMet(c+1,robin.mergeStageCleared)?0x82D6B4:0xF1CE75);
+   add(out,u8"증축 시간",u8"즉시 완료");
    add(out,u8"다음 성 비용",number(CastleMenuModel::GoldPrice(c+1))+u8" 골드");
   }
   add(out,u8"시설 계승",u8"완료한 성의 방 효과를 누적 계승");

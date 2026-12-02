@@ -217,6 +217,8 @@ void CastleMenuFocusFacility(int room);
 bool CastleMenuCommand(int func);
 bool CastleSelectDeparture(int castle);
 bool CastleMenuSwipe(float fromX,float fromY,float toX,float toY);
+bool CastleMenuTouch(int phase,int id,float x,float y);
+bool CastleMenuBlockPending(int room);
 void CastleProgressEnsure(void);
 int CastleEquipmentCapacity(int castle);
 int CastleInventoryCapacity(int castle);

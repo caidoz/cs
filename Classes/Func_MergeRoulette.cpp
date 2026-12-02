@@ -614,7 +614,7 @@ void shield(int x,int y,int size) {
 float castleScrollSeconds=0.f;
 #include "DemonRealm.inc"
 #include "PortraitSkin.inc"
-void drawPortraitCastlePreview(int,const Box&,float wheelTravel=-1.f,bool rollLeft=false,float fixedScale=-1.f);
+void drawPortraitCastlePreview(int,const Box&,float wheelTravel=-1.f,bool rollLeft=false,float fixedScale=-1.f,bool silhouette=false);
 //---- 유닛 패 ----
 //
 //[같은 서식]
@@ -4683,14 +4683,20 @@ bool MergeRouletteHousePreview(int house,int x,int top,int width,int height) {
 }
 #include "TitleCastleBackdrop.inc"
 static bool DrawOriginalCastlePreview(int castle,int x,int top,int width,int height,bool moving=false){
-    (void)moving;drawPortraitCastlePreview(castle,{x,top,width,height});return true;
+    drawPortraitCastlePreview(castle,{x,top,width,height},moving?frame*1.3f:-1.f);return true;
 }
 int MergeRouletteCastleUpgradeHeight(int castle){
  const int c=std::max(0,std::min(18,castle));const float z=1.18f*DX/640.f;
  return (int)((PortraitCastleArt::Sizes[c].h+PortraitCastleArt::WheelSize(c))*z)+140;
 }
 void MergeRouletteCastleUpgradePreview(int castle,int x,int top,int width,int height){
- drawPortraitCastlePreview(castle,{x,top,width,height},-1,false,1.18f*DX/640.f);
+ const int rail=top-height;
+ for(int at=x;at<x+width-8;at+=28)MemRect(at,rail-3,20,6,0x594D42);
+ MemRect(x,rail+1,width,3,0x8D9AA2);MemRect(x,rail-3,width,2,0x34434F);
+ const int keep=baseColor;
+ if(castle>robin.castle)SetColor(0x080B10);
+ drawPortraitCastlePreview(castle,{x,top,width,height},frame*1.3f,false,1.18f*DX/640.f,castle>robin.castle);
+ SetColor(keep);
 }
 void MergeRouletteCastleTurretPreview(int castle,int x,int top,int width,int height){
  const int c=std::max(0,std::min(18,castle)),img=PORTRAIT_TURRET_FIRST_IMG+c;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
