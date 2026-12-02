@@ -10,4 +10,6 @@ int main(){
  assert(RailDayCycle::wrap(-1)==23&&RailDayCycle::wrap(25)==1);
  assert(RailDayCycle::preview(23,2,3600)==1&&RailDayCycle::preview(12,20,0)==12);
  assert(RailDayCycle::palette(0).night>.99&&RailDayCycle::palette(12).night==0);
+ assert(RailDayCycle::palette(16).top.b>RailDayCycle::palette(16).top.r*2);
+ assert(RailDayCycle::palette(18).horizon.r>RailDayCycle::palette(18).horizon.b*2);
 }

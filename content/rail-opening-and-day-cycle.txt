@@ -32,8 +32,19 @@ Lobby shortcuts
 
 Lighting and test controls
 - Use the device's local wall clock for continuous dawn/day/dusk/night colors.
-  Reuse the existing LobbySkyCycle palette and original night skyline texture.
-  Grade the world/backdrop, never tint HUD, text or reward cards.
+  Afternoon remains blue; only sunrise/sunset have warm horizons. Pixel sun,
+  crescent moon and sparse stepped clouds sit in exposed sky beside the castle,
+  below the title logo. The original skyline texture remains the scenery.
+- Extract the skyline's upper boundary once in memory from the existing image.
+  Ignore amber star pixels when finding this boundary. Remove only sky above
+  that edge; preserve all tree/wall pixels below it. Never colour-key the entire
+  night image: terrain shares its dark sky colours and would become full of holes.
+- Grade the world/backdrop, never tint HUD, text or reward cards. Do not put
+  sun/moon behind the original opaque backdrop or add a flat purple screen tint.
+- The rail is foreground geometry, never a sky/background boundary. Extend the
+  same time-of-day sky and distant wooded hills behind every bridge arch down
+  to the screen bottom. Drop the source image's black filler below its platform;
+  it must not hide this continuation. Information panels keep their own dark fill.
 - The opening through the first battle takes place at 18:45 for story
   continuity. Afterward normal local-time lighting applies.
 - Debug menu: Time +6h pauses at an offset; x3600 advances one visual hour per
@@ -46,6 +57,8 @@ Verification
 - tools/lobby/verify_rail_story.py: native actual actions, real first chest,
   wrong-target blocking, two-line captions, final equipment/room/claim state,
   server-dump round trip and shortcut hitbox placement; accepts --height.
-- tools/lobby/verify_rail_day.py: 850/1408 captures for four periods and debug
-  controls, checks visible day/night difference and unchanged economy clocks.
+- tools/lobby/verify_rail_day.py: 850/1408 captures for four periods, debug controls
+  and day/night title screens. Check visible celestial bodies, opaque terrain,
+  day/night difference, lit background through the bridge arches and unchanged
+  economy clocks, rather than brightness alone.
 - All review processes use isolated review flags; never terminate user cs.exe.
