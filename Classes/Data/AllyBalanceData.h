@@ -43,7 +43,7 @@ static const Profile Profiles[64]={
  {33,396,1,2,4600,90,Action::Expose,11000,1,Condition::EveryThird,{{Action::Strike,125,12000}, {Action::Supply,13,12000}, {Action::Expose,1,12000}},"역사학자데런","데런의 전투 기록","공격 세 번을 기록해야 표식"},
  {34,383,1,2,4800,80,Action::Supply,13000,16,Condition::LowHp,{{Action::Heal,4,12000}, {Action::Supply,13,12000}, {Action::Shield,6,12000}},"상인 그랜드","그랜드의 비상 물자","위기 상태에서만 비축 물자 개방"},
  {35,371,2,2,4600,95,Action::Heal,14000,8,Condition::LowHp,{{Action::Fortify,8,12000}, {Action::Shield,7,12000}, {Action::Heal,5,12000}},"먹보 케로","케로의 든든한 한입","넓은 점유와 낮은 성 체력 필요"},
- {36,376,2,2,5000,90,Action::PrototypeSmith,8000,5,Condition::Always,{{Action::Shield,3,8000}, {Action::Supply,10,8000}, {Action::Repair,5,8000}},"대장장이로키","로키의 이동식 작업대","맥스와 출전하면 비행 중에만 수리"},
+ {36,376,2,2,5000,90,Action::PrototypeSmith,8000,5,Condition::Always,{{Action::Shield,3,8000}, {Action::Supply,10,8000}, {Action::Repair,5,8000}},"대장장이로키","로키의 이동식 작업대","부메랑헌터와 출전하면 비행 중에만 수리"},
  {37,392,1,2,4000,95,Action::Inspire,12000,24,Condition::LowShield,{{Action::Shield,8,12000}, {Action::Supply,13,12000}, {Action::Heal,5,12000}},"루이제 공주","루이제의 격려","성 보호막이 절반 이하일 때만 격려"},
  {38,374,1,1,2800,100,Action::Fortify,10000,10,Condition::Front,{{Action::Strike,100,11000}, {Action::Fortify,8,11000}, {Action::Supply,11,11000}},"충견플란다스","플란다스의 충성","전열에서 성을 지킴"},
  {39,373,1,2,3000,120,Action::Strike,11000,160,Condition::Alone,{{Action::Bleed,2,11000}, {Action::Expose,1,12000}, {Action::Strike,130,12000}},"검사라즈베릴","라즈베릴의 결투","다른 동료와 인접하지 않아야 결투 강타"},

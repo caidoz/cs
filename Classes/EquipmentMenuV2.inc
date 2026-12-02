@@ -23,10 +23,9 @@ static int OwnedIndex(const ITEM& it){
 static int HeroShownCnt(){return TOTALCHAR;}
 
 //이름은 표에서 받는다. 여기 배열로 적어 두면 히어로가 늘 때마다
-//같이 늘려야 하고, 안 늘리면 네 번째가 "맥스" 로 나온다(Min(2,h)).
+//같이 늘려야 하고, 안 늘리면 네 번째가 "부메랑헌터" 로 나온다(Min(2,h)).
 static const char* HeroName(int h){
- static const char* names[]={u8"로빈",u8"다이애나",u8"맥스"};
- if(h>=0&&h<3)return names[h];
+ if(h>=0&&h<3)return HeroDisplayName(h);
  return textId[TEXT_MONSTERNAME_START+Max(0,Min(TOTALCHAR-1,h))];
 }
 
@@ -44,7 +43,7 @@ static void HeroStrip(){
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
   DrawPlayer(&portrait,0,x+44,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
-  SetFontColor(0xFFF0C9);DrawTextStrSystem(HeroName(h),x+82,HeroY()-26,.78f,LEFT,false);
+  SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+125,HeroY()-26,86,24,.78f,CENTER,false);
   if(!unlocked){SetFontColor(0xAAC1C2);DrawTextStrSystem(u8"\uBBF8\uD574\uAE08",x+82,HeroY()-48,.5f,LEFT,false);}
   if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),174,72,TOUCH_FUNC_SELECT_HERO+h);
   DrawUiRedDot(x+165,HeroY()-9,unlocked&&UiHeroHasAttention(h));

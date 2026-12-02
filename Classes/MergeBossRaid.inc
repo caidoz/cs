@@ -408,7 +408,7 @@ void handle(const BossRaid::Event& ev){
         damageNumber(ev.amount,x,ground+66*s,0xFF9E91);
         break;}
     case BossRaid::HeroDown:
-        message=std::string(heroNames[std::max(0,std::min(BossShop::Heroes-1,ev.target))])+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
+        message=std::string(HeroDisplayName(std::max(0,std::min(BossShop::Heroes-1,ev.target))))+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
         messageTime=2.5f;PlayMusic(M_KUNG);break;
     case BossRaid::Won:{const int before=GetItemCount(ITEM_ESSENCE,18,0);ProgressionBossWin();const bool proof=GetItemCount(ITEM_ESSENCE,18,0)>before;
         message=proof?u8"용맹의 증표 +1 · 일일 최대 3개":"";messageTime=proof?3.5f:0;
@@ -622,7 +622,7 @@ void drawHeroBar(const Box& b,int i){
     const double ratio=std::max(0.0,std::min(1.0,one.hp/(double)std::max(1LL,one.hpMax)));
     bevel(b,down?0x8A3A44:0x486878,(int)(5*s));bevel(inset(b,std::max(1,(int)(2*s))),0x101A22,(int)(4*s));
     const int cx=b.x+b.w/2,room=b.w-(int)(8*s);
-    SetFontColor(down?0xB9838A:0xFFE9B3);FittedTextStrSolid(heroNames[i],cx,b.y-(int)(3*s),room,(int)(18*s),.7f*s,CENTER,true);
+    SetFontColor(down?0xB9838A:0xFFE9B3);FittedTextStrSolid(HeroDisplayName(i),cx,b.y-(int)(3*s),room,(int)(18*s),.7f*s,CENTER,true);
     char text[32];if(down)std::snprintf(text,sizeof(text),u8"쓰러짐");else std::snprintf(text,sizeof(text),"%lld",one.hp);
     SetFontColor(down?0xFF8A8A:0xFFFFFF);FittedTextStrSolid(text,cx,b.y-(int)(21*s),room,(int)(17*s),.66f*s,CENTER,true);
     const int x=b.x+(int)(6*s),w=b.w-(int)(12*s),y=b.y-b.h+(int)(10*s),tall=std::max(3,(int)(5*s));

@@ -1,4 +1,5 @@
 #pragma once
+#include "../HeroNames.h"
 
 #ifndef _IAPCONFIG_H_
 #define _IAPCONFIG_H_
@@ -118,9 +119,9 @@ enum {
 	X(IAP_ADV_PASS, "pass_adventure", "모험 돌파 패스", ICON_CROWN) \
 	X(IAP_COLLECT_PASS, "pass_collection", "동료 수집 패스", ICON_CROWN) \
 	X(IAP_BOSS_PASS, "pass_boss", "보스 토벌 패스", ICON_CROWN) \
-	X(IAP_ROBIN_GROWTH, "growth_robin", "로빈 성장 패키지", ICON_CROWN) \
-	X(IAP_DIANA_GROWTH, "growth_diana", "다이애나 성장 패키지", ICON_CROWN) \
-	X(IAP_MAXX_GROWTH, "growth_maxx", "맥스 성장 패키지", ICON_CROWN) \
+	X(IAP_ROBIN_GROWTH, "growth_robin", HERO_NAME_SWORD " 성장 패키지", ICON_CROWN) \
+	X(IAP_DIANA_GROWTH, "growth_diana", HERO_NAME_GUNNER " 성장 패키지", ICON_CROWN) \
+	X(IAP_MAXX_GROWTH, "growth_maxx", HERO_NAME_HUNTER " 성장 패키지", ICON_CROWN) \
 	X(IAP_GRID_32, "grid_32", "전투 그리드 32칸", ICON_CROWN)
 
 //상품 번호.

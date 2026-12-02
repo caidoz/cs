@@ -680,6 +680,10 @@ def load_labels(spec, vals):
         return {}
 
     text = read(os.path.join(CLASSES, 'Text.h'))
+    # Text-table hero labels share the runtime display-name definitions.
+    hero_names = read(os.path.join(CLASSES, 'HeroNames.h'))
+    for key, value in re.findall(r'^#define\s+(HERO_NAME_\w+)\s+("[^"\n]*")', hero_names, re.M):
+        text = re.sub(r'\b' + key + r'\b', lambda _match, v=value: v, text)
     text = drop_untaken(text, ask_defined(macro_names(text)))
 
     at = find_decl(text, 'textId')

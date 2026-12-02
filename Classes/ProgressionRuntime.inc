@@ -11,7 +11,6 @@ namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
 constexpr int SupplyHeight=360;
 const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스"};
-const char* heroNames[]={u8"로빈",u8"다이애나",u8"맥스"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
 const char* price(int product){const char* live=IapPriceText(product);return live&&live[0]?live:IapPlannedKrwPrice(product);}
 void text(const char* t,int x,int top,int w,float z=.55f,int color=0xF2EBD8){SetFontColor(color);FittedTextStrSolid(t,x,top,w,40,z,CENTER,false);}
@@ -177,7 +176,7 @@ void ProgressionDraw(){
  char line[180];
  if(view<3){
   passView(x,top,w,bottom);
- }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",heroNames[who]);text(line,DX/2,top-24,w-220,.7f);
+ }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",HeroDisplayName(who));text(line,DX/2,top-24,w-220,.7f);
   promotion(who,x+16,top-72,w-32,248);
   const int levels[]={1,10,20,30};const int lv=heroLevel(who);const bool owned=robin.progressionOwned[3+who]>0;
   int received=0,available=0;

@@ -203,7 +203,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
   ProgressionUi::button(u8"초심자 패키지 · 1,100원 · 보상 보기",(int)x+pad,cy,inner,19,true,0xD9971B);cy-=68;
   for(int who=0;who<3;++who){
    ProgressionUi::promotion(who,(int)x+pad,cy,inner,248);cy-=260;
-   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",ProgressionUi::heroNames[who],ProgressionUi::price(IAP_ROBIN_GROWTH+who));
+   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",HeroDisplayName(who),ProgressionUi::price(IAP_ROBIN_GROWTH+who));
    ProgressionUi::button(caption,(int)x+pad,cy,inner,13+who,true,0x229ACF);cy-=64;
   }
   const char* services[]={u8"전투 그리드 확장",u8"매일 무료 보급"};

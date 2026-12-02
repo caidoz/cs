@@ -35,7 +35,7 @@ id	ability	attack_seconds	attack_percent	cols	rows	action	ability_seconds	power	
 33	데런의 전투 기록	4.6	90	1	2	Expose	11	1	EveryThird	Strike:125:12	Supply:13:12	Expose:1:12	공격 세 번을 기록해야 표식
 34	그랜드의 비상 물자	4.8	80	1	2	Supply	13	16	LowHp	Heal:4:12	Supply:13:12	Shield:6:12	위기 상태에서만 비축 물자 개방
 35	케로의 든든한 한입	4.6	95	2	2	Heal	14	8	LowHp	Fortify:8:12	Shield:7:12	Heal:5:12	넓은 점유와 낮은 성 체력 필요
-36	로키의 이동식 작업대	5.0	90	2	2	PrototypeSmith	8	5	Always	Shield:3:8	Supply:10:8	Repair:5:8	맥스와 출전하면 비행 중에만 수리
+36	로키의 이동식 작업대	5.0	90	2	2	PrototypeSmith	8	5	Always	Shield:3:8	Supply:10:8	Repair:5:8	부메랑헌터와 출전하면 비행 중에만 수리
 37	루이제의 격려	4.0	95	1	2	Inspire	12	24	LowShield	Shield:8:12	Supply:13:12	Heal:5:12	성 보호막이 절반 이하일 때만 격려
 38	플란다스의 충성	2.8	100	1	1	Fortify	10	10	Front	Strike:100:11	Fortify:8:11	Supply:11:11	전열에서 성을 지킴
 39	라즈베릴의 결투	3.0	120	1	2	Strike	11	160	Alone	Bleed:2:11	Expose:1:12	Strike:130:12	다른 동료와 인접하지 않아야 결투 강타

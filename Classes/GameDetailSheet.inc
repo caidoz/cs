@@ -177,7 +177,7 @@ void GameDetailDraw(int k,ITEM* it,int who){
   sub=number(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 Lv."+number(it->lv);
  }else if(k==DetailHero){
   DrawPlayer(&ao[PLAYER],0,x+px(62),banner-px(94),RIGHT,1.1f*s,false,false,true);
-  static const char* names[]={u8"로빈",u8"다이애나",u8"맥스"};name=names[Max(0,Min(2,curHero))];meta=u8"현재 선택 히어로";sub=u8"전투력 "+number(GetCombatPower(&ao[PLAYER]));
+  name=HeroDisplayName(curHero);meta=u8"현재 선택 히어로";sub=u8"전투력 "+number(GetCombatPower(&ao[PLAYER]));
  }else{
   MergeRouletteOriginalPreview(who,x+px(4),banner-px(4),px(136),px(94));
   name=PortraitCastleArt::Names[Max(0,Min(18,who))];meta=u8"성 성장 "+number(who+1)+" / 19";sub=who==robin.castle?u8"현재 사용 성":u8"성장 단계 미리보기";

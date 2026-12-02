@@ -158,14 +158,14 @@ static void DragInfoBasic(std::vector<DragInfoLine>& lines,const DragPreview::It
   }
   else if(p.role==CREW_ROLE_COMMANDER) lines.push_back({"지휘형 · 포대 직접 강화 없음",kInfoWait});
   const auto& link=a.synergy[Max(0,Min(2,curHero))];
-  const char* trigger=curHero==0?"로빈 검 명중":curHero==1?"디아나 총 사격":"맥스 귀환 완료";
-  if(curHero==2 && p.crew==36) trigger="맥스 비행 중";
-  if(curHero==2 && p.crew==57) trigger="맥스 귀환 시작";
+  const char* trigger=curHero==0?"검사 검 명중":curHero==1?"거너 총 사격":"부메랑헌터 귀환 완료";
+  if(curHero==2 && p.crew==36) trigger="부메랑헌터 비행 중";
+  if(curHero==2 && p.crew==57) trigger="부메랑헌터 귀환 시작";
   sprintf(text,"%s 연계 / %.1f초",trigger,link.cooldownMs/1000.0f);lines.push_back({text,kInfoGain});
   lines.push_back({DragInfoEffect(link.action,link.power),kInfoGain});
   if(expanded && dragInfoInspect>=0) for(int hero=0;hero<3;++hero) if(hero!=curHero) {
    const auto& other=a.synergy[hero];
-   sprintf(text,"%s 연계: %s / %.1f초",hero==0?"로빈":hero==1?"디아나":"맥스",
+   sprintf(text,"%s 연계: %s / %.1f초",HeroDisplayName(hero),
     DragInfoEffect(other.action,other.power).c_str(),other.cooldownMs/1000.0f);
    lines.push_back({text,kInfoWait});
   }
@@ -179,7 +179,7 @@ static void DragInfoBasic(std::vector<DragInfoLine>& lines,const DragPreview::It
   sprintf(text,"기본 공격력 %d / %s",p.value,p.equipped?"히어로 장착 무기":"가방 무기");lines.push_back({text,COLOR_WHITE});
   if(p.kind==Sword) {sprintf(text,"공격 준비 %.2f초",StageSwordCooldown(p.detail)/(float)FPS);lines.push_back({text,COLOR_WHITE});}
   else if(p.kind==Boomerang) lines.push_back({"비행 → 귀환 → 재준비 / 복귀 전 재발사 불가",COLOR_WHITE});
-  else lines.push_back({"디아나 기본 총 사격에 사용",COLOR_WHITE});
+  else lines.push_back({"거너 기본 총 사격에 사용",COLOR_WHITE});
  } else if(Defense(p.kind)) {
   if(p.kind==Armor) sprintf(text,"가방 방어력 +%d",p.value*3/2);
   else if(p.kind==Glove) sprintf(text,"공격력 +%d / 치명 피해 +%d / 흡혈 +%d",p.value/2,15+p.grade*5,2+p.grade);

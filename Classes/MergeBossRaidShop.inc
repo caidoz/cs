@@ -26,7 +26,6 @@ void advanceCoins(float step);
 int promptFinger=-1,promptPressed=-1;
 enum {SeatMinimum=16,SeatLimit=24};
 const int gearItemTypes[BossShop::PartCount]={ITEM_SWORD,ITEM_ARMOR,ITEM_GREAVES,ITEM_HELM,ITEM_GUNTLET,ITEM_KILT,ITEM_NECK,ITEM_RING};
-const char* heroNames[BossShop::Heroes]={u8"검사",u8"거너",u8"부메랑"};
 //몸 부위 여섯은 히어로 라인마다 종류가 다르다(검·총·부메랑 …). 장신구는 셋이 같이 쓴다.
 int gearItemType(int slot){
     const int part=BossShop::partOf(slot),who=BossShop::wearer(slot);
@@ -201,7 +200,7 @@ std::string itemEffect(const BossShop::Item& item){
         return text;
     }
     const int part=BossShop::partOf(item.slot),who=BossShop::wearer(item.slot);
-    const char* name=who>=0?heroNames[who]:"";
+    const char* name=who>=0?HeroDisplayName(who):"";
     //투구·하체는 성에 주는 몫이라 세 사람 몫을 3 으로 나눈 값을 보여 준다.
     switch(part){
     case BossShop::Weapon:std::snprintf(text,sizeof(text),u8"%s 공격 +%d%%",name,C::WeaponPct[i]);break;

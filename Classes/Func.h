@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "HeroNames.h"
 #ifndef _FUNC_H_
 #define _FUNC_H_
 
