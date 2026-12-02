@@ -103,11 +103,11 @@ inline bool collect(){
    }
   }
  }
- if(materialCount>0){
+ if(got>0||materialCount>0){
   std::vector<RewardPopup::Entry> summary;RewardPopup::Entry gold;gold.type=ITEM_GOLD;gold.count=got;if(got>0)summary.push_back(gold);
   for(int m=0;m<materialCount;++m){RewardPopup::Entry e;e.type=materialRewards[m].type;e.detail=materialRewards[m].detail;e.count=materialRewards[m].count;summary.push_back(e);}
   for(const auto& f:flights)if(f.type!=ITEM_GOLD){RewardPopup::Entry e;e.type=f.type;e.detail=f.detail;e.grade=f.grade;e.lv=f.lv;e.count=f.count;summary.push_back(e);}
-  RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::show("",summary,u8"\ud655\uc778");RewardPopup::finishReveal();
+  RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::showCollection(u8"\uc131 \uc0dd\uc0b0 \ubcf4\uc0c1",summary,u8"\ud655\uc778");
  }
  SaveGame();PlayMusic(M_COIN);message.clear();
  return true;

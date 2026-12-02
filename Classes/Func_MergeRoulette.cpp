@@ -917,7 +917,7 @@ bool runExpedition() {
     }
     RewardPopup::drawButton=rewardButton;
     RewardPopup::onClose=nullptr;
-    RewardPopup::show(u8"원정 보상",rewards,u8"확인");
+    RewardPopup::showCollection(u8"\uc6d0\uc815 \ubcf4\uc0c1",rewards,u8"\ud655\uc778");
     PlayMusic(M_CARDSPLIT);
     SaveGame();
     return true;
@@ -6254,4 +6254,34 @@ bool MaterialVaultRewardReview(){
   ok=ok&&shown&&GetItemCount(MaterialFamilyType(f),0,0)==before[f]+expected;
  }
  return ok&&NetCastleRepairRoundtripSelfTest();
+}
+
+bool CollectionImpactReviewChecks(int step){
+ using namespace RewardPopup;static long long gold=0,heart=0;static int stock[4]={};
+ const auto snapshot=[&](){gold=robin.gold;heart=robin.heart;for(int f=0;f<4;++f)stock[f]=GetItemCount(MaterialFamilyType(f),0,0);};
+ const auto same=[&](){bool ok=gold==robin.gold&&heart==robin.heart;for(int f=0;f<4;++f)ok=ok&&stock[f]==GetItemCount(MaterialFamilyType(f),0,0);return ok;};
+ if(step==0){const bool ok=MaterialVaultRewardReview()&&collection&&age==0&&!ready();snapshot();age=starts[1]+CollectionRewardMotion::Drop;return ok;}
+ if(step==1){const bool ok=same()&&collection;finishReveal();return ok&&ready();}
+ if(step==2){closeNow();robin.heart=20;const bool ok=runExpedition()&&collection&&age==0&&!ready()&&robin.heart==10;snapshot();age=starts[1]+CollectionRewardMotion::Drop;return ok;}
+ if(step==3){const bool ok=same()&&!runExpedition();closeNow();std::vector<Entry> list(6);
+  list[0].type=ITEM_GOLD;list[0].count=99999;list[1].type=ITEM_IRON;list[1].detail=0;list[1].count=9999;
+  list[2].type=ITEM_IRON;list[2].detail=5;list[3].type=ITEM_ESSENCE;list[3].detail=18;
+  list[4].type=ITEM_SWORD;list[5].type=ITEM_CREW;bool found[2]={};
+  for(int n=0;n<2;++n){auto& e=list[n+4];for(int d=0;d<itemStartCnt[e.type+1]-itemStartCnt[e.type];++d)if(GetItemStar(e.type,d,0)==5){e.detail=d;found[n]=true;break;}}
+  showCollection(u8"\ud68d\ub4dd \ubcf4\uc0c1",list,u8"\ud655\uc778");snapshot();age=starts[2]+CollectionRewardMotion::Drop+2;
+  return ok&&found[0]&&found[1]&&!valuable(entries[0])&&!valuable(entries[1])&&valuable(entries[2])&&valuable(entries[3])&&valuable(entries[4])&&valuable(entries[5]);
+ }
+ if(step==4){age=starts[2]+CollectionRewardMotion::Drop;return same()&&!ready();}
+ if(step==5){const auto expected=CollectionRewardMotion::pose(age-starts[2],true);const bool ok=cards[2].image&&cards[2].image->getScale()>1&&std::abs(cards[2].image->getRotation()-expected.angle)<.001f;age=starts[2]+CollectionRewardMotion::Drop+4;return ok&&same();}
+ if(step==6){const auto expected=CollectionRewardMotion::pose(age-starts[2],true);const bool ok=cards[2].image&&cards[2].image->getScale()>1&&std::abs(cards[2].image->getRotation()-expected.angle)<.001f;finishReveal();return ok&&same();}
+ if(step==7){return ready()&&cards[2].image&&cards[2].image->getScale()==1&&cards[2].image->getRotation()==0&&same();}
+ if(step==8){return ready()&&same();}
+ if(step==9){const bool ok=same();const int x=bx+bw/2,y=by-bh/2;RewardPopup::touch(x,y,0,955);RewardPopup::touch(x,y,2,955);return ok&&!open()&&same();}
+ if(step==10){std::vector<Entry> list(1);list[0].type=ITEM_GOLD;show("",list,"OK");bool ok=!collection&&!chestOpened&&age==0&&same();closeNow();
+  CastleVault::age=-1;CastleVault::flights.clear();gLobbyGoldInFlight=0;const auto now=MC_knlCurrentTimeStamp();robin.castleIncomeTs=now-30;robin.castleRepair.materialIncomeTs=now;
+  const auto before=robin.gold,want=CastleIncomeNow();int material[4];for(int f=0;f<4;++f)material[f]=GetItemCount(MaterialFamilyType(f),0,0);
+  ok=ok&&CastleVault::collect()&&collection&&age==0&&robin.gold==before+want;
+  for(int f=0;f<4;++f)ok=ok&&GetItemCount(MaterialFamilyType(f),0,0)==material[f];closeNow();return ok;
+ }
+ return false;
 }
