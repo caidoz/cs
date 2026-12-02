@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cstdint>
+#include "BalancePacing.h"
 // Account progression. Claims and purchase entitlements deliberately have separate storage.
 namespace Progression {
 enum { StateCount=32, Grid=0, ChestDay=1, AdDay=2, AdGold=3, AdEnergy=4, AdGems=5,
@@ -16,7 +17,7 @@ inline void discover(int* state,int detail){
 inline int day(long long now){return now>0?(int)(now/86400)+1:0;}
 inline int gridLevel(int gems,int cash){return std::max(0,std::min(3,gems))+(cash>0&&gems>=3?1:0);}
 inline int gridCost(int level){const int a[]={3000,8000,15000};return level>=0&&level<3?a[level]:0;}
-inline int threshold(int pass,int tier){return (tier+1)*(pass==0?3:pass==1?10:1);}
+inline int threshold(int pass,int tier){return BalancePacing::passThreshold(pass,tier);}
 struct Reward {long long gold=0,gems=0,energy=0;int boxes=0,boxTier=0,material=0,heroFragments=0;};
 inline Reward reward(int pass,int tier,bool paid){
  Reward r;r.gold=(paid?1000:250)*(tier+1);r.gems=paid?(pass==0?150:pass==1?200:250):25;

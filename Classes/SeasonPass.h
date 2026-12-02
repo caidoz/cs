@@ -15,5 +15,12 @@ inline void sync(int* state,long long now){
  else if(!state[CollectionCards])state[CollectionCards]=state[Progression::Collection]*5;
  state[Key]=season;
 }
-inline int progress(const int* state,int pass,long long now){return state[Key]==id(now)&&id(now)>0?std::max(0,lifetime(state,pass)-state[baseIndex(pass)]):0;}
+inline int progress(const int* state,int pass,long long now){
+ if(state[Key]!=id(now)||id(now)<=0)return 0;
+ int value=std::max(0,lifetime(state,pass)-state[baseIndex(pass)]);
+ // Retuning a running season cannot take away an already-earned tier.
+ const unsigned claims=(unsigned)(state[Progression::FreeClaims+pass]|state[Progression::PaidClaims+pass]);
+ for(int t=0;t<Progression::Tiers;++t)if(claims&(1u<<t))value=std::max(value,Progression::threshold(pass,t));
+ return value;
+}
 }

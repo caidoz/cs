@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Balance baseline (2026-12-03): free player, 30 minutes/day, roughly six months of growth. Use BalancePacing.h and content/balance.tsv, preserving table IDs and saves. Normal encounter loot must not use legacy account-heart refills or legacy large gold payouts; local roulette energy is separate from entry energy. Region-based raid enemies must not scale with the entering player's upgraded damage/HP. See content/balance-phase-one.txt and the compiled-model audits in tools/balance. Estimates are budget scenarios, not observed retention or real-user PVP win rates.
+
 - Consumed menu releases must dispatch their queued action exactly once before clearing input state. Equipment taps open details on release; drags must only scroll. Onboarding regression checks must exercise Core pointer callbacks, without manually calling PlayKey to compensate for a dropped release.
 
 - Opening arrival (2026-12-02): after the castle stops, open its extracted native doorway, let the selected hero and minister Sebastian disembark individually and move to their actual camp positions, then close the door before beginning dialogue. Do not pop the actors directly into the campsite or substitute a generic door.

@@ -1760,9 +1760,9 @@ long long CastleIncomePerHour(void)
 			crew++;
 	}
 
-	const long long base = INCOME_PER_MIN + (long long)INCOME_PER_CREW * crew;
+	const long long base = BalancePacing::incomeHour(robin.castle,crew);
 
-	return base * 60 * (100 + CastleBonusOf(CPE_INCOME_PCT)) / 100
+	return base * (100 + CastleBonusOf(CPE_INCOME_PCT)) / 100
         * (100+CastleFacilities::Bonus(robin.castleProgress,robin.castle,false)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Income))/100;
 }
 int CastleEnergyRecoverySeconds(void){
@@ -1834,7 +1834,7 @@ void CastleProductionRebase(long long oldGoldPerHour,int oldEnergySeconds,long l
 //금고 상한. 생산 시설이 올린다.
 long long CastleIncomeCap(void)
 {
-	return (long long)INCOME_CAP_BASE * (100 + CastleBonusOf(CPE_INCOME_CAP_PCT)) / 100 * (100+CastleFacilities::StorageBonus(robin.castleProgress,robin.castle)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Storage))/100;
+	return BalancePacing::incomeCapacity(CastleIncomePerHour(),CastleBonusOf(CPE_INCOME_CAP_PCT)+CastleFacilities::StorageBonus(robin.castleProgress,robin.castle)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Storage));
 }
 
 //지금 금고에 쌓여 있는 양. 마지막으로 걷은 뒤 흐른 시간으로 센다.

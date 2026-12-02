@@ -330,9 +330,9 @@ bool ProgressionReviewChecks(){
 
 void ProgressionReviewPassFixtures(){
  if(!std::getenv("CS_PROGRESSION_REVIEW"))return;
- robin.progression[Progression::Adventure]=robin.progression[Progression::WaveWins]=8;
- robin.progression[Progression::Collection]=8;robin.progression[SeasonPass::CollectionCards]=40;
- robin.progression[Progression::Boss]=robin.progression[Progression::BossWins]=18;
+ robin.progression[Progression::Adventure]=robin.progression[Progression::WaveWins]=Progression::threshold(0,1);
+ robin.progression[Progression::Collection]=8;robin.progression[SeasonPass::CollectionCards]=Progression::threshold(1,3);
+ robin.progression[Progression::Boss]=robin.progression[Progression::BossWins]=Progression::threshold(2,17);
  robin.progression[Progression::FreeClaims]=3;robin.progression[Progression::PaidClaims]=0;robin.progressionOwned[0]=0;
  robin.progression[Progression::FreeClaims+1]=7;robin.progression[Progression::PaidClaims+1]=3;robin.progressionOwned[1]=SeasonPass::id(MC_knlCurrentTimeStamp());
  robin.progression[Progression::FreeClaims+2]=(1<<17)-1;robin.progression[Progression::PaidClaims+2]=(1<<16)-1;robin.progressionOwned[2]=SeasonPass::id(MC_knlCurrentTimeStamp());

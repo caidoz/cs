@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include "Config/BalanceGenerated.h"
+#include "BalancePacing.h"
 namespace MergeWave {
 enum { WavesPerStage=15 };
 inline int bossTier(int wave){return wave==4?1:wave==9?2:wave==14?3:0;}
@@ -33,6 +34,6 @@ inline long long waveHp(int stage,int wave,long long powerIndex){
 }
 inline long long waveAttack(int stage,int wave){
     const int w=std::max(0,std::min(WavesPerStage-1,wave));
-    return std::max(1LL,hpFor(stage)*(50+10*w)/100/14);
+    return std::max(1LL,hpFor(stage)*(50+10*w)/100/14*BalancePacing::encounterAttackPct(stage)/100);
 }
 }

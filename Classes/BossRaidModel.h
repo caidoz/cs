@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include "BalancePacing.h"
 #include "Data/BossRaidRules.h"
 #include "Data/BossRaidWaves.h"
 
@@ -108,6 +109,11 @@ struct State {
         for (const auto& f : fighters) dps += f.damage / (double)std::max(.1f, f.interval);
         return dps;
     }
+    double enemyHealthBasis(long long fallback,bool fortress,int member=-1) const {
+        if(waveRegion<0)return (double)fallback;
+        const double shares[]={2.6,1.2,1.6};
+        return BalancePacing::raidHealth(waveRegion)*(fortress?BossRaidRules::CastleHealthMul:member>=0&&member<3?shares[member]:1.0);
+    }
     void begin(const std::vector<Fighter>& team, long long weapon, long long heroHealth, int defenseBonusPct,int region=-1) {
         namespace R = BossRaidRules;
         *this = State();
@@ -126,7 +132,7 @@ struct State {
         heroTimer = R::HeroEvery * .5f;
         spawn = R::SpawnFirst;
         rush = R::RushFirst;
-        const double dps = teamDps();
+        const double dps = region>=0?BalancePacing::raidWeapon(region)*R::HeroDamagePct/100.0/R::HeroEvery:teamDps();
         minionHp = std::max(1LL, (long long)(dps * R::MinionSeconds));
         if(region>=0)minionHp=std::max(1LL,(long long)(dps*(12.f+BossRaidWaves::Get(region).total*.12f)/BossRaidWaves::Get(region).total));
         Enemy boss;
@@ -212,7 +218,7 @@ struct State {
                     if (e.windup <= 0) {
                         e.windup = 0; e.attack = bossEvery;
                         ++e.attacks;
-                        const long long damage=std::max(1LL, (long long)(castleMax * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0));
+                        const long long damage=std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0));
                         if(waveRegion==13){
                             Shot bolt;bolt.id=nextShot++;bolt.source=HeartSource;bolt.target=e.id;bolt.damage=damage;bolt.flight=.65f;shots.push_back(bolt);
                             events.push_back({HeartFire,e.id,0,damage});
@@ -245,19 +251,19 @@ struct State {
             e.attack += R::MinionHitEvery;
             ++e.attacks;
             if(!party.empty()){
-                if(victim<0){hitCastle(e.id, std::max(1LL, (long long)(castleMax * (double)minionCastlePct / 100)));continue;}
+                if(victim<0){hitCastle(e.id, std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)minionCastlePct / 100)));continue;}
                 Hero& h=party[victim];
-                const long long hit = std::min(h.hp, std::max(1LL, (long long)(h.hpMax * (double)minionHeroPct / 100)));
+                const long long hit = std::min(h.hp, std::max(1LL, (long long)(enemyHealthBasis(h.hpMax,false,victim) * (double)minionHeroPct / 100)));
                 if(hit<=0)continue;
                 h.hp-=hit;
                 events.push_back({ HeroHit, e.id, victim, hit });
                 if(h.hp<=0){h.busy=0;h.running=false;events.push_back({ HeroDown, e.id, victim, 0 });}
             } else if (!heroDown()) {
-                const long long hit = std::min(hero, std::max(1LL, (long long)(heroMax * (double)minionHeroPct / 100)));
+                const long long hit = std::min(hero, std::max(1LL, (long long)(enemyHealthBasis(heroMax,false) * (double)minionHeroPct / 100)));
                 hero -= hit;
                 events.push_back({ HeroHit, e.id, 0, hit });
                 if (hero <= 0) events.push_back({ HeroDown, e.id, 0, 0 });
-            } else hitCastle(e.id, std::max(1LL, (long long)(castleMax * (double)minionCastlePct / 100)));
+            } else hitCastle(e.id, std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)minionCastlePct / 100)));
         }
         if(bugDue)summonBug(bugX,bugHp);
         if(!party.empty()){

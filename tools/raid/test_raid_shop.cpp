@@ -57,7 +57,9 @@ static int choose(const Shop& p, const BossRaid::State& s, Style style) {
     return best;
 }
 static Result play(Account account, Style style, int region, int castle, unsigned seed) {
-    BossRaid::State s; s.begin({}, 1000, 5000, 0, region);
+    // Compare ownership/strategy at the encounter's reference progression.
+    // A fixed 1000-attack account is now deliberately overpowered in region 0.
+    BossRaid::State s; s.begin({}, (long long)BalancePacing::raidWeapon(region), (long long)BalancePacing::raidHealth(region), 0, region);
     Shop p; p.begin(s, pool(account), seatsFor(castle), seed);
     Result r = { 0, false, 0, 0, 0, 0, -1, -1, 0, 0, 0, 0 };
     long long byBoss = 0, byMinion = 0; const int bossId = s.boss()->id;

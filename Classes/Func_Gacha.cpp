@@ -1671,6 +1671,20 @@ bool gachaGrantedPresentation=false;
 float GachaChestZoom(){return Min(224.f*DX/640.f,DY*.34f)/512.f;}
 float GachaChestBaseY(){return 96.f*DX/640.f;}
 
+int StageClearWeaponDetail(int type,int castleIndex){
+ if(type<ITEM_SWORD||type>ITEM_BOOMERANG)return 0;
+ std::vector<int> choices;const int star=BalancePacing::clearWeaponStar(castleIndex);
+ for(int d=0;d<itemStartCnt[type+1]-itemStartCnt[type];++d)if(GetItemStar(type,d,0)==star)choices.push_back(d);
+ return choices.empty()?0:choices[Random((int)choices.size())];
+}
+bool GenerateEncounterBoxReward(int detail){
+ if(!GenerateCastleBoxReward(detail))return false;
+ // Legacy boxes refill the old per-attack heart pool. Encounter energy is now
+ // local to Run; ordinary kills must never refund the account's entry energy.
+ int write=0;for(int i=0;i<boxCardItemCnt[0];++i)
+  if(boxCardItem[0][i].type!=ITEM_HEART&&boxCardItem[0][i].type!=ITEM_GOLD)boxCardItem[0][write++]=boxCardItem[0][i];
+ boxCardItemCnt[0]=write;return true;
+}
 bool GrantChestItems(const ITEM* items,int count){
  if(!items||count<1)return false;
  std::unique_ptr<ROBINDATA> backup(new ROBINDATA(robin));

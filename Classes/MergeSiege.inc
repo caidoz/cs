@@ -166,8 +166,8 @@ void begin(){
     //성 몫은 눈금 전투의 성문처럼 방어 시설이 키운다.
     const long long hit=std::max(std::max(1LL,(long long)stats.weapon*Run::HeroGearPct/100),
         std::max((long long)run.preview(stats),(long long)foe.preview(foeStats)));
-    const long long heroPart=hit*10,castlePart=heroPart*(100+CastleTeamBonus(2))/100;
-    const long long pool=heroPart+castlePart,foeArmor=hit/5;
+    const long long heroPart=hit*BalancePacing::SiegeHeroHitBudget,castlePart=heroPart*(100+CastleTeamBonus(2))/100;
+    const long long pool=heroPart+castlePart,foeArmor=hit/BalancePacing::SiegeGuardDivisor;
     heroMax=heroPart;castleMax=castlePart;
     foeStats.heroHealth=pool;foeStats.heroArmor=foeArmor;
     stats.heroHealth=pool;stats.heroArmor=foeArmor;

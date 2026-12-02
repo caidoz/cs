@@ -2,6 +2,7 @@
 #include "Data/CastleFacilities.h"
 #include "Data/CastleInteriorParts.h"
 #include <cstring>
+#include "BalancePacing.h"
 namespace CastleMenuModel {
 enum { Count=10, VisualCount=19, Categories=5, MaxLevel=5 };
 // Count is the immutable on-disk array extent: ROBINDATA is also saved as raw bytes.
@@ -60,7 +61,7 @@ inline int Completed(const Progress& p,int c) {int n=TurretLevel(p,c);for(int i=
 inline bool Unlocked(const Progress& p,int c) { return c==0||(c>0&&c<VisualCount&&Owned(p,c-1)&&(p.version>=4?ActualRoomsReady(p,c-1):Completed(p,c-1)==25)); }
 inline int Price(int c) { return 300*(ClampVisual(c)+1); }
 inline int UpgradeCost(int c,int lv,bool room) { return (room?240:300*(ClampVisual(c)+1))*(lv+1); }
-inline int GoldPrice(int c) { return Price(c)*100; }
+inline int GoldPrice(int c) { return BalancePacing::expansionGold(c); }
 inline bool BuyGold(Progress& p,int c,long long& gold) {
  if(c<0||c>=VisualCount||Owned(p,c)||!Unlocked(p,c)||gold<GoldPrice(c)) return false;
  gold-=GoldPrice(c); p.owned|=1u<<c; return true;

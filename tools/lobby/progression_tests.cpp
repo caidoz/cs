@@ -13,6 +13,8 @@ int main(){
   SeasonPass::sync(seasonal,first);seasonal[WaveWins]=15;seasonal[SeasonPass::CollectionCards]=40;seasonal[BossWins]=3;
   assert(SeasonPass::progress(seasonal,0,first)==15&&SeasonPass::progress(seasonal,1,first)==40);
   seasonal[FreeClaims]=7;seasonal[PaidClaims+1]=3;SeasonPass::sync(seasonal,next-1);assert(seasonal[FreeClaims]==7);
+  assert(SeasonPass::progress(seasonal,0,next-1)>=threshold(0,2));
+  assert(SeasonPass::progress(seasonal,1,next-1)>=threshold(1,1));
   SeasonPass::sync(seasonal,next);assert(!seasonal[FreeClaims]&&!seasonal[PaidClaims+1]);
   assert(SeasonPass::progress(seasonal,0,next)==0&&SeasonPass::progress(seasonal,1,next)==0&&SeasonPass::progress(seasonal,2,next)==0);
   ++seasonal[WaveWins];++seasonal[SeasonPass::CollectionCards];++seasonal[BossWins];

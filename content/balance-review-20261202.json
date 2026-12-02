@@ -1,0 +1,435 @@
+{
+  "status": "first calibration; budget estimate, not measured player retention",
+  "assumptions": [
+    "two daily offline collections",
+    "2 + 3 * castle-index owned companions (capped at 64)",
+    "fully upgraded income/storage bonuses within each segment (optimistic)",
+    "5841.67/day expected attendance, free chest, basic supply and all three free passes",
+    "fewer monthly pass claims in the 15-minute scenario; 1/2/3 raids per event day, ten event days per 30-day season",
+    "35% gold reserved for gear/repairs",
+    "no paid rewards, ads, expedition materials or rare-material gates",
+    "castle clear progression and combat skill are separate checks; no prediction of acquisition RNG"
+  ],
+  "scenarios": [
+    {
+      "minutes": 15,
+      "kills": 15,
+      "fully_upgraded_final_castle_days": 228.2,
+      "stages": [
+        {
+          "castle": 1,
+          "estimated_daily_gold": 16660,
+          "days": 0.78,
+          "cumulative_days": 0.78,
+          "gold_limited": true
+        },
+        {
+          "castle": 2,
+          "estimated_daily_gold": 19599,
+          "days": 2.17,
+          "cumulative_days": 2.96,
+          "gold_limited": true
+        },
+        {
+          "castle": 3,
+          "estimated_daily_gold": 22538,
+          "days": 3.87,
+          "cumulative_days": 6.83,
+          "gold_limited": true
+        },
+        {
+          "castle": 4,
+          "estimated_daily_gold": 25477,
+          "days": 6.31,
+          "cumulative_days": 13.14,
+          "gold_limited": true
+        },
+        {
+          "castle": 5,
+          "estimated_daily_gold": 38025,
+          "days": 7.14,
+          "cumulative_days": 20.28,
+          "gold_limited": true
+        },
+        {
+          "castle": 6,
+          "estimated_daily_gold": 41776,
+          "days": 9.05,
+          "cumulative_days": 29.33,
+          "gold_limited": true
+        },
+        {
+          "castle": 7,
+          "estimated_daily_gold": 45527,
+          "days": 11.03,
+          "cumulative_days": 40.36,
+          "gold_limited": true
+        },
+        {
+          "castle": 8,
+          "estimated_daily_gold": 49276,
+          "days": 12.84,
+          "cumulative_days": 53.2,
+          "gold_limited": true
+        },
+        {
+          "castle": 9,
+          "estimated_daily_gold": 61092,
+          "days": 13.27,
+          "cumulative_days": 66.47,
+          "gold_limited": true
+        },
+        {
+          "castle": 10,
+          "estimated_daily_gold": 76565,
+          "days": 13.01,
+          "cumulative_days": 79.48,
+          "gold_limited": true
+        },
+        {
+          "castle": 11,
+          "estimated_daily_gold": 81490,
+          "days": 14.37,
+          "cumulative_days": 93.85,
+          "gold_limited": true
+        },
+        {
+          "castle": 12,
+          "estimated_daily_gold": 86415,
+          "days": 16.01,
+          "cumulative_days": 109.86,
+          "gold_limited": true
+        },
+        {
+          "castle": 13,
+          "estimated_daily_gold": 91340,
+          "days": 17.86,
+          "cumulative_days": 127.72,
+          "gold_limited": true
+        },
+        {
+          "castle": 14,
+          "estimated_daily_gold": 96265,
+          "days": 19.36,
+          "cumulative_days": 147.08,
+          "gold_limited": true
+        },
+        {
+          "castle": 15,
+          "estimated_daily_gold": 128880,
+          "days": 16.67,
+          "cumulative_days": 163.75,
+          "gold_limited": true
+        },
+        {
+          "castle": 16,
+          "estimated_daily_gold": 135073,
+          "days": 17.88,
+          "cumulative_days": 181.62,
+          "gold_limited": true
+        },
+        {
+          "castle": 17,
+          "estimated_daily_gold": 141265,
+          "days": 19.3,
+          "cumulative_days": 200.92,
+          "gold_limited": true
+        },
+        {
+          "castle": 18,
+          "estimated_daily_gold": 147458,
+          "days": 20.67,
+          "cumulative_days": 221.59,
+          "gold_limited": true
+        },
+        {
+          "castle": 19,
+          "estimated_daily_gold": 186410,
+          "days": 6.64,
+          "cumulative_days": 228.23,
+          "gold_limited": false
+        }
+      ]
+    },
+    {
+      "minutes": 30,
+      "kills": 30,
+      "fully_upgraded_final_castle_days": 180.5,
+      "stages": [
+        {
+          "castle": 1,
+          "estimated_daily_gold": 22453,
+          "days": 0.58,
+          "cumulative_days": 0.58,
+          "gold_limited": true
+        },
+        {
+          "castle": 2,
+          "estimated_daily_gold": 26979,
+          "days": 1.58,
+          "cumulative_days": 2.16,
+          "gold_limited": true
+        },
+        {
+          "castle": 3,
+          "estimated_daily_gold": 31506,
+          "days": 2.77,
+          "cumulative_days": 4.93,
+          "gold_limited": true
+        },
+        {
+          "castle": 4,
+          "estimated_daily_gold": 36032,
+          "days": 4.46,
+          "cumulative_days": 9.39,
+          "gold_limited": true
+        },
+        {
+          "castle": 5,
+          "estimated_daily_gold": 50167,
+          "days": 5.41,
+          "cumulative_days": 14.81,
+          "gold_limited": true
+        },
+        {
+          "castle": 6,
+          "estimated_daily_gold": 55505,
+          "days": 6.81,
+          "cumulative_days": 21.62,
+          "gold_limited": true
+        },
+        {
+          "castle": 7,
+          "estimated_daily_gold": 60844,
+          "days": 8.26,
+          "cumulative_days": 29.87,
+          "gold_limited": true
+        },
+        {
+          "castle": 8,
+          "estimated_daily_gold": 66180,
+          "days": 9.56,
+          "cumulative_days": 39.43,
+          "gold_limited": true
+        },
+        {
+          "castle": 9,
+          "estimated_daily_gold": 79738,
+          "days": 10.17,
+          "cumulative_days": 49.6,
+          "gold_limited": true
+        },
+        {
+          "castle": 10,
+          "estimated_daily_gold": 96808,
+          "days": 10.29,
+          "cumulative_days": 59.89,
+          "gold_limited": true
+        },
+        {
+          "castle": 11,
+          "estimated_daily_gold": 103330,
+          "days": 11.33,
+          "cumulative_days": 71.22,
+          "gold_limited": true
+        },
+        {
+          "castle": 12,
+          "estimated_daily_gold": 109852,
+          "days": 12.6,
+          "cumulative_days": 83.81,
+          "gold_limited": true
+        },
+        {
+          "castle": 13,
+          "estimated_daily_gold": 116374,
+          "days": 14.02,
+          "cumulative_days": 97.83,
+          "gold_limited": true
+        },
+        {
+          "castle": 14,
+          "estimated_daily_gold": 122896,
+          "days": 15.16,
+          "cumulative_days": 112.99,
+          "gold_limited": true
+        },
+        {
+          "castle": 15,
+          "estimated_daily_gold": 157534,
+          "days": 13.64,
+          "cumulative_days": 126.63,
+          "gold_limited": true
+        },
+        {
+          "castle": 16,
+          "estimated_daily_gold": 165343,
+          "days": 14.6,
+          "cumulative_days": 141.23,
+          "gold_limited": true
+        },
+        {
+          "castle": 17,
+          "estimated_daily_gold": 173152,
+          "days": 15.75,
+          "cumulative_days": 156.98,
+          "gold_limited": true
+        },
+        {
+          "castle": 18,
+          "estimated_daily_gold": 180961,
+          "days": 16.84,
+          "cumulative_days": 173.82,
+          "gold_limited": true
+        },
+        {
+          "castle": 19,
+          "estimated_daily_gold": 222034,
+          "days": 6.64,
+          "cumulative_days": 180.46,
+          "gold_limited": false
+        }
+      ]
+    },
+    {
+      "minutes": 60,
+      "kills": 60,
+      "fully_upgraded_final_castle_days": 133.7,
+      "stages": [
+        {
+          "castle": 1,
+          "estimated_daily_gold": 28456,
+          "days": 0.47,
+          "cumulative_days": 0.47,
+          "gold_limited": false
+        },
+        {
+          "castle": 2,
+          "estimated_daily_gold": 36157,
+          "days": 1.18,
+          "cumulative_days": 1.65,
+          "gold_limited": true
+        },
+        {
+          "castle": 3,
+          "estimated_daily_gold": 43858,
+          "days": 1.99,
+          "cumulative_days": 3.64,
+          "gold_limited": true
+        },
+        {
+          "castle": 4,
+          "estimated_daily_gold": 51559,
+          "days": 3.12,
+          "cumulative_days": 6.75,
+          "gold_limited": true
+        },
+        {
+          "castle": 5,
+          "estimated_daily_gold": 68868,
+          "days": 3.94,
+          "cumulative_days": 10.7,
+          "gold_limited": true
+        },
+        {
+          "castle": 6,
+          "estimated_daily_gold": 77381,
+          "days": 4.88,
+          "cumulative_days": 15.58,
+          "gold_limited": true
+        },
+        {
+          "castle": 7,
+          "estimated_daily_gold": 85894,
+          "days": 5.85,
+          "cumulative_days": 21.43,
+          "gold_limited": true
+        },
+        {
+          "castle": 8,
+          "estimated_daily_gold": 94405,
+          "days": 6.7,
+          "cumulative_days": 28.13,
+          "gold_limited": true
+        },
+        {
+          "castle": 9,
+          "estimated_daily_gold": 111446,
+          "days": 7.28,
+          "cumulative_days": 35.41,
+          "gold_limited": true
+        },
+        {
+          "castle": 10,
+          "estimated_daily_gold": 131710,
+          "days": 7.56,
+          "cumulative_days": 42.97,
+          "gold_limited": true
+        },
+        {
+          "castle": 11,
+          "estimated_daily_gold": 141426,
+          "days": 8.28,
+          "cumulative_days": 51.25,
+          "gold_limited": true
+        },
+        {
+          "castle": 12,
+          "estimated_daily_gold": 151142,
+          "days": 9.15,
+          "cumulative_days": 60.4,
+          "gold_limited": true
+        },
+        {
+          "castle": 13,
+          "estimated_daily_gold": 160858,
+          "days": 10.14,
+          "cumulative_days": 70.54,
+          "gold_limited": true
+        },
+        {
+          "castle": 14,
+          "estimated_daily_gold": 170574,
+          "days": 10.92,
+          "cumulative_days": 81.47,
+          "gold_limited": true
+        },
+        {
+          "castle": 15,
+          "estimated_daily_gold": 209258,
+          "days": 10.27,
+          "cumulative_days": 91.73,
+          "gold_limited": true
+        },
+        {
+          "castle": 16,
+          "estimated_daily_gold": 220300,
+          "days": 10.96,
+          "cumulative_days": 102.69,
+          "gold_limited": true
+        },
+        {
+          "castle": 17,
+          "estimated_daily_gold": 231342,
+          "days": 11.79,
+          "cumulative_days": 114.48,
+          "gold_limited": true
+        },
+        {
+          "castle": 18,
+          "estimated_daily_gold": 242384,
+          "days": 12.57,
+          "cumulative_days": 127.05,
+          "gold_limited": true
+        },
+        {
+          "castle": 19,
+          "estimated_daily_gold": 287698,
+          "days": 6.64,
+          "cumulative_days": 133.69,
+          "gold_limited": false
+        }
+      ]
+    }
+  ]
+}

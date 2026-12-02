@@ -77,9 +77,10 @@ struct Shop {
         s.cannonEvery = C::CannonEvery; s.cannonTimer = C::CannonFirst;
         s.cannonDamage = std::max(1LL, (long long)(baseDamage / (double)BossRaidRules::HeroEvery * C::CannonSeconds));
         const double crowd = std::max((double)C::MinionCrowdLow, std::min((double)C::MinionCrowdHigh, C::MinionCountBase / (double)(C::CycleSeconds / s.spawnGap)));
-        s.minionHp = std::max(1LL, (long long)(baseDamage * (double)C::MinionHpHits * crowd));
+        const double enemyDamage=s.waveRegion>=0?BalancePacing::raidWeapon(s.waveRegion)*BossRaidRules::HeroDamagePct/100.0:baseDamage;
+        s.minionHp = std::max(1LL, (long long)(enemyDamage * (double)C::MinionHpHits * crowd));
         if (BossRaid::Enemy* boss = s.boss())
-            boss->hp = boss->maxHp = std::max(1LL, (long long)(heroDps() * C::BossHpSeconds));
+            boss->hp = boss->maxHp = std::max(1LL, (long long)(enemyDamage / BossRaidRules::HeroEvery * C::BossHpSeconds));
         //히어로 셋이 함께 선다.
         s.party.clear();
         for (int h = 0; h < Heroes; ++h) {

@@ -40,10 +40,21 @@ bool RailStoryNativeReview(const char* directory){
    trace(robin.railStory==RailStoryModel::Ruins&&gCastleTutorialStep==CastleTutorial::Done&&robin.gold==gold&&robin.castle==castle&&robin.count==count&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)==1?"PASS existing account starts synopsis on first lobby without losing progress":"FAIL legacy opening migration");
    trace(NetCastleRepairRoundtripSelfTest()&&robin.railStory==RailStoryModel::Ruins?"PASS migrated opening persists across account reload":"FAIL migrated story persistence");
   }
+  bool loot=true;for(int c=0;c<19;++c)for(int hero=0;hero<3;++hero)for(int trial=0;trial<8;++trial){const int type=ITEM_SWORD+hero;const int d=StageClearWeaponDetail(type,c);loot=loot&&GetItemStar(type,d,0)==BalancePacing::clearWeaponStar(c);}
+  trace(loot?"PASS stage-clear weapon quality follows nineteen castle bands without direct six-star drops":"FAIL stage-clear weapon curve");
   started=true;return true;}
  const int step=robin.railStory;
  if(step!=previous){previous=step;wait=0;char line[64];snprintf(line,sizeof(line),"INFO story step %d",step);trace(line);}++wait;
- if(step==RailStoryModel::Battle){MergeTutorialReviewDrive(trace,capture,-1);return true;}
+ if(step==RailStoryModel::Battle){
+  if(step==RailStoryModel::Battle&&!captured.count(101)){
+   if(RewardPopup::open()){
+    captured.insert(101);bool noEntryEnergy=true,gold=false;
+    for(const auto& e:RewardPopup::entries){if(e.type==ITEM_HEART)noEntryEnergy=false;if(e.type==ITEM_GOLD&&e.count==BalancePacing::encounterGold(robin.castle)+10*(robin.castle+1))gold=true;}
+    trace(noEntryEnergy&&gold?"PASS encounter uses paced gold without legacy entry-energy refill":"FAIL encounter economy");
+   }
+  }
+  MergeTutorialReviewDrive(trace,capture,-1);return true;
+ }
  if(RewardPopup::open()){
   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)RewardPopup::advance();
   else if(RewardPopup::chestOpened){if(!RewardPopup::ready())RewardPopup::advance();else {const int x=RewardPopup::bx+RewardPopup::bw/2,y=RewardPopup::by-RewardPopup::bh/2;RewardPopup::touch(x,y,0,990);RewardPopup::touch(x,y,2,990);}}

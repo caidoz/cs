@@ -2704,16 +2704,17 @@ void finishCombatTurn() {
         const bool encounterChest=!defenseOn()||stageClear;
         const int chest=SelectCastleRewardBox(defeatedStage);
         if(encounterChest){
-            const long long gold=run.reward;run.reward=0;
+            const long long gold=run.reward+BalancePacing::encounterGold(defeatedStage);run.reward=0;
             if(gold>0){GetItem(ITEM_GOLD,0,0,0,gold,false);RewardPopup::Entry g;g.type=ITEM_GOLD;g.count=gold;rewards.push_back(g);}
             if(!review||getenv("CS_TUTORIAL_REVIEW")||getenv("CS_FINAL_BOSS_REWARD_REVIEW")){
-                if(GenerateCastleBoxReward(chest)&&GrantChestItems(boxCardItem[0],boxCardItemCnt[0])){
+                if(GenerateEncounterBoxReward(chest)&&GrantChestItems(boxCardItem[0],boxCardItemCnt[0])){
                     for(int n=0;n<boxCardItemCnt[0];++n){const auto& it=boxCardItem[0][n];RewardPopup::Entry e;e.type=it.type;e.detail=it.detail;e.grade=it.grade;e.lv=it.lv;e.count=it.count;rewards.push_back(e);}
                 }
             }
         }
         if(lessonKill&&robin.railStory==RailStoryModel::Battle)RailStoryGrantSupplies(rewards);
         if(stageClear) {
+            if(!defenseOn()&&LobbyCastleDebugCastle()<0){GetItem(ITEM_HEART,0,0,0,BalancePacing::StageClearEnergy,false);RewardPopup::Entry energy;energy.type=ITEM_HEART;energy.count=BalancePacing::StageClearEnergy;rewards.push_back(energy);}
             // Existing materials, committed with the encounter journal below.
             if(!review&&!defenseOn()&&LobbyCastleDebugCastle()<0){
                 ITEM materials[2]={};int n=0;
@@ -2730,8 +2731,8 @@ void finishCombatTurn() {
             PlayMusic(M_CHEER);
             message="스테이지 클리어! 보상 획득 후 로비로";
             if(!review) {
-                int type=ITEM_SWORD+hero.type,lv=std::max(1,std::min(GetEquipMaxLevel(),run.stage+1));
-                int detail=MakeItemDetail(type,lv),grade=MakeItemGrade(type,lv,detail);
+                int type=ITEM_SWORD+hero.type,lv=1;
+                int detail=StageClearWeaponDetail(type,defeatedStage),grade=GRADE_NORMAL;
                 if(GetItem(type,lv,detail,grade,1,0)){
                     RewardPopup::Entry it;it.type=type;it.detail=detail;it.grade=grade;it.lv=lv;it.count=1;rewards.push_back(it);
                 }

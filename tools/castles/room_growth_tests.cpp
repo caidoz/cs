@@ -15,15 +15,15 @@ int main(){
    const auto& part=Room(c,r);assert(!part.structure&&part.effect>=0&&part.effect<EffectCount&&part.step>0);
   }
  }
- long long gold=10000000;const auto before=p;
+ long long gold=99990000;const auto before=p; // Enough for repeated full-ladder cost tests.
  assert(!UpgradeActualRoom(p,1,0,gold)&&!UpgradeActualRoom(p,0,-1,gold)&&!UpgradeActualRoom(p,0,1,gold));
  assert(!memcmp(&before,&p,sizeof(p)));
  long long empty=0;assert(!UpgradeActualRoom(p,0,0,empty));
  for(int lv=0;lv<5;++lv){const auto wallet=gold;assert(UpgradeActualRoom(p,0,0,gold));assert(wallet-gold==ActualRoomCost(0,lv));assert(Bonus(p,0,Income)==6*(lv+1));}
  assert(!UpgradeActualRoom(p,0,0,gold)&&!Unlocked(p,1));
  Turret(p,0)=5;assert(Unlocked(p,1));const auto wallet=gold;
- assert(!Advance(p,0,gold,0)&&gold==wallet&&Current(p)==0);
- assert(Advance(p,0,gold,1)&&gold==wallet-GoldPrice(1));
+ // Expansion depends on completed rooms/turret, never a cleared-stage gate.
+ assert(Advance(p,0,gold,0)&&gold==wallet-GoldPrice(1));
  assert(Current(p)==1&&ActualRoomLevel(p,1,1)==5); // Kitchen investment inherited.
  assert(ActualRoomLevel(p,1,0)==0&&ActualRoomLevel(p,1,2)==0&&ActualRoomLevel(p,1,3)==0);
  assert(ActualRoomLevel(p,0,0)==5&&!UpgradeActualRoom(p,0,0,gold));
