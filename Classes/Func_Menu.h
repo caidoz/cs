@@ -263,6 +263,15 @@ void ProgressionDraw();
 bool ProgressionTouch(int command);
 bool ProgressionHasClaimable(int view);
 bool ShopHasClaimableSupply();
+bool RailStoryActive();
+bool RailStoryOverlayActive();
+bool RailStoryCampActive();
+bool RailStoryIntroDraw();
+void RailStoryUpdate();
+void RailStoryDraw();
+bool RailStoryTouch(int phase,int finger,float x,float y);
+bool RailStoryCommand(int command);
+void EquipmentMenuFocusItem(long long id);
 // Read-only attention queries. Acknowledgement occurs only after a real detail tap.
 bool UiHasAttention(int command);
 bool UiItemHasAttention(int index);

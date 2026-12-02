@@ -1,6 +1,6 @@
 ﻿// Equipment view uses the existing inventory IDs and detail/equip handlers.
 namespace EquipmentV2 {
-static int heroOffset=0;
+static int heroOffset=0;static long long storyFocusId=0;
 static bool mergeOpen=false;
 static long long mergeGold=0;
 static int mergeCount=0;
@@ -52,6 +52,7 @@ static void HeroStrip(){
 }
 }
 
+void EquipmentMenuFocusItem(long long id){EquipmentV2::storyFocusId=id;}
 int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
 bool EquipmentMenuV2MergeCommand(int cmd){
  using namespace EquipmentV2;
@@ -177,6 +178,7 @@ static void EquipmentMenuV2Draw()
  const int cols=6, gap=8, cell=(DX-32-(cols-1)*gap)/cols, pitch=cell+gap,
   cardHeight=cell+22,rowPitch=cardHeight+10,listBottom=Bottom()+74,height=Max(1,listTop-listBottom);
  scT[MENU_COLLECTIONS]=Max(0,((count+cols-1)/cols)*rowPitch-height);
+ if(storyFocusId){for(int i=0;i<count;++i)if(robin.inven[items[i]].id==storyFocusId){scY[MENU_COLLECTIONS]=(i/cols)*rowPitch;break;}storyFocusId=0;}
  scY[MENU_COLLECTIONS]=Min(scT[MENU_COLLECTIONS],Max(0,scY[MENU_COLLECTIONS]));
  SetSectionClip(16,listTop,DX-32,height,false);
  for(int i=0;i<count;++i){

@@ -240,7 +240,7 @@ void StageBgDebugDrawButton(void)
  const int y=DY-30*_2X,h=24*_2X;
  DrawUiButton(4*_2X,y,48*_2X,h,sDebugControlsOpen?"닫기":"디버그",TOUCH_FUNC_DEBUG_TOGGLE,sDebugControlsOpen);
  if(!sDebugControlsOpen)return;
- LobbyCastleDebugDraw();
+ LobbyCastleDebugDraw();RailDayDebugDraw();
  if(drawHandle==MD_LOBBY){
   const bool all=MergeRouletteDebugAllCrew();
   DrawUiButton(4*_2X,y-h-3*_2X,80*_2X,h,all?"동료 전원 끄기":"동료 전원",TOUCH_FUNC_DEBUG_ALLCREW,all);
@@ -5725,6 +5725,7 @@ bool DrawSd3dPanel(int x,int y,int w,int h,int style)
 
 #include "CurrencyArtwork.inc"
 #include "UiButtonControls.inc"
+#include "RailDayRuntime.inc"
 
 void DrawAlarmMark(int x, int y, int count, float zoom)
 {

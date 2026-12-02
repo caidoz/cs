@@ -1,0 +1,51 @@
+Rail opening and local-time lighting (2026-12-02)
+
+Opening, new accounts
+- Three short pages appear before lobby controls: the demon king's ruined
+  kingdoms, rails connecting survivors, and a small train castle one evening.
+- Reuse the original painted pixel skyline, rail and starter castle. The
+  castle's wheels turn. Do not introduce a new castle or generated background.
+- Sebastian speaks politely beside the campfire. Companions remain gathered
+  until the conversation ends. Existing monster silhouettes suggest danger.
+- Battle preparation leads to the existing real spin, merge, attack and first
+  monster reward-chest tutorial. Reading never substitutes for these actions.
+- After reward confirmation, guide actual equipment selection and equipping,
+  the first room upgrade with confirmation, and the shop's daily free chest.
+- The first chest includes one basic glove for the current hero and only any
+  shortfall in the existing materials/gold required by the first room upgrade.
+  These supplies share the normal encounter settlement and pending journal;
+  presentation/reopening does not grant them again.
+- Guide only the permitted actual control using the shared spotlight/DrawHand.
+  Wrong taps cannot spend or advance. Dialogue has an explicit Continue.
+- Store the story phase and exact tutorial equipment ID after each transition.
+  Existing accounts default to phase 0 (legacy), keeping completed progress.
+  Leaving during a guide resumes its saved phase. Skip skips the introduction
+  to battle preparation, or finishes the post-battle tour; it grants nothing.
+- Append the two fields to the save layout; encode them as player_flag kind 14
+  (phase plus eight little-endian ID bytes) using the existing server schema.
+
+Lobby shortcuts
+- Keep siege at its established right-side position. Put boss raid directly
+  below it with the same horizontal anchor and its complete visible hitbox.
+- Preserve the boss vortex/countdown. Siege instead has sparse cyan sparks
+  around the existing other-castle artwork. Both use DrawUiActionButton.
+
+Lighting and test controls
+- Use the device's local wall clock for continuous dawn/day/dusk/night colors.
+  Reuse the existing LobbySkyCycle palette and original night skyline texture.
+  Grade the world/backdrop, never tint HUD, text or reward cards.
+- The opening through the first battle takes place at 18:45 for story
+  continuity. Afterward normal local-time lighting applies.
+- Debug menu: Time +6h pauses at an offset; x3600 advances one visual hour per
+  real second, toggles to Pause; Actual Time restores the local wall clock.
+- This preview clock is session-only. It never replaces MC_knlCurrentTimeStamp
+  or changes production, repair, energy, daily claims, seasons or purchases.
+
+Verification
+- tools/lobby/test_rail_story.cpp: phase rules, wrap, speed and palette.
+- tools/lobby/verify_rail_story.py: native actual actions, real first chest,
+  wrong-target blocking, two-line captions, final equipment/room/claim state,
+  server-dump round trip and shortcut hitbox placement; accepts --height.
+- tools/lobby/verify_rail_day.py: 850/1408 captures for four periods and debug
+  controls, checks visible day/night difference and unchanged economy clocks.
+- All review processes use isolated review flags; never terminate user cs.exe.

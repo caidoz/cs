@@ -1,0 +1,12 @@
+// A small, explicit first-chest supply supports actual equip/build actions.
+bool RailStoryGrantSupplies(std::vector<RewardPopup::Entry>& rewards){
+ if(robin.railStory!=RailStoryModel::Battle||robin.railStoryGear)return true;
+ auto before=std::unique_ptr<ROBINDATA>(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();std::vector<RewardPopup::Entry> gifts;
+ const auto grant=[&](int type,int detail,long long count){if(count<=0)return true;if(!GetItem(type,1,detail,0,count,false))return false;RewardPopup::Entry e;e.type=type;e.detail=detail;e.lv=1;e.count=count;gifts.push_back(e);return true;};
+ bool ok=grant(ITEM_GUNTLET+curHero,0,1);const long long gear=ok&&itemObj>=0?robin.inven[itemObj].id:0;
+ const int level=CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0);
+ for(int m=0;m<2&&ok;++m){const auto need=CastleUpgradeMaterial(robin.castle,0,level,m);ok=grant(need.type,need.detail,std::max(0,need.count-GetItemCount(need.type,need.detail,0)));}
+ ok=ok&&grant(ITEM_GOLD,0,std::max(0LL,(long long)CastleMenuModel::ActualRoomCost(robin.castle,level)-robin.gold));
+ if(!ok||!gear){robin=*before;InventoryRestoreOverflow(overflow);return false;}
+ robin.railStoryGear=gear;rewards.insert(rewards.end(),gifts.begin(),gifts.end());return true;
+}

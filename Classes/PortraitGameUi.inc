@@ -135,7 +135,7 @@ void drawPortraitLobby(const Layout& l){
  uiSceneMotionY=exitMotion(3);
  Box pvp=lobbyPvp(l);
  UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"\uACF5\uC131\uC804";siege.textZoom=.65f;siege.iconSize=64;
- siege.primary.paint=[](int x,int top,int n,int){const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
+ siege.primary.paint=[](int x,int top,int n,int){const int alpha=m_lgrpAlpha,p=std::max(1,n/32);SetAlpha(alpha*22/32);for(int k=0;k<10;++k){const float a=k*.6283185f+ticks*.018f;const int r=(int)(n*.46f);MemRect(x+n/2+(int)(std::cos(a)*r)-p,top-n/2+(int)(std::sin(a)*r)+p,2*p,2*p,k%3?0x58B7D9:0xC6F4FF);}SetAlpha(alpha);const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
  DrawUiActionButton(pvp.x,pvp.y,pvp.w,std::max(pvp.h,(int)(90*s)),siege);
  if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}
  uiSceneMotionY=0;

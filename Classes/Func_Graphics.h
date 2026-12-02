@@ -1,5 +1,12 @@
 #pragma once
 #include "UiActionButton.h"
+void RailDayUpdate(float delta);
+double RailDayHour();
+void RailDayPreview(int mode);
+void RailDayDrawSky(int ground);
+void RailDayDrawBackdrop(int image,int x,int top,int w,int h);
+void RailDayDrawAmbient(int ground);
+void RailDayDebugDraw();
 void DrawUiCurrencyArtwork(UiAction::Resource resource,int x,int top,int size);
 void DrawUiCurrencyIcon(UiAction::Resource resource,int x,int top,int size,bool enabled=true);
 void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h);

@@ -1,0 +1,13 @@
+#include "../../Classes/RailStoryModel.h"
+#include "../../Classes/RailDayCycle.h"
+#include <cassert>
+int main(){
+ using namespace RailStoryModel;
+ assert(!active(Legacy)&&active(Ruins)&&!active(Complete));
+ assert(next(Ruins)==Rails&&next(Evening)==Camp&&next(Warning)==Battle);
+ assert(next(Equipment)==Equipment&&next(Equip)==Equip&&next(CastleConfirm)==CastleConfirm&&next(FreeChest)==FreeChest);
+ assert(next(Finish)==Complete);
+ assert(RailDayCycle::wrap(-1)==23&&RailDayCycle::wrap(25)==1);
+ assert(RailDayCycle::preview(23,2,3600)==1&&RailDayCycle::preview(12,20,0)==12);
+ assert(RailDayCycle::palette(0).night>.99&&RailDayCycle::palette(12).night==0);
+}

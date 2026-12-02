@@ -195,7 +195,7 @@ bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     return false;
 }
 void drawLobbyHints(const Layout& l){
-    if(!CastleTutorialLive()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
+    if(RailStoryActive()||!CastleTutorialLive()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
     Box target={0,0,0,0};const char* text="";
     if(!visitHint){
         for(int hint:{HintVault,HintExpedition,HintEquip,HintCastle}){

@@ -36,6 +36,7 @@ int nativeSkillObjectFloor=0,nativeSkillObjectCeiling=0;
 int (*nativeSkillObjectHit)(int)=nullptr;
 #include "MergeExpeditionModel.h"
 #include "MaterialEconomy.h"
+#include "RailStoryModel.h"
 #include "MergeWaveCurve.h"
 #include "CastleTutorialModel.h"
 //튜토리얼 훅(MergeTutorialRuntime.inc 가 정의). 포함 지점보다 앞에서 쓰는 것만 전역 함수로 뺐다.
@@ -880,6 +881,7 @@ void button(const Box& b,const char* title,const char* sub,int color,bool enable
 void reviewCapture(const char* name);
 //공용 보상창(RewardPopup.inc). 단추만 합성 전투의 금테 단추로 그린다.
 #include "RewardPopup.inc"
+#include "RailStorySupplies.inc"
 // Reward actions share the same measured caption centering.
 void rewardButton(int x,int y,int w,int h,const char* text){button({x,y,w,h},text,nullptr,0x1F5A3A,true);}
 //---- 원정 ----
@@ -2149,7 +2151,7 @@ void drawWorld(const Layout& l,bool combat) {
     if(nativeTitleBodyOnly)return;
     if(!combat){drawPortraitLobbyCamp(l);
         if(!titleCampOnly)drawCastleCannon(l,std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage)),siegeActive);
-        UnSectionClip(false);return;}
+        RailDayDrawAmbient(l.ground);UnSectionClip(false);return;}
     //---- 데크의 줄 ----
     //
     //전에는 히어로가 DX*0.57 에 서고 동료가 그 왼쪽으로 늘어섰다. 대포가
@@ -2709,6 +2711,7 @@ void finishCombatTurn() {
                 }
             }
         }
+        if(lessonKill&&robin.railStory==RailStoryModel::Battle)RailStoryGrantSupplies(rewards);
         if(stageClear) {
             // Existing materials, committed with the encounter journal below.
             if(!review&&!defenseOn()&&LobbyCastleDebugCastle()<0){
@@ -4878,6 +4881,8 @@ void drawDepartureBattleUi(float age){
  uiSceneMotionY=0;
 }
 bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
+    cocos2d::Director::getInstance()->setDisplayStats(false);
+    if(!backdropOnly&&RailStoryIntroDraw()){mustRefresh=true;++frame;return true;}
     drawnPortraitGridTiles=0;
     if(!BossRaidScene::open&&(!review||std::getenv("CS_CAMP_AUDIO_REVIEW")))PlayCampMusic(!titleCampOnly);
     cocos2d::Director::getInstance()->setDisplayStats(false);
@@ -4895,7 +4900,7 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
         idleRemainder+=std::min(.1f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
         const int elapsed=(int)((idleRemainder+.000001f)*60.f);
         ticks+=elapsed;idleRemainder-=elapsed/60.f;
-        if(!titleCampOnly&&lobbyDepartureAge<0)campGatherAge+=elapsed/60.f;
+        if(RailStoryCampActive())campGatherAge=0;else if(!titleCampOnly&&lobbyDepartureAge<0)campGatherAge+=elapsed/60.f;
     }
     if(BossRaidScene::open&&!backdropOnly){BossRaidScene::frame();mustRefresh=true;++frame;return true;}
     if(!titleCampOnly&&starterInteriorFinger>=0&&starterInteriorAxis!=2&&lobbyDepartureAge<0&&!(review&&reviewCapturePending)){
@@ -4919,6 +4924,7 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
     }
     ResetRectPoint();SetAlpha(32);SetColor(0);grayScale=0;
     Layout l=layout();drawWorld(l,false);
+    if(!backdropOnly&&RailStoryCampActive()){ResetRectPoint();mustRefresh=true;++frame;return true;}
     if(backdropOnly){needsConfigure=true;return true;}
     if(lobbyDepartureAge>=0){
         if(lobbyDepartureAge<1.3f){
@@ -5761,6 +5767,7 @@ namespace {
 #include "GameModeReview.inc"
 }
 #include "MergeTutorialRuntime.inc"
+#include "RailStoryRuntime.inc"
 void MergeTutorialStepChanged(){MergeTutorial::onStepEntered();}
 void writePlacementDiagnostic(const Layout& l,const Block& source,bool fromTray,bool rotationAttempt,bool accepted,float x,float y){
  const char* reviewPath=review?std::getenv("CS_MERGE_REVIEW_PATH"):nullptr;
@@ -6285,3 +6292,5 @@ bool CollectionImpactReviewChecks(int step){
  }
  return false;
 }
+
+#include "RailStoryReview.inc"

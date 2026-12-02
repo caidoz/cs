@@ -2967,6 +2967,7 @@ void SetRectPoint(int rx, int ry, int width, int height, int func)
 
 void touchFunc(int func)
 {
+ if(RailStoryCommand(func))return;
  if(GameDetailCommand(func)){systemKey=0;return;}
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}
  if(!touchDisable&&func>=0)PlayMusic(M_BUTTON);

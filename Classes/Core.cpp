@@ -111,6 +111,7 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
 	auto touchPoint = touch->getLocation();
+	if (RailStoryTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (MergeRouletteTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (GameDetailTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (EquipDetailStatsTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
@@ -181,6 +182,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 	rapidSwipe = false;
 
 	auto touchPoint = touch->getLocation();
+	if (RailStoryTouch(1,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailOverlayOpen()) return;
@@ -441,6 +443,7 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 {
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	auto touchPoint = touch->getLocation();
+	if (RailStoryTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (EquipDetailStatsTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
@@ -533,6 +536,7 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 void Core::onTouchEnded(Touch* touch, Event *unused_event)
 {
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=touch->getLocation();if(RailStoryTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
  {auto p=touch->getLocation();if(CastleMenuTouch(2,touch->getID(),p.x,p.y))return;}
@@ -1140,7 +1144,7 @@ void HeapProbe(const char*) {}
 void Core::Run(float delta) {
 	UiFrameProfile::Sample uiFrameSample;
 	HeapProbe("프레임 머리");
-	LobbySkyUpdate(delta);
+	LobbySkyUpdate(delta);RailDayUpdate(delta);
 	StageBgUpdate(delta);
 	if (drawHandle == MD_PLAY) {
 		BattleMobileCastleUpdate(delta);
@@ -1204,7 +1208,7 @@ void Core::Run(float delta) {
 	}
 
 	TitleLoginStep(netBooted);
-	if(netBooted)CastleTutorialUpdate();
+	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();}
 	//결제를 한 칸 굴린다. 스토어 답을 받고, 못 보낸 영수증을 다시 보낸다.
 	//
 	//부팅 뒤에 둔다. 그 전에는 토큰이 없어서 보내봐야 거절당하고, 무엇보다
@@ -2757,9 +2761,9 @@ void PaintClet(int x, int y, int w, int h)
 
 	VersionDraw();
 #ifdef GAMEDEBUG
-	if (popUpCnt == 0 && !MenuRenewalDungeonOpen()) StageBgDebugDrawButton();
+	if (popUpCnt == 0 && !MenuRenewalDungeonOpen() && !RailStoryOverlayActive()) StageBgDebugDrawButton();
 #endif
-	HitZoomPause();CastleTutorialDraw();HitZoomResume();
+	HitZoomPause();CastleTutorialDraw();RailStoryDraw();HitZoomResume();
 }
 
 long MC_knlCurrentTime()

@@ -44,8 +44,8 @@ long long epochDay(){return (long long)(std::time(nullptr)/86400);}
 
 //---- 로비 단추 ----
 Box lobbyBox(){
-    const float s=scale();const int base=PortraitGame::lobby(DX,DY).ground;
-    return {DX-(int)(192*s),base+(int)(142*s),(int)(98*s),(int)(94*s)};
+    const float s=scale();const Box siege=lobbyPvp(layout());
+    return {siege.x,siege.y-(int)(104*s),siege.w,(int)(110*s)};
 }
 bool lobbyAllowed(){
     return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&

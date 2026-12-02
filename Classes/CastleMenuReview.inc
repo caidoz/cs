@@ -29,6 +29,8 @@ static void CastleReviewClick(int command) {
 #include "UiAttentionReview.inc"
 #include "MaterialEconomyReview.inc"
 #include "CollectionImpactReview.inc"
+#include "RailDayReview.inc"
+bool RailStoryNativeReview(const char* path);
 #include <chrono>
 #include "CurrentVersionTour.inc"
 #include "AccountLevelReview.inc"
@@ -40,6 +42,8 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(RailStoryNativeReview(path))return;
+    if(RailDayNativeReview(path))return;
     if(CollectionImpactReview(path))return;
     if(MaterialEconomyReview(path))return;
     if(UiAttentionReview(path))return;

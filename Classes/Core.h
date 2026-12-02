@@ -769,6 +769,8 @@ typedef struct _robin {
 	int progression[32] = {};
 	int progressionOwned[7] = {}; // Server receipt grants only.
 	CastleRepair::State castleRepair;
+	int railStory=0; // Appended: old accounts retain their completed tutorial.
+	long long railStoryGear=0;
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -859,7 +861,9 @@ typedef struct _robin {
 			dailySupplyClaimDay,
 			progression,
 			progressionOwned,
-			castleRepair
+			castleRepair,
+			railStory,
+			railStoryGear
 		);
 	}
 } ROBINDATA;
