@@ -18,7 +18,7 @@ Acquisition
 - Paid box equipment star weights are in ShopConfig.h; tier 4/5 have 0.1%/0.2% conditional five-star weights, no six-star equipment. Equipment is 40% of the card pool; actual individual probabilities use published integer tickets.
 - Companion weights remain unchanged and separate.
 - Stage 4+ completion: 2 mithril crystals. Stage 9+ additionally: 1 orichalcum. Included in the committed shared chest journal.
-- Boss raid victory: 1 proof of valor, at most 3 each KST day; counter stored in progression[29]. Existing material identities/artwork only.
+- Boss raid victory: 1 proof of valor, at most 3 each KST day; counter stored in the appended castleRepair.raidProofDay field (starter ownership stays in progression[29]). Existing material identities/artwork only.
 
 CastleRepairModel.h / runtime adapters
 - Current castle: independent room damage plus turret damage, 0..100%; no permanent level loss.

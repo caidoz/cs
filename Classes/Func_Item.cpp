@@ -1722,7 +1722,10 @@ int CastleEffectiveRoomBonus(const CastleMenuModel::Progress& p,int c,int effect
 }
 int CastleEffectiveCrewBonus(const CastleMenuModel::Progress& p,int c,int role){return CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::AllCrew)+(role>=0&&role<4?CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::CommandCrew+role):0);}
 void CastleRepairUpdate(){
- auto& s=robin.castleRepair;CastleRepair::normalize(s,robin.castle);for(int r=CastleMenuModel::ActualRoomCount(robin.castle);r<CastleRepair::Turret;++r){s.damage[r]=0;s.until[r]=0;}bool changed=false;const auto now=MC_knlCurrentTimeStamp();
+ auto& s=robin.castleRepair;
+ // Older preview builds shared the starter ownership slot with the raid day counter.
+ if(robin.progression[29]>1){s.raidProofDay=robin.progression[29];robin.progression[29]=0;}
+ CastleRepair::normalize(s,robin.castle);for(int r=CastleMenuModel::ActualRoomCount(robin.castle);r<CastleRepair::Turret;++r){s.damage[r]=0;s.until[r]=0;}bool changed=false;const auto now=MC_knlCurrentTimeStamp();
  long long deadline=now;for(auto t:s.until)if(t>0&&t<=now){changed=true;deadline=Min(deadline,(long long)t);}
  if(changed){
   const auto oldRate=CastleIncomePerHour(),oldCap=CastleIncomeCap();const int oldInterval=CastleEnergyRecoverySeconds();
