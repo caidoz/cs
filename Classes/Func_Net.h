@@ -3,6 +3,7 @@
 
 #ifndef _FUNC_NET_H_
 #define _FUNC_NET_H_
+bool NetCastleRepairRoundtripSelfTest();
 
 //=============================================================================
 // 서버 통신 계층

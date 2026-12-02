@@ -17,11 +17,11 @@ static void InteriorGallery(int c,int x,int top,int width){
   const auto& p=robin.castleProgress;
   snprintf(label,sizeof(label),"공격 +%d%% · 방어 +%d%% · 체력 +%d%%",CastleTeamBonus(0),CastleTeamBonus(2),CastleTeamBonus(1));
   CastleLabel(label,x+width/2,top-84,width-24,.7f);
-  snprintf(label,sizeof(label),"포탑 +%d%% · 생산 +%d%% · 저장 +%d%%",CastleRoomGrowth::Bonus(p,c,CastleRoomGrowth::TurretDamage),CastleRoomGrowth::Bonus(p,c,CastleRoomGrowth::Income),CastleRoomGrowth::Bonus(p,c,CastleRoomGrowth::Storage));
+  snprintf(label,sizeof(label),"포탑 +%d%% · 생산 +%d%% · 저장 +%d%%",CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::TurretDamage),CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::Income),CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::Storage));
   CastleLabel(label,x+width/2,top-122,width-24,.7f);
-  snprintf(label,sizeof(label),"동료 지휘 +%d%% · 포격 +%d%%",CastleRoomGrowth::CrewBonus(p,c,0),CastleRoomGrowth::CrewBonus(p,c,1));
+  snprintf(label,sizeof(label),"동료 지휘 +%d%% · 포격 +%d%%",CastleEffectiveCrewBonus(p,c,0),CastleEffectiveCrewBonus(p,c,1));
   CastleLabel(label,x+width/2,top-160,width-24,.7f);
-  snprintf(label,sizeof(label),"동료 지원 +%d%% · 공격 +%d%%",CastleRoomGrowth::CrewBonus(p,c,2),CastleRoomGrowth::CrewBonus(p,c,3));
+  snprintf(label,sizeof(label),"동료 지원 +%d%% · 공격 +%d%%",CastleEffectiveCrewBonus(p,c,2),CastleEffectiveCrewBonus(p,c,3));
   CastleLabel(label,x+width/2,top-198,width-24,.7f);
  }
  const bool preview=DebugControlsOpen()&&LobbyCastleDebugActive();
@@ -39,9 +39,11 @@ static void InteriorGallery(int c,int x,int top,int width){
   }
   const int level=CastleMenuActualRoomLevel(c,r,preview),next=preview?(level+1)%6:Min(5,level+1);
   const int cost=CastleMenuModel::ActualRoomCost(c,level);
+  const bool damaged=c==robin.castle&&CastleRepair::damaged(robin.castleRepair,r);
   snprintf(label,sizeof(label),"Lv.%d > Lv.%d",level,next);CastleLabel(label,px+cw/2,pt-128,cw-16,.63f);
   CastleLabel(CastleRoomGrowth::Names[part.effect],px+cw/2,pt-160,cw-16,.63f);
   snprintf(label,sizeof(label),"+%d%% > +%d%%",CastleRoomGrowth::Value(c,r,level),CastleRoomGrowth::Value(c,r,next));
+  if(damaged)snprintf(label,sizeof(label),"손상 %d%% · 기능 %d%%",robin.castleRepair.damage[r],100-robin.castleRepair.damage[r]/2);
   CastleLabel(label,px+cw/2,pt-192,cw-16,.64f);
   const bool ready=preview||(c==robin.castle&&CastleMenuModel::Owned(robin.castleProgress,c)&&level<5&&robin.gold>=cost&&!SaveConflict());
   if(preview)snprintf(label,sizeof(label),u8"\ubb34\ub8cc \ub2e8\uacc4 \ube44\uad50");
@@ -49,7 +51,12 @@ static void InteriorGallery(int c,int x,int top,int width){
   else if(level>=5)snprintf(label,sizeof(label),"MAX");
   else snprintf(label,sizeof(label),u8"\uac15\ud654 / %d \uace8\ub4dc",cost);
   UiButtonStyle style;style.fill=0x164EAD;
-  if(!preview&&level<5&&c==robin.castle){
+  if(damaged){
+   const auto until=robin.castleRepair.until[r];snprintf(label,sizeof(label),until>0?"수리 중 · %lld초":"수리 · %lld초",until>0?Max(0LL,(long long)until-MC_knlCurrentTimeStamp()):(long long)CastleRepair::seconds(robin.castleRepair,r,level));
+   UiAction::Button action;action.content=UiAction::IconText;action.title=label;action.resource=UiAction::GoldResource;action.primary.image=ICON_GOLD;
+   action.amount=CastleRepair::price(robin.castleRepair,r,level);action.fill=0xDDA623;action.command=1900000200+r;action.enabled=!CastleRepairBusy()&&robin.gold>=action.amount&&!SaveConflict();
+   DrawUiActionButton(px+10,pt-250,cw-20,48,action);
+  }else if(!preview&&level<5&&c==robin.castle){
    UiAction::Button action;action.content=UiAction::IconText;action.title="강화";action.resource=UiAction::GoldResource;
    action.primary.image=ICON_GOLD;action.amount=cost;action.fill=0x72BB27;action.enabled=ready;
    action.command=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r;action.sizeRole=UiAction::StandardSize;

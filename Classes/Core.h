@@ -19,6 +19,7 @@
 #include "ui/CocosGUI.h"
 #include "Def.h"
 #include "CastleMenuModel.h"
+#include "CastleRepairModel.h"
 #include "Data/CastlePartData.h"	//성 파츠 표(castlePartLv 가 쓴다)
 #include "ui/UIWebView.h"
 #include <vector>
@@ -767,6 +768,7 @@ typedef struct _robin {
 	int dailySupplyClaimDay[3] = {};
 	int progression[32] = {};
 	int progressionOwned[7] = {}; // Server receipt grants only.
+	CastleRepair::State castleRepair;
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -856,7 +858,8 @@ typedef struct _robin {
 			mergeStageCleared,
 			dailySupplyClaimDay,
 			progression,
-			progressionOwned
+			progressionOwned,
+			castleRepair
 		);
 	}
 } ROBINDATA;

@@ -308,6 +308,7 @@ static void NetBuildDump(std::string& out)
 	//---- player_flag ----
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
+ for(int n=0;n<(int)sizeof(robin.castleRepair);++n){PutNum(gNetUserId);PutNum(13);PutNum(n);PutNum(((const unsigned char*)&robin.castleRepair)[n]);RowEnd();}
 	for(int n=0;n<128;++n){PutNum(gNetUserId);PutNum(12);PutNum(n);PutNum(((unsigned int)robin.progression[n/4]>>(8*(n%4)))&255);RowEnd();}
 	// kind 11: three claim-day integers encoded as bytes for the existing flag schema.
 	for(int n=0;n<12;++n){PutNum(gNetUserId);PutNum(11);PutNum(n);PutNum(((unsigned int)robin.dailySupplyClaimDay[n/4]>>(8*(n%4)))&255);RowEnd();}
@@ -876,6 +877,7 @@ static void NetApplyDump(NetTableMap& tables)
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
 	robin.castleProgress=CastleMenuModel::Progress();
+ robin.castleRepair=CastleRepair::State();
 	NetTableMap::iterator it;
 	size_t r;
 	int i, j;
@@ -949,6 +951,7 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
+			case 13: if(idx<(int)sizeof(robin.castleRepair)&&val>=0&&val<=255)((unsigned char*)&robin.castleRepair)[idx]=(unsigned char)val;break;
 			case 12: if(idx<128&&val>=0&&val<=255)robin.progression[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 11: if(idx<12&&val>=0&&val<=255)robin.dailySupplyClaimDay[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 9:
@@ -1441,6 +1444,12 @@ bool NetDailySupplySelfTest(void){
  }
  robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
 }
+bool NetCastleRepairRoundtripSelfTest(){
+ const auto expected=robin.castleRepair;const auto gold=robin.gold;
+ std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,rev=0;
+ if(!NetParseDump(dump,tables,&user,&rev))return false;
+ NetApplyDump(tables);return memcmp(&expected,&robin.castleRepair,sizeof(expected))==0&&gold==robin.gold;
+}
 bool NetCastleProtocolSelfTest(void)
 {
     MergeRoulette::Run merge;
@@ -1471,6 +1480,7 @@ bool NetCastleProtocolSelfTest(void)
         for(int r=0;r<CastleMenuModel::ActualRoomCount(selected);++r)CastleMenuModel::ActualRoomSlot(p,r)=(unsigned char)((r+selected)%6);
         for(int e=0;e<12;++e)CastleMenuModel::SetRoomCarry(p,e,(e*37+selected*11)%1296);
         const CastleMenuModel::Progress expected = p;
+        CastleRepair::normalize(robin.castleRepair,selected);robin.castleRepair.damage[0]=25;robin.castleRepair.until[0]=2000000000LL+selected;robin.castleRepair.lastResult=123456+selected;
         std::string dump;
         NetBuildDump(dump);
         NetTableMap tables;
@@ -1480,6 +1490,7 @@ bool NetCastleProtocolSelfTest(void)
         robin.castle = 0;
         robin.gold = robin.coin = 0;
         NetApplyDump(tables);
+        if(robin.castleRepair.damage[0]!=25||robin.castleRepair.until[0]!=2000000000LL+selected||robin.castleRepair.lastResult!=123456+selected)return fail(selected,5);
         MergeRoulette::Run restored;
         if(robin.mergeRouletteHero!=selected%3 || !restored.decode(robin.mergeRouletteRun)
            || restored.encode()!=expectedMerge)return fail(selected,2);

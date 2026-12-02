@@ -318,10 +318,12 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  std::vector<SHOP_BOX_CANDIDATE> out;
  const auto& rule=ShopTreasure::LootFor(tier);
  static const int types[]={ITEM_CREW,ITEM_SWORD,ITEM_HELM,ITEM_ARMOR,ITEM_GUNTLET,ITEM_KILT,ITEM_GREAVES};
+ static const int crewStars[6][6]={{70,30,0,0,0,0},{45,40,15,0,0,0},{25,40,25,10,0,0},{15,25,30,20,10,0},{8,17,25,25,18,7},{3,10,20,27,25,15}};
  for(int group=0;group<2;++group){
+  const int* weights=group?rule.stars:crewStars[tier]; // Equipment gates do not nerf companions.
   std::vector<SHOP_BOX_CANDIDATE> stars[6];int gradeTotal=0;
   for(int star=1;star<=6;++star){
-   if(rule.stars[star-1]<=0)continue;
+   if(weights[star-1]<=0)continue;
    for(int t=group?1:0;t<(group?7:1);++t){
     const int count=GetBoxCandidateCountByStar(types[t],star);
     for(int i=0;i<count;++i){
@@ -330,7 +332,7 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
      stars[star-1].push_back({types[t],d,star-1,0,0});
     }
    }
-   if(!stars[star-1].empty())gradeTotal+=rule.stars[star-1];
+   if(!stars[star-1].empty())gradeTotal+=weights[star-1];
   }
   if(!gradeTotal)continue;
   for(int star=1;star<=6;++star){
@@ -341,7 +343,7 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
    });
    // Later / stronger variants have lower weights within the same star tier.
    int sum=0;for(int i=0;i<(int)pool.size();++i){pool[i].weight=std::max(1,10000/(i+2));sum+=pool[i].weight;}
-   for(auto c:pool){c.chance=(group?40.:60.)*rule.stars[star-1]/gradeTotal*c.weight/sum;out.push_back(c);}
+   for(auto c:pool){c.chance=(group?40.:60.)*weights[star-1]/gradeTotal*c.weight/sum;out.push_back(c);}
   }
  }
  // Integer tickets are also the displayed probabilities, so rounding cannot
@@ -576,7 +578,7 @@ void MakeBoxEquipReward(
 	// grade가 0~5라면 실제 별은 1~6
 	//----------------------------------------------------
 	int targetStar =
-		grade + 1;
+		Min(4,grade + 1); // Ordinary combat equipment stops before promotion-only tiers.
 
 	int type =
 		ITEM_SWORD;
@@ -666,12 +668,11 @@ void MakeBoxEquipReward(
 		type =
 			MakeBoxEquipType();
 
-		detail =
-			MakeItemDetail(
-				type,
-				robin.lv +
-				boxIndex);
-	}
+        detail=-1;
+        for(int star=targetStar;star>=1&&detail<0;--star)for(int t=0;t<ITEM_NECK&&detail<0;++t)
+            if(GetBoxCandidateCountByStar(t,star)>0){type=t;detail=GetBoxCandidateDetailByStar(t,star,0);}
+        if(detail<0){type=ITEM_SWORD;detail=0;}
+    }
 
 	ITEM* item =
 		&boxCardItem[0][
@@ -842,8 +843,7 @@ void UpgradeLuckyBoxCard(
 			//------------------------------------------------
 			// 이미 6성이면 승급 대상에서 제외
 			//------------------------------------------------
-			if (boxCardItem[0][i].grade <
-				GRADE_NORMAL + 5)
+			if (GetItemStar(type,boxCardItem[0][i].detail,boxCardItem[0][i].grade)<(type==ITEM_CREW?6:4))
 			{
 				candidate[candidateCount] =
 					i;

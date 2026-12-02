@@ -60,6 +60,14 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
   if(!nextRows.empty())stats.push_back({nextRows[0].icon,u8"강화 후 "+nextRows[0].text,nextRows[0].value});
   stats.push_back({ICON_HAMMER,u8"필요 해머 / 보유",std::to_string(enhanceCost)+" / "+std::to_string(robin.hammer)});
  }
+ const int mergeTarget=EquipmentMergeTarget(it);
+ if(mergeTarget>=0){
+  stats.push_back({GetItemIcon(it->type,mergeTarget,0),u8"합성 결과",textId[TEXT_ITEMNAME_START+GetItemName(it->type,mergeTarget,0)]});
+  stats.push_back({ICON_GOLD,u8"합성 필요 카드 / 골드",std::to_string(EquipmentMergeRequired(it))+u8"장 / "+std::to_string(EquipmentMergeGold(it))});
+  if(EquipmentMergeMaterial(it,0))stats.push_back({GetItemIcon(ITEM_IRON,5,0),u8"미스릴 결정",std::to_string(EquipmentMergeMaterial(it,0))});
+  if(EquipmentMergeMaterial(it,1))stats.push_back({GetItemIcon(ITEM_IRON,6,0),u8"오리하르콘",std::to_string(EquipmentMergeMaterial(it,1))});
+  if(EquipmentMergeMaterial(it,2))stats.push_back({GetItemIcon(ITEM_ESSENCE,18,0),u8"용맹의 증표",std::to_string(EquipmentMergeMaterial(it,2))});
+ }
  const auto popup=RetroUi::Dialog(DX,DY);const int dialogH=popup.h,upper=popup.top,art=120;
  DrawUiPopupFrame(popup.x,upper,popup.w,dialogH);
  DrawMenuPlaque(u8"\uC7A5\uBE44 \uC0C1\uC138",popup.x,upper,popup.w,56,1.f);

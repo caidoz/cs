@@ -2977,6 +2977,7 @@ void touchFunc(int func)
 		return;
 	}
 	if (!touchDisable && CastleMenuCommand(func)) { systemKey=0; return; }
+ if(!touchDisable&&EquipmentMenuV2MergeCommand(func)){systemKey=0;return;}
 	// Handle this isolated title tool even while network login is pending.
 #ifdef GAMEDEBUG
 	if (LobbyCastleDebugCommand(func)) return;

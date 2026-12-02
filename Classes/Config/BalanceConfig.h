@@ -1003,7 +1003,7 @@
 #define STAGE_CREW_BASE PVP_GRID_CREW_MAX
 
 //같은 장비 이만큼을 한 등급 위 한 점으로 합친다.
-#define ITEM_MERGE_COUNT	3
+#define ITEM_MERGE_COUNT	2 // Same-star minimum; EquipmentMergeRequired owns star-boundary counts.
 
 #define INVEN_BASE_SLOT		40	//첫 성에서 쓸 수 있는 칸
 #define INVEN_PER_CASTLE	4	//성 한 단계마다 늘어나는 칸

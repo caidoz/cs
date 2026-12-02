@@ -41,8 +41,8 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   if(page){
    for(const auto& row:EquipDetailStats::rows(it))add(out,row.text.c_str(),row.value.empty()?u8"아이템 옵션":row.value);
    int same=0;for(int n=0;n<GetMaxInven();++n){const ITEM& other=robin.inven[n];if(other.type==it->type&&other.detail==it->detail&&other.grade==it->grade&&ItemMergeUsable(const_cast<ITEM*>(&other)))++same;}
-   add(out,u8"합성 가능한 동일 장비",number(same)+" / "+number(ITEM_MERGE_COUNT));
-   add(out,u8"합성 조건",u8"착용·잠금 장비 제외 · 목록의 일괄 합성 이용");
+   add(out,u8"합성 가능한 동일 장비",number(same)+" / "+number(EquipmentMergeRequired(it)));
+   add(out,u8"합성 조건",u8"골드·승급 재료 필요 · 잠금 장비 제외");
    add(out,u8"잠금 상태",it->locked?u8"잠금 · 일괄 판매 방지":u8"해제");return out;
   }
   const int slot=itemEquipSlot[it->type],star=GetItemStar(it->type,it->detail,it->grade);

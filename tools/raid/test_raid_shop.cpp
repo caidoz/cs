@@ -214,10 +214,16 @@ static void wave() {
     BossRaid::State fresh; fresh.begin({}, 1000, 5000, 0, 0); Shop f; f.begin(fresh, pool(Middle), 16, 8);
     std::string old = save(fresh, f, meta);
     const size_t head = old.find('\n', 4), tail = old.find('\n', head + 1);   //셋째 줄(웨이브)을 뺀다
-    old.erase(head + 1, tail - head);
+    const size_t afterSummoner=old.find('\n',tail+1); // BR6 added a summoner line; BR2 has neither line.
+    old.erase(head + 1, afterSummoner - head);
     old.replace(0, 3, "BR2");
     BossRaid::State loaded; Shop l; l.pool = f.pool;
     CHECK(load(old, loaded, l, meta) && loaded.minionTotal == 99 && loaded.bossStop == C::BossStopX && loaded.cannonEvery == C::CannonEvery && loaded.cannonDamage > 0);
+    BossRaid::State damaged;damaged.begin({},1000,5000,0,0);
+    damaged.boss()->x=.5f;damaged.boss()->walking=false;
+    damaged.cannonEvery=10;damaged.cannonTimer=0;damaged.cannonFlight=5;damaged.cannonDamage=1000;damaged.cannonPercent=50;
+    damaged.step(.01f);bool scaled=false;for(const auto& q:damaged.shots)if(q.source==BossRaid::CannonSource)scaled=q.damage==500;
+    CHECK(scaled);
 }
 
 //성의 대포: 첫 발의 때, 범위와 직사, 맞는 때, 저장.

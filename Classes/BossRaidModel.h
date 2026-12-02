@@ -87,6 +87,7 @@ struct State {
     //cannonArea 면 화면에 들어온 적 모두가, 아니면 겨눈 하나만 맞는다.
     float cannonEvery = 0, cannonTimer = 0, cannonFlight = 2.f;
     long long cannonDamage = 0;
+    int cannonPercent = 100; // Derived castle condition, refreshed by the runtime; not persistent progression.
     bool cannonArea = true;
     bool onScreen(const Enemy& e) const { return e.hp > 0 && (e.boss ? e.x - (minionTotal > 0 ? bossHalf : 0) <= 1.f : e.x <= BossRaidRules::SpawnX - .02f); }
     //웨이브의 마릿수와 지금까지 잡은 수.
@@ -290,7 +291,7 @@ struct State {
             if (!target) target = nearestMinion(R::SpawnX - .02f);
             if (!target) { Enemy* b = boss(); if (b && onScreen(*b)) target = b; }
             if (target) {
-                Shot s; s.id = nextShot++; s.source = CannonSource; s.target = target->id; s.damage = cannonDamage; s.flight = cannonFlight;
+                Shot s; s.id = nextShot++; s.source = CannonSource; s.target = target->id; s.damage = std::max(1LL,cannonDamage*cannonPercent/100); s.flight = cannonFlight;
                 shots.push_back(s);
                 events.push_back({ CannonFire, CannonSource, target->id, cannonDamage });
                 cannonTimer += cannonEvery;

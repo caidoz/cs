@@ -1315,6 +1315,7 @@ void Core::Run(float delta) {
 		}
 
 		RefreshQuestTime();
+        CastleRepairUpdate();
 		RefreshHeartTime();
 		if (!MergeRouletteActive()) RefreshEnemyTime();
 

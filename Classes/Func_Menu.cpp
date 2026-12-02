@@ -1301,14 +1301,14 @@ void EquipDetailDraw(ITEM* it)
 			const float inL = (float)CD_BODY_X + 56.0f;
 			const float inW = (float)CD_DESIGNW - inL * 2;
 			const float inTop = (float)ED_UPG_Y + 40.0f;
-			const bool ready = (same >= ITEM_MERGE_COUNT);
+            const int needed=EquipmentMergeRequired(it);
+			const bool ready = needed>0&&same>=needed&&robin.gold>=EquipmentMergeGold(it);
 
 			DrawWin9(WP_INNER_X, WP_INNER_Y, WP_INNER_W, WP_INNER_H, WP_INNER_CAP,
 				Loc(inL), LocY(inTop), inW * sCdU, 200.0f * sCdU, sCdU);
 
 			memset(&tempStr, 0, sizeof(tempStr));
-			sprintf(tempStr, "같은 장비  %d / %d", Min(same, ITEM_MERGE_COUNT),
-				ITEM_MERGE_COUNT);
+			sprintf(tempStr, "같은 장비  %d / %d", same,needed);
 			CdText(tempStr, (float)CD_DESIGNW / 2, inTop + 74.0f, 2.1f, CENTER,
 				ready ? CD_UP : COLOR_WHITE);
 
@@ -5942,7 +5942,7 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 	//강화 레벨. 장비는 cooldown 칸에 들어간다(ITEM 주석 참고).
 	if (it->cooldown > 0) {
 		SetFontColor(COLOR_WHITE);
-		sprintf(str, "+%d", it->cooldown);
+		sprintf(str, "강화 +%d", it->cooldown);
 		//위쪽은 별 줄이 쓰므로 왼쪽 아래에 적는다.
 		LineTextStrSolid(str, x + 3 * _2X, y - h + 15 * _2X, w, -1, -1, 0.5f * zoom);
 	}
@@ -6020,8 +6020,7 @@ static void EquipMergeBtnDraw(void)
 	if (can > 0)
 		sprintf(str, "합성 %d", can);
 	else
-		sprintf(str, "합성 %d/%d", Min(MergeItemsBest(), ITEM_MERGE_COUNT),
-			ITEM_MERGE_COUNT);
+        sprintf(str,"합성 재료·골드 확인");
 
 	MenuButton(x, y, w, h, str, BUTTON_COLOR_BLUE, can > 0,
 		TOUCH_FUNC_EQUIPTAB_MERGE, 0.52f);

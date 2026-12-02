@@ -1,6 +1,9 @@
 ﻿// Equipment view uses the existing inventory IDs and detail/equip handlers.
 namespace EquipmentV2 {
 static int heroOffset=0;
+static bool mergeOpen=false;
+static long long mergeGold=0;
+static int mergeCount=0;
 static int Bottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int Top(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int PreviewHeight(){return Min(420,Max(250,(Top()-16)/2));}
@@ -45,6 +48,18 @@ static void HeroStrip(){
 }
 
 int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
+bool EquipmentMenuV2MergeCommand(int cmd){
+ using namespace EquipmentV2;
+ if(curMenu!=MENU_COLLECTIONS||menuDepth!=0||IsTutorialPlaying())return false;
+ if(cmd==TOUCH_FUNC_EQUIPTAB_MERGE){mergeCount=EquipmentMergePreview(mergeGold);mergeOpen=true;return true;}
+ if(!mergeOpen)return false;
+ if(cmd==1900000300){mergeOpen=false;return true;}
+ if(cmd==1900000301){
+  long long price=0;const int count=EquipmentMergePreview(price);
+  if(price!=mergeGold||count!=mergeCount){mergeGold=price;mergeCount=count;return true;}
+  if(count>0&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){mergeOpen=false;PlayMusic(MergeItems(true)>0?M_CARDSPLIT:M_ERROR);}return true;
+ }return true;
+}
 
 bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int previousY)
 {
@@ -142,7 +157,7 @@ static void EquipmentMenuV2Draw()
  CenterTextStrSolid(line,center,top-preview-38,1.f);
  sprintf(line,"치명타 %lld%%   치명타 피해 +%lld%%",DEFAULTCRITICAL+hero->ps[PS_CRITICAL],hero->ps[PS_CRITDMG]);
  CenterTextStrSolid(line,center,top-preview-68,1.f);
- MenuButton(24,Bottom()+56,(DX-60)/2,56,"일괄 합성",BUTTON_COLOR_BLUE,true,TOUCH_FUNC_EQUIPTAB_MERGE,0.95f);
+ MenuButton(24,Bottom()+56,(DX-60)/2,56,"일괄 합성 · 골드",BUTTON_COLOR_BLUE,true,TOUCH_FUNC_EQUIPTAB_MERGE,0.95f);
  MenuButton(DX/2+6,Bottom()+56,(DX-60)/2,56,"판매",BUTTON_COLOR_BROWN,true,TOUCH_FUNC_EQUIPTAB_SELL,0.95f);
  std::vector<int> items(GetMaxInven());int count=0;
  for(int i=0;i<GetMaxInven();++i)
@@ -177,6 +192,12 @@ static void EquipmentMenuV2Draw()
    DrawHand(sEquipBtnX+sEquipBtnW/2,sEquipBtnY,robin.playtime/MOTIONDIV,1.5f);
    SetSpotlight(sEquipBtnX+sEquipBtnW/2,sEquipBtnY-sEquipBtnH/2,sEquipBtnH,sEquipBtnH*1.6f,0.25f);
   }
+ }
+ if(mergeOpen&&menuDepth==0){
+  ResetRectPoint();ScreenDarken(SCREENDARKEN);char body[128];snprintf(body,sizeof(body),"합성 %d건 · 총 %lld 골드",mergeCount,mergeGold);
+  const char* labels[]={"취소","합성 확정"};const int commands[]={1900000300,1900000301},fills[]={0x229ACF,0x72BB27};
+  const bool enabled[]={true,mergeCount>0&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)};
+  DrawUiDialog("일괄 합성",body,mergeCount?"해당 카드와 승급 재료 소모 · 해머 강화 유지":"같은 카드 수량·골드·승급 재료를 확인하세요",2,labels,commands,fills,enabled);gTouchRectLocked=true;
  }
 }
 

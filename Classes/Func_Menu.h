@@ -234,6 +234,7 @@ void DrawButton(int x, int y, int color, int size, int icon, int text, bool ani,
 
 bool EquipmentMenuV2Drag(int,int,int,int,int,int);
 bool EquipmentMenuV2Touch(int phase,int id,float x,float y);
+bool EquipmentMenuV2MergeCommand(int command);
 
 bool EquipmentMenuV2ReviewChecks();
 

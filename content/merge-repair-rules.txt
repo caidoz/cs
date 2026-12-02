@@ -1,0 +1,40 @@
+MERGE AND REPAIR — initial balance, 2026-12-02
+
+EquipmentMergeTarget / Required / Gold / Material in Classes/Func_Item.cpp
+- Same equipment type, detail and stored grade; protected copies excluded.
+- Advance to the next authored detail in that equipment family.
+- Same star: 2 total physical cards. Star boundary: current star + 1 total cards (2,3,4,5,6).
+- Gold = 50 * currentStar^2 * (1 + detail/5), integer division. Star boundaries multiply this by 4.
+- Examples: sword 0 -> 1 costs 50 gold / 2 cards; sword 21 -> 22 costs 16000 gold / 5 cards.
+- 4 -> 5 stars additionally consumes 10 existing mithril crystals (ITEM_IRON, detail 5).
+- 5 -> 6 stars additionally consumes 20 existing orichalcum (ITEM_IRON, detail 6) and 3 existing proof-of-valor items (ITEM_ESSENCE, detail 18).
+- Preserve the largest hammer enhancement among the consumed copies. A new +1 is not rolled for the result.
+- Bulk merge quotes the complete affordable chain and gold cost before confirmation; cancel is read-only. A changed quote requires confirmation again.
+- Insufficient gold/materials leaves that group untouched; other affordable groups can merge.
+- Each intra-star step doubles the copies needed from an earlier variant. The theoretical all-lowest-card cost is therefore much larger than the 720 star-boundary-only figure; mid-chain drops are part of the progression.
+
+Acquisition
+- Normal encounter equipment is capped at 4 stars, including fallback/lucky eligibility.
+- Paid box equipment star weights are in ShopConfig.h; tier 4/5 have 0.1%/0.2% conditional five-star weights, no six-star equipment. Equipment is 40% of the card pool; actual individual probabilities use published integer tickets.
+- Companion weights remain unchanged and separate.
+- Stage 4+ completion: 2 mithril crystals. Stage 9+ additionally: 1 orichalcum. Included in the committed shared chest journal.
+- Boss raid victory: 1 proof of valor, at most 3 each KST day; counter stored in progression[29]. Existing material identities/artwork only.
+
+CastleRepairModel.h / runtime adapters
+- Current castle: independent room damage plus turret damage, 0..100%; no permanent level loss.
+- Accept monotonic resolved INCOMING defense-result IDs via CastleReceiveInvasion. Duplicate/out-of-order results do not apply twice.
+- Count at most 5 incoming invasions and 3 defense defeats per day. Successful defense causes no damage.
+- A defeat adds 25 percentage points of damage to up to 2 eligible parts. Parts under repair cannot be hit again.
+- Function output loses half the damage percentage (100% damage retains 50% function); carried effects from retired castles are unchanged.
+- Repair gold = current-level nominal part cost * damage / 100. Room cost basis (120+20*castle)*(level+1); turret basis 300*(castle+1)*(level+1).
+- Repair time = (180 + 60*castle + 60*level) * damage / 25 seconds. One paid repair at a time; persists through logout, completes by timestamp.
+- Both daily newly accrued repair liability and total outstanding repair liability are capped at 60% of one vault capacity (20% of a three-collection daily budget).
+- Repair confirmation rechecks balance/conflicts; repeat confirmation cannot charge again. New attacks never restart the timer.
+- On offline completion, gold production is split at the repair deadline; energy-recovery fractions are translated before normal recovery ticks. Completed repair never retroactively changes the whole offline interval.
+- Damaged parts cannot be upgraded; complete repairs before castle expansion. Gold earning and ordinary combat remain available.
+- Append-only raw save field with zero initialization for old files. player_flag kind 13 transports the repair state; protocol tests cover round trips.
+
+Integration boundary
+- Current MergeSiege is an explicitly rewardless practice opponent. Outgoing practice results DO NOT damage the local castle or fabricate an opponent's account mutation.
+- Live account-vs-account invasion arbitration and its server-authenticated result feed do not yet exist in this repository. That service must call the incoming-result adapter in ordered cursor sequence after verification. Client-supplied arbitrary outcome reports are not exposed as an online endpoint.
+- Persistence/UI/effects and isolated incoming-result tests are implemented; this is not a claim that live asynchronous PVP is operational.

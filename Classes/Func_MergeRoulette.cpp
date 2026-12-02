@@ -867,8 +867,9 @@ long long cannonShell() {
     const int selected=siegeActive?(Siege::swapped?Siege::castle:(int)robin.castle):active?run.stage:(int)robin.castle;
     const int c=std::max(0,std::min(18,selected)),lv=std::max(0,std::min(5,CastleVisualPartLevel(c,3)));
     const long long base=siegeActive&&Siege::swapped?stats.weapon:stats.weapon*100/(100+CastleTeamBonus(0));
-    const int roomBonus=siegeActive&&Siege::swapped?0:CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage);
-    return std::max(1LL,base*CastleMenuModel::CannonTurnPercent(c,lv)/100*(100+roomBonus)/100);
+    const int roomBonus=siegeActive&&Siege::swapped?0:CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage);
+    const int intact=!(siegeActive&&Siege::swapped)&&robin.castleRepair.castle==c?CastleRepair::effect(robin.castleRepair,CastleRepair::Turret,100):100;
+    return std::max(1LL,base*CastleMenuModel::CannonTurnPercent(c,lv)/100*(100+roomBonus)/100*intact/100);
 }
 void button(const Box& b,const char* title,const char* sub,int color,bool enabled=true) {
  UiButtonStyle style;style.fill=color;
@@ -978,7 +979,7 @@ CrewStats detailCrewStats(int c,int level,long long weapon,int heroType){
     const int skill=crewData[c*CREWDATASIZE+CREWDATA_SKILL1+band],pct=std::max(100,SkillDamagePct(skill)),kind=SkillKind(skill);
     cs.power=std::max(10LL,std::min(GetCrewPower(c,std::max(1,level)),100000000LL))*pct/100;
     cs.trait=(Trait)MergeTrees::Trait(c);cs.summon=band==2&&(kind==SUMMON||kind==CREWSUMMON||kind==SUMMONHERO);
-    if(band==2&&kind==HEROSKILL)cs.power=weapon*std::max(400,pct)/100*(100+CastleRoomGrowth::CrewBonus(robin.castleProgress,robin.castle,MergeTrees::Role(c)))/100;
+    if(band==2&&kind==HEROSKILL)cs.power=weapon*std::max(400,pct)/100*(100+CastleEffectiveCrewBonus(robin.castleProgress,robin.castle,MergeTrees::Role(c)))/100;
     if(kind==HEROSKILL||kind==SUMMONHERO){const int who=kind==SUMMONHERO?SkillSummonHeroType(skill):heroType;
         if(CombatSkill::profile(who,SkillAttackType(SkillHeroSkill(skill))).utility())cs.power=0;}
     return cs;
@@ -2700,6 +2701,13 @@ void finishCombatTurn() {
             }
         }
         if(stageClear) {
+            // Existing materials, committed with the encounter journal below.
+            if(!review&&!defenseOn()&&LobbyCastleDebugCastle()<0){
+                ITEM materials[2]={};int n=0;
+                if(defeatedStage>=3){auto& it=materials[n++];it.type=ITEM_IRON;it.detail=5;it.lv=1;it.count=2;}
+                if(defeatedStage>=8){auto& it=materials[n++];it.type=ITEM_IRON;it.detail=6;it.lv=1;it.count=1;}
+                if(n&&GrantChestItems(materials,n))for(int k=0;k<n;++k){RewardPopup::Entry e;e.type=materials[k].type;e.detail=materials[k].detail;e.lv=1;e.count=materials[k].count;rewards.push_back(e);}
+            }
             // Retire the run before LevelUp saves: reload cannot replay boss EXP.
             robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;
             //성 획득 조건이 되는 기록. 디버그로 고른 성의 스테이지는 남기지 않는다.
@@ -4622,7 +4630,7 @@ bool MergeRouletteCastleGrowthReview(){
   const auto shell=cannonShell(),rate=CastleIncomePerHour(),cap=CastleIncomeCap();
   long long crew[64];for(int k=0;k<64;++k)crew[k]=GetCrewPower(k,1);
   CastleMenuModel::ActualRoomSlot(robin.castleProgress,r)=5;
-  ok=ok&&CastleRoomGrowth::Bonus(robin.castleProgress,18,room.effect)==amount;
+  ok=ok&&CastleEffectiveRoomBonus(robin.castleProgress,18,room.effect)==amount;
   ok=ok&&(room.effect==CastleRoomGrowth::TurretDamage?cannonShell()==shell*(100+amount)/100:true);
   ok=ok&&(room.effect==CastleRoomGrowth::Income?CastleIncomePerHour()>rate:CastleIncomePerHour()==rate);
   ok=ok&&(room.effect==CastleRoomGrowth::Storage?CastleIncomeCap()>cap:CastleIncomeCap()==cap);

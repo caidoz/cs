@@ -1447,26 +1447,29 @@ int MakeItemId(void)
 //지므로(GridWearLoadout), 창고의 거의 모든 장비가 "착용 중" 이 된다.
 //
 //두 쪽이 이 함수 하나를 본다.
-bool ItemMergeUsable(const ITEM* it)
-{
-	if (!it || it->type == EMPTY || IsEquipItemType(it->type) == false)
-		return false;
-
-	//착용 중이어도 재료가 된다. 합성하면 그 자리에 결과를 도로 입히므로
-	//(아래 MergeItems) 맨몸이 되지 않는다.
-	//
-	//전에는 막아 두었다. 그런데 가방에 실은 것이 전부 몸에 입혀지면서
-	//(GridWearLoadout) 창고의 거의 모든 장비가 "착용 중" 이 되어, 합성이
-	//사실상 막혀 버렸다.
-	return it->grade < GRADE_LEGEND && !it->locked;
+int EquipmentMergeTarget(const ITEM* it){
+ if(!it||it->type>=ITEM_NECK||!IsEquipItemType(it->type)||it->type+1>=itemStartCnt_COUNT)return -1;
+ const int count=itemStartCnt[it->type+1]-itemStartCnt[it->type],star=GetItemStar(it->type,it->detail,0);
+ if(it->detail>=count)return -1;
+ for(int d=it->detail+1;d<count;++d){const int next=GetItemStar(it->type,d,0);if(next>=star&&next<=star+1)return d;}
+ return -1;
+}
+int EquipmentMergeRequired(const ITEM* it){const int d=EquipmentMergeTarget(it);if(d<0)return 0;
+ const int star=GetItemStar(it->type,it->detail,0);return GetItemStar(it->type,d,0)>star?Min(6,star+1):2;
+}
+long long EquipmentMergeGold(const ITEM* it){const int d=EquipmentMergeTarget(it);if(d<0)return 0;
+ const int star=GetItemStar(it->type,it->detail,0);return 50LL*star*star*(1+it->detail/5)*(GetItemStar(it->type,d,0)>star?4:1);
+}
+int EquipmentMergeMaterial(const ITEM* it,int which){const int d=EquipmentMergeTarget(it);if(d<0)return 0;
+ const int star=GetItemStar(it->type,it->detail,0),next=GetItemStar(it->type,d,0);if(next==star)return 0;
+ return which==0?(next==5?10:0):which==1?(next==6?20:0):which==2?(next==6?3:0):0;
+}
+bool ItemMergeUsable(const ITEM* it){return it&&it->type!=EMPTY&&!it->locked&&EquipmentMergeTarget(it)>=0;}
+static void ConsumeMergeMaterial(int type,int detail,int count){
+ for(int i=0;i<GetMaxInven()&&count>0;++i){auto& it=robin.inven[i];if(it.type!=type||it.detail!=detail||it.grade!=0)continue;
+ const int use=Min(count,Max(1,it.count));count-=use;it.count=Max(1,it.count)-use;if(!it.count){it={};it.type=EMPTY;if(robin.count)--robin.count;}}
 }
 
-//---- 가장 많이 모인 것이 몇 점인가 ----
-//
-//합성이 안 될 때 "왜" 를 말해 주려고 둔다. 버튼이 꺼져 있기만 하면
-//모자라서인지 고장인지를 알 수가 없다.
-//
-//MergeItems 와 같은 재료 규칙을 쓴다(ItemMergeUsable).
 int MergeItemsBest(void)
 {
 	int best = 0;
@@ -1505,7 +1508,7 @@ int MergeItems(bool doMerge)
 
 		for (int i = 0; i < GetMaxInven(); i++) {
 			ITEM* head = &robin.inven[i];
-			int found[ITEM_MERGE_COUNT];
+			int found[6];const int needed=EquipmentMergeRequired(head);
 			int cnt = 0;
 
 			if (!ItemMergeUsable(head))
@@ -1513,7 +1516,7 @@ int MergeItems(bool doMerge)
 
 			found[cnt++] = i;
 
-			for (int k = i + 1; k < GetMaxInven() && cnt < ITEM_MERGE_COUNT; k++) {
+			for (int k = i + 1; k < GetMaxInven() && cnt < needed; k++) {
 				const ITEM* it = &robin.inven[k];
 
 				if (it->type != head->type || it->detail != head->detail
@@ -1526,35 +1529,26 @@ int MergeItems(bool doMerge)
 				found[cnt++] = k;
 			}
 
-			if (cnt < ITEM_MERGE_COUNT)
+			if (cnt < needed)
 				continue;
 
-			done++;
-
-			if (!doMerge)
-				continue;
+            const long long price=EquipmentMergeGold(head);
+            const int mithril=EquipmentMergeMaterial(head,0),orichalcum=EquipmentMergeMaterial(head,1),proof=EquipmentMergeMaterial(head,2);
+            if(robin.gold<price||GetItemCount(ITEM_IRON,5,0)<mithril||GetItemCount(ITEM_IRON,6,0)<orichalcum||GetItemCount(ITEM_ESSENCE,18,0)<proof)continue;
+            ++done;if(!doMerge)return done;
+            if(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)return 0;
+            robin.gold-=price;ConsumeMergeMaterial(ITEM_IRON,5,mithril);ConsumeMergeMaterial(ITEM_IRON,6,orichalcum);ConsumeMergeMaterial(ITEM_ESSENCE,18,proof);
 
 			//재료를 비우고, 첫 칸에 한 등급 위를 새로 만든다.
 			const int type = head->type;
-			const int detail = head->detail;
-			const int grade = head->grade + 1;
-			const int lv = Max(1, (int)head->lv);
-
-			//---- 합성 보너스 ----
-			//
-			//성의 상징이 있으면 그 확률로 재료 하나가 남는다. 결과를 더
-			//좋게 만들지 않고 드는 값을 깎는 쪽으로 준다 - 결과를 건드리면
-			//등급 체계가 통째로 흔들린다.
-			const bool keep = CastleBonusOf(CPE_MERGE_BONUS) > 0
-				&& Random(100) < CastleBonusOf(CPE_MERGE_BONUS);
-
-			//---- 재료가 끼어 있던 자리 ----
-			//
-			//착용 중인 것도 재료로 쓴다. 그 자리를 비워 두면 맨몸이 되므로,
-			//어느 히어로의 어느 칸이었는지 적어 두었다가 결과를 도로 입힌다.
+			const int detail = EquipmentMergeTarget(head);
+            const int grade = 0;
+            int enhancement=0;for(int k=0;k<needed;++k)enhancement=Max(enhancement,(int)robin.inven[found[k]].cooldown);
+            const int lv = Max(1, (int)head->lv);
+            // Every consumed equipped instance is replaced by the new physical card.
 			bool wornAt[TOTALPLAYER][TOTALEQUIP] = {};
 
-			for (int k = 0; k < ITEM_MERGE_COUNT; k++) {
+			for (int k = 0; k < needed; k++) {
 				const long long id = robin.inven[found[k]].id;
 
 				for (int h = 0; h < TOTALPLAYER; h++)
@@ -1569,11 +1563,8 @@ int MergeItems(bool doMerge)
 					}
 			}
 
-			for (int k = 1; k < ITEM_MERGE_COUNT; k++) {
+			for (int k = 1; k < needed; k++) {
 				//마지막 재료 하나는 남긴다.
-				if (keep && k == ITEM_MERGE_COUNT - 1)
-					break;
-
 				memset(&robin.inven[found[k]], 0, sizeof(ITEM));
 				robin.inven[found[k]].type = EMPTY;
 
@@ -1583,7 +1574,7 @@ int MergeItems(bool doMerge)
 
 			MakeItem(head, type, lv, grade, detail, EMPTY);
 			head->id = MakeItemId();
-			head->seen = false;
+			head->seen = false;head->cooldown=(unsigned short)enhancement;robin.equipGet[itemStartCnt[type]+detail]=true;
 
 			//---- 그 자리에 결과를 입힌다 ----
 			//
@@ -1614,7 +1605,21 @@ int MergeItems(bool doMerge)
 		}
 	}
 
+	if(doMerge&&done)SaveGame();
 	return done;
+}
+
+int EquipmentMergePreview(long long& gold){
+ std::vector<ITEM> items(GetMaxInven());for(int i=0;i<(int)items.size();++i)items[i]=robin.inven[i];gold=0;int done=0;
+ int materials[3]={GetItemCount(ITEM_IRON,5,0),GetItemCount(ITEM_IRON,6,0),GetItemCount(ITEM_ESSENCE,18,0)};
+ bool again=true;while(again){again=false;for(int i=0;i<(int)items.size();++i){auto& head=items[i];if(!ItemMergeUsable(&head))continue;
+  const int needed=EquipmentMergeRequired(&head);std::vector<int> found;
+  for(int j=i;j<(int)items.size()&&(int)found.size()<needed;++j)if(items[j].type==head.type&&items[j].detail==head.detail&&items[j].grade==head.grade&&ItemMergeUsable(&items[j]))found.push_back(j);
+  if((int)found.size()<needed)continue;const auto cost=EquipmentMergeGold(&head);if(cost>robin.gold-gold)continue;
+  int require[3];bool available=true;for(int m=0;m<3;++m){require[m]=EquipmentMergeMaterial(&head,m);available=available&&materials[m]>=require[m];}if(!available)continue;
+  for(int m=0;m<3;++m)materials[m]-=require[m];gold+=cost;++done;
+  const int next=EquipmentMergeTarget(&head);for(int n=1;n<needed;++n)items[found[n]].type=EMPTY;head.detail=next;head.grade=0;again=true;break;
+ }}return done;
 }
 
 //---- 일반 등급 일괄 판매 ----
@@ -1706,6 +1711,50 @@ int CastleBonusOf(int effectType)
 	return sum;
 }
 
+int CastleEffectiveRoomBonus(const CastleMenuModel::Progress& p,int c,int effect){
+ if(&p!=&robin.castleProgress||c!=robin.castle||robin.castleRepair.version!=1||robin.castleRepair.castle!=c)return CastleRoomGrowth::Bonus(p,c,effect);
+ if(p.version<4||!CastleMenuModel::Owned(p,c))return 0;
+ int total=CastleMenuModel::RoomCarry(p,effect);
+ for(int r=0;r<CastleRoomGrowth::Count(c);++r)if(CastleRoomGrowth::Room(c,r).effect==effect){
+ const int value=CastleRoomGrowth::Value(c,r,CastleMenuModel::ActualRoomLevel(p,c,r));
+ total+=CastleRepair::effect(robin.castleRepair,r,value);}
+ return total;
+}
+int CastleEffectiveCrewBonus(const CastleMenuModel::Progress& p,int c,int role){return CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::AllCrew)+(role>=0&&role<4?CastleEffectiveRoomBonus(p,c,CastleRoomGrowth::CommandCrew+role):0);}
+void CastleRepairUpdate(){
+ auto& s=robin.castleRepair;CastleRepair::normalize(s,robin.castle);for(int r=CastleMenuModel::ActualRoomCount(robin.castle);r<CastleRepair::Turret;++r){s.damage[r]=0;s.until[r]=0;}bool changed=false;const auto now=MC_knlCurrentTimeStamp();
+ long long deadline=now;for(auto t:s.until)if(t>0&&t<=now){changed=true;deadline=Min(deadline,(long long)t);}
+ if(changed){
+  const auto oldRate=CastleIncomePerHour(),oldCap=CastleIncomeCap();const int oldInterval=CastleEnergyRecoverySeconds();
+  CastleRepair::settle(s,now);const auto rate=CastleIncomePerHour(),cap=CastleIncomeCap();const int interval=CastleEnergyRecoverySeconds();
+  if((rate!=oldRate||cap!=oldCap)&&robin.castleIncomeTs>0&&robin.castleIncomeTs<=now){
+   const long long begin=Max((long long)robin.castleIncomeTs,(long long)now-INCOME_MAX_SEC),split=Max(begin,Min((long long)now,deadline));
+   const long long pending=Min(cap,Min(oldCap,oldRate*(split-begin)/3600)+rate*(now-split)/3600);
+   robin.castleIncomeTs=now;if(pending>0)GetItem(ITEM_GOLD,0,0,0,pending,false);
+  }
+  if(interval!=oldInterval&&oldInterval>0&&robin.heartTimeStamp>0&&robin.heartTimeStamp<=deadline){
+   const long long elapsed=deadline-robin.heartTimeStamp;
+   robin.heart=Min((long long)GetInitHeart(),robin.heart+GetHeartAmount()*(elapsed/oldInterval));
+   robin.heartTimeStamp=robin.heart>=GetInitHeart()?now:(long)(deadline-(elapsed%oldInterval)*interval/oldInterval);
+  }
+  for(int h=0;h<TOTALPLAYER;++h)RefreshStat(&ao[h]);SaveGame();
+ }
+}
+bool CastleRepairBusy(){const auto now=MC_knlCurrentTimeStamp();for(auto t:robin.castleRepair.until)if(t>now)return true;return false;}
+bool CastleReceiveInvasion(long long result,bool defended){
+ CastleRepairUpdate();const int c=robin.castle;auto& s=robin.castleRepair;
+ const auto oldRate=CastleIncomePerHour(),oldCap=CastleIncomeCap();const int oldInterval=CastleEnergyRecoverySeconds();
+ const int budget=(int)Min(2000000000LL,CastleIncomeCap()*3/5);
+ const bool accepted=CastleRepair::incoming(s,result,defended,MC_knlCurrentTimeStamp(),CastleMenuModel::ActualRoomCount(c),budget,[&](int part){return part==CastleRepair::Turret?CastleMenuModel::TurretLevel(robin.castleProgress,c):CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,part);});
+ if(accepted){CastleProductionRebase(oldRate,oldInterval,oldCap);for(int h=0;h<TOTALPLAYER;++h)RefreshStat(&ao[h]);SaveGame();}return accepted;
+}
+bool CastleStartRepair(int part){
+ CastleRepairUpdate();if(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)return false;
+ if(part!=CastleRepair::Turret&&(part<0||part>=CastleMenuModel::ActualRoomCount(robin.castle)))return false;
+ const int lv=part==CastleRepair::Turret?CastleMenuModel::TurretLevel(robin.castleProgress,robin.castle):CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,part);
+ if(!CastleRepair::start(robin.castleRepair,part,lv,MC_knlCurrentTimeStamp(),robin.gold))return false;SaveGame();return true;
+}
+
 long long CastleIncomePerHour(void)
 {
 	int crew = 0;
@@ -1720,10 +1769,10 @@ long long CastleIncomePerHour(void)
 	const long long base = INCOME_PER_MIN + (long long)INCOME_PER_CREW * crew;
 
 	return base * 60 * (100 + CastleBonusOf(CPE_INCOME_PCT)) / 100
-        * (100+CastleFacilities::Bonus(robin.castleProgress,robin.castle,false)+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Income))/100;
+        * (100+CastleFacilities::Bonus(robin.castleProgress,robin.castle,false)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Income))/100;
 }
 int CastleEnergyRecoverySeconds(void){
- const int bonus=CastleFacilities::Bonus(robin.castleProgress,robin.castle,true)+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::EnergyRecovery);
+ const int bonus=CastleFacilities::Bonus(robin.castleProgress,robin.castle,true)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::EnergyRecovery);
  return Max(1,HEARTTIME*100/(100+bonus));
 }
 bool CastleProductionReview(){
@@ -1791,7 +1840,7 @@ void CastleProductionRebase(long long oldGoldPerHour,int oldEnergySeconds,long l
 //금고 상한. 생산 시설이 올린다.
 long long CastleIncomeCap(void)
 {
-	return (long long)INCOME_CAP_BASE * (100 + CastleBonusOf(CPE_INCOME_CAP_PCT)) / 100 * (100+CastleFacilities::StorageBonus(robin.castleProgress,robin.castle)+CastleRoomGrowth::Bonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Storage))/100;
+	return (long long)INCOME_CAP_BASE * (100 + CastleBonusOf(CPE_INCOME_CAP_PCT)) / 100 * (100+CastleFacilities::StorageBonus(robin.castleProgress,robin.castle)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Storage))/100;
 }
 
 //지금 금고에 쌓여 있는 양. 마지막으로 걷은 뒤 흐른 시간으로 센다.
@@ -2747,7 +2796,7 @@ long long GetCrewPower(int detail, int lv)
 	//작은 값이 제자리걸음 하지 않게. 장비(GetEquipValue)와 같은 규칙이다.
 	return Max(base + (lv - 1),
 		RoundDiv(base * CrewLevelMul(
-			GetItemStar(ITEM_CREW, detail, GRADE_NORMAL), lv), 100))*(100+CastleRoomGrowth::CrewBonus(robin.castleProgress,robin.castle,MergeTrees::Role(detail)))/100;
+			GetItemStar(ITEM_CREW, detail, GRADE_NORMAL), lv), 100))*(100+CastleEffectiveCrewBonus(robin.castleProgress,robin.castle,MergeTrees::Role(detail)))/100;
 }
 
 //==========================================================================

@@ -150,7 +150,16 @@ bool ProgressionHasClaimable(int view){
  return false;
 }
 bool ShopHasClaimableSupply(){return DailySupply::Any(DailySupply::Pending(MC_knlCurrentTimeStamp(),robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay));}
-void ProgressionBossWin(){if(std::getenv("CS_RAID_REVIEW"))return;SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Boss]=std::min(1000000,SeasonPass::lifetime(robin.progression,2)+1);robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);SaveGame();}
+void ProgressionBossWin(){
+ if(std::getenv("CS_RAID_REVIEW"))return;
+ SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());
+ robin.progression[Progression::Boss]=std::min(1000000,SeasonPass::lifetime(robin.progression,2)+1);
+ robin.progression[Progression::BossWins]=std::min(1000000,robin.progression[Progression::BossWins]+1);
+ const int day=Progression::day(MC_knlCurrentTimeStamp()),old=robin.progression[29];
+ const int count=old/4==day?old%4:0;
+ if(count<3&&GetItem(ITEM_ESSENCE,1,18,0,1,false))robin.progression[29]=day*4+count+1;
+ SaveGame();
+}
 void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 void ProgressionOpen(int view){
  ProgressionUi::view=std::max(-1,std::min(9,view));ProgressionUi::passAutoScroll=view>=0&&view<3;

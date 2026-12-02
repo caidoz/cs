@@ -410,7 +410,9 @@ void handle(const BossRaid::Event& ev){
     case BossRaid::HeroDown:
         message=std::string(heroNames[std::max(0,std::min(BossShop::Heroes-1,ev.target))])+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
         messageTime=2.5f;PlayMusic(M_KUNG);break;
-    case BossRaid::Won:ProgressionBossWin();message.clear();messageTime=0;cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;
+    case BossRaid::Won:{const int before=GetItemCount(ITEM_ESSENCE,18,0);ProgressionBossWin();const bool proof=GetItemCount(ITEM_ESSENCE,18,0)>before;
+        message=proof?u8"용맹의 증표 +1 · 일일 최대 3개":"";messageTime=proof?3.5f:0;
+        cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;}
     case BossRaid::Lost:PlayMusic(M_KUNG);break;
     }
 }
@@ -432,6 +434,7 @@ void advance(float dt){
         }
         const float before=state.time;
         aimBossFront();
+        state.cannonPercent=castle==robin.castle?CastleRepair::effect(robin.castleRepair,CastleRepair::Turret,100):100;
         state.step(step);
         shop.earn(state,step);
         for(const auto& ev:state.events)handle(ev);

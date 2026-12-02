@@ -4090,6 +4090,7 @@ void SaveGame(void)
 	running = false;
 
 	//원본 세이브파일 읽어오기
+ memset(saveMem,0,sizeof(ROBINDATA)); // Appended repair state defaults healthy in older raw saves.
 //#ifdef CRYPT
 //	DecryptFile(SAVEFILE, saveMem, sizeof(ROBINDATA));
 //#else
