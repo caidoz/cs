@@ -31,8 +31,8 @@ for height in (850, 1408):
                 if 'FAIL' in checks:
                     raise RuntimeError(checks)
                 if 'DONE equipment stats review' in checks:
-                    assert checks.count('PASS equipment stats instance and input')==4, checks
-                    assert checks.count('PASS equipment stats capture')==4, checks
+                    assert checks.count('PASS equipment stats instance and input')==7, checks
+                    assert checks.count('PASS equipment stats capture')==6, checks
                     print(f'PASS {height}: stats, scroll, exact instance, equipped state and duplicates', flush=True)
                     break
                 if process.poll() is not None:

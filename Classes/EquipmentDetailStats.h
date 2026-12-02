@@ -54,7 +54,12 @@ bool EquipDetailStatsTouch(int phase,int id,float x,float y){
 static void DrawLobbyEquipmentDetail(ITEM* it){
  using namespace EquipDetailStats;
  const int idx=index(it);if(idx!=selected){selected=idx;scroll=0;finger=-1;}
- const auto stats=rows(it);const bool worn=equipped(it);
+ auto stats=rows(it);const bool worn=equipped(it);const long long enhanceCost=EquipmentEnhanceCost(it);
+ stats.push_back({ICON_HAMMER,u8"강화 단계",std::string("+")+std::to_string(it->cooldown)+" / "+std::to_string(itemUpgradeHammer_COUNT)});
+ if(enhanceCost>=0){ITEM next=*it;++next.cooldown;const auto nextRows=rows(&next);
+  if(!nextRows.empty())stats.push_back({nextRows[0].icon,u8"강화 후 "+nextRows[0].text,nextRows[0].value});
+  stats.push_back({ICON_HAMMER,u8"필요 해머 / 보유",std::to_string(enhanceCost)+" / "+std::to_string(robin.hammer)});
+ }
  const auto popup=RetroUi::Dialog(DX,DY);const int dialogH=popup.h,upper=popup.top,art=120;
  DrawUiPopupFrame(popup.x,upper,popup.w,dialogH);
  DrawMenuPlaque(u8"\uC7A5\uBE44 \uC0C1\uC138",popup.x,upper,popup.w,56,1.f);
@@ -67,7 +72,8 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  const char* name=textId[GetItemName(it->type,it->detail,it->grade)+TEXT_ITEMNAME_START];
  SetFontColor(0xFFF0C9);FittedTextStrSolid(name,DX/2,foot-14,popup.w-48,32,1.f,CENTER,false);
  const int footer=upper-dialogH+76;
- left=popup.x+20;top=foot-60;width=popup.w-40;height=Max(40,top-footer-20);visible=true;
+ if(it->locked)DrawUiButton(DX/2-150,foot-45,300,32,u8"판매·합성 보호 해제",TOUCH_FUNC_ITEM_LOCK);
+ left=popup.x+20;top=foot-(it->locked?95:60);width=popup.w-40;height=Max(40,top-footer-64);visible=true;
  limit=Max(0.f,(float)stats.size()*40-height);scroll=Max(0.f,Min(limit,scroll));
  DrawPixelPanel(left,top,width,height,0x102F36,0x43859B);
  SetSectionClip(left+4,top-4,width-8,height-8,false);
@@ -84,7 +90,11 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  if(limit>0){const int thumb=Max(24,height*height/((int)stats.size()*40));MemRect(left+width-6,top-(int)(scroll*(height-thumb)/limit),3,thumb,0xEBC587);}
  sEquipBtnX=popup.x+20;sEquipBtnY=footer;sEquipBtnW=(popup.w-52)/2;sEquipBtnH=48;
  DrawUiButton(popup.x+20,footer,(popup.w-52)/2,48,worn?"현재 장착 중":"장착하기",TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx),true,!worn&&idx>=0);
- DrawUiButton(DX/2+6,footer,(popup.w-52)/2,48,it->locked?"잠금 해제":"잠금",TOUCH_FUNC_ITEM_LOCK,it->locked);
+ UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.title=u8"강화";upgrade.primary.image=ICON_HAMMER;upgrade.fill=0x72BB27;
+ upgrade.amount=Max(0LL,enhanceCost);upgrade.command=TOUCH_FUNC_ITEM_UPGRADE;
+ upgrade.enabled=enhanceCost>=0&&robin.hammer>=enhanceCost&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT);
+ if(enhanceCost<0){upgrade.content=UiAction::Text;upgrade.amount=-1;upgrade.text=u8"강화 완료";}
+ DrawUiActionButton(DX/2+6,footer,(popup.w-52)/2,48,upgrade);
  SetFontColor(COLOR_WHITE);
 }
 
@@ -98,7 +108,6 @@ bool EquipmentDetailStatsReview(int step){
   return exact&&!equipped(it)&&data.size()==13&&data[0].value=="+100";
  }
  if(step==1){
-  if(drawHandle==MD_LOBBY&&!IsTutorialPlaying())return GameDetailEquipmentScrollReview();
   if(limit<=0)return true;
   EquipDetailStatsTouch(0,997,left+width/2,top-height/2);
   EquipDetailStatsTouch(1,997,left+width/2,top-height/2+80);
@@ -112,6 +121,18 @@ bool EquipmentDetailStatsReview(int step){
  if(step==3){
   for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type!=EMPTY&&robin.inven[n].id==880001)menuItem=n;
   return !equipped(&robin.inven[menuItem])&&ao[PLAYER].equip[EQUIP_WEAPON].id==880002;
+ }
+ if(step==4){
+  int target=-1,duplicate=-1;for(int n=0;n<GetMaxInven();++n){if(robin.inven[n].id==880002)target=n;if(robin.inven[n].id==880001)duplicate=n;}
+  if(target<0||duplicate<0)return false;
+  ITEM& item=robin.inven[target];const auto before=item.cooldown,other=robin.inven[duplicate].cooldown;
+  const auto cost=EquipmentEnhanceCost(&item);robin.hammer=cost;menuItem=target;
+  touchFunc(TOUCH_FUNC_ITEM_UPGRADE);PlayKey(PLAYER);systemKey=0;
+  bool ok=item.cooldown==before+1&&robin.hammer==0&&ao[PLAYER].equip[EQUIP_WEAPON].cooldown==item.cooldown&&robin.inven[duplicate].cooldown==other;
+  ok=ok&&!EnhanceEquipmentInventory(target)&&item.cooldown==before+1;
+  const auto level=item.cooldown;item.cooldown=itemUpgradeHammer_COUNT;robin.hammer=1000000;
+  ok=ok&&EquipmentEnhanceCost(&item)<0&&!EnhanceEquipmentInventory(target)&&robin.hammer==1000000;
+  item.cooldown=level;return ok&&!EnhanceEquipmentInventory(-1);
  }
  return false;
 }

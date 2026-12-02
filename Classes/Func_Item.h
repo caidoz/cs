@@ -43,6 +43,8 @@ int GetItemName(int, int, int);
 int GetItemIcon(int, int, int);
 int GetItemIronPrice(ITEM *);
 long long GetUpgradeHammer(int, int, int, int);
+long long EquipmentEnhanceCost(const ITEM* it);
+bool EnhanceEquipmentInventory(int index);
 int GetStageBossObjectIdx(void);
 int GetStageBossIdx(void);
 int GetStageBossType();

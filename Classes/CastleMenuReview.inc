@@ -131,11 +131,19 @@ static void CastleMenuReviewStep()
             robin.charData[ROBIN].equip[EQUIP_WEAPON]=item;SetPlayerHero(ROBIN);
         }
         if(tick==20){touchFunc(TOUCH_FUNC_COLLECTIONS);PlayKey(PLAYER);systemKey=0;curEquipTab=EQUIPTAB_GEAR;menuDepth=1;menuItem=20;}
-        const int step=tick==45?0:tick==65?1:tick==95?2:tick==135?3:-1;
+        const int step=tick==45?0:tick==65?1:tick==95?2:tick==135?3:tick==160?4:-1;
         if(step>=0)CastleReviewTrace(EquipmentDetailStatsReview(step)?"PASS equipment stats instance and input":"FAIL equipment stats detail");
-        const char* shot=tick==55?"stats.png":tick==80?"stats-scroll.png":tick==115?"equipped.png":tick==150?"duplicate-not-equipped.png":nullptr;
+        if(tick==170){menuDepth=0;for(int n=30;n<65;++n){MakeItem(&robin.inven[n],ITEM_GUNTLET,1,GRADE_NORMAL,n%3,0);robin.inven[n].id=890000+n;}}
+        if(tick==180||tick==195){bool ok=false;for(int n=0;n<touchIndex;++n)if(touchRect[n][3]>90&&touchRect[n][4]>=TOUCH_FUNC_ITEMDETAIL&&touchRect[n][4]<TOUCH_FUNC_ITEMDETAIL+GetMaxInven()){
+         const int x=touchRect[n][0]+touchRect[n][2]/2,y=touchRect[n][1]-touchRect[n][3]/2;
+         EquipmentMenuV2Touch(0,990,x,y);ok=menuDepth==0;
+         if(tick==180)EquipmentMenuV2Touch(1,990,x,y-80);
+         EquipmentMenuV2Touch(2,990,x,y-(tick==180?80:0));PlayKey(PLAYER);systemKey=0;
+         ok=ok&&(tick==180?menuDepth==0&&scY[MENU_COLLECTIONS]>0:menuDepth==1);break;
+        }CastleReviewTrace(ok?"PASS equipment stats instance and input":"FAIL inventory scroll tap gesture");}
+        const char* shot=tick==55?"stats.png":tick==80?"stats-scroll.png":tick==115?"equipped.png":tick==150?"duplicate-not-equipped.png":tick==175?"equipment-main.png":tick==187?"equipment-scrolled.png":nullptr;
         if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS equipment stats capture":"FAIL equipment stats capture");},std::string(path)+shot);}
-        if(tick==160)CastleReviewTrace("DONE equipment stats review");
+        if(tick==210)CastleReviewTrace("DONE equipment stats review");
         return;
     }
     if(getenv("CS_ENTRY_CHOICE_REVIEW")){

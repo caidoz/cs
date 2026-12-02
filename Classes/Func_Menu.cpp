@@ -1158,7 +1158,6 @@ static void DrawEquipPreview(float px, float py, float pw, float ph)
 
 void EquipDetailDraw(ITEM* it)
 {
-	if(drawHandle==MD_LOBBY&&!IsTutorialPlaying()){EquipDetailStats::visible=false;GameDetailDraw(DetailGear,it);return;}
 	if(drawHandle==MD_LOBBY && !IsTutorialPlaying()){DrawLobbyEquipmentDetail(it);return;}
 	int itemType = it->type;
 	int itemDetail = it->detail;
@@ -5932,12 +5931,13 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 	//"지금 끼고 있는 것"이 제일 먼저 보여야 한다.
 	// Selected/equipped items use the same rounded frame as the other menus.
 
- const bool weapon=it->type>=ITEM_SWORD&&it->type<=ITEM_BOOMERANG;
- const float iconZoom=Min(zoom*(weapon?1.3f:1.f),Min(w*.76f,(h-30.f)*.9f)/ITEMICONSIZE);
+ const float iconZoom=Min(w*.76f,(h-30.f)*.9f)/ITEMICONSIZE;
 	//바가 빠진 자리까지 써서, 별 아래 남은 칸의 가운데에 둔다.
-	DrawIcon(GetItemIcon(it->type, it->detail, it->grade),
-		x + w / 2 - ITEMICONSIZE * iconZoom / 2, y - (h+18) / 2 + ITEMICONSIZE * iconZoom / 2,
-		iconZoom, false, false, weapon, true);
+ const int icon=GetItemIcon(it->type,it->detail,it->grade),n=(int)(ITEMICONSIZE*iconZoom);
+ const int ix=x+(w-n)/2,iy=y-(h+18)/2+n/2;
+ ShadowImage(24*_2X,16*_2X,1*_2X,1*_2X,ix+(ITEMICONSIZE/2-12*_2X)*iconZoom,iy+(-ITEMICONSIZE+10*_2X)*iconZoom,SHADOW_IMG,iconZoom);
+ if(!DrawItemSeriesInBox(icon,ix,iy,n,n,m_lgrpAlpha))DrawIcon(icon,ix,iy,iconZoom,false,false,false,true);
+ (void)zoom;
 
 	//강화 레벨. 장비는 cooldown 칸에 들어간다(ITEM 주석 참고).
 	if (it->cooldown > 0) {

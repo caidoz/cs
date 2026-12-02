@@ -34,7 +34,8 @@ static void HeroStrip(){
   DrawPixelPanel(x,HeroY(),174,72,h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
   OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=h;
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
-  DrawPlayer(&portrait,0,x+44,HeroY()-62,RIGHT,.85f,false,false,true);
+  const int oldGray=grayScale;grayScale=unlocked?0:32;
+  DrawPlayer(&portrait,0,x+44,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
   SetFontColor(0xFFF0C9);DrawTextStrSystem(HeroName(h),x+82,HeroY()-26,.78f,LEFT,false);
   if(!unlocked){SetFontColor(0xAAC1C2);DrawTextStrSystem(u8"\uBBF8\uD574\uAE08",x+82,HeroY()-48,.5f,LEFT,false);}
   if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),174,72,TOUCH_FUNC_SELECT_HERO+h);
@@ -60,6 +61,19 @@ bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int pre
  } else { scDir=SCROLL_HORIZONTAL; }
  isTouchKey=TOUCH_DRAG;
  return true;
+}
+
+bool EquipmentMenuV2Touch(int phase,int id,float x,float y){
+ static int finger=-1,command=0;static float downX=0,downY=0,lastX=0,lastY=0;static bool dragged=false;
+ const bool visible=curMenu==MENU_COLLECTIONS&&menuDepth==0&&popUpCnt&&popUp[popUpCnt-1].type==POPUPTYPE_COLLECTIONS&&curEquipTab!=EQUIPTAB_CODEX&&!IsTutorialPlaying();
+ if(!visible){finger=-1;return false;}
+ if(phase==0){if(finger>=0)return true;finger=id;downX=lastX=x;downY=lastY=y;dragged=false;command=GetTouchFunc(x,y);scDir=SCROLL_NOTHING;scAccelY=0;return true;}
+ if(id!=finger)return false;
+ if(Abs((int)(x-downX))>=8||Abs((int)(y-downY))>=8)dragged=true;
+ if(phase==1){if(dragged)EquipmentMenuV2Drag(downX,downY,x,y,lastX,lastY);lastX=x;lastY=y;return true;}
+ finger=-1;
+ if(phase==2&&!dragged&&command&&GetTouchFunc(x,y)==command){startTouchCheck=true;ExecTouchFunc(x,y);startTouchCheck=false;}
+ is_key_pressed=is_touchkey_pressed=is_key_released=false;is_press_finished=is_release_finished=true;scDir=SCROLL_NOTHING;return true;
 }
 
 static void EquipmentMenuV2Draw()
@@ -97,18 +111,16 @@ static void EquipmentMenuV2Draw()
  const int heroFeet=bodyTop-roomH/2-(int)(.26f*roomScale);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
  DrawPlayer(hero,frame/8%4,center,heroFeet,RIGHT,1.9f,false,false,true);
- if(menuDepth==0&&!IsTutorialPlaying())GameDetailEntry(DetailHero,curHero,center-68,bodyTop-12,136,36);
  for(int i=0;i<EQUIP_NECK;++i){
   int sx=i<3?60:DX-60-slot, sy=bodyTop-12-(i%3)*((preview-156)/3);
   const ITEM& it=hero->equip[i];
   const bool valid=it.type>=0 && it.type<=ITEM_RING && itemEquipSlot[it.type]==i && EquipCheck(hero,const_cast<ITEM*>(&it));
   const int border=valid?InvenCardBorderColor(it):menuX==i?0xEDBB58:0x43859B;
-  DrawQuietCardFrame(sx,sy,slot,slot,valid?it.grade+1:1,menuX==i,valid?it.type:ITEM_SWORD);
+  if(valid)DrawQuietCardFrame(sx,sy,slot,slot,it.grade+1,menuX==i,it.type);
+  else {MemRect(sx,sy,slot,slot,0x101923);MemRectFrame(sx,sy,slot,slot,0x556473);}
   if(valid){
    float z=1.0f;
    DrawIcon(GetItemIcon(it.type,it.detail,it.grade),sx+slot/2-ITEMICONSIZE*z/2,sy-slot/2+ITEMICONSIZE*z/2,z,false,false,false,true);
-  } else {
-   SetFontColor(0x88AABB); CenterTextStrSolid("+",sx+slot/2,sy-slot/2+9,0.9f);
   }
   if(menuDepth==0){
    int idx=valid?GetInvenIdx(it.type,it.detail,it.grade):-1;

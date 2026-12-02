@@ -1700,6 +1700,7 @@ void PlayKey(int obj)
 			break;
 		case AVK_UPGRADE:
 		case AVK_HAMMER:
+			if(drawHandle==MD_LOBBY&&curMenu==MENU_COLLECTIONS&&menuDepth==1){PlayMusic(EnhanceEquipmentInventory(menuItem)?M_LEVELUP:M_ERROR);break;}
 			menuDepth = 4;
 			menuFrame = 0;
 			PlayMusic(M_SELECT);

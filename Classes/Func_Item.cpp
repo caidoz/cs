@@ -2171,6 +2171,23 @@ long long GetUpgradeHammer(int type, int detail, int grade, int lv)
 	return itemUpgradeHammer[lv] * (detail * TOTALGRADE + grade + 1);
 }
 
+long long EquipmentEnhanceCost(const ITEM* it){
+ if(!it||!IsEquipItemType(it->type)||it->type>=ITEM_NECK||it->cooldown>=itemUpgradeHammer_COUNT)return -1;
+ return GetUpgradeHammer(it->type,it->detail,it->grade,it->cooldown);
+}
+bool EnhanceEquipmentInventory(int index){
+ if(index<0||index>=GetMaxInven()||(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return false;
+ ITEM& it=robin.inven[index];const long long cost=EquipmentEnhanceCost(&it);
+ if(cost<0||it.lv==0||robin.hammer<cost)return false;
+ robin.hammer-=cost;++it.cooldown;
+ // Update only this physical item, never another copy with the same artwork.
+ if(it.id)for(int h=0;h<TOTALCHAR;++h)for(int s=0;s<TOTALEQUIP;++s)
+  if(robin.charData[h].equip[s].id==it.id)robin.charData[h].equip[s].cooldown=it.cooldown;
+ if(it.id)for(int h=0;h<PLAYERALL;++h){bool changed=false;for(int s=0;s<TOTALEQUIP;++s)
+  if(ao[h].equip[s].id==it.id){ao[h].equip[s].cooldown=it.cooldown;changed=true;}if(changed)RefreshStat(&ao[h]);}
+ SaveGame();return true;
+}
+
 int GetStageBossObjectIdx(void)
 {
 	int i;
