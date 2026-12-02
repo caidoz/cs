@@ -39,6 +39,7 @@ void attendanceView(int x,int top,int w,int bottom){
    MemRectFrameThick(lx+3-inset,stampTop+inset,cw-6+2*inset,25+2*inset,0x7BD7A1,2);
    DrawUiOutlinedText(u8"획득 완료",lx+3,stampTop,cw-6,25,14);
   }else if(ready&&ty<=gridTop+3&&ty-ch>=gridTop-visible)SetRectPoint(lx,ty,cw,ch,command(160+date-1));
+  DrawUiRedDot(lx+cw-8,ty-8,ready);
  }
  UnSectionClip(false);
  text(claimed?u8"오늘 출석 완료! 내일 다시 만나요":u8"하루 1회 · KST 00시 초기화 · 지난 날짜 수령 불가",DX/2,bottom+52,w-28,.38f,claimed?0x80D7A7:0xB4CCD2);

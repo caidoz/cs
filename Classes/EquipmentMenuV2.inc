@@ -11,6 +11,10 @@ static int ListTop(){return Top()-PreviewHeight()-124;}
 static int HeroY(){return Top()-58;}
 static int DisplayCastle(){const int preview=LobbyCastleDebugCastle();return Max(0,Min(9,preview>=0?preview:(int)robin.castle));}
 static int HeroMax(int count){return Max(0,count*184-(DX-32));}
+static int OwnedIndex(const ITEM& it){
+ if(it.id)for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==it.type&&robin.inven[n].id==it.id)return n;
+ return GetInvenIdx(it.type,it.detail,it.grade);
+}
 //---- 깨운 히어로만 센다 ----
 //
 //띠는 원래 TOTALCHAR 를 도는 스크롤 리스트였다. 늘어나는 것은 막지
@@ -42,6 +46,7 @@ static void HeroStrip(){
   SetFontColor(0xFFF0C9);DrawTextStrSystem(HeroName(h),x+82,HeroY()-26,.78f,LEFT,false);
   if(!unlocked){SetFontColor(0xAAC1C2);DrawTextStrSystem(u8"\uBBF8\uD574\uAE08",x+82,HeroY()-48,.5f,LEFT,false);}
   if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),174,72,TOUCH_FUNC_SELECT_HERO+h);
+  DrawUiRedDot(x+165,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
  UnSectionClip(false);
 }
@@ -137,8 +142,9 @@ static void EquipmentMenuV2Draw()
    float z=1.0f;
    DrawIcon(GetItemIcon(it.type,it.detail,it.grade),sx+slot/2-ITEMICONSIZE*z/2,sy-slot/2+ITEMICONSIZE*z/2,z,false,false,false,true);
   }
+  const int idx=valid?OwnedIndex(it):-1;
+  DrawUiRedDot(sx+slot-9,sy-9,idx>=0&&UiItemHasAttention(idx));
   if(menuDepth==0){
-   int idx=valid?GetInvenIdx(it.type,it.detail,it.grade):-1;
    SetRectPoint(sx,sy,slot,slot,idx>=0?TOUCH_FUNC_ITEMDETAIL+idx:(i<EQUIP_NECK?TOUCH_FUNC_MENUX_1+i:TOUCH_FUNC_EQUIPMENT_V2_CATEGORY+i));
   }
   if(GetTutorialEquipSlotTouchFunc()==TOUCH_FUNC_MENUX_1+i){

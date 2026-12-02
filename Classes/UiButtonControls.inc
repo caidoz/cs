@@ -211,6 +211,16 @@ void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable){
  grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);
 }
 // One renderer owns frame, label, icon layout, input and grayscale in every scene.
+void DrawUiRedDot(int x,int y,bool visible){
+ if(!visible)return;
+ const int a=m_lgrpAlpha,color=baseColor,gray=grayScale;
+ grayScale=0;SetColor(COLOR_WHITE);
+ const int r=std::max(5,(int)(6.f*DX/640.f));
+ UiControls::rounded(x-r-1,y+r+1,2*r+2,2*r+2,0x24151C,r+1);
+ UiControls::rounded(x-r,y+r,2*r,2*r,0xF0444D,r);
+ MemRect(x-r/2,y+r/2,2,2,0xFFC4B9);
+ grayScale=gray;SetColor(color);SetAlpha(a);
+}
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(w<=0||h<=0)return;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
@@ -309,6 +319,8 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
   const int tx=b.titleAlign==UiAction::TitleRight?x+w-tw:b.titleAlign==UiAction::TitleLeft?x:x+(w-tw)/2;
   paintText(b.title,tx,top+UiAction::Sizing::px(UiAction::Sizing::TitleHeight+UiAction::Sizing::TitleGap,s),tw,UiAction::Sizing::px(UiAction::Sizing::TitleHeight,s),z);
  }
+ if(b.enabled&&b.surface!=UiAction::PopupClose)
+  DrawUiRedDot(x+w-std::max(8,(int)(10*s)),top-std::max(8,(int)(10*s)),b.claimable||UiHasAttention(b.command));
  grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);SetFontColor(oldFont);
 }
 void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){

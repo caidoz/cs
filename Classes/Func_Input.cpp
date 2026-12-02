@@ -786,6 +786,7 @@ void PlayKey(int obj)
 		//아직 안 얻은 장비는 상세보기로 안 들어간다. 보여줄 것이 "잠금"뿐이라
 		//들어가 봐야 할 일이 없다. EquipDetailDraw()도 얻은 것만 그린다.
 		if (IsEquipOwned(&robin.inven[menuItem])) {
+			UiAcknowledgeItem(menuItem);
 			menuDepth = 1;
 			ao[NPC].frame = 0;
 		}

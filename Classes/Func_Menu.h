@@ -263,6 +263,13 @@ void ProgressionDraw();
 bool ProgressionTouch(int command);
 bool ProgressionHasClaimable(int view);
 bool ShopHasClaimableSupply();
+// Read-only attention queries. Acknowledgement occurs only after a real detail tap.
+bool UiHasAttention(int command);
+bool UiItemHasAttention(int index);
+bool UiHeroHasAttention(int hero);
+bool UiCastlePartHasAttention(int part);
+void UiAcknowledgeItem(int index);
+void UiAttentionInvalidate();
 bool ProgressionReviewChecks();
 bool ProgressionRecommendationReview(int choice);
 bool ProgressionAttendanceReview(bool prepare);

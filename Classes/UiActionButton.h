@@ -45,3 +45,4 @@ void DrawUiOutlinedIcon(const UiAction::Icon& icon,int x,int top,int size,bool e
 void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixels=22,int color=0xFFFFFF);
 // Shared content feedback; no input or item-grant behavior.
 void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable);
+void DrawUiRedDot(int centerX,int centerY,bool visible=true);

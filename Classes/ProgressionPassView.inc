@@ -42,6 +42,7 @@ void passReward(int pass,int tier,bool paid,int cx,int top){
  if(claimed)passCheck(left+width-26,top+4);else if(!owned)passLock(left+width-26,top+2);
  else if(ready){MemRect(left+7,top-7,4,4,0xFFE8A1);MemRect(left+width-48,top-2,46,24,0x276844);DrawUiOutlinedText(u8"수령",left+width-48,top-2,46,24,17);}
  if(ready)SetRectPoint(left,top,width,height,command(40+(paid?20:0)+tier));
+ DrawUiRedDot(left+width-9,top-9,ready);
 }
 void passView(int x,int top,int w,int bottom){
  const int pass=view,progress=SeasonPass::progress(robin.progression,pass,MC_knlCurrentTimeStamp());

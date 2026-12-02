@@ -4985,6 +4985,7 @@ static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  ITEM level=*it;if(level.lv<1)level.lv=1;
  DrawOwnedCardBar(x+6*zoom,top-153*zoom,width-12*zoom,20*zoom,it->count,GetCrewUpgradeCost(&level,0),star);
  if(command)SetRectPoint(x,top,width,height,command);
+ if(command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE)DrawUiRedDot(x+width-9,top-9,UiItemHasAttention(command-TOUCH_FUNC_ITEMDETAIL));
 }
 
 static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zoom){
@@ -5953,8 +5954,7 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 	}
 
 	//아직 상세를 안 본 것. 점 하나면 된다.
-	if (it->seen == false)
-		MemRect(x + w - 8, y - 4, 3, 3, 0xFFAA72);
+	DrawUiRedDot(x+w-9,y-9,UiItemHasAttention(invenIdx));
 
 	//---- 자물쇠 ----
 	//
@@ -6008,7 +6008,7 @@ static void EquipMergeBtnRect(int* x, int* y, int* w, int* h)
 
 static void EquipMergeBtnDraw(void)
 {
-	char str[24];
+	char str[64];
 	int x, y, w, h;
 	const int can = MergeItems(false);
 
@@ -7228,6 +7228,7 @@ void ShopDraw(int x,int y,float zoom)
 }
 
 #include "CastleMenuRuntime.inc"
+#include "UiAttentionState.inc"
 void CastleMenuDraw(int x,int y,float zoom) { CastleMenuNewDraw(); }
 
 void RetroUiReviewMenuDraw(int v){

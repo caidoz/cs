@@ -113,6 +113,7 @@ inline void drawButton(){
  // action-icon size/zoom as the adjacent expedition boot; amount still formats gold.
  UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.amount=p.gold;
  ui.sizeRole=UiAction::LobbyUtilitySize;
+ ui.claimable=ready;
  ui.title=u8"\uC131 \uC0DD\uC0B0";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;

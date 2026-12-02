@@ -48,3 +48,5 @@
 - Preserve the source aspect ratio of artwork. Only UI window/button frames and transient animation effects may scale the axes independently. Castle hull visible widths must remain equal.
 
 - Lobby shortcut icon artwork uses a 64 x 64 logical-pixel canvas. This applies to the artwork, not a global minimum for button frames or touch areas. Preserve simple unframed pixel art and reserve separate space for captions.
+
+- Pending-action indicators use the shared DrawUiRedDot renderer and UiAttentionState queries: claimable rewards, unseen owned gear/companions, affordable upgrades/merges/repairs and stronger available equipment propagate to their parent menus. Viewing a detail acknowledges only the new-item reason. Never clear actionable upgrade/reward indicators merely by opening a menu; never show a dot for an unavailable or ordinary paid purchase. Preserve the separate claimable moving-rim rule.
