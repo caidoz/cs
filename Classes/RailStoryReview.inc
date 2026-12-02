@@ -37,6 +37,9 @@ bool RailStoryNativeReview(const char* directory){
   return true;
  }
  const bool dialogue=RailStoryModel::dialogue(step);
+ if(step==RailStoryModel::Evening&&!captured.count(99)&&std::chrono::duration<float>(std::chrono::steady_clock::now()-RailStory::openingEntered).count()>=14.6f){
+  captured.insert(99);capture("opening-parked");return true;
+ }
  if(wait==18&&!captured.count(step)){captured.insert(step);char name[64];snprintf(name,sizeof(name),"story-%02d",step);capture(name);
   const char *title="",*text="";RailStory::words(&title,&text);const float scale=DX/640.f,zoom=(RailStoryModel::intro(step)?1.2f:1.35f)*scale;
   trace(UiWrappedTextHeight(text,DX-(int)(64*scale),zoom)<=2*UiTextLineHeight(zoom)+1?"PASS story caption fits two lines":"FAIL story caption wraps past two lines");

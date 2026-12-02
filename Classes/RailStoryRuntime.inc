@@ -5,6 +5,7 @@ static int shown=-1,finger=-1,held=0;static bool passing=false;
 static std::chrono::steady_clock::time_point entered;
 static std::chrono::steady_clock::time_point openingEntered;
 static bool openingStarted=false;
+static bool openingFromTitle=false;
 static constexpr bool ShowOpeningControls=false;
 static Box nextBox={0,0,0,0},skipBox={0,0,0,0};
 static bool enabled(){return getenv("CS_RAIL_STORY_REVIEW")||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_TUTORIAL_REVIEW"));}
@@ -57,24 +58,26 @@ static void words(const char** title,const char** text){
 }
 static bool introDraw(){
  if(!live()||!intro(robin.railStory)||drawHandle!=MD_LOBBY)return false;
- if(!openingStarted){openingStarted=true;openingEntered=std::chrono::steady_clock::now();}
+ if(!openingStarted){openingStarted=true;openingFromTitle=titleLobbyClock>=0;titleLobbyClock=-1;openingEntered=std::chrono::steady_clock::now();configure();portraitCameraY=0;starterInteriorReveal=0;}
  const float age=std::chrono::duration<float>(std::chrono::steady_clock::now()-openingEntered).count();
  const float t=std::min(1.f,age/14.f),arrival=1.f-std::pow(1.f-t,1.4f);
- const float savedScroll=castleScrollSeconds;
- castleScrollSeconds=age*.065f;
- ResetRectPoint();SetAlpha(32);SetColor(0);portraitNight((int)(DY*.22f));
- castleScrollSeconds=savedScroll;
- SetAlpha(32);const float scale=DX/640.f;const int height=(int)(180*scale);
- const int width=(int)(220*scale),destination=DX/2-width/2;
- const int x=(int)(DX+(24*scale)-(DX+24*scale-destination)*arrival);
- // Preview bounds' lower edge is the wheel contact plane, not the hull floor.
- drawPortraitCastlePreview(0,{x,portraitRailGround+height,width,height},
-  DX+24*scale-x-age*7.15f*scale,true);
+ run.stage=std::max(0,std::min(18,(int)robin.castle));
+ castleScrollSeconds=arrival*140.f/110.f;
+ ResetRectPoint();SetAlpha(32);SetColor(0);
+ const Layout l=layout();portraitNight(l.ground,portraitCastleZoom(l),0);
+ const Box hull=portraitCastleBox(l);const float previousX=uiSceneMotionX;
+ // Use the campsite renderer and its exact parked bounds, rather than a thumbnail.
+ uiSceneMotionX=-(hull.x+hull.w+24*l.scale)*(1.f-arrival);
+ drawCastleHull(l,false);drawCastleCannon(l,run.stage,false);uiSceneMotionX=previousX;
+ if(age>=14.f)drawPortraitLobbyCamp(l);
+ UnSectionClip(false);
+ if(age<.7f){SetAlpha((int)(32*(1.f-age/.7f)));MemRect(0,DY,DX,DY,0);SetAlpha(32);}
+ if(openingFromTitle&&age<.6f){titleLobbyClock=age;DrawTitleLobbyDeparture();titleLobbyClock=-1;}
  return true;
 }
 static void update(){
  if(enabled()&&RailStoryModel::beginOnLobby(robin.railStory,drawHandle==MD_LOBBY,MergeRouletteActive())&&lobbyDepartureAge<0&&!RewardPopup::open()){
-  closeMenu();LoadoutSetOpen(false);set(Ruins);titleLobbyClock=-1;return;
+  closeMenu();LoadoutSetOpen(false);set(Ruins);return;
  }
  if(!live())return;const int s=robin.railStory;
  if(intro(s)&&shown==s&&std::chrono::duration<float>(std::chrono::steady_clock::now()-entered).count()>=5.f){set(next(s));return;}
@@ -96,9 +99,9 @@ static void draw(){
  const char *title="",*text="";words(&title,&text);
  skipBox={DX-(int)(136*scale),DY-(int)(24*scale),(int)(112*scale),(int)(40*scale)};
  if(intro(robin.railStory)){
-  const int top=(int)(DY*.73f),left=(int)(32*scale),width=DX-2*left;
+  const int top=(int)(DY*.96f),left=(int)(32*scale),width=DX-2*left;
   DrawUiOutlinedText(title,left,top,width,(int)(48*scale),28,0xFFE1A0);
-  DrawUiTextBox(text,left,top-(int)(68*scale),width,(int)(140*scale),0xF4F0DF,1.2f*scale);
+  DrawUiTextBox(text,left,top-(int)(68*scale),width,(int)(100*scale),0xF4F0DF,1.2f*scale);
  }else{
   if(robin.railStory==Warning){
    const int npc=kRegionRoster[combatRegion()].normal[0],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
@@ -138,7 +141,7 @@ static bool touch(int phase,int id,float x,float y){
 bool RailStoryActive(){return RailStory::live();}
 bool RailStoryOverlayActive(){return RailStory::overlay();}
 bool RailStoryCampActive(){return RailStory::live()&&RailStoryModel::camp(robin.railStory);}
-bool RailStoryOpeningCast(){return RailStory::live()&&robin.railStory>=RailStoryModel::Camp&&robin.railStory<=RailStoryModel::Battle;}
+bool RailStoryOpeningCast(){return RailStory::live()&&robin.railStory>=RailStoryModel::Ruins&&robin.railStory<=RailStoryModel::Battle;}
 bool RailStoryIntroDraw(){return RailStory::introDraw();}
 void RailStoryUpdate(){RailStory::update();}
 void RailStoryDraw(){RailStory::draw();}

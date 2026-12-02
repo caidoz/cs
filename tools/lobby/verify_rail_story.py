@@ -1,6 +1,7 @@
 """Drive the opening story and all real onboarding actions in the native game."""
 import argparse, os, subprocess, time
 from pathlib import Path
+from PIL import Image
 
 p = argparse.ArgumentParser()
 p.add_argument('--exe', default='cs.opening-cast.exe')
@@ -35,6 +36,9 @@ with (out / 'stdout.log').open('w') as log:
             if args.opening_only and 'INFO story step 7' in result:
                 assert result.count('PASS synopsis precedes lobby controls') == 3
                 assert result.count('PASS opening camp has only hero and minister NPC') == 3
+                for name in ('story-03.png', 'opening-parked.png', 'story-04.png'):
+                    with Image.open(out/name) as image:
+                        assert len(image.convert('RGB').getcolors(image.width*image.height))>128, name+' is blank'
                 print(result, flush=True)
                 break
             if 'DONE rail story review' in result:

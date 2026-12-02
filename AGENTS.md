@@ -2,7 +2,7 @@
 
 # Visual identity
 
-- Opening synopsis (2026-12-02): the train castle enters slowly from offscreen right over the three automatically timed narration passages. Keep wheel contact on the rail plane and slow world scrolling with distance-driven wheel rotation. Hide opening Skip/Continue visuals and their touch targets while preserving their command handlers; camp conversations and actionable tutorial guidance retain their controls.
+- Opening synopsis (2026-12-02): the train castle enters slowly from offscreen left toward the right over the three automatically timed narration passages. Use the actual lobby castle renderer, scale, ground and parked bounds, continuing the same world into the Sebastian camp conversation; never substitute a small central thumbnail. Keep wheel contact on the rail plane and slow world scrolling with distance-driven wheel rotation. Hide opening Skip/Continue visuals and their touch targets while preserving their command handlers; camp conversations and actionable tutorial guidance retain their controls.
 
 - Steam PC work uses the opt-in `CS_STEAM_PC` profile and `proj.steam/SteamBuild.props`; keep the normal/mobile viewport unchanged. The initial native PC preview preserves the 640x850 logical game inside a resizable 1280x720 window. Landscape layouts in `content/steam/pc-layout.html` are review mockups, not completed native layouts. Package only the Release EXE, its verified x86 DLL imports, allowlisted game resources and license notices. Keep Steam IDs/config local, SDK sources, saves, debug CRTs and authoring metadata outside the depot. Use the pinned Release libuv in `proj.steam/runtime/win32`; do not replace shared mobile/development dependencies. SteamPipe templates default to Preview with no SetLive.
 
