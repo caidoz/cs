@@ -1,6 +1,6 @@
 <div id="cs-steam-mock" class="viz-carousel" aria-label="Castle Survivor PC 화면 배치" data-previous-label="이전 시안" data-next-label="다음 시안">
-  <section data-variant="전장·전술 분할형" aria-label="전장과 오른쪽 전술 패널"><div class="cs-pc-app" data-layout="tactical"></div></section>
-  <section data-variant="넓은 전장·하단 그리드형" aria-label="넓은 전장과 아래쪽 합성 그리드" hidden><div class="cs-pc-app" data-layout="cinematic"></div></section>
+  <section data-variant="상단 전투 · 하단 조작" aria-label="가로 전체 전장과 독립된 하단 조작계"><div class="cs-pc-app" data-layout="cinematic"></div></section>
+  <section data-variant="전투 · 우측 조작" aria-label="넓은 전장과 독립된 오른쪽 조작계" hidden><div class="cs-pc-app" data-layout="tactical"></div></section>
 </div>
 <style>
 @font-face{font-family:CsSteamPixel;src:url('__FONT_URI__') format('woff');font-display:swap}
@@ -108,8 +108,27 @@
 #cs-steam-mock .pc-battle .pc-action{min-height:48px;font-size:20px}
 #cs-steam-mock .pc-battle .pc-action-label{font-size:14px;margin-bottom:5px}
 #cs-steam-mock .pc-small{font-size:13px;color:#b4cbd1}
+#cs-steam-mock .pc-battle .pc-nav{display:none}
+#cs-steam-mock .pc-battle:not(.pc-raid):not(.pc-siege) .pc-enemy{right:25%}
+#cs-steam-mock .pc-siege .pc-castle-rig{display:none}
+#cs-steam-mock .pc-battle .pc-body{grid-template-columns:minmax(0,1fr) var(--pc-side)}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-body{grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr) 240px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-center{display:contents}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-scene{grid-column:1/-1;grid-row:1;min-height:0}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-castle-rig{max-width:340px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-battle-info{display:none}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-under-grid{grid-column:1;grid-row:2;border-right:1px solid var(--pc-edge);padding:12px 18px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-under-grid:before{content:'합성 그리드 · 16칸';display:block;color:var(--pc-gold);margin-bottom:12px;font-size:17px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-side{grid-column:2;grid-row:2;border-left:0;border-top:1px solid var(--pc-edge);gap:8px;padding:10px 14px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-side>.pc-panel{display:none}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-side>.pc-board-title{font-size:15px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-actions{margin-top:0;gap:6px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-tray span{height:42px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-tray img{height:39px;width:39px}
+#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-action-label{margin-bottom:3px}
 @media(max-width:900px){#cs-steam-mock .pc-top{gap:12px;flex-wrap:wrap}#cs-steam-mock .pc-wallet{gap:10px}#cs-steam-mock .pc-brand{font-size:17px}#cs-steam-mock .pc-body{grid-template-columns:78px minmax(0,1fr) 286px}#cs-steam-mock .pc-nav{padding:10px 5px}#cs-steam-mock .pc-nav button{font-size:13px}#cs-steam-mock .pc-modes{width:100%}#cs-steam-mock .cs-pc-app{height:790px}}
 @media(max-width:620px){#cs-steam-mock .cs-pc-app{height:auto;min-height:1420px}#cs-steam-mock .pc-body{display:flex;flex-direction:column}#cs-steam-mock .pc-nav{flex-direction:row;gap:4px;padding:8px;border-right:0;border-bottom:1px solid var(--pc-edge)}#cs-steam-mock .pc-nav button{flex:1;min-width:0;min-height:65px;padding:3px}#cs-steam-mock .pc-nav img{width:34px;height:34px}#cs-steam-mock .pc-nav button[aria-pressed="true"] img{width:38px;height:38px}#cs-steam-mock .pc-center{min-height:360px}#cs-steam-mock .pc-scene{min-height:340px}#cs-steam-mock .pc-side{border-left:0;border-top:1px solid var(--pc-edge);overflow:visible;flex:1}#cs-steam-mock .pc-grid{grid-template-columns:repeat(4,1fr)!important}#cs-steam-mock .pc-wallet{flex-wrap:wrap}#cs-steam-mock .pc-top{padding:12px;gap:10px}#cs-steam-mock .pc-brand{width:100%}#cs-steam-mock .pc-mode{padding:8px;font-size:14px;flex:1}#cs-steam-mock .pc-stage{font-size:13px;padding:8px;left:10px;top:10px}#cs-steam-mock .pc-stage strong{font-size:17px}#cs-steam-mock .pc-hero{width:70px;height:70px}#cs-steam-mock .pc-crew-a,#cs-steam-mock .pc-crew-b{width:60px;height:60px}#cs-steam-mock .pc-footer{flex-wrap:wrap}#cs-steam-mock .pc-pips{display:none}}
+@media(max-width:620px){#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-body{display:flex}#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-center{display:flex}#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-scene{min-height:340px}#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-side{flex:0 0 auto}#cs-steam-mock .pc-battle[data-layout="cinematic"] .pc-under-grid{border-right:0}}
 </style>
 <script id="cs-steam-art" type="application/json">__ASSET_JSON__</script>
 <script>
@@ -125,7 +144,7 @@
  }
  const saved=window.openai?.widgetState?.modelContent||{};
  root.querySelectorAll('.cs-pc-app').forEach((app,index)=>{
-  const state={mode:saved.mode||'로비',selected:2,energy:5,hp:100,drawn:3,selectedCard:-1};
+  const state={mode:saved.layoutVersion===2?saved.mode:'일반 전투',selected:2,energy:5,hp:100,drawn:3,selectedCard:-1};
   app.innerHTML=`<header class="pc-top"><div class="pc-brand">CASTLE SURVIVOR</div><div class="pc-wallet"><span class="pc-currency">${image('gold')}5,259</span><span class="pc-currency">${image('gem')}320</span><span class="pc-currency">${image('energy')}35/35</span></div><div class="pc-modes" aria-label="미리 볼 게임 모드">${modes.map(m=>`<button class="pc-mode" type="button" data-mode="${m}">${m}</button>`).join('')}</div></header><div class="pc-body"><nav class="pc-nav" aria-label="메인 메뉴">${nav.map((n,i)=>`<button type="button" data-nav="${i}" aria-label="${n}">${image('nav'+i)}${n}${i===0||i===1?'<i class="pc-dot"></i>':''}</button>`).join('')}</nav><main class="pc-center"><div class="pc-scene" role="img" aria-label="기차성, 레일과 동료가 보이는 게임 전장"><div class="pc-stage"></div><div class="pc-pips">${'<i></i>'.repeat(10)}</div><div class="pc-world"><div class="pc-castle-rig">${image('castle','pc-castle')}${image('wheel','pc-wheel front')}${image('wheel','pc-wheel rear')}${image('turret','pc-turret')}</div>${image('hero0','pc-hero')}${image('hero1','pc-crew-a')}${image('hero2','pc-crew-b')}${image('fire','pc-fire')}${image('enemy','pc-enemy')}</div><div class="pc-rail"></div></div><div class="pc-battle-info"><span class="pc-location">새싹 마차</span><span class="pc-info">동료와 함께 다음 지역으로 출발하세요</span></div><div class="pc-under-grid"><div class="pc-grid"></div></div></main><aside class="pc-side" aria-label="목표와 전투 조작"></aside></div><footer class="pc-footer"><span class="pc-status" aria-live="polite">모험</span><span>마우스 드래그 합성 · Space 공격 · R 룰렛 · Esc 닫기</span></footer>`;
   app.querySelector('.pc-scene').style.backgroundImage=`url(${art.night})`;
   app.querySelector('.pc-rail').style.backgroundImage=`url(${art.rail})`;
@@ -141,7 +160,7 @@
    app.querySelector('.pc-info').textContent=battle?`적 체력 ${Math.round(3735*state.hp/100).toLocaleString()}/3,735`:'성 생산과 원정을 관리하고 다음 전투를 준비하세요';
    const side=app.querySelector('.pc-side');
    if(!battle){side.innerHTML=`<h2 class="pc-section-title">모험 준비</h2><div class="pc-event-list"><button class="pc-event" type="button" data-notice="월간 출석"><i class="pc-dot"></i>월간 출석<span>오늘의 보상</span></button><button class="pc-event" type="button" data-notice="모험 패스">모험 패스<span>시즌 28일</span></button><button class="pc-event" type="button" data-mode="공성전">공성전<span>다른 성 공략</span></button><button class="pc-event" type="button" data-mode="보스레이드">보스 습격<span>토벌 진행 중</span></button></div><div class="pc-panel"><span class="pc-section-title">현재 목표</span><p>첫 지역을 돌파하세요</p><p>모든 성 파츠를 강화하고 다음 성으로 증축합니다.</p></div><div class="pc-actions">${action('성 생산','nav0',null,'gold','collect')}${action('원정','nav3',10,'blue','expedition')}${action('전투 시작','nav2',5,'green','start')}</div>`;}
-   else{side.innerHTML=`<div class="pc-board-title"><span>${cinema?'전투 지휘':'전투 그리드'}</span><span class="pc-key">16칸</span></div>${cinema?'<div class="pc-panel"><p>같은 카드 두 장을 합성해 전투력을 올리세요.</p><p>추가 칸은 그리드 확장으로 해금합니다.</p></div>':'<div class="pc-grid"></div>'}<div class="pc-panel pc-selection">${state.selectedCard>=0?'카드 선택 · 같은 카드를 끌어 합성':'카드를 눌러 선택하거나 끌어 합성'}</div><div class="pc-actions"><div class="pc-tray">${[0,1,2].map(i=>`<span>${image('hero'+i)}</span>`).join('')}</div><div class="pc-energy">${image('energy')}${Array.from({length:5},(_,i)=>`<i class="${i>=state.energy?'empty':''}"></i>`).join('')}<span>${state.energy}/5</span></div>${action('룰렛','nav0',null,'gold','spin')}${action('공격','nav2',null,'green','attack')}</div>`;}
+   else{side.innerHTML=`<div class="pc-board-title"><span>${cinema?'룰렛 · 전투 조작':'전투 그리드'}</span><span class="pc-key">${cinema?'공격 163':'16칸'}</span></div>${cinema?'<div class="pc-panel"><p>같은 카드 두 장을 합성해 전투력을 올리세요.</p><p>추가 칸은 그리드 확장으로 해금합니다.</p></div>':'<div class="pc-grid"></div>'}<div class="pc-panel pc-selection">${state.selectedCard>=0?'카드 선택 · 같은 카드를 끌어 합성':'카드를 눌러 선택하거나 끌어 합성'}</div><div class="pc-actions"><div class="pc-tray">${[0,1,2].map(i=>`<span>${image('hero'+i)}</span>`).join('')}</div><div class="pc-energy">${image('energy')}${Array.from({length:5},(_,i)=>`<i class="${i>=state.energy?'empty':''}"></i>`).join('')}<span>${state.energy}/5</span></div>${action('룰렛','nav0',null,'gold','spin')}${action('공격','nav2',null,'green','attack')}</div>`;}
    app.querySelectorAll('.pc-grid').forEach(grid=>grid.innerHTML=cards());
    app.querySelector('.pc-under-grid').classList.toggle('pc-hidden',!battle||!cinema);
    if(battle)side.querySelector('[data-command="spin"]').disabled=state.energy===0;
@@ -158,7 +177,7 @@
    if(command==='spin'&&state.energy>0){--state.energy;state.drawn=Math.min(16,state.drawn+2);app.querySelector('.pc-status').textContent='카드 2장 배치';}
    if(command==='collect')app.querySelector('.pc-status').textContent='성 생산 · 골드와 재료 수령';
    if(command==='expedition')app.querySelector('.pc-status').textContent='원정 준비 · 에너지 10';
-   render();window.openai?.setWidgetState?.({modelContent:{mode:state.mode,layout:app.dataset.layout},privateContent:{selected:state.selected}})?.catch(()=>{});
+   render();window.openai?.setWidgetState?.({modelContent:{mode:state.mode,layout:app.dataset.layout,layoutVersion:2},privateContent:{selected:state.selected}})?.catch(()=>{});
   });
   render();
   if(globalThis.Tweak){const settings={panel:316};const tweak=new Tweak({container:app,onChange:()=>app.style.setProperty('--pc-side',settings.panel+'px')});tweak.addSlider(settings,'panel',{label:'전술 패널 너비',min:286,max:370,step:4,unit:'px'});}
