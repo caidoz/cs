@@ -1218,8 +1218,7 @@ std::string  GetResourceName(int type, int idx)
 				temp = TEXT_IMGNAME_START + idx - DIANA_PART_IMG + ROBIN_PART_IMG + ROBIN_IMG_CNT * costumeImg[DIANA];
 			else if (idx >= MAXX_PART_IMG && idx < RANK_PART_IMG && costumeImg[MAXX] != MAXX)
 				temp = TEXT_IMGNAME_START + idx - MAXX_PART_IMG + ROBIN_PART_IMG + ROBIN_IMG_CNT * costumeImg[MAXX];
-			else if (idx < MAP_TILE_IMG && idx >= RANK_PART_IMG)
-				temp = TEXT_IMGNAME_START + idx - RANK_PART_IMG + ROBIN_PART_IMG + ROBIN_IMG_CNT * costumeImg[3];
+			// Rank artwork has no fourth-player costume slot; retain its authored name.
 		}
 
 		//if (idx >= MONSTER_IMG)
@@ -5090,7 +5089,7 @@ float DrawBigNumTTF(long long int num, int x, int y, int font, int align, int di
 			//sprintf(tempStr, "%ld.%ld%s", gapNum, num2, textId[alphaIdx]);
 
 			addCommasToNumber(gapNum, sign, tempStr2, sizeof(tempStr2));
-			sprintf(tempStr, "%s.%ld%s", tempStr2, num2, textId[alphaIdx]);
+			sprintf(tempStr, "%s.%d%s", tempStr2, num2, textId[alphaIdx]);
 
 			gapWidth = DrawTextStrSystem(tempStr, x, y, zoom, LEFT, true);
 
@@ -5107,14 +5106,14 @@ float DrawBigNumTTF(long long int num, int x, int y, int font, int align, int di
 		if (figureNum <= 1) {
 			//sprintf(tempStr, "%ld.%ld%s", gapNum, num2, textId[alphaIdx]);
 			addCommasToNumber(gapNum, sign, tempStr2, sizeof(tempStr2));
-			sprintf(tempStr, "%s.%ld%s", tempStr2, num2, textId[alphaIdx]);
+			sprintf(tempStr, "%s.%d%s", tempStr2, num2, textId[alphaIdx]);
 
 			gapWidth = DrawTextStrSystem(tempStr, x, y, zoom, CENTER, true);
 		}
 		else {
 			//sprintf(tempStr, "%ld%s", gapNum, textId[alphaIdx]);
 			addCommasToNumber(gapNum, sign, tempStr2, sizeof(tempStr2));
-			sprintf(tempStr, "%ls%s", tempStr2, textId[alphaIdx]);
+			sprintf(tempStr, "%s%s", tempStr2, textId[alphaIdx]);
 
 			gapWidth = DrawTextStrSystem(tempStr, x, y, zoom, CENTER, true);
 		}
@@ -5123,7 +5122,7 @@ float DrawBigNumTTF(long long int num, int x, int y, int font, int align, int di
 		if (figureNum <= 1) {
 			//sprintf(tempStr, "%ld.%ld%s", gapNum, num2, textId[alphaIdx]);
 			addCommasToNumber(gapNum, sign, tempStr2, sizeof(tempStr2));
-			sprintf(tempStr, "%ls.%ld%s", tempStr2, num2, textId[alphaIdx]);
+			sprintf(tempStr, "%s.%d%s", tempStr2, num2, textId[alphaIdx]);
 
 			gapWidth = DrawTextStrSystem(tempStr, x, y, zoom, RIGHT, true);
 		}

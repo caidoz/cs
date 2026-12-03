@@ -1,93 +1,48 @@
-﻿#ifndef _NATIVEINTERFACE_
-#define	_NATIVEINTERFACE_
-
 #include "NativeInterface.h"
-#include "Def.h"
-#import "AVFoundation/AVFoundation.h"
-
-using namespace cocos2d;
-using namespace std;
-
-AVSpeechSynthesizer *speechSynthesizer = [[AVSpeechSynthesizer alloc]init];
-AVSpeechUtterance *utterance;
-
-void NativeInterface::Jni_callSpeakString(const char *javaString, int voiceType)
-{
-	//0: rate, 1: pitchMultiplier, 2: volume
-	float voiceData[] = {
-		0.0f, 0.0f, 0.0f,//VOICE_NOVOICE = 0,
-		0.6f, 0.5f, 0.9f,//VOICE_BIGMOUTH,
-		0.4f, 1.0f, 1.0f,//VOICE_SKILLANNOUNCER,
-		0.6f, 0.5f, 0.9f,//VOICE_SOLDIER,
-		0.8f, 0.5f, 1.0f,//VOICE_TITLE,
-	};
-
-	if (voiceType == VOICE_NOVOICE)
-		return;
-
-	NSString * tempStr = [NSString stringWithUTF8String : ((std::string)javaString).c_str()];
-
-	utterance = [AVSpeechUtterance speechUtteranceWithString : tempStr];
-	//if (idx < TOTALSKILL)
-	utterance.rate = voiceData[voiceType * 3 + 0];
-	//else
-	//    utterance.rate = 0.4f;
-	utterance.voice = [AVSpeechSynthesisVoice voiceWithLanguage : @"ko-KR"];
-		//utterance.voice = AVSpeechSynthesisVoice(identifier: "Yuna")
-		utterance.pitchMultiplier = voiceData[voiceType * 3 + 1];
-	//utterance.preUtteranceDelay = 0;
-	//utterance.postUtteranceDelay = 0;
-	//if (idx < TOTALSKILL)
-	utterance.volume = voiceData[voiceType * 3 + 2];
-	//else
-	//    utterance.volume = 0.9f;
-	//[utterance setVoice:ko-KR];
-	//[utterance setRate:0.5f];
-	[speechSynthesizer speakUtterance : utterance];
-	 
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+#import <AVFoundation/AVFoundation.h>
+#import <UserNotifications/UserNotifications.h>
+#import <dispatch/dispatch.h>
+namespace {
+NSString* NotificationIdentifier(int tag){return [NSString stringWithFormat:@"castle-survivor.%d",tag];}
 }
-
-void NativeInterface::Noti_show(std::string message, int interval, int tag)
-{
-	[[UIApplication sharedApplication] cancelAllLocalNotifications];
-
-	// 通知を作成する
-	UILocalNotification *notification = [[UILocalNotification alloc] init];
-
-	//notification.fireDate = [[NSDate date] dateByAddingTimeInterval:interval];
-	notification.fireDate = [NSDate dateWithTimeIntervalSinceNow : interval];
-	notification.timeZone = [NSTimeZone defaultTimeZone];
-	//notification.alertBody = [NSString stringWithCString:message.c_str() encoding:[NSString defaultCStringEncoding]];
-	notification.alertBody = [NSString stringWithUTF8String : message.c_str()];
-	notification.alertAction = @"Open";
-		notification.soundName = UILocalNotificationDefaultSoundName;
-
-	NSNumber* tag1 = [NSNumber numberWithInteger : tag];
-	NSDictionary *infoDict = [NSDictionary dictionaryWithObject : tag1 forKey : @"ID"];
-	notification.userInfo = infoDict;
-
-	// 通知を登録する
-	[[UIApplication sharedApplication] scheduleLocalNotification:notification];
-
-	[notification release];
+void NativeInterface::Jni_callSpeakString(const char* text,int voiceType){
+ static const float voices[5][3]={{0,0,0},{.6f,.5f,.9f},{.4f,1.f,1.f},{.6f,.5f,.9f},{.8f,.5f,1.f}};
+ if(!text||voiceType<=0||voiceType>=5)return;
+ NSString* message=[NSString stringWithUTF8String:text];if(!message)return;
+ dispatch_async(dispatch_get_main_queue(),^{
+  static AVSpeechSynthesizer* synthesizer=nil;
+  if(!synthesizer)synthesizer=[[AVSpeechSynthesizer alloc] init];
+  AVSpeechUtterance* utterance=[AVSpeechUtterance speechUtteranceWithString:message];
+  utterance.voice=[AVSpeechSynthesisVoice voiceWithLanguage:@"ko-KR"];
+  utterance.rate=voices[voiceType][0];utterance.pitchMultiplier=voices[voiceType][1];utterance.volume=voices[voiceType][2];
+  [synthesizer speakUtterance:utterance];
+ });
 }
-
-void NativeInterface::Noti_cancel(int tag)
-{
-	for (UILocalNotification *notification in[[UIApplication sharedApplication] scheduledLocalNotifications]) {
-		if ([[notification.userInfo objectForKey : @"ID"] integerValue] == tag) {
-			[[UIApplication sharedApplication] cancelLocalNotification:notification];
-		}
-	}
+void NativeInterface::Noti_show(std::string message,int interval,int tag){
+ if(interval<=0||message.empty())return;
+ NSString* body=[NSString stringWithUTF8String:message.c_str()];if(!body)return;
+ UNMutableNotificationContent* content=[[UNMutableNotificationContent alloc] init];
+ content.body=body;content.sound=[UNNotificationSound defaultSound];
+ UNTimeIntervalNotificationTrigger* trigger=[UNTimeIntervalNotificationTrigger triggerWithTimeInterval:interval repeats:NO];
+ UNNotificationRequest* request=[UNNotificationRequest requestWithIdentifier:NotificationIdentifier(tag) content:content trigger:trigger];
+ // Replaces only this tag; energy, production and construction can coexist.
+ [[UNUserNotificationCenter currentNotificationCenter] addNotificationRequest:request withCompletionHandler:^(NSError* error){
+  if(error)NSLog(@"Castle Survivor notification scheduling failed: %@",error.localizedDescription);
+ }];
+#if !__has_feature(objc_arc)
+ [content release];
+#endif
 }
-
-void NativeInterface::Noti_init()
-{
-	UIUserNotificationType types = (UIUserNotificationType)(UIUserNotificationTypeBadge | UIUserNotificationTypeSound | UIUserNotificationTypeAlert);
-
-	UIUserNotificationSettings* mySettings = [UIUserNotificationSettings settingsForTypes : types categories : nil];
-
-	[[UIApplication sharedApplication] registerUserNotificationSettings:mySettings];
+void NativeInterface::Noti_cancel(int tag){
+ NSArray* ids=@[NotificationIdentifier(tag)];
+ [[UNUserNotificationCenter currentNotificationCenter] removePendingNotificationRequestsWithIdentifiers:ids];
+ [[UNUserNotificationCenter currentNotificationCenter] removeDeliveredNotificationsWithIdentifiers:ids];
 }
-
+void NativeInterface::Noti_init(){
+ [[UNUserNotificationCenter currentNotificationCenter] requestAuthorizationWithOptions:(UNAuthorizationOptionAlert|UNAuthorizationOptionSound|UNAuthorizationOptionBadge)
+  completionHandler:^(BOOL granted,NSError* error){
+   if(error)NSLog(@"Castle Survivor notification authorization failed: %@",error.localizedDescription);
+  }];
+}
 #endif

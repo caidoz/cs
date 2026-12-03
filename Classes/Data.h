@@ -25,7 +25,7 @@
 #include "Data/FontData.h"
 #include "Data/GachaData.h"
 #include "Data/GameData.h"
-#include "Data/imgData.h"
+#include "Data/ImgData.h"
 #include "Data/ItemData.h"
 #include "Data/MapData.h"
 #include "Data/HeroData.h"

@@ -2610,7 +2610,7 @@ void UpdateStageRealtime(void)
 				hero->ps[PS_DMG] = keep;
 
 				// 광역/단일 폭발 및 1.5초 기절
-				ao[foe].debuf[DEBUF_STUN0] = 90;
+				ao[foe].debuf[STUN] = 90;
 			}
 
 			if (hasDurak) { // 듀라크 장군: 진격 명령으로 무기 및 동료 쿨타임 즉시 초기화
@@ -4609,7 +4609,7 @@ void AttackSequenceDraw(void)
 
 			current = start + (float)(end - start) * (ATTACKDELAY_REWARD_BATTLE_CURRENCY - sequenceDelay) / (ATTACKDELAY_REWARD_BATTLE_CURRENCY - ATTACKDELAY_REWARD_BATTLE_FILL);
 			if (rouletteNum == end) {
-				sequenceDelay == ATTACKDELAY_REWARD_BATTLE_FILL + 1;
+				sequenceDelay = ATTACKDELAY_REWARD_BATTLE_FILL + 1;
 			}
 			else if (rouletteNum < current)
 				rouletteNum = current;

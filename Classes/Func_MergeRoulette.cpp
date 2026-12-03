@@ -829,7 +829,7 @@ void drawHeldHelp(const Block& b,const Layout& l) {
         }
         else if(b.family==Gloves)std::snprintf(line,sizeof(line),u8"\uacf5\uaca9\ub825 \uc99d\uac00 \u00b7 \uc9c1\uc811 \uacf5\uaca9 \uc5c6\uc74c");
         else if(b.family==Boots)std::snprintf(line,sizeof(line),u8"공격 뒤 번개 +%lld · 돌리기 +%d",(long long)MergeBoard::NeckHearts(lv),MergeBoard::NeckSpins(lv));
-        else std::snprintf(line,sizeof(line),u8"피해 %lld (무기값 ×%d)",(long long)shot.damage,MergeBoard::GearMulOf(g,lv));
+        else std::snprintf(line,sizeof(line),u8"피해 %lld (무기값 ×%lld)",(long long)shot.damage,MergeBoard::GearMulOf(g,lv));
         std::snprintf(title,sizeof(title),u8"%s ★%d · %d×%d칸",treeName(b.family),lv,Wide(b),Tall(b));
         if(b.ownedId){const ITEM item=blockGearItem(b);std::snprintf(title,sizeof(title),u8"보유 · %s ★%d",textId[TEXT_ITEMNAME_START+GetItemName(item.type,item.detail,item.grade)],lv);}
     } else {title[0]=line[0]=0;}

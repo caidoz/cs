@@ -1931,7 +1931,7 @@ void InitStatue(OBJECT* pObj)
 void InitReward(void)
 {
 
-	memset(&rewardItem, 0, sizeof(ITEM) * MAXREWARDITEM * 2);//메인 리워드 아이템
+	memset(rewardItem, 0, sizeof(rewardItem));//메인 리워드 아이템
 	rewardItemCnt = 0;//현재 획득된 아이템
 	curRewardItem = 0;//현재 획득진행중에 있는 아이템
 	focusedItem = 0;

@@ -2469,6 +2469,7 @@ bool IsMovingSkill(int idx)
 
 void HotKeyPress(OBJECT* pObj, int idx)
 {
+	if(!pObj||idx<0||idx>=MAXHOTKEY)return;
 	//��ų ������ ���ҿɼǿ� ���� ����ð���?�ٿ��ش�.
 	//���?���� �뷱�� - ����
 

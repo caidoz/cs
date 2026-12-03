@@ -1,0 +1,74 @@
+Castle Survivor — iPhone 빌드 소스 점검 (2026-12-03)
+
+판정
+공유 C++와 Xcode 설정에서 확인된 결함은 수정했습니다. Windows 환경이므로
+Apple SDK 빌드, Objective-C++ 컴파일/링크, 서명 및 실제 iPhone 실행은 검증하지
+못했습니다. 아래 미확인/잔여 항목 때문에 출시 가능한 상태라고 판정하지 않습니다.
+
+수정 사항
+1. Xcode: C++14, 표준 arm64 아키텍처, iOS 15.0 배포 기준, 공유 빌드 스킴,
+   앱 버전 연결, SDKROOT 프레임워크 경로, sqlite3/알림 프레임워크 연결을 정리했습니다.
+   중복 AppDelegate 컴파일과 승인 목록을 우회하는 리소스 폴더 복사를 제거했습니다.
+2. CMake: 실제 공유 소스 58개와 iOS 네이티브 브리지를 명시적으로 연결했습니다.
+   Apple 번들에는 승인된 리소스만 복사하며 content.pack 생성 실패는 빌드를 중단합니다.
+   업데이트 manifest는 실제 패키지 파일의 FNV-1a 값으로 생성합니다.
+3. 네이티브 브리지: .cpp의 중복 Objective-C 구현을 제거하고 .mm로 모았습니다.
+   음성 호출은 메인 큐에서 처리하며, 구형 UILocalNotification을
+   UNUserNotificationCenter로 변경했습니다. 알림 취소는 해당 태그만 대상으로 합니다.
+4. 안정성: 보상 배열의 두 배 크기 memset, 스턴/핫키/의상 배열 범위 초과,
+   여섯 함수의 누락된 반환값, 알 수 없는 CMF 처리, 잘못된 숫자/문자열 포맷,
+   대형 보스 골드의 32비트 중간 연산 오버플로를 수정했습니다.
+   Data/ImgData.h 경로 대소문자를 맞췄습니다.
+5. 구조체 패킹은 Core.h 내부에서 push/pop으로 제한했습니다. 기존 저장 데이터의
+   LP64 크기/정렬/주요 오프셋 8개가 변경 전과 동일함을 Clang으로 확인했습니다.
+6. 오디오: 기존 48개 Ogg 음원을 그대로 변환한 Apple 전용 AAC BGM 10개와
+   PCM 효과음 38개를 추가했습니다. iOS에서만 이 파일들을 선택합니다.
+   다른 플랫폼은 기존 Ogg를 계속 사용하며 음악/효과음의 내용은 바꾸지 않았습니다.
+
+검증 결과
+- 실제 Clang/libc++로 공유 C++ 번역 단위 59개 검사 통과.
+  대상은 Android NDK의 aarch64-linux LP64이며 iOS 컴파일 검증을 대신하지 않습니다.
+  반환 누락, 배열 범위, 포맷, 버퍼, 정수 오버플로, 경로 대소문자 오류를 검사했습니다.
+  기존 비치명적 경고는 남아 있습니다.
+- Windows Debug 네이티브 빌드 성공.
+- 실제 게임의 이야기/튜토리얼 진행, 대화 카메라 복귀, 장비 장착, 방 업그레이드,
+  무료 상자, 19개 성 건설 거래/완공 연출 및 밸런스 회귀 검사 통과.
+- iOS 사전 검사 단위 테스트 5개 통과: 프로젝트 그래프, pbx 파서,
+  Mach-O 플랫폼 구분, 번들 경로 안전성, 승인 목록/manifest 패키징.
+- 오디오 경로 C++ 테스트: iOS/비iOS 두 분기 모두 48개 경로 통과.
+  변환 음원 48개 모두 FFmpeg 디코딩 성공.
+- 승인된 런타임 파일 1,803개, 총 198.1 MiB 검증 통과.
+- 공통 버튼 계약 검사 및 빌드 셸 스크립트 문법 검사 통과.
+
+남은 항목 및 실제 Mac 확인 순서
+1. 외부 정적 라이브러리 17개 모두 arm64 CPU 슬라이스가 있습니다.
+   16개는 iOS 기기 플랫폼으로 식별되며 libpng는 해당 플랫폼 메타데이터가 없습니다.
+   17개 모두 arm64 시뮬레이터 슬라이스가 없습니다. Apple Silicon 시뮬레이터를
+   사용하려면 해당 의존성을 시뮬레이터용으로 재빌드하거나 XCFramework로 교체해야 합니다.
+2. 엔진의 iOS WebView는 UIWebView를 사용합니다. 앱 초기화 경로에서도 생성합니다.
+   WKWebView로 이관하거나 사용하지 않는 WebView 경로를 제거하는 작업이 남아 있습니다.
+3. iOS 실제 결제 어댑터는 스텁이며 보상형 광고는 Android 브리지만 있습니다.
+   현재 로컬/개발 로그인 설정도 실제 서비스 연결과 별도로 검증해야 합니다.
+4. Mac에서 아래 명령으로 먼저 서명 없는 실제 Apple SDK 기기 빌드를 수행하십시오.
+   sh tools/ios/build.sh --device
+   시뮬레이터 의존성을 준비한 후:
+   sh tools/ios/build.sh --simulator
+   build.sh는 별도 엔진 프로젝트의 C++14/배포 기준/sqlite3 설정도 재현 가능하게 수정합니다.
+5. 이후 서명된 실기기에서 설치, 노치/안전영역, 터치/스크롤, 백그라운드 복귀,
+   오디오 재생/중단, 알림 권한/예약, 저장 복원, 메모리 사용량을 확인해야 합니다.
+   결제/광고/로그인은 각 서비스 샌드박스에서도 확인해야 합니다.
+
+관련 도구
+tools/ios/project_audit.py       Xcode 소스/설정/승인 오디오 정적 검사
+tools/ios/clang_shared_audit.py  실제 Clang LP64 공유 소스 및 ABI 검사
+tools/ios/library_audit.py       Mach-O 아카이브 아키텍처/플랫폼 검사
+tools/ios/stage_bundle.py        승인 목록 기반 Apple 번들 패키징
+tools/ios/test_preflight.py      사전 검사 회귀 테스트
+tools/ios/test_audio_paths.cmd   실제 C++ 오디오 경로 분기 테스트
+
+Apple 참고 문서
+https://developer.apple.com/xcode/system-requirements
+https://developer.apple.com/documentation/xcode/build-settings-reference
+https://developer.apple.com/documentation/usernotifications/unusernotificationcenter
+https://developer.apple.com/documentation/technotes/tn3117-resolving-build-errors-for-apple-silicon
+https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/MultimediaPG/UsingAudio/UsingAudio.html

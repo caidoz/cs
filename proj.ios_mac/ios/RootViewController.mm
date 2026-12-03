@@ -100,13 +100,13 @@ void GetNativeSafeAreaInsets(int* topPx, int* bottomPx)
 
 // For ios6, use supportedInterfaceOrientations & shouldAutorotate instead
 #ifdef __IPHONE_6_0
-- (NSUInteger) supportedInterfaceOrientations{
-    return UIInterfaceOrientationMaskAllButUpsideDown;
+- (UIInterfaceOrientationMask) supportedInterfaceOrientations{
+    return UIInterfaceOrientationMaskPortrait;
 }
 #endif
 
 - (BOOL) shouldAutorotate {
-    return YES;
+    return NO;
 }
 
 - (void)didRotateFromInterfaceOrientation:(UIInterfaceOrientation)fromInterfaceOrientation {

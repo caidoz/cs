@@ -8,6 +8,7 @@
 
 
 #include "cocos2d.h"
+#include "NativeInterface.h"
 #include "ui/CocosGUI.h"
 #include <iostream>
 #include "ui/UIWebView.h"

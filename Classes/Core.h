@@ -87,7 +87,7 @@ extern BlendFunc BLEND_BLENDMODE;
 extern BlendFunc BLEND_LIGHTEN;
 extern BlendFunc BLEND_SHADOW;
 
-#pragma pack (1)
+#pragma pack(push,1)
 typedef struct _button {
 	int visualState;
 	int buttonEventListener;//
@@ -2644,4 +2644,5 @@ extern bool gachaLuckyBox;
 
 extern bool gachaPrepared;
 
+#pragma pack(pop)
 #endif

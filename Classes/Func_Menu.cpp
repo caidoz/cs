@@ -6225,7 +6225,7 @@ void CollectionsDraw(int x, int y, float zoom)
 
 	SetFontColor(0xBCD6DF);
 	memset(&tempStr, 0, sizeof(tempStr));
-	sprintf(tempStr, "%s@+%d", textId[TEXT_ATK], ao[ROBIN].ps[PS_DMG]);
+	sprintf(tempStr, "%s@+%lld", textId[TEXT_ATK], ao[ROBIN].ps[PS_DMG]);
 	LineTextStrSolid(tempStr, x + (float)(476 + 8 + 46) * zoom, y - (float)(220 + 10 + 70) * zoom, (float)108 * zoom, -1, -1, zoom);
 	SetFontColor(COLOR_WHITE);
 	//방어력
@@ -6236,7 +6236,7 @@ void CollectionsDraw(int x, int y, float zoom)
 
 	SetFontColor(0xBCD6DF);
 	memset(&tempStr, 0, sizeof(tempStr));
-	sprintf(tempStr, "%s@+%d", textId[TEXT_DEF], ao[ROBIN].ps[PS_ARMOR]);
+	sprintf(tempStr, "%s@+%lld", textId[TEXT_DEF], ao[ROBIN].ps[PS_ARMOR]);
 	LineTextStrSolid(tempStr, x + (float)(476 + 8 + 46) * zoom, y - (float)(220 + 10 + 70 * 2) * zoom, (float)108 * zoom, -1, -1, zoom);
 	SetFontColor(COLOR_WHITE);
 	//체력
@@ -6244,7 +6244,7 @@ void CollectionsDraw(int x, int y, float zoom)
 
 	SetFontColor(0xBCD6DF);
 	memset(&tempStr, 0, sizeof(tempStr));
-	sprintf(tempStr, "%s@+%d", textId[TEXT_HERO_PARAM_HP], ao[ROBIN].ps[PS_HP]);
+	sprintf(tempStr, "%s@+%lld", textId[TEXT_HERO_PARAM_HP], ao[ROBIN].ps[PS_HP]);
 	LineTextStrSolid(tempStr, x + (float)(476 + 8 + 46) * zoom, y - (float)(220 + 10 + 70 * 3) * zoom, (float)108 * zoom, -1, -1, zoom);
 	SetFontColor(COLOR_WHITE);
 

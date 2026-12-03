@@ -3283,6 +3283,7 @@ int GetTypeFromCmf(int cmf)
 		if (enemyData[i * ENEMYDATASIZE + ENEMYDATA_CMF] == cmf)
 			return i;
 	}
+	return -1;
 }
 
 

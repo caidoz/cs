@@ -4432,7 +4432,7 @@ void SetActiveSkillBodyString(int index)
 				sprintf(tempStr, TEXTPTR(TEXT_SKILLDESC_ETC0), RoundDiv(skillDescMod[ao[PLAYER].type * 8 + (index % 30) - SKILL_ROBIN6] * (100 + *(skPtr2 + 6 + skillValue)), 10));
 				//sprintf(tempStr, "%s", strPtr);
 
-				memset(strPtr, 0, sizeof(strPtr));
+				strPtr[0] = '\0';
 
 				//메인 설명
 				sprintf(strPtr, TEXTPTR(TEXT_SKILLEFFECTDESC_COMMON_ROBIN1 + index), tempStr);
@@ -4466,12 +4466,12 @@ void SetActiveSkillBodyString(int index)
 				//else
 					sprintf(tempStr, TEXTPTR(TEXT_SKILLEFFECTDESC_COMMON_ROBIN1 + index), *(skPtr2 + 6 + skillValue), strPtr);
 
-				memset(strPtr, 0, sizeof(strPtr));
+				strPtr[0] = '\0';
 
 				//|e%d%%�� |b���� %s
 				sprintf(strPtr, TEXTPTR(TEXT_SKILL_ETC3), 30, tempStr);
 				*/
-				memset(strPtr, 0, sizeof(strPtr));
+				strPtr[0] = '\0';
 #ifdef SKILL_MAXX14_TO_SKILL_MAXX1
 				if (index == SKILL_MAXX14)
 					seconds += *(skPtr2 + 6 + skillValue) / FPS;
@@ -4522,7 +4522,7 @@ void SetActiveSkillBodyString(int index)
 
 				//MP를 |i%d%%|b만큼 소비한다. %s
 				//sprintf(tempStr, TEXTPTR(TEXT_SKILL_ETC1), RoundDiv(*(skPtr2 + 1) * (100 + 20 * skillValue), 100), strPtr);
-				memset(strPtr, 0, sizeof(strPtr));
+				strPtr[0] = '\0';
 
 				//메인 설명
 				sprintf(strPtr, TEXTPTR(TEXT_SKILLEFFECTDESC_COMMON_ROBIN1 + index), *(skPtr2 + 6 + skillValue), tempStr);

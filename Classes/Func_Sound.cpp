@@ -1,6 +1,7 @@
 ﻿#include "Func.h"
 #include "TitleLobbyMotion.h"
 #include "GameSfx.h"
+#include "PlatformAudioPath.h"
 #include <chrono>
 #include <vector>
 #include <algorithm>
@@ -22,7 +23,7 @@ void ensure(int next){
  if(next==scene&&current>=0&&AudioEngine::getState(current)!=AudioEngine::AudioState::ERROR)return;
  if(outgoing>=0)AudioEngine::stop(outgoing);
  outgoing=current;outgoingVolume=current>=0?AudioEngine::getVolume(current):0;
- current=AudioEngine::play2d(GameBgm::path(next),true,0,nullptr);scene=next;age=0;++starts;
+ current=AudioEngine::play2d(PlatformAudioPath(GameBgm::path(next)),true,0,nullptr);scene=next;age=0;++starts;
  curID=-1;
 }
 }
@@ -84,7 +85,7 @@ bool DispatchGameSfx(int cue){
  int same=0;for(const auto& v:voices)if(v.cue==cue)++same;
  if(same>=3){auto old=std::find_if(voices.begin(),voices.end(),[&](const Voice& v){return v.cue==cue;});AudioEngine::stop(old->audio);voices.erase(old);}
  const float gain=cue==M_COIN?.52f:cue==M_BUTTON?.58f:.76f;
- const int id=AudioEngine::play2d(path,false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain,nullptr);
+ const int id=AudioEngine::play2d(PlatformAudioPath(path),false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain,nullptr);
  if(id>=0){audioID[cue]=id;voices.push_back({id,cue,rank});last[slot]=now;++played;if(std::getenv("CS_SFX_TRACE")){std::printf("SFX PLAY %d %s\n",cue,path.c_str());std::fflush(stdout);}}
  return true;
 }

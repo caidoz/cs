@@ -212,8 +212,8 @@ static const long long bossGold_builtin[] = {
 	570000000 * 3,	//95 (무명)
 	630000000 * 3,	//96 (무명)
 	700000000 * 3,	//97 (무명)
-	770000000 * 3,	//98 (무명)
-	850000000 * 3,	//99 (무명)
+	770000000LL * 3,	//98 (무명)
+	850000000LL * 3,	//99 (무명)
 };
 static const int raidRewardMedal_builtin[] = {
 #ifdef RAIDABSOLUTE

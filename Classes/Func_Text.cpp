@@ -394,7 +394,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 
 	const int outlineBefore=src->getTTFConfig().outlineSize;
 	if (bold)
-		src->enableOutline(Color4B::BLACK, 1.8f);
+		src->enableOutline(Color4B::BLACK, 1);
 	else
 		src->enableOutline(Color4B::BLACK, 0);
 
@@ -821,7 +821,7 @@ int LineTextStrSolid(const char* str, int x, int y, int dx, int lines, int lines
 
 void SetFrameText(int index, int dx, int line, float zoom)
 {
-	SetFrameTextStr(textId[index], dx, line, zoom, COLOR_BLACK);
+	SetFrameTextStr(textId[index], dx, line, zoom, BLACK);
 }
 
 void SetFrameTextStr(const char* str, int dx, int line, float zoom, char startCol)

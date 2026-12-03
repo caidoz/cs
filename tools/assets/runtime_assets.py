@@ -15,7 +15,7 @@ import shutil
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / 'content/runtime-assets.json'
 LIBRARY = ROOT / 'asset_library/reference/Resources'
-EXTENSIONS = {'.png', '.webp', '.jpg', '.jpeg', '.plist', '.pvr', '.ccz', '.ttf', '.otf', '.mp3', '.wav', '.ogg', '.pack'}
+EXTENSIONS = {'.png', '.webp', '.jpg', '.jpeg', '.plist', '.pvr', '.ccz', '.ttf', '.otf', '.mp3', '.wav', '.ogg', '.m4a', '.pack'}
 DYNAMIC = ['res/inventory_helm/*.png', 'res/inventory_boomerang/*.png',
            'res/inventory_cannon/*.png', 'res/inventory_gun/*.png',
            'res/items/item*.png', 'res/grid_items/grid*.png',

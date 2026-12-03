@@ -3,6 +3,7 @@
 #include "Func.h"
 #include "Data.h"
 #include "AccountLevelModel.h"
+static bool ReadyHotKeySlot(const OBJECT& object,int slot){return slot>=0&&slot<MAXHOTKEY&&object.hotKey[slot].frame==0;}
 
 /*===========================================================================
  * 전투의 확률을 정해진 차례로 바꾼다.
@@ -4874,6 +4875,7 @@ int SetItemMark(int startPosX, int startPosY, int targetX, int targetY, int star
 			return i;
 		}
 	}
+	return -1; // No free presentation slot.
 }
 
 void InitEventPos(GAMEEVENT* gEvent, int startPosX, int startPosY, int targetX, int targetY, int targetX2, int targetY2, float speed, float speedIncrement, float speed2, float speedIncrement2, int waitingFrame, int waitingFrame2, int iconIdx, int moveAngle, int amount,
@@ -4960,6 +4962,7 @@ int SetRewardMark(int startPosX, int startPosY, int targetX, int targetY, int ta
 		}
 	}
 
+	return -1; // No free presentation slot.
 }
 
 void ArrangeControlMark(int start)
@@ -5116,6 +5119,7 @@ int SetBoxMark(int startPosX, int startPosY, int targetX, int targetY, int targe
 		}
 	}
 
+	return -1; // No free presentation slot.
 }
 
 int SetBoxCardMark(int startPosX, int startPosY, int targetX, int targetY, int targetX2, int targetY2, float speed, float speedIncrement, float speed2, float speedIncrement2, int waitingFrame, int waitingFrame2, int iconIdx, int moveAngle, int amount,
@@ -5178,6 +5182,7 @@ int SetBoxCardMark(int startPosX, int startPosY, int targetX, int targetY, int t
 		}
 	}
 
+	return -1; // No free card presentation slot.
 }
 
 //적에게 가장 가까운 유저
@@ -5707,7 +5712,7 @@ int TargetEnemy(int obj)
 						else
 							goto PRESSATTACK;
 					USERING:
-						if (ao[obj].equip[EQUIP_RING].type != EMPTY && (((keyHandle == MK_PLAY || keyHandle == MK_BATTLE || keyHandle == MK_RAID || keyHandle == MK_BOSSRAID) && (obj != raidPlayer || option.gameControl == CONTROL_AI)) || (keyHandle == MK_RAID && obj != raidPlayer)) && ao[obj].hotKey[RINGKEY].frame == 0) {
+						if (ao[obj].equip[EQUIP_RING].type != EMPTY && (((keyHandle == MK_PLAY || keyHandle == MK_BATTLE || keyHandle == MK_RAID || keyHandle == MK_BOSSRAID) && (obj != raidPlayer || option.gameControl == CONTROL_AI)) || (keyHandle == MK_RAID && obj != raidPlayer)) && ReadyHotKeySlot(ao[obj],RINGKEY)) {
 							//ao[obj].dirX = ao[obj].dirF = ao[ao[obj].target].x > ao[obj].x ? RIGHT : LEFT;
 
 							switch (ao[obj].equip[EQUIP_RING].detail) {
@@ -6075,7 +6080,7 @@ else {
 							//else
 							goto PRESSATTACK;
 						USERING2:
-							if (ao[obj].equip[EQUIP_RING].type != EMPTY && (((keyHandle == MK_PLAY || keyHandle == MK_BATTLE || keyHandle == MK_RAID || keyHandle == MK_BOSSRAID) && (obj != raidPlayer || option.gameControl == CONTROL_AI)) || (keyHandle == MK_RAID && obj != raidPlayer)) && ao[obj].hotKey[RINGKEY].frame == 0) {
+							if (ao[obj].equip[EQUIP_RING].type != EMPTY && (((keyHandle == MK_PLAY || keyHandle == MK_BATTLE || keyHandle == MK_RAID || keyHandle == MK_BOSSRAID) && (obj != raidPlayer || option.gameControl == CONTROL_AI)) || (keyHandle == MK_RAID && obj != raidPlayer)) && ReadyHotKeySlot(ao[obj],RINGKEY)) {
 								//ao[obj].dirX = ao[obj].dirF = ao[ao[obj].target].x > ao[obj].x ? RIGHT : LEFT;
 
 								switch (ao[obj].equip[EQUIP_RING].detail) {

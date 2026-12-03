@@ -12115,6 +12115,7 @@ void KeepLogFromDarken(LOG* g)
 void LogDraw(LOG* g)
 {
 	int enemyType = GetTypeFromCmf(g->cmf);
+	const int enemyMotion=enemyType>=0?crewPos[enemyType*5]:0;
 
 	//로그는 화면 맨 위에 얹는 알림이라 어떤 화면 위에서도 통째로 보여야 한다.
 	//앞서 그린 메뉴가 SetSectionClip()을 걸어둔 채로 넘어오면 DrawTextStrSystem()의
@@ -12153,7 +12154,7 @@ void LogDraw(LOG* g)
 		LineTextStr(g->text, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 14 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X) * g->zoom, (float)(LOG_X - 40 * _2X) * g->zoom, -1, -1, g->zoom);
 		break;
 	case LOG_RAID:
-		DrawCmfDetailShadow(g->cmf, crewPos[enemyType * 5 + 0], g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(32 * _2X) * g->zoom, LEFT, g->zoom);
+		DrawCmfDetailShadow(g->cmf, enemyMotion, g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(32 * _2X) * g->zoom, LEFT, g->zoom);
 		DrawGoldAlpha(g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 20 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(34 * _2X) * g->zoom, ALPHA_BOSS, FONT_GOLD_LARGE, g->zoom * 0.5f, CENTER, true, false);
 		LineTextStr(g->text, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 14 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X) * g->zoom, (float)(LOG_X - 40 * _2X) * g->zoom, -1, -1, g->zoom);
 
@@ -12161,18 +12162,18 @@ void LogDraw(LOG* g)
 		DrawImageNum(g->count, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 16 * _2X + 20 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X + 28 * _2X) * g->zoom, NUM_FONT_NORMAL, LEFT, false, MINUS, true, g->zoom, true);
 		break;
 	case LOG_BATTLE:
-		DrawCmfDetailShadow(g->cmf, crewPos[enemyType * 5 + 0], g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(32 * _2X) * g->zoom, LEFT, g->zoom);
+		DrawCmfDetailShadow(g->cmf, enemyMotion, g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(32 * _2X) * g->zoom, LEFT, g->zoom);
 		DrawGoldAlpha(g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 20 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(34 * _2X) * g->zoom, ALPHA_BOSS, FONT_GOLD_LARGE, g->zoom * 0.5f, CENTER, true, false);
 		grayScale = 32;
-		DrawCmfDetailShadow(g->cmf2, crewPos[enemyType * 5 + 0], g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X + 160 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(40 * _2X) * g->zoom, LEFT, g->zoom);
+		DrawCmfDetailShadow(g->cmf2, enemyMotion, g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X + 160 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(40 * _2X) * g->zoom, LEFT, g->zoom);
 		grayScale = 0;
 		DrawEffect(DEBUF_STUN0 + frame / MOTIONDIV % 6, g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X + 160 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(40 * _2X) * g->zoom, LEFT, false, g->zoom);
 		LineTextStr(g->text, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 14 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X) * g->zoom, (float)(LOG_X - 80 * _2X) * g->zoom, -1, -1, g->zoom);
 		break;
 	case LOG_BOSSGETCOIN:
-		DrawCmfDetailShadow(g->cmf, crewPos[enemyType * 5 + 0], g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(32 * _2X) * g->zoom, LEFT, g->zoom);
+		DrawCmfDetailShadow(g->cmf, enemyMotion, g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(32 * _2X) * g->zoom, LEFT, g->zoom);
 		DrawGoldAlpha(g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 20 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(34 * _2X) * g->zoom, ALPHA_BOSS, FONT_GOLD_LARGE, g->zoom * 0.5f, CENTER, true, false);
-		DrawCmfDetailShadow(g->cmf2, crewPos[enemyType * 5 + 0], g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X + 160 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(40 * _2X) * g->zoom, LEFT, g->zoom);
+		DrawCmfDetailShadow(g->cmf2, enemyMotion, g->x - (float)(LOG_X / 2) * g->zoom + (float)(4 * _2X + 16 * _2X + 160 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(40 * _2X) * g->zoom, LEFT, g->zoom);
 		LineTextStr(g->text, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 14 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X) * g->zoom, (float)(LOG_X - 80 * _2X) * g->zoom, -1, -1, g->zoom);
 		DrawIcon(g->icon == ICON_GOLD ? g->icon + frame % GOLDICONFRAME : 0, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 16 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X + 26 * _2X) * g->zoom, g->zoom, false, false, false, true);
 		DrawImageNum(g->count, g->x - (float)(LOG_X / 2) * g->zoom + (float)(8 * _2X + (float)16 * _2X * 1.5f + 16 * _2X + 20 * _2X) * g->zoom, g->y + (float)(LOG_Y / 2) * g->zoom - (float)(4 * _2X + 28 * _2X) * g->zoom, NUM_FONT_NORMAL, LEFT, false, PLUS, true, g->zoom, true);
@@ -12219,6 +12220,7 @@ void LogDraw(LOG* g)
 			//crewPos[]는 타입별 서있는 모션의 시작 프레임이라 cmf에서 타입을 되짚어야 한다.
 			//DrawCmfDetailShadow()는 발밑 기준이라 아이콘 칸 아래쪽에 세운다.
 			int crewType = GetTypeFromCmf(g->iconA);
+			if(crewType<0)break;
 
 			//DrawCmfDetailShadow()는 발밑 기준이라 로그창 아래쪽에 세운다.
 			//그대로 두면 바닥에 너무 붙어 보여서 8픽셀 띄운다(y는 위로 갈수록 커진다).
@@ -12385,6 +12387,7 @@ int GetEventMenuPosY(int eventType, int eventStatus)
 	case EVENTTYPE_DEBUG_MAXGAME:
 		return yPos;
 	}
+	return yPos; // Unlisted events use the ordinary event rail.
 }
 
 //��� �̺�Ʈ ��Ȳ�� ��Ʈ���ϴ� �Լ�

@@ -55,12 +55,7 @@ if(APPLE OR WINDOWS)
 endif()
 
 # add cross-platforms source files and header files 
-list(APPEND GAME_SOURCE
-     Classes/AppDelegate.cpp
-     Classes/Core.cpp
-     Classes/Func_MergeRoulette.cpp
-     #Classes/HelloWorldScene.cpp
-     )
+include("${CMAKE_CURRENT_SOURCE_DIR}/content/game-sources.cmake")
 list(APPEND GAME_HEADER
      Classes/AppDelegate.h
      Classes/Core.h
@@ -99,6 +94,7 @@ elseif(APPLE)
             proj.ios_mac/ios/Images.xcassets
             )
         list(APPEND GAME_SOURCE
+             Classes/NativeInterface.mm
              proj.ios_mac/ios/main.m
              proj.ios_mac/ios/AppController.mm
              proj.ios_mac/ios/RootViewController.mm
@@ -132,6 +128,13 @@ else()
     target_link_libraries(${APP_NAME} -Wl,--whole-archive cpp_android_spec -Wl,--no-whole-archive)
 endif()
 
+set_target_properties(${APP_NAME} PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    target_compile_options(${APP_NAME} PRIVATE -fsigned-char)
+endif()
+if(IOS)
+    target_link_libraries(${APP_NAME} "-framework UserNotifications" "-framework AVFoundation" "-lsqlite3")
+endif()
 target_link_libraries(${APP_NAME} cocos2d)
 target_include_directories(${APP_NAME}
         PRIVATE Classes
@@ -140,6 +143,7 @@ target_include_directories(${APP_NAME}
 
 # mark app resources
 add_custom_target(approved_runtime_assets
+    COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/content/build_pack.py"
     COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/assets/runtime_assets.py"
         stage --output "${GAME_RES_FOLDER}" --prune)
 add_dependencies(${APP_NAME} approved_runtime_assets)
@@ -151,10 +155,15 @@ if(APPLE)
                               MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/proj.ios_mac/mac/Info.plist"
                               )
     elseif(IOS)
-        cocos_pak_xcode(${APP_NAME} INFO_PLIST "iOSBundleInfo.plist.in")
+        cocos_pak_xcode(${APP_NAME} INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/proj.ios_mac/ios/Info.plist")
+        set_xcode_property(${APP_NAME} MARKETING_VERSION "0.1.7")
+        set_xcode_property(${APP_NAME} IPHONEOS_DEPLOYMENT_TARGET "15.0")
         set_xcode_property(${APP_NAME} ASSETCATALOG_COMPILER_APPICON_NAME "AppIcon")
         set_xcode_property(${APP_NAME} DEVELOPMENT_TEAM "")
         set_xcode_property(${APP_NAME} CODE_SIGN_IDENTITY "iPhone Developer")
+        add_custom_command(TARGET ${APP_NAME} POST_BUILD
+            COMMAND "${PYTHON_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/ios/stage_bundle.py"
+                --skip-pack --bundle "$<TARGET_FILE_DIR:${APP_NAME}>")
     endif()
 elseif(WINDOWS)
     cocos_copy_target_dll(${APP_NAME})
