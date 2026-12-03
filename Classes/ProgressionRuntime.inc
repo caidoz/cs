@@ -10,6 +10,7 @@
 namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
 int monthlyCatalogOffset=0;
+int catalogReturnY=0,catalogReturnLimit=0;
 constexpr int SupplyHeight=388;
 const char* passNames[]={u8"약탈 돌파 패스",u8"약탈단 모집 패스",u8"보복 토벌 패스"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
@@ -186,11 +187,18 @@ void ProgressionBossWin(){
 void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&&view<3)||view==7;}
 void ProgressionOpen(int view){
+ if(ProgressionUi::view<0&&view>=0){ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
  ProgressionUi::view=std::max(-1,std::min(11,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
  if(view==6)ProgressionUi::gridPreviewLevel=std::min(4,ProgressionGridLevel()+1);
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
+}
+bool ProgressionBack(){
+ if(ProgressionUi::view<0)return false;
+ ProgressionOpen(-1);
+ scY[MENU_SHOP]=ProgressionUi::catalogReturnY;scT[MENU_SHOP]=ProgressionUi::catalogReturnLimit;
+ return true;
 }
 void ProgressionDraw(){
  using namespace ProgressionUi;refresh(); // ShopDraw already registered the page's back button.
@@ -245,7 +253,7 @@ void ProgressionDraw(){
 bool ProgressionTouch(int cmd){
  using namespace ProgressionUi;if(cmd<TOUCH_FUNC_PROGRESSION||cmd>TOUCH_FUNC_PROGRESSION_END)return false;
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
- if(n==0){const bool monthly=view==10||view==11;ProgressionOpen(-1);if(monthly)scY[MENU_SHOP]=monthlyCatalogOffset;return true;}
+ if(n==0){ProgressionBack();return true;}
  if(n==130||n==131){monthlyCatalogOffset=scY[MENU_SHOP];ProgressionOpen(10+n-130);return true;}
  if(n>=150&&n<154){ProgressionOpen(6);gridPreviewLevel=n-149;return true;}
  if(view==6&&n>=140&&n<144){gridPreviewLevel=n-139;return true;}

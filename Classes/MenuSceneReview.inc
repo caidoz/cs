@@ -1,6 +1,24 @@
 #include "ProgressionEconomy.h"
 namespace ProgressionUi {bool dailyChest(bool reveal);}
 static bool MenuSceneReview(const char* path){
+ if(getenv("CS_SHOP_BACK_REVIEW")){
+  static int tick=0,depth=0;static bool pending=false;if(pending)return true;++tick;
+  if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
+  if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+  if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+1);PlayKey(PLAYER);systemKey=0;scY[MENU_SHOP]=80;depth=popUpCnt;}
+  if(tick==50||tick==90||tick==130)CastleReviewClick(TOUCH_FUNC_PROGRESSION+10);
+  if(tick==70){CastleReviewClick(TOUCH_FUNC_POPUP_CLOSE);PlayKey(PLAYER);systemKey=0;}
+  if(tick==110){systemKey=AVK_CLR;PlayKey(PLAYER);systemKey=0;}
+  if(tick==150)CastleReviewClick(TOUCH_FUNC_PROGRESSION);
+  if(tick==78||tick==118||tick==158){
+   bool packages=false;for(int i=0;i<touchIndex;++i)packages|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+10;
+   CastleReviewTrace(popUpCnt==depth&&curMenu==MENU_SHOP&&scY[MENU_SHOP]==80&&packages?"PASS back restores package catalog and scroll":"FAIL shop back navigation");
+   pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS shop back capture":"FAIL shop back capture");},std::string(path)+"back-"+std::to_string(tick)+".png");
+  }
+  if(tick==170){CastleReviewClick(TOUCH_FUNC_POPUP_CLOSE);PlayKey(PLAYER);systemKey=0;}
+  if(tick==180){CastleReviewTrace(popUpCnt==depth-1?"PASS catalog back exits shop":"FAIL catalog exit");CastleReviewTrace("DONE shop back review");}
+  return true;
+ }
  if(getenv("CS_GRID_OFFER_REVIEW")){
   static int tick=0;static bool pending=false;if(pending)return true;++tick;
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);robin.coin=3000;robin.progression[Progression::Grid]=0;robin.progressionOwned[6]=0;}

@@ -13003,6 +13003,9 @@ void GameOverDraw(int x, int y, float zoom)
 
 void ClosePopUp(void)
 {
+ if(menuDepth==0&&popUpCnt>0&&popUp[popUpCnt-1].type==MENU_SHOP&&ProgressionBack()){
+  PlayMusic(M_CLOSEWINDOW);return;
+ }
  if(popUpCnt>0)PlayMusic(M_CLOSEWINDOW);
 	//it = &ao[PLAYER].equip[EQUIP_WEAPON];
 			//collectionIdx = GetCollectionIdx(it->type, it->detail, it->grade);
