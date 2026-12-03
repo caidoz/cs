@@ -37,10 +37,10 @@ static void refresh(){
   if(part!=CastleRepair::Turret&&part>=CastleMenuModel::ActualRoomCount(c))continue;
   const int lv=part==CastleRepair::Turret?CastleMenuModel::TurretLevel(p,c):CastleMenuModel::ActualRoomLevel(p,c,part);
   if(CastleRepair::damaged(repair,part))state.parts[part]=!busy&&robin.gold>=CastleRepair::price(repair,part,lv);
-  else state.parts[part]=lv<5&&CastleUpgradeMaterialsReady(c,part,lv)&&robin.gold>=(part==CastleRepair::Turret?CastleMenuModel::UpgradeCost(c,lv,false):CastleMenuModel::ActualRoomCost(c,lv));
+  else state.parts[part]=!CastleConstructionBusy()&&lv<5&&CastleUpgradeMaterialsReady(c,part,lv)&&robin.gold>=(part==CastleRepair::Turret?CastleMenuModel::UpgradeCost(c,lv,false):CastleMenuModel::ActualRoomCost(c,lv));
   state.castle|=state.parts[part];
  }
- state.expand=!conflict&&c+1<CastleMenuModel::VisualCount&&CastleRepair::healthy(repair)&&CastleMenuModel::ActualRoomsReady(p,c)&&robin.gold>=CastleMenuModel::GoldPrice(c+1);
+ state.expand=!CastleConstructionBusy()&&!conflict&&c+1<CastleMenuModel::VisualCount&&CastleRepair::healthy(repair)&&CastleMenuModel::ActualRoomsReady(p,c)&&robin.gold>=CastleMenuModel::GoldPrice(c+1);
  const long long now=MC_knlCurrentTimeStamp(),stamp=robin.castleIncomeTs;
  state.income=now>stamp&&stamp>0&&robin.gold<GOLD_MAX&&std::min(CastleIncomeCap(),CastleIncomePerHour()*std::min<long long>(INCOME_MAX_SEC,now-stamp)/3600)>0;
  state.castle|=state.expand||state.income;

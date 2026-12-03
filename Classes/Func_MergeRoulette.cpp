@@ -1,6 +1,7 @@
 #include "RetroUiLayout.h"
 #include "RaisedButtonStyle.h"
 #include "Core.h"
+#include "EncounterLoot.h"
 #include "RaidRegionScenery.h"
 #include "CoreClass.h"
 #include "TitleLobbyMotion.h"
@@ -2153,6 +2154,7 @@ void drawWorld(const Layout& l,bool combat) {
     const float savedMotionX=uiSceneMotionX;
     if(titleCampOnly){const Box approach=portraitCastleBox(l);uiSceneMotionX=-(approach.x+approach.w+20*l.scale)*(1.f-TitleEntranceEase(0.f,2.4f));}
     drawCastleHull(l,combat);uiSceneMotionX=savedMotionX;
+    if(combat&&CastleConstructionBusy())label(CastleConstructionLabel(),130*s,DY-112*s,.42f,0xFFD775);
     if(nativeTitleBodyOnly)return;
     if(!combat){drawPortraitLobbyCamp(l);
         if(!titleCampOnly)drawCastleCannon(l,std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage)),siegeActive);
@@ -2677,7 +2679,7 @@ void finishCombatTurn() {
     const long long accountExpBefore=AccountLevel::normalizedTotal(robin.lv,robin.exps);
     bool killed=run.enemyHp==0;
     const bool lessonKill=killed&&!siegeActive&&!defenseOn()&&CastleTutorialLive()&&gCastleTutorialStep>=CastleTutorial::Attack&&gCastleTutorialStep<CastleTutorial::Done;
-    const int defeatedStage=run.stage;
+    const int defeatedStage=run.stage,defeatedWave=run.wave;
     const bool stageClear=killed&&!siegeActive&&run.wave==WavesPerStage-1;
     const bool field=fieldCombat(),fed=run.fieldFed(),fell=fieldFx.fell;
     long long overkill=field?0:std::max(0LL,run.damageDone-run.enemyMax);
@@ -2706,12 +2708,12 @@ void finishCombatTurn() {
         // Every normal encounter ends in a committed chest; no menu-bound flight.
         std::vector<RewardPopup::Entry> rewards;
         const bool encounterChest=!defenseOn()||stageClear;
-        const int chest=SelectCastleRewardBox(defeatedStage);
+        const int chest=BOX_REWARD0+EncounterLoot::skin(defeatedWave);
         if(encounterChest){
             const long long gold=run.reward+BalancePacing::encounterGold(defeatedStage);run.reward=0;
             if(gold>0){GetItem(ITEM_GOLD,0,0,0,gold,false);RewardPopup::Entry g;g.type=ITEM_GOLD;g.count=gold;rewards.push_back(g);}
             if(!review||getenv("CS_TUTORIAL_REVIEW")||getenv("CS_FINAL_BOSS_REWARD_REVIEW")){
-                if(GenerateEncounterBoxReward(chest)&&GrantChestItems(boxCardItem[0],boxCardItemCnt[0])){
+                if(GenerateEncounterBoxReward(chest,defeatedStage,defeatedWave)&&GrantChestItems(boxCardItem[0],boxCardItemCnt[0])){
                     for(int n=0;n<boxCardItemCnt[0];++n){const auto& it=boxCardItem[0][n];RewardPopup::Entry e;e.type=it.type;e.detail=it.detail;e.grade=it.grade;e.lv=it.lv;e.count=it.count;rewards.push_back(e);}
                 }
             }
@@ -4891,7 +4893,11 @@ void drawDepartureBattleUi(float age){
  drawPortraitStats({(int)(24*s),l.arenaBottom,DX/2-(int)(32*s),l.plateH},stats.weapon,stats.heroArmor,stats.heroHealth,stats.heroHealth);
  uiSceneMotionY=0;
 }
+#include "CastleCompletionScene.inc"
+#include "CastleCompletionReview.inc"
+bool CastleConstructionPresentationActive(){return CastleCompletionScene::open();}
 bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
+    if(!backdropOnly&&CastleCompletionScene::draw())return true;
     cocos2d::Director::getInstance()->setDisplayStats(false);
     if(!backdropOnly&&RailStoryIntroDraw()){mustRefresh=true;++frame;return true;}
     drawnPortraitGridTiles=0;
@@ -4964,6 +4970,7 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
     uiSceneMotionY=0;
     if(arriving){ResetRectPoint();mustRefresh=true;++frame;return true;}
     CastleVault::drawFlights();   //걷은 재화가 띠·메뉴로 날아간다. 도착점 위에 그린다
+    CastleConstructionDrawStatus(116*l.scale,DY-105*l.scale,DX-198*l.scale);
     LiveOpsUi::Draw();
     MergeTutorialDrawLobbyHints();   //튜토리얼 뒤 처음 쓸 수 있게 된 것에 손가락 한 번
     //원정 보상창은 로비 위에 덮인다. 떠 있는 동안 로비의 터치 영역은 지운다.
@@ -5805,6 +5812,7 @@ void writePlacementDiagnostic(const Layout& l,const Block& source,bool fromTray,
  out<<"---\r\n";
 }
 bool MergeRouletteTouch(int phase,int id,float x,float y) {
+    if(CastleCompletionScene::touch(phase,id,x,y))return true;
     if(drawHandle==MD_GACHA&&RewardPopup::open())return RewardPopup::touch(x,y,phase,id);
     if(!active&&drawHandle==MD_LOBBY&&phase==0)MergeTutorial::dismissHint();   //로비 힌트는 아무 데나 누르면 걷힌다(입력은 그대로)
     if(!MergeTutorial::live()&&LiveOpsUi::Touch(phase,id,x,y))return true;   //튜토리얼 중에는 이벤트·패키지 줄을 잠근다

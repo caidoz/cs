@@ -25,6 +25,7 @@ static bool MaterialEconomyReview(const char* path){
   bool ok=robin.gold==gold&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==0;
   const auto a=CastleUpgradeMaterial(0,0,0,0),b=CastleUpgradeMaterial(0,0,0,1);fund(a);fund(b);
   CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  ok=ok&&CastleConstructionBusy()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==0;{auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp();job.started=job.until-CastleConstruction::seconds(job.kind,job.castle,job.level);CastleConstructionUpdate();CastleConstructionAcknowledge();}
   ok=ok&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==1&&robin.gold==gold-CastleMenuModel::ActualRoomCost(0,0)&&GetItemCount(a.type,a.detail,0)==0&&GetItemCount(b.type,b.detail,0)==0;
   CastleReviewTrace(ok?"PASS room upgrade requires gold and materials without double spend":"FAIL room materials");
   for(int f=0;f<4;++f)GetItem(MaterialFamilyType(f),1,0,0,1000,false);
@@ -34,8 +35,10 @@ static bool MaterialEconomyReview(const char* path){
  if(tick==60){
   const auto a=CastleUpgradeMaterial(0,CastleRepair::Turret,0,0),b=CastleUpgradeMaterial(0,CastleRepair::Turret,0,1);const int before=GetItemCount(a.type,a.detail,0),second=GetItemCount(b.type,b.detail,0);const auto gold=robin.gold;
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  const bool pendingTurret=CastleConstructionBusy()&&CastleMenuModel::TurretLevel(robin.castleProgress,0)==0;
+  {auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp();job.started=job.until-CastleConstruction::seconds(job.kind,job.castle,job.level);CastleConstructionUpdate();CastleConstructionAcknowledge();}
   const bool ok=CastleMenuModel::TurretLevel(robin.castleProgress,0)==1&&GetItemCount(a.type,a.detail,0)==before-a.count&&GetItemCount(b.type,b.detail,0)==second-b.count&&robin.gold==gold-CastleMenuModel::UpgradeCost(0,0,false);
-  CastleReviewTrace(ok?"PASS turret material and gold debit once":"FAIL turret materials");
+  CastleReviewTrace(ok&&pendingTurret?"PASS turret material and gold debit once":"FAIL turret materials");
  }
  if(tick==70){
   clear();const auto now=MC_knlCurrentTimeStamp();robin.gold=0;robin.castleIncomeTs=now-30;robin.castleRepair.materialIncomeTs=now-601;

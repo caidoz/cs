@@ -4157,6 +4157,8 @@ void LoadGame(void)
 	int i;
 
 	InitGame();
+	// Old raw saves end before appended construction fields.
+	memset(saveMem,0,sizeof(ROBINDATA));
 
 	//원본 세이브파일 읽어오기
 #ifdef CRYPT

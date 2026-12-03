@@ -20,6 +20,7 @@
 #include "Def.h"
 #include "CastleMenuModel.h"
 #include "CastleRepairModel.h"
+#include "CastleConstructionModel.h"
 #include "Data/CastlePartData.h"	//성 파츠 표(castlePartLv 가 쓴다)
 #include "ui/UIWebView.h"
 #include <vector>
@@ -774,6 +775,7 @@ typedef struct _robin {
 	int railStoryRoomLevel=0;
 	int heroFragments[3]={};
 	int heroFragmentVersion=0;
+ CastleConstruction::State castleConstruction;
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -869,7 +871,8 @@ typedef struct _robin {
 			railStoryGear,
 			railStoryRoomLevel,
 			heroFragments,
-			heroFragmentVersion
+			heroFragmentVersion,
+            castleConstruction
 		);
 	}
 } ROBINDATA;

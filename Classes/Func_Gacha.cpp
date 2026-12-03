@@ -4,6 +4,7 @@
 #include "Text.h"
 #include "Data.h"
 #include "Config/ShopConfig.h"
+#include "EncounterLoot.h"
 #include <algorithm>
 #include <vector>
 
@@ -1677,13 +1678,43 @@ int StageClearWeaponDetail(int type,int castleIndex){
  for(int d=0;d<itemStartCnt[type+1]-itemStartCnt[type];++d)if(GetItemStar(type,d,0)==star)choices.push_back(d);
  return choices.empty()?0:choices[Random((int)choices.size())];
 }
-bool GenerateEncounterBoxReward(int detail){
- if(!GenerateCastleBoxReward(detail))return false;
- // Legacy boxes refill the old per-attack heart pool. Encounter energy is now
- // local to Run; ordinary kills must never refund the account's entry energy.
- int write=0;for(int i=0;i<boxCardItemCnt[0];++i)
-  if(boxCardItem[0][i].type!=ITEM_HEART&&boxCardItem[0][i].type!=ITEM_GOLD)boxCardItem[0][write++]=boxCardItem[0][i];
- boxCardItemCnt[0]=write;return true;
+bool GenerateEncounterBoxReward(int detail,int castle,int wave){
+ (void)detail;castle=EncounterLoot::stage(castle<0?robin.castle:castle);wave=wave<0?robin.curWaveIdx:wave;
+ memset(boxCardItem[0],0,sizeof(boxCardItem[0]));boxCardItemCnt[0]=0;
+ for(int n=0;n<EncounterLoot::cards(wave);++n){
+  ITEM it={};it.lv=1;it.count=1;
+  const int category=EncounterLoot::category(Random(100));
+  if(category==2){it.type=MaterialFamilyType(Random(4));it.detail=0;it.count=1+Random(1+castle/7);}
+  else{
+   const int slot=Random(6);it.type=category==1?ITEM_CREW:slot==0?curHero:3+(slot-1)*3+curHero;
+   const int star=EncounterLoot::star(castle,Random(100));std::vector<int> choices;
+   const int total=it.type==ITEM_CREW?gTotalCrew:itemStartCnt[it.type+1]-itemStartCnt[it.type];
+   for(int d=0;d<total;++d)if(GetItemStar(it.type,d,0)==star&&(it.type!=ITEM_CREW||MergeCrewAvailable(d)))choices.push_back(d);
+   // A class with no card at this rarity falls back down, never upgrades the roll.
+   for(int lower=star-1;choices.empty()&&lower>=1;--lower)for(int d=0;d<total;++d)
+    if(GetItemStar(it.type,d,0)==lower&&(it.type!=ITEM_CREW||MergeCrewAvailable(d)))choices.push_back(d);
+   if(choices.empty()){it.type=ITEM_IRON;it.detail=0;}else it.detail=choices[Random((int)choices.size())];
+  }
+  boxCardItem[0][boxCardItemCnt[0]++]=it;
+ }
+ CheckNewBoxReward(boxCardItemCnt[0]);return boxCardItemCnt[0]>0;
+}
+bool EncounterLootNativeReview(){
+ const int oldHero=curHero;const auto gold=robin.gold,energy=robin.heart;bool ok=true;
+ for(int h=0;h<3;++h){curHero=h;
+  for(int c=0;c<19;++c)for(int wave=0;wave<15;++wave)for(int n=0;n<12;++n){
+   ok=ok&&GenerateEncounterBoxReward(BOX_REWARD0,c,wave)&&boxCardItemCnt[0]==EncounterLoot::cards(wave);
+   for(int k=0;k<boxCardItemCnt[0];++k){const auto& it=boxCardItem[0][k];
+    const bool gear=it.type>=ITEM_SWORD&&it.type<=ITEM_BOOTS,crew=it.type==ITEM_CREW;
+    const bool material=it.type==ITEM_IRON||it.type==ITEM_LEATHER||it.type==ITEM_CLOTH||it.type==ITEM_WOOD;
+    ok=ok&&(gear||crew||material)&&it.lv==1&&it.count>=1;
+    if(gear||crew)ok=ok&&GetItemStar(it.type,it.detail,it.grade)>=1&&GetItemStar(it.type,it.detail,it.grade)<=4&&it.count==1;
+    if(gear)ok=ok&&it.type%3==h;
+    if(material)ok=ok&&it.detail==0&&it.count<=3;
+   }
+  }
+ }
+ curHero=oldHero;return ok&&robin.gold==gold&&robin.heart==energy;
 }
 bool GrantChestItems(const ITEM* items,int count){
  if(!items||count<1)return false;

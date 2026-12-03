@@ -120,9 +120,9 @@ inline void Migrate(Progress& p,int current,const int* oldLevels) {
  p.version=4;
 }
 //---- 성 획득 조건 (고칠 곳은 여기) ----
-// Expansion uses completed rooms/turret and gold only. Existing saves do not
-// carry a construction timer: expansion completes immediately on confirmation.
-inline int ExpansionSeconds(int){return 0;}
+// Advance is the atomic model commit. Runtime pays once and delays this commit
+// until its separately persisted construction receipt reaches completion.
+inline int ExpansionSeconds(int next){return std::min(21600,300*next*next);}
 inline bool Advance(Progress& p,int current,long long& gold,int cleared){
  (void)cleared;
  const int next=current+1;if(current!=Current(p)||next>=VisualCount)return false;

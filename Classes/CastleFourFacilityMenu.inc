@@ -24,7 +24,7 @@ static void UpgradeBlock(int c,int index,int x,int top,int width,bool preview){
  const bool owned=CastleMenuModel::Owned(robin.castleProgress,c);
  const int price=CastleMenuModel::UpgradeCost(c,level,!turret);
  const bool damaged=c==robin.castle&&CastleRepair::damaged(robin.castleRepair,CastleRepair::Turret);
- const bool ready=c==robin.castle&&owned&&!damaged&&level<5&&CastleUpgradeMaterialsReady(c,turret?CastleRepair::Turret:room,level)&&robin.gold>=price&&!SaveConflict();
+ const bool ready=!CastleConstructionBusy()&&c==robin.castle&&owned&&!damaged&&level<5&&CastleUpgradeMaterialsReady(c,turret?CastleRepair::Turret:room,level)&&robin.gold>=price&&!SaveConflict();
  DrawRenewalPanel(x,top,width,h,0x182D38,0x90ADB8);
  const char* name=turret?CastleFacilities::TurretName(c):CastleFacilities::Rooms[Min(9,c)][room].name;
  Text(name,x+16,top-12,width-32,Min(.8f,(width-32)/Max(1.f,StringWidth(name,1.f))),0xFFE5A0);
@@ -79,7 +79,7 @@ void CastleMenuNewDraw(){
  if(!castleModal)GameDetailEntry(DetailCastle,c,left+width-140,y-40,136,36);
  const bool grow=c==robin.castle&&c+1<CastleMenuModel::VisualCount;
  if(grow||!owned){
-  const bool ready=CastleMenuModel::Unlocked(p,robin.castle+1)&&CastleRepair::healthy(robin.castleRepair);
+  const bool ready=!CastleConstructionBusy()&&CastleMenuModel::Unlocked(p,robin.castle+1)&&CastleRepair::healthy(robin.castleRepair);
   int done=CastleMenuModel::TurretLevel(p,c)>=5?1:0;
   const int parts=CastleMenuModel::ActualRoomCount(c);
   for(int r=0;r<parts;++r)if(CastleMenuModel::ActualRoomLevel(p,c,r)>=5)++done;
@@ -135,9 +135,10 @@ void CastleMenuNewDraw(){
    else if(room==0)snprintf(s,sizeof(s),"생산 저장 한도 +%d%% > +%d%%",castleUpgradeLevel*50,(castleUpgradeLevel+1)*50);
    else snprintf(s,sizeof(s),room<0?"선택한 성의 지원 포격에 적용":"히어로에게 적용 · 모든 성에서 단계 유지");
    Text(s,dialog.x+160,mt-150,dialog.w-184,.62f);
+   snprintf(s,sizeof(s),"강화 시간 · %d초",CastleConstruction::seconds(actual?CastleConstruction::Room:CastleConstruction::Turret,c,castleUpgradeLevel));CastleLabel(s,DX/2,mt-204,dialog.w-48,.65f);
   }else{
    MergeRouletteOriginalPreview(nextCastle,dialog.x+24,mt-94,dialog.w-48,Max(80,dialog.h-310),true);
-   CastleLabel("증축 시간 · 즉시 완료",DX/2,mt-dialog.h+210,dialog.w-48,.68f);
+   snprintf(s,sizeof(s),"증축 시간 · %d분",CastleConstruction::seconds(CastleConstruction::Expansion,robin.castle,0)/60);CastleLabel(s,DX/2,mt-dialog.h+210,dialog.w-48,.68f);
    if(!CastleMenuModel::Unlocked(p,nextCastle))
     Condition("모든 방과 포탑을 최대로 강화해야 증축할 수 있습니다.",dialog.x+24,mt-dialog.h+180,dialog.w-48,false);
    else if(!CastleRepair::healthy(robin.castleRepair))Condition("손상된 파츠 수리를 완료해야 증축할 수 있습니다.",dialog.x+24,mt-dialog.h+180,dialog.w-48,false);
@@ -145,10 +146,11 @@ void CastleMenuNewDraw(){
   snprintf(s,sizeof(s),"필요 골드 %d · 보유 %lld",castleUpgradePrice,robin.gold);
   CastleLabel(s,DX/2,mt-dialog.h+148,DX-80,.68f);
   const int bx=dialog.x+24,bw=(dialog.w-60)/3;
-  Button("취소",bx,mt-dialog.h+88,bw,48,TOUCH_FUNC_CASTLE_NEW_CANCEL);
+  Button("X",dialog.x+dialog.w-52,mt-6,46,46,TOUCH_FUNC_CASTLE_NEW_CANCEL);
   if(upgrade)for(int m=0;m<2;++m)DrawUpgradeMaterialCost(CastleUpgradeMaterial(c,actual?room:room<0?CastleRepair::Turret:room,castleUpgradeLevel,m),dialog.x+24+m*(dialog.w-48)/2,mt-dialog.h+192,(dialog.w-60)/2,30);
-  const bool enough=(!upgrade||CastleUpgradeMaterialsReady(c,actual?room:room<0?CastleRepair::Turret:room,castleUpgradeLevel))&&robin.gold>=castleUpgradePrice&&!SaveConflict()&&(repair?!CastleRepairBusy()&&CastleRepair::damaged(robin.castleRepair,castleUpgradePart):upgrade||CastleMenuModel::Unlocked(p,nextCastle)&&CastleRepair::healthy(robin.castleRepair));
-  UpgradeAction(repair?"수리 시작":upgrade?"강화 확정":"업그레이드 확정",bx+bw+12,mt-dialog.h+88,dialog.w-48-bw-12,TOUCH_FUNC_CASTLE_NEW_CONFIRM,enough);
+  const bool enough=(repair||!CastleConstructionBusy())&&(!upgrade||CastleUpgradeMaterialsReady(c,actual?room:room<0?CastleRepair::Turret:room,castleUpgradeLevel))&&robin.gold>=castleUpgradePrice&&!SaveConflict()&&(repair?!CastleRepairBusy()&&CastleRepair::damaged(robin.castleRepair,castleUpgradePart):upgrade||CastleMenuModel::Unlocked(p,nextCastle)&&CastleRepair::healthy(robin.castleRepair));
+  UpgradeAction(repair?"수리 시작":upgrade?"강화 확정":"업그레이드 확정",bx,mt-dialog.h+88,dialog.w-48,TOUCH_FUNC_CASTLE_NEW_CONFIRM,enough);
  }
+ if(!castleModal)CastleConstructionDrawStatus(20,BodyBottom()+46,DX-56);
  CastleMenuToast(1.f);
 }

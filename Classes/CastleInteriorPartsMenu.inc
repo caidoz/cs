@@ -45,7 +45,7 @@ static void InteriorGallery(int c,int x,int top,int width){
   snprintf(label,sizeof(label),"+%d%% > +%d%%",CastleRoomGrowth::Value(c,r,level),CastleRoomGrowth::Value(c,r,next));
   if(damaged)snprintf(label,sizeof(label),"손상 %d%% · 기능 %d%%",robin.castleRepair.damage[r],100-robin.castleRepair.damage[r]/2);
   CastleLabel(label,px+cw/2,pt-192,cw-16,.64f);
-  const bool ready=preview||(c==robin.castle&&CastleMenuModel::Owned(robin.castleProgress,c)&&level<5&&CastleUpgradeMaterialsReady(c,r,level)&&robin.gold>=cost&&!SaveConflict());
+  const bool ready=preview||(!CastleConstructionBusy()&&c==robin.castle&&CastleMenuModel::Owned(robin.castleProgress,c)&&level<5&&CastleUpgradeMaterialsReady(c,r,level)&&robin.gold>=cost&&!SaveConflict());
   if(preview)snprintf(label,sizeof(label),u8"\ubb34\ub8cc \ub2e8\uacc4 \ube44\uad50");
   else if(c!=robin.castle)snprintf(label,sizeof(label),u8"\uc131 \ubbf8\ub9ac\ubcf4\uae30");
   else if(level>=5)snprintf(label,sizeof(label),"MAX");
@@ -58,7 +58,7 @@ static void InteriorGallery(int c,int x,int top,int width){
    action.amount=CastleRepair::price(robin.castleRepair,r,level);action.fill=0xDDA623;action.command=1900000200+r;action.enabled=!CastleRepairBusy()&&robin.gold>=action.amount&&!SaveConflict();
    DrawUiActionButton(px+10,pt-274,cw-20,48,action);
   }else if(!preview&&level<5&&c==robin.castle){
-   UiAction::Button action;action.content=UiAction::IconText;action.title="강화";action.resource=UiAction::GoldResource;
+   UiAction::Button action;action.content=UiAction::IconText;action.title=CastleConstructionBusy()?"공사 중":"강화";action.resource=UiAction::GoldResource;
    action.primary.image=ICON_GOLD;action.amount=cost;action.fill=0x72BB27;action.enabled=ready;
    action.command=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r;action.sizeRole=UiAction::StandardSize;
    DrawUiActionButton(px+10,pt-274,cw-20,48,action);

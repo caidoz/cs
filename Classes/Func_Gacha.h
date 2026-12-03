@@ -298,7 +298,8 @@ int SelectCastleRewardBox(
 	int castleIndex);
 bool GenerateCastleBoxReward(
 	int boxDetail);
-bool GenerateEncounterBoxReward(int boxDetail);
+bool GenerateEncounterBoxReward(int boxDetail,int castle=-1,int wave=-1);
+bool EncounterLootNativeReview();
 int StageClearWeaponDetail(int type,int castleIndex);
 //인터랙티브 전투 튜토리얼: 이번 상자가 시나리오상 몇 번째인지(0~2), 아니면 -1
 int GetTutorialGachaBoxIndex(void);

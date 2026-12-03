@@ -92,6 +92,7 @@ bool RailStoryNativeReview(const char* directory){
  }
  if(RailStoryModel::intro(step))return true; // Hidden opening controls advance by narration time.
  if(dialogue){if(!tap(1900000600))trace("FAIL dialogue next input");wait=0;return true;}
+ if(step==RailStoryModel::CastleConfirm&&CastleConstructionBusy())return true;
  const int command=RailStory::target();Box box;if(!command||!RailStory::find(command,&box)){
   if(wait>240){trace("FAIL story target absent");done=true;}return true;}
  const int before=robin.railStory;const auto gold=robin.gold;

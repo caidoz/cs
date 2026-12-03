@@ -15,7 +15,7 @@ cl /nologo /EHsc /std:c++14 /utf-8 tools\balance\tests.cpp /Fo:output\balance\te
 if not "!errorlevel!"=="0" exit /b 1
 output\balance\tests.exe
 if not "!errorlevel!"=="0" exit /b 1
-for %%S in (tools\raid\test_boss_raid.cpp tools\items\test_material_economy.cpp tools\castles\room_growth_tests.cpp tools\castles\test_castle_growth.cpp tools\crew\test_ally_balance.cpp) do (
+for %%S in (tools\raid\test_boss_raid.cpp tools\items\test_material_economy.cpp tools\castles\room_growth_tests.cpp tools\castles\test_castle_growth.cpp tools\castles\test_construction_loot.cpp tools\crew\test_ally_balance.cpp) do (
  cl /nologo /EHsc /std:c++14 /utf-8 %%S /Fo:output\balance\%%~nS.obj /Fe:output\balance\%%~nS.exe
  if not "!errorlevel!"=="0" exit /b 1
  output\balance\%%~nS.exe

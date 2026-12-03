@@ -287,3 +287,15 @@ bool ProgressionRecommendationReview(int choice);
 bool ProgressionAttendanceReview(bool prepare);
 void ProgressionReviewPassFixtures();
 bool ProgressionPassReviewChecks(bool bottom);
+
+// Persistent, paid-once construction queue. Presentation never advances combat clocks.
+bool CastleConstructionBusy();
+bool CastleConstructionPresentationActive();
+void CastleConstructionUpdate();
+bool CastleConstructionCommit();
+void CastleConstructionAcknowledge();
+const char* CastleConstructionLabel();
+void CastleConstructionDrawStatus(int x,int top,int width);
+void CastleConstructionDrawCompletedPart(int x,int top,int width,int height);
+bool CastleConstructionTransactionReview();
+bool CastleConstructionReviewPrepare(int kind,int castle,bool committed);

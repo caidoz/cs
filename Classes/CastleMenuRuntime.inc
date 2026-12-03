@@ -20,6 +20,7 @@ void CastleSaveChanges() {
     gMobileCastleVisual=robin.castle;
     robin.maxInven=(unsigned short)GetMaxInven();
     for(int i=ROBIN;i<TOTALPLAYER;++i) RefreshStat(&ao[i]);
+    UiAttentionInvalidate();
     SaveGame(); PlayMusic(M_COIN);
 }
 }
@@ -81,7 +82,10 @@ bool CastleSelectDeparture(int c){
  CastleProgressEnsure();return c==robin.castle; // A grown castle cannot be switched back to a prior stage.
 }
 
+#include "CastleConstructionRuntime.inc"
+
 bool CastleMenuCommand(int func) {
+    if(CastleConstructionBusy()&&((func==TOUCH_FUNC_CASTLE_NEW_CONFIRM&&castleModal!=5)||func==TOUCH_FUNC_CASTLE_NEW_UPGRADE||func==TOUCH_FUNC_CASTLE_NEW_SELECT||func==TOUCH_FUNC_CASTLE_NEW_BUY||func==TOUCH_FUNC_CASTLE_NEW_BUY_GOLD||(func>=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE&&func<TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE_END)))return true;
     if(func>=1900000200&&func<1900000225){
         if(castleModal||castleBrowse!=robin.castle)return true;
         const int part=func-1900000200;const int level=part==CastleRepair::Turret?CastleMenuModel::TurretLevel(robin.castleProgress,robin.castle):CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,part);
@@ -132,9 +136,6 @@ bool CastleMenuCommand(int func) {
     if(func>=TOUCH_FUNC_CASTLE_NEW_ROW&&func<TOUCH_FUNC_CASTLE_NEW_ROW_END&&func!=TOUCH_FUNC_CASTLE_NEW_ROW+3)return true;
     if(func<TOUCH_FUNC_CASTLE_NEW_PREV||func>=TOUCH_FUNC_CASTLE_NEW_ROW_END) return false;
     CastleProgressEnsure(); auto& p=robin.castleProgress; int c=castleBrowse;
-    const long long oldGoldPerHour=CastleIncomePerHour();
-    const long long oldGoldCap=CastleIncomeCap();
-    const int oldEnergySeconds=CastleEnergyRecoverySeconds();
     if(castleModal&&func!=TOUCH_FUNC_CASTLE_NEW_CANCEL&&func!=TOUCH_FUNC_CASTLE_NEW_CONFIRM&&func!=TOUCH_FUNC_CASTLE_NEW_CONDITION) return true;
     castleMessage="";
     switch(func) {
@@ -161,9 +162,8 @@ bool CastleMenuCommand(int func) {
             if(!CastleRepair::damaged(robin.castleRepair,castleUpgradePart)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&c==castleUpgradeCastle&&c==robin.castle&&
                 CastleMenuModel::ActualRoomLevel(p,c,castleUpgradePart)==castleUpgradeLevel&&
                 CastleMenuModel::ActualRoomCost(c,castleUpgradeLevel)==castleUpgradePrice&&
-                CastleUpgradeMaterialsReady(c,castleUpgradePart,castleUpgradeLevel)&&CastleMenuModel::UpgradeActualRoom(p,c,castleUpgradePart,robin.gold)){
-                CastleSpendUpgradeMaterials(c,castleUpgradePart,castleUpgradeLevel);
-                CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges();castleMessage=u8"\ubc29 \uac15\ud654 \uc644\ub8cc";
+                CastleUpgradeMaterialsReady(c,castleUpgradePart,castleUpgradeLevel)&&CastleConstructionStart(CastleConstruction::Room,c,castleUpgradePart,castleUpgradeLevel,castleUpgradePrice)){
+                castleMessage=u8"방 강화 공사를 시작했습니다.";
             }else castleMessage=u8"\ub808\ubca8\uacfc \uc794\uc561\uc744 \ub2e4\uc2dc \ud655\uc778\ud574\uc8fc\uc138\uc694.";
         }
         else if(castleModal==2) {
@@ -171,14 +171,13 @@ bool CastleMenuCommand(int func) {
             if(!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&!CastleRepair::damaged(robin.castleRepair,CastleRepair::Turret)&&c==castleUpgradeCastle && (castleUpgradeIsRoom || castleRow==castleUpgradePart) &&
                (castleUpgradeIsRoom?CastleMenuModel::RoomLevel(p,c,castleUpgradePart):CastleMenuModel::TurretLevel(p,c))==castleUpgradeLevel &&
                CastleMenuModel::UpgradeCost(c,castleUpgradeLevel,castleUpgradeIsRoom)==castleUpgradePrice &&
-               CastleUpgradeMaterialsReady(c,castleUpgradeIsRoom?castleUpgradePart:CastleRepair::Turret,castleUpgradeLevel)&&CastleMenuModel::Upgrade(p,c,castleUpgradePart,castleUpgradeIsRoom,robin.gold)) {
-                CastleSpendUpgradeMaterials(c,castleUpgradeIsRoom?castleUpgradePart:CastleRepair::Turret,castleUpgradeLevel);
-                CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges();castleMessage="업그레이드 완료 · 저장 요청됨";
+               CastleUpgradeMaterialsReady(c,castleUpgradeIsRoom?castleUpgradePart:CastleRepair::Turret,castleUpgradeLevel)&&CastleConstructionStart(castleUpgradeIsRoom?CastleConstruction::Room:CastleConstruction::Turret,c,castleUpgradeIsRoom?castleUpgradePart:CastleRepair::Turret,castleUpgradeLevel,castleUpgradePrice)) {
+                castleMessage="포탑 강화 공사를 시작했습니다.";
             } else castleMessage="레벨 또는 골드가 변경되었습니다. 다시 확인해주세요.";
         }
         else if(castleModal==3) {
-            const bool bought=CastleRepair::healthy(robin.castleRepair)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&robin.castle==castleUpgradeCastle&&castleUpgradePrice==CastleMenuModel::GoldPrice(robin.castle+1)&&CastleMenuModel::Advance(p,robin.castle,robin.gold,robin.mergeStageCleared);
-            if(bought) { robin.castle=CastleMenuModel::Current(p);castleBrowse=robin.castle;castlePanY=0;scY[MENU_CASTLE]=0;gMobileCastleVisual=robin.castle;CastleProductionRebase(oldGoldPerHour,oldEnergySeconds,oldGoldCap);CastleSaveChanges(); castlePage=1; }
+            const bool bought=CastleRepair::healthy(robin.castleRepair)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)&&robin.castle==castleUpgradeCastle&&castleUpgradePrice==CastleMenuModel::GoldPrice(robin.castle+1)&&CastleConstructionStart(CastleConstruction::Expansion,robin.castle,0,0,castleUpgradePrice);
+            if(bought) { robin.castle=CastleMenuModel::Current(p);castleBrowse=robin.castle;castlePanY=0;scY[MENU_CASTLE]=0;gMobileCastleVisual=robin.castle;CastleSaveChanges(); castlePage=1; }
             else castleMessage="이전 성 보유 여부와 잔액을 확인해주세요.";
             castleModal=0;
         }
@@ -215,3 +214,11 @@ void CastleMenuToast(float u) {
 }
 }
 #include "CastleMenuFinal.inc"
+#include "CastleConstructionReview.inc"
+void CastleConstructionDrawCompletedPart(int x,int top,int width,int height){
+ if(!CastleConstructionBusy())return;const auto& j=robin.castleConstruction;
+ DrawUiPopupFrame(x,top,width,height);
+ if(j.kind==CastleConstruction::Room)CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(j.castle)+j.part,x+16,top-14,width-32,height-70);
+ else MergeRouletteCastleTurretPreview(j.castle,x+16,top-14,width-32,height-70);
+ char text[120];snprintf(text,sizeof(text),u8"Lv.%d → Lv.%d · 강화 완료",j.level,j.level+1);CastleLabel(text,x+width/2,top-height+40,width-24,.72f*DX/640.f);
+}

@@ -1209,7 +1209,7 @@ void Core::Run(float delta) {
 
 	TitleLoginStep(netBooted);
     UpdateGameBgm();
-	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();}
+	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();CastleConstructionUpdate();}
 	//결제를 한 칸 굴린다. 스토어 답을 받고, 못 보낸 영수증을 다시 보낸다.
 	//
 	//부팅 뒤에 둔다. 그 전에는 토큰이 없어서 보내봐야 거절당하고, 무엇보다

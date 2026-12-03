@@ -122,6 +122,7 @@ bool CastleMenuActualRoomReviewChecks(){
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CANCEL);ok=ok&&robin.gold==before&&castleModal==0;
   CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
   const auto charged=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  ok=ok&&CastleConstructionBusy()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,18,r)==0;{auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp();job.started=job.until-CastleConstruction::seconds(job.kind,job.castle,job.level);CastleConstructionUpdate();CastleConstructionAcknowledge();}
   ok=ok&&charged==before-CastleMenuModel::ActualRoomCost(18,0)&&robin.gold==charged&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,18,r)==1;
  }
  const auto before=robin.gold;
@@ -171,6 +172,7 @@ bool CastleMenuFinalReviewChecks(){
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
   const long long charged=robin.gold;
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  ok=ok&&CastleConstructionBusy()&&CastleVisualPartLevel(castleBrowse,i)==0;{auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp();job.started=job.until-CastleConstruction::seconds(job.kind,job.castle,job.level);CastleConstructionUpdate();CastleConstructionAcknowledge();}
   ok=ok && robin.gold==charged && charged==1000000-CastleMenuModel::UpgradeCost(castleBrowse,0,false)
    && CastleVisualPartLevel(castleBrowse,i)==1 && robin.coin==coin && scY[MENU_CASTLE]==savedScroll;
  }
