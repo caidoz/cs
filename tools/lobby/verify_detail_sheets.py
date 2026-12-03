@@ -1,4 +1,4 @@
-"""Capture the four live detail sheets, three modes and both information pages."""
+"""Capture companion stage details and verify real upgrades and safe previews."""
 import argparse
 import os
 from pathlib import Path
@@ -8,10 +8,10 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
-parser.add_argument('--exe', default='cs_mode_detail_sheets.exe')
+parser.add_argument('--exe', default='cs.companion-stage.exe')
 args = parser.parse_args()
 for height in (850, 1408):
-    dest = ROOT / 'output' / f'detail-sheets-{height}'
+    dest = ROOT / 'output' / f'companion-stage-{height}'
     dest.mkdir(parents=True, exist_ok=True)
     (dest / 'phases.log').write_text('')
     env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
@@ -44,9 +44,13 @@ for height in (850, 1408):
     for check in ('detail mode and page use native touch commands',
                   'detail actions stay inside shared dialog',
                   'detail mode selection preserves inventory', 'retro UI capture'):
-        assert trace.count('PASS '+check) == 24, trace
+        assert trace.count('PASS '+check) == (24 if check == 'retro UI capture' else 18), trace
+    assert trace.count('PASS companion single screen has no tab or scroll interception') == 6, trace
+    assert trace.count('PASS companion animation preserves inventory and combat scripts') == 6, trace
+    assert trace.count('PASS companion upgrade consumes exact cards and gold') == 2, trace
+    assert trace.count('PASS companion insufficient or maximum upgrade is blocked') == 4, trace
     assert trace.count('PASS detail entry opens and closes native overlay') == 2, trace
     for view in range(24):
         with Image.open(dest/f'retro-{view:02}.png') as image:
             assert image.size == (640, height)
-    print(f'PASS {height}: four details, three modes, two pages; real tab input, bounds and inventory', flush=True)
+    print(f'PASS {height}: companion stage, projectile and hero motion, exact upgrade costs and guards; other details unchanged', flush=True)

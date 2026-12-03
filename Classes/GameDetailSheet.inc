@@ -153,12 +153,14 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
 static void text(const std::string& str,int x,int y,int w,int h,int color=0xE6E1D2,float zoom=.72f){SetFontColor(color);FittedTextStrSolid(str.c_str(),x,y,w,h,zoom,LEFT,false);}
 }
 
+#include "CompanionDetailStage.inc"
 void GameDetailDraw(int k,ITEM* it,int who){
  using namespace DetailSheet;
  if((k==DetailCrew||k==DetailGear)&&!it)return;
  const long long key=it?(it->id?it->id:((long long)it->type*100000+it->detail)):who;
  if(kind!=k||identity!=key){kind=k;identity=key;page=mode=0;scroll=0;finger=-1;}
  subject=who;
+ if(k==DetailCrew){CompanionDetail::draw(it);return;}
  const auto r=RetroUi::Dialog(DX,DY);const float s=DX/640.f;
  const auto px=[&](float v){return (int)(v*s);};
  const int x=r.x+px(20),w=r.w-px(40),y=r.top;
@@ -259,8 +261,25 @@ void GameDetailReviewDraw(int view){
   ResetRectPoint();
  }
  ScreenDarken(SCREENDARKEN);menuDepth=1;curMenu=k==DetailCrew?MENU_CREW:MENU_COLLECTIONS;
+ if(k==DetailCrew&&last!=view){
+  menuItem=100;item->detail=0;item->lv=1;
+  if(p){for(int c=0;c<MergeTrees::CrewCount;++c){const int star=MergeTrees::Star(c),skill=crewData[c*CREWDATASIZE+CREWDATA_SKILL1+(star<=2?0:star<=4?1:2)];if(SkillKind(skill)==HEROSKILL||SkillKind(skill)==SUMMONHERO){item->detail=c;break;}}}
+  if(m==2)item->lv=GetCrewMaxLevel();
+  item->count=m==1?GetCrewUpgradeCost(item,0):0;robin.gold=100000000;
+ }
+ ITEM renderedBefore={};if(item)renderedBefore=*item;
+ const auto* motionBefore=skillMotion;const auto* startBefore=skillStartFrame;const auto* endBefore=skillClosingFrame;
  GameDetailDraw(k,item,k==DetailCastle?robin.castle:curHero);
  if(last!=view){
+  if(k==DetailCrew){
+   last=view;bool tabs=false;for(int n=0;n<touchIndex;++n)tabs=tabs||(touchRect[n][4]>=Mode&&touchRect[n][4]<Page+2);
+   DetailReviewTrace(!tabs&&!visible?"PASS companion single screen has no tab or scroll interception":"FAIL companion tabs");
+   DetailReviewTrace(!memcmp(&renderedBefore,item,sizeof(ITEM))&&motionBefore==skillMotion&&startBefore==skillStartFrame&&endBefore==skillClosingFrame?"PASS companion animation preserves inventory and combat scripts":"FAIL companion preview mutation");
+   const int oldLevel=item->lv,need=GetCrewUpgradeCost(item,0),gold=GetCrewUpgradeCost(item,1);const auto oldGold=robin.gold;const int oldCount=item->count;
+   const bool can=CanCrewLevelUp(item);systemKey=AVK_CREW_LEVELUP;PlayKey(PLAYER);systemKey=0;
+   DetailReviewTrace(can?(item->lv==oldLevel+1&&item->count==oldCount-need&&robin.gold==oldGold-gold?"PASS companion upgrade consumes exact cards and gold":"FAIL companion upgrade cost"):(item->lv==oldLevel&&item->count==oldCount&&robin.gold==oldGold?"PASS companion insufficient or maximum upgrade is blocked":"FAIL companion upgrade guard"));
+   gTouchRectLocked=locked;return;
+  }
   last=view;ITEM before={};if(item)before=*item;
   const auto tap=[&](int command){for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==command){ExecTouchFunc(touchRect[n][0]+touchRect[n][2]/2,touchRect[n][1]-touchRect[n][3]/2);return true;}return false;};
   const bool switched=tap(Mode+m)&&tap(Page+p)&&mode==m&&page==p;
