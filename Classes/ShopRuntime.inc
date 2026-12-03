@@ -228,13 +228,9 @@ void Draw(float x,float y,float w,float h,float zoom) {
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
    OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
   }
-  const char* services[]={u8"전투 그리드 확장",u8"매일 무료 보급"};
-  const int serviceCommands[]={16,18},serviceArt[]={9,1};
-  for(int i=0;i<2;++i){
-   const int left=(int)x+pad+i*(inner/2);
-   DrawShopPackageArt(serviceArt[i],left+inner/4-32,cy,64);
-   ProgressionUi::button(services[i],left,cy-76,inner/2-8,serviceCommands[i],true,0x229ACF);
-  }cy-=148;
+  Label(u8"영구 성장",(int)(x+w/2),cy-8,inner,.65f);cy-=42;
+  ProgressionUi::gridOffer((int)x+pad,cy,inner);cy-=ProgressionUi::GridOfferHeight+20;
+  ProgressionUi::button(u8"매일 무료 보급 >",(int)x+pad,cy,inner,18);cy-=60;
   MonthlyOffer((int)x+pad,cy,inner,0);cy-=140;
   MonthlyOffer((int)x+pad,cy,inner,1);cy-=148;
  } else {

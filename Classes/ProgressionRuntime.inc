@@ -20,6 +20,7 @@ void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,in
  DrawUiActionButton(x,top,w,40,b);
 }
 #include "ProductPresentation.inc"
+#include "GridExpansionView.inc"
 // Shared merchandise artwork and numeric reward presentation, never a button.
 void promotion(int who,int x,int top,int w,int h,bool starter=false){
  if(top-h>clipY+8||top<clipY2-8)return;
@@ -184,6 +185,7 @@ bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&
 void ProgressionOpen(int view){
  ProgressionUi::view=std::max(-1,std::min(11,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
+ if(view==6)ProgressionUi::gridPreviewLevel=std::min(4,ProgressionGridLevel()+1);
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
 }
@@ -218,15 +220,7 @@ void ProgressionDraw(){
    text(u8"구매 후 달성한 레벨부터 수령 · 각 단계 1회",DX/2,bottom+32,w-32,.35f,0xB4CCD2);
   }
  }else if(view==6){
-  text(u8"전투 그리드 확장",DX/2,top-24,w-220,.7f);const int level=ProgressionGridLevel();
-  std::snprintf(line,sizeof(line),u8"현재 %d칸 · 성 성장과 독립 · 계정 영구 적용",16+4*level);text(line,DX/2,top-76,w-24,.5f);
-  for(int n=0;n<4;++n){const int ty=top-130-n*100;DrawPixelPanel(x+16,ty,w-32,88,0x172732,0x526B7B);
-   std::snprintf(line,sizeof(line),u8"%d단계 · %d → %d칸",n+1,16+4*n,20+4*n);text(line,x+w/3,ty-16,w/2,.55f);
-   if(n<3)std::snprintf(line,sizeof(line),u8"%s 다이아",UiAction::Sizing::amount(Progression::gridCost(n)).c_str());else std::snprintf(line,sizeof(line),u8"%s · 현금 전용",price(IAP_GRID_32));
-   text(line,x+w/3,ty-50,w/2,.45f,0xFFE284);
-   const bool can=n==level&&(n<3?robin.coin>=Progression::gridCost(n):IapCanPurchase(IAP_GRID_32));
-   button(n<level?u8"개방 완료":u8"개방",x+w-152,ty-24,120,100+n,can,0x208C46);
-  }text(u8"다이아 기준가: 1개 = 10원 · 묶음 구매 시 추가 지급",DX/2,bottom+60,w-24,.42f,0xAFC3CF);
+  gridExpansionView(x,top,w,bottom);
  }else if(view==7){attendanceView(x,top,w,bottom);
  }else if(view==9){
   text(u8"초심자 패키지",DX/2,top-24,w-220,.7f);
@@ -250,6 +244,7 @@ bool ProgressionTouch(int cmd){
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
  if(n==0){const bool monthly=view==10||view==11;ProgressionOpen(-1);if(monthly)scY[MENU_SHOP]=monthlyCatalogOffset;return true;}
  if(n==130||n==131){monthlyCatalogOffset=scY[MENU_SHOP];ProgressionOpen(10+n-130);return true;}
+ if(view==6&&n>=140&&n<144){gridPreviewLevel=n-139;return true;}
  if(n>=10&&n<=19){ProgressionOpen(n-10);return true;}
  if((view==-1||view==8)&&n==120){dailyChest();return true;}
  if((view==-1||view==8)&&n>=121&&n<124){requestAd(n-121);return true;}

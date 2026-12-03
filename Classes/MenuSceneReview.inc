@@ -1,5 +1,24 @@
+#include "ProgressionEconomy.h"
 namespace ProgressionUi {bool dailyChest(bool reveal);}
 static bool MenuSceneReview(const char* path){
+ if(getenv("CS_GRID_OFFER_REVIEW")){
+  static int tick=0;static bool pending=false;if(pending)return true;++tick;
+  if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);robin.coin=3000;robin.progression[Progression::Grid]=0;robin.progressionOwned[6]=0;}
+  if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+  if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+1);PlayKey(PLAYER);systemKey=0;}
+  if(tick==40)scY[MENU_SHOP]=100000;
+  if(tick==80)CastleReviewClick(TOUCH_FUNC_PROGRESSION+16);
+  if(tick==120)CastleReviewClick(TOUCH_FUNC_PROGRESSION+143);
+  if(tick==130)CastleReviewTrace(robin.coin==3000&&ProgressionGridLevel()==0?"PASS grid preview never spends currency":"FAIL grid preview charged");
+  if(tick==150)CastleReviewClick(TOUCH_FUNC_PROGRESSION+140);
+  if(tick==170)CastleReviewClick(TOUCH_FUNC_PROGRESSION+100);
+  if(tick==180){ProgressionTouch(TOUCH_FUNC_PROGRESSION+100);CastleReviewTrace(robin.coin==0&&ProgressionGridLevel()==1?"PASS exact 3000 gems unlock four cells once":"FAIL grid purchase amount or duplicate");}
+  if(tick==210){robin.progression[Progression::Grid]=3;ProgressionOpen(6);}
+  if(tick==250){ProgressionTouch(TOUCH_FUNC_PROGRESSION+103);CastleReviewTrace(ProgressionGridLevel()==3&&!robin.progressionOwned[6]?"PASS cash-only final tier requires actual entitlement":"FAIL cash grid granted without entitlement");}
+  const char* name=tick==60?"grid-shop-placement.png":tick==100?"grid-first-upgrade.png":tick==140?"grid-future-preview.png":tick==190?"grid-upgrade-complete.png":tick==230?"grid-final-cash-tier.png":nullptr;
+  if(name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS grid offer capture":"FAIL grid capture");},std::string(path)+name);}
+  if(tick==270)CastleReviewTrace("DONE grid offer review");return true;
+ }
  if(getenv("CS_MONTHLY_LAYOUT_REVIEW")){
   static int tick=0,position=0;static bool pending=false;if(pending)return true;++tick;
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}

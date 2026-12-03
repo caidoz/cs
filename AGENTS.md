@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Grid merchandise (2026-12-03): name it 전투 진형 확장; place a compact board-preview card in Shop > Packages > 영구 성장, after hero growth offers and before daily/monthly supplies. Never use a gold bag to represent it. The detail page previews the actual four-row 16/20/24/28/32-cell shape, with exactly four added cells per step, completed/current/future stages, one shared purchase action and clear permanent ownership. Preserve costs 3,000/8,000/15,000 gems and final 39,999 KRW-only SKU grid_32. Stage-preview taps never spend; prerequisites and real cash entitlement remain enforced.
+
 - Gold shop artwork restoration (2026-12-03): use the six existing COIN_0_IMG through COIN_5_IMG / coin_0.png through coin_5.png authored bundle images for the gold exchange catalog, retaining the original 448x448 crop at (32,0). Do not replace merchandise with repeated HUD currency icons, synthetic coin piles or the unrelated premium-currency shop_cash_piles atlas. Keep HUD/price currency artwork separate from merchandise illustrations.
 
 - Control hierarchy (2026-12-03): tabs are flat neutral selectors with a light selected face and gold bottom marker, never blue/green raised actions. Secondary navigation/details/list controls are quiet flat outlined surfaces. Purchase/price actions are yellow; actual claim/confirm actions green; destructive actions red. Use SelectionTab/Secondary surfaces inside DrawUiActionButton and shared command-role mapping; DrawUiTabButton is only an adapter. Preserve icon artwork, disabled grayscale, dark/white plain pixel text and the authored lobby dock. Do not infer that a selected/pressed flag turns an arbitrary action into a tab.
