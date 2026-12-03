@@ -4,6 +4,27 @@
 #include "PixelTextStyle.h"
 namespace UiControls {
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
+UiAction::Surface surface(int command){
+ const auto within=[&](int first,int end){return command>=first&&command<end;};
+ if(within(TOUCH_FUNC_SHOP_MAIN_TAB,TOUCH_FUNC_SHOP_MAIN_TAB_END)||within(TOUCH_FUNC_CODEX_TAB,TOUCH_FUNC_CODEX_TAB_END)
+  ||within(TOUCH_FUNC_EQUIPTAB,TOUCH_FUNC_EQUIPTAB_END)||within(TOUCH_FUNC_CASTLETAB,TOUCH_FUNC_CASTLETAB_END)
+  ||within(TOUCH_FUNC_LOADOUT_TAB,TOUCH_FUNC_LOADOUT_TAB_END)||within(TOUCH_FUNC_SHOP_TAB,TOUCH_FUNC_SHOP_TAB_END)
+  ||within(TOUCH_FUNC_SOCIAL_TAB_FRIENDS,TOUCH_FUNC_SOCIAL_TAB_INVITE+1)
+  ||within(TOUCH_FUNC_SOCIAL_RANK_FRIEND,TOUCH_FUNC_SOCIAL_RANK_GLOBAL+1)
+  ||within(TOUCH_FUNC_SOCIAL_INVITE_RECEIVED,TOUCH_FUNC_SOCIAL_INVITE_RECOMMEND+1)
+  ||within(TOUCH_FUNC_TABMENU1,TOUCH_FUNC_TABMENU4+1)||within(TOUCH_FUNC_TABMENUX_1,TOUCH_FUNC_TABMENUX_3+1)
+  ||within(TOUCH_FUNC_OPTION_LANGUAGE_SELECT,TOUCH_FUNC_OPTION_LANGUAGE_SELECT+TOTALLANGUAGE))return UiAction::SelectionTab;
+ const int progression=command-TOUCH_FUNC_PROGRESSION;
+ if(progression==0||progression==16||progression==18||progression==130||progression==131
+  ||command==TOUCH_FUNC_OPTION_LANGUAGE||command==TOUCH_FUNC_OPTION_PUSHALARM
+  ||command==TOUCH_FUNC_OPTION_HELP||command==TOUCH_FUNC_OPTION_POLICY||command==TOUCH_FUNC_OPTION_PRIVACY
+  ||command==TOUCH_FUNC_OPTION_RATES||command==TOUCH_FUNC_POPUP_CLOSE
+  ||command==TOUCH_FUNC_OPTION_BGM||command==TOUCH_FUNC_OPTION_SE||command==TOUCH_FUNC_OPTION_VIBRATION
+  ||within(TOUCH_FUNC_OPTION_PUSHALARM_TYPE,TOUCH_FUNC_OPTION_PUSHALARM_TYPE+TOTAL_PUSHALARM)
+  ||command==TOUCH_FUNC_EQUIPTAB_MERGE||command==TOUCH_FUNC_SHOP_IAP_CANCEL
+  ||command==TOUCH_FUNC_CASTLE_NEW_CANCEL||command==TOUCH_FUNC_SOCIAL_BACK)return UiAction::Secondary;
+ return UiAction::Raised;
+}
 
 float width(const std::string& text){
  static std::unordered_map<std::string,float> cache;
@@ -231,17 +252,32 @@ void DrawUiVideoArtwork(int x,int top,int size,int){
  for(int row=0;row<7;++row){const int half=3-std::abs(row-3);MemRect(left+5*p,upper-(2+row)*p,(half+1)*p,p,dark);}
  for(int side=0;side<2;++side)for(int row=0;row<3;++row)MemRect(left+(side?12:1)*p,upper-(2+row*3)*p,p,p,dark);
 }
-void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
+void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& requested){
+ UiAction::Button button=requested;
+ if(button.surface==UiAction::Raised)button.surface=UiControls::surface(button.command);
+ if(button.surface==UiAction::SelectionTab&&button.selected)button.enabled=true;
+ if(button.surface==UiAction::Raised){
+  const int n=button.command-TOUCH_FUNC_PROGRESSION;
+  if(button.command==TOUCH_FUNC_SHOP_MONTHLY_CLAIM||button.command==TOUCH_FUNC_SHOP_IAP_CONFIRM||button.command==TOUCH_FUNC_CASTLE_NEW_CONFIRM
+   ||n==120||(n>=40&&n<80)||(n>=90&&n<94)||(n>=160&&n<191))button.fill=RaisedButton::Green;
+  else if((button.command>=TOUCH_FUNC_SHOP_BUYBOX1&&button.command<=TOUCH_FUNC_SHOP_BUYBOX6)
+   ||(button.command>=TOUCH_FUNC_SHOP_IAP&&button.command<TOUCH_FUNC_SHOP_IAP+TOTALIAPPRODUCT)
+   ||(button.command>=TOUCH_FUNC_SHOP_GOLD&&button.command<=TOUCH_FUNC_SHOP_GOLD_END)
+   ||n==4||(n>=10&&n<=19))button.fill=RaisedButton::Yellow;
+  else if(button.command==TOUCH_FUNC_EQUIPTAB_SELL||button.command==TOUCH_FUNC_BATTLE_ABANDON)button.fill=RaisedButton::Red;
+ }
+ const auto& b=button;
  if(w<=0||h<=0)return;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
  const float s=DX/640.f;
  const bool raised=b.surface==UiAction::Raised;
+ const bool flat=b.surface==UiAction::SelectionTab||b.surface==UiAction::Secondary;
  if(b.surface==UiAction::LobbyNavigation)h=UiAction::Sizing::navigationHeight(h,b.selected);
  const std::string amount=b.amount>=0?UiAction::Sizing::amount(b.amount):b.text?b.text:"";
  const char* text=amount.c_str();
  UiAction::SizeRole role=b.sizeRole;
  if(role==UiAction::AutoSize&&b.content==UiAction::IconText&&!text[0]&&w<=UiAction::Sizing::MinWidth*s)role=UiAction::ToolSize;
- if(raised){
+ if(raised||flat){
   int preferred=b.resource!=UiAction::NoResource?std::max(std::min(UiAction::Sizing::PriceMaxWidth,(int)std::round(w/s)),UiAction::Sizing::resourceWidth(std::max(b.resource==UiAction::GoldResource?6:b.resource==UiAction::EnergyResource?3:5,(int)amount.size()))):0;
   if(b.content==UiAction::SplitIcons){
    const int logicalH=UiAction::Sizing::height(role,(int)std::round(h/s));
@@ -252,7 +288,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  }else if(b.surface==UiAction::PopupClose){
   const int edge=UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
  }
- if(raised&&text[0]){
+ if((raised||flat)&&text[0]){
   const int inset=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s);
   const int action=UiAction::Sizing::px(b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s)),s);
   const int extra=b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?action+UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap,s):action+UiAction::Sizing::px(UiAction::Sizing::Gap,s);
@@ -263,13 +299,20 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  }
  const int pad=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s),gap=UiAction::Sizing::px(UiAction::Sizing::Gap,s);
  const int vpad=std::max(1,std::min((int)(role==UiAction::HeaderToolSize?2*s:h<=32*s?4*s:6*s),h/6));
- const int baseSize=raised?(role==UiAction::HeaderToolSize?52:role==UiAction::ToolSize?24:b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s))):b.iconSize;
+ const int baseSize=(raised||flat)?(role==UiAction::HeaderToolSize?52:role==UiAction::ToolSize?24:b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s))):b.iconSize;
  const int size=std::max(1,std::min((int)(baseSize*s),h-2*vpad));
  const int second=std::min(size,UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon,s));
  const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
- const int down=pressed?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
+ const int down=pressed&&raised?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
  SetColor(0);grayScale=b.enabled?0:32;
  if(b.surface==UiAction::Raised)UiControls::raised(x,top,w,h,b.fill,b.enabled,pressed,b.selected);
+ else if(flat){
+  const bool selected=b.surface==UiAction::SelectionTab&&b.selected;
+  const int edge=std::max(1,(int)(2*s)),radius=std::max(2,(int)(4*s));
+  UiControls::rounded(x,top,w,h,!b.enabled?0x555555:selected?0xD5B36C:0x425563,radius);
+  UiControls::rounded(x+edge,top-edge,w-2*edge,h-2*edge,!b.enabled?0x353535:selected?0xE7D7AC:pressed?0x293E4C:0x14232F,std::max(1,radius-edge));
+  if(selected)MemRect(x+edge,top-h+std::max(2,(int)(4*s)),w-2*edge,std::max(2,(int)(4*s)),0xD5A54A);
+ }
  else if(b.surface==UiAction::PopupClose){
   const int cell=std::max(1,UiAction::Sizing::px(UiAction::Sizing::CloseMark,s)/9),extent=9*cell,left=x+(w-extent)/2,upper=top-(h-extent)/2;
   for(int row=0;row<9;++row)for(int col=0;col<9;++col)
@@ -289,13 +332,13 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  }
  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
  const int fontSize=b.resource!=UiAction::NoResource?(h<=UiAction::Sizing::MinHeight*s?UiAction::Sizing::StandardFont:UiAction::Sizing::PriceNumberFont):UiAction::Sizing::font((int)std::round(h/s));
- float zoom=raised?fontSize/(float)(FONT_HEIGHT+_2X)*s:std::max(.25f*s,b.textZoom*s);
+ float zoom=(raised||flat)?fontSize/(float)(FONT_HEIGHT+_2X)*s:std::max(.25f*s,b.textZoom*s);
  const int room=std::max(1,w-2*pad-(b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?size+second+2*gap:size+gap));
  float measured=UiControls::width(text)*zoom;
  if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
- const int textInk=b.surface==UiAction::Raised?PixelTextStyle::On(RaisedButton::palette(b.fill,b.enabled).face):PixelTextStyle::Light;
+ const int textInk=b.surface==UiAction::SelectionTab&&b.selected?PixelTextStyle::Dark:b.surface==UiAction::Raised?PixelTextStyle::On(RaisedButton::palette(b.fill,b.enabled).face):PixelTextStyle::Light;
  const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,textInk);};
  const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){DrawUiOutlinedIcon(art,ix,iy,n,b.enabled);if(&art==&b.primary)DrawUiClaimableFrame(ix,iy,n,n,b.claimable&&b.enabled);};
  if(b.surface==UiAction::Shortcut){
@@ -339,6 +382,10 @@ void DrawUiButton(int x,int top,int w,int h,const char* text,int func,bool on,bo
  const std::string label=text?text:"";
  if(label=="X"){b.surface=UiAction::PopupClose;b.text="";}
  else if(label=="<"||label==">"||label==u8"\u2039"||label=="+"||label=="-"||label=="II"||label=="?"||func==TOUCH_FUNC_WAREHOUSE_UP||func==TOUCH_FUNC_WAREHOUSE_DOWN)b.sizeRole=UiAction::ToolSize;
+ DrawUiActionButton(x,top,w,h,b);
+}
+void DrawUiTabButton(int x,int top,int w,int h,const char* text,int command,bool selected,bool enabled){
+ UiAction::Button b;b.surface=UiAction::SelectionTab;b.text=text;b.command=command;b.selected=selected;b.enabled=enabled;
  DrawUiActionButton(x,top,w,h,b);
 }
 void DrawUiButtonIcon(int x,int top,int w,int h,int image,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style){

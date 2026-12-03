@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Control hierarchy (2026-12-03): tabs are flat neutral selectors with a light selected face and gold bottom marker, never blue/green raised actions. Secondary navigation/details/list controls are quiet flat outlined surfaces. Purchase/price actions are yellow; actual claim/confirm actions green; destructive actions red. Use SelectionTab/Secondary surfaces inside DrawUiActionButton and shared command-role mapping; DrawUiTabButton is only an adapter. Preserve icon artwork, disabled grayscale, dark/white plain pixel text and the authored lobby dock. Do not infer that a selected/pressed flag turns an arbitrary action into a tab.
+
 - Reward tile correction (2026-12-03): every resource/material/chest/hero-fragment reward or obtained-item icon in menus, previews and reveals has a visible rounded-square container with its quantity, through the existing DrawRenewalPanel in the shared reward renderer. This remains mandatory when cardFrame=false; that flag must never produce an unframed reward icon. Full equipment/companion card fronts remain content cards. Price-button/header artwork and physical in-combat drops stay outside this reward-container rule. Use existing rendering/resources, never add per-screen reward frames.
 
 - Rewarded-ad visibility (2026-12-03): hide ad reward offers, input targets and their reserved layout space when the platform/adapter/ad-unit configuration is unsupported. Never display a 모바일 전용 placeholder. Preserve the independent daily free chest.

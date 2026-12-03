@@ -6,7 +6,7 @@
 // artwork only: no captions, frames, touch registration or disabled-state policy.
 namespace UiAction {
 enum Content { Text, IconText, SplitIcons };
-enum Surface { Raised, LobbyNavigation, Shortcut, PopupClose };
+enum Surface { Raised, LobbyNavigation, Shortcut, PopupClose, SelectionTab, Secondary };
 enum TitleAlign { TitleCenter, TitleLeft, TitleRight };
 #pragma pack(push, 4)
 struct Icon {

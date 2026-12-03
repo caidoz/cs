@@ -186,9 +186,9 @@ void GameDetailDraw(int k,ITEM* it,int who){
  text(meta,x+px(160),banner-px(49),w-px(172),px(22),0x91B5B8,.65f*s);
  text(sub,x+px(160),banner-px(75),w-px(172),px(20),0xF2CE79,.65f*s);
  const int tabTop=y-px(160),tw=(w-px(8))/2;
- for(int n=0;n<2;++n){const int tx=x+n*(tw+px(8));DrawUiRetroSurface(tx,tabTop,tw,px(32),page==n,true);DrawUiTextBox(n?u8"성장 · 옵션":u8"전투 정보",tx,tabTop,tw,px(32),page==n?0xF2CE79:0xA3ADB6,.65f*s);SetRectPoint(tx,tabTop,tw,px(32),Page+n);}
+ for(int n=0;n<2;++n){const int tx=x+n*(tw+px(8));DrawUiTabButton(tx,tabTop,tw,px(32),n?u8"성장 · 옵션":u8"전투 정보",Page+n,page==n);}
  const int modesTop=tabTop-px(40),mw=(w-px(16))/3;static const char* modes[]={u8"일반",u8"PVP",u8"보스레이드"};
- for(int n=0;n<3;++n){const int tx=x+n*(mw+px(8));DrawUiRetroSurface(tx,modesTop,mw,px(34),mode==n,true);DrawUiTextBox(modes[n],tx,modesTop,mw,px(34),mode==n?0x82D6B4:0xA3ADB6,.65f*s);SetRectPoint(tx,modesTop,mw,px(34),Mode+n);}
+ for(int n=0;n<3;++n){const int tx=x+n*(mw+px(8));DrawUiTabButton(tx,modesTop,mw,px(34),modes[n],Mode+n,mode==n);}
  left=x;top=modesTop-px(44);width=w;height=top-(r.top-r.h+px(78));visible=true;
  const auto list=rows(k,it,who);const int rowH=px(52);limit=Max(0.f,(float)list.size()*rowH-height);scroll=Max(0.f,Min(limit,scroll));
  DrawUiRetroSurface(left,top,width,height,false,true);SetSectionClip(left+px(2),top-px(2),width-px(4),height-px(4),false);
@@ -215,7 +215,8 @@ void GameDetailEntry(int k,int who,int x,int top,int w,int h){
  using namespace DetailSheet;
  // The entry command carries the castle stage; hero always means selected hero.
  const int cmd=Open+(k==DetailHero?32:Max(0,Min(18,who)));
- DrawUiButton(x,top,w,h,u8"상세 정보",cmd,false,true);
+ UiAction::Button button;button.surface=UiAction::Secondary;button.text=u8"상세 정보";button.command=cmd;
+ DrawUiActionButton(x,top,w,h,button);
 }
 void GameDetailOverlayDraw(){
  using namespace DetailSheet;if(overlay<0)return;

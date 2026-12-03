@@ -6067,11 +6067,7 @@ static void EquipTabDraw(float zoom)
 
 		//고른 탭은 밝게, 나머지는 가라앉힌다. 지금 어디를 보고 있는지가
 		//글자를 읽기 전에 보여야 한다.
-		//고른 탭은 보라, 나머지는 갈색이다. 고른 것은 눌러도 할 일이
-		//없으므로 터치를 걸지 않는다.
-		MenuButton(x, y, w, h, kEquipTabName[i],
-			on ? BUTTON_COLOR_PURPLE : BUTTON_COLOR_BROWN, true,
-			on ? 0 : TOUCH_FUNC_EQUIPTAB + i, 0.7f);
+		DrawUiTabButton(x,y,w,h,kEquipTabName[i],TOUCH_FUNC_EQUIPTAB+i,on);
 	}
 }
 

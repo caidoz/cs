@@ -187,6 +187,7 @@ void DrawUiDialog(const char* title,const char* message,const char* note,int but
 void DrawUiButton(int x, int y, int w, int h, const char* text, int func,
 	bool on = false, bool enabled = true);
 void DrawUiButton(int x,int y,int w,int h,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style);
+void DrawUiTabButton(int x,int top,int w,int h,const char* text,int command,bool selected,bool enabled=true);
 
 //아이콘이 왼쪽에 붙는 같은 버튼. 글자를 비우면 아이콘만 한가운데에 놓는다.
 void DrawUiButtonIcon(int x, int y, int w, int h, int icon, const char* text,

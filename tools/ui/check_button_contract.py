@@ -27,7 +27,7 @@ for path in sorted((ROOT / 'Classes').rglob('*')):
                 continue
             if re.search(rf'\b{var}\.(?:iconSize|textZoom|titleZoom)\s*=', chunk):
                 errors.append(f'{relative}: raised button {var} overrides shared sizing/typography')
-    for match in re.finditer(r'\b(DrawUiActionButton|DrawUiButtonIcon|DrawUiButton)\s*\(', clean):
+    for match in re.finditer(r'\b(DrawUiActionButton|DrawUiButtonIcon|DrawUiButton|DrawUiTabButton)\s*\(', clean):
         inventory.append(f'{relative}: {match.group(1)}')
     # Audit named action drawing functions, including dormant legacy/debug screens.
     for match in re.finditer(r'(?m)^\s*(?:static\s+|inline\s+)?void\s+(\w*(?:Button|Btn)\w*)\s*\([^;{}]*\)\s*\{', clean):
