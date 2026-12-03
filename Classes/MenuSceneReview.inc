@@ -1,5 +1,19 @@
 namespace ProgressionUi {bool dailyChest(bool reveal);}
 static bool MenuSceneReview(const char* path){
+ if(getenv("CS_MONTHLY_LAYOUT_REVIEW")){
+  static int tick=0,position=0;static bool pending=false;if(pending)return true;++tick;
+  if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
+  if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+  if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+1);PlayKey(PLAYER);systemKey=0;}
+  if(tick==40)scY[MENU_SHOP]=100000;
+  if(tick==60)position=scY[MENU_SHOP];
+  if(tick==80)CastleReviewClick(TOUCH_FUNC_PROGRESSION+130);
+  if(tick==120)ProgressionTouch(TOUCH_FUNC_PROGRESSION);
+  if(tick==140){CastleReviewTrace(scY[MENU_SHOP]==position?"PASS monthly back restores catalog offset":"FAIL monthly catalog offset");CastleReviewClick(TOUCH_FUNC_PROGRESSION+131);}
+  const char* name=tick==60?"monthly-compact-list.png":tick==100?"monthly-growth-detail.png":tick==160?"monthly-energy-detail.png":nullptr;
+  if(name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS monthly layout capture":"FAIL monthly capture");},std::string(path)+name);}
+  if(tick==170)CastleReviewTrace("DONE compact monthly review");return true;
+ }
  if(getenv("CS_REWARD_TILE_REVIEW")){
   static int tick=0;static bool pending=false;if(pending)return true;++tick;
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}

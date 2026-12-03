@@ -9,6 +9,7 @@
 #endif
 namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
+int monthlyCatalogOffset=0;
 constexpr int SupplyHeight=388;
 const char* passNames[]={u8"약탈 돌파 패스",u8"약탈단 모집 패스",u8"보복 토벌 패스"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
@@ -181,7 +182,7 @@ void ProgressionBossWin(){
 void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&&view<3)||view==7;}
 void ProgressionOpen(int view){
- ProgressionUi::view=std::max(-1,std::min(9,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
+ ProgressionUi::view=std::max(-1,std::min(11,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
@@ -234,6 +235,8 @@ void ProgressionDraw(){
   text(u8"계정당 1회 구매",DX/2,top-402,w-32,.44f,0xB4CCD2);
   if(robin.progression[29]){roundedReward(x+16,bottom+72,w-32,44,0x1B3B30,0x5A9E78);text(u8"구매 완료 · 구성품 지급 완료",DX/2,bottom+62,w-48,.48f,0x8DDEAE);}
   else button(u8"구매 · 1,100원",x+w/2-144,bottom+66,288,4,IapCanPurchase(IAP_STARTER)&&!IapIsBusy(),0xD9971B);
+ }else if(view==10||view==11){
+  ShopMonthlyDraw(x+12,top-60,w-24,std::min(650,top-bottom-64),view-10);
  }else{
   text(u8"매일 무료 보급",DX/2,top-24,w-220,.7f);
   const int height=supply(x+16,top-92,w-32);
@@ -245,7 +248,8 @@ void ProgressionDraw(){
 bool ProgressionTouch(int cmd){
  using namespace ProgressionUi;if(cmd<TOUCH_FUNC_PROGRESSION||cmd>TOUCH_FUNC_PROGRESSION_END)return false;
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
- if(n==0){ProgressionOpen(-1);return true;}
+ if(n==0){const bool monthly=view==10||view==11;ProgressionOpen(-1);if(monthly)scY[MENU_SHOP]=monthlyCatalogOffset;return true;}
+ if(n==130||n==131){monthlyCatalogOffset=scY[MENU_SHOP];ProgressionOpen(10+n-130);return true;}
  if(n>=10&&n<=19){ProgressionOpen(n-10);return true;}
  if((view==-1||view==8)&&n==120){dailyChest();return true;}
  if((view==-1||view==8)&&n>=121&&n<124){requestAd(n-121);return true;}
