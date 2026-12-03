@@ -2742,8 +2742,18 @@ static void DrawOptionToggle(bool on, float rightX, float centerY, float toggleH
 	float tx = rightX - toggleW;
 	float ty = centerY + toggleH / 2;
 
-	UiButtonStyle style;style.fill=on?RaisedButton::Green:RaisedButton::Blue;
-	DrawUiButton(tx,ty,toggleW,toggleH,on?"ON":"OFF",touchFunc,on,true,style);
+	toggleW=Max(112.f,toggleW);tx=rightX-toggleW;
+	UiButtonStyle style;style.fill=on?RaisedButton::Green:0x53616B;
+	// Artwork only: the shared control owns frame, caption and input.
+	style.icon=on?+[](int x,int y,int size){
+		MemRect(x,y,size,size,0x173923);
+		MemRect(x+size/5,y-size/5,size*3/5,size*3/5,0xB9FF74);
+		MemRect(x+size/3,y-size/4,size/4,size/4,0xF0FFD5);
+	}:+[](int x,int y,int size){
+		MemRect(x,y,size,size,0x202B33);
+		MemRect(x+size/5,y-size/5,size*3/5,size*3/5,0x65737C);
+	};
+	DrawUiButtonIcon(tx,ty,toggleW,toggleH,0,on?"ON":"OFF",touchFunc,on,true,style);
 }
 
 //환경설정에서 갈라져 나오는 창들의 공통 껍데기.
