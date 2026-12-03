@@ -135,7 +135,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
  //가게 안(방 그림의 셋째 칸: 계산대와 진열장)에 점원이 서 있다. 11-26 에 틀을 단순하게 하면서
  //빠졌던 것을 세 탭 공통 머리 그림으로 되살렸다. 목록과 같이 밀려 올라간다.
  if(tab!=ShopCatalog::Packages){
-  const int bx=(int)x+12,bw=(int)w-24,bh=(int)(260*DX/640.f);
+  const int bx=(int)x+12,bw=(int)w-24,bh=(int)((tab==ShopCatalog::Gear?128:260)*DX/640.f);
   const int room=MENU_RENEWAL_ROOM_IMG,keeper=MENU_REFERENCE_SHOPKEEPER_IMG;
   if(!sprite[room])LoadImg(room);if(!sprite[keeper])LoadImg(keeper);
   if(sprite[room]){
@@ -153,6 +153,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
    }
    MemRectFrameThick(bx,cy,bw,bh,0x49777A,Max(1,(int)(2*DX/640.f)));
    // Merchandise stands on the painted counter/floor, not in a separate menu.
+   if(tab==ShopCatalog::Currency){
    Label(u8"추천 상품",bx+66,cy-14,120,.46f,0xFFE284);
    const int who=std::max(0,std::min(2,curHero)),slot=(bw-24)/3;
    for(int k=0;k<3;++k){
@@ -167,11 +168,11 @@ void Draw(float x,float y,float w,float h,float zoom) {
     const int product=k==0?IAP_STARTER:k==1?IAP_ROBIN_GROWTH+who:IAP_ADV_PASS;
     ProgressionUi::button(ProgressionUi::price(product),left+8,cy-bh+54,slot-16,k==0?19:k==1?13+who:10,true,0xD9971B);
    }
+   }
   }
   cy-=bh+14;
  }
  if(tab==ShopCatalog::Gear) {
-  ProgressionUi::supply((int)x+pad,cy,inner);cy-=ProgressionUi::SupplyHeight;
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {
    const long long now=MC_knlCurrentTimeStamp(),next=robin.freeRewardTimeStamp+SHOP_DAILY_RESET_SECONDS;
@@ -186,9 +187,10 @@ void Draw(float x,float y,float w,float h,float zoom) {
 
   //---- 종합 상자 ----
   DrawMenuPlaque("보물상자",(int)x+inner/5,cy,inner*3/5,54,1.05f);cy-=68;
-  const int cardH=290,pitch=cardH+10;
-  for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%2)*(cw+8),cy-(k/2)*pitch,cw,cardH,1);
-  cy-=pitch*3;
+  const int columns=3,boxW=(inner-16)/columns,cardH=280,pitch=cardH+12;
+  for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%columns)*(boxW+8),cy-(k/columns)*pitch,boxW,cardH,1);
+  cy-=pitch*2+24;
+  ProgressionUi::supply((int)x+pad,cy,inner,false);cy-=ProgressionUi::SupplyHeight-110;
  } else if(tab==ShopCatalog::Packages) {
   // Pass merchandise leads the package catalog; free attendance lives in the lobby.
   Label(u8"30일 시즌 패스",(int)(x+w/2),cy-12,inner,.68f,0xFFE284);cy-=48;
@@ -421,7 +423,7 @@ bool ShopSpecReviewChecks() {
  trace("duplicate");
  // Every premium tier must charge gems, reject insufficient gems even when
  // gold is plentiful, and leave both currencies intact on duplicate attempts.
- for(int tier=2;tier<6;++tier){
+ for(int tier=1;tier<6;++tier){
   for(int i=0;i<TOTALINVENTORY;++i){memset(&robin.inven[i],0,sizeof(ITEM));robin.inven[i].type=EMPTY;}
   const long long price=GetBoxPrice(BOX_PAID0+tier,GRADE_NORMAL);
   robin.gold=700;robin.coin=price-1;lastPurchaseTime={};

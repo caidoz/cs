@@ -4,6 +4,7 @@
 #include "Data.h"
 #include "Text.h"
 #include <unordered_map>
+#include "PixelTextStyle.h"
 
 namespace {
 std::unordered_map<std::string,int> firstFontLabel;
@@ -350,10 +351,6 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 #endif
 
 	//y += 2 * zoom * _2X;
-	if (bold) {
-		//x += 2 * zoom * _2X;
-		y += 2 * zoom * _2X;
-	}
 
 	cocos2d::Label* src;
 
@@ -379,7 +376,9 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 		src->setAnchorPoint(Vec2(1.0f, 1.0f));
 		break;
 	}
-	const Color3B textColor((fontColor >> 16) & 0xFF, (fontColor >> 8) & 0xFF, fontColor & 0xFF);
+	const int ink=fontColor==PixelTextStyle::Dark?PixelTextStyle::Dark:PixelTextStyle::Light;
+	for(int n=0;n<length;++n)bmFontColor[n]=ink;
+	const Color3B textColor((ink >> 16) & 0xFF, (ink >> 8) & 0xFF, ink & 0xFF);
 	const bool parentColorChanged=src->getColor()!=textColor;
 	if(parentColorChanged)src->setColor(textColor);
 	src->setScale(zoom * 1.0f, zoom * 1.0f);
@@ -393,10 +392,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 
 
 	const int outlineBefore=src->getTTFConfig().outlineSize;
-	if (bold)
-		src->enableOutline(Color4B::BLACK, 1);
-	else
-		src->enableOutline(Color4B::BLACK, 0);
+	if(outlineBefore)src->enableOutline(Color4B::BLACK, 0);
 
 	//bmFontColor[]는 바이트 첨자, getLetter()는 글자 첨자다.
 	//글자 단위로 전진하면서 둘을 맞춘다.

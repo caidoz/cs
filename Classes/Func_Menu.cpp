@@ -7159,41 +7159,31 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 //
 //이쪽은 현금이 아니라 코인이다. 그래서 값을 스토어가 아니라 게임이 안다
 //(GetBoxPrice). 사는 길도 다르다 - AVK_SHOP_BUYBOX 로 간다.
+#include "ProgressionEconomy.h"
 static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
 {
  if(x+w<clipX-8||x>clipX2+8||y<clipY2-8||y-h>clipY+8)return;
  const int detail=BOX_PAID0+i;
- DrawMenuReferencePanel((int)x,(int)y,(int)w,(int)h,0,0x19474A,0xEAC58A);
- SetFontColor(0xFFF0CD);CenterText(TEXT_ITEMNAME_BOX+detail,x+w/2,y-12,1.05f);
- const int chest=BOX0_IMG+detail-BOX_CASTLE0;if(!sprite[chest])LoadImg(chest);
- const float art=Min(w*.43f,124.f),z=art/512.f;
- const int saved=baseColor;SetColor(0);
- DrawImage(510,512,0,0,x+(w-art)/2,y-42,false,0,0,0,0,z,sprite[chest],chest);SetColor(saved);
- const int icons[]={GetItemIcon(ITEM_CREW,0,GRADE_NORMAL),GetItemIcon(ITEM_SWORD,0,GRADE_NORMAL),ICON_GOLD};
- const int slot=64;const float size=44,step=(w-32)/3;
- for(int k=0;k<3;++k){
-  const int sx=(int)(x+16+step*k+(step-slot)/2),st=(int)(y-170);
-  MemRect(sx,st,slot,slot,0x101820);
-  MemRectFrameThick(sx,st,slot,slot,0x89969E,Max(1,(int)(2*DX/640.f)));
-  const int ix=sx+(slot-(int)size)/2,iy=st-(slot-(int)size)/2;
-
-  if(k==0){
-   const int npc=crewData[CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
-   if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
-   const int motion=crewPos[npc*5];const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
-   const float scale=Min((size-4)/Max(1.f,(float)bounds[2]),(size-4)/Max(1.f,(float)bounds[3]));
-   DrawCmfDetail(cmf,motion,ix+size/2,iy-size/2,RIGHT,scale,0,true);
-  }else DrawIcon(icons[k],ix,iy,size/ITEMICONSIZE,0x070C20,false,false,true);
- }
- const int by=(int)(y-h+46),priceW=(int)(w*.52f)-12,infoX=(int)(x+w*.52f),infoW=(int)(w*.48f)-12;
- DrawMenuReferencePanel((int)x+10,by,priceW,36,0,0x0D3037,0xDDB77D);
- DrawTreasurePrice(detail,(int)x+10+priceW/2,by-5,priceW-8);
- DrawUiButton(infoX,by,infoW,44,u8"\uC0C1\uC138",0);
- // Every product opens details, including when the balance is insufficient.
- SetRectPoint(x,y,w,h,TOUCH_FUNC_SHOP_BUYBOX1+i);
+ const bool free=i==0&&robin.progression[Progression::ChestDay]<Progression::day(MC_knlCurrentTimeStamp());
+ DrawRenewalPanel((int)x,(int)y,(int)w,(int)h,0x172732,0x526B7B);
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(textId[TEXT_ITEMNAME_BOX+detail],x+w/2,y-16,w-16,40,.75f,CENTER,false);
+ UiAction::Icon art;art.tag=detail;
+ art.paint=[](int px,int py,int size,int tag){
+  const int image=BOX0_IMG+tag-BOX_CASTLE0;if(!sprite[image])LoadImg(image);if(!sprite[image])return;
+  DrawImage(510,512,0,0,px,py,false,0,0,0,0,size/512.f,sprite[image],image);
+ };
+ const int size=(int)Min(w-20,h-126);
+ DrawUiOutlinedIcon(art,(int)(x+(w-size)/2),y-60,size);
+ const int by=y-h+60;
+ UiAction::Button action;action.fill=free?RaisedButton::Green:RaisedButton::Blue;
+ action.command=free?TOUCH_FUNC_PROGRESSION+120:TOUCH_FUNC_SHOP_BUYBOX1+i;
+ if(free){action.text=u8"무료";action.claimable=true;}
+ else{action.content=UiAction::IconText;action.amount=GetBoxPrice(detail,GRADE_NORMAL);
+  action.resource=ShopTreasure::UsesGems(i)?UiAction::GemResource:UiAction::GoldResource;
+  action.primary.tag=action.resource;action.primary.paint=[](int px,int py,int n,int tag){DrawUiCurrencyArtwork((UiAction::Resource)tag,px,py,n);};}
+ DrawUiActionButton(x+10,by,w-20,48,action);
 }
 
-//이전 탭 방식. 필요하면 비교할 수 있도록 소스만 남겨 둔다.
 static int sShopIapJumpSection = -1;
 static int sShopIapScrollTarget = -1;
 static int sShopIapScrollDelay = 0;

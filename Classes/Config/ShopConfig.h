@@ -20,8 +20,8 @@ inline const Loot& LootFor(int tier){
   {8,11,30000,60000,100,{300,1000,3000,5680,20,0}}
  };return rows[tier<0?0:tier>5?5:tier];
 }
-inline long long Price(int tier){static const long long p[]={100,500,30,100,300,1000};return tier>=0&&tier<6?p[tier]:-1;}
-inline bool UsesGems(int tier){return tier>=2&&tier<6;}
+inline long long Price(int tier){static const long long p[]={100,10,30,100,300,1000};return tier>=0&&tier<6?p[tier]:-1;}
+inline bool UsesGems(int tier){return tier>=1&&tier<6;}
 inline int GoldReward(int tier,int amount){const auto& row=LootFor(tier);return amount<row.goldMin?row.goldMin:amount>row.goldMax?row.goldMax:amount;}
 inline int HeartReward(int tier,int amount){static const int cap[]={3,5,8,12,16,20};return tier>=0&&tier<6&&amount>cap[tier]?cap[tier]:amount;}
 }

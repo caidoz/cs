@@ -329,7 +329,7 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
 
  struct NavItem{const char* text;int command,icon;};
- static const NavItem items[5]={{u8"보급상",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"약탈",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
+ static const NavItem items[5]={{u8"상점",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"약탈",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
  int selected=2;if(popUpCnt>0){const int t=popUp[0].type;if(t==POPUPTYPE_CREWLIST||t==POPUPTYPE_CREWUPGRADE)selected=3;else if(t==POPUPTYPE_COLLECTIONS)selected=1;else if(t==POPUPTYPE_SHOPINFO||t==POPUPTYPE_EVENTSHOP)selected=0;else if(t==POPUPTYPE_CASTLEMENU)selected=4;}else if(curMenu==MENU_SHOP)selected=0;
  for(int i=0;i<5;++i){
   const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};

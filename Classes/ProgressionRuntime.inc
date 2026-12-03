@@ -101,15 +101,17 @@ int adStatus(){
 bool adsAvailable(){return adStatus()==2;}
 // The same reward surfaces live in the shop and the lobby supply shortcut.
 // Claiming the free chest never starts an advertisement.
-void supply(int x,int top,int w){
+void supply(int x,int top,int w,bool showChest=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());
  const bool chest=robin.progression[Progression::ChestDay]<today;
+ if(showChest){
  DrawPixelPanel(x,top,w,96,0x172732,0x526B7B);
  const int chestImg=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[chestImg])LoadImg(chestImg);
  DrawImage(510,512,0,0,x+12,top-14,false,false,false,false,false,64.f/512,sprite[chestImg],chestImg);
  text(u8"매일 무료 브론즈 상자",x+(w-72)/2,top-14,w-240,.47f);
  text(HeroFragmentRewardTarget()>=0?u8"매일 1회 · 히어로 조각 2개 포함":u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
+ }else top+=110;
  const int status=adStatus();const bool ads=status==2;const int cw=(w-16)/3;
  for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
   DrawPixelPanel(left,ty,cw,196,0x172732,0x526B7B);

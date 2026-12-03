@@ -1,5 +1,6 @@
 // Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 #include <chrono>
+#include "PixelTextStyle.h"
 namespace UiControls {
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
 
@@ -158,8 +159,8 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
  SetFontColor(previous);
 }
 namespace UiControls {
+// Compatibility name only: pixel captions intentionally have no outline/shadow.
 void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color){
-  const int edge=UiAction::Sizing::px(UiAction::Sizing::InkOutline,DX/640.f);
   auto lines=UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
   z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));
   const float pitch=UiControls::font().height*z;
@@ -168,7 +169,6 @@ void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int colo
    const float cy=py-ph*.5f+ink.topToCenter*z+(lines.size()-1)*pitch*.5f;
    const int fitHeight=std::max(1,(int)std::round(UiControls::font().height*z));
    const int cx=(int)std::round(px+pw*.5f-ink.centerOffsetX*z),yy=(int)std::round(cy-i*pitch);
-   for(int ox=-1;ox<=1;++ox)for(int oy=-1;oy<=1;++oy)if(ox||oy){SetFontColor(0x101010);FittedTextStrSolid(lines[i].c_str(),cx+ox*edge,yy+oy*edge,pw,fitHeight,z,CENTER,false);}
    SetFontColor(color);FittedTextStrSolid(lines[i].c_str(),cx,yy,pw,fitHeight,z,CENTER,false);
   }
 }
@@ -292,7 +292,8 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
  if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
- const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,b.enabled?b.textColor:0xD0D0D0);};
+ const int textInk=b.surface==UiAction::Raised?PixelTextStyle::On(RaisedButton::palette(b.fill,b.enabled).face):PixelTextStyle::Light;
+ const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,textInk);};
  const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){DrawUiOutlinedIcon(art,ix,iy,n,b.enabled);if(&art==&b.primary)DrawUiClaimableFrame(ix,iy,n,n,b.claimable&&b.enabled);};
  if(b.surface==UiAction::Shortcut){
   const int n=std::min((int)(b.iconSize*s),std::min(w,h)),caption=std::max(0,h-n-(int)(6*s));
@@ -324,7 +325,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
   const float width=UiControls::width(b.title)*z;if(width>titleMax)z*=titleMax/width;
   const int tw=std::min(w,(int)std::ceil(UiControls::width(b.title)*z));
   const int tx=b.titleAlign==UiAction::TitleRight?x+w-tw:b.titleAlign==UiAction::TitleLeft?x:x+(w-tw)/2;
-  paintText(b.title,tx,top+UiAction::Sizing::px(UiAction::Sizing::TitleHeight+UiAction::Sizing::TitleGap,s),tw,UiAction::Sizing::px(UiAction::Sizing::TitleHeight,s),z);
+  UiControls::outlinedText(b.title,tx,top+UiAction::Sizing::px(UiAction::Sizing::TitleHeight+UiAction::Sizing::TitleGap,s),tw,UiAction::Sizing::px(UiAction::Sizing::TitleHeight,s),z,PixelTextStyle::Light);
  }
  if(b.enabled&&b.surface!=UiAction::PopupClose)
   DrawUiRedDot(x+w-std::max(8,(int)(10*s)),top-std::max(8,(int)(10*s)),b.claimable||UiHasAttention(b.command));

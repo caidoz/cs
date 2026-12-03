@@ -1,4 +1,25 @@
+namespace ProgressionUi {bool dailyChest(bool reveal);}
 static bool MenuSceneReview(const char* path){
+ if(getenv("CS_SHOP_TREASURE_REVIEW")){
+  static int tick=0;static bool pending=false;if(pending)return true;++tick;
+  if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
+  if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+  if(tick==40||tick==80){
+   bool free=false,paid=false;int chests=0;
+   for(int i=0;i<touchIndex;++i){free|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+120;paid|=touchRect[i][4]==TOUCH_FUNC_SHOP_BUYBOX1;chests+=touchRect[i][4]>=TOUCH_FUNC_SHOP_BUYBOX1&&touchRect[i][4]<=TOUCH_FUNC_SHOP_BUYBOX6;}
+   CastleReviewTrace(tick==40?(free&&!paid?"PASS first bronze is free":"FAIL free chest action"):(paid&&!free?"PASS claimed bronze becomes gold purchase":"FAIL paid chest action"));
+   CastleReviewTrace(chests>=2?"PASS three chest columns reachable":"FAIL chest columns");
+   pending=true;const char* name=tick==40?"treasure-free.png":"treasure-gold.png";
+   cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS treasure shop capture":"FAIL treasure shop capture");},std::string(path)+name);
+  }
+  if(tick==55){const bool claimed=ProgressionUi::dailyChest(false);CastleReviewTrace(claimed&&!ProgressionUi::dailyChest(false)?"PASS daily free grants exactly once":"FAIL duplicate daily free");}
+  if(tick==100){
+   robin.coin=ShopTreasure::Price(1);robin.gold=10000;const bool paid=ShopPurchaseExistingBox(BOX_PAID1);
+   CastleReviewTrace(paid&&robin.coin==0?"PASS second chest spends exact gem price":"FAIL second chest currency");
+   CastleReviewTrace("DONE treasure shop review");
+  }
+  return true;
+ }
  if(getenv("CS_RESOURCE_MENUS_REVIEW")){
   static int tick=0;static bool pending=false;if(pending)return true;++tick;
   const auto close=[](){while(popUpCnt>0)ClosePopUp();};

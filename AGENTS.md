@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Pixel font correction (2026-12-03): no text outline, offset stroke or shadow. Use white on very dark surfaces and 0x333333 on other surfaces, including coloured action buttons. Preserve icon silhouette outlines through DrawUiOutlinedIcon. Treasure shop leads with three large tiered chests per row; merge the existing daily free bronze claim into the first chest, then show its gold price. Higher tiers use gems. Keep packages in the package tab and the page/navigation name as 상점.
+
 - Home-ground direction (2026-12-03): title, opening campsite and lobby share a fixed moonlit night using the existing representative night skyline, with a visible moon and animated campfire. Progressing castles must not change this home backdrop. Regional far/near scenery belongs to sorties and combat; keep the continuous background below the railway. Real economic timers remain independent of this fixed presentation time.
 
 - Balance baseline (2026-12-03): free player, 30 minutes/day, roughly six months of growth. Use BalancePacing.h and content/balance.tsv, preserving table IDs and saves. Normal encounter loot must not use legacy account-heart refills or legacy large gold payouts; local roulette energy is separate from entry energy. Region-based raid enemies must not scale with the entering player's upgraded damage/HP. See content/balance-phase-one.txt and the compiled-model audits in tools/balance. Estimates are budget scenarios, not observed retention or real-user PVP win rates.
