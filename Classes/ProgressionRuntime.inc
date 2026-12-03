@@ -101,7 +101,7 @@ int adStatus(){
 bool adsAvailable(){return adStatus()==2;}
 // The same reward surfaces live in the shop and the lobby supply shortcut.
 // Claiming the free chest never starts an advertisement.
-void supply(int x,int top,int w,bool showChest=true){
+int supply(int x,int top,int w,bool showChest=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());
  const bool chest=robin.progression[Progression::ChestDay]<today;
  if(showChest){
@@ -112,19 +112,23 @@ void supply(int x,int top,int w,bool showChest=true){
  text(HeroFragmentRewardTarget()>=0?u8"매일 1회 · 히어로 조각 2개 포함":u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
  }else top+=110;
- const int status=adStatus();const bool ads=status==2;const int cw=(w-16)/3;
+ const int status=adStatus();
+ // Unsupported platform / missing adapter or unit: no offer, hitbox or space.
+ if(status<0)return showChest?110:0;
+ const bool ads=status==2;const int cw=(w-16)/3;
  for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
   DrawPixelPanel(left,ty,cw,224,0x172732,0x526B7B);
   rewardChip(k==0?0:k==1?2:1,k==0?1000:k==1?10:20,left+8,ty-6,cw-16,88);
   const int used=robin.progression[Progression::AdGold+k],cap=Progression::adCap(k);
   char remaining[64];std::snprintf(remaining,sizeof(remaining),u8"오늘 남은 횟수 %d / %d",std::max(0,cap-used),cap);
   text(remaining,left+cw/2,ty-102,cw-12,.33f,0xB4CCD2);
-  const char* action=used>=cap?u8"오늘 완료":ad.kind>=0?u8"광고 진행 중":ads?u8"광고 시청":status==-1?u8"모바일 전용":status==-2?u8"연결 준비 중":status==4?u8"재시도 대기":status==5?u8"광고 이용 불가":u8"불러오는 중";
+  const char* action=used>=cap?u8"오늘 완료":ad.kind>=0?u8"광고 진행 중":ads?u8"광고 시청":status==4?u8"재시도 대기":status==5?u8"광고 이용 불가":u8"불러오는 중";
   UiAction::Button video;video.content=UiAction::IconText;video.title=action;video.text="";video.primary.paint=DrawUiVideoArtwork;
   video.command=command(121+k);video.enabled=ads&&ad.kind<0&&used<cap;video.fill=0x229ACF;video.sizeRole=UiAction::StandardSize;
   DrawUiActionButton(left+8,ty-168,cw-16,48,video);
  }
  if(!notice.empty())text(notice.c_str(),x+w/2,top-344,w-12,.35f,0xFFD183);
+ return SupplyHeight-(showChest?0:110);
 }
 bool dailyChest(bool reveal=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());if(robin.progression[Progression::ChestDay]>=today)return false;
@@ -232,8 +236,8 @@ void ProgressionDraw(){
   else button(u8"구매 · 1,100원",x+w/2-144,bottom+66,288,4,IapCanPurchase(IAP_STARTER)&&!IapIsBusy(),0xD9971B);
  }else{
   text(u8"매일 무료 보급",DX/2,top-24,w-220,.7f);
-  supply(x+16,top-92,w-32);
-  text(u8"무료상자와 선택형 광고 보상은 서로 별개입니다",DX/2,top-92-SupplyHeight-16,w-32,.4f,0xB4CCD2);
+  const int height=supply(x+16,top-92,w-32);
+  if(height>110)text(u8"무료상자와 선택형 광고 보상은 서로 별개입니다",DX/2,top-92-height-16,w-32,.4f,0xB4CCD2);
 
  }
  if(!notice.empty()&&view!=7)text(notice.c_str(),DX/2,bottom+12,w-24,.38f,0xFFD183);

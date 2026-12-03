@@ -190,7 +190,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
   const int columns=3,boxW=(inner-16)/columns,cardH=280,pitch=cardH+12;
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%columns)*(boxW+8),cy-(k/columns)*pitch,boxW,cardH,1);
   cy-=pitch*2+24;
-  ProgressionUi::supply((int)x+pad,cy,inner,false);cy-=ProgressionUi::SupplyHeight-110;
+  cy-=ProgressionUi::supply((int)x+pad,cy,inner,false);
  } else if(tab==ShopCatalog::Packages) {
   // Pass merchandise leads the package catalog; free attendance lives in the lobby.
   Label(u8"30일 시즌 패스",(int)(x+w/2),cy-12,inner,.68f,0xFFE284);cy-=48;

@@ -5,6 +5,10 @@ static bool MenuSceneReview(const char* path){
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
   if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
   if(tick==40||tick==80){
+#if CC_TARGET_PLATFORM != CC_PLATFORM_ANDROID
+   bool ads=false;for(int i=0;i<touchIndex;++i)ads|=touchRect[i][4]>=TOUCH_FUNC_PROGRESSION+121&&touchRect[i][4]<=TOUCH_FUNC_PROGRESSION+123;
+   CastleReviewTrace(!ads?"PASS unsupported ads have no controls":"FAIL unsupported ad controls");
+#endif
    bool free=false,paid=false;int chests=0;
    for(int i=0;i<touchIndex;++i){free|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+120;paid|=touchRect[i][4]==TOUCH_FUNC_SHOP_BUYBOX1;chests+=touchRect[i][4]>=TOUCH_FUNC_SHOP_BUYBOX1&&touchRect[i][4]<=TOUCH_FUNC_SHOP_BUYBOX6;}
    CastleReviewTrace(tick==40?(free&&!paid?"PASS first bronze is free":"FAIL free chest action"):(paid&&!free?"PASS claimed bronze becomes gold purchase":"FAIL paid chest action"));

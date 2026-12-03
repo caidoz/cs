@@ -33,6 +33,7 @@ for height in (850,1408):
                     assert text.count('PASS treasure shop capture')==2,text
                     assert 'PASS daily free grants exactly once' in text,text
                     assert 'PASS second chest spends exact gem price' in text,text
+                    assert text.count('PASS unsupported ads have no controls')==2,text
                     print(f'PASS {height}: free/gold chest state, three columns and exact gem charge',flush=True)
                     break
                 if process.poll() is not None:
