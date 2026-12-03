@@ -1,6 +1,16 @@
 #include "ProgressionEconomy.h"
 namespace ProgressionUi {bool dailyChest(bool reveal);}
 static bool MenuSceneReview(const char* path){
+ if(getenv("CS_DAILY_INLINE_REVIEW")){
+  static int tick=0,depth=0;static bool pending=false;if(pending)return true;++tick;
+  if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);robin.gold=1000;robin.coin=0;robin.heart=10;robin.growthPassTs=robin.heartPassTs=0;for(int i=0;i<3;++i)robin.dailySupplyClaimDay[i]=0;}
+  if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+  if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+1);PlayKey(PLAYER);systemKey=0;scY[MENU_SHOP]=100000;depth=popUpCnt;}
+  if(tick==70)CastleReviewClick(TOUCH_FUNC_SHOP_MONTHLY_CLAIM);
+  if(tick==85){CastleReviewTrace(robin.gold==1300&&robin.heart==15&&popUpCnt==depth?"PASS inline supply grants exact rewards without navigation":"FAIL inline supply grant");ShopMonthlyClaim();CastleReviewTrace(robin.gold==1300&&robin.heart==15?"PASS inline supply cannot double claim":"FAIL duplicate supply");}
+  if(tick==50||tick==95){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS inline supply capture":"FAIL supply capture");},std::string(path)+"supply-"+std::to_string(tick)+".png");}
+  if(tick==110)CastleReviewTrace("DONE inline supply review");return true;
+ }
  if(getenv("CS_SHOP_BACK_REVIEW")){
   static int tick=0,depth=0;static bool pending=false;if(pending)return true;++tick;
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}

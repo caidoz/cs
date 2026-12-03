@@ -138,6 +138,23 @@ void MonthlyOffer(int x,int top,int w,int kind){
  Label(u8"30일 · 자동 갱신 없음",left+labelWidth/2,top-87,labelWidth,.40f);
  ProgressionUi::button(owned?u8"보상 보기":ProgressionUi::price(product),x+w-176,top-44,160,130+kind,true,owned?RaisedButton::Green:RaisedButton::Blue);
 }
+void DailySupplyOffer(int x,int top,int w){
+ const long long now=MC_knlCurrentTimeStamp();
+ const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
+ const bool ready=DailySupply::Any(pending);
+ const auto shown=ready?pending:DailySupply::Daily(robin.growthPassTs>now,robin.heartPassTs>now);
+ DrawRenewalPanel(x,top,w,184,0x0F1C25,0x526B7B);
+ Label(u8"매일 무료 보급",x+(w-184)/2,top-14,w-208,.62f);
+ Label(u8"매일 00시 초기화",x+(w-184)/2,top-46,w-208,.37f,0xA5B5C2);
+ DrawShopPackageArt(0,x+18,top-84,72);
+ const long long amounts[]={shown.gold,shown.gems,shown.energy};int slot=0,count=0;
+ for(auto amount:amounts)if(amount>0)++count;
+ const int left=x+112,space=w-128,gap=16,tile=76,total=count*tile+(count-1)*gap;
+ for(int kind=0;kind<3;++kind)if(amounts[kind]>0)ProgressionUi::rewardChip(kind,amounts[kind],left+(space-total)/2+slot++*(tile+gap),top-88,tile,tile);
+ UiAction::Button b;b.text=ready?u8"무료 수령":u8"수령 완료";b.fill=RaisedButton::Green;
+ b.command=TOUCH_FUNC_SHOP_MONTHLY_CLAIM;b.enabled=ready;b.claimable=ready;
+ DrawUiActionButton(x+w-172,top-18,156,40,b);
+}
 void Draw(float x,float y,float w,float h,float zoom) {
  currencyCardsDrawn=0;
  const int top=(int)y,head=58,tabH=46,pad=18;
@@ -233,7 +250,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
    OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
   }
-  ProgressionUi::button(u8"매일 무료 보급 >",(int)x+pad,cy,inner,18);cy-=60;
+  DailySupplyOffer((int)x+pad,cy,inner);cy-=200;
   MonthlyOffer((int)x+pad,cy,inner,0);cy-=140;
   MonthlyOffer((int)x+pad,cy,inner,1);cy-=148;
  } else {
