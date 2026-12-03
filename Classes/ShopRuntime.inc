@@ -54,7 +54,9 @@ void GoldCard(int tier,int x,int y,int w,int h){
  DrawMenuReferencePanel(x,y,w,h,0,0x142E43,0xD9B775);
  char text[80];sprintf(text,"골드 %lld",ShopGold::Amount(tier));Label(text,x+w/2,y-14,w-12,.85f);
  const int size=Min(w-24,h-96);
- DrawUiCurrencyPile(UiAction::GoldResource,x+(w-size)/2,y-44,size,size);
+ const int image=COIN_0_IMG+tier;if(!sprite[image])LoadImg(image);
+ // Restore the authored six gold bundles; never assemble shop art from HUD coins.
+ if(sprite[image])DrawImage(448,448,32,0,x+(w-size)/2,y-44,false,0,0,0,0,size/448.f,sprite[image],image);
  const bool can=robin.coin>=ShopGold::Price(tier)&&robin.gold<=GOLD_MAX-ShopGold::Amount(tier)&&!IapIsBusy();
  const int by=y-h+40;
  snprintf(text,sizeof(text),"%lld",(long long)ShopGold::Price(tier));
@@ -292,6 +294,7 @@ bool ShopCurrencyReviewChecks(){
  if(ShopSpec::tab!=ShopCatalog::Currency||ShopSpec::currencyCardsDrawn!=12)return false;
  if(!sprite[PORTRAIT_ICONS_IMG])return false;
  for(int i=0;i<6;++i)if(!sprite[SHOP_GEM_BUNDLE_FIRST_IMG+i])return false;
+ for(int i=0;i<6;++i)if(!sprite[COIN_0_IMG+i])return false;
  for(int i=0;i<touchIndex;++i){const int p=touchRect[i][4]-TOUCH_FUNC_SHOP_IAP;
   if(p>=0&&p<TOTALIAPPRODUCT&&!IapCanPurchase(p))return false;}
  return true;

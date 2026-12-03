@@ -20,13 +20,6 @@ void DrawUiCurrencyIcon(UiAction::Resource resource,int x,int top,int size,bool 
  art.paint=[](int px,int py,int n,int tag){DrawUiCurrencyArtwork((UiAction::Resource)tag,px,py,n);};
  DrawUiOutlinedIcon(art,x,top,size,enabled);
 }
-void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h){
- const int n=std::max(1,(int)std::min(w/4.6f,h/2.4f));
- const int firstTop=top-h+(int)(2.2f*n);
- for(int row=0;row<3;++row){const int count=3+row*2,width=n+(int)((count-1)*n*.6f);
-  for(int col=0;col<count;++col)DrawUiCurrencyIcon(resource,x+(w-width)/2+(int)(col*n*.6f),firstTop-(int)(row*n*.6f),n);
- }
-}
 void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame,UiAction::Resource currency,const char* amountText){
  if(w<=0||h<=0)return;
  // Reward identity is a square tile even when the old outer-card flag is off.
