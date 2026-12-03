@@ -28,8 +28,9 @@ static bool manualScroll=false,dragged=false,buttonDown=false;
 inline bool open(){return opened;}
 inline int ticks(){return age;}
 inline float easeOut(float t){t=std::max(0.f,std::min(1.f,t));return 1-(1-t)*(1-t)*(1-t);}
-inline int tier(const Entry& e){return e.fragmentHero>=0?3:e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
+inline int tier(const Entry& e){return e.fragmentHero>=0?6:e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
 inline bool valuable(const Entry& e){
+ if(e.fragmentHero>=0)return true;
  const auto kind=e.type==ITEM_CREW?CollectionRewardMotion::Crew:e.type>=ITEM_SWORD&&e.type<ITEM_NECK?CollectionRewardMotion::Gear:e.type==ITEM_IRON?CollectionRewardMotion::Ore:e.type==ITEM_ESSENCE?CollectionRewardMotion::Essence:CollectionRewardMotion::Other;
  return CollectionRewardMotion::valuable(kind,e.detail,tier(e));
 }
@@ -80,6 +81,11 @@ inline void shine(int x,int y,int w,int h,int star,float intensity){
 }
 // Capture each revealed front once. Settled cards are one quad, not repeated
 // CMF, outlined text, progress shaders and inventory scans every frame.
+inline void frontContents(const Entry& e,int x,int y,const RewardReveal::Layout& l){
+ if(e.fragmentHero>=0)DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,x,y,l.w,l.h,true,false);
+ else if(e.currency!=UiAction::NoResource||(e.type>=ITEM_GEM&&e.type<ITEM_CREW))DrawRewardIconCard(e.type,e.detail,e.grade,e.count,x,y,l.w,l.h,true,e.currency);
+ else DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0);
+}
 inline void front(int i,int x,int y,const RewardReveal::Layout& l,float scale=1,float angle=0){
  auto& c=cards[i];const auto& e=entries[i];
  const int w=(int)std::ceil(l.w+8*l.scale),h=(int)std::ceil(l.h+8*l.scale);
@@ -88,13 +94,13 @@ inline void front(int i,int x,int y,const RewardReveal::Layout& l,float scale=1,
   if(c.target){
    c.target->retain();const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2,a=m_lgrpAlpha;
    PushRenderTarget(c.target,nullptr,true);SetSectionClip(0,h,w,h,true);SetAlpha(32);
-   if(e.fragmentHero>=0)DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,4*l.scale,h-4*l.scale,l.w,l.h);else if(e.currency!=UiAction::NoResource)DrawRewardIconCard(e.type,e.detail,e.grade,e.count,4*l.scale,h-4*l.scale,l.w,l.h,true,e.currency);else DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,4*l.scale,h-4*l.scale,false,l.zoom,false,0,0,0,0);
+   frontContents(e,(int)(4*l.scale),h-(int)(4*l.scale),l);
    PopRenderTarget();clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;SetAlpha(a);
    c.image=cocos2d::Sprite::createWithTexture(c.target->getSprite()->getTexture());c.image->retain();
    c.image->setFlippedY(true);c.image->setAnchorPoint({0,1});
   }
  }
- if(!c.image){if(e.fragmentHero>=0){DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,x,y,l.w,l.h);return;}if(e.currency!=UiAction::NoResource){DrawRewardIconCard(e.type,e.detail,e.grade,e.count,x,y,l.w,l.h,true,e.currency);return;}DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0);return;}
+ if(!c.image){frontContents(e,x,y,l);return;}
  if(collection&&(scale!=1||angle!=0)){
   if(!c.clip){c.clip=cocos2d::ClippingRectangleNode::create();c.clip->retain();c.clip->addChild(c.image);}
   c.clip->setClippingRegion(cocos2d::Rect(clipX,clipY2,clipX2-clipX,clipY-clipY2));
@@ -158,6 +164,7 @@ inline void draw(){
   // The cached front already contains the frame, room painting and subject.
   // Move that complete card from the first visible flight frame.
   front(i,(int)x,(int)y,l,motion.scale,motion.angle);
+  if(e.fragmentHero>=0)DrawHeroFragmentRewardBorder((int)x,(int)y,(int)l.w,(int)l.h,motion.scale,motion.angle);
   if(collection&&motion.impact>0){const int a=m_lgrpAlpha;SetAlpha((int)(24*motion.impact));const int color=valuable(e)?0xFFD279:0xC7E7E5;
    for(int k=0;k<6;++k){const int sign=k%2?1:-1,side=k/2;const float spread=(1-motion.impact)*22*s;MemRect((int)(x+l.w*.5f+sign*(12+side*9)*s+sign*spread),(int)(y-l.h+5*s+(2-side)*spread*.35f),Max(1,(int)(3*s)),Max(1,(int)(2*s)),color);}SetAlpha(a);
   }

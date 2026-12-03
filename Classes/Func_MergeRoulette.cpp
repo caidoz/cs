@@ -4615,7 +4615,7 @@ bool MergeCrewAvailable(int crew) {const int h=MergeTrees::OwnerHero(crew);retur
 void SharedRewardShow(const ITEM* items,int count,int fragmentHero,int fragments,long long gems){
  SharedChestShow(items,count,BOX_PAID0);
  if(fragmentHero>=1&&fragmentHero<3&&fragments>0){
-  auto list=RewardPopup::entries;RewardPopup::Entry e;e.fragmentHero=fragmentHero;e.count=fragments;list.push_back(e);
+  auto list=RewardPopup::entries;RewardPopup::Entry e;e.fragmentHero=fragmentHero;e.count=fragments;list.insert(list.begin(),e);
   if(gems>0){RewardPopup::Entry gem;gem.type=ITEM_GOLD;gem.currency=UiAction::GemResource;gem.count=gems;list.push_back(gem);}
   RewardPopup::show(u8"전리품",list,u8"\uD655\uC778");
  }
@@ -4631,6 +4631,19 @@ int SharedRewardPhase(){return !RewardPopup::open()?-1:!RewardPopup::chestOpened
 bool SharedRewardOpen(){return RewardPopup::open();}
 void SharedRewardDraw(){ResetRectPoint();RewardPopup::draw();}
 void SharedRewardClose(){RewardPopup::closeNow();}
+void HeroRewardCardsReviewStep(int step){
+ const auto trace=[](const char* text){const char* path=getenv("CS_CASTLE_REVIEW_PATH");if(path){std::ofstream out(std::string(path)+"phases.log",std::ios::app);out<<text<<'\n';}};
+ if(step==0||step==2){
+  ITEM items[2]={};items[0].type=ITEM_CREW;items[0].detail=0;items[0].lv=1;items[0].count=1;items[1].type=ITEM_GOLD;items[1].count=166;
+  if(step==0)SharedRewardShow(items,2,DIANA,2);else SharedRewardShow(items+1,1,MAXX,3);
+ }
+ if(step==1){
+  const bool priority=RewardPopup::entries.size()==3&&RewardPopup::entries[0].fragmentHero==DIANA&&RewardPopup::valuable(RewardPopup::entries[0]);
+  bool cached=RewardPopup::cards.size()==3;for(const auto& card:RewardPopup::cards)cached=cached&&card.image&&card.target;
+  trace(priority&&cached?"PASS hero fragment is first valuable complete cached card":"FAIL hero reward front");
+ }
+ if(step==3)trace(RewardPopup::entries.size()==2&&RewardPopup::entries[0].fragmentHero==MAXX?"PASS second hero shares the two card reward layout":"FAIL second hero reward");
+}
 bool MergeRouletteTurretProfileReview(){
  const auto progress=robin.castleProgress;const auto oldStats=stats;
  const int owner=robin.castle,stage=run.stage,foe=Siege::castle;

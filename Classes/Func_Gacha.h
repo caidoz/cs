@@ -250,7 +250,7 @@ int GetBoxCandidateCountByStar(int itemType, int star);
 int GetBoxCandidateDetailByStar(int itemType, int star, int candidateIndex);
 struct SHOP_BOX_CANDIDATE {int type,detail,grade,weight;double chance;};
 std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier);
-bool GenerateShopBoxReward(int tier);
+bool GenerateShopBoxReward(int tier,int cardCount=-1);
 bool ShopBoxLootReview();
 int BoxRandomRange(int minValue, int maxValue);
 int RollBoxGrade(

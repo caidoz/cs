@@ -20,13 +20,39 @@ void DrawUiCurrencyIcon(UiAction::Resource resource,int x,int top,int size,bool 
  art.paint=[](int px,int py,int n,int tag){DrawUiCurrencyArtwork((UiAction::Resource)tag,px,py,n);};
  DrawUiOutlinedIcon(art,x,top,size,enabled);
 }
+void DrawHeroFragmentRewardBorder(int x,int top,int w,int h,float scale,float angle){
+ if(w<8||h<8)return;
+ static const auto born=std::chrono::steady_clock::now();
+ const float phase=std::fmod(std::chrono::duration<float>(std::chrono::steady_clock::now()-born).count()*.28f,1.f);
+ static const int colors[]={0xFF6363,0xFFCA55,0xA6E65B,0x53DED6,0x6CA6FF,0xBE82F5,0xFF6363};
+ const float r=Max(3.f,Min(w,h)/9.f-2),left=x+2.f,right=x+w-2.f,upper=top-2.f,lower=top-h+2.f;
+ const float perimeter=2*(right-left+upper-lower-4*r)+6.2831853f*r;
+ const float cx=x+w*.5f,cy=top-h*.5f,a=-angle*.0174532925f,co=std::cos(a),si=std::sin(a);
+ static std::vector<cocos2d::DrawNode*> pool;static unsigned lastFrame=0;static size_t slot=0;
+ const unsigned currentFrame=cocos2d::Director::getInstance()->getTotalFrames();if(currentFrame!=lastFrame){slot=0;lastFrame=currentFrame;}
+ if(slot==pool.size()){auto* node=cocos2d::DrawNode::create();node->retain();pool.push_back(node);}auto* trail=pool[slot++];trail->clear();
+ float distance=0;
+ const auto point=[&](float px,float py,float at){
+  float hue=std::fmod(at/perimeter-phase+100.f,1.f)*6;const int n=(int)hue;const float t=hue-n;
+  const int first=colors[n],last=colors[n+1],red=(int)(((first>>16)&255)*(1-t)+((last>>16)&255)*t),green=(int)(((first>>8)&255)*(1-t)+((last>>8)&255)*t),blue=(int)((first&255)*(1-t)+(last&255)*t);
+  const float dx=(px-cx)*scale,dy=(py-cy)*scale;const int size=Max(2,(int)std::ceil(4*scale));
+  const float drawX=cx+dx*co-dy*si,drawY=cy+dx*si+dy*co;
+  const float lx=Max((float)clipX,drawX-size*.5f),rx=Min((float)clipX2,drawX+size*.5f),ty=Min((float)clipY,drawY+size*.5f),by=Max((float)clipY2,drawY-size*.5f);
+  if(rx>lx&&ty>by)trail->drawSolidRect({lx,by},{rx,ty},{red/255.f,green/255.f,blue/255.f,m_lgrpAlpha/32.f});
+ };
+ const auto line=[&](float ax,float ay,float bx,float by){const float length=std::sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay));const int steps=Max(1,(int)std::ceil(length/2));for(int n=0;n<steps;++n){const float t=n/(float)steps;point(ax+(bx-ax)*t,ay+(by-ay)*t,distance+length*t);}distance+=length;};
+ const auto arc=[&](float ax,float ay,float from,float to){const int steps=Max(2,(int)std::ceil(r*1.5707963f/2));for(int n=0;n<steps;++n){const float t=n/(float)steps,a=from+(to-from)*t;point(ax+std::cos(a)*r,ay+std::sin(a)*r,distance+t*r*1.5707963f);}distance+=r*1.5707963f;};
+ line(left+r,upper,right-r,upper);arc(right-r,upper-r,1.5707963f,0);line(right,upper-r,right,lower+r);arc(right-r,lower+r,0,-1.5707963f);
+ line(right-r,lower,left+r,lower);arc(left+r,lower+r,-1.5707963f,-3.1415927f);line(left,lower+r,left,upper-r);arc(left+r,upper-r,3.1415927f,1.5707963f);
+ trail->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);
+}
 void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame,UiAction::Resource currency,const char* amountText){
  if(w<=0||h<=0)return;
  // Reward identity is a square tile even when the old outer-card flag is off.
  // Price/header/world-drop artwork uses DrawUiCurrencyIcon/DrawIcon instead.
- (void)cardFrame;
- const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;
- DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);
+ const bool fullCard=cardFrame&&h>w*1.2f;
+ if(fullCard)DrawIllustratedCardFrame(x,top,w,h,1,false,type,type==ITEM_GOLD?3:0,-1);
+ else{const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);}
  const int caption=std::min(32,std::max(24,h/3)),gap=4;
  const int size=std::max(1,std::min(64,std::min(w-10,h-caption-gap-6)));
  const int left=x+(w-size)/2,iy=top-std::max(3,(h-size-gap-caption)/2);
@@ -36,25 +62,29 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
   UiAction::Icon art;art.tag=GetItemIcon(type,detail,grade);
   if(type==ITEM_BOX){art.tag=detail;art.paint=[](int px,int py,int n,int tier){
    const int img=BOX0_IMG+BOX_PAID0+tier-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
-   if(sprite[img])DrawImage(510,512,0,0,px,py,false,0,0,0,0,n/512.f,sprite[img],img);
+   if(sprite[img])DrawChestAtlasFrame(img,false,px,py,false,n/512.f);
   };}else art.paint=[](int px,int py,int n,int icon){DrawIcon(icon,px,py,n/(float)ITEMICONSIZE,0,false,false,true);};
   DrawUiOutlinedIcon(art,left,iy,size,true);
  }
  const auto value=amountText?std::string(amountText):UiAction::Sizing::amount(count);
- DrawUiOutlinedText(value.c_str(),x+2,iy-size-gap,w-4,caption,std::min(UiAction::Sizing::RewardNumberFont,caption));
+ DrawUiOutlinedText(value.c_str(),x+2,fullCard?top-h+caption+4:iy-size-gap,w-4,caption,std::min(UiAction::Sizing::RewardNumberFont,caption));
 }
 
-void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame){
+void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame,bool animatedBorder){
  if(hero<1||hero>2||w<=0||h<=0)return;
- (void)cardFrame;
- const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;
- DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);
- const bool compact=w<64;const int caption=Max(16,Min(23,h/5)),body=Max(1,h-caption*(compact?1:2)-8);
+ const bool fullCard=cardFrame&&h>w*1.2f;
+ if(fullCard)DrawIllustratedCardFrame(x,top,w,h,1,false,ITEM_CREW,5,0xABB1C1);
+ else{const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);}
+ const bool compact=w<64;const int footer=compact?20:fullCard?44:42,body=Max(1,h-footer-12);
  OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=hero;
+ if(cmfLoaded[hero]!=hero)CmfRead(hero,hero);
  for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[hero].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
- const float z=std::min(body/64.f,(w-12)/64.f);
- DrawPlayer(&portrait,0,x+w/2,top-body-3,RIGHT,z,false,false,true);
- if(!compact)DrawUiOutlinedText(HeroDisplayName(hero),x+3,top-body-7,w-6,caption,Min(16,caption));
+ const float z=std::min(body/64.f,(w-16)/64.f);
+ const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;clipX=Max(cx,x+6);clipX2=Min(cx2,x+w-6);clipY=Min(cy,top-6);clipY2=Max(cy2,top-h+footer);
+ if(clipX2>clipX&&clipY>clipY2)DrawPlayer(&portrait,0,x+w/2,top-body-6,RIGHT,z,false,false,true);
+ clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
+ if(!compact)DrawUiOutlinedText(HeroDisplayName(hero),x+4,top-h+footer,w-8,18,16);
  const std::string amount=std::string(u8"\uC870\uAC01 ")+std::to_string(count);
- DrawUiOutlinedText(compact?std::to_string(count).c_str():amount.c_str(),x+3,top-h+caption+(compact?3:8),w-6,caption,Min(18,caption),0xFFE284);
+ DrawUiOutlinedText(compact?std::to_string(count).c_str():amount.c_str(),x+4,top-h+(compact?18:28),w-8,compact?16:20,compact?14:18,0xFFE284);
+ if(animatedBorder)DrawHeroFragmentRewardBorder(x,top,w,h);
 }

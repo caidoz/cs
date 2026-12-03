@@ -1,5 +1,6 @@
 #pragma once
-void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame=true);
+void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame=true,bool animatedBorder=true);
+void DrawHeroFragmentRewardBorder(int x,int top,int w,int h,float scale=1,float angle=0);
 #include "UiActionButton.h"
 void RailDayUpdate(float delta);
 double RailDayHour();

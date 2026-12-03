@@ -353,12 +353,12 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  for(auto& c:out)c.chance=total?100.*c.weight/total:0;
  levels[tier]=robin.lv;cached[tier]=out;return out;
 }
-bool GenerateShopBoxReward(int tier){
+bool GenerateShopBoxReward(int tier,int cardCount){
  if(tier<0||tier>=6)return false;
  const auto& rule=ShopTreasure::LootFor(tier);const auto pool=ShopBoxCandidates(tier);
  int total=0;for(const auto& c:pool)total+=c.weight;if(!total)return false;
  memset(boxCardItem[0],0,sizeof(boxCardItem[0]));boxCardItemCnt[0]=0;gachaLuckyBox=false;
- const int cards=BoxRandomRange(rule.cardsMin,rule.cardsMax);
+ const int cards=cardCount<0?BoxRandomRange(rule.cardsMin,rule.cardsMax):Max(1,Min(GACHA_MAX_REWARD_CARD-1,cardCount));
  for(int i=0;i<cards;++i){
   int roll=Random(total);const SHOP_BOX_CANDIDATE* pick=&pool.back();
   for(const auto& c:pool){if(roll<c.weight){pick=&c;break;}roll-=c.weight;}

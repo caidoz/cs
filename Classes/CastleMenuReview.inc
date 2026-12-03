@@ -295,6 +295,19 @@ static void CastleMenuReviewStep()
         }
         return;
     }
+    if(getenv("CS_HERO_REWARD_CARDS_REVIEW")){
+        void HeroRewardCardsReviewStep(int);
+        static int tick=0;static bool pending=false,done=false;if(pending||done)return;++tick;
+        if(tick==1){NewGame();CastleTutorialLoad(CastleTutorial::Done);robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);CastleReviewTrace(HeroFragmentSourcesNativeReview()?"PASS daily free supply grants two or three cards and preserves claim guards":"FAIL daily free supply");CastleReviewTrace(ShopBoxLootReview()?"PASS paid chest loot tables remain unchanged":"FAIL paid chest loot");}
+        if(tick==20)HeroRewardCardsReviewStep(0);
+        if(tick==80||tick==100||tick==250||tick==270)SharedRewardAdvance();
+        if(tick==130)HeroRewardCardsReviewStep(1);
+        if(tick==190){SharedRewardClose();HeroRewardCardsReviewStep(2);}
+        if(tick==300)HeroRewardCardsReviewStep(3);
+        const char* shot=tick==130?"hero-rewards-a.png":tick==175?"hero-rewards-b.png":tick==300?"hero-rewards-second.png":nullptr;
+        if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS hero reward capture":"FAIL capture");},std::string(path)+shot);}
+        if(tick==340){SharedRewardClose();done=true;CastleReviewTrace("DONE hero reward card review");}return;
+    }
     if(getenv("CS_CASTLE_COMPARISON_REVIEW")){
         void CastleMenuComparisonReviewStep(int);
         static int tick=0;static bool pending=false,done=false;if(pending||done)return;++tick;

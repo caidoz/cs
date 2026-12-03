@@ -135,7 +135,10 @@ int supply(int x,int top,int w,bool showChest=true){
 bool dailyChest(bool reveal=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());if(robin.progression[Progression::ChestDay]>=today)return false;
  std::unique_ptr<ROBINDATA> backup(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
- if(!GenerateShopBoxReward(0))return false;std::vector<ITEM> items;
+ const int fragmentHero=HeroFragmentRewardTarget();
+ // Daily free supply totals 2..3 cards, including the valuable hero fragment.
+ // Paid chest rules keep their original card counts and probability tables.
+ if(!GenerateShopBoxReward(0,fragmentHero>=0?1:2))return false;std::vector<ITEM> items;
  for(int n=0;n<boxCardItemCnt[0];++n)if(boxCardItem[0][n].type==ITEM_GOLD)boxCardItem[0][n].count=ShopTreasure::GoldReward(0,(int)boxCardItem[0][n].count);
  long long gold=0;for(int n=0;n<boxCardItemCnt[0];++n)if(boxCardItem[0][n].type==ITEM_GOLD)gold+=boxCardItem[0][n].count;
  if(robin.gold>GOLD_MAX-gold){notice=u8"골드 보유 한도를 확인하세요";return false;}
@@ -144,7 +147,7 @@ bool dailyChest(bool reveal=true){
   ITEM actual=it;if((IsEquipItemType(it.type)||it.type==ITEM_CREW)&&itemObj>=0&&itemObj<GetMaxInven()){actual=robin.inven[itemObj];actual.count=it.count;}items.push_back(actual);
  }
  if(items.empty()){robin=*backup;InventoryRestoreOverflow(overflow);return false;}
- const int fragmentHero=HeroFragmentRewardTarget();const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,2,false)?2:0;
+ const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,2,false)?2:0;
  robin.progression[Progression::ChestDay]=today;SaveGame();
  if(reveal){if(fragments)SharedRewardShow(items.data(),(int)items.size(),fragmentHero,fragments);else if(!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());}PlayMusic(M_COIN);return true;
 }
@@ -357,6 +360,7 @@ bool HeroFragmentSourcesNativeReview(){
  robin.heroFragmentVersion=1;robin.heroFragments[1]=robin.heroFragments[2]=0;
  const int day=Progression::day(MC_knlCurrentTimeStamp());robin.progression[Progression::ChestDay]=day-1;robin.gold=1000;
  bool ok=ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)+HeroFragmentCount(2)==2;
+ ok=ok&&boxCardItemCnt[0]>=1&&boxCardItemCnt[0]<=2; // Plus one hero-fragment card.
  ok=ok&&!ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)+HeroFragmentCount(2)==2;
  const auto r=AttendanceCalendar::reward(7,31);ok=ok&&r.heroFragments==5&&AttendanceCalendar::reward(31,31).heroFragments==10&&AttendanceCalendar::reward(6,31).heroFragments==0;
  ok=ok&&ProgressionUi::grant(r)&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
@@ -366,5 +370,7 @@ bool HeroFragmentSourcesNativeReview(){
  ProgressionBossWin();ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==16;
  ok=ok&&NetCastleRepairRoundtripSelfTest();
  GrantHeroFragments(1,100,false);GrantHeroFragments(2,100,false);ok=ok&&HeroFragmentRewardTarget()==-1;
+ robin.progression[Progression::ChestDay]=day-1;
+ ok=ok&&ProgressionUi::dailyChest(false)&&boxCardItemCnt[0]>=2&&boxCardItemCnt[0]<=3;
  robin=*saved;InventoryRestoreOverflow(overflow);ProgressionUi::extraFragmentHero=-1;ProgressionUi::extraFragments=0;ProgressionUi::extraGrantLoot.clear();SaveGame();return ok;
 }
