@@ -5002,31 +5002,8 @@ static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  if(command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE)DrawUiRedDot(x+width-9,top-9,UiItemHasAttention(command-TOUCH_FUNC_ITEMDETAIL));
 }
 
-static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zoom){
- DrawMenuRoomBackdrop(x,top,width,height,1,0);
- int crew[3]={-1,-1,-1},count=0;
- const auto add=[&](int detail){
-  if(detail<0||detail>=gTotalCrew||count>=3)return;
-  for(int i=0;i<count;++i)if(crew[i]==detail)return;
-  crew[count++]=detail;
- };
- for(int i=0;i<MAXCREW;++i)if(robin.slotCrew[i]>=0){const int inv=GetCrewInventoryIdx(robin.slotCrew[i]);if(inv>=0&&inv<GetMaxInven())add(robin.inven[inv].detail);}
- for(int i=0;i<GetMaxInven()&&count<3;++i)if(robin.inven[i].type==ITEM_CREW&&robin.inven[i].lv>0)add(robin.inven[i].detail);
- const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
- SetSectionClip(x,top,width,height,false);
- for(int i=0;i<count;++i){
-  const int npc=crewData[crew[i]*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
-  if(cmf<0||cmf>=MAXCMF)continue;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
-  const int motion=crewPos[npc*5]+frame/8%Max(1,(int)crewPos[npc*5+1]);
-  if(motion<0||motion>=cmf_m_cnt[cmf])continue;
-  const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
-  const float size=Min(112*zoom,height-28*zoom),z=size/Max(1,(int)bounds[3]);
-  const int center=x+width/2+(int)((i-(count-1)*.5f)*116*zoom);
-  const int foot=top-height+(int)(16*zoom);
-  DrawCmfDetailShadow(cmf,motion,center,foot+(int)((bounds[1]+bounds[3])*z),RIGHT,z);
- }
- clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
-}
+#include "CrewRoomResidents.inc"
+
 void CrewMenuDraw(int x, int y, float zoom)
 {
  if(drawHandle==MD_LOBBY)y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;

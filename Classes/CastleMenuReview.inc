@@ -298,9 +298,11 @@ static void CastleMenuReviewStep()
     if(getenv("CS_CREW_DETAIL_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);ITEM item={};item.type=ITEM_CREW;item.detail=0;item.lv=1;item.count=1;item.id=710000;robin.inven[100]=item;}
+        if(tick==2&&getenv("CS_CREW_ROOM_REVIEW")){for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<gTotalCrew;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}}
         if(tick==20){touchFunc(TOUCH_FUNC_POPUP_CREWLIST);PlayKey(PLAYER);systemKey=0;}
-        if(tick==35){menuItem=100;menuDepth=1;}
-        if(tick==70){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"DONE crew detail capture":"FAIL capture");},std::string(path)+"crew-detail.png");}
+        if(tick==35){menuItem=100;menuDepth=getenv("CS_CREW_ROOM_REVIEW")?0:1;}
+        if(tick==70){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?(getenv("CS_CREW_ROOM_REVIEW")?"PASS first crew room capture":"DONE crew detail capture"):"FAIL capture");},std::string(path)+"crew-detail.png");}
+        if(tick==670&&getenv("CS_CREW_ROOM_REVIEW")){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"DONE crew room capture":"FAIL capture");},std::string(path)+"crew-room-later.png");}
         return;
     }
     if(LobbyMenusPerfReview(path))return;
