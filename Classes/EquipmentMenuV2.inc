@@ -39,13 +39,18 @@ static void HeroStrip(){
   const bool unlocked=IsGetHero(h);
   const int x=24+shown*(HeroWidth()+10)-heroOffset;
   ++shown;
-  DrawPixelPanel(x,HeroY(),HeroWidth(),72,h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
+  DrawPixelPanel(x,HeroY(),HeroWidth(),76,h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
   OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=h;
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
   DrawPlayer(&portrait,0,x+32,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
-  SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-26,HeroWidth()-72,24,.72f,CENTER,false);
-  if(!unlocked){char fragments[64];std::snprintf(fragments,sizeof(fragments),u8"\uC870\uAC01 %d/%d",HeroFragmentCount(h),HeroFragmentRequired(h));SetFontColor(0xAAC1C2);FittedTextStrSolid(fragments,x+64+(HeroWidth()-72)/2,HeroY()-49,HeroWidth()-72,20,.52f,CENTER,false);}
+  SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-20,HeroWidth()-72,24,.72f,CENTER,false);
+  if(!unlocked){
+   const int bx=x+8,by=HeroY()-64,bw=HeroWidth()-16;
+   const float progress=std::min(1.f,HeroFragmentCount(h)/(float)std::max(1,HeroFragmentRequired(h)));
+   DrawRenewalPanel(bx,by,bw,10,0x0A151E,0x597986);
+   if(progress>0)MemRect(bx+2,by-2,std::max(1,(int)((bw-4)*progress)),6,0x59CAD3);
+  }
   if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
   DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
