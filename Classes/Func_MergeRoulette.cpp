@@ -1482,16 +1482,22 @@ void drawQuitPrompt(){
   u8"\uadf8\ub9cc\ub450\uba74 \ud604\uc7ac \uc804\ud22c\uac00 \uc885\ub8cc\ub429\ub2c8\ub2e4.\n\uc0ac\uc6a9\ud55c \ucd9c\uc815 \uc5d0\ub108\uc9c0\ub294 \ubc18\ud658\ub418\uc9c0 \uc54a\uc2b5\ub2c8\ub2e4.",2,labels,nullptr,fills,nullptr);
 }
 void drawStageProgress(int top,int wave,float s){
-    const int pitch=(int)(30*s),left=DX/2-7*pitch;
-    for(int i=0;i<WavesPerStage;++i){
-        const bool boss=BossTier(i)>0,current=i==wave,cleared=i<wave;
-        const int size=(int)((boss?20:14)*s),cx=left+i*pitch;
-        const Box node={cx-size/2,top,size,size};
-        bevel(node,current?0xFFF1A8:cleared?0x89DBA0:boss?0xC5A2D5:0x6E8391,std::max(1,(int)(3*s)));
-        bevel(inset(node,std::max(1,(int)(2*s))),current?0xBB771A:cleared?0x286B49:BossTier(i)==3?0x78313E:boss?0x49355E:0x233844,std::max(1,(int)(2*s)));
-        if(boss)DrawImageNum(i+1,cx,top,NUM_FONT_SMALL,CENTER,0,false,false,.58f*s,false);
+    const int w=(int)(440*s),h=std::max(12,(int)(18*s));
+    const int edge=std::max(1,(int)(2*s));
+    const Box track={DX/2-w/2,top,w,h};
+    panel(track,0x1A2932,0x637E8B);
+    const Box inner=inset(track,edge);
+    // The fill matches the current 1-based wave caption, including resumed runs.
+    const int reached=std::max(0,std::min((int)WavesPerStage,wave+1));
+    const int fill=inner.w*reached/WavesPerStage;
+    if(fill>0)MemRect(inner.x,inner.y,fill,inner.h,0xE8BC45);
+    for(int milestone=5;milestone<=WavesPerStage;milestone+=5){
+        const int mark=inner.x+inner.w*milestone/WavesPerStage;
+        if(milestone<WavesPerStage)MemRect(mark-edge/2,inner.y,edge,inner.h,0x78919B);
+        DrawImageNum(milestone,mark-(int)(9*s),top,NUM_FONT_SMALL,RIGHT,0,false,false,.48f*s,false);
     }
 }
+
 Box defenseEventBox(const Layout& l){const Box p=lobbyPvp(l);return {p.x-(int)(20*l.scale),p.y-(int)(38*l.scale),p.w+(int)(20*l.scale),p.h};}
 void drawEntryChoice();
 //---- 지금 치고 있는 자리 ----
