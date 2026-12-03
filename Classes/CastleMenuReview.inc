@@ -390,6 +390,7 @@ static void CastleMenuReviewStep()
     }
     if(getenv("CS_PROGRESSION_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
+        if(getenv("CS_PASS_FIXED_REVIEW")&&tick>=300){if(tick==300)CastleReviewTrace("DONE fixed pass reward review");return;}
         if(tick==1){robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
         if(tick==20){MergeRouletteTouch(0,91,48*DX/640.f,DY-210*DX/640.f);MergeRouletteTouch(2,91,48*DX/640.f,DY-210*DX/640.f);}
         if(tick==25){bool live=false;for(int i=0;i<touchIndex;++i)live=live||touchRect[i][4]==TOUCH_FUNC_PROGRESSION;CastleReviewTrace(live?"PASS lobby attendance opens live progression":"FAIL lobby progression route");}

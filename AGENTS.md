@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-03): never shrink reward icons or quantities as reward types increase. Pass rewards use fixed 94 x 94 tiles, two columns per lane; grow each tier vertically and scroll for additional rewards. Free and premium lanes share the same tile size and tier height.
+
 - Hero-fragment rewards (2026-12-03): chest reveals use full companion-sized hero-fragment fronts with the original card background atlas, readable hero name and fragment quantity, and a continuously flowing rainbow border. Animate that border outside cached card fronts so it keeps moving after settlement. Show hero fragments first and treat them as valuable rewards. Gold/resource fronts in chest reveals share the same tall card footprint and thick type-specific border; compact reward tiles elsewhere stay rounded squares. Daily free supply grants 2–3 total result cards including hero fragments and optional gold; do not truncate already-granted results or silently reduce paid chest contents.
 
 - Chest atlas seams (2026-12-03): use DrawChestAtlasFrame and ChestAtlasFrames for closed/open chest artwork. Some open lids overlap the nominal 512px cell seam; blindly slicing two 512px cells shows a detached lid fragment beside the closed, mirrored chest. Preserve the virtual cell anchor and the complete open lid when changing crops. Verify closed, open and reward-summary views.

@@ -2,7 +2,13 @@
 // not action buttons; activation/navigation still use DrawUiActionButton.
 int firstVisibleTier=0,lastVisibleTier=0;
 bool passAutoScroll=false;
-constexpr int PassRow=192,PassCardHeight=160;
+constexpr int PassChipSize=94,PassChipGap=8;
+int passRewardCount(const Progression::Reward& r){return (r.gold>0)+(r.gems>0)+(r.energy>0)+(r.boxes>0)+(r.material>0);}
+int passTierHeight(int pass,int tier){
+ const int count=std::max(passRewardCount(Progression::reward(pass,tier,false)),passRewardCount(Progression::reward(pass,tier,true)));
+ return 28+((std::max(1,count)+1)/2)*(PassChipSize+PassChipGap)-PassChipGap;
+}
+int passTierOffset(int pass,int tier){int offset=0;for(int i=0;i<tier;++i)offset+=passTierHeight(pass,i)+32;return offset;}
 void passMark(int cx,int cy,int number,bool reached){
  const int radius=23,edge=reached?0xE6BE5A:0x597688;
  for(int dy=-radius;dy<=radius;++dy){const int half=radius-std::abs(dy);
@@ -22,7 +28,7 @@ void passLock(int x,int top){
  MemRect(x+11,top-14,3,7,0x182532);
 }
 void passReward(int pass,int tier,bool paid,int cx,int top){
- const int width=216,height=PassCardHeight,left=cx-width/2;
+ const int width=216,height=passTierHeight(pass,tier),left=cx-width/2;
  const auto reward=Progression::reward(pass,tier,paid);
  const int claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+pass];
  const bool claimed=(claims&(1<<tier))!=0,owned=!paid||SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
@@ -31,10 +37,7 @@ void passReward(int pass,int tier,bool paid,int cx,int top){
  const int border=ready?0xE9CA76:claimed?0x539B78:paid?0x927A4D:0x506E82;
  DrawPixelPanel(left,top,width,height,paid?0x302B22:0x192F40,border);
  MemRectFrameThick(left,top,width,height,border,3);
- const long long values[]={reward.gold,reward.gems,reward.energy,reward.boxes,reward.material};
- int count=0;for(auto value:values)if(value>0)++count;
- const int columns=std::min(3,std::max(1,count)),rows=(count+columns-1)/columns;
- const int gap=4,chipW=(width-20-gap*(columns-1))/columns,chipH=(height-28-gap*(rows-1))/rows;int slot=0;
+ const int columns=2,chipW=PassChipSize,chipH=PassChipSize,gap=PassChipGap;int slot=0;
  const auto chip=[&](int kind,long long amount,int detail=0){if(amount<=0)return;const int index=slot++;
   rewardChip(kind,amount,left+10+(index%columns)*(chipW+gap),top-18-(index/columns)*(chipH+gap),chipW,chipH,detail);
  };
@@ -64,21 +67,21 @@ void passView(int x,int top,int w,int bottom){
  DrawPixelPanel(DX/2+32,top-250,w/2-44,35,0x382D1A,0x8D7847);
  text(u8"무료 보상",left,top-257,232,.52f);text(u8"프리미엄 보상",right,top-257,232,.52f,0xFFE28A);
  const int listTop=top-296,listBottom=bottom+90,visible=std::max(1,listTop-listBottom);
- const int content=Progression::Tiers*PassRow+32;
+ const int content=passTierOffset(pass,Progression::Tiers)+32;
  scT[MENU_SHOP]=std::max(0,content-visible);
- if(passAutoScroll){scY[MENU_SHOP]=std::max(0,done-2)*PassRow;passAutoScroll=false;scRecoveryFrameY=0;}
+ if(passAutoScroll){scY[MENU_SHOP]=passTierOffset(pass,std::max(0,done-2));passAutoScroll=false;scRecoveryFrameY=0;}
  scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
  SetSectionClip(x+10,listTop,w-20,visible,false);
- const int start=listTop-14+scY[MENU_SHOP],boundary=start-done*PassRow+16;
+ const int start=listTop-14+scY[MENU_SHOP],boundary=start-passTierOffset(pass,done)+16;
  MemRect(DX/2-3,start+16,6,content,0x365568);
- if(done)MemRect(DX/2-3,start+16,6,done*PassRow+4,0xD4B052);
+ if(done)MemRect(DX/2-3,start+16,6,passTierOffset(pass,done)+4,0xD4B052);
  firstVisibleTier=Progression::Tiers;lastVisibleTier=-1;
- for(int tier=0;tier<Progression::Tiers;++tier){const int row=start-tier*PassRow;
-  if(row<listBottom||row-PassCardHeight>=listTop)continue;
+ for(int tier=0;tier<Progression::Tiers;++tier){const int row=start-passTierOffset(pass,tier),height=passTierHeight(pass,tier);
+  if(row<listBottom||row-height>=listTop)continue;
   firstVisibleTier=std::min(firstVisibleTier,tier);lastVisibleTier=tier;
-  MemRect(x+12,row-PassRow+8,w-24,1,0x294251);
+  MemRect(x+12,row-height-24,w-24,1,0x294251);
   passReward(pass,tier,false,left,row);passReward(pass,tier,true,right,row);
-  passMark(DX/2,row-PassCardHeight/2,tier+1,tier<done);
+  passMark(DX/2,row-height/2,tier+1,tier<done);
  }
  MemRect(x+12,boundary+2,w-24,3,0xD4B052);
  for(int dy=-14;dy<=14;++dy){const int half=(int)std::sqrt(196.f-dy*dy);MemRect(DX/2-half,boundary+dy,half*2+1,1,0x6E5832);
