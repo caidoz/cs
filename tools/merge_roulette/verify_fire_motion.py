@@ -31,11 +31,17 @@ for height, stage in ((850, 0), (1408, 9)):
             # Embers start above this region, so particles alone cannot pass the motion check.
             cores.append(list(img.crop((int(x-24*z), int(height-y-43*z), int(x+24*z), int(height-y-25*z))).getdata()))
             bases.append(list(img.crop((int(x-12*z), int(height-y-16*z), int(x+12*z), int(height-y-8*z))).getdata()))
-    changed = {i for image in cores[1:] for i, (a,b) in enumerate(zip(cores[0], image)) if max(abs(a[c]-b[c]) for c in range(3))>3}
-    movement = [sum(abs(a[c]-b[c]) for a,b in zip(before,after) for c in range(3))/(len(before)*3)
-                for before,after in zip(frames,frames[1:])]
-    base_delta = max(abs(a[c]-b[c]) for image in bases[1:] for a,b in zip(bases[0],image) for c in range(3))
-    assert len(changed)>20, ('flame remained static', height, len(changed))
-    assert max(movement)<5, ('flame silhouette snapped', height, movement)
-    assert base_delta<=1, ('logs or stones moved', height, base_delta)
-    print(f'PASS {height}: {len(changed)} moving flame pixels, max frame delta {max(movement):.2f}, fixed base delta {base_delta}', flush=True)
+    lighting = re.findall(r'CAMPFIRE_OBJECT sample=(\d+) title=(\d+) lit=(\d+) ownerTime=([\d.]+)', trace)
+    assert len(lighting)==12 and all(int(row[2])>0 for row in lighting), lighting
+    assert [int(row[1]) for row in lighting] == [1]*6+[0]*6, lighting
+    assert all(float(b[3])>float(a[3]) for a,b in zip(lighting,lighting[1:])), lighting
+    for start, mode in ((0,'title'), (6,'lobby')):
+        group, core, base = frames[start:start+6], cores[start:start+6], bases[start:start+6]
+        changed = {i for image in core[1:] for i, (a,b) in enumerate(zip(core[0], image)) if max(abs(a[c]-b[c]) for c in range(3))>3}
+        movement = [sum(abs(a[c]-b[c]) for a,b in zip(before,after) for c in range(3))/(len(before)*3)
+                    for before,after in zip(group,group[1:])]
+        base_delta = max(abs(a[c]-b[c]) for image in base[1:] for a,b in zip(base[0],image) for c in range(3))
+        assert len(changed)>20, ('flame remained static', height, mode, len(changed))
+        assert max(movement)<5, ('flame silhouette snapped', height, mode, movement)
+        assert base_delta<=1, ('logs or stones moved', height, mode, base_delta)
+        print(f'PASS {height} {mode}: {len(changed)} moving flame pixels, frame delta {max(movement):.2f}, fixed base {base_delta}, nearby actors lit', flush=True)

@@ -77,20 +77,23 @@ bool portraitReviewLobby(){
  }
  if(std::getenv("CS_SORTIE_FLOW_REVIEW"))return castleSortieFlowReview();
  if(std::getenv("CS_FIRE_MOTION_REVIEW")){
-  static int sample=0;static bool initialized=false;
+  static int sample=0;static bool initialized=false;static float firstFireTime=0;
   if(reviewCapturePending||sample>=12)return true;
-  if(!initialized){campGatherAge=0;campReviewScenario=0;titleLobbyClock=-1;initialized=true;}
+  if(!initialized){campGatherAge=0;campReviewScenario=0;titleLobbyClock=-1;firstFireTime=campfire.seconds();initialized=true;}
   active=false;drawHandle=MD_LOBBY;starterInteriorReveal=0;lobbyDepartureAge=-1;
-  MergeRouletteLobbySceneDraw();active=true;drawHandle=MD_PLAY;
-  if(campGatherAge<.5f+sample*.16f)return true;
+  const bool oldTitle=titleCampOnly;titleCampOnly=sample<6;
+  MergeRouletteLobbySceneDraw();titleCampOnly=oldTitle;active=true;drawHandle=MD_PLAY;
+  if(campfire.seconds()-firstFireTime<.5f+sample*.16f)return true;
   char data[160];std::snprintf(data,sizeof(data),"FIRE_MOTION sample=%d x=%.3f y=%.3f scale=%.5f time=%.4f frame=%d",sample,campFireDrawX,campFireDrawY,campFireDrawScale,ticks/60.f,campFireFrame);reviewTrace(data);
+  char light[160];snprintf(light,sizeof(light),"CAMPFIRE_OBJECT sample=%d title=%d lit=%d ownerTime=%.4f",sample,sample<6,CampfireLitSpriteCount(),campfire.seconds());reviewTrace(light);
+  reviewTrace(CampfireLitSpriteCount()>0?"PASS campfire object lights nearby world sprites":"FAIL missing campfire light");
   char name[48];std::snprintf(name,sizeof(name),"fire-motion-%02d",sample);reviewCapture(name);
   if(++sample==12)reviewTrace("DONE fire motion review");return true;
  }
  if(std::getenv("CS_CALM_CAMP_REVIEW")){
   static int sample=0,previousFrame=-1,changes=0,emitted=0;static float firstAge=0,lastAge=0,lastX=0,maxSpeed=0;
   if(reviewCapturePending||sample>=3)return true;
-  if(sample==0&&previousFrame<0){campGatherAge=0;campReviewScenario=2;titleLobbyClock=-1;firstAge=0;emitted=campEmbersEmitted;}
+  if(sample==0&&previousFrame<0){campGatherAge=0;campReviewScenario=2;titleLobbyClock=-1;firstAge=0;emitted=campfire.emitted;}
   active=false;drawHandle=MD_LOBBY;starterInteriorReveal=0;lobbyDepartureAge=-1;
   MergeRouletteLobbySceneDraw();
   const auto l=layout();const float fireX=campFirePosition(l);
@@ -108,8 +111,8 @@ bool portraitReviewLobby(){
   if(sample==2){
    reviewTrace(campHeroX<fireX-140*l.scale&&maxSpeed<85?"PASS party gradually walks toward castle without position jumps":"FAIL camp dispersal continuity");
    reviewTrace(changes==0?"PASS painted flame stays anchored without pose snapping":"FAIL flame cadence");
-   bool small=true;for(const auto& e:campEmbers)small&=e.size<=2&&e.speed<=27;
-   reviewTrace(small&&campEmbersEmitted-emitted>10&&campEmbersEmitted-emitted<45?"PASS small sparse embers drift upward":"FAIL calm ember emission");
+   bool small=true;for(const auto& e:campfire.embers)small&=e.size<=2&&e.speed<=27;
+   reviewTrace(small&&campfire.emitted-emitted>10&&campfire.emitted-emitted<45?"PASS small sparse embers drift upward":"FAIL calm ember emission");
   }
   char name[48];snprintf(name,sizeof(name),"calm-camp-%02d",sample);reviewCapture(name);++sample;
   if(sample==3)reviewTrace("DONE calm camp review");
@@ -126,10 +129,10 @@ bool portraitReviewLobby(){
   const Layout l=layout();const Box gate=campGateBox(l),hull=portraitCastleBox(l);const auto& d=CastleEntrance::Doors[stage];
   active=true;drawHandle=MD_PLAY;
   if(phase==0){
-   if(start==0){start=ticks;emitted=campEmbersEmitted;firstX=maxX=campHeroX;}
+   if(start==0){start=ticks;emitted=campfire.emitted;firstX=maxX=campHeroX;}
    firstX=std::min(firstX,campHeroX);maxX=std::max(maxX,campHeroX);
    if(ticks-start<70)return true;
-   reviewTrace(campFireDrawn&&campEmbersEmitted>emitted&&!campEmbers.empty()?"PASS live lobby fire emits timed randomized embers":"FAIL native campfire emission");
+   reviewTrace(campFireDrawn&&campfire.emitted>emitted&&!campfire.embers.empty()?"PASS live lobby fire emits timed randomized embers":"FAIL native campfire emission");
    reviewTrace(maxX-firstX>0.1f?"PASS resting party gathers or wanders beside fire":"FAIL fire blocks party movement");
    char name[64];snprintf(name,sizeof(name),"native-camp-%02d-idle",stage+1);reviewCapture(name);phase=1;return true;
   }

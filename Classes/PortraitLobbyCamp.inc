@@ -19,43 +19,8 @@ std::vector<LobbyCamp::Owned> portraitCampOwned(){
  }
  return owned;
 }
-// The four authored pixel flames share their original stone/log base.
-struct CampEmber {float birth,life,offset,speed,drift;int size;};
-std::vector<CampEmber> campEmbers;
-unsigned campEmberSeed=0x72a41u;int campEmbersEmitted=0;
-float campEmberNext=-1,campEmberClock=-1;
 float campGatherAge=0;
-unsigned campEmberRandom(){campEmberSeed^=campEmberSeed<<13;campEmberSeed^=campEmberSeed>>17;campEmberSeed^=campEmberSeed<<5;return campEmberSeed;}
-float campEmberUnit(){return (campEmberRandom()&65535)/65535.f;}
-void drawCampEmbers(float x,float y,float scale,float time){
- if(campEmberClock<0||time<campEmberClock||time-campEmberClock>2){campEmbers.clear();campEmberNext=time+.24f;}
- campEmberClock=time;
- if(time>=campEmberNext){
-  const int count=campEmberRandom()%10==0?2:1;
-  for(int i=0;i<count;++i){campEmbers.push_back({time,1.1f+campEmberUnit()*.7f,(campEmberUnit()-.5f)*12,15+campEmberUnit()*12,(campEmberUnit()-.5f)*9,1+(int)(campEmberRandom()%2)});++campEmbersEmitted;}
-  campEmberNext=time+.65f+campEmberUnit()*.55f;
- }
- campEmbers.erase(std::remove_if(campEmbers.begin(),campEmbers.end(),[&](const CampEmber& e){return time-e.birth>=e.life;}),campEmbers.end());
- const int alpha=m_lgrpAlpha;SolidRects batch;
- for(const auto& e:campEmbers){const float age=time-e.birth,t=age/e.life;
-  const int z=std::max(1,(int)(e.size*scale));
-  SetAlpha((int)(alpha*(1-t*t)));
-  MemRect((int)(x+(e.offset+e.drift*age+std::sin(age*2.3f+e.offset)*1.5f)*scale),(int)(y+(46+e.speed*age)*scale),z,z,t<.3f?0xFFD36B:0xE78036);
- }
- SetAlpha(alpha);
-}
-void DrawLobbyCampFire(float x,float y,float scale,float time,bool foreground){
- if(!foreground)return;
- const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- campFireDrawX=x;campFireDrawY=y;campFireDrawScale=scale;
- // One painted flame is deformed continuously: no overlapping silhouettes or dissolves.
- campFireFrame=1;
- const float z=63*scale/64.f;
- SetLobbyFlameMotion(true,time);
- DrawImage(64,41,campFireFrame*64,0,x-32*z,y+64*z,false,false,false,false,false,z,sprite[img],img);
- SetLobbyFlameMotion(false,0);
- drawCampEmbers(x,y,scale,time);
-}
+#include "CampfireObject.inc"
 int campInteriorCount=0,campOutsideCount=0;bool campFireDrawn=false,campHeroInside=false;
 float campHeroX=0,campPatrolX[3]={},campPatrolY[3]={};
 float lobbyRecallGround=0,lobbyRecallCamera=0,lobbyRecallReveal=1;
@@ -251,6 +216,7 @@ void drawPortraitLobbyCamp(const Layout& l){
  campDrawnCrewCount=campInteriorCount=campOutsideCount=0;campFireDrawn=campHeroInside=false;for(int& id:campDrawnCrew)id=-1;
  for(int i=0;i<3;++i)campPatrolX[i]=campPatrolY[i]=0;
  if(active||nativeTitleIsolate||siegeActive)return;
+ CampfireWorldScope campfireWorld;
  const auto selected=LobbyCamp::highestOwned(portraitCampOwned());const float s=l.scale;const Box hull=portraitCastleBox(l);
  const float foot=l.ground+20*s;const bool departing=lobbyDepartureAge>=0;
  const int indoor=run.stage==0&&selected.size()>=2?1:0;
@@ -258,10 +224,8 @@ void drawPortraitLobbyCamp(const Layout& l){
  auto restore=[&](){clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;};
  if(titleCampOnly){
   const float center=std::max(390*s,std::min(DX-155*s,hull.x+hull.w+130*s));
-  DrawLobbyCampFire(center,foot-10*s,s,ticks/60.f,true);
-  SetLobbyCampLight(true,center,foot+17*s,150*s,ticks/60.f);campHeroSprite(center-90*s,foot,88*s,false,RIGHT);SetLobbyCampLight(false,0,0,0,0);
-  const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);const float z=63*s/64.f;
-  turretPart(img,0,41,64,23,{(int)(center-32*z),(int)(foot-10*s+23*z),(int)(64*z),(int)(23*z)});
+  campfire.draw(center,foot-10*s,s);
+  campHeroSprite(center-90*s,foot,88*s,false,RIGHT);
   campFireDrawn=true;restore();return;
  }
  //첫 성은 그림의 문 자리. 큰 성은 문 그림의 위치가 제각각이라 바퀴 위 바닥 판(데크) 높이에 성문을 낸다.
@@ -278,9 +242,7 @@ void drawPortraitLobbyCamp(const Layout& l){
  const float fireVisibility=departing?1.f-BaseCamp::ease(lobbyDepartureAge,.55f,1.25f):1.f;
  if(fireVisibility>0){
   SetAlpha((int)(32*fireVisibility));
-  const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);const float z=63*s/64.f;
-  if(sprite[img])DrawImage(64,23,0,41,fireX-32*z,fireY+23*z,false,false,false,false,false,z,sprite[img],img);
-  DrawLobbyCampFire(fireX,fireY,s,ticks/60.f,true);
+  campfire.draw(fireX,fireY,s);
   SetAlpha(32);campFireDrawn=true;
  }
  const Box gate=campGateBox(l);

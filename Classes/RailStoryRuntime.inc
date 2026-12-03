@@ -59,12 +59,11 @@ static void words(const char** title,const char** text){
  }
 }
 static void disembark(const Layout& l,float age){
+ CampfireWorldScope campfireWorld;
  const float s=l.scale,foot=l.ground+20*s,fireX=campFirePosition(l);
  const Box gate=campGateBox(l);const float doorX=gate.x+gate.w*.5f,doorFoot=gate.y-gate.h;
  const float open=BaseCamp::ease(age,14.f,14.65f)*(1.f-BaseCamp::ease(age,18.5f,19.2f));
- const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);const float z=63*s/64.f;
- turretPart(img,0,41,64,23,{(int)(fireX-32*z),(int)(foot-10*s+23*z),(int)(64*z),(int)(23*z)});
- DrawLobbyCampFire(fireX,foot-10*s,s,ticks/60.f,true);
+ campfire.draw(fireX,foot-10*s,s);
  drawCampGateBack(gate,1);
  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
  for(int actor=0;actor<2;++actor){

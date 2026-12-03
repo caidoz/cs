@@ -1,4 +1,5 @@
 #include "RetroUiLayout.h"
+#include <chrono>
 #include "RaisedButtonStyle.h"
 #include "Core.h"
 #include "EncounterLoot.h"
@@ -83,6 +84,7 @@ void MergeTutorialBeginBattle();void MergeTutorialRememberAllyPlate(int x,int y,
 void DrawQuietCardFrameColor(int,int,int,int,int,bool,int,int);
 void DrawIllustratedCardFrame(int,int,int,int,int,bool,int,int,int);
 void SetLobbyCampLight(bool enabled,float x,float y,float radius,float time);
+int CampfireLitSpriteCount();
 void SetCastleRevealMask(bool enabled,float x=0,float y=0,float radius=0,bool exterior=false);
 void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground);
 void SetLobbyFlameMotion(bool enabled,float time);
@@ -5001,7 +5003,7 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
     mustRefresh=true;++frame;return true;
 }
 void MergeRouletteLobbyDraw() {}
-void MergeRouletteCampArrive(){campGatherAge=0;campEmbers.clear();campEmberClock=campEmberNext=-1;}
+void MergeRouletteCampArrive(){campGatherAge=0;}
 #include "OriginalTopbarReview.inc"
 bool drawNativeTitleCastleGridReview(){
     if(!review||!std::getenv("CS_NATIVE_TITLE_GRID_REVIEW"))return false;

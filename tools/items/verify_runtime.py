@@ -42,7 +42,7 @@ def run(height, flags, folder, done, captures):
                     print(f'PASS {folder}: {captures} live captures', flush=True)
                     break
                 if process.poll() is not None:
-                    raise RuntimeError(f'{folder}: preview exited; see {dest}')
+                    raise RuntimeError(f'{folder}: preview exited with code {process.returncode}; see {dest}')
                 time.sleep(.2)
             else:
                 raise RuntimeError(f'{folder}: preview timed out')

@@ -2,7 +2,10 @@
 static bool lobbyCampLightActive=false;
 static cocos2d::Vec2 lobbyCampLightPosition;
 static float lobbyCampLightRadius=1,lobbyCampLightTime=0;
+static int campfireLitSpriteCount=0;
+int CampfireLitSpriteCount(){return campfireLitSpriteCount;}
 void SetLobbyCampLight(bool enabled,float x,float y,float radius,float time){
+ if(enabled)campfireLitSpriteCount=0;
  lobbyCampLightActive=enabled;lobbyCampLightPosition={x,y};lobbyCampLightRadius=radius;lobbyCampLightTime=time;
 }
 static cocos2d::GLProgramState* CampEffectState(cocos2d::Sprite* target,cocos2d::GLProgram* program){
@@ -33,11 +36,14 @@ void main(){
  float falloff=pow(max(0.0,1.0-length(d)/uLight.z),1.35);
  // Warm diffuse lift retains original palette, alpha and sprite outlines.
  float facing=.65+.35*(1.0-abs(uv.x-.5)*2.0);
- p.rgb+=vec3(1.0,.43,.09)*falloff*facing*uFlicker*(.12+.48*p.rgb);
+ p.rgb+=vec3(1.0,.43,.09)*falloff*facing*uFlicker*(.12+.48*p.rgb)*p.a;
  gl_FragColor=p;
 })");if(program)program->retain();}
  auto* state=CampEffectState(target,program);if(!state)return;
  const auto rect=target->getTextureRect();auto* tex=target->getTexture();const auto b=target->getBoundingBox();
+ const float dx=Max(b.getMinX()-lobbyCampLightPosition.x,Max(0.f,lobbyCampLightPosition.x-b.getMaxX()));
+ const float dy=Max(b.getMinY()-lobbyCampLightPosition.y,Max(0.f,lobbyCampLightPosition.y-b.getMaxY()));
+ if(dx*dx+dy*dy<lobbyCampLightRadius*lobbyCampLightRadius)++campfireLitSpriteCount;
  state->setUniformVec4("uUv",{rect.origin.x/tex->getPixelsWide(),rect.origin.y/tex->getPixelsHigh(),rect.size.width/tex->getPixelsWide(),rect.size.height/tex->getPixelsHigh()});
  state->setUniformVec4("uBounds",{b.origin.x,b.origin.y,b.size.width,b.size.height});
  state->setUniformVec4("uLight",{lobbyCampLightPosition.x,lobbyCampLightPosition.y,lobbyCampLightRadius,target->isFlippedX()?1.f:0.f});
@@ -70,8 +76,8 @@ vec4 painted(vec2 uv){
 void main(){
  vec2 uv=(v_texCoord-uUv.xy)/uUv.zw;
  float tip=1.0-smoothstep(.10,.86,uv.y);tip*=tip;
- float sway=(sin(uMotion.x+tip*.8)*.95+sin(uMotion.y-tip*1.2)*.35)*tip;
- float rise=sin(uMotion.z-tip*.9)*.45*tip;
+ float sway=(sin(uMotion.x+tip*.8)*1.8+sin(uMotion.y-tip*1.2)*.55)*tip;
+ float rise=sin(uMotion.z-tip*.9)*.8*tip;
  vec4 p=painted(v_texCoord+vec2(sway,rise)*uTexel.xy)*v_fragmentColor;
  float warmth=1.0+(.025*sin(uMotion.w)+uWarmth)*tip;
  p.rgb*=warmth;gl_FragColor=p;
