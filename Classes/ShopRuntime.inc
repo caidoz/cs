@@ -152,48 +152,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
  // Live treasure products are shared; no hero picker or unavailable cards precede them.
  SetSectionClip((int)x,bodyTop,(int)w,Max(1,bodyTop-bottom),false);
  int cy=bodyTop+scY[MENU_SHOP];const int inner=(int)w-2*pad,cw=(inner-8)/2;
- //---- 상점 배경 ----
- //
- //가게 안(방 그림의 셋째 칸: 계산대와 진열장)에 점원이 서 있다. 11-26 에 틀을 단순하게 하면서
- //빠졌던 것을 세 탭 공통 머리 그림으로 되살렸다. 목록과 같이 밀려 올라간다.
- if(tab!=ShopCatalog::Packages){
-  const int bx=(int)x+12,bw=(int)w-24,bh=(int)((tab==ShopCatalog::Gear?128:260)*DX/640.f);
-  const int room=MENU_RENEWAL_ROOM_IMG,keeper=MENU_REFERENCE_SHOPKEEPER_IMG;
-  if(!sprite[room])LoadImg(room);if(!sprite[keeper])LoadImg(keeper);
-  if(sprite[room]){
-   auto* art=sprite[room]->getTexture();art->setAntiAliasTexParameters();
-   const auto size=art->getContentSizeInPixels();const int strip=(int)size.height/3;
-   const float cover=Max(bw/size.width,bh/(float)strip);
-   const int sw=(int)(bw/cover),sh=(int)(bh/cover),cut=(strip-sh)/2;
-   DrawMenuBackdropCrop(art,((int)size.width-sw)/2,strip*2+cut,sw,sh,bx,cy,bw,bh);
-   //계산대 윗면은 칸 높이의 47% 자리다. 점원의 손이 그 위에 얹힌다.
-   const int counter=cy-(int)((strip*.47f-cut)*cover);
-   if(sprite[keeper]){
-    sprite[keeper]->getTexture()->setAntiAliasTexParameters();
-    const int kh=Max(1,Min(cy-counter,(int)(bh*.52f))),kw=kh*748/1135;
-    DrawMenuBackdropCrop(sprite[keeper]->getTexture(),235,36,748,1135,bx+(bw-kw)/2,counter+kh-(int)(5*DX/640.f),kw,kh);
-   }
-   MemRectFrameThick(bx,cy,bw,bh,0x49777A,Max(1,(int)(2*DX/640.f)));
-   // Merchandise stands on the painted counter/floor, not in a separate menu.
-   if(tab==ShopCatalog::Currency){
-   Label(u8"추천 상품",bx+66,cy-14,120,.46f,0xFFE284);
-   const int who=std::max(0,std::min(2,curHero)),slot=(bw-24)/3;
-   for(int k=0;k<3;++k){
-    const int left=bx+12+k*slot,center=left+slot/2;
-    if(k==1){ProgressionUi::illustration(who,center-38,cy-bh+162,76,76,false);DrawUiClaimableFrame(center-38,cy-bh+162,76,76,ProgressionHasClaimable(3+who));}
-    else DrawShopPackageArt(k==0?0:5,center-32,cy-bh+150,64);
-    if(k==2)DrawUiClaimableFrame(center-32,cy-bh+150,64,64,ProgressionHasClaimable(0));
-    DrawUiRedDot(center+29,cy-bh+149,k==1?ProgressionHasClaimable(3+who):k==2&&ProgressionHasClaimable(0));
-    const char* title=k==0?u8"초심자 패키지":k==1?u8"히어로 성장":u8"약탈 돌파 패스";
-    DrawPixelPanel(left+4,cy-bh+86,slot-8,78,0x172732,0x526B7B);
-    Label(title,center,cy-bh+80,slot-16,.40f);
-    const int product=k==0?IAP_STARTER:k==1?IAP_ROBIN_GROWTH+who:IAP_ADV_PASS;
-    ProgressionUi::button(ProgressionUi::price(product),left+8,cy-bh+54,slot-16,k==0?19:k==1?13+who:10,true,0xD9971B);
-   }
-   }
-  }
-  cy-=bh+14;
- }
+ // All catalog tabs begin with their products; no shop-room header.
  if(tab==ShopCatalog::Gear) {
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {
