@@ -1,5 +1,6 @@
 #include "Core.h"
 #include <chrono>
+#include "GameBgm.h"
 #include "TitleLobbyMotion.h"
 #include "Data.h"
 #include "Data/CmfData.h"

@@ -10,12 +10,23 @@ static int lastStage=-1;
 static std::chrono::steady_clock::time_point started;
 static double elapsed=0;
 static constexpr double TravelSeconds=3.0;
+static int process=0,resource=0;
+static double processStarted=0;
+static const int loginImages[]={PORTRAIT_NIGHT_IMG,PORTRAIT_CAMPFIRE_IMG,HYBRID_TITLE_LOGO_IMG,LOBBY_NAV_SHOP_IMG,LOBBY_NAV_EQUIP_IMG};
+static const char* Status(){
+ static const char* online[]={u8"서버에 연결하고 있습니다",u8"계정을 확인하고 있습니다",u8"모험 데이터를 받아오고 있습니다",u8"배경과 캐릭터 이미지를 확인하고 있습니다",u8"이미지를 화면에 준비하고 있습니다",u8"로비와 사운드를 준비하고 있습니다",u8"출발 준비가 끝났습니다"};
+ if(NetLoginUsesLocalData()){
+  if(process==0)return u8"기기의 접속 정보를 확인하고 있습니다";
+  if(process==1)return u8"게스트 계정을 확인하고 있습니다";
+  if(process==2)return u8"기기에 저장된 모험을 불러오고 있습니다";
+ }
+ return online[process];
+}
 static void DrawRail(int x,int w){
- const int stage=ready?NET_LOGIN_FINISHED:NetLoginDisplayState();
- const char* labels[]={"서버에 연결하고 있습니다", "계정을 확인하고 있습니다", "모험 데이터를 불러오고 있습니다", "성으로 출발할 준비가 끝났습니다"};
  const int cy=24;
  SetFontColor(COLOR_WHITE);
- CenterTextStrSolid(stageTicks>480&&stage!=NET_LOGIN_FINISHED?"연결이 지연되고 있습니다. 잠시 기다려 주세요.":labels[stage],DX/2,110,.48f);
+ const bool delayed=elapsed-processStarted>8.0&&process<6;
+ CenterTextStrSolid(delayed?u8"처리가 지연되고 있습니다. 잠시 기다려 주세요.":Status(),DX/2,110,.48f);
  // Solid pixel rails and sleepers, without a conventional percentage bar.
  for(int i=0;i<w;i+=16)MemRect(x+i,cy+1,4,13,0x46545D);
  MemRect(x,cy, w,2,0x91A3AA);
@@ -95,7 +106,7 @@ void TitleLoginReset(){
 void TitleLoginStart(int provider){
  if(drawHandle!=MD_TITLE||TitleLoginBusy()||!NetLoginProviderAvailable(provider))return;
  if(NetBootstrapPoll()==NETRESULT_NONE && !NetChooseLogin(provider))return;
- TitleLogin::started=std::chrono::steady_clock::now();TitleLogin::elapsed=0;TitleLogin::requested=true;TitleLogin::ticks=0;TitleLogin::railProgress=0;TitleLogin::lastStage=-1;TitleLogin::stageTicks=0;curMenu=MENU_LOADING;touchDisable=false;PlayMusic(M_SELECT);
+ TitleLogin::started=std::chrono::steady_clock::now();TitleLogin::elapsed=0;TitleLogin::process=0;TitleLogin::resource=0;TitleLogin::processStarted=0;TitleLogin::requested=true;TitleLogin::ticks=0;TitleLogin::railProgress=0;TitleLogin::lastStage=-1;TitleLogin::stageTicks=0;curMenu=MENU_LOADING;touchDisable=false;PlayMusic(M_SELECT);
 }
 void TitleLoginStep(bool dataReady){
  TitleLogin::ready=dataReady;
@@ -110,15 +121,40 @@ void TitleLoginStep(bool dataReady){
  curMenu=MENU_LOADING;++TitleLogin::ticks;
  const double previousElapsed=TitleLogin::elapsed;
  TitleLogin::elapsed=std::chrono::duration<double>(std::chrono::steady_clock::now()-TitleLogin::started).count();
- const int stage=dataReady?NET_LOGIN_FINISHED:NetLoginDisplayState();
- if(stage!=TitleLogin::lastStage){TitleLogin::lastStage=stage;TitleLogin::stageTicks=0;}
- ++TitleLogin::stageTicks;
- const float targets[]={.12f,.38f,.70f,1.f};
- const float target=targets[stage];
+ const int state=NetLoginDisplayState();
+ bool complete=false;
+ switch(TitleLogin::process){
+ case 0:complete=dataReady||state>=NET_LOGIN_ACCOUNT;break;
+ case 1:complete=dataReady||state>=NET_LOGIN_DATA;break;
+ case 2:complete=dataReady;break;
+ case 3:case 4:{
+  const int extras=sizeof(TitleLogin::loginImages)/sizeof(TitleLogin::loginImages[0]);
+  const int count=BUFFER_CARDFRAME_IMG+extras;
+  // Verify all bootstrap resources in small batches; create any missing caches.
+  for(int budget=0;budget<24&&TitleLogin::resource<count;++budget){
+   const int slot=TitleLogin::resource;
+   const int img=slot<BUFFER_CARDFRAME_IMG?slot:TitleLogin::loginImages[slot-BUFFER_CARDFRAME_IMG];
+   if(!RuntimeImageAvailable(img)){++TitleLogin::resource;continue;}
+   if(TitleLogin::process==3){if(!sprite[img])LoadImg(img);if(!sprite[img])break;}
+   else {if(!texture[img])LoadTexture(img);if(!texture[img])break;}
+   ++TitleLogin::resource;
+  }
+  complete=TitleLogin::resource>=count;break;
+ }
+ case 5:
+  if(cmfLoaded[curHero]!=curHero)CmfRead(curHero,curHero);
+  UpdateGameBgm();complete=dataReady;break;
+ case 6:complete=dataReady;break;
+ }
+ if(complete&&TitleLogin::process<6&&TitleLogin::elapsed-TitleLogin::processStarted>=.4){
+  ++TitleLogin::process;TitleLogin::resource=0;TitleLogin::processStarted=TitleLogin::elapsed;
+  CCLOG("Title loading %d: %s",TitleLogin::process,TitleLogin::Status());
+ }
+ const float target=(TitleLogin::process+1)/7.f;
  // Wall-clock pacing is independent of redraw rate and bootstrap stalls.
  const float advance=float(Min(.1,TitleLogin::elapsed-previousElapsed)/TitleLogin::TravelSeconds);
  TitleLogin::railProgress=Min(target,TitleLogin::railProgress+advance);
- if(dataReady && TitleLogin::elapsed>=TitleLogin::TravelSeconds && TitleLogin::railProgress>=1.f){
+ if(dataReady && TitleLogin::process==6 && TitleLogin::elapsed>=TitleLogin::TravelSeconds && TitleLogin::railProgress>=1.f){
   NetRememberGuestLogin();TitleLogin::requested=false;TitleLogin::ticks=0;
   BeginTitleLobbyMotion();GotoLobby();
  }

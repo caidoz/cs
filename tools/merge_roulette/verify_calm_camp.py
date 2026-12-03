@@ -17,7 +17,7 @@ for height, stage in ((850, 0), (1408, 9)):
     trace = (ROOT / 'output/item-series/runtime' / folder / 'checks.log').read_text(encoding='utf-8')
     for check in ('party initially rests around campfire',
                   'party gradually walks toward castle without position jumps',
-                  'painted flame stays anchored without pose snapping',
+                  'authored flame animates over an anchored stone bed',
                   'small sparse embers drift upward'):
         assert 'PASS ' + check in trace, trace
     print(f'PASS {height}: calm fire, sparse embers, camp gathering and smooth castle dispersal', flush=True)

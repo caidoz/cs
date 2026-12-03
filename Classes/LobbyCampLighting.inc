@@ -46,6 +46,8 @@ void main(){
 // Only the painted flame foreground is deformed. Logs, stones and actors stay fixed.
 static bool lobbyFlameMotionActive=false;
 static float lobbyFlameMotionTime=0;
+static float lobbyFlameBlend=0,lobbyFlameFrameOffset=0;
+void SetLobbyFlameFrameBlend(float blend,float offset){lobbyFlameBlend=blend;lobbyFlameFrameOffset=offset;}
 void SetLobbyFlameMotion(bool enabled,float time){lobbyFlameMotionActive=enabled;lobbyFlameMotionTime=time;}
 void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground){
  if(!foreground)return;
@@ -60,9 +62,10 @@ uniform vec4 uUv;
 uniform vec4 uTexel;
 uniform vec4 uMotion;
 uniform float uWarmth;
-vec4 painted(vec2 uv){
+uniform vec2 uFrameBlend;
+vec4 painted(vec2 uv,float shift){
  // Subpixel sampling makes the one-pixel tip motion continuous without blurring the fixed base.
- uv=clamp(uv,uUv.xy+uTexel.xy*.5,uUv.xy+uUv.zw-uTexel.xy*.5);
+ uv=clamp(uv+vec2(shift,0.0),uUv.xy+vec2(shift,0.0)+uTexel.xy*.5,uUv.xy+vec2(shift,0.0)+uUv.zw-uTexel.xy*.5);
  vec2 pixel=uv/uTexel.xy-.5,part=fract(pixel),at=(floor(pixel)+.5)*uTexel.xy;
  return mix(mix(texture2D(CC_Texture0,at),texture2D(CC_Texture0,at+vec2(uTexel.x,0.0)),part.x),
             mix(texture2D(CC_Texture0,at+vec2(0.0,uTexel.y)),texture2D(CC_Texture0,at+uTexel.xy),part.x),part.y);
@@ -72,7 +75,8 @@ void main(){
  float tip=1.0-smoothstep(.10,.86,uv.y);tip*=tip;
  float sway=(sin(uMotion.x+tip*.8)*.95+sin(uMotion.y-tip*1.2)*.35)*tip;
  float rise=sin(uMotion.z-tip*.9)*.45*tip;
- vec4 p=painted(v_texCoord+vec2(sway,rise)*uTexel.xy)*v_fragmentColor;
+ vec2 sampleUv=v_texCoord+vec2(sway,rise)*uTexel.xy;
+ vec4 p=mix(painted(sampleUv,0.0),painted(sampleUv,uFrameBlend.x),uFrameBlend.y)*v_fragmentColor;
  float warmth=1.0+(.025*sin(uMotion.w)+uWarmth)*tip;
  p.rgb*=warmth;gl_FragColor=p;
 })");if(program)program->retain();}
@@ -84,6 +88,7 @@ void main(){
  // Bounded phases retain subpixel movement even on mediump mobile shaders after long sessions.
  constexpr float tau=6.28318530718f;
  state->setUniformVec4("uMotion",{std::fmod(time*1.9f,tau),std::fmod(time*2.73f,tau),std::fmod(time*2.11f,tau),std::fmod(time*1.53f,tau)});
+ state->setUniformVec2("uFrameBlend",{lobbyFlameFrameOffset/width,lobbyFlameBlend});
  state->setUniformFloat("uWarmth",.012f*std::sin(time*2.87f));
 }
 

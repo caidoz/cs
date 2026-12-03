@@ -21,7 +21,7 @@ for height, stage in ((850, 0), (1408, 9)):
     dest = ROOT/'output/item-series/runtime'/folder
     trace = (dest/'checks.log').read_text(encoding='utf-8')
     samples = re.findall(r'FIRE_MOTION sample=(\d+) x=([\d.]+) y=([\d.]+) scale=([\d.]+) time=([\d.]+) frame=(\d+)', trace)
-    assert len(samples)==12 and all(int(row[5])==1 for row in samples), samples
+    assert len(samples)==12 and len({int(row[5]) for row in samples})>1, samples
     frames, cores, bases = [], [], []
     for index, x, y, scale, time, frame in samples:
         x, y, z = float(x), float(y), float(scale)*63/64

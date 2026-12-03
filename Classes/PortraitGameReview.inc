@@ -77,7 +77,7 @@ bool portraitReviewLobby(){
   }
   if(sample==2){
    reviewTrace(campHeroX<fireX-140*l.scale&&maxSpeed<85?"PASS party gradually walks toward castle without position jumps":"FAIL camp dispersal continuity");
-   reviewTrace(changes==0?"PASS painted flame stays anchored without pose snapping":"FAIL flame cadence");
+   reviewTrace(changes>0?"PASS authored flame animates over an anchored stone bed":"FAIL flame cadence");
    bool small=true;for(const auto& e:campEmbers)small&=e.size<=2&&e.speed<=27;
    reviewTrace(small&&campEmbersEmitted-emitted>10&&campEmbersEmitted-emitted<45?"PASS small sparse embers drift upward":"FAIL calm ember emission");
   }

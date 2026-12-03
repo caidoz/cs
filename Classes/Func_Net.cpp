@@ -2549,6 +2549,8 @@ enum {
 
 static int sBootStep = NETBOOT_NONE;
 static int sBootResult = NETRESULT_NONE;
+static int sLocalBootPending=0;
+static bool sLocalLogin=false;
 
 //---- 저장 재시도 ----
 //보내려다 못 보낸 것을 얼마나 기다렸다 또 해볼지. 바로 다시 하면 서버가
@@ -2589,6 +2591,7 @@ static int NetBootMigrate(void)
 //서버에 못 붙었다. 오프라인 캐시로 시작해 본다.
 static int NetBootFallback(int result)
 {
+ sLocalLogin=true;
 	//"없다"는 못 붙은 것이 아니라 서버가 제대로 답한 것이다. 그때는 이
 	//기기에 있던 것을 올리는 쪽으로 간다.
 	if (result == NETRESULT_ERR_NOTFOUND)
@@ -2634,6 +2637,7 @@ void NetInit(void)
 	sLastReq = NETREQ_NONE;
 	sLastResult = NETRESULT_NONE;
 	sBootStep = NETBOOT_NONE;
+ sLocalBootPending=0;sLocalLogin=false;
 	sBootResult = NETRESULT_NONE;
 	sSaveWait = 0;
 
@@ -2756,6 +2760,13 @@ void NetFlush(void)
 
 void NetUpdate(void)
 {
+ // Allow a rendered status frame between account and local save I/O.
+ if(sLocalBootPending){
+  if(sLocalBootPending==1){sBootResult=ServerLogin();sLocalBootPending=2;sBootStep=NETBOOT_LOAD;}
+  else {if(sBootResult==NETRESULT_OK)sBootResult=ServerLoad();sLocalBootPending=0;sBootStep=NETBOOT_DONE;}
+  return;
+ }
+
 
 	//---- 도는 요청 진행 ----
 	if (sReq != NETREQ_NONE) {
@@ -3184,21 +3195,9 @@ bool NetChooseLogin(int provider)
 		sTermsWaiting = false;
 
 		//둘 다 serverdb.dat 만 읽는다. 여기서 HTTP 가 안 나간다.
-		int guestResult = ServerLogin();
+        sLocalLogin=true;sLocalBootPending=1;
+        sBootResult=NETRESULT_NONE;sBootStep=NETBOOT_LOGIN;
 
-		if (guestResult == NETRESULT_OK)
-			guestResult = ServerLoad();
-
-		//NetBootFallback() 을 안 거치는 것은 일부러다. 그 안의
-		//NetBootMigrate() 가 NetFlush() 로 서버에 저장을 밀어넣는데,
-		//"네트워크를 안 탄다"는 이 길의 뜻이 거기서 깨진다.
-		//
-		//못 읽었어도 멈추지 않는다. Core::Run() 이 이 값을 보고 예전
-		//save.dat 을 옮기거나 새 판을 만든다.
-		sBootResult = guestResult;
-		sBootStep = NETBOOT_DONE;
-
-		CCLOG("NetChooseLogin: 게스트로 바로 시작한다 (result=%d)", guestResult);
 		return true;
 	}
 	#endif
@@ -3248,6 +3247,7 @@ int NetBootstrapPoll(void)
 {
 	return sBootStep == NETBOOT_DONE ? sBootResult : NETRESULT_NONE;
 }
+bool NetLoginUsesLocalData(void){return sLocalLogin||!UsingServer()||NET_SKIP_LOGIN;}
 NetLoginDisplayStage NetLoginDisplayState(void)
 {
  if(sBootStep==NETBOOT_DONE)return NET_LOGIN_FINISHED;
