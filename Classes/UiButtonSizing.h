@@ -15,6 +15,7 @@ constexpr int LobbyUtilityHeight=52; // User-authored +4px utility row exception
 constexpr int PriceMaxWidth=200,CurrencyIcon=30,ActionIcon=36,PrimaryIcon=44;
 constexpr int ToolEdge=40,CloseEdge=44,CloseMark=28,TitleHeight=24,TitleGap=8;
 constexpr int CompactFont=18,StandardFont=22,PrimaryFont=28;
+constexpr int PriceNumberFont=30,RewardNumberFont=28;
 constexpr int InkOutline=2,NavCaption=24,NavIdleIcon=60,NavSelectedIcon=64;
 inline int navigationHeight(int base,bool selected){return base+(selected?base*16/74:0);}
 inline int navigationIcon(int w,int h,bool selected,int scale=1){return std::min((selected?NavSelectedIcon:NavIdleIcon)*scale,std::min(w-12*scale,h-(selected?NavCaption:0)*scale-4*scale));}

@@ -30,7 +30,7 @@ void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h){
 void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame,UiAction::Resource currency,const char* amountText){
  if(w<=0||h<=0)return;
  if(cardFrame)DrawQuietCardFrame(x,top,w,h,0,false,type);
- const int caption=std::min(24,std::max(16,h/4)),gap=4;
+ const int caption=std::min(32,std::max(24,h/3)),gap=4;
  const int size=std::max(1,std::min(64,std::min(w-10,h-caption-gap-6)));
  const int left=x+(w-size)/2,iy=top-std::max(3,(h-size-gap-caption)/2);
  if(currency==UiAction::NoResource){if(type==ITEM_GOLD)currency=UiAction::GoldResource;else if(type==ITEM_HEART)currency=UiAction::EnergyResource;}
@@ -44,7 +44,7 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
   DrawUiOutlinedIcon(art,left,iy,size,true);
  }
  const auto value=amountText?std::string(amountText):UiAction::Sizing::amount(count);
- DrawUiOutlinedText(value.c_str(),x+2,iy-size-gap,w-4,caption,std::min(22,caption));
+ DrawUiOutlinedText(value.c_str(),x+2,iy-size-gap,w-4,caption,std::min(UiAction::Sizing::RewardNumberFont,caption));
 }
 
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame){

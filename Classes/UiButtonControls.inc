@@ -285,7 +285,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& b){
   }
  }
  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
- const int fontSize=b.resource!=UiAction::NoResource?(h<=UiAction::Sizing::MinHeight*s?UiAction::Sizing::CompactFont:UiAction::Sizing::StandardFont):UiAction::Sizing::font((int)std::round(h/s));
+ const int fontSize=b.resource!=UiAction::NoResource?(h<=UiAction::Sizing::MinHeight*s?UiAction::Sizing::StandardFont:UiAction::Sizing::PriceNumberFont):UiAction::Sizing::font((int)std::round(h/s));
  float zoom=raised?fontSize/(float)(FONT_HEIGHT+_2X)*s:std::max(.25f*s,b.textZoom*s);
  const int room=std::max(1,w-2*pad-(b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?size+second+2*gap:size+gap));
  float measured=UiControls::width(text)*zoom;
