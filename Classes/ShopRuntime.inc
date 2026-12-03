@@ -217,15 +217,18 @@ void Draw(float x,float y,float w,float h,float zoom) {
   // Pass merchandise leads the package catalog; free attendance lives in the lobby.
   Label(u8"30일 시즌 패스",(int)(x+w/2),cy-12,inner,.68f,0xFFE284);cy-=48;
   for(int pass=0;pass<3;++pass){
+   DrawRenewalPanel((int)x+pad,cy+10,inner,190,0x0F1C25,0x526B7B);
    ProgressionUi::passSaleArtwork(pass,(int)x+pad+(inner-ProgressionUi::ProductBannerWidth)/2,cy);
    cy-=ProgressionUi::ProductBannerHeight+10;
    const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
    OfferFooter(ProgressionUi::passNames[pass],owned?u8"보상 보기":ProgressionUi::price(IAP_ADV_PASS+pass),
     (int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,10+pass,owned?RaisedButton::Green:RaisedButton::Yellow);cy-=62;
   }
+  DrawRenewalPanel((int)x+pad,cy+10,inner,318,0x0F1C25,0x526B7B);
   ProgressionUi::promotion(0,(int)x+pad,cy,inner,248,true);cy-=260;
   OfferFooter(u8"초심자 패키지",ProgressionUi::price(IAP_STARTER),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,19,RaisedButton::Yellow);cy-=68;
   for(int who=0;who<3;++who){
+   DrawRenewalPanel((int)x+pad,cy+10,inner,318,0x0F1C25,0x526B7B);
    ProgressionUi::promotion(who,(int)x+pad,cy,inner,248);cy-=260;
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
    OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
