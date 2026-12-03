@@ -1,6 +1,7 @@
 #include "RetroUiLayout.h"
 #include "RaisedButtonStyle.h"
 #include "Core.h"
+#include "RaidRegionScenery.h"
 #include "CoreClass.h"
 #include "TitleLobbyMotion.h"
 #include "AccountLevelModel.h"
@@ -616,6 +617,7 @@ void shield(int x,int y,int size) {
 #include "MergeCastleArt.inc"
 float castleScrollSeconds=0.f;
 #include "DemonRealm.inc"
+int combatRegion();
 #include "PortraitSkin.inc"
 void drawPortraitCastlePreview(int,const Box&,float wheelTravel=-1.f,bool rollLeft=false,float fixedScale=-1.f,bool silhouette=false);
 //---- 유닛 패 ----
@@ -1577,7 +1579,7 @@ void drawEntryChoice(){
     {const Box c=entryChoiceBox(3);DrawUiPopupClose(c.x,c.y,c.w);}
     Run saved;const int wave=entryResume(&saved)?saved.wave:0;
     char text[128];
-    std::snprintf(text,sizeof(text),u8"%s · %d / 15",StageBg::RegionName(combatRegion()),wave+1);
+    std::snprintf(text,sizeof(text),u8"%s · %d / 15",RaidRegionScenery::name(run.stage),wave+1);
     if(lobbyExpeditionMode){
         const long long power=std::max(0LL,GetCombatPower(&ao[PLAYER]));const auto& rewards=MergeExpedition::rowFor(power);
         std::snprintf(text,sizeof(text),u8"\uc804\ud22c\ub825 %lld / \uace8\ub4dc %lld / \uc7a5\ube44 %d\uac1c",power,rewards.gold,rewards.cards);
@@ -1586,17 +1588,7 @@ void drawEntryChoice(){
     }else{label(text,DX/2,yy(66),.87f,0xFFF0CD);drawStageProgress(yy(105),wave,s);}
     const Box scene={p.x+(int)(22*s),yy(127),p.w-(int)(44*s),(int)(132*s)};
     panel(scene,0x16333E,0xAD965E);
-    // Use the same simple distant skyline as the lobby and portrait battle.
-    {
-        const int img=PORTRAIT_NIGHT_IMG;
-        if(!sprite[img])LoadImg(img);if(sprite[img]){
-        auto* texture=sprite[img]->getTexture();const auto size=texture->getContentSizeInPixels();
-        const float z=std::max(scene.w/size.width,scene.h/size.height);
-        const int sw=(int)(scene.w/z),sh=(int)(scene.h/z);
-        const int sy=std::max(0,std::min((int)size.height-sh,(int)(size.height*.825f-sh*.8f)));
-        DrawMenuBackdropCrop(texture,((int)size.width-sw)/2,sy,sw,sh,scene.x,scene.y,scene.w,scene.h);
-        }
-    }
+    DrawRaidRegionPreview(run.stage,scene.x,scene.y,scene.w,scene.h,RailDayHour());
     if(!lobbyExpeditionMode){
         // The existing chest artwork identifies the convoy's cargo, not an extra reward grant.
         portraitGlyph(11,{scene.x+scene.w/2-(int)(22*s),scene.y-(int)(34*s),(int)(44*s),(int)(44*s)});
@@ -4912,7 +4904,7 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
     const int previewCastle=LobbyCastleDebugCastle();
     run.stage=std::max(0,std::min(18,previewCastle>=0?previewCastle:(int)robin.castle));
     if(review&&!std::getenv("CS_PORTRAIT_DEBUG19")&&!std::getenv("CS_NATIVE_CAMP_REVIEW")&&std::getenv("CS_PORTRAIT_LOBBY")&&std::getenv("CS_PORTRAIT_STAGE"))run.stage=std::max(0,std::min(18,std::atoi(std::getenv("CS_PORTRAIT_STAGE"))));
-    if(review&&std::getenv("CS_NATIVE_CAMP_REVIEW")&&campNativeReviewStage>=0)run.stage=campNativeReviewStage;
+    if(review&&(std::getenv("CS_NATIVE_CAMP_REVIEW")||std::getenv("CS_RAID_SCENERY_REVIEW"))&&campNativeReviewStage>=0)run.stage=campNativeReviewStage;
     run.setBattleShape(run.stage,ProgressionGridLevel());
     static float idleRemainder=0;
     if(!(review&&reviewCapturePending)){

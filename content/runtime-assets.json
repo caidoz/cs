@@ -15346,6 +15346,177 @@
       "rgba_sha256": "864ceaa1784d345a0402d66d9aaadd1e733125d4d151654ed51dd71ec148bcab",
       "original_sha256": "fca1555618d6728430230a572b99c5e98858bef9089fdc0219925a90abfde05b",
       "encoded_sha256": "6d30ce9947bb135d5038d2de56dd837b86502289dfcfab99369a28897844b7db"
+    },
+    {
+      "source": "asset_library/production/runtime-e7d4c149e54e10214f93164fa51c3701b33dcd9ceae794328efb94b63881ea18.webp",
+      "target": "res/raid-region-01.png",
+      "original_source": "asset_library/production/raid-region-01.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "f1a2b1f8768c66a4b79ed0fa37f43988c5d92c3e6e427f81ed5f881bd42fc3ff",
+      "original_sha256": "bdb4615f96bd673beef16b1b338afc712a478214bdc60e5f083e4750011f3c4a",
+      "encoded_sha256": "d1ddefdb964096784c205a0bb66dc18b0ff2d6d2bb7952eb950dd5ce551830c2"
+    },
+    {
+      "source": "asset_library/production/runtime-9fa008a80682c0b1cb5dc08e6b86b752fc2e23260a0db8d62eeb746dfc09e02a.webp",
+      "target": "res/raid-region-02.png",
+      "original_source": "asset_library/production/raid-region-02.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "107a1fa14148d11a8ee14c8707be33bfc6874e098ec6efa801c9ca088c124331",
+      "original_sha256": "8feeeac7cc8c7689a2076615a39c2fd5981b70a716f2ee840c1b5abeee7e6bce",
+      "encoded_sha256": "282a356244da6cf6e7b04a868ee50b0073e8e293ac8cdc296163c85a9b06936f"
+    },
+    {
+      "source": "asset_library/production/runtime-cd9f92e787fe508a092873da7cfe35a0f255779e9b7d6dbd672bff1df2f5595d.webp",
+      "target": "res/raid-region-03.png",
+      "original_source": "asset_library/production/raid-region-03.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "5e80064bba5f8cd988d961db1041a6b80d02c9debfcd95dfb8aa515aeef66afe",
+      "original_sha256": "e9f89a3080c659aaabca5085085a61dcc5c96d2b0926e85e80e2710d04bd35cc",
+      "encoded_sha256": "379345f48cfdbf768fbe00466570620a4a256955c2ca63f7aab7fd516600e9e4"
+    },
+    {
+      "source": "asset_library/production/runtime-450943a4d24f66f2cf089537c4d1a9db05881ddde94cd894099ad4a7397c2dc5.webp",
+      "target": "res/raid-region-04.png",
+      "original_source": "asset_library/production/raid-region-04.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "22afca0abb91c6c603b730c4d70d2a7202b8c62b4b20b5b79e36391561f2dbeb",
+      "original_sha256": "45913621799c4359ed4763ae97ba0dbd9ee9f2adc770ec82ed70fae36d735935",
+      "encoded_sha256": "95aaae580180ccd4f1da51a90b040b84be23a56f6ba1106ee61a9bf05c26961a"
+    },
+    {
+      "source": "asset_library/production/runtime-8e3234c54853bd09a42187037ffbc7878059c35d1c47f4d94bce788c4a51fdad.webp",
+      "target": "res/raid-region-05.png",
+      "original_source": "asset_library/production/raid-region-05.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "a481bad17bc34e5c116d72e4710466cf59582692d6fe0b88dddcd3db469fcf8c",
+      "original_sha256": "792a151a8036c5531d21ba946db5e2bf48bd70f8005884065b42c81582341ceb",
+      "encoded_sha256": "3689b1faee7c20cbd9de414f9d05d031118ee53c3c632d3939b34ae52c639ae8"
+    },
+    {
+      "source": "asset_library/production/runtime-b07ab7a8553eaffdc5bc5f24bb70f2ce850df97ebf907fb6db5a338f36586ab4.webp",
+      "target": "res/raid-region-06.png",
+      "original_source": "asset_library/production/raid-region-06.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "4181b10b3ba682ac5bd87b33002b0ce249380533167e2c4525f6b7a68617b74d",
+      "original_sha256": "c8dacaa8cbeeccf1d018989378bdddd53105909ce5f947bb051e60cf5104f79c",
+      "encoded_sha256": "c43d1c22dd9272f3b15b6d78cc13fe37704cf3e25c144f25a19ceae614c72bcb"
+    },
+    {
+      "source": "asset_library/production/runtime-2a5f77c59bedeafca459dd5e9686962a1295795950ecf1ce99c1cf6b02d486c2.webp",
+      "target": "res/raid-region-07.png",
+      "original_source": "asset_library/production/raid-region-07.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "5e008ff06105c1ce4ad2886649dff1cbd886e83e55200421da38b05fc62b2828",
+      "original_sha256": "e008b6e96073182961706162e3cd1a702454c66c24e02a73c939a8fc7de30ad6",
+      "encoded_sha256": "89c1d576fc23416f0461c0e819b5ca81150b5d578a9e2c96b5016be6a96f2849"
+    },
+    {
+      "source": "asset_library/production/runtime-9c5cd5b5a8f0b924b51260e96e7f2fe102521649baa99a95522254ec67b8b120.webp",
+      "target": "res/raid-region-08.png",
+      "original_source": "asset_library/production/raid-region-08.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "148700bfd5bcf062bad978568091e43ae19feaf5362371e0a4ec8b4e4cfa606a",
+      "original_sha256": "1c3fe947158bf456294ff1340058b92957cdaef56cdc03d77534cd54e76a654d",
+      "encoded_sha256": "0a12fa4f25940e23174448b035f0052160f27c037050495e0722e9340c7fe48e"
+    },
+    {
+      "source": "asset_library/production/runtime-abb6a3da5c71aeaca80982986843b5f1fc88a0ac43be7ffc5713e1ceac7d884e.webp",
+      "target": "res/raid-region-09.png",
+      "original_source": "asset_library/production/raid-region-09.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "6d44d80db740706407fb9f565361d14b40ec2b357bdc1b7bfb6af18af2d2c489",
+      "original_sha256": "ecb71003f294aecd8fbb4a97c802e44c8ed48206de8a9473d31f326e099d8541",
+      "encoded_sha256": "05c51ada3f84ff068e97b594be2e9d1520708132f3e7fa26ce57ec23d9501bfb"
+    },
+    {
+      "source": "asset_library/production/runtime-404edef062a00d5323cc3510f6574f767c90cb6df016b562f0380bbe5ce9d52b.webp",
+      "target": "res/raid-region-10.png",
+      "original_source": "asset_library/production/raid-region-10.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "d461981ce0631cfd1d98c2d76f83c22d1a8b6c4a832d3e6c0b2a1e1dc8085264",
+      "original_sha256": "c64b1c7f6f744cc85899d43469f354f0599f834c9443f7ccc53e4d7236ed7950",
+      "encoded_sha256": "0c32a0f8ba35d222997cac513a4ad22a6f0963d36a35f10152dd2c780bd221df"
+    },
+    {
+      "source": "asset_library/production/runtime-d7be835cc807efdd10b9f9ab9887717ffa2726a46c48f0f90f2602bd3aa571b9.webp",
+      "target": "res/raid-region-11.png",
+      "original_source": "asset_library/production/raid-region-11.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "89da668a49a106a6064072a9147c819a271866b1dad6200bef3a213decec7e12",
+      "original_sha256": "b3b772c08d8125c90cf02b843427e79cc1c2b8c420f2d9fc03e1cbfedbaee8c2",
+      "encoded_sha256": "621dadb65053aa87b7bbd963eccbc635892a9ece695f59dc60c5cb64020877be"
+    },
+    {
+      "source": "asset_library/production/runtime-b477009f2cadd3a4cb66cce70c6ae7c6f6831a869056993f1d13e49abdcb384e.webp",
+      "target": "res/raid-region-12.png",
+      "original_source": "asset_library/production/raid-region-12.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "93aad19d52594b15bb95e1c1818d82a54bbff08b6646553277348b950a3b3dfd",
+      "original_sha256": "92bad2e5c4871db81725958cd680f2f55c4a4ce707e6133b29ba747c25feafdd",
+      "encoded_sha256": "90634eebfb09ef387c5b2f6b5bfe2926ce0e0db779e64b768295a950578db55d"
+    },
+    {
+      "source": "asset_library/production/runtime-1dafaead5c5b70af486e20220a8d0616f2c8d41b255ce2c1b22963293afa27ae.webp",
+      "target": "res/raid-region-13.png",
+      "original_source": "asset_library/production/raid-region-13.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "f66b4dedff17985614c5bbb8ce929263f41f12592ee9ee31e92dc6c931b4fbde",
+      "original_sha256": "b5ce5a34b1868b0f588abe7c6b27dd130e6ec03adcdbdbc02c794b2904d852ae",
+      "encoded_sha256": "0a6ca53772005142ee1905620f5e1cc53880206629c1aef8d31e5c8c87ee669b"
+    },
+    {
+      "source": "asset_library/production/runtime-8080e150745c92adb25175b0ac54ce29fae869c089d2864297a70b248707cb38.webp",
+      "target": "res/raid-region-14.png",
+      "original_source": "asset_library/production/raid-region-14.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "bc963eff96af0000fdefaf33377a1c4b4f3c7f7c7dede89bde99bfe16064aa89",
+      "original_sha256": "055ec242e0c102ccaa59ae5867944c7f3007a37167932b0b0b0785b0313b0480",
+      "encoded_sha256": "57d363a92aa91aa02e7324ba3cd9d003c6d2d62de62ccea43b9da886bd0e31bc"
+    },
+    {
+      "source": "asset_library/production/runtime-507ea8bb4f49d414ff4ec194f6ce809200198e2add198526152ba0bdd0c3c167.webp",
+      "target": "res/raid-region-15.png",
+      "original_source": "asset_library/production/raid-region-15.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "ba3ba85c6ef0e51a8615ef453f7d4ceb590dd3cbb618cf9d9bb32b76499aefe9",
+      "original_sha256": "2a74ac751cc8eeb07d85a411cb57725ab53d3828a7868363bc7bc82117054464",
+      "encoded_sha256": "a227198a36fe62127ebac1f832362a10586bf7bc4c6efa306ffa7c1311194e20"
+    },
+    {
+      "source": "asset_library/production/runtime-b6eee2686c9d84aeaa56081f3e3e5428ff18152b51206f6891cefb7cda8c5d9c.webp",
+      "target": "res/raid-region-16.png",
+      "original_source": "asset_library/production/raid-region-16.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "14d2fffab517ae32e700ccfab73b05bbead02f26e5b6336353e1ee2a55039a4f",
+      "original_sha256": "ccbbd889bf355fed98f93944fda7aafcbdc549ea70dcadfb8d41ca857ad6fafe",
+      "encoded_sha256": "85004825eb514ed62de02451260f4cdf542dfc401562abbfb2691742d2e24338"
+    },
+    {
+      "source": "asset_library/production/runtime-e621b66d108f064cb80eeadb72e43555fefe6b55055a9084c55a8fa9542f5a2a.webp",
+      "target": "res/raid-region-17.png",
+      "original_source": "asset_library/production/raid-region-17.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "5f8988e87b272d6ec6ef58efbe0f4ab88d390a1dafbfce88f12d0b69a6bd2fbf",
+      "original_sha256": "f4191476a56b185895f126ba5e500d55a989eadcb45a053aabe8d79db431c70b",
+      "encoded_sha256": "7af2ed0cf59c13b75ec7116177dbde8697e783e7884c96facc5c91ba6d7d7165"
+    },
+    {
+      "source": "asset_library/production/runtime-2c03774a0461ded3856347009a2264b03790ade0b764d96ad00376ea95dff93b.webp",
+      "target": "res/raid-region-18.png",
+      "original_source": "asset_library/production/raid-region-18.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "fcbe992cd83783e278f2e56f18e66ee7f8e728ef7f77b2026496e0b8d9bf8375",
+      "original_sha256": "df949e1a3a85d141ee0e86564dcd625a97f38e6e7f2063eeba842b34d7b2172f",
+      "encoded_sha256": "32979abbafe4a4b41d55d3618fb05bc1288092ed72577964455f4ddefc658955"
+    },
+    {
+      "source": "asset_library/production/runtime-635fe00d55b99d5e4f0cb56dcf2ab5fc000b5d6efde055eb925a28a7f4c4c117.webp",
+      "target": "res/raid-region-19.png",
+      "original_source": "asset_library/production/raid-region-19.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "594ccdbfdc460ebbf8749777b4e8cbbe76d9efd1c9ccafdafec3b9a5573eb177",
+      "original_sha256": "184e1a576ea8ce720b0fa518cf948ec3c062c5b4ee07f5c309d4da531ce7718b",
+      "encoded_sha256": "beb3245ae4469894b0a5fbbb32c96913a3a4920920d667afd25803f07cca126a"
     }
   ],
   "max_image_bytes": 209715200

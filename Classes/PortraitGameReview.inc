@@ -45,6 +45,19 @@ void portraitReviewFixture(){
 #include "CastleSortieReview.inc"
 bool portraitReviewLobby(){
  if(!portraitReviewEnabled()||!std::getenv("CS_PORTRAIT_LOBBY"))return false;
+ if(std::getenv("CS_RAID_SCENERY_REVIEW")){
+  static int sample=0;if(reviewCapturePending||sample>=RaidRegionScenery::Count)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;lobbyDepartureAge=-1;
+  robin.castleProgress.owned=(1u<<(sample+1))-1;robin.castle=sample;gMobileCastleVisual=sample;campNativeReviewStage=sample;
+  MergeRouletteLobbySceneDraw();
+  const auto stats=RaidRegionScenery::LastDraw;
+  char detail[160];std::snprintf(detail,sizeof(detail),"SCENERY sample=%d scene=%d image=%d layers=%d uniform=%d shader=%d",sample,stats.scene,stats.image,stats.layers,stats.uniform,stats.shader);reviewTrace(detail);
+  reviewTrace(stats.scene==sample&&stats.layers==3&&stats.uniform&&stats.shader?
+   "PASS two authored scenery layers use uniform scale":"FAIL regional scenery layers");
+  char name[64];std::snprintf(name,sizeof(name),"scenery-%02d",sample+1);reviewCapture(name);
+  active=true;drawHandle=MD_PLAY;
+  if(++sample==RaidRegionScenery::Count)reviewTrace("DONE raid scenery review");return true;
+ }
  if(std::getenv("CS_SORTIE_FLOW_REVIEW"))return castleSortieFlowReview();
  if(std::getenv("CS_FIRE_MOTION_REVIEW")){
   static int sample=0;static bool initialized=false;

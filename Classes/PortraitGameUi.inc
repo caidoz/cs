@@ -125,7 +125,7 @@ void drawPortraitLobby(const Layout& l){
  label(PortraitCastleArt::Names[stage],DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
  const Box destination={(int)(112*s),DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
- std::snprintf(line,sizeof(line),u8"약탈 구역 · %s · %02d / 15",StageBg::RegionName(stage/10),std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
+ std::snprintf(line,sizeof(line),u8"약탈 구역 · %s · %02d / 15",RaidRegionScenery::name(stage),std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
  DrawUiOutlinedText(line,destination.x,destination.y,destination.w,destination.h,18,0xEFE5BF);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
  const Box start=lobbyStart(l);drawLobbyStartButton(start);

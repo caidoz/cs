@@ -25,6 +25,7 @@
 // 묶고, 화면 위쪽이 비지 않을 만큼만 키운다. 넘치는 폭은 어차피 흐른다.
 
 #include <cmath>
+#include "RaidRegionScenery.h"
 #include "StageRailCycles.h"
 
 namespace StageBg {
@@ -169,6 +170,7 @@ extern float s_travel;
 extern double s_totalTravelSeconds;
 extern float s_clock;
 extern int   s_region;
+extern int s_scene;
 
 //디버그로 고른 지역. -1 이면 판 번호를 따른다.
 //
@@ -182,7 +184,7 @@ inline const Region& Cur(void) {
 }
 
 inline int Img(int slot) {
- if(slot==0||slot==1)return PORTRAIT_NIGHT_IMG;
+ if(slot==0||slot==1)return STAGEBG_FIRST_IMG+Max(0,Min(s_region,STAGEBG_REGION_CNT-1))*STAGEBG_PER_REGION;
 	if(slot==2)return STAGE_MIST_FIRST_IMG+Max(0,Min(s_region,STAGEBG_REGION_CNT-1))*3+slot;
 	// New scenery embeds distant creatures as atmospheric terrain silhouettes.
 	// Foreground combat enemies use their independent character resources.
@@ -195,6 +197,7 @@ enum { SlotFar, SlotMid, SlotRail, SlotBoss, SlotBossFx };
 //다음 지역으로 넘어간다. 한 판마다 갈아타면 같은 사흘인데 배경만 바뀌어
 //어디까지 왔는지가 안 읽힌다.
 inline void SetRegionForStage(int stage) {
+ s_scene=s_regionPick>=0?RaidRegionScenery::sceneForBiome(s_regionPick):RaidRegionScenery::sceneForStage(stage);
 	s_region = s_regionPick >= 0
 	         ? s_regionPick % STAGEBG_REGION_CNT
 	         : (stage / STAGE_PER_CYCLE) % STAGEBG_REGION_CNT;
@@ -457,10 +460,7 @@ inline void Draw(const Camera& cam, int arenaBottom, bool withBoss = true) {
 	//심연색을 먼저 깐다. 원경 아래로 화면이 길어져도 색이 이어진다.
 	MemRect(0, DY, DX, Max(1, DY - arenaBottom), Cur().abyss);
 
-	Layer(Img(SlotFar),  kSkyW,  0.0f,      kSpeedFar,  cam, kDepthFar);
-	if (withBoss)
-		Boss(cam);
-	if(Img(SlotMid)!=Img(SlotFar))Layer(Img(SlotMid), kSkyW, 0.0f, kSpeedMid, cam, kDepthMid);
+ DrawRaidRegionBackdrop(s_scene,LayerGround(cam,kDepthFar),s_travel,0.0);
 	Layer(Img(SlotRail), kRailW, kRailTopY, kSpeedRail, cam, kDepthRail);
 
 	SetColor(savedColor);
@@ -483,14 +483,16 @@ inline void Draw(int groundY, int arenaBottom, bool withBoss = true) {
 //것으로 보인다.
 struct Borrow {
 	int region;
+	int scene;
 	float travel;
 
 	//hold 는 붙잡아 둘 선로 거리다. 그 자리에 세워 두면 배경이 멈춘다.
-	Borrow(int use, float hold) : region(s_region), travel(s_travel) {
+	Borrow(int use, float hold) : region(s_region), scene(s_scene), travel(s_travel) {
 		s_region = Max(0, Min(use, STAGEBG_REGION_CNT - 1));
+		s_scene=RaidRegionScenery::sceneForBiome(s_region);
 		s_travel = hold;
 	}
-	~Borrow() { s_region = region; s_travel = travel; }
+	~Borrow() { s_region = region; s_scene=scene; s_travel = travel; }
 };
 
 //우주 지역의 번호. 표(kRegion)의 마지막이다.

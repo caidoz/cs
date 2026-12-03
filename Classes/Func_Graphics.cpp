@@ -134,6 +134,7 @@ float s_travel = 0.0f;
 double s_totalTravelSeconds = 0.0;
 float s_clock  = 0.0f;
 int   s_region = 0;
+int s_scene=0;
 int   s_regionPick = -1;
 //몇 바퀴째인가(0~6). 열다섯 지역을 한 번 다 돌면 한 단 오른다.
 //그 단이 곧 몬스터 색이고, 배경도 같은 색으로 물든다.
@@ -7376,3 +7377,5 @@ void BoxDraw(OBJECT* pObj)
 		break;
 	}
 }
+
+#include "RaidRegionScenery.inc"
