@@ -295,6 +295,15 @@ static void CastleMenuReviewStep()
         }
         return;
     }
+    if(getenv("CS_CASTLE_COMPARISON_REVIEW")){
+        void CastleMenuComparisonReviewStep(int);
+        static int tick=0;static bool pending=false,done=false;if(pending||done)return;++tick;
+        const int phase=(tick-1)%40,step=(tick-1)/40;
+        if(phase==0)CastleMenuComparisonReviewStep(step);
+        if(phase==10&&step==5)CastleMenuComparisonReviewStep(6);
+        if(phase==20){char shot[64];snprintf(shot,sizeof(shot),"castle-comparison-%d.png",step);pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS castle comparison capture":"FAIL capture");},std::string(path)+shot);}
+        if(tick==240){done=true;CastleReviewTrace("DONE castle comparison review");}return;
+    }
     if(getenv("CS_CREW_DETAIL_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);ITEM item={};item.type=ITEM_CREW;item.detail=0;item.lv=1;item.count=1;item.id=710000;robin.inven[100]=item;}

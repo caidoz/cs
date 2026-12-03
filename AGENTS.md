@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Castle management (2026-12-03): show icon-based castle bonuses below the exterior instead of a separate details button. Put the whole-castle expansion entry beside the upper castle preview; its separate popup shows the complete next castle with turret and wheels, real cost, construction time and prerequisites. Facilities use compact horizontal rows. Tapping a row opens a current/next-level comparison even when unaffordable; only confirmation spends. Show real material costs and construction duration, then remaining time and progress during construction. Hide structural scenery from upgrade targets. Reuse actual artwork; if a part has only one exterior, label its appearance as unchanged rather than presenting unrelated six-stage art as that part.
+
 - Selection-list alignment (2026-12-03): icon-and-label SelectionTab rows use a fixed left icon column and left-aligned labels through DrawUiActionButton; never centre each icon/text pair independently. Language selection uses equal 48px rows, preserves flag aspect ratio and centres flags vertically in their icon boxes. Keep the picker compact and centred, with one clear selected state.
 
 - Grid merchandise (2026-12-03): name it 전투 진형 확장; place a compact board-preview card in Shop > Packages > 영구 성장, after hero growth offers and before daily/monthly supplies. Never use a gold bag to represent it. The detail page previews the actual four-row 16/20/24/28/32-cell shape, with exactly four added cells per step, completed/current/future stages, one shared purchase action and clear permanent ownership. Preserve costs 3,000/8,000/15,000 gems and final 39,999 KRW-only SKU grid_32. Stage-preview taps never spend; prerequisites and real cash entitlement remain enforced.

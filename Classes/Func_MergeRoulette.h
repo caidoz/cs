@@ -65,6 +65,8 @@ void MergeRouletteLobbyTopbarDraw();
 int MergeRouletteCastleUpgradeHeight(int castle);
 void MergeRouletteCastleUpgradePreview(int castle,int x,int top,int width,int height);
 void MergeRouletteCastleTurretPreview(int castle,int x,int top,int width,int height);
+void MergeRouletteManagementGlyph(int glyph,int x,int top,int size);
+void MergeRouletteManagementTurret(int castle,int x,int top,int width,int height);
 
 bool MergeRouletteFinalRewardReview(int step);
 

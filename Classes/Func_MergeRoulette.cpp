@@ -4728,7 +4728,7 @@ void MergeRouletteCastleUpgradePreview(int castle,int x,int top,int width,int he
  MemRect(x,rail+1,width,3,0x8D9AA2);MemRect(x,rail-3,width,2,0x34434F);
  const int keep=baseColor;
  if(castle>robin.castle)SetColor(0x080B10);
- drawPortraitCastlePreview(castle,{x,top,width,height},frame*1.3f,false,1.18f*DX/640.f,castle>robin.castle);
+ drawPortraitCastlePreview(castle,{x,top,width,height},frame*1.3f,false,-1.f,castle>robin.castle);
  SetColor(keep);
 }
 void MergeRouletteCastleTurretPreview(int castle,int x,int top,int width,int height){
@@ -4739,6 +4739,15 @@ void MergeRouletteCastleTurretPreview(int castle,int x,int top,int width,int hei
  if(c==0){const Box b={x+(int)((width-StarterCastleRig::W*z)/2),top-(int)((height-StarterCastleRig::H*z)/2),(int)(StarterCastleRig::W*z),(int)(StarterCastleRig::H*z)};
  turretPart(img,0,0,StarterCastleRig::W,StarterCastleRig::H,b);turretPart(img,StarterCastleRig::W,0,StarterCastleRig::W,StarterCastleRig::H,b);
  }else{const auto sz=sprite[img]->getTexture()->getContentSizeInPixels();portraitImage(img,{x+(int)((width-sz.width*z)/2),top-(int)((height-sz.height*z)/2),(int)(sz.width*z),(int)(sz.height*z)});}
+}
+void MergeRouletteManagementGlyph(int glyph,int x,int top,int size){portraitGlyph(glyph,{x,top,size,size});}
+void MergeRouletteManagementTurret(int castle,int x,int top,int width,int height){
+ const int c=std::max(0,std::min(18,castle)),img=PORTRAIT_TURRET_FIRST_IMG+c;
+ if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ if(c==0){const float z=std::min(width/(float)StarterCastleRig::W,height/(float)StarterCastleRig::H);
+  const Box b={x+(int)((width-StarterCastleRig::W*z)/2),top-(int)((height-StarterCastleRig::H*z)/2),(int)(StarterCastleRig::W*z),(int)(StarterCastleRig::H*z)};
+  turretPart(img,0,0,StarterCastleRig::W,StarterCastleRig::H,b);turretPart(img,StarterCastleRig::W,0,StarterCastleRig::W,StarterCastleRig::H,b);
+ }else{const auto d=sprite[img]->getTexture()->getContentSizeInPixels();const float z=std::min(width/d.width,height/d.height);portraitImage(img,{x+(int)((width-d.width*z)/2),top-(int)((height-d.height*z)/2),(int)(d.width*z),(int)(d.height*z)});}
 }
 void MergeRouletteCastleMenuBackdrop(int castle,int x,int top,int width,int height){
     (void)castle;const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;

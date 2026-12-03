@@ -24,9 +24,9 @@ static void GoldPair(long long needed,long long owned,int left,int top,int width
 static int HeaderTop(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int BodyTop(){return HeaderTop()-54;}
 static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
-static int PreviewHeight(){return MergeRouletteCastleUpgradeHeight(castleBrowse);}
-static int InteriorGalleryOffset(){return PreviewHeight()+12+60+(CastleUpgradeBlocks::CardHeight(DY)+CastleUpgradeBlocks::Gap);}
-static int InteriorGalleryHeight(){return CastleUpgradeBlocks::InteriorHeaderHeight+((CastleInteriorParts::Size(castleBrowse)+1)/2)*CastleUpgradeBlocks::InteriorRowHeight;}
+static int PreviewHeight(){return 320;}
+static int InteriorGalleryOffset(){return PreviewHeight()+12+60+34+154;}
+static int InteriorGalleryHeight(){return CastleRoomGrowth::Count(castleBrowse)*154;}
 static int ContentHeight(){return castleBrowse>robin.castle?PreviewHeight()+16:InteriorGalleryOffset()+InteriorGalleryHeight()+16;}
 static int ScrollMax(){return Max(0,ContentHeight()-(BodyTop()-BodyBottom()));}
 static int panelDrawSlot=0;
@@ -165,7 +165,7 @@ bool CastleMenuFinalReviewChecks(){
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_ROW+i);
   ok=ok && castleRow==i && robin.castleProgress.parts[castleBrowse][i]==0 && scY[MENU_CASTLE]==savedScroll;
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_UPGRADE);
-  ok=ok && castleModal==0 && robin.gold==0 && robin.castleProgress.parts[castleBrowse][i]==0;
+  ok=ok && castleModal==2 && robin.gold==0 && robin.castleProgress.parts[castleBrowse][i]==0;
   robin.gold=1000000;
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_UPGRADE);
   ok=ok && castleModal==2 && robin.gold==1000000 && robin.castleProgress.parts[castleBrowse][i]==0;
