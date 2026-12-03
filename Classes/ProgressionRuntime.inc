@@ -247,6 +247,7 @@ bool ProgressionTouch(int cmd){
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
  if(n==0){const bool monthly=view==10||view==11;ProgressionOpen(-1);if(monthly)scY[MENU_SHOP]=monthlyCatalogOffset;return true;}
  if(n==130||n==131){monthlyCatalogOffset=scY[MENU_SHOP];ProgressionOpen(10+n-130);return true;}
+ if(n>=150&&n<154){ProgressionOpen(6);gridPreviewLevel=n-149;return true;}
  if(view==6&&n>=140&&n<144){gridPreviewLevel=n-139;return true;}
  if(n>=10&&n<=19){ProgressionOpen(n-10);return true;}
  if((view==-1||view==8)&&n==120){dailyChest();return true;}

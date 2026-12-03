@@ -210,6 +210,8 @@ void Draw(float x,float y,float w,float h,float zoom) {
   const int columns=3,boxW=(inner-16)/columns,cardH=280,pitch=cardH+12;
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%columns)*(boxW+8),cy-(k/columns)*pitch,boxW,cardH,1);
   cy-=pitch*2+24;
+  Label(u8"편성 공간",(int)(x+w/2),cy-8,inner,.65f);cy-=42;
+  ProgressionUi::gridOffer((int)x+pad,cy,inner);cy-=ProgressionUi::GridOfferHeight+20;
   cy-=ProgressionUi::supply((int)x+pad,cy,inner,false);
  } else if(tab==ShopCatalog::Packages) {
   // Pass merchandise leads the package catalog; free attendance lives in the lobby.
@@ -228,8 +230,6 @@ void Draw(float x,float y,float w,float h,float zoom) {
    char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
    OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
   }
-  Label(u8"영구 성장",(int)(x+w/2),cy-8,inner,.65f);cy-=42;
-  ProgressionUi::gridOffer((int)x+pad,cy,inner);cy-=ProgressionUi::GridOfferHeight+20;
   ProgressionUi::button(u8"매일 무료 보급 >",(int)x+pad,cy,inner,18);cy-=60;
   MonthlyOffer((int)x+pad,cy,inner,0);cy-=140;
   MonthlyOffer((int)x+pad,cy,inner,1);cy-=148;

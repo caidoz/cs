@@ -188,14 +188,6 @@ inline void draw(){
   SetAlpha((int)(32*easeOut((summaryAge-10)/10.f)));
   DrawUiTextBox(title.c_str(),(int)(DX*.5f-150*s),(int)(DY-44*s),(int)(300*s),(int)(48*s),0xFFFFFF);
   SetAlpha(32);
-  const float line=easeOut((summaryAge-8)/18.f);
-  const int barWidth=(int)((DX-56*s)*line),barLeft=(DX-barWidth)/2,barY=(int)(DY-113*s),barH=std::max(2,(int)(4*s));
-  for(int i=0;i<24&&barWidth>0;++i){
-   const float p=1-std::abs((i+.5f)/12.f-1);const int g=(int)(136+119*p),blue=(int)(40+215*p);
-   const int x=barLeft+barWidth*i/24,w=barWidth*(i+1)/24-barWidth*i/24;
-   MemRect(x,barY,w,barH,(255<<16)|(g<<8)|blue);
-  }
-  if(barWidth>0)MemRect(barLeft,barY-1,barWidth,1,0xFFFFFF);
   if(!summaryNote.empty())DrawUiTextBox(summaryNote.c_str(),(int)(28*s),(int)(DY-120*s),DX-(int)(56*s),(int)(28*s),0xD0E7DE,.65f);
  }
  if(l.maximum>0){const int track=(int)l.view,thumb=std::max(24,(int)(l.view*l.view/l.content));
