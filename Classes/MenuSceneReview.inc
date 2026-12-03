@@ -1,5 +1,16 @@
 namespace ProgressionUi {bool dailyChest(bool reveal);}
 static bool MenuSceneReview(const char* path){
+ if(getenv("CS_REWARD_TILE_REVIEW")){
+  static int tick=0;static bool pending=false;if(pending)return true;++tick;
+  if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
+  if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+  if(tick==35){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+1);PlayKey(PLAYER);systemKey=0;scY[MENU_SHOP]=680;}
+  if(tick==90)ProgressionOpen(0);
+  if(tick==130)ProgressionOpen(7);
+  const char* name=tick==70?"product-reward-tiles.png":tick==110?"pass-reward-tiles.png":tick==150?"attendance-reward-tiles.png":nullptr;
+  if(name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS rounded reward tile capture":"FAIL reward tile capture");},std::string(path)+name);}
+  if(tick==160)CastleReviewTrace("DONE rounded reward tiles review");return true;
+ }
  if(getenv("CS_SHOP_PACKAGE_LAYOUT_REVIEW")){
   static int tick=0;static bool pending=false;if(pending)return true;++tick;
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}

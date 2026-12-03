@@ -29,7 +29,11 @@ void DrawUiCurrencyPile(UiAction::Resource resource,int x,int top,int w,int h){
 }
 void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame,UiAction::Resource currency,const char* amountText){
  if(w<=0||h<=0)return;
- if(cardFrame)DrawQuietCardFrame(x,top,w,h,0,false,type);
+ // Reward identity is a square tile even when the old outer-card flag is off.
+ // Price/header/world-drop artwork uses DrawUiCurrencyIcon/DrawIcon instead.
+ (void)cardFrame;
+ const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;
+ DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);
  const int caption=std::min(32,std::max(24,h/3)),gap=4;
  const int size=std::max(1,std::min(64,std::min(w-10,h-caption-gap-6)));
  const int left=x+(w-size)/2,iy=top-std::max(3,(h-size-gap-caption)/2);
@@ -49,7 +53,9 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
 
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame){
  if(hero<1||hero>2||w<=0||h<=0)return;
- if(cardFrame)DrawQuietCardFrame(x,top,w,h,3,false,ITEM_CREW);
+ (void)cardFrame;
+ const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;
+ DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);
  const bool compact=w<64;const int caption=Max(16,Min(23,h/5)),body=Max(1,h-caption*(compact?1:2)-8);
  OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=hero;
  for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[hero].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}

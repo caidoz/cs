@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- Reward tile correction (2026-12-03): every resource/material/chest/hero-fragment reward or obtained-item icon in menus, previews and reveals has a visible rounded-square container with its quantity, through the existing DrawRenewalPanel in the shared reward renderer. This remains mandatory when cardFrame=false; that flag must never produce an unframed reward icon. Full equipment/companion card fronts remain content cards. Price-button/header artwork and physical in-combat drops stay outside this reward-container rule. Use existing rendering/resources, never add per-screen reward frames.
+
 - Rewarded-ad visibility (2026-12-03): hide ad reward offers, input targets and their reserved layout space when the platform/adapter/ad-unit configuration is unsupported. Never display a 모바일 전용 placeholder. Preserve the independent daily free chest.
 
 - Pixel font correction (2026-12-03): no text outline, offset stroke or shadow. Use white on very dark surfaces and 0x333333 on other surfaces, including coloured action buttons. Preserve icon silhouette outlines through DrawUiOutlinedIcon. Treasure shop leads with three large tiered chests per row; merge the existing daily free bronze claim into the first chest, then show its gold price. Higher tiers use gems. Keep packages in the package tab and the page/navigation name as 상점.

@@ -1,5 +1,6 @@
 // Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 #include <chrono>
+#include <cstring>
 #include "PixelTextStyle.h"
 namespace UiControls {
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
@@ -161,7 +162,9 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
 namespace UiControls {
 // Compatibility name only: pixel captions intentionally have no outline/shadow.
 void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color){
-  auto lines=UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
+  const bool numeric=value&&value[0]&&std::strspn(value,"0123456789,~./%+- ")==std::strlen(value);
+  if(numeric)z=std::min(z,std::max(1,pw)/std::max(1.f,UiControls::width(value)));
+  auto lines=numeric?std::vector<std::string>{value}:UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
   z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));
   const float pitch=UiControls::font().height*z;
   for(size_t i=0;i<lines.size();++i){
