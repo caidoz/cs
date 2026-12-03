@@ -121,22 +121,7 @@ void Monthly(int x,int y,int w,int h,int kind){
  const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
  ProgressionUi::currencyRewards({pending.gold,pending.gems,pending.energy},x+16,y-h+(int)(194*s),w-32,(int)(76*s));
  Button(DailySupply::Any(pending)?u8"오늘 보급 수령":u8"오늘 수령 완료",x+16,y-h+(int)(112*s),w-32,(int)(44*s),TOUCH_FUNC_SHOP_MONTHLY_CLAIM,DailySupply::Any(pending));
- const char* price=IapPriceText(product);if(!price||!price[0])price=IapPlannedKrwPrice(product);
- snprintf(text,sizeof(text),"%s%s",price,IapCanPurchase(product)?"":u8" · 판매 준비 중");
- Button(text,x+16,y-h+(int)(60*s),w-32,(int)(42*s),TOUCH_FUNC_SHOP_IAP+product,IapCanPurchase(product)&&!IapIsBusy());
- Label(u8"30일 이용권 · 자동 갱신 없음 · 두 상품 중복 적용",x+w/2,y-h+(int)(24*s),w-20,.33f*s,0x9DADB6);
-}
-void MonthlyOffer(int x,int top,int w,int kind){
- const int product=kind?IAP_PASS_HEART:IAP_PASS_GROWTH;
- const auto until=kind?robin.heartPassTs:robin.growthPassTs;
- const bool owned=until>MC_knlCurrentTimeStamp();
- DrawRenewalPanel(x,top,w,128,0x172732,0x526B7B);
- DrawShopPackageArt(kind?4:3,x+12,top-24,80);
- const int left=x+108,labelWidth=w-296;
- Label(kind?u8"에너지 월정액":u8"성장 월정액",left+labelWidth/2,top-18,labelWidth,.64f);
- Label(kind?u8"매일 에너지 보급":u8"매일 골드 · 다이아",left+labelWidth/2,top-53,labelWidth,.46f);
- Label(u8"30일 · 자동 갱신 없음",left+labelWidth/2,top-87,labelWidth,.40f);
- ProgressionUi::button(owned?u8"보상 보기":ProgressionUi::price(product),x+w-176,top-44,160,130+kind,true,owned?RaisedButton::Green:RaisedButton::Blue);
+ Label(u8"판매 종료 · 기존 이용 기간의 보급은 유지됩니다",x+w/2,y-h+(int)(48*s),w-20,.33f*s,0x9DADB6);
 }
 void DailySupplyOffer(int x,int top,int w){
  const long long now=MC_knlCurrentTimeStamp();
@@ -251,8 +236,6 @@ void Draw(float x,float y,float w,float h,float zoom) {
    OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
   }
   DailySupplyOffer((int)x+pad,cy,inner);cy-=200;
-  MonthlyOffer((int)x+pad,cy,inner,0);cy-=140;
-  MonthlyOffer((int)x+pad,cy,inner,1);cy-=148;
  } else {
   //---- 재화 ----
   //
