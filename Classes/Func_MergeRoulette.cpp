@@ -86,8 +86,6 @@ void DrawIllustratedCardFrame(int,int,int,int,int,bool,int,int,int);
 void SetLobbyCampLight(bool enabled,float x,float y,float radius,float time);
 int CampfireLitSpriteCount();
 void SetCastleRevealMask(bool enabled,float x=0,float y=0,float radius=0,bool exterior=false);
-void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground);
-void SetLobbyFlameMotion(bool enabled,float time);
 void ApplyRapidBarrelEffect(cocos2d::Sprite* target,float angle);
 namespace {
 using namespace MergeRoulette;

@@ -49,50 +49,6 @@ void main(){
  state->setUniformVec4("uLight",{lobbyCampLightPosition.x,lobbyCampLightPosition.y,lobbyCampLightRadius,target->isFlippedX()?1.f:0.f});
  state->setUniformFloat("uFlicker",.70f+.035f*std::sin(lobbyCampLightTime*2.1f)+.02f*std::sin(lobbyCampLightTime*3.7f));
 }
-// Only the painted flame foreground is deformed. Logs, stones and actors stay fixed.
-static bool lobbyFlameMotionActive=false;
-static float lobbyFlameMotionTime=0;
-void SetLobbyFlameMotion(bool enabled,float time){lobbyFlameMotionActive=enabled;lobbyFlameMotionTime=time;}
-void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground){
- if(!foreground)return;
- static cocos2d::GLProgram* program=nullptr;
- if(!program){program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,R"(
-#ifdef GL_ES
-precision mediump float;
-#endif
-varying vec4 v_fragmentColor;
-varying vec2 v_texCoord;
-uniform vec4 uUv;
-uniform vec4 uTexel;
-uniform vec4 uMotion;
-uniform float uWarmth;
-vec4 painted(vec2 uv){
- // Subpixel sampling makes the one-pixel tip motion continuous without blurring the fixed base.
- uv=clamp(uv,uUv.xy+uTexel.xy*.5,uUv.xy+uUv.zw-uTexel.xy*.5);
- vec2 pixel=uv/uTexel.xy-.5,part=fract(pixel),at=(floor(pixel)+.5)*uTexel.xy;
- return mix(mix(texture2D(CC_Texture0,at),texture2D(CC_Texture0,at+vec2(uTexel.x,0.0)),part.x),
-            mix(texture2D(CC_Texture0,at+vec2(0.0,uTexel.y)),texture2D(CC_Texture0,at+uTexel.xy),part.x),part.y);
-}
-void main(){
- vec2 uv=(v_texCoord-uUv.xy)/uUv.zw;
- float tip=1.0-smoothstep(.10,.86,uv.y);tip*=tip;
- float sway=(sin(uMotion.x+tip*.8)*1.8+sin(uMotion.y-tip*1.2)*.55)*tip;
- float rise=sin(uMotion.z-tip*.9)*.8*tip;
- vec4 p=painted(v_texCoord+vec2(sway,rise)*uTexel.xy)*v_fragmentColor;
- float warmth=1.0+(.025*sin(uMotion.w)+uWarmth)*tip;
- p.rgb*=warmth;gl_FragColor=p;
-})");if(program)program->retain();}
- auto* state=CampEffectState(target,program);if(!state)return;
- const auto r=target->getTextureRect();auto* texture=target->getTexture();
- const float width=(float)texture->getPixelsWide(),height=(float)texture->getPixelsHigh();
- state->setUniformVec4("uUv",{r.origin.x/width,r.origin.y/height,r.size.width/width,r.size.height/height});
- state->setUniformVec4("uTexel",{1.f/width,1.f/height,r.size.width,r.size.height});
- // Bounded phases retain subpixel movement even on mediump mobile shaders after long sessions.
- constexpr float tau=6.28318530718f;
- state->setUniformVec4("uMotion",{std::fmod(time*1.9f,tau),std::fmod(time*2.73f,tau),std::fmod(time*2.11f,tau),std::fmod(time*1.53f,tau)});
- state->setUniformFloat("uWarmth",.012f*std::sin(time*2.87f));
-}
-
 // Scoped circular cutaway uses native sprite bounds, independent of display density.
 static bool castleRevealMaskActive=false,castleRevealMaskExterior=false;
 static cocos2d::Vec2 castleRevealMaskCenter;

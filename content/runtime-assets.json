@@ -4829,6 +4829,15 @@
       "encoded_sha256": "91361226614db6332ebb31d189df7f4c8d19b4a6f0edf5e9a07f36bba8605438"
     },
     {
+      "source": "asset_library/production/runtime-3828c71cf5e81377e4634ac0c6e8c4504759147e02cb6876d61ade38ecc64ab2.webp",
+      "target": "res/campfire-flame-loop-16.png",
+      "original_source": "asset_library/production/campfire-flame-loop-16.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "b813f1ecf60e058e9846aa93a74b063fbf8023c57d4fb2f522873234604ce2df",
+      "original_sha256": "c23d77f5481bbb124c842d8ee8540233a3aee433f1e2f510809aa47e2a85f2dc",
+      "encoded_sha256": "9a3b07ab3a842b75b3257cdf6c11fc205b7a4188ed2c02a79a26ecde7ae85eaa"
+    },
+    {
       "source": "asset_library/production/runtime-af4965cb20b96bbe1ada8c258d7173f1df6fb21b6c23aa829fbff9e1c892713f.webp",
       "target": "res/card.png",
       "original_source": "asset_library/reference/Resources/res/card.png",
