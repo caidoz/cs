@@ -20,6 +20,12 @@ void Button(const char* text,int x,int y,int w,int h,int command,bool enabled=tr
  UiButtonStyle style;style.fill=selected?0x17653E:0x17444A;
  DrawUiButton(x,y,w,h,text,command,selected,enabled,style);
 }
+void OfferFooter(const char* title,const char* price,int x,int top,int width,int command,int fill){
+ const int buttonWidth=160,gap=16,labelWidth=width-buttonWidth-gap;
+ Label(title,x+labelWidth/2,top-10,labelWidth,.64f);
+ UiButtonStyle style;style.fill=fill;
+ DrawUiButton(x+width-buttonWidth,top,buttonWidth,UiAction::Sizing::PriceHeight,price,ProgressionUi::command(command),false,true,style);
+}
 std::vector<Candidate> Pool(int kind,int who) {
  std::vector<Candidate> out;
  const auto add=[&](int type,int count) {for(int d=0;d<count;++d)
@@ -197,16 +203,16 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int pass=0;pass<3;++pass){
    ProgressionUi::passSaleArtwork(pass,(int)x+pad+(inner-ProgressionUi::ProductBannerWidth)/2,cy);
    cy-=ProgressionUi::ProductBannerHeight+10;
-   char caption[160];const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
-   std::snprintf(caption,sizeof(caption),u8"%s · %s",ProgressionUi::passNames[pass],owned?u8"활성화됨 · 보상 보기":ProgressionUi::price(IAP_ADV_PASS+pass));
-   ProgressionUi::button(caption,(int)x+pad,cy,inner,10+pass,true,0xD9971B);cy-=62;
+   const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
+   OfferFooter(ProgressionUi::passNames[pass],owned?u8"보상 보기":ProgressionUi::price(IAP_ADV_PASS+pass),
+    (int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,10+pass,owned?RaisedButton::Green:RaisedButton::Yellow);cy-=62;
   }
   ProgressionUi::promotion(0,(int)x+pad,cy,inner,248,true);cy-=260;
-  ProgressionUi::button(u8"초심자 패키지 · 1,100원 · 보상 보기",(int)x+pad,cy,inner,19,true,0xD9971B);cy-=68;
+  OfferFooter(u8"초심자 패키지",ProgressionUi::price(IAP_STARTER),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,19,RaisedButton::Yellow);cy-=68;
   for(int who=0;who<3;++who){
    ProgressionUi::promotion(who,(int)x+pad,cy,inner,248);cy-=260;
-   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지 · %s",HeroDisplayName(who),ProgressionUi::price(IAP_ROBIN_GROWTH+who));
-   ProgressionUi::button(caption,(int)x+pad,cy,inner,13+who,true,0x229ACF);cy-=64;
+   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
+   OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
   }
   const char* services[]={u8"전투 그리드 확장",u8"매일 무료 보급"};
   const int serviceCommands[]={16,18},serviceArt[]={9,1};
