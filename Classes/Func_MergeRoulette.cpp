@@ -4899,6 +4899,12 @@ bool MergeRouletteLobbyDeparting(){return lobbyDepartureAge>=0;}
 void MergeRouletteLobbyTopbarDraw(){drawPortraitTopbar();}
 void MergeRouletteBottomNavDraw(){if(MergeRouletteLobbyDockVisible())drawLobbyBottomNav();} // Shared navigation retains existing actions.
 void MergeRouletteUiFrame(int x,int top,int width,int height,int style){portraitSkin(std::max(0,std::min(6,style)),{x,top,width,height});}
+void DrawFormationGridPreview(int columns,int x,int top,int width,int height){
+ const int cell=std::max(4,std::min(width/columns,height/4)),left=x+(width-columns*cell)/2,upper=top-(height-4*cell)/2;
+ const bool tint=enemyBoardTint;enemyBoardTint=false;
+ for(int row=0;row<4;++row)for(int col=0;col<columns;++col){const Box b={left+col*cell,upper-row*cell,cell,cell};portraitTile(inset(b,std::max(1,cell/32)),0);}
+ enemyBoardTint=tint;
+}
 void MergeRouletteUiGlyph(int icon,int x,int top,int width,int height){portraitGlyph(std::max(0,std::min(11,icon)),{x,top,width,height});}
 bool MergeRouletteRaidBack(){return BossRaidScene::back();}
 void MergeRouletteRaidSuspend(){BossRaidScene::suspend();}
