@@ -121,9 +121,17 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
  portraitRailGround=ground;
  portraitRailTop=portraitRailBottom=portraitRailGround;
  const float s=DX/640.f;
- double sceneryHour=(drawHandle==MD_LOBBY||drawHandle==MD_TITLE)?RailDayHour():0.0;
- if(review&&std::getenv("CS_RAID_SCENERY_HOUR"))sceneryHour=std::atof(std::getenv("CS_RAID_SCENERY_HOUR"));
- DrawRaidRegionBackdrop(run.stage,ground,castleScrollSeconds,sceneryHour);
+ const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
+ if(home){
+  RailDayDrawSky(ground);
+  const int image=PORTRAIT_NIGHT_IMG;if(!sprite[image])LoadImg(image);
+  const Box bg=portraitBackdropBox(ground);
+  RailDayDrawBackdrop(image,bg.x,bg.y,bg.w,bg.h);
+ }else{
+  double sceneryHour=0.0;
+  if(review&&std::getenv("CS_RAID_SCENERY_HOUR"))sceneryHour=std::atof(std::getenv("CS_RAID_SCENERY_HOUR"));
+  DrawRaidRegionBackdrop(run.stage,ground,castleScrollSeconds,sceneryHour);
+ }
  demonRealmBack(ground);
  {
   const bool sample=review&&std::getenv("CS_PORTRAIT_SAMPLE_ASSETS")&&std::getenv("CS_PORTRAIT_SAMPLE_ASSEMBLED")&&std::getenv("CS_PORTRAIT_SAMPLE_GROUND");

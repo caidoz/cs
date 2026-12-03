@@ -45,11 +45,28 @@ void portraitReviewFixture(){
 #include "CastleSortieReview.inc"
 bool portraitReviewLobby(){
  if(!portraitReviewEnabled()||!std::getenv("CS_PORTRAIT_LOBBY"))return false;
+ if(std::getenv("CS_HOME_NIGHT_REVIEW")){
+  static int sample=0;if(reviewCapturePending||sample>=3)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;lobbyDepartureAge=-1;
+  robin.castle=sample==1?9:0;gMobileCastleVisual=robin.castle;
+  if(sample<2){
+   MergeRouletteLobbySceneDraw();
+   char name[48];std::snprintf(name,sizeof(name),"home-night-%02d",sample);reviewCapture(name);
+  }else{
+   drawHandle=MD_PLAY;run.stage=0;portraitNight(layout().ground);
+   reviewTrace(RaidRegionScenery::LastDraw.scene==0&&RaidRegionScenery::LastDraw.layers==3?"PASS sortie retains regional far and near scenery":"FAIL sortie scenery");
+   reviewCapture("sortie-marsh");
+  }
+  active=true;drawHandle=MD_PLAY;
+  if(++sample==3)reviewTrace("DONE home night review");return true;
+ }
  if(std::getenv("CS_RAID_SCENERY_REVIEW")){
   static int sample=0;if(reviewCapturePending||sample>=RaidRegionScenery::Count)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;lobbyDepartureAge=-1;
   robin.castleProgress.owned=(1u<<(sample+1))-1;robin.castle=sample;gMobileCastleVisual=sample;campNativeReviewStage=sample;
   MergeRouletteLobbySceneDraw();
+  // Regional-map audit now previews the sortie scenery, not the fixed home sky.
+  drawHandle=MD_PLAY;portraitNight(layout().ground);
   const auto stats=RaidRegionScenery::LastDraw;
   char detail[160];std::snprintf(detail,sizeof(detail),"SCENERY sample=%d scene=%d image=%d layers=%d uniform=%d shader=%d",sample,stats.scene,stats.image,stats.layers,stats.uniform,stats.shader);reviewTrace(detail);
   reviewTrace(stats.scene==sample&&stats.layers==3&&stats.uniform&&stats.shader?

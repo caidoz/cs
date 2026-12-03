@@ -45,23 +45,37 @@ void RailDayPreview(int mode){
  RailDay::rate=mode==1?(RailDay::rate?0:3600):0;
 }
 void RailDayDrawSky(int ground){
- const auto p=RailDayCycle::palette(RailDayHour());
- if(!RailDay::visible()){MemRect(0,DY,DX,DY,0x030A13);return;}
+ const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
+ const double sceneHour=home?22.0:RailDayHour();
+ const auto p=RailDayCycle::palette(sceneHour);
+ if(!home&&!RailDay::visible()){MemRect(0,DY,DX,DY,0x030A13);return;}
  MemRect(0,DY,DX,DY,0x030A13);
  const int height=std::max(1,DY-ground);
  const int bands=std::min(128,(int)DY);
  for(int band=0;band<bands;++band){const int y=DY-DY*band/bands,h=DY*(band+1)/bands-DY*band/bands;const auto c=LobbySkyCycle::mix(p.top,p.horizon,std::min(1.f,(DY-y+h*.5f)/height));MemRect(0,y,DX,h,RailDay::color(c));}
- const double hour=RailDayHour();const bool sun=hour>=6&&hour<19;
+ const double hour=sceneHour;const bool sun=hour>=6&&hour<19;
  const float t=(float)(sun?(hour-6)/13:RailDayCycle::wrap(hour-19)/11);
- const float s=DX/640.f;const int pixel=std::max(1,(int)(2*s)),r=std::max(7,(int)(sun?18*s:16*s));
+ const float s=DX/640.f;const int pixel=std::max(1,(int)(2*s)),r=std::max(7,(int)(home?30*s:sun?18*s:16*s));
  // Keep the orbit in the exposed sky beside the castle and below title art.
- const int x=(int)(DX*(.58f+.30f*t)),y=ground+(int)(height*(.22f+.30f*std::sin(t*3.14159265f)));
+ const int x=(int)(DX*(home?.72f:.58f+.30f*t)),y=ground+(int)(height*(home?.60f:.22f+.30f*std::sin(t*3.14159265f)));
  for(int row=-r;row<=r;row+=pixel){
   const int half=(int)(std::sqrt((float)std::max(0,r*r-row*row))/pixel)*pixel;
-  if(sun)MemRect(x-half,y+row,2*half+pixel,pixel,0xFFE5A0);
+  if(home)MemRect(x-half,y+row,2*half+pixel,pixel,row>r/2?0xC8DDED:0xE4EEF1);
+  else if(sun)MemRect(x-half,y+row,2*half+pixel,pixel,0xFFE5A0);
   else {const int inner=(int)(std::sqrt((float)std::max(0,r*r-(row-3*pixel)*(row-3*pixel)))/pixel)*pixel;
    const int cut=x+6*pixel-inner;const int end=std::min(x+half+pixel,cut);
    if(end>x-half)MemRect(x-half,y+row,end-(x-half),pixel,0xD7E3F0);
+  }
+ }
+ if(home){
+  // Restrained pixel craters keep the moon readable as scenery, not a flat lamp.
+  const int spots[3][3]={{-11,8,5},{9,-9,7},{12,13,3}};
+  for(const auto& spot:spots){
+   const int cx=x+int(spot[0]*s),cy=y+int(spot[1]*s),rr=std::max(pixel,int(spot[2]*s));
+   for(int row=-rr;row<=rr;row+=pixel){
+    const int half=int(std::sqrt(float(std::max(0,rr*rr-row*row)))/pixel)*pixel;
+    MemRect(cx-half,cy+row,2*half+pixel,pixel,0xBDCEDD);
+   }
   }
  }
  // Short stepped silhouettes keep clouds at the same pixel density as scenery.
@@ -89,8 +103,9 @@ void RailDayDrawSky(int ground){
 }
 void RailDayDrawBackdrop(int image,int x,int top,int w,int h){
  if(!sprite[image])LoadImg(image);if(!sprite[image])return;
- const auto dim=sprite[image]->getTexture()->getContentSizeInPixels();const auto p=RailDayCycle::palette(RailDayHour());
- if(!RailDay::visible()){DrawImageScale((int)dim.width,(int)dim.height,0,0,x,top,false,0,0,0,0,w/dim.width,w/dim.width,sprite[image],image);return;}
+ const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
+ const auto dim=sprite[image]->getTexture()->getContentSizeInPixels();const auto p=RailDayCycle::palette(home?22.0:RailDayHour());
+ if(!home&&!RailDay::visible()){DrawImageScale((int)dim.width,(int)dim.height,0,0,x,top,false,0,0,0,0,w/dim.width,w/dim.width,sprite[image],image);return;}
  auto* edge=RailDay::skyline(image);if(!edge)return;
  static cocos2d::GLProgram* shader=nullptr;
  if(!shader){const char* frag=R"(
