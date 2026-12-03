@@ -2813,14 +2813,18 @@ static void DrawOptionSubWindow(const char* title, int badgeX, float x, float y,
 //언어 설정. 국기 + 그 언어로 쓴 이름을 2열로 늘어놓는다.
 void OptionLanguageDraw(int x, int y, float zoom)
 {
- const float w=POPUPWINDOWSIZE_X*zoom,h=POPUPWINDOWSIZE_Y*zoom;
+ const float w=POPUPWINDOWSIZE_X*zoom,h=std::min(POPUPWINDOWSIZE_Y*zoom,528.f*zoom);
+ y=std::min(y,(int)((DY+h)/2));
  float left,top,width,height;DrawOptionSubWindow(u8"\uC5B8\uC5B4 \uC124\uC815",OPT_BADGE_GLOBE,x,y,w,h,&left,&top,&width,&height);
- const float gap=8*zoom,cw=(width-24*zoom-gap)/2,rh=(height-24*zoom-5*gap)/6;
- static int selectedFlag=0;
+ const float gap=8*zoom,cw=(width-24*zoom-gap)/2,rh=UiAction::Sizing::StandardHeight*zoom;
  for(int i=0;i<TOTALLANGUAGE;++i){
-  selectedFlag=i;UiButtonStyle style;style.fill=option.language==i?0x246166:0x243B48;
-  style.icon=[](int ix,int iy,int size){DrawOptionPart(optionLangFlagX[selectedFlag],selectedFlag<6?OPT_FLAGROW0:OPT_FLAGROW1,OPT_FLAG_W,OPT_FLAG_H,ix,iy,size/(float)OPT_FLAG_W);};
-  DrawUiButtonIcon(left+12*zoom+(cw+gap)*(i%2),top-12*zoom-(rh+gap)*(i/2),cw,rh,0,optionLangName[i],TOUCH_FUNC_OPTION_LANGUAGE_SELECT+i,option.language==i,true,style);
+  UiAction::Button choice;choice.surface=UiAction::SelectionTab;choice.content=UiAction::IconText;choice.sizeRole=UiAction::StandardSize;
+  choice.text=optionLangName[i];choice.command=TOUCH_FUNC_OPTION_LANGUAGE_SELECT+i;choice.selected=option.language==i;choice.primary.tag=i;
+  choice.primary.paint=[](int ix,int iy,int size,int language){
+   const float scale=size/(float)OPT_FLAG_W;const int height=(int)(OPT_FLAG_H*scale);
+   DrawOptionPart(optionLangFlagX[language],language<6?OPT_FLAGROW0:OPT_FLAGROW1,OPT_FLAG_W,OPT_FLAG_H,ix,iy-(size-height)/2,scale);
+  };
+  DrawUiActionButton(left+12*zoom+(cw+gap)*(i%2),top-12*zoom-(rh+gap)*(i/2),cw,rh,choice);
  }
 }
 

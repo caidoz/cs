@@ -356,6 +356,10 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  }else{
   const int tw=(int)std::ceil(UiControls::width(text)*zoom);
   auto pos=UiAction::place(b.content,w,size,tw,pad,gap);
+  // Selection lists reserve one fixed icon column and a left-aligned label.
+  if(b.surface==UiAction::SelectionTab&&b.content==UiAction::IconText){
+   pos.primary=pad;pos.text=pad+size+gap;pos.width=std::min(tw,std::max(1,w-pad-pos.text));
+  }
   if(b.content==UiAction::IconText&&!text[0])pos.primary=(w-size)/2;
   // Action artwork can accompany a collected amount too (castle chest).
   // Keep its quantity right-aligned without shrinking it to a currency glyph.
