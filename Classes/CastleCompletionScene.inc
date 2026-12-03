@@ -5,7 +5,7 @@ float age=-1;bool sound=false;int finger=-1;
 float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
 bool open(){return age>=0;}
 bool safe(){return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
- !BossRaidScene::open&&!RailStoryActive()&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen();}
+ !BossRaidScene::open&&!RailStoryActive()&&!RailStoryConversationReturning()&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen();}
 bool draw(){
  if(!CastleConstructionBusy()){age=-1;return false;}
  auto& job=robin.castleConstruction;const bool whole=job.kind==CastleConstruction::Expansion;

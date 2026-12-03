@@ -142,9 +142,10 @@ static void draw(){
   Box focus={0,0,0,0};const bool conversation=dialogue(robin.railStory);bool located=false;
   if(!conversation){located=find(target(),&focus);if(!located&&robin.railStory>=EquipmentCard&&robin.railStory<=Equip&&popUpCnt>0&&curMenu==MENU_COLLECTIONS&&menuDepth==0)EquipmentMenuFocusItem(robin.railStoryGear);
    if(!located&&robin.railStory>=CastlePart&&robin.railStory<=CastleConfirm&&popUpCnt>0&&curMenu==MENU_CASTLE){CastleMenuFocusFacility(0);CastleMenuOpen();}
-  }else focus={(int)(270*scale),layout().ground+(int)(170*scale),(int)(350*scale),(int)(190*scale)};
+  }
   int rects[2][4]={{focus.x,focus.y,focus.w,focus.h},{}};const int hand[]={focus.x+focus.w/2,focus.y-focus.h/2};
-  CastleModeGuideDraw(rects,focus.w>0?1:0,title,text,camp(robin.railStory)?robin.railStory-Camp:robin.railStory-AfterBattle,camp(robin.railStory)?3:Complete-AfterBattle,false,age,!conversation&&located?hand:nullptr,nullptr);
+  if(conversation){int speaker[4];RailConversationCamera::focus(speaker);CastleConversationGuideDraw(speaker,title,text);}
+  else CastleModeGuideDraw(rects,focus.w>0?1:0,title,text,camp(robin.railStory)?robin.railStory-Camp:robin.railStory-AfterBattle,camp(robin.railStory)?3:Complete-AfterBattle,false,age,located?hand:nullptr,nullptr);
  }
  const bool controls=ShowOpeningControls||!intro(robin.railStory);
  if(controls&&dialogue(robin.railStory)){nextBox={DX/2-(int)(100*scale),(int)(140*scale),(int)(200*scale),(int)(48*scale)};DrawUiButton(nextBox.x,nextBox.y,nextBox.w,nextBox.h,robin.railStory==Warning?u8"출정 준비":robin.railStory==Finish?u8"출발하겠습니다":u8"계속",1900000600,true,true);}
@@ -172,6 +173,8 @@ static bool touch(int phase,int id,float x,float y){
 bool RailStoryActive(){return RailStory::live();}
 bool RailStoryOverlayActive(){return RailStory::overlay();}
 bool RailStoryCampActive(){return RailStory::live()&&RailStoryModel::camp(robin.railStory);}
+bool RailStoryConversationActive(){return RailStory::overlay()&&RailStoryModel::dialogue(robin.railStory)&&!RailStoryModel::intro(robin.railStory);}
+bool RailStoryConversationReturning(){return RailConversationCamera::visible();}
 bool RailStoryOpeningCast(){return RailStory::live()&&robin.railStory>=RailStoryModel::Ruins&&robin.railStory<=RailStoryModel::Battle;}
 bool RailStoryIntroDraw(){return RailStory::introDraw();}
 void RailStoryUpdate(){RailStory::update();}

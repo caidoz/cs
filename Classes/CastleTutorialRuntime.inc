@@ -159,6 +159,11 @@ void CastleModeGuideDraw(const int rects[2][4],int count,const char* title,const
  if(hand)Hand(hand[0],hand[1],HandFrame(age),1.8f);
  SetAlpha(savedAlpha);
 }
+void CastleConversationGuideDraw(const int speaker[4],const char* title,const char* text){
+ const int rects[2][4]={{speaker[0],speaker[1],speaker[2],speaker[3]},{}};
+ float lit[2][4]={};CastleGuide::Holes(rects,1,lit);
+ CastleGuide::CardBody(lit,1,title,text,"",false,nullptr,0);
+}
 //저장 값: 형식 번호 · 단계 · 힌트 비트. 서버의 값 칸은 0..255 라 단계와 힌트를 한 값에 담지 않는다.
 void CastleTutorialLoadSaved(int version,int step,int hints){
  if(step<0){gCastleTutorialStep=-1;gCastleTutorialHints=0;return;}

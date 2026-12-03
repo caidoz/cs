@@ -71,7 +71,7 @@ bool RailStoryNativeReview(const char* directory){
   const char *title="",*text="";RailStory::words(&title,&text);const float scale=DX/640.f,zoom=(RailStoryModel::intro(step)?1.2f:1.35f)*scale;
   trace(UiWrappedTextHeight(text,DX-(int)(64*scale),zoom)<=2*UiTextLineHeight(zoom)+1?"PASS story caption fits two lines":"FAIL story caption wraps past two lines");
   if(RailStoryModel::camp(step))trace(campStoryNpc==NPC_SEBASTIAN&&campStoryHero&&campDrawnCrewCount==0&&campResidentIds().empty()?"PASS opening camp has only hero and minister NPC":"FAIL opening camp cast");
-  if(step==RailStoryModel::AfterBattle)trace(campStoryNpc==-1?"PASS story-only NPC leaves the normal companion roster intact":"FAIL story NPC remains after opening");
+  if(RailStoryModel::dialogue(step)&&!RailStoryModel::intro(step))trace(RailConversationCamera::zoom>1.1f&&campStoryNpc==NPC_SEBASTIAN?"PASS conversation camera follows visible speaker without spotlight":"FAIL conversation camera target");
   if(RailStoryModel::intro(step)){
    Box box;
    trace(!RailStory::find(TOUCH_FUNC_GOTOBATTLE,&box)?"PASS synopsis precedes lobby controls":"FAIL lobby shown behind synopsis");
@@ -81,6 +81,8 @@ bool RailStoryNativeReview(const char* directory){
  }
  if(wait<24)return true;
  if(step==RailStoryModel::Complete){
+  if(RailConversationCamera::visible())return true;
+  trace(campStoryNpc==-1&&RailConversationCamera::zoom==1.f?"PASS conversation camera returns and temporary speaker leaves":"FAIL conversation camera restoration");
   const auto id=robin.railStoryGear;const int day=robin.progression[Progression::ChestDay];
   bool ok=RailStory::worn()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>0&&day==Progression::day(MC_knlCurrentTimeStamp());
   const int target=robin.railStoryRoomLevel;ok=ok&&target==(getenv("CS_RAIL_STORY_LEGACY")?2:1)&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)==target;

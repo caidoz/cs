@@ -219,7 +219,7 @@ void drawCampDoorPatch(const Box& g,int sx,int sw,float x,float width,int color=
  q->setTextureRect({sx+(left-x)*sw/width,d.atlasY+(g.y-upper)*d.atlasH/g.h,(right-left)*sw/width,(upper-lower)*d.atlasH/g.h});q->setAnchorPoint({0,1});
  q->setPosition({left,upper});q->setScaleX(width/sw);q->setScaleY(g.h/(float)d.atlasH);
  q->setColor({(unsigned char)(color>>16),(unsigned char)(color>>8),(unsigned char)color});q->setOpacity(m_lgrpAlpha*255/32);
- AuditDrawnTexture(texture);q->visit();
+ AuditDrawnTexture(texture);VisitConversationSceneSprite(q);
 }
 void drawCampGateBack(const Box& g,float show){
  campDoorSlot=0;if(show<=0)return;
@@ -302,7 +302,7 @@ void drawPortraitLobbyCamp(const Layout& l){
   if(b.gate)throughGate();
   SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,88*s*b.size,b.ground,b.dir,b.ground);SetAlpha(32);restore();
  }else{campHeroInside=true;++campBoardedCount;}
- if(RailStoryOpeningCast()&&fireVisibility>0){
+ if((RailStoryOpeningCast()||RailStoryConversationActive()||RailStoryConversationReturning())&&fireVisibility>0){
   const int cmf=CMF_NPC_SEBASTIAN,motion=SEBASTIAN_NEUTRAL;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
   if(cmf_m_cnt[cmf]>motion){const auto* bounds=cmfMotionImgSize[cmf]+motion*4;const float zoom=63*s/std::max(1,(int)bounds[3]);
    SetAlpha((int)(32*fireVisibility));DrawCmfDetailShadow(cmf,motion,(int)(fireX+64*s),(int)foot,LEFT,zoom);SetAlpha(32);campStoryNpc=NPC_SEBASTIAN;

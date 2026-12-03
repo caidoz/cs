@@ -243,7 +243,7 @@ void StageBgDebugDrawButton(void)
 #if defined(CS_STEAM_PC)
  return;
 #endif
- if(SharedRewardOpen()||CastleConstructionPresentationActive())return;
+ if(SharedRewardOpen()||CastleConstructionPresentationActive()||RailStoryConversationActive()||RailStoryConversationReturning())return;
  if(getenv("CS_HIDE_DEBUG"))return;
  if(drawHandle!=MD_LOBBY && drawHandle!=MD_PLAY && !getenv("CS_DEBUG_CONTROLS"))return;
  //손가락으로 누르는 크기다. 높이 24단위(48px) 아래로 내려가면 터치가 자주 빗나간다.
@@ -1091,6 +1091,7 @@ void main(){
 })");if(program)program->retain();}
  if(program)target->setGLProgram(program);
 }
+#include "ConversationSceneTransform.inc"
 void AfterSpriting(cocos2d::Sprite* src) {
  ApplyDistantCastleHaze(src);
  const auto scenePosition=src->getPosition();if(uiSceneMotionY!=0||uiSceneMotionX!=0)src->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
@@ -1100,7 +1101,7 @@ void AfterSpriting(cocos2d::Sprite* src) {
 	AuditDrawnTexture(src->getTexture());
 
 	if (gRenderTarget)
-		src->visit();
+		VisitConversationSceneSprite(src);
 	//화면버퍼를 쓰는 동안에는 Core::Run의 정리 루프가 removeChild를 하지 않는다.
 	//그래서 여기서 addChild하면 씬에 영구히 남아 매 프레임 화면버퍼를 덮는다.
 	//렌더타겟 밖에서 들어온 드로우는 그릴 곳이 없으므로 버린다.

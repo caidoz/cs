@@ -42,6 +42,8 @@ with (out / 'stdout.log').open('w') as log:
                 print(result, flush=True)
                 break
             if 'DONE rail story review' in result:
+                assert result.count('PASS conversation camera follows visible speaker without spotlight') == 5
+                assert 'PASS conversation camera returns and temporary speaker leaves' in result
                 assert 'PASS real equip room upgrade free chest and story persistence' in result
                 assert result.count('PASS synopsis precedes lobby controls') == 3
                 assert result.count('PASS opening camp has only hero and minister NPC') == 3

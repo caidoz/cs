@@ -4893,6 +4893,7 @@ void drawDepartureBattleUi(float age){
  drawPortraitStats({(int)(24*s),l.arenaBottom,DX/2-(int)(32*s),l.plateH},stats.weapon,stats.heroArmor,stats.heroHealth,stats.heroHealth);
  uiSceneMotionY=0;
 }
+#include "RailConversationCamera.inc"
 #include "CastleCompletionScene.inc"
 #include "CastleCompletionReview.inc"
 bool CastleConstructionPresentationActive(){return CastleCompletionScene::open();}
@@ -4940,8 +4941,9 @@ bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
         }
     }
     ResetRectPoint();SetAlpha(32);SetColor(0);grayScale=0;
-    Layout l=layout();drawWorld(l,false);
-    if(!backdropOnly&&RailStoryCampActive()){ResetRectPoint();mustRefresh=true;++frame;return true;}
+    Layout l=layout();{RailConversationCamera::Scope camera(l);drawWorld(l,false);}
+    RailConversationCamera::arrow();
+    if(!backdropOnly&&(RailStoryCampActive()||RailStoryConversationActive()||RailStoryConversationReturning())){ResetRectPoint();mustRefresh=true;++frame;return true;}
     if(backdropOnly){needsConfigure=true;return true;}
     if(lobbyDepartureAge>=0){
         if(lobbyDepartureAge<1.3f){
@@ -5813,6 +5815,7 @@ void writePlacementDiagnostic(const Layout& l,const Block& source,bool fromTray,
 }
 bool MergeRouletteTouch(int phase,int id,float x,float y) {
     if(CastleCompletionScene::touch(phase,id,x,y))return true;
+    if(RailStoryConversationReturning()&&!RailStoryConversationActive())return true;
     if(drawHandle==MD_GACHA&&RewardPopup::open())return RewardPopup::touch(x,y,phase,id);
     if(!active&&drawHandle==MD_LOBBY&&phase==0)MergeTutorial::dismissHint();   //로비 힌트는 아무 데나 누르면 걷힌다(입력은 그대로)
     if(!MergeTutorial::live()&&LiveOpsUi::Touch(phase,id,x,y))return true;   //튜토리얼 중에는 이벤트·패키지 줄을 잠근다
