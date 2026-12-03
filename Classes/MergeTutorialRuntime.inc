@@ -70,21 +70,21 @@ int focus(int rects[2][4]){
 //
 //한 줄은 20자 안. 한 단계에 두 줄까지.
 struct Words {const char* title;const char* text;};
-const Words LobbyStartWords={u8"출정",u8"성주님, 「전투 시작」을\n눌러 주십시오."};
-const Words EntryWords={u8"출정",u8"「전투」를 눌러 주십시오.\n번개 5개로 출정합니다."};
-const Words FreeEntryWords={u8"출정",u8"「전투」를 눌러 주십시오.\n이번 연습은 번개가 들지 않습니다."};
+const Words LobbyStartWords={u8"출정",u8"성주님, 「약탈 출격」을\n눌러 보급대를 덮치시지요."};
+const Words EntryWords={u8"출정",u8"대장님을 고르고 출격하십시오.\n번개 5개로 보급대를 기습합니다."};
+const Words FreeEntryWords={u8"출정",u8"출격 단추를 눌러 주십시오.\n이번 연습은 번개가 들지 않습니다."};
 const Words ResumeWords={u8"이어하기",u8"성주님, 진행하시던 연습을\n이어서 해 보시겠습니까?"};
 const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오."};
 const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
-    {u8"룰렛",u8"룰렛으로 블록을 얻으십시오.\n한 번에 번개 1칸이 듭니다."},
+    {u8"룰렛",u8"룰렛으로 약탈단을 무장하십시오.\n한 번에 번개 1칸이 듭니다."},
     {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
-    {u8"공격",u8"공격을 명령해 주십시오.\n판의 블록이 모두 출격합니다."},
+    {u8"공격",u8"경비병을 공격해 주십시오.\n판의 블록이 모두 출격합니다."},
     {u8"번개",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
-    {u8"첫 승리",u8"첫 전투에서 승리하셨습니다.\n상자를 열어 보상을 받으십시오."},
+    {u8"첫 약탈 성공",u8"보급대를 제압하셨습니다.\n빼앗은 상자를 열어 주십시오."},
 };
 bool caption(const char** title,const char** text){
     if(!live())return false;
@@ -175,8 +175,8 @@ int visitHint=0;   //0 아직 없음 · -1 이번 체류에는 끝 · 그 밖은
 std::chrono::steady_clock::time_point hintSince;
 bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     const Box nav=lobbyBottomNav();
-    if(hint==HintVault){target=CastleVault::box();text=u8"성이 모은 재화를 받으세요";return CastleIncomeNow()>0;}
-    if(hint==HintExpedition){target=lobbyModeBox(l,1);text=u8"「원정」은 전투 없이 정산해요";return MergeExpedition::affordable(robin.heart);}
+    if(hint==HintVault){target=CastleVault::box();text=u8"요새의 보급품을 챙겨 주세요";return CastleIncomeNow()>0;}
+    if(hint==HintExpedition){target=lobbyModeBox(l,1);text=u8"「보급 기습」은 즉시 전리품을 얻어요";return MergeExpedition::affordable(robin.heart);}
     if(hint==HintEquip){
         target={nav.x+nav.w/5,nav.y,nav.w/5,nav.h};text=u8"창고의 장비를 끼면 강해져요";
         for(int i=0;i<GetMaxInven();++i){const ITEM& it=robin.inven[i];if(it.type==EMPTY||!IsEquipItemType(it.type)||it.lv<=0)continue;

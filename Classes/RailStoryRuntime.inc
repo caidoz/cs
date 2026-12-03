@@ -43,19 +43,19 @@ static int target(){
 }
 static void words(const char** title,const char** text){
  switch(robin.railStory){
- case Ruins:*title=u8"레일 위에 남은 세계";*text=u8"대마왕이 지나간 자리에는\n폐허가 된 왕국만 남았다.";break;
- case Rails:*title=u8"마지막 길";*text=u8"흩어진 생존자들을 잇는 것은\n무너진 대륙을 가로지르는 철도뿐.";break;
- case Evening:*title=u8"어느 저녁";*text=u8"작은 기차성 한 대가 멈춰 섰다.\n오늘 밤도, 살아남아야 한다.";break;
- case Camp:*title=u8"세바스찬";*text=u8"성주님, 잠시 쉬어 가시지요.\n이 작은 성이 저희의 집입니다.";break;
- case CampReply:*title=u8"모닥불 곁에서";*text=u8"레일을 따라가면 생존자들을\n만나 뵐 수 있을 것입니다.";break;
- case Warning:*title=u8"수상한 움직임";*text=u8"…성주님, 숲이 조용해졌습니다.\n몬스터들이 몰려오는 징후입니다!";break;
- case AfterBattle:*title=u8"첫 고비를 넘기다";*text=u8"무사하셔서 다행입니다.\n상자의 보급품으로 정비하시지요.";break;
+ case Ruins:*title=u8"레일 위의 무법자들";*text=u8"왕국은 무너졌다. 마왕군은\n그 폐허에 보급품을 쌓아 올렸다.";break;
+ case Rails:*title=u8"마왕군의 보급로";*text=u8"대륙을 가로지르는 철도에는\n아직 빼앗을 보물이 남아 있다.";break;
+ case Evening:*title=u8"어느 저녁";*text=u8"작은 성 하나, 대포 한 문.\n오늘 밤의 표적은 늪지대 보급대다.";break;
+ case Camp:*title=u8"세바스찬";*text=u8"성주님, 앞쪽에 보급대가 있습니다.\n잠시 쉬었다가 털고 가시지요.";break;
+ case CampReply:*title=u8"모닥불 곁에서";*text=u8"마왕군의 창고는 가득하답니다.\n저희 요새에 조금 옮겨 담으시지요.";break;
+ case Warning:*title=u8"오늘 밤의 표적";*text=u8"보급대를 지키는 경비병입니다.\n상자부터 확보하시지요, 성주님.";break;
+ case AfterBattle:*title=u8"첫 약탈의 수확";*text=u8"제법 챙기셨습니다, 성주님.\n전리품으로 요새를 손보시지요.";break;
  case Equipment:case EquipmentCard:*title=u8"장비 확인";*text=u8"장비 메뉴에서 새 장갑을\n선택해 주십시오.";break;
  case Equip:*title=u8"직접 장착";*text=u8"「장착하기」를 눌러 주십시오.\n장비 능력이 전투에 반영됩니다.";break;
- case Castle:case CastlePart:*title=u8"우리의 기차성";*text=u8"성 메뉴의 첫 방을 강화하십시오.\n첫 전투의 골드와 재료를 씁니다.";break;
+ case Castle:case CastlePart:*title=u8"달리는 약탈 요새";*text=u8"성 메뉴의 첫 방을 강화하십시오.\n빼앗은 골드와 재료를 쓰십시오.";break;
  case CastleConfirm:*title=u8"강화 확정";*text=u8"비용과 변화를 확인하신 뒤\n「강화 확정」을 눌러 주십시오.";break;
  case Shop:case FreeChest:*title=u8"매일의 무료 보급";*text=u8"「무료 열기」를 눌러 주십시오.\n하루 한 번, 광고 없이 받습니다.";break;
- default:*title=u8"다음 역을 향해";*text=u8"준비가 되셨습니다, 성주님.\n동료들과 레일 너머로 가시지요.";break;
+ default:*title=u8"다음 역을 향해";*text=u8"준비가 되셨습니다, 성주님.\n다음 보급대로 출발하시지요.";break;
  }
 }
 static void disembark(const Layout& l,float age){

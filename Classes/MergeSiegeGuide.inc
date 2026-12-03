@@ -25,7 +25,7 @@ void draw(){
     switch(session.page){
     case 0:
         lit[0]=sidePlates(l,true);lit[1]=sidePlates(l,false);count=2;
-        title=u8"공성전";text=u8"상대와 번갈아 행동합니다.\n상대 성을 무너뜨리면 승리합니다.";break;
+        title=u8"공성 약탈";text=u8"경쟁 요새와 번갈아 행동합니다.\n성문을 무너뜨리면 약탈 성공입니다.";break;
     case 1:
         lit[0]=Siege::panelBox;title=u8"상대 판";
         text=topBoardPanel()?u8"붉은 판이 상대의 판입니다.\n상대는 그곳에서 행동합니다.":u8"「상대 판 보기」를 누르시면\n상대의 판을 확인하실 수 있습니다.";break;

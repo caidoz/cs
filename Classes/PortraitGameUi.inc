@@ -125,7 +125,7 @@ void drawPortraitLobby(const Layout& l){
  label(PortraitCastleArt::Names[stage],DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
  const Box destination={(int)(112*s),DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
- std::snprintf(line,sizeof(line),u8"%s \u00b7 STAGE %02d \u00b7 WAVE %02d / 15",StageBg::RegionName(stage/10),stage+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
+ std::snprintf(line,sizeof(line),u8"약탈 구역 · %s · %02d / 15",StageBg::RegionName(stage/10),std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
  DrawUiOutlinedText(line,destination.x,destination.y,destination.w,destination.h,18,0xEFE5BF);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
  const Box start=lobbyStart(l);drawLobbyStartButton(start);
@@ -134,7 +134,7 @@ void drawPortraitLobby(const Layout& l){
  // Existing expeditions/PVP remain reachable; upgrades keep their existing UI.
  uiSceneMotionY=exitMotion(3);
  Box pvp=lobbyPvp(l);
- UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"\uACF5\uC131\uC804";siege.textZoom=.65f;siege.iconSize=64;
+ UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"공성 약탈";siege.textZoom=.65f;siege.iconSize=64;
  siege.primary.paint=[](int x,int top,int n,int){const int alpha=m_lgrpAlpha,p=std::max(1,n/32);SetAlpha(alpha*22/32);for(int k=0;k<10;++k){const float a=k*.6283185f+ticks*.018f;const int r=(int)(n*.46f);MemRect(x+n/2+(int)(std::cos(a)*r)-p,top-n/2+(int)(std::sin(a)*r)+p,2*p,2*p,k%3?0x58B7D9:0xC6F4FF);}SetAlpha(alpha);const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
  DrawUiActionButton(pvp.x,pvp.y,pvp.w,std::max(pvp.h,(int)(90*s)),siege);
  if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}

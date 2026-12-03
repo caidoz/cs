@@ -266,6 +266,15 @@ void drawPortraitLobbyCamp(const Layout& l){
  }
  //첫 성은 그림의 문 자리. 큰 성은 문 그림의 위치가 제각각이라 바퀴 위 바닥 판(데크) 높이에 성문을 낸다.
  const float fireX=campFirePosition(l),fireY=foot-10*s;
+ // Reuse the shipped chest icon as stowed cargo after the first earnings.
+ // Cargo is scenery only: it has no touch region or reward transaction.
+ if(!departing&&!RailStoryOpeningCast()&&robin.gold>0){
+  const float cargoX=std::min(DX-94*s,fireX+104*s);
+  const int stacks=robin.gold>=10000?3:robin.gold>=1000?2:1;
+  for(int i=0;i<stacks;++i){const int column=i%2,row=i/2;
+   portraitGlyph(11,{(int)(cargoX+column*27*s),(int)(foot+(28+row*22)*s),(int)(32*s),(int)(32*s)});
+  }
+ }
  const float fireVisibility=departing?1.f-BaseCamp::ease(lobbyDepartureAge,.55f,1.25f):1.f;
  if(fireVisibility>0){
   SetAlpha((int)(32*fireVisibility));

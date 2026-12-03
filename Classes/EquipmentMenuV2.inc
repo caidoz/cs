@@ -129,7 +129,7 @@ static void EquipmentMenuV2Draw()
  DrawPixelPanel(0,top,DX,top,0x0C1C2C,0x43859B);
  SetFontColor(COLOR_WHITE);
  DrawMenuReferencePanel(0,top,DX,54,0,0x10383D,0x49777A);
- CenterTextStrSolid("장비",DX/2,top-12,1.15f);
+ CenterTextStrSolid(u8"약탈단 무기고",DX/2,top-12,1.15f);
  DrawMenuBackButton(12,top-4,TOUCH_FUNC_POPUP_CLOSE);
  HeroStrip();
  const int bodyTop=top-140, slot=72, center=DX/2;

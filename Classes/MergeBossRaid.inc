@@ -61,8 +61,8 @@ void drawLobbyButton(){
     const long long now=(long long)std::time(nullptr),period=BossRaidRules::PeriodDays*86400LL;
     const long long remaining=period-now%period;checkSave();
     char text[96];
-    if(savePending)std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4 \uC2B5\uACA9\n\uC774\uC5B4 \uC2F8\uC6B0\uAE30");
-    else std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4 \uC2B5\uACA9\n%d\uC77C %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
+    if(savePending)std::snprintf(text,sizeof(text),u8"보복 토벌\n이어 싸우기");
+    else std::snprintf(text,sizeof(text),u8"보복 토벌\n%d일 %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
     UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=text;ui.iconSize=64;ui.textZoom=.58f;
     ui.primary.tag=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
     ui.primary.paint=[](int x,int top,int size,int region){
@@ -664,12 +664,12 @@ void drawDialogs(){
         static const char* labels[3]={u8"포기하기",u8"나중에",u8"계속하기"};
         static const int fills[3]={0x8C3F32,0x2B5E7A,0x196345};
         ResetRectPoint();
-        DrawUiDialog(u8"보스 습격",u8"잠시 멈췄습니다.\n나중에 하면 지금 상태에서 이어집니다.",nullptr,3,labels,nullptr,fills,nullptr);
+        DrawUiDialog(u8"보복 토벌",u8"잠시 멈췄습니다.\n나중에 하면 지금 상태에서 이어집니다.",nullptr,3,labels,nullptr,fills,nullptr);
     }else if(resultShown()){
-        static const char* labels[1]={u8"로비로"};
+        static const char* labels[1]={u8"요새로"};
         static const int fills[1]={0x196345};
         char body[200];const int seconds=(int)state.time;
-        if(state.won)std::snprintf(body,sizeof(body),state.minionTotal>0?u8"보스와 졸병을 모두 물리쳤습니다.\n%d분 %02d초 · 남은 성 %d%%\n구매 %d번 · 동료 %d명":u8"거대 보스를 물리쳤습니다.\n%d분 %02d초 · 남은 성 %d%%\n구매 %d번 · 동료 %d명",
+        if(state.won)std::snprintf(body,sizeof(body),state.minionTotal>0?u8"보복대와 대장을 격파했습니다.\n%d분 %02d초 · 남은 성 %d%%\n구매 %d번 · 동료 %d명":u8"마왕군 대장을 격파했습니다.\n%d분 %02d초 · 남은 성 %d%%\n구매 %d번 · 동료 %d명",
             seconds/60,seconds%60,(int)(state.castle*100/std::max(1LL,state.castleMax)),shop.purchases,(int)shop.team.size());
         else std::snprintf(body,sizeof(body),u8"성이 함락되었습니다.\n%d분 %02d초 버텼습니다.\n구매 %d번 · 동료 %d명",
             seconds/60,seconds%60,shop.purchases,(int)shop.team.size());
@@ -679,7 +679,7 @@ void drawDialogs(){
             if(shop.trials.size()>1){char more[24];std::snprintf(more,sizeof(more),u8" 외 %d",(int)shop.trials.size()-1);note+=more;}
         }
         ResetRectPoint();
-        DrawUiDialog(state.won?u8"습격 격퇴!":u8"패배",body,note.c_str(),1,labels,nullptr,fills,nullptr);
+        DrawUiDialog(state.won?u8"보복군 격파!":u8"패배",body,note.c_str(),1,labels,nullptr,fills,nullptr);
     }
 }
 //중단한 전투가 있으면 로비에서 묻는다.
@@ -692,7 +692,7 @@ void drawLobbyPrompt(){
     char body[160];const int seconds=(int)saved.time;
     std::snprintf(body,sizeof(body),u8"중단한 전투가 있습니다.\n%d분 %02d초 · 동료 %d명\n이어서 싸울까요?",seconds/60,seconds%60,(int)savedShop.team.size());
     ResetRectPoint();
-    DrawUiDialog(u8"보스 습격",body,nullptr,2,labels,nullptr,fills,nullptr);
+    DrawUiDialog(u8"보복 토벌",body,nullptr,2,labels,nullptr,fills,nullptr);
 }
 void draw(){
     const float s=scale();

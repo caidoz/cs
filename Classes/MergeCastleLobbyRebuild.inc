@@ -315,11 +315,11 @@ void legacyLobbyIcon(int index,const Box& b){
 }
 void drawLobbyStartButton(const Box& b){
  char cost[16];std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::BattleCost);
- auto ui=sortieButton(u8"\uC804\uD22C \uC2DC\uC791",ICON_EVENT_2SWORD,MergeExpedition::BattleCost,RaisedButton::Green);ui.text=cost;
+ auto ui=sortieButton(u8"약탈 출격",ICON_EVENT_2SWORD,MergeExpedition::BattleCost,RaisedButton::Green);ui.text=cost;
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
- ui=sortieButton(u8"\uC6D0\uC815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
+ ui=sortieButton(u8"보급 기습",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
 }
@@ -329,7 +329,7 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
 
  struct NavItem{const char* text;int command,icon;};
- static const NavItem items[5]={{u8"\uC0C1\uC810",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"\uBAA8\uD5D8",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
+ static const NavItem items[5]={{u8"보급상",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"약탈",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
  int selected=2;if(popUpCnt>0){const int t=popUp[0].type;if(t==POPUPTYPE_CREWLIST||t==POPUPTYPE_CREWUPGRADE)selected=3;else if(t==POPUPTYPE_COLLECTIONS)selected=1;else if(t==POPUPTYPE_SHOPINFO||t==POPUPTYPE_EVENTSHOP)selected=0;else if(t==POPUPTYPE_CASTLEMENU)selected=4;}else if(curMenu==MENU_SHOP)selected=0;
  for(int i=0;i<5;++i){
   const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};

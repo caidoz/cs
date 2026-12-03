@@ -909,7 +909,7 @@ bool runExpedition() {
         const int detail=MakeItemDetail(type,lv),grade=MakeItemGrade(type,lv,detail);
         if(!GetItem(type,lv,detail,grade,1,0)){
             robin=*before;InventoryRestoreOverflow(overflowBefore);SaveGame();
-            message=u8"보상을 지급하지 못해 원정을 취소했습니다.";PlayMusic(M_ERROR);return false;
+            message=u8"전리품을 지급하지 못해 기습을 취소했습니다.";PlayMusic(M_ERROR);return false;
         }
         RewardPopup::Entry it;it.type=type;it.detail=detail;it.grade=grade;it.lv=lv;it.count=1;rewards.push_back(it);
     }
@@ -920,7 +920,7 @@ bool runExpedition() {
     }
     RewardPopup::drawButton=rewardButton;
     RewardPopup::onClose=nullptr;
-    RewardPopup::showCollection(u8"\uc6d0\uc815 \ubcf4\uc0c1",rewards,u8"\ud655\uc778");
+    RewardPopup::showCollection(u8"기습 전리품",rewards,u8"\ud655\uc778");
     PlayMusic(M_CARDSPLIT);
     SaveGame();
     return true;
@@ -1573,7 +1573,7 @@ void drawEntryChoice(){
     const Box p=entryChoiceBox(0);const float s=DX/640.f;
     const auto yy=[&](int offset){return p.y-(int)(offset*s);};
     DrawUiPopupFrame(p.x,p.y,p.w,p.h);
-    label(lobbyExpeditionMode?u8"\uc6d0\uc815 \uc900\ube44":u8"\uc804\ud22c \uc900\ube44",DX/2,yy(20),1.05f,0xFFF0CD);
+    label(lobbyExpeditionMode?u8"기습 준비":u8"약탈 준비",DX/2,yy(20),1.05f,0xFFF0CD);
     {const Box c=entryChoiceBox(3);DrawUiPopupClose(c.x,c.y,c.w);}
     Run saved;const int wave=entryResume(&saved)?saved.wave:0;
     char text[128];
@@ -1582,7 +1582,7 @@ void drawEntryChoice(){
         const long long power=std::max(0LL,GetCombatPower(&ao[PLAYER]));const auto& rewards=MergeExpedition::rowFor(power);
         std::snprintf(text,sizeof(text),u8"\uc804\ud22c\ub825 %lld / \uace8\ub4dc %lld / \uc7a5\ube44 %d\uac1c",power,rewards.gold,rewards.cards);
         label(text,DX/2,yy(72),.62f,0xFFF0CD);
-        label(u8"\uc804\ud22c \uc5c6\uc774 \ubcf4\uc0c1\uc744 \ubc14\ub85c \ud68d\ub4dd\ud569\ub2c8\ub2e4",DX/2,yy(104),.52f,0xC4D0D4);
+        label(u8"보급대를 기습하고 즉시 전리품을 챙깁니다",DX/2,yy(104),.52f,0xC4D0D4);
     }else{label(text,DX/2,yy(66),.87f,0xFFF0CD);drawStageProgress(yy(105),wave,s);}
     const Box scene={p.x+(int)(22*s),yy(127),p.w-(int)(44*s),(int)(132*s)};
     panel(scene,0x16333E,0xAD965E);
@@ -1597,7 +1597,13 @@ void drawEntryChoice(){
         DrawMenuBackdropCrop(texture,((int)size.width-sw)/2,sy,sw,sh,scene.x,scene.y,scene.w,scene.h);
         }
     }
-    label(u8"출전 히어로 선택",DX/2,yy(281),.67f,0xFFF0CD);
+    if(!lobbyExpeditionMode){
+        // The existing chest artwork identifies the convoy's cargo, not an extra reward grant.
+        portraitGlyph(11,{scene.x+scene.w/2-(int)(22*s),scene.y-(int)(34*s),(int)(44*s),(int)(44*s)});
+        MemRect(scene.x+1,scene.y-scene.h+(int)(25*s),scene.w-2,(int)(24*s),0x14212A);
+        label(u8"표적: 마왕군 보급대  ·  상자를 확보하십시오",DX/2,scene.y-scene.h+(int)(22*s),.49f,0xEACF84);
+    }
+    label(u8"출격 대장 선택",DX/2,yy(281),.67f,0xFFF0CD);
     if(lobbyExpeditionMode){const int tier=MergeExpedition::tierFor(std::max(0LL,GetCombatPower(&ao[PLAYER]))),cw=scene.w/4;
         for(int f=0;f<4;++f){const auto m=MaterialEconomy::expedition(f,tier);DrawRewardIconCard(MaterialFamilyType(f),m.detail,0,m.count,scene.x+f*cw,scene.y-12,cw,scene.h-20,false);}
     }
@@ -1629,8 +1635,8 @@ void drawEntryChoice(){
         auto ui=sortieButton(title,icon,cost,color);ui.text=amount;
         DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
     };
-    if(lobbyExpeditionMode)mode(2,u8"\uc6d0\uc815 \uc2dc\uc791",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
-    else mode(1,u8"\uc804\ud22c \uc2dc\uc791",ICON_EVENT_2SWORD,RaisedButton::Green);
+    if(lobbyExpeditionMode)mode(2,u8"기습 출발",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
+    else mode(1,u8"약탈 출격",ICON_EVENT_2SWORD,RaisedButton::Green);
     if(!message.empty())label(message.c_str(),DX/2,yy(571),.52f,0xFFE0A0);
 }
 //---- 웨이브마다의 체력과 공격 ----
@@ -1671,7 +1677,7 @@ void drawBattleHeaderBackdrop(const Layout& l) {
 void drawWaveHeader(const Layout& l) {
     const float s=l.scale;const Box header={(int)(60*s),DY-(int)(8*s),(int)(410*s),(int)(58*s)};
     MergeTutorialRememberHeader(header.x,header.y,header.w,header.h);
-    char line[80];std::snprintf(line,sizeof(line),"WAVE %02d / %02d",run.wave+1,WavesPerStage);
+    char line[80];std::snprintf(line,sizeof(line),u8"약탈 %02d / %02d",run.wave+1,WavesPerStage);
     label(line,(int)(205*s),header.y-(int)(4*s),.95f,0xFFF3D9);
     portraitGlyph(6,{(int)(337*s),header.y-(int)(3*s),(int)(30*s),(int)(30*s)});
     std::snprintf(line,sizeof(line),"%lld",robin.gold);label(line,(int)(415*s),header.y-(int)(5*s),.65f,0xE7C878);
@@ -2597,7 +2603,7 @@ void drawGameOver(){
     label(text,DX/2,p.y-(int)(146*s),.58f,0xB9CBDD);
     label(u8"이미 처치한 적의 보상은 유지됩니다.",DX/2,p.y-(int)(202*s),.53f,0xDEC79B);
     label(u8"이번 전투의 보상은 지급되지 않습니다.",DX/2,p.y-(int)(232*s),.53f,0xDEC79B);
-    button(gameOverChoice(0),u8"로비로",nullptr,0x34475B);
+    button(gameOverChoice(0),u8"요새로",nullptr,0x34475B);
     button(gameOverChoice(1),u8"다시 도전",nullptr,0x85612B);
 }
 bool gameOverTouch(int phase,int id,float x,float y){
@@ -2671,8 +2677,8 @@ void showPendingEncounterReward(){
     std::vector<RewardPopup::Entry> entries;
     for(const auto& e:run.pendingRewards){RewardPopup::Entry item;item.type=e.type;item.detail=e.detail;item.grade=e.grade;item.lv=e.lv;item.count=e.count;entries.push_back(item);}
     RewardPopup::drawButton=rewardButton;RewardPopup::onClose=closeEncounterReward;
-    RewardPopup::show(u8"보상",entries,run.pendingTutorial?u8"로비로":u8"계속",-1,-1,run.pendingChest);
-    if(run.pendingTutorial)RewardPopup::summaryNote=u8"첫 승리! 상자를 열어 보상을 받으세요";
+    RewardPopup::show(u8"전리품",entries,run.pendingTutorial?u8"요새로":u8"계속",-1,-1,run.pendingChest);
+    if(run.pendingTutorial)RewardPopup::summaryNote=u8"첫 약탈 성공! 빼앗은 상자를 열어 보세요";
 }
 void finishCombatTurn() {
     const int accountBefore=robin.lv;
@@ -2735,7 +2741,7 @@ void finishCombatTurn() {
                 robin.mergeStageCleared=(unsigned char)std::max((int)robin.mergeStageCleared,std::min((int)CastleMenuModel::VisualCount,run.stage));
             AccountLevelGain(AccountLevel::bossExp(std::max(0,run.stage-1)),false);
             PlayMusic(M_CHEER);
-            message="스테이지 클리어! 보상 획득 후 로비로";
+            message=u8"약탈 완료! 전리품을 챙겨 요새로";
             if(!review) {
                 int type=ITEM_SWORD+hero.type,lv=1;
                 int detail=StageClearWeaponDetail(type,defeatedStage),grade=GRADE_NORMAL;
@@ -2748,15 +2754,15 @@ void finishCombatTurn() {
             RewardPopup::drawButton=rewardButton;
             if(stageClear){
                 RewardPopup::onClose=[](){waveTransition=MergeCombat::WaveTransition();leaveBattle(true);};
-                RewardPopup::show(u8"보상",rewards,u8"로비로",enemyBodyKnown?(float)enemyBodyX:DX*.85f,enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f,chest);
+                RewardPopup::show(u8"전리품",rewards,u8"요새로",enemyBodyKnown?(float)enemyBodyX:DX*.85f,enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f,chest);
             }else{
                 run.pendingRewards.clear();run.pendingChest=chest;run.pendingTutorial=lessonKill;
                 for(const auto& e:rewards){Run::PendingCard item;item.type=e.type;item.detail=e.detail;item.grade=e.grade;item.lv=e.lv;item.count=e.count;run.pendingRewards.push_back(item);}
                 showPendingEncounterReward();RewardPopup::sourceX=enemyBodyKnown?(float)enemyBodyX:DX*.85f;RewardPopup::sourceY=enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f;
             }
-            if(stageClear&&accountBefore<AccountLevel::Max){char note[96];std::snprintf(note,sizeof(note),u8"모험 EXP +%lld  ·  Lv.%d",std::max(0LL,(long long)robin.exps-accountExpBefore),robin.lv+1);RewardPopup::summaryNote=note;}
-            else if(stageClear)RewardPopup::summaryNote=u8"모험가 최고 레벨 달성";
-            else if(lessonKill)RewardPopup::summaryNote=u8"첫 승리! 상자를 열어 보상을 받으세요";
+            if(stageClear&&accountBefore<AccountLevel::Max){char note[96];std::snprintf(note,sizeof(note),u8"약탈 EXP +%lld  ·  Lv.%d",std::max(0LL,(long long)robin.exps-accountExpBefore),robin.lv+1);RewardPopup::summaryNote=note;}
+            else if(stageClear)RewardPopup::summaryNote=u8"성주 최고 레벨 달성";
+            else if(lessonKill)RewardPopup::summaryNote=u8"첫 약탈 성공! 빼앗은 상자를 열어 보세요";
             // The payout and removal of the completed run share one save snapshot.
             if(stageClear){robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;SaveGame();}
         }
@@ -4617,14 +4623,14 @@ void SharedRewardShow(const ITEM* items,int count,int fragmentHero,int fragments
  if(fragmentHero>=1&&fragmentHero<3&&fragments>0){
   auto list=RewardPopup::entries;RewardPopup::Entry e;e.fragmentHero=fragmentHero;e.count=fragments;list.push_back(e);
   if(gems>0){RewardPopup::Entry gem;gem.type=ITEM_GOLD;gem.currency=UiAction::GemResource;gem.count=gems;list.push_back(gem);}
-  RewardPopup::show(u8"\uBCF4\uC0C1",list,u8"\uD655\uC778");
+  RewardPopup::show(u8"전리품",list,u8"\uD655\uC778");
  }
 }
 void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()){
  std::vector<RewardPopup::Entry> entries;
  for(int i=0;i<count;++i){const ITEM& item=items[i];RewardPopup::Entry e;e.type=item.type;e.detail=item.detail;e.grade=item.grade;e.lv=item.lv;e.count=item.count;entries.push_back(e);}
  RewardPopup::onClose=closed;RewardPopup::drawButton=rewardButton;
- RewardPopup::show(u8"보상",entries,u8"확인",-1,-1,detail);
+ RewardPopup::show(u8"전리품",entries,u8"확인",-1,-1,detail);
 }
 void SharedRewardAdvance(){RewardPopup::advance();}
 int SharedRewardPhase(){return !RewardPopup::open()?-1:!RewardPopup::chestOpened?0:RewardPopup::age<RewardPopup::summaryStart()?1:2;}
@@ -5702,11 +5708,11 @@ void MergeRouletteDraw() {
     }
     drawPortraitEnergy(l);
     if(run.lost) {
-        button(l.spin,"다시 도전","새 런 시작",0x24578D);button(l.attack,"로비로",nullptr,0x975028);
+        button(l.spin,"다시 도전","새 런 시작",0x24578D);button(l.attack,u8"요새로",nullptr,0x975028);
     } else {
         bool ready=run.battleEnergy>0&&!pendingPass&&!automaticMerge.active()&&!entering()&&!introActive()&&!spinFlying()&&!deckArriving()&&!waveTransition.active()&&!run.attacking&&animation==0;
         choice(l.spin,ChoiceSpin,ready&&run.canSpin());
-        if(defenseOn())button(l.attack,defense.won?u8"로비로":defense.hero>0?u8"스킬 충전 중":u8"스킬 자동",nullptr,0x975028);
+        if(defenseOn())button(l.attack,defense.won?u8"요새로":defense.hero>0?u8"스킬 충전 중":u8"스킬 자동",nullptr,0x975028);
         else choice(l.attack,ChoiceAttack,ready&&!run.board.empty()&&run.boardResolved());
         if(!siegeActive||Siege::swapped)choice(l.cannon,ChoiceCannon,ready&&run.boardResolved());
         if(fieldAiming)MemRectFrameThick(l.cannon.x,l.cannon.y,l.cannon.w,l.cannon.h,0xFFE36A,std::max(1,(int)(4*s)));

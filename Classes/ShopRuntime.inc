@@ -161,7 +161,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
     else DrawShopPackageArt(k==0?0:5,center-32,cy-bh+150,64);
     if(k==2)DrawUiClaimableFrame(center-32,cy-bh+150,64,64,ProgressionHasClaimable(0));
     DrawUiRedDot(center+29,cy-bh+149,k==1?ProgressionHasClaimable(3+who):k==2&&ProgressionHasClaimable(0));
-    const char* title=k==0?u8"초심자 패키지":k==1?u8"히어로 성장":u8"모험 돌파 패스";
+    const char* title=k==0?u8"초심자 패키지":k==1?u8"히어로 성장":u8"약탈 돌파 패스";
     DrawPixelPanel(left+4,cy-bh+86,slot-8,78,0x172732,0x526B7B);
     Label(title,center,cy-bh+80,slot-16,.40f);
     const int product=k==0?IAP_STARTER:k==1?IAP_ROBIN_GROWTH+who:IAP_ADV_PASS;

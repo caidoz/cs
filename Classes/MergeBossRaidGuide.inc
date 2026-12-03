@@ -21,7 +21,7 @@ void drawGuide(){
     Box lit[2]={};int count=1;const Box* hand=nullptr;Box target={0,0,0,0};
     const char* title="";const char* text="";bool observe=true;
     switch(guide.page){
-    case 0:lit[0]=bossBar;lit[1]=castleBar;count=2;title=u8"보스 습격";text=u8"보스와 졸병을 모두 처치하십시오.\n성이 무너지면 패배합니다.";break;
+    case 0:lit[0]=bossBar;lit[1]=castleBar;count=2;title=u8"보복 토벌";text=u8"마왕군의 보복대가 왔습니다.\n보스와 졸병을 모두 처치하십시오.";break;
     case 1:lit[0]=heroBars;title=u8"히어로";text=u8"세 영웅이 스스로 싸웁니다.\n갑옷을 사시면 부활합니다.";break;
     case 2:lit[0]=goldBox();title=u8"코인";text=u8"명중할 때마다 동전을 얻습니다.\n성도 매초 동전 하나를 만듭니다.";break;
     case GuideBuyPage:{
@@ -33,7 +33,7 @@ void drawGuide(){
         break;}
     case 4:lit[0]=listBox();title=u8"보유 목록";text=u8"구입한 카드는 밝게 표시됩니다.\n위아래로 밀어 확인하십시오.";break;
     case 5:lit[0]=rerollBox();title=u8"다시 돌리기";text=u8"동전을 내시면\n상품을 바꾸실 수 있습니다.";break;
-    default:lit[0]={(int)(8*s),DY-(int)(120*s),DX-(int)(16*s),DY-(int)(120*s)-ground};title=u8"전투 시작";text=u8"이제 전투가 계속 진행됩니다.\n성을 지키며 보스를 처치하십시오.";break;
+    default:lit[0]={(int)(8*s),DY-(int)(120*s),DX-(int)(16*s),DY-(int)(120*s)-ground};title=u8"약탈 출격";text=u8"이제 전투가 계속 진행됩니다.\n성을 지키며 보스를 처치하십시오.";break;
     }
     guide.draw(lit,count,title,text,observe,hand);
 }

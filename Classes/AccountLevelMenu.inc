@@ -6,11 +6,11 @@ static void DrawAccountLevelMenu(){
  SetColor(0);SetAlpha(32);MemRect(0,top,DX,top,0x07121B);
  auto text=[&](const char* value,int y,float zoom=.78f,int color=0xEAE3CF){SetFontColor(color);CenterTextStrSolid(value,DX/2,y,zoom*s);};
  DrawMenuReferencePanel(0,top,DX,(int)(50*s),0,0x10252D,0x40616A);
- text(u8"모험가 레벨",top-(int)(15*s),.90f);
+ text(u8"성주 레벨",top-(int)(15*s),.90f);
  DrawMenuBackButton((int)(12*s),top-(int)(4*s),TOUCH_FUNC_POPUP_CLOSE);
  int y=top-(int)(82*s);char value[160];
  std::snprintf(value,sizeof(value),"Lv.%d",level+1);text(value,y,1.5f,0xF2D17C);
- text(u8"계정의 누적 모험 기록",y-(int)(51*s),.65f,0x90ACB3);
+ text(u8"약탈과 토벌로 쌓은 성장 기록",y-(int)(51*s),.65f,0x90ACB3);
  y-=(int)(95*s);
  const long long required=maximum?1:AccountLevel::next(level)-AccountLevel::floor(level);
  const long long current=maximum?1:AccountLevel::progress(level,robin.exps);
