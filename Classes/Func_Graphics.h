@@ -241,6 +241,7 @@ void DrawEmptyBox(int, int, int, int);
 void BoxInfoDraw(int boxType, int x, int y, float zoom);
 void DrawBox(int boxType, int x, int y, int dirX, int motion, int solid, bool ani, bool opened, bool shadow, float zoom);
 void DrawCastleBoxXY(int index, bool opened, int dirX, int x, int y, int color, float zoom);
+void DrawChestAtlasFrame(int image,bool opened,int x,int top,bool mirrored,float zoom);
 void DrawCastleBox(OBJECT* pObj);
 void BoxDraw(OBJECT* pObj);
 void DrawPixelPanel(int x,int y,int w,int h,int fill=0x102638,int edge=0x43859B);

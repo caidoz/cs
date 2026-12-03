@@ -7165,52 +7165,20 @@ void DrawBox(int boxType, int x, int y, int dirX, int motion, int solid, bool an
 	}
 }
 
-void DrawCastleBoxXY(int index, bool opened, int dirX, int x, int y, int color, float zoom)
-{
-	int i;
-	int img = BOX0_IMG + index - BOX_CASTLE0;
-
-	SetAlpha(32 - Abs(frame / 2 % 32 - 16));
-	SetColor(color);
-
-	for (i = 0; i < 4; i++)
-	{
-		DrawImage(
-			512,
-			512,
-			opened == true ? 512 : 0,
-			0,
-			x + solidPosition[i * 2 + 0] * 3,
-			y + solidPosition[i * 2 + 1] * 3,
-			1 - dirX,
-			false,
-			false,
-			false,
-			false,
-			zoom,
-			sprite[img],
-			img);
-	}
-
-	SetAlpha(32);
-	SetColor(false);
-
-	DrawImage(
-		512,
-		512,
-		opened == true ? 512 : 0,
-		0,
-		x,
-		y,
-		1 - dirX,
-		false,
-		false,
-		false,
-		false,
-		zoom,
-		sprite[img],
-		img);
-
+#include "Data/ChestAtlasFrames.h"
+void DrawChestAtlasFrame(int image,bool opened,int x,int top,bool mirrored,float zoom){
+ if(image<BOX0_IMG||image>BOX32_IMG||zoom<=0)return;
+ if(!sprite[image])LoadImg(image);if(!sprite[image])return;
+ const int seam=ChestAtlasFrames::Seam(image-BOX0_IMG),sx=opened?seam:0,w=opened?1024-seam:seam;
+ // Preserve the virtual 512px cell anchor in either drawing direction.
+ const float shift=opened?(mirrored?0.f:(seam-512)*zoom):(mirrored?(512-seam)*zoom:0.f);
+ DrawImageScale(w,512,sx,0,x+(int)std::round(shift),top,mirrored,0,0,0,0,zoom,zoom,sprite[image],image);
+}
+void DrawCastleBoxXY(int index,bool opened,int dirX,int x,int y,int color,float zoom){
+ const int img=BOX0_IMG+index-BOX_CASTLE0;
+ SetAlpha(32-Abs(frame/2%32-16));SetColor(color);
+ for(int i=0;i<4;++i)DrawChestAtlasFrame(img,opened,x+solidPosition[i*2]*3,y+solidPosition[i*2+1]*3,1-dirX,zoom);
+ SetAlpha(32);SetColor(false);DrawChestAtlasFrame(img,opened,x,y,1-dirX,zoom);
 }
 
 void DrawCastleBox(OBJECT* pObj)

@@ -129,7 +129,7 @@ inline void draw(){
   if(age==DropFrames)PlayMusic(M_BUTTON);
   if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
   SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));
-  if(sprite[img])DrawImageScale(512,512,age>=OpenFrame?512:0,0,(int)(cx-size*.5f),(int)(base+size),true,0,0,0,0,size/512.f,size/512.f,sprite[img],img);
+  if(sprite[img])DrawChestAtlasFrame(img,age>=OpenFrame,(int)(cx-size*.5f),(int)(base+size),true,size/512.f);
   SetAlpha(32);
   if(!chestOpened&&age>=DropFrames+14)DrawUiTextBox(u8"상자를 터치해 열어 주세요",(int)(40*s),(int)(restingBase-20*s),DX-(int)(80*s),(int)(36*s),0xFFF0C9,.8f);
  }

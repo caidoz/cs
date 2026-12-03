@@ -4,11 +4,20 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import re
+from PIL import Image
 
 root = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs.gacha-chest-size.exe')
 args = parser.parse_args()
+seams = re.findall(r'case (\d+):return (\d+)', (root/'Classes/Data/ChestAtlasFrames.h').read_text())
+for index, seam in seams:
+    with Image.open(root/f'asset_library/production/box{index}.png') as image:
+        alpha=image.convert('RGBA').getchannel('A');seam=int(seam)
+        assert alpha.crop((seam-2,0,seam+2,512)).getextrema()[1]<24, (index, 'seam cuts artwork')
+        assert alpha.crop((seam,0,512,512)).getextrema()[1]>24, (index, 'missing lid overlap fixture')
+print(f'PASS {len(seams)} authored atlas seams separate closed fronts from open-lid fragments',flush=True)
 for height in (850, 1408):
     out = root / 'output/gacha-chest-size' / str(height)
     out.mkdir(parents=True, exist_ok=True)
@@ -32,7 +41,7 @@ for height in (850, 1408):
                 if 'DONE gacha chest size review' in result:
                     assert result.count('PASS opened chest stays below half')==6, result
                     assert result.count('PASS chest reveal and close preserve')==6, result
-                    assert result.count('PASS chest capture')==12, result
+                    assert result.count('PASS chest capture')==18, result
                     print(f'PASS {height}: six chest sizes, card reveals and no duplicate grants', flush=True)
                     break
                 assert process.poll() is None, 'Native review exited'
