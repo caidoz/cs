@@ -81,16 +81,30 @@ static void draw(ITEM* it){
   caption(names[n],inner+n*col,info-px(8),col-px(6),px(20),.60f*s);
   caption(number(crewHit(c,it->lv,n)),inner+n*col,info-px(32),col-px(6),px(26),.92f*s);
  }
- caption(std::string(u8"턴 전투 · ")+traitName(c)+" / "+traitText(c),inner,info-px(76),iw,px(40),.64f*s);
- if(MergeTrees::Trait(c)==4){mode=1;caption(std::string(u8"공성전 · ")+traitText(c),inner,info-px(108),iw,px(24),.57f*s);mode=0;}
+ const int traitTop=info-px(76),raidTop=info-px(172),iconSize=px(40);
+ DrawRenewalPanel(inner,traitTop,iw,px(86),0x182630,0x536571);
+ DrawSkillIcon(SkillIcon(skill),inner+px(12),traitTop-px(20),iconSize/(float)SKILLICONSIZE);
+ caption(std::string(u8"턴 효과 · ")+traitName(c),inner+px(64),traitTop-px(8),iw-px(76),px(24),.65f*s);
+ std::string effect=traitText(c);
+ if(MergeTrees::Trait(c)==2)effect=std::string(u8"피해 ")+pct(MergeBoard::StrikePct(star))+u8" 적용됨";
+ if(MergeTrees::Trait(c)==3)effect=u8"여러 번 타격 · 위 피해량은 합계";
+ caption(effect,inner+px(64),traitTop-px(36),iw-px(76),px(24),.56f*s);
+ if(MergeTrees::Trait(c)==4){mode=1;caption(std::string(u8"공성전: ")+traitText(c),inner+px(64),traitTop-px(61),iw-px(76),px(18),.48f*s);mode=0;}
  if(profile){
-  caption(std::string(u8"레이드 · ")+profile->ability,inner,info-px(138),iw,px(38),.65f*s);
-  char ability[80];snprintf(ability,sizeof(ability),u8"능력 발동 간격 %.1f초",profile->abilityMs/1000.f);
-  caption(ability,inner,info-px(178),iw,px(22),.62f*s);
+  DrawRenewalPanel(inner,raidTop,iw,px(86),0x182630,0x536571);
+  if(SkillKind(skill)==CREWBULLET||SkillKind(skill)==CREWSUMMON)DrawCrewBulletIcon(SkillBulletIcon(skill),inner+px(12),raidTop-px(22),iconSize/(float)CREWBULLETICONSIZE);
+  else DrawSkillIcon(SkillIcon(skill),inner+px(12),raidTop-px(22),iconSize/(float)SKILLICONSIZE);
+  caption(u8"레이드 능력",inner+px(64),raidTop-px(10),iw-px(204),px(22),.55f*s);
+  caption(profile->ability,inner+px(64),raidTop-px(40),iw-px(204),px(28),.68f*s);
+  UiAction::Icon clock;clock.image=ICON_EVENT_CLOCK;DrawUiOutlinedIcon(clock,inner+iw-px(80),raidTop-px(10),px(28));
+  char ability[48];snprintf(ability,sizeof(ability),u8"%.1f초마다",profile->abilityMs/1000.f);
+  caption(ability,inner+iw-px(136),raidTop-px(48),px(124),px(24),.62f*s);
  }
  const bool maximum=it->lv>=GetCrewMaxLevel();
- caption(maximum?u8"최고 레벨":u8"다음 레벨 피해  "+number(crewHit(c,it->lv,0))+" > "+number(crewHit(c,it->lv+1,0)),inner,bottom+px(164),iw,px(24),.72f*s);
- DrawOwnedCardBar(inner,bottom+px(130),iw,px(30),it->count,maximum?0:GetCrewUpgradeCost(it,0),star);
+ DrawRenewalPanel(inner,bottom+px(182),iw,px(96),0x182630,0x536571);
+ UiAction::Icon growth;growth.image=ICON_STAR;DrawUiOutlinedIcon(growth,inner+px(12),bottom+px(170),px(28));
+ caption(maximum?u8"최고 레벨":u8"피해 성장  "+number(crewHit(c,it->lv,0))+" → "+number(crewHit(c,it->lv+1,0)),inner+px(48),bottom+px(168),iw-px(60),px(28),.72f*s);
+ DrawOwnedCardBar(inner+px(12),bottom+px(130),iw-px(24),px(30),it->count,maximum?0:GetCrewUpgradeCost(it,0),star);
  UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.primary.image=ICON_GOLD;
  const std::string price=maximum?u8"최고 레벨":u8"강화 · "+number(GetCrewUpgradeCost(it,1));
  upgrade.text=price.c_str();upgrade.fill=0x76BC2B;upgrade.command=TOUCH_FUNC_CREW_LEVELUP;upgrade.enabled=!maximum&&CanCrewLevelUp(it);
