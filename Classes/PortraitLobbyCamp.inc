@@ -48,14 +48,12 @@ void DrawLobbyCampFire(float x,float y,float scale,float time,bool foreground){
  if(!foreground)return;
  const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  campFireDrawX=x;campFireDrawY=y;campFireDrawScale=scale;
- static const int flameCycle[]={0,1,2,3,2,1};
- const float phase=time/.9f;const int at=int(phase)%6;
- campFireFrame=flameCycle[at];
- const float blend=phase-std::floor(phase),z=63*scale/64.f;
- SetLobbyFlameFrameBlend(blend,(flameCycle[(at+1)%6]-campFireFrame)*64.f);
+ // One painted flame is deformed continuously: no overlapping silhouettes or dissolves.
+ campFireFrame=1;
+ const float z=63*scale/64.f;
  SetLobbyFlameMotion(true,time);
  DrawImage(64,41,campFireFrame*64,0,x-32*z,y+64*z,false,false,false,false,false,z,sprite[img],img);
- SetLobbyFlameMotion(false,0);SetLobbyFlameFrameBlend(0,0);
+ SetLobbyFlameMotion(false,0);
  drawCampEmbers(x,y,scale,time);
 }
 int campInteriorCount=0,campOutsideCount=0;bool campFireDrawn=false,campHeroInside=false;

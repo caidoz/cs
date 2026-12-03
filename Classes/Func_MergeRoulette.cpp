@@ -84,7 +84,6 @@ void SetLobbyCampLight(bool enabled,float x,float y,float radius,float time);
 void SetCastleRevealMask(bool enabled,float x=0,float y=0,float radius=0,bool exterior=false);
 void ApplyLobbyFireEffect(cocos2d::Sprite* target,float time,bool foreground);
 void SetLobbyFlameMotion(bool enabled,float time);
-void SetLobbyFlameFrameBlend(float blend,float offset);
 void ApplyRapidBarrelEffect(cocos2d::Sprite* target,float angle);
 namespace {
 using namespace MergeRoulette;
