@@ -1,14 +1,14 @@
 // Included in ProgressionUi. Uses the real four-row, 4..8-column battle shape.
 int gridPreviewLevel=1;
-constexpr int GridOfferHeight=388;
+constexpr int GridOfferHeight=622;
 void gridPreview(int owned,int target,int x,int top,int width,int height){
  DrawFormationGridPreview(4+target,x,top,width,height);
 }
 void gridOffer(int x,int top,int w){
- const int level=ProgressionGridLevel(),cw=(w-16)/3;
+ const int level=ProgressionGridLevel(),cw=(w-12)/2;
  text(u8"동료와 장비를 함께 배치하는 공간",x+w/2,top,w,.43f);
- for(int n=0;n<3;++n){
-  const int left=x+n*(cw+8),upper=top-38;
+ for(int n=0;n<4;++n){
+  const int left=x+(n%2)*(cw+12),upper=top-38-(n/2)*292;
   DrawRenewalPanel(left,upper,cw,280,0x172732,0x526B7B);
   // Merchandise decoration stays within the offer; price uses the shared button.
   MemRectFrameThick(left+4,upper-4,cw-8,272,0xB89851,2);
@@ -18,11 +18,12 @@ void gridOffer(int x,int top,int w){
   gridPreview(n,n+1,left+12,upper-68,cw-24,126);
   UiAction::Button b;b.command=command(150+n);b.fill=RaisedButton::Yellow;
   if(n<level)b.text=u8"확장 완료";
+  else if(n==3)b.text=price(IAP_GRID_32);
   else {b.content=UiAction::IconText;b.resource=UiAction::GemResource;b.amount=Progression::gridCost(n);
    b.primary.tag=UiAction::GemResource;b.primary.paint=[](int px,int py,int size,int r){DrawUiCurrencyArtwork((UiAction::Resource)r,px,py,size);};}
-  DrawUiActionButton(left+10,upper-220,cw-20,48,b);
+  const int buttonWidth=std::min(cw-20,UiAction::Sizing::PriceMaxWidth);
+  DrawUiActionButton(left+(cw-buttonWidth)/2,upper-220,buttonWidth,48,b);
  }
- button(u8"최종 편성 공간 · 32칸 · 19,999원 >",x,top-334,w,153);
 }
 void gridExpansionView(int x,int top,int w,int bottom){
  const int level=ProgressionGridLevel(),target=std::max(1,std::min(4,gridPreviewLevel));

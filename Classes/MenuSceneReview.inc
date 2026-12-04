@@ -34,7 +34,7 @@ static bool MenuSceneReview(const char* path){
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);robin.coin=3000;robin.progression[Progression::Grid]=0;robin.progressionOwned[6]=0;}
   if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
   if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB);PlayKey(PLAYER);systemKey=0;}
-  if(tick==40)scY[MENU_SHOP]=680;
+  if(tick==40)scY[MENU_SHOP]=700;
   if(tick==80)CastleReviewClick(TOUCH_FUNC_PROGRESSION+150);
   if(tick==120)ProgressionTouch(TOUCH_FUNC_PROGRESSION+153);
   if(tick==130)CastleReviewTrace(robin.coin==3000&&ProgressionGridLevel()==0?"PASS grid preview never spends currency":"FAIL grid preview charged");
