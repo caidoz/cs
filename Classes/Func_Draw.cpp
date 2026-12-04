@@ -1528,11 +1528,6 @@ static void DrawCastleSurvivorTitleArt(void)
 		}
         }
  DrawCastleSurvivorTitleLogo(animated);
- if(drawHandle==MD_TITLE&&titleLobbyClock<0){
-  const float s=DX/640.f;
-  SetFontColor(0xF2D78F);
-  CenterTextStrSolid(u8"마왕군의 보급로를 털어라",DX/2,DY-(int)((animated?182:258)*s),.54f*s);
- }
 }
 
 #include "TitleLoginFlow.inc"
