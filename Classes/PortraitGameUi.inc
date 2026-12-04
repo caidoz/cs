@@ -65,7 +65,7 @@ void portraitStat(const Box& b,int kind,long long value,long long maximum,bool e
  // Status symbols overlap the frame in front, rather than shrinking inside it.
  //공성전의 상대는 사람이다. 아군과 같은 하트를 쓰고, 칸의 붉은 테두리로 적임을 알린다(붉은 판과 같은 표시).
  if(siegeActive&&enemy){const int alpha=m_lgrpAlpha;SetAlpha(32);MemRectFrameThick(d.x,d.y,d.w,d.h,0xE8453C,std::max(2,(int)(3*s)));SetAlpha(alpha);}
- if(enemy&&kind==2&&!siegeActive){portraitImage(PORTRAIT_DEMON_HEART_IMG,icon);drawnEnemyHeartIcon=icon;}
+ if(enemy&&kind==2&&!siegeActive){portraitDemonHeartIcon(icon);drawnEnemyHeartIcon=icon;}
  else portraitGlyph(kind==0?1:kind==1?4:kind==2?5:9,icon);
  //눈금 전투는 아군 칸 위에 성문 칸이 있어 바뀐 몫을 그 위에서 띄운다. 성문의 피해는 성 앞의 피해 숫자가 알린다.
  const int above=siegeActive||(!enemy&&fieldBattleView())?b.h+(int)(8*s):0;

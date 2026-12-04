@@ -517,59 +517,6 @@ void TalkKey(void)
 	int i, j;
 
 	switch (drawHandle) {
-	case MD_OPENING:
-		if (textFrame < textStringLength[textPage - 1])	//만약 프레임이 다 안넘어갔으면
-			textFrame = textStringLength[textPage - 1] + 1;
-		else if (openingTextPage < OPENING_TOTAL_TEXT - 1) {//만약 프레임은 다 넘어갔는데 페이지가 다 안넘어갔으면
-			openingTextPage++;
-			SetFrameText(TEXT_OPENING_0_0 + openingTextPage, 512, TEXTLINEPERPAGE, 1.4f);
-			//textFrame = 0;
-		}
-		else {
-			textFrame = 0;
-			textCurPage = 0;
-			openingTextPage = 0;
-
-			robin.castle = 18;
-			robinmap = MAP_DIORAMA_TOLEM + castleOrder[robin.castle];
-
-			GotoLobby();
-
-			arenaStatus = STATUS_PLAY;
-
-			AddBar(&bar[BAR_COMBATPOWERALL], GetCombatPowerAll(PLAYER), BARFRAME);
-			SetEnemyUser();
-
-			for (i = 0; i < robin.eventCnt; i++) {
-				InitEventPos(
-					&robin.gameEvent[i],
-					GetEventMenuPosX(robin.gameEvent[i].type, EVENT_OPEN),
-					GetEventMenuPosY(robin.gameEvent[i].type, EVENT_OPEN),
-					GetEventMenuPosX(robin.gameEvent[i].type, EVENT_DOING),
-					GetEventMenuPosY(robin.gameEvent[i].type, EVENT_DOING),
-					GetEventMenuPosX(robin.gameEvent[i].type, EVENT_DOING),
-					GetEventMenuPosY(robin.gameEvent[i].type, EVENT_DOING),
-					16 * _2X, -1 * _2X, 1 * _2X, 1 * _2X,
-					FPS, FPS,
-					false, false, false,
-					1.0f, 1.0f, 0.0f,
-					1.0f, 1.0f, 0.0f
-				);
-			}
-
-			bet = 0;
-			robin.heart = GetInitHeart();
-
-			maxRouletteCnt = swordSkillCnt[0];
-			touchDisable = false;
-
-			for (i = 0; i < EQUIP_NECK; i++) {
-				for (j = 0; j < itemTypeCnt[i * TOTALCHAR]; j++) {
-					GetItem(i, 1, j, GRADE_NORMAL, 1, false);
-				}
-			}
-		}
-		break;
 	case MD_DEMO:
 		//대사가 떠 있을 때만 넘길 수 있다. 아래에서 movie.type을 MOVIE_MOVE로
 		//되돌리는데, 그 뒤에 들어온 탭이 여기로 또 들어오면 movie.start를 한 번 더

@@ -86,4 +86,3 @@
     "portrait-castle-interior-18",
     "portrait-castle-interior-19",
     "portrait-campfire",
-    "portrait-demon-heart",

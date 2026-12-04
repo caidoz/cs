@@ -3784,9 +3784,6 @@ void DrawHandleExec(int drawIdx)
 	case MD_TITLE:
 		TitleDraw();
 		break;
-	case MD_OPENING:
-		OpeningDraw();
-		break;
 	case MD_PLAY:
 	case MD_BATTLE:
 	case MD_RAID:
@@ -6855,7 +6852,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 {
 	bool isBox = itemType == ITEM_BOX;
 	int product = detail;
-	if(!isBox&&product>=IAP_CASH_01&&product<=IAP_CASH_06)return;
+	if(!isBox&&product>=IAP_HEART_01&&product<=IAP_CASH_06)return;
 	if ((!isBox && (product < 0 || product >= TOTALIAPPRODUCT))
 		|| (isBox && (detail < BOX_PAID0 || detail > BOX_PAID5)))
 		return;
@@ -6904,12 +6901,6 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 		int variant = product - IAP_COIN_01;
 		DrawShopGemBundle(variant,Loc(artX),LocY(artY),(int)(artSize*sCdU));
 	}
-	else if (product >= IAP_HEART_01 && product <= IAP_HEART_06) {
-		int variant = product - IAP_HEART_01;
-		DrawImage(448, 448, 32, 0, Loc(artX), LocY(artY),
-			false, false, false, false, false, artSize / 448.0f * sCdU,
-			sprite[HEART_0_IMG + variant], HEART_0_IMG + variant);
-	}
 
 	else {
 		int pass = product - IAP_PASS_HEART;
@@ -6946,14 +6937,9 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 	}
 	else {
 		static const long long coinAmount[6] = { 110, 220, 600, 2500, 6500, 14000 };
-		static const long long heartAmount[6] = { 100, 300, 1000, 5000, 15000, 50000 };
 		long long amount = 0;
 		if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 			amount = coinAmount[product - IAP_COIN_01];
-		}
-		else if (product >= IAP_HEART_01 && product <= IAP_HEART_06) {
-			amount = heartAmount[product - IAP_HEART_01];
-			DrawIcon(ICON_HEART, Loc(310.0f), LocY(935.0f), 2.0f * sCdU, false, false, true, 1);
 		}
 		if(product>=IAP_COIN_01&&product<=IAP_COIN_06){char value[80];sprintf(value,"보석 %lld",amount);CdText(value,CD_DESIGNW/2.0f,945.0f,2.0f,CENTER,COLOR_WHITE);}
 		else if(amount){sprintf(tempStr,"%lld",amount);CdText(tempStr,435.0f,955.0f,2.15f,LEFT,COLOR_WHITE);}
@@ -7039,7 +7025,7 @@ void GachaRatesDraw(int boxDetail){
 //터치를 안 건다. 눌리는데 아무 일도 안 일어나는 것이 제일 나쁘다.
 static void ShopCard(int product, float x, float y, float w, float h, float zoom)
 {
-	if(product>=IAP_CASH_01&&product<=IAP_CASH_06)return;
+	if(product>=IAP_HEART_01&&product<=IAP_CASH_06)return;
 	const char* name = ShopProductName(product);
 	bool storeReady = false;
 	const char* price = ShopPriceText(product, &storeReady);
@@ -7051,11 +7037,8 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 	float artY = y - 38.0f * zoom;
 
 	int cardColor = 0x142E43;
-	if (product >= IAP_HEART_01 && product <= IAP_HEART_06)
-		cardColor = 0x263245;
 
-	const int artImg=product>=IAP_HEART_01&&product<=IAP_HEART_06?HEART_0_IMG+product-IAP_HEART_01:
-		product>=IAP_COIN_01&&product<=IAP_COIN_06?SHOP_GEM_BUNDLE_FIRST_IMG+product-IAP_COIN_01:SHOP_PASS_ART_IMG;
+	const int artImg=product>=IAP_COIN_01&&product<=IAP_COIN_06?SHOP_GEM_BUNDLE_FIRST_IMG+product-IAP_COIN_01:SHOP_PASS_ART_IMG;
 	if(!sprite[artImg])LoadImg(artImg);
 	DrawMenuReferencePanel((int)x,(int)y,(int)w,(int)h,0,cardColor,0xD9B775);
 
@@ -7071,12 +7054,6 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 		const float gemSize = Min(w - 24.0f * zoom, gemSpace);
 		DrawShopGemBundle(variant,(int)(x+(w-gemSize)/2),
 			(int)(artY-(gemSpace-gemSize)/2),(int)gemSize);
-	}
-	else if (product >= IAP_HEART_01 && product <= IAP_HEART_06) {
-		int variant = product - IAP_HEART_01;
-		DrawImage(448, 448, 32, 0, artX, artY,
-			false, false, false, false, false, artSize / 448.0f,
-			sprite[HEART_0_IMG + variant], HEART_0_IMG + variant);
 	}
 
 	else if (product >= IAP_PASS_HEART && product <= IAP_INVEN_20) {

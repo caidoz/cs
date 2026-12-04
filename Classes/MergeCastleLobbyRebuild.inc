@@ -106,6 +106,7 @@ Box castleCannonBox(const Layout& l){
 // Draw only the articulated turret; the mounting strip and castle stay fixed.
 void turretPart(int img,int sx,int sy,int sw,int sh,const Box& b,float angle=0,float ax=.5f,float ay=.5f,bool flip=false,int color=0xFFFFFF,bool animatedBeam=false,float rapidAngle=-1){
  if(!sprite[img])LoadImg(img);if(!sprite[img]||sw<=0||sh<=0)return;
+ if(img>=ITEM_SERIES_FIRST_IMG&&img<=ITEM_SERIES_LAST_IMG){sx+=ItemSeries::AtlasX(img-ITEM_SERIES_FIRST_IMG);sy+=ItemSeries::AtlasY(img-ITEM_SERIES_FIRST_IMG);}
  GetSpriteIndex(img);
  if(getSpriteIdx==totalRenderCnt){
   renderSprite[getSpriteIdx]=cocos2d::Sprite::createWithTexture(sprite[img]->getTexture());renderSprite[getSpriteIdx]->retain();renderSpriteIndex[getSpriteIdx]=getSpriteTexture;

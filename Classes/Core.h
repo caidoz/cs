@@ -2618,13 +2618,9 @@ extern int gDebugSetRoomReloadWaveStatus;
 extern int floatOffsetY;
 
 
-extern int openingScene;
 extern int openingText;
 extern int openingWaitFrame;
-extern int openingState;
 extern int openingPrevTextPage;
-extern int openingTextPage;
-extern bool openingSceneWait;
 
 extern float joyStartX;
 extern float joyStartY;

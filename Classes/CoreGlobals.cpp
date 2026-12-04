@@ -1524,13 +1524,9 @@ int gDebugSetRoomReloadWaveStatus = -1;
 
 int floatOffsetY;
 
-int openingScene;
 int openingText;
 int openingWaitFrame;
-int openingState;
 int openingPrevTextPage;
-int openingTextPage;
-bool openingSceneWait;
 
 float joyStartX;
 float joyStartY;

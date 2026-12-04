@@ -485,7 +485,7 @@ bool portraitReviewStep(const Layout& l){
   reviewTrace(run.shape.height==4&&cells==16+run.stage&&cells<=36&&l.board.x>=0&&l.board.x+l.board.w<=DX?"PASS four rows and exactly one extra grid cell per castle":"FAIL four-row grid progression");
   reviewTrace(drawnPortraitTurret==PORTRAIT_TURRET_FIRST_IMG+run.stage?"PASS battle turret and carriage drawn":"FAIL battle turret");
   reviewTrace(drawnBattleViewportTop==DY?"PASS battlefield continues behind translucent wave header":"FAIL hard header clipping");
-  reviewTrace(std::abs(drawnBattleEnergyBounds.x+drawnBattleEnergyBounds.w*.5f-DX*.5f)<2&&drawnEnemyHeartIcon.w==(int)(39*l.scale)&&sprite[PORTRAIT_DEMON_HEART_IMG]?"PASS centered energy and large demon heart HUD icon":"FAIL revised battle HUD");
+  reviewTrace(std::abs(drawnBattleEnergyBounds.x+drawnBattleEnergyBounds.w*.5f-DX*.5f)<2&&drawnEnemyHeartIcon.w==(int)(39*l.scale)&&cmfLoaded[CMF_NPC_HEART]==CMF_NPC_HEART?"PASS centered energy and large demon heart HUD icon":"FAIL revised battle HUD");
   const auto fixed=PortraitGame::battle(DX,DY,run.shape.height,run.shape.width);
   reviewTrace(portraitRailGround==fixed.ground?"PASS battle rail follows fixed UI layout, never castle height":"FAIL battle rail depends on castle");
   if(++motifReviewStage==38)reviewTrace("DONE motif series review");

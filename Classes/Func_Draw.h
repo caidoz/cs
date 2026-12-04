@@ -1,26 +1,6 @@
 ﻿#pragma once
 
-#define OPENING_SCENE_COUNT 5
 bool LobbySectionOwnsPopups();
-#define OPENING_TEXT_PER_SCENE 3
-#define OPENING_TOTAL_TEXT (OPENING_SCENE_COUNT * OPENING_TEXT_PER_SCENE)
-
-enum OpeningState
-{
-	OPENING_STATE_TEXT,
-	OPENING_STATE_TEXT_WAIT,
-	OPENING_STATE_SCENE_WAIT,
-	OPENING_STATE_END
-};
-
-const int openingTextId[] =
-{
-	TEXT_OPENING_0_0,
-	TEXT_OPENING_1_0,
-	TEXT_OPENING_2_0,
-	TEXT_OPENING_3_0,
-	TEXT_OPENING_4_0
-};
 // Draw핸들
 void DrawWindow3(int x, int y, int w, int h, int index, float zoom);
 void DrawWindow4(int x, int y, int w, int h, int index, float zoom);
@@ -101,7 +81,6 @@ bool CastleSoftSectorsReview(int operation);
 #endif
 void TitleSkillViewerCommand(int command);
 void TitleTermsCommand(int command);
-void OpeningDraw(void);
 void LobbyDraw(void);
 void LoadoutDraw(void);				//출정 준비 화면
 void StageMapOverlayDraw(void);		//이 판의 자리 열다섯

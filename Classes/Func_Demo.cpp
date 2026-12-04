@@ -747,27 +747,7 @@ void Demo(void)
 
 	//여기에 이야기하는 화자가 나온다.
 
-	int imgW = 765;
-	int imgH = 1024;
-	int imgX = DX / 2 - imgW / 2;
-	int imgY = DY / 2 + imgH / 2;
-
 	switch (movie.index) {
-	case DEMO_OPENING_PEACEFUL:
-	case DEMO_OPENING_DARKKNIGHT:
-	case DEMO_OPENING_PLUNDER:
-	case DEMO_OPENING_WARNNING:
-	case DEMO_OPENING_END:
-		MemRect(0, DY, DX, DY, COLOR_BLACK);
-		DrawImage(
-			imgW, imgH,
-			0, 0,
-			imgX, imgY,
-			false, false, false, false, false,
-			1.0f,
-			sprite[OP0_IMG + movie.index - DEMO_OPENING_PEACEFUL],
-			OP0_IMG + movie.index - DEMO_OPENING_PEACEFUL);
-		break;
 	case DEMO_TUTORIAL_INIT:
 		//DEMO_HELPER(= CMF_NPC_SEBASTIAN)�� �����ϴܿ� ���� �׸��� ���� ����.
 		//���ٽ����� ���� ũ��� ���� ������ �� �ְ� ��絵 ���� �ϹǷ� �ߺ��̴�.

@@ -30,7 +30,7 @@ void ensure(int next){
 int GameBgmCurrentScene(){
  using namespace GameBgm;
  if(BgmPlayback::reviewScene>=0)return BgmPlayback::reviewScene;
- if(drawHandle==MD_TITLE||drawHandle==MD_LOGO||drawHandle==MD_OPENING)return Title;
+ if(drawHandle==MD_TITLE||drawHandle==MD_LOGO)return Title;
  const int combat=MergeRouletteMusicScene();if(combat>=0)return combat;
  if(drawHandle==MD_RAID||drawHandle==MD_BOSSRAID)return Raid;
  if(drawHandle==MD_PVP)return Siege;

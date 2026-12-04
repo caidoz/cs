@@ -20,5 +20,8 @@ inline int FromAtlas(int atlas,int w,int h,int x,int y) {
     const int row=(y-1)/33;if(row>=8)return -1;
     return FromIcon(atlas*64+row*8+column);
 }
+// Physical i0..i9 sheets; the item IDs remain virtual views, never files.
+inline int AtlasX(int id){return (1+(id%8)*33)*8;}
+inline int AtlasY(int id){return (1+((id%64)/8)*33)*8;}
 inline float Zoom(float legacyZoom){return legacyZoom*32.f/Size;}
 }

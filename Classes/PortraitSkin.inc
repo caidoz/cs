@@ -57,6 +57,15 @@ void portraitImage(int img,const Box& b,bool mirror=false){
  DrawImage((int)size.width,(int)size.height,0,0,b.x+(int)((b.w-size.width*z)*.5f),
   b.y-(int)((b.h-size.height*z)*.5f),mirror,0,0,0,0,z,sprite[img],img);
 }
+void portraitDemonHeartIcon(const Box& b){
+ const int cmf=CMF_NPC_HEART,pose=PO_C122_HEART;
+ if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+ const auto* q=cmfMotionImgSize[cmf]+pose*4;
+ const float z=std::min(b.w/(float)std::max(1,(int)q[2]),b.h/(float)std::max(1,(int)q[3]));
+ const int previous=baseColor;SetColor(0);
+ DrawCmfDetail(cmf,pose,b.x+b.w/2-(int)((q[0]+q[2]*.5f)*z),b.y-(int)((b.h-q[3]*z)*.5f)+(int)(q[1]*z),RIGHT,z,false,false);
+ SetColor(previous);
+}
 void portraitHeroIcon(const Box& b){
  const int cmf=hero.cmf;if(cmf<0||cmf>=MAXCMF)return;
  if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);

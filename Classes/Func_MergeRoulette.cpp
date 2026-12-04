@@ -2392,7 +2392,7 @@ void drawWorld(const Layout& l,bool combat) {
             const int img=ITEM_SERIES_FIRST_IMG+id;
             if(!sprite[img])LoadImg(img);
             if(sprite[img]){
-                const auto dim=sprite[img]->getTexture()->getContentSizeInPixels();
+                const auto dim=sprite[img]->getContentSize();
                 const float turn=weaponSwap.orbit(),a=turn*6.2831853f;
                 const float snap=weaponSwap.snap(),ease=1-std::pow(1-snap,3.f);
                 const float top=std::min(hy+84*heroZoom,DY-110*s);
@@ -5277,6 +5277,33 @@ void MergeRouletteDraw() {
         }
         return;
     }
+    if(review&&std::getenv("CS_SHARED_WEAPON_REVIEW")){
+        static int page=0,hold=0;if(page>=21)return;
+        cocos2d::Director::getInstance()->setDisplayStats(false);
+        SetAlpha(32);SetColor(0);grayScale=0;MemRect(0,DY,DX,DY,0x263538);
+        label("Grid / held / mirrored: shared texture and cell size",DX/2,DY-20,.48f,0xFFFFFF);
+        bool valid=true;const int bases[]={COSTUME_WEAPON_ROBIN_IMG,COSTUME_WEAPON_DIANA_IMG,COSTUME_WEAPON_MAXX_IMG};
+        for(int row=0;row<5;++row){
+            const int id=page*5+row,type=id/35,detail=id%35,grid=GRID_ITEM_FIRST_IMG+id,img=bases[type]+detail+1;
+            const int w=GridItems::WeaponCellSize*GridItems::WeaponColumns(type,detail),h=GridItems::WeaponCellSize*GridItems::WeaponRows(type,detail),y=DY-70-row*145;
+            valid=DrawGridItemInBox(type,detail,90,y,w,h,32,false)&&valid;
+            if(!sprite[img])LoadImg(img);
+            valid=valid&&sprite[img]&&sprite[grid]&&sprite[img]->getTexture()==sprite[grid]->getTexture();
+            if(!sprite[img])continue;const auto legacy=sprite[img]->getContentSize();
+            for(int flip=0;flip<2;++flip){
+                RotateImage((int)legacy.width,(int)legacy.height,0,0,280+flip*170,y-h/2,flip!=0,0,0,32,1.f,Vec2(.5f,.5f),sprite[img],img);
+                const auto* drawn=renderSprite[getSpriteIdx];const auto box=drawn->getContentSize();
+                valid=valid&&std::abs(box.width*drawn->getScaleX()-w)<.01f&&std::abs(box.height*drawn->getScaleY()-h)<.01f;
+            }
+            char text[32];std::snprintf(text,sizeof(text),"%d:%02d",type,detail+1);label(text,40,y-12,.4f,0xFFFFFF);
+        }
+        if(!holdReview&&++hold>8){
+            reviewTrace(valid?"PASS weapon grid and held art share texture and cell dimensions":"FAIL weapon shared geometry");
+            char name[40];std::snprintf(name,sizeof(name),"shared-weapon-%02d",page+1);reviewCapture(name);
+            hold=0;if(++page==21)reviewTrace("DONE shared weapon review");
+        }
+        return;
+    }
     if(review&&std::getenv("CS_SHARED_SWORD_REVIEW")){
         static int page=0,hold=0;
         cocos2d::Director::getInstance()->setDisplayStats(false);
@@ -5357,8 +5384,8 @@ void MergeRouletteDraw() {
             const int x=8+(cell%8)*78,y=DY-50-(cell/8)*94;
             DrawIcon(icon,x,y,2.f,0,false,false,1.f);
             const int img=ITEM_SERIES_FIRST_IMG+id;
-            valid=valid&&sprite[img]&&getSpriteTexture==img;
-            if(sprite[img]){const auto sz=sprite[img]->getTexture()->getContentSizeInPixels();valid=valid&&sz.width==256&&sz.height==256;}
+            valid=valid&&(id==448?getSpriteTexture==ITEM_IMG+7:sprite[img]&&getSpriteTexture==img);
+            if(sprite[img]){const auto sz=sprite[img]->getContentSize();valid=valid&&sz.width==256&&sz.height==256;}
             if(cell%8==0){
                 DrawItemSeriesInBox(icon,x+54,y-40,22,22,16,true);
                 const int color=baseColor;

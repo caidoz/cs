@@ -46,9 +46,7 @@ const char* CandidateName(const Candidate& c) {
 //재화 묶음인가. 재화 탭이 따로 받으므로 패키지 탭에서는 뺀다 - 안 빼면
 //같은 상품이 두 탭에 나온다(옛 추천/보급품이 그랬다).
 bool IsCurrencyProduct(int product) {
- return (product>=IAP_HEART_01&&product<=IAP_HEART_06)
-     || (product>=IAP_COIN_01&&product<=IAP_COIN_06)
-     || (product>=IAP_CASH_01 &&product<=IAP_CASH_06);
+ return product>=IAP_COIN_01&&product<=IAP_COIN_06;
 }
 void GoldCard(int tier,int x,int y,int w,int h){
  DrawMenuReferencePanel(x,y,w,h,0,0x142E43,0xD9B775);

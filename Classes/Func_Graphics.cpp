@@ -967,6 +967,7 @@ static void AuditRuntimeImage(const std::string& name, bool loaded)
 	}
 }
 
+#include "WeaponArtworkView.h"
 bool RuntimeImageAvailable(int index){return index>=0&&index<TOTALIMG&&RuntimeImageApproved(GetResourceName(RES_IMG,index));}
 void LoadImg(int index)
 {
@@ -979,7 +980,12 @@ void LoadImg(int index)
 		fileName = GetResourceName(RES_IMG, index);
 		if (!RuntimeImageApproved(fileName)) {AuditRuntimeImage(fileName,false);return;}
 		sprite[index] = Sprite::create(fileName);
-		if(sprite[index])RegisterAuditTexture(fileName,sprite[index]->getTexture());
+        if(sprite[index]&&index>=ITEM_SERIES_FIRST_IMG&&index<=ITEM_SERIES_LAST_IMG){
+            const int id=index-ITEM_SERIES_FIRST_IMG;
+            sprite[index]->setTextureRect(Rect(ItemSeries::AtlasX(id),ItemSeries::AtlasY(id),ItemSeries::Size,ItemSeries::Size));
+        }
+		if(sprite[index]&&WeaponArtworkView::Id(index)>=0){const auto& q=WeaponArtworkView::Legacy[WeaponArtworkView::Id(index)];sprite[index]->setContentSize(Size(q.w,q.h));}
+        if(sprite[index])RegisterAuditTexture(fileName,sprite[index]->getTexture());
 		AuditRuntimeImage(fileName, sprite[index] != nullptr);
 		if (!sprite[index]) {
 			cocos2d::log("LoadImg failed: index=%d, file=%s, resolved=%s", index,
@@ -1173,13 +1179,13 @@ std::string  GetResourceName(int type, int idx)
 		break;
 	case RES_IMG:
 	{
+        if(WeaponArtworkView::Id(idx)>=0)return "res/grid_items-grid"+std::to_string(WeaponArtworkView::Id(idx))+".png";
 		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[CastleInteriorParts::PartIndex(idx-CASTLE_INTERIOR_PART_FIRST_IMG)];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
 		if(idx>=PORTRAIT_UI_FIRST_IMG&&idx<=PORTRAIT_UI_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-ui-%02d.png",idx-PORTRAIT_UI_FIRST_IMG);return n;}
 		if(idx>=PORTRAIT_CASTLE_FIRST_IMG&&idx<=PORTRAIT_CASTLE_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-castle-%02d.png",idx-PORTRAIT_CASTLE_FIRST_IMG+1);return n;}
 		if(idx>=PORTRAIT_WHEEL_FIRST_IMG&&idx<=PORTRAIT_WHEEL_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-wheel-%02d.png",idx-PORTRAIT_WHEEL_FIRST_IMG+1);return n;}
 		if(idx>=PORTRAIT_TURRET_FIRST_IMG&&idx<=PORTRAIT_TURRET_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-turret-%02d.png",idx-PORTRAIT_TURRET_FIRST_IMG+1);return n;}
 		if(idx==PORTRAIT_CAMPFIRE_IMG)return "res/portrait-campfire.png";
-		if(idx==PORTRAIT_DEMON_HEART_IMG)return "res/portrait-demon-heart.png";
 		if(idx==PORTRAIT_INTERIOR_FIRST_IMG)return "res/portrait-starter-interior.png";
 		if(idx>PORTRAIT_INTERIOR_FIRST_IMG&&idx<=PORTRAIT_INTERIOR_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-castle-interior-%02d.png",idx-PORTRAIT_INTERIOR_FIRST_IMG+1);return n;}
 		if(idx==PORTRAIT_NIGHT_IMG)return "res/portrait-night.png";
@@ -1189,7 +1195,7 @@ std::string  GetResourceName(int type, int idx)
 		if(idx==LEGACY_LOBBY_ICONS_IMG)return "res/legacy-lobby-icons.png";
 		if(idx>=MONSTER_PARTS_FIRST_IMG&&idx<=MONSTER_PARTS_LAST_IMG)return "res/monster_parts-atlas-"+std::to_string(idx-MONSTER_PARTS_FIRST_IMG)+".png";
 		if(idx>=GRID_ITEM_FIRST_IMG && idx<=GRID_ITEM_LAST_IMG) return "res/grid_items-grid"+std::to_string(idx-GRID_ITEM_FIRST_IMG)+".png";
-		if(idx>=ITEM_SERIES_FIRST_IMG && idx<=ITEM_SERIES_LAST_IMG) return "res/items-item"+std::to_string(idx-ITEM_SERIES_FIRST_IMG)+".png";
+		if(idx>=ITEM_SERIES_FIRST_IMG && idx<=ITEM_SERIES_LAST_IMG) return "res/i"+std::to_string((idx-ITEM_SERIES_FIRST_IMG)/64)+".png";
 		if(idx==TITLE_IMG) return "res/title-mobile-castle-v2.png";
 		if (idx == CASTLE_ARTILLERY_IMG) {
 			fileName = "res/castle_artillery-attacks.png";
@@ -1310,6 +1316,23 @@ static void RotateImageAxes(int w, int h, int xs, int ys, int x, int y, bool fli
         const int image=ITEM_SERIES_FIRST_IMG+series;
         if(!sprite[image])LoadImg(image);
         if(sprite[image]){src=sprite[image];srcIdx=image;w=h=ItemSeries::Size;xs=ys=0;zoom=ItemSeries::Zoom(zoom);}
+    }
+
+    if(src&&WeaponArtworkView::Id(srcIdx)>=0){
+        const int id=WeaponArtworkView::Id(srcIdx),type=id/35,detail=id%35;
+        const auto& old=WeaponArtworkView::Legacy[id];const auto tex=src->getTexture()->getContentSizeInPixels();
+        xs=(int)std::round(xs*tex.width/old.w);ys=(int)std::round(ys*tex.height/old.h);
+        w=(int)std::round(w*tex.width/old.w);h=(int)std::round(h*tex.height/old.h);
+        const float zx=GridItems::WeaponCellSize*GridItems::WeaponColumns(type,detail)/tex.width;
+        const float zy=GridItems::WeaponCellSize*GridItems::WeaponRows(type,detail)/tex.height;
+        axisX*=zx;axisY*=zy;
+    }
+
+    if(srcIdx>=ITEM_SERIES_FIRST_IMG&&srcIdx<=ITEM_SERIES_LAST_IMG){
+        const int id=srcIdx-ITEM_SERIES_FIRST_IMG;
+        xs+=ItemSeries::AtlasX(id);ys+=ItemSeries::AtlasY(id);
+    }else if(srcIdx>=ITEM_IMG+3&&srcIdx<ITEM_IMG+8){
+        w*=8;h*=8;xs*=8;ys*=8;zoom/=8.f;
     }
 
 	if (!src || w <= 0 || h <= 0 || zoom <= 0) return;
@@ -1641,6 +1664,23 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
         const int image=ITEM_SERIES_FIRST_IMG+series;
         if(!sprite[image])LoadImg(image);
         if(sprite[image]){src=sprite[image];srcIdx=image;w=h=ItemSeries::Size;xs=ys=0;zoomX=ItemSeries::Zoom(zoomX);zoomY=ItemSeries::Zoom(zoomY);}
+    }
+
+    if(src&&WeaponArtworkView::Id(srcIdx)>=0){
+        const int id=WeaponArtworkView::Id(srcIdx),type=id/35,detail=id%35;
+        const auto& old=WeaponArtworkView::Legacy[id];const auto tex=src->getTexture()->getContentSizeInPixels();
+        xs=(int)std::round(xs*tex.width/old.w);ys=(int)std::round(ys*tex.height/old.h);
+        w=(int)std::round(w*tex.width/old.w);h=(int)std::round(h*tex.height/old.h);
+        const float zx=GridItems::WeaponCellSize*GridItems::WeaponColumns(type,detail)/tex.width;
+        const float zy=GridItems::WeaponCellSize*GridItems::WeaponRows(type,detail)/tex.height;
+        zoomX*=zx;zoomY*=zy;
+    }
+
+    if(srcIdx>=ITEM_SERIES_FIRST_IMG&&srcIdx<=ITEM_SERIES_LAST_IMG){
+        const int id=srcIdx-ITEM_SERIES_FIRST_IMG;
+        xs+=ItemSeries::AtlasX(id);ys+=ItemSeries::AtlasY(id);
+    }else if(srcIdx>=ITEM_IMG+3&&srcIdx<ITEM_IMG+8){
+        w*=8;h*=8;xs*=8;ys*=8;zoomX/=8.f;zoomY/=8.f;
     }
 
 	if (!src)

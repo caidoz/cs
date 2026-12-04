@@ -1648,9 +1648,6 @@ void PaintClet(int x, int y, int w, int h)
 			case MD_TITLE:
 				TitleDraw();
 				break;
-			case MD_OPENING:
-				OpeningDraw();
-				break;
 			case MD_LOBBY:
 
 				LobbyDraw();

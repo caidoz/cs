@@ -1711,9 +1711,7 @@ void TitleDraw(void)
 			//else {
 			
 			//option.gameControl = CONTROL_MANUAL;
-			//drawHandle = MD_OPENING;
 			//keyHandle = MK_TALK;
-			//openingTextPage = 0;
 			//SetFrameText(TEXT_OPENING_0_0, DX - 32 * _2X, 3, 1.4f);
 			break;
 		}
@@ -1743,41 +1741,6 @@ void TitleDraw(void)
 
 }
 
-void OpeningDraw(void)
-{
-	int imgW = 765;
-	int imgH = 1024;
-	int imgX = DX / 2 - imgW / 2;
-	int imgY = DY / 2 + imgH / 2;
-
-	int textX = 32 * _2X;
-	int textY = 80 * _2X;
-	int textW = DX - 64 * _2X;
-	float textZoom = 1.4f;
-
-	int openingScene = openingTextPage / OPENING_TEXT_PER_SCENE;
-	int textIndex = TEXT_OPENING_0_0 + openingTextPage;
-
-	MemRect(0, DY, DX, DY, COLOR_BLACK);
-
-	DrawImage(
-		imgW, imgH,
-		0, 0,
-		imgX, imgY,
-		false, false, false, false, false,
-		1.0f,
-		sprite[OP0_IMG + openingScene],
-		OP0_IMG + openingScene);
-
-	FrameText(
-		TEXTPTR(textIndex),
-		textX,
-		textY,
-		textW,
-		textLines,
-		0,
-		textZoom);
-}
 
 //==========================================================================
 // 성 격자 인벤토리 - 시험 모듈

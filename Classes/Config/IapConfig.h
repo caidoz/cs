@@ -100,12 +100,12 @@ enum {
 	X(IAP_COIN_04,     "coin_04",        "다이아 2,500",       ITEM_GOLDBAR_ICON) \
 	X(IAP_COIN_05,     "coin_05",        "다이아 6,500",       ITEM_GOLDBAR_ICON) \
 	X(IAP_COIN_06,     "coin_06",        "다이아 14,000",      ITEM_GOLDBAR_ICON) \
-	X(IAP_HEART_01,    "heart_01",       "하트 100",          ICON_HEART) \
-	X(IAP_HEART_02,    "heart_02",       "하트 300",          ICON_HEART) \
-	X(IAP_HEART_03,    "heart_03",       "하트 1,000",        ICON_HEART) \
-	X(IAP_HEART_04,    "heart_04",       "하트 5,000",        ICON_HEART) \
-	X(IAP_HEART_05,    "heart_05",       "하트 15,000",       ICON_HEART) \
-	X(IAP_HEART_06,    "heart_06",       "하트 50,000",       ICON_HEART) \
+	X(IAP_HEART_01,    "heart_01",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
+	X(IAP_HEART_02,    "heart_02",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
+	X(IAP_HEART_03,    "heart_03",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
+	X(IAP_HEART_04,    "heart_04",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
+	X(IAP_HEART_05,    "heart_05",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
+	X(IAP_HEART_06,    "heart_06",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
 	X(IAP_CASH_01,     "cash_01",        "판매 종료 상품",      ICON_STAR) \
 	X(IAP_CASH_02,     "cash_02",        "판매 종료 상품",     ICON_STAR) \
 	X(IAP_CASH_03,     "cash_03",        "판매 종료 상품",     ICON_STAR) \

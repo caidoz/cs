@@ -1,0 +1,58 @@
+Resource image audit, 2026-12-04
+
+Applied
+- Removed 351 runtime images: 234 items-item files, 105 w0/w1/w2 weapon files,
+  six heart merchandise images, five op slideshow images, and portrait-demon-heart.
+- Repainted item icons are packed into i3-i9, preserving 233 authored 256px
+  RGBA cells exactly. i0-i2 retain their native pixels and texture dimensions.
+  i7 retains the original canonical blue diamond. Logical icon IDs and saves
+  remain compatible; ItemSeries image IDs are views into shared atlas textures.
+- Held weapon image IDs resolve to grid_items-grid0 through grid104. Legacy
+  attachment canvases remain geometry metadata only. Rendering uses the grid's
+  32px cell dimensions, including left/right mirroring. No weapon PNG is copied.
+- Removed retired heart merchandise draw paths and blocked new purchases.
+  Historical product IDs remain reserved for existing receipt journals.
+- Removed the obsolete MD_OPENING slideshow draw/input route, including its
+  account-overwriting initialization. Current train/camp onboarding is retained.
+- The enemy HP HUD draws CMF_NPC_HEART / PO_C122_HEART directly, fitted using
+  its authored motion bounds, with no separate demon-heart texture.
+
+Castle artwork findings
+- portrait-castle-01..19 are the live progression hulls. The renderer pairs
+  them with portrait-starter-interior (castle 1), portrait-castle-interior-02..19,
+  castle-specific turrets and rotating wheels. Interior room parts/residents are
+  layered separately. These assets are live, not unused duplicate thumbnails.
+- portrait-castle-20 and portrait-castle-interior-20 are the special demon castle
+  used by DemonRealm, separate from the nineteen progression castles.
+- portrait-turret-01 is a catapult animation sheet; later turret images are the
+  castle-specific artillery rigs. They change with castle identity, not with
+  each individual facility level.
+- portrait-wheel-01..19 use the same wheel design at 50..86px. Castle progression
+  changes diameter, wheel count and placement; it does not provide nineteen
+  distinct upgraded wheel designs.
+- CastleUpgradeCosmetics.h contains old 10-castle / 4-part / 6-stage frame
+  metadata. CastleModularDebug.h retains its legacy draw route. The corresponding
+  castle_upgrades_v1/parts assets are absent from the approved runtime catalog;
+  the current portrait renderer does not select them. They are not a completed
+  nineteen-castle upgrade costume system. Current facility detail UI explicitly
+  states that appearance is unchanged while effects improve.
+- No new castle/wheel upgrade artwork was invented during this cleanup.
+
+Validation
+- Windows Debug build: PASS, cs.resource-cleanup.exe.
+- Runtime catalog/staging: PASS, 1425 files, 182.4 MiB, no extra runtime files.
+- Exact RGBA comparison: PASS, all 233 repainted non-currency icon cells.
+- Native item review: PASS, all ten pages; canonical currency routing included.
+- Native shared-weapon review: PASS, 105 weapons across 21 pages; shared physical
+  textures, logical cell dimensions and mirrored rendering.
+- Native battle capture: C122 HP icon visibly renders from original CMF artwork.
+- Shared reward and button contract checks: PASS.
+- The broader existing portrait review did NOT pass: it reports layout, turret,
+  drag, energy-action and cog expectations that require a separate review. The
+  battle capture alone is not a full gameplay/UI regression pass.
+- tools/check_imgnames.py did NOT pass. Its historical fixed indices and enum
+  evaluator do not describe the current image table. That utility was not
+  rewritten as part of this resource cleanup.
+
+Review captures/logs: output/resource-cleanup/{items,weapons,battle}/
+Authoring archives and work files remain outside Resources/res.
