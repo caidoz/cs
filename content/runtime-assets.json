@@ -4874,15 +4874,6 @@
       "encoded_sha256": "4745fa9f26cc6a804c237b7d85db6e06a14e6b1d06ddc61ab3e2a3b8745470ba"
     },
     {
-      "source": "asset_library/production/runtime-1fd45528578d876ebebd6b82bb6f44b102acc3b808a0cc54c7e0ab332ece5768.webp",
-      "target": "res/castle-interior-part-01-01.png",
-      "original_source": "asset_library/production/castle-interior-part-01-01.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "bedf2de6a3a76ab783d3bb4a1511b7ac21ab474e985c93dd2b6cecb2cb4d7d66",
-      "original_sha256": "eac9ffa39460a87a9cec8febf347ddeb3e3b4b67acf06bdf36ba636f358eddc2",
-      "encoded_sha256": "a4024c1736b938be5af4ab2c5921aadf66e1880c181897dcd4b07519d5ad368f"
-    },
-    {
       "source": "asset_library/production/runtime-3a4f17ed6ebb410d191c9ad23c176f27a9f9933519c8d478fd870d20d34f1fba.webp",
       "target": "res/castle-interior-part-02-00.png",
       "original_source": "asset_library/production/castle-interior-part-02-00.png",
@@ -4919,15 +4910,6 @@
       "encoded_sha256": "7dc2e4141aa2ca2d874a64bd75e1f98d4a87141d245d55a513cd1e0f27890831"
     },
     {
-      "source": "asset_library/production/runtime-07b8461b45bab14d0c8d4cdd32a37211e20aee6cc4f0ed1bd8a9c1480fde03a4.webp",
-      "target": "res/castle-interior-part-02-04.png",
-      "original_source": "asset_library/production/castle-interior-part-02-04.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "80b7a0e39c16772f9237dc9c42d16178f39ca12c8db63a0085869b2dea38ddf9",
-      "original_sha256": "6c16904d61525a2f0cb5dfef8acf4874f1b4d49f1cab46ac5bdd9a0a7ee5cc85",
-      "encoded_sha256": "f76acb690b953f1a138be2cd7fbed037a06ff327199387b7daa6b791e0127f4d"
-    },
-    {
       "source": "asset_library/production/runtime-e1a1a2d07b9b4b81f03b40dc693d92d0120b57c93b5d19ae2f67dd4f51535898.webp",
       "target": "res/castle-interior-part-03-00.png",
       "original_source": "asset_library/production/castle-interior-part-03-00.png",
@@ -4962,15 +4944,6 @@
       "rgba_sha256": "95358d5ec64c1fbcc6d35104a8ea82334c2f618376412b32f3f4ae6b17555987",
       "original_sha256": "7adadf4d2c973dde954292d67deac69114a8bb38c3f85d79a3e5c05caf94e22a",
       "encoded_sha256": "b1c572617e9a964fc9f2a10d5e0352904651eab8bfb23a14eeafc7b67bcac82a"
-    },
-    {
-      "source": "asset_library/production/runtime-958fe6342e14ed596598deb7e5807419536f13c196e93de503e099d24087f2f9.webp",
-      "target": "res/castle-interior-part-03-04.png",
-      "original_source": "asset_library/production/castle-interior-part-03-04.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "148a96ff5ba6e81b3219cc5175980deb09ed6ed87bd38829975aa2ac5f145272",
-      "original_sha256": "05d1526f80b84672977bfbf3212ccfe5bb3eed3c79b48e34afe2667c3aecea7d",
-      "encoded_sha256": "e2cc6f59ca9223068d8407ad65eca05dd0da2f7976dfee7beff0cea4726221fa"
     },
     {
       "source": "asset_library/production/runtime-2f20845ec246577f964e658ec7a4ec69bfd711ed6d02f4b7a642eed36a3c9016.webp",
@@ -5018,15 +4991,6 @@
       "encoded_sha256": "48d889b5f1be3977e5b7767ff3d9ef7e335d33e2ce08e93812d396ec450207ea"
     },
     {
-      "source": "asset_library/production/runtime-739a27df79fc47bb97f48ae990bb9158d25a20f1cc5fde3812d3ed1c03e4de59.webp",
-      "target": "res/castle-interior-part-04-05.png",
-      "original_source": "asset_library/production/castle-interior-part-04-05.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "36f803bd6c94dca0c74f17cb8bce86bece98dc707fdf8f6f29caddef791e1383",
-      "original_sha256": "d9d503baad28e4dea6ed3ba0ced6bb20a9335dd831305d93b8af7481121ecbd1",
-      "encoded_sha256": "39446b167a78457705b8c37d32540282c92a521718f6f979d03fe83124089ac9"
-    },
-    {
       "source": "asset_library/production/runtime-701628e53396d7713fd4736aeb1b72e7d809064e235c3da220eed88612bddcb6.webp",
       "target": "res/castle-interior-part-05-00.png",
       "original_source": "asset_library/production/castle-interior-part-05-00.png",
@@ -5070,15 +5034,6 @@
       "rgba_sha256": "2162d0d9ccf6075d1fb522152b9eff0e3f84f46fafe42279cdfad6732ba9472a",
       "original_sha256": "1b5811d2f86ec497fb8ab3259c5084814407c964825e6664d6f854d332a09f41",
       "encoded_sha256": "30ce849cc9c27ce70789faa0991a6d26ca3971cf36ce518ff7564421e6f65ab4"
-    },
-    {
-      "source": "asset_library/production/runtime-bbea9554f1dce7112caddba364c2ed9e9829070a2b693f290ad20ba7f2755e89.webp",
-      "target": "res/castle-interior-part-05-05.png",
-      "original_source": "asset_library/production/castle-interior-part-05-05.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "e635ed233c3841400678649c1a4517a320fd8e700240f87cfad4a62a44a4339b",
-      "original_sha256": "35791e4bb7ceb149994ac04ccfa659bee40ef559e721bad8d9f14a9217befb9b",
-      "encoded_sha256": "c7dcc016b47e419bf72b469383ee5442dfebdcc12bf5de1f47bc7dd49dbb20c3"
     },
     {
       "source": "asset_library/production/runtime-dc60a71ce0e80306284f82327baba0e11b9cb414b9dd73bd1353e0231bad9482.webp",
@@ -5133,15 +5088,6 @@
       "rgba_sha256": "702f23a65425755cbd7737178a3cdcf5f7ace94af9e8f7b8d67663b59c4f9ca2",
       "original_sha256": "dd76361623710c040fc1374107c8c48a3db7867e2db2afc763a37a05f958ec6c",
       "encoded_sha256": "dab98d793a15e4c9014ec720d24a087f59a97f1c66410bc2a1c6fda08a246a76"
-    },
-    {
-      "source": "asset_library/production/runtime-bacfde5d41ed4d5cefbd944f423f7470cc52a3f09e364879b4691dbdb8b35b1f.webp",
-      "target": "res/castle-interior-part-06-06.png",
-      "original_source": "asset_library/production/castle-interior-part-06-06.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "0be599a1b684d2b7904600d08e34ad49d0c84b54f4641714871c65c7670e0db2",
-      "original_sha256": "ae78b8fb40954a5b75b3562f03038ca55261391ae38336b52e743823bb5c8883",
-      "encoded_sha256": "f4b5404e52f23d4fc19995fee44cea59c8077e9b03eca4b2d6cca4b612748da2"
     },
     {
       "source": "asset_library/production/runtime-854a7564d11f8a2be7c496b7332a03593185be8f1fb99b2cb3ff93a258cd89ea.webp",
@@ -5216,15 +5162,6 @@
       "encoded_sha256": "88046d7daf351eab9a726a66a8b4972143d76e45ba86fb5cc85990ae8b97f4b7"
     },
     {
-      "source": "asset_library/production/runtime-182b38b884e322617d7ece857a45484786c466c69031a5ad06d4559f88380581.webp",
-      "target": "res/castle-interior-part-07-08.png",
-      "original_source": "asset_library/production/castle-interior-part-07-08.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "93ff8b46dd1cdb16d067de286378e7d83be1023eb291266598497cc0454d0021",
-      "original_sha256": "2fd0b53a8b97ef531d510d6b9785e668366f60084b7a6219810f1e6183d52fde",
-      "encoded_sha256": "d68dc1ed996aa1f1c47e7577e8f0d2c8cc140d7af0a4e221ed50816b021e2ea0"
-    },
-    {
       "source": "asset_library/production/runtime-bd77a68787ceeb1a0e6b0c26fcb1ab160d95b82ca8b6e2045d395b40b3c586e1.webp",
       "target": "res/castle-interior-part-08-00.png",
       "original_source": "asset_library/production/castle-interior-part-08-00.png",
@@ -5295,15 +5232,6 @@
       "rgba_sha256": "f1d4fce3a7188dfbd038a6426e87627260164e309f712bde66bf3a89b9b18c58",
       "original_sha256": "c807f9e992a43f85b5976c3aba9e33a33a46bf71069f086f8a458ea332e2fe1c",
       "encoded_sha256": "e0f2cf8200d8b10911e094d79a213e31f905f375900a66f73c668891a656026e"
-    },
-    {
-      "source": "asset_library/production/runtime-f512e520916c9031b9593ae9cce55c16673437abd321a5cef1a20fda9cae6791.webp",
-      "target": "res/castle-interior-part-08-08.png",
-      "original_source": "asset_library/production/castle-interior-part-08-08.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "3079b0a075a1c931b3b2fc6f9b7ecd1390ab147311bcdf85aa92271aaaa872ac",
-      "original_sha256": "be07ce5329c54214640b757eec5eded192b5de54a0e6fe2a2e3da2b7f5b0bc2a",
-      "encoded_sha256": "eeb593c2bf86dc5c0442add8c8727f56e5fde403f33a909c6d6c1ed28ef46d1e"
     },
     {
       "source": "asset_library/production/runtime-43dd962e4f8aaed085086a481b7306a1dde0de044e3ffb68282bc6319e2e43a8.webp",
@@ -5385,15 +5313,6 @@
       "rgba_sha256": "d1566497d9f2125fddfb63df6995bb4891ee1dd267a4842ccadfc8e83dee30af",
       "original_sha256": "8c80367e7a525be1988fd05470c160c53848869862441c5daeda4f9089ddd58c",
       "encoded_sha256": "61366da9f1e610066f82914487cf9a355315fe9f957e4d72ce8ef65258b9a15c"
-    },
-    {
-      "source": "asset_library/production/runtime-02686e7329f795e56eded03935d187bfd4cb9cede1de81b8e87a86198082c582.webp",
-      "target": "res/castle-interior-part-09-09.png",
-      "original_source": "asset_library/production/castle-interior-part-09-09.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "ccb9114c9a82ce12360954d9d40dc293690388270b713f5f6cbe17dbdcb573b6",
-      "original_sha256": "0f219fb05f5f64ceb59909b9e0f1e1b9f042bc580ad2492f95dd85cb30b0d99b",
-      "encoded_sha256": "edc4be9d510eb5410632f2593aebde807f3516a3c3b7974542c54b20da356514"
     },
     {
       "source": "asset_library/production/runtime-880080cba48f28df2c7a301608df9e35ff0131672d43201b58081e64e0181ae9.webp",
@@ -5486,15 +5405,6 @@
       "encoded_sha256": "f67b4950273ed4cf291a0c3ed13f6c12f09bad6209af97117a925a5a9d9acfa5"
     },
     {
-      "source": "asset_library/production/runtime-29fa7e6782ad099f6b8cf59d972ed2987274a35a2eccc5c1f2152181e20cd93a.webp",
-      "target": "res/castle-interior-part-10-10.png",
-      "original_source": "asset_library/production/castle-interior-part-10-10.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "9d3bbf19d659753f9f00858bc13b2aba38e402ff259d40cd714ac2a000a8eabc",
-      "original_sha256": "befd480f67a033334efe9c775a638d95c24f00f203de13737d31227eba33d219",
-      "encoded_sha256": "311e706706fa83e3bd5d00a133ba9668c5a4cbd22eb8c5a38b3234dbec19d392"
-    },
-    {
       "source": "asset_library/production/runtime-102f786b44599f1428ea206298eef2baa7f8d69a3f591a217241eb9e126f389a.webp",
       "target": "res/castle-interior-part-11-00.png",
       "original_source": "asset_library/production/castle-interior-part-11-00.png",
@@ -5585,15 +5495,6 @@
       "encoded_sha256": "f45c32ca28eaa963ddd5233961551a80986f535225babb67f3dbb3241edceca8"
     },
     {
-      "source": "asset_library/production/runtime-a620224a56610e0601f62dd35edacafc4c2bcc468221a551ce46ef60030676e9.webp",
-      "target": "res/castle-interior-part-11-10.png",
-      "original_source": "asset_library/production/castle-interior-part-11-10.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "a2232bd632b9437918b7cfef4dccb734ef7fbe1fa3e7dc34a0c12fce01a2372d",
-      "original_sha256": "eafff290ff3fcd14afa8dfc0ba1a2f6ff512037532b099219c3cd000a61dbf43",
-      "encoded_sha256": "586f32d2a7394c549a406d23e794e3b86783e44a71fb307395fbac4cf0f4866b"
-    },
-    {
       "source": "asset_library/production/runtime-e0f93dea90622c646c86ae1688206883ea939e43cdf6cc24d28a8e5c8902e94e.webp",
       "target": "res/castle-interior-part-12-00.png",
       "original_source": "asset_library/production/castle-interior-part-12-00.png",
@@ -5682,15 +5583,6 @@
       "rgba_sha256": "6f837a48bca0f613aaf6f130e94860ac743e6e43aa97c02944b54c4514d4d2de",
       "original_sha256": "3d1d61f34d80e105680bf21f68ae4c6fc86a0133ccac9709ef6e876183fabe79",
       "encoded_sha256": "56a3983bf442f904df007a65c81318dda5b88cc2c7c64b12f298cf60ecd74ac3"
-    },
-    {
-      "source": "asset_library/production/runtime-e6987c376eb2ea7d77f2339d1c8270d9b461a58e37418f26fac5e9792bfca0e7.webp",
-      "target": "res/castle-interior-part-12-10.png",
-      "original_source": "asset_library/production/castle-interior-part-12-10.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "e056b51c546549679b7dad2399f5aed0d59f5abddf962326f9b55dc33e513394",
-      "original_sha256": "84fb6bcfa5b33113333a46acdf9a99106c3e0f5d1269aaa61518e5d0346edd9f",
-      "encoded_sha256": "2f79df078ec7871c6816e6c87830d3b10bcd99d3767a6944a15d7d0398035d37"
     },
     {
       "source": "asset_library/production/runtime-002647ce53d88a17193c8c950beb20db13e7008a506284da240be7ff7e873f6e.webp",
@@ -5801,15 +5693,6 @@
       "encoded_sha256": "bce53bc345c7dfbe13cb4c6cc7ff0812d400b484ae9cd0b8389fe4cdffc8a084"
     },
     {
-      "source": "asset_library/production/runtime-72fc09d2ebbf8631601421426ad23a5d87921b92e77005b61c0ad42e81a28769.webp",
-      "target": "res/castle-interior-part-13-12.png",
-      "original_source": "asset_library/production/castle-interior-part-13-12.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "fb9f8b650f5967e7e3bc012040647cd0369f55c54816093cb6629e6e73804485",
-      "original_sha256": "d6836290349a9737a6cbaa4b9ad804f7368ae4969a00e33086b16005402b19bc",
-      "encoded_sha256": "834db11e9048ced301a2b3bff794f71d98cb3e8296b7eff2295b5a7b4c82edfa"
-    },
-    {
       "source": "asset_library/production/runtime-9408e3eb04d0867060b5362819c0260776b843e8505fcafe0caac49083d37c96.webp",
       "target": "res/castle-interior-part-14-00.png",
       "original_source": "asset_library/production/castle-interior-part-14-00.png",
@@ -5916,15 +5799,6 @@
       "rgba_sha256": "41905799c09b4854354ab40985c72fb4cd191ed8d405c7de878db1815f823e30",
       "original_sha256": "3b4a0118a69a4bab28f7d38e9ff1120e7b393e716a5fe8ce5f2639b6ccbcecb8",
       "encoded_sha256": "a157f929ddc79102ce53eaff63b2880165aca5f6db51cbb8d90ee0bc132552c7"
-    },
-    {
-      "source": "asset_library/production/runtime-487319a10c39f53c8462315cb7c0537ef3b5a78c8e43a0a94973844f41d1af11.webp",
-      "target": "res/castle-interior-part-14-12.png",
-      "original_source": "asset_library/production/castle-interior-part-14-12.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "3943f080a9cdf16221c6382b856f367d7aa60f4c246ebccd77dcc524091e0dd7",
-      "original_sha256": "7958df4bebd59816ce6570f18f24c83a9ad1db3980a71909de760fb8a9635639",
-      "encoded_sha256": "24c8e2483cf93a0c21298dedd23e274ea5d01284adee064d96868766fb116dc6"
     },
     {
       "source": "asset_library/production/runtime-60d1edb2ac71ad3cd188add94015ba245ba2d5c54146d46296254faa1748d6c3.webp",
@@ -6051,15 +5925,6 @@
       "rgba_sha256": "26544361ba60aaafbfce365679ad7b203ef3656ab5ebd625ea6523a7c3a4ff61",
       "original_sha256": "a0993f9752b38177387f237c2a9ad6581efbb21820a829fba4b81b5e844f93f6",
       "encoded_sha256": "0e7d66cf0bfd6d4b270b40a1c2d2242bee0c570ae25680d97f522f6ba9e153ee"
-    },
-    {
-      "source": "asset_library/production/runtime-4e14f199a0a82acad12e98f34d03ca933a9682ef2e1148a9c6e1a17e6deed6e3.webp",
-      "target": "res/castle-interior-part-15-14.png",
-      "original_source": "asset_library/production/castle-interior-part-15-14.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "2b42441a8827459201a6f0515952aaac2266ab503edf35a35fe2c794baa154c2",
-      "original_sha256": "d886b5ddb4907557c2a060e3f4864fd92339e21951aecb8114f5973d0d85c989",
-      "encoded_sha256": "b39d53c726e90e7adc5be75d0a0f37f2eb34793c7c7f8cf915c4f547f0d9b2bc"
     },
     {
       "source": "asset_library/production/runtime-53462a32fed33834be63422a2fb23c6feec902aa1e25773d866290923fe69041.webp",
@@ -6204,15 +6069,6 @@
       "rgba_sha256": "03f762397937052f4312f7e7472939cd8d172bd48b96b48b5c1a1e5914d98287",
       "original_sha256": "c605f9bcbe28961086420b83128ed9f4d487d6dfc9f358421d2ed573105e3136",
       "encoded_sha256": "b62769841ea2c493750b1f6348a36feb66e3e3ffd59cb4ad33dc82c7736df71f"
-    },
-    {
-      "source": "asset_library/production/runtime-855fa33ca4e90570f1c5f8e1ffe31b9fd589bfe449140b0af2fe378b73b4c745.webp",
-      "target": "res/castle-interior-part-16-16.png",
-      "original_source": "asset_library/production/castle-interior-part-16-16.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "890981f7d54188dfd7870a81a2ae8ef78d9b9f79bb0dfd525df31d0d680f4508",
-      "original_sha256": "d84430b01249e2176f0ec7fedfb185f82f3436d4882cb3851ff61c8af641783d",
-      "encoded_sha256": "1dd1d9c1ff4ba4f6356d3410fcc4b91cb66128e583ab9e85e16bf532aa159e7f"
     },
     {
       "source": "asset_library/production/runtime-7ea6bd9f6daa88de3a527fc93ee7a10573dd85e17d6dbeb61c7e37fdc4b9423c.webp",
@@ -6375,15 +6231,6 @@
       "rgba_sha256": "3eff510b58a0d77f6315668ee6688ebb086916c588a98c055200dcd682c6c781",
       "original_sha256": "0815de77f712f59ddbf6ab800c7e221e1db92fba676a7e3c67254fa466e47d5b",
       "encoded_sha256": "0a3d7b4e167ce74db5c973012360dcedcc78e34da600ce2ca033283596861342"
-    },
-    {
-      "source": "asset_library/production/runtime-8097b7fce2a01852677b26dd909ad9278fb34a7dad7a283eb780bd6f9d2471f3.webp",
-      "target": "res/castle-interior-part-17-18.png",
-      "original_source": "asset_library/production/castle-interior-part-17-18.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "c54ed506f59d450dd39558ef82f2ee5ce34a3370192e02fc1455eef363400c81",
-      "original_sha256": "a8b1b8d723c80aae7ecdfc43fc1a8163039133b8bde72eb6a3902873da47b873",
-      "encoded_sha256": "a68ac34b608012e9382c6a36339a93f1ab11af2e933a4fbed061fb616528f1c1"
     },
     {
       "source": "asset_library/production/runtime-1d3f418f0b1c648c06ca8f27ba4a88c1d742a7921a0e74a32a40ca31408f46fd.webp",
@@ -6555,15 +6402,6 @@
       "rgba_sha256": "91c89a5670c7b5851fa3133bdc9dd138d01fc6dd350781b70c2af4d4eaaff8a6",
       "original_sha256": "f17f2ae6900c8e536c8d851e8b6788725e640f411641c21123f4d69aa06853ea",
       "encoded_sha256": "12255491db58d1f5928fff4f842d006f3b8d6f9204d7547c7096b69eefef97fd"
-    },
-    {
-      "source": "asset_library/production/runtime-9d53a38410141e423c14f6fd17ca93bcae1d5593175b1bc7d04000bfbd88ac3b.webp",
-      "target": "res/castle-interior-part-18-19.png",
-      "original_source": "asset_library/production/castle-interior-part-18-19.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "72f83d51556d369801fa7a35f75b99e5e64dba498e7cc7f862d7c611374bdf33",
-      "original_sha256": "cde8874fa223cf35357c049383e4ab27a2c6a66714d493a5c780a21d1bece35f",
-      "encoded_sha256": "b33175c1865783d2ea0ff874058b5add119cda56d9d7f867a153eb53a14e207a"
     },
     {
       "source": "asset_library/production/runtime-ebf69e6aa2580ca9325298edcf5e15ea71452a9e41b1ac6db0f4e6a760105a07.webp",
@@ -6753,15 +6591,6 @@
       "rgba_sha256": "3d781864e395a9be8d8c23f848fa7f28ba8ac503575b2ee2bfb274cc49d2a399",
       "original_sha256": "f9eaaf2c30bb15b57dbfaf146d729b3987aff4506050c5e46539626a0051476a",
       "encoded_sha256": "10528e2549e58786ad44934171ff3b38051287b4d0eb2b647e294f6488d4fa4e"
-    },
-    {
-      "source": "asset_library/production/runtime-0fca81b4fafe45f617ce611b3288928f3557b9914bd88cdb4603d0ec2a6ab189.webp",
-      "target": "res/castle-interior-part-19-21.png",
-      "original_source": "asset_library/production/castle-interior-part-19-21.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "acad3701420effe01c55b0c6a44ac0158e205a4aa7dcbe1a01e985894d24c325",
-      "original_sha256": "37f8e1dc3e20a1b784b071ded030fff53d66799988ab7548b6aabf16aef8f96e",
-      "encoded_sha256": "98124189251cbc865c7fb26dee79f4a7b8cbc7962bbbd2b88e0c814874101224"
     },
     {
       "source": "asset_library/production/runtime-c1c372dde03863da2245b7020dc28968aa7d35f9788e04e0667c964ab4022857.webp",

@@ -1173,7 +1173,7 @@ std::string  GetResourceName(int type, int idx)
 		break;
 	case RES_IMG:
 	{
-		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[idx-CASTLE_INTERIOR_PART_FIRST_IMG];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
+		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[CastleInteriorParts::PartIndex(idx-CASTLE_INTERIOR_PART_FIRST_IMG)];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
 		if(idx>=PORTRAIT_UI_FIRST_IMG&&idx<=PORTRAIT_UI_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-ui-%02d.png",idx-PORTRAIT_UI_FIRST_IMG);return n;}
 		if(idx>=PORTRAIT_CASTLE_FIRST_IMG&&idx<=PORTRAIT_CASTLE_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-castle-%02d.png",idx-PORTRAIT_CASTLE_FIRST_IMG+1);return n;}
 		if(idx>=PORTRAIT_WHEEL_FIRST_IMG&&idx<=PORTRAIT_WHEEL_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-wheel-%02d.png",idx-PORTRAIT_WHEEL_FIRST_IMG+1);return n;}

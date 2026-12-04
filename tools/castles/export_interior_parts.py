@@ -112,21 +112,24 @@ def export(promote=False):
         for local, row in enumerate(rows[offsets[c]:offsets[c+1]]):
             x0,y0,x1,y1 = row['box']
             header.append(' {' + f'{literal(row["name"])},{c},{local},{x0},{y0},{x1-x0},{y1-y0},' + str(row['kind']=='structure').lower() + f',{row.get("effect",-1)},{row.get("step",0)}' + '},')
-    header += ['};', 'inline int Begin(int c){return Offsets[c<0?0:c>18?18:c];}',
+    header += ['};', f'constexpr int ImageCount={len(rows)-19};',
+               'inline int ImageIndex(int part){return part>=0&&part<Count&&!Parts[part].structure?part-Parts[part].castle:-1;}',
+               'inline int PartIndex(int image){if(image<0||image>=ImageCount)return -1;for(int c=0;c<19;++c)if(image<Offsets[c+1]-c-1)return image+c;return -1;}',
+               'inline int Begin(int c){return Offsets[c<0?0:c>18?18:c];}',
                'inline int End(int c){return Offsets[(c<0?0:c>18?18:c)+1];}',
                'inline int Size(int c){return End(c)-Begin(c);}', '}']
     (ROOT / 'Classes/Data/CastleInteriorParts.h').write_text('\n'.join(header)+'\n', encoding='utf-8')
     (ROOT / 'Classes/CastleInteriorPartNames.inc').write_text(
         '// Generated flat image-name slots, in CastleInteriorParts::Parts order.\n' +
-        ''.join('    '+json.dumps(row['runtime'][:-4])+',\n' for row in rows), encoding='utf-8')
+        ''.join('    '+json.dumps(row['runtime'][:-4])+',\n' for row in rows if row['kind']!='structure'), encoding='utf-8')
     (WORK / 'manifest.json').write_text(json.dumps({'castles':report,'parts':rows}, ensure_ascii=False, indent=2), encoding='utf-8')
     if promote:
         # A changed room layout can retire an earlier export from this family.
-        used = {'res/'+row['runtime'] for row in rows}
+        used = {'res/'+row['runtime'] for row in rows if row['kind']!='structure'}
         catalog['assets'] = [a for a in catalog['assets'] if not a['target'].startswith('res/castle-interior-part-') or a['target'] in used]
         (ROOT / 'content/runtime-assets.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         selected = [{'source': str(WORK / row['runtime']), 'name': row['runtime']}
-                    for row in rows if 'res/' + row['runtime'] not in approved]
+                    for row in rows if row['kind']!='structure' and 'res/' + row['runtime'] not in approved]
         selection = WORK / 'selected-finals.json'
         selection.write_text(json.dumps(selected, indent=2), encoding='utf-8')
         if selected:
@@ -135,6 +138,7 @@ def export(promote=False):
         # Add while old encoding proofs are still valid. Changed existing
         # originals are then re-encoded by the documented optimize step.
         for row in rows:
+            if row['kind']=='structure':continue
             existing = approved.get('res/'+row['runtime'])
             if existing:
                 import shutil

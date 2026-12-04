@@ -22,8 +22,12 @@ def pixels():
         rows = [r for r in manifest['parts'] if r['castle'] == castle['castle']]
         assert sum(r['kind'] == 'structure' for r in rows) == 1
         structure = next(r for r in rows if r['kind'] == 'structure')
-        assembled = Image.open(ROOT / 'Resources/res' / structure['runtime']).convert('RGBA')
+        # Structure exports are authoring-only reconstruction proofs, never runtime assets.
+        assert 'res/'+structure['runtime'] not in catalog
+        assert not (ROOT/'Resources/res'/structure['runtime']).exists()
+        assembled = Image.open(WORK / structure['runtime']).convert('RGBA')
         for row in rows:
+            if row['kind']=='structure':continue
             entry = catalog['res/' + row['runtime']]
             master = Image.open(ROOT / entry.get('original_source', entry['source'])).convert('RGBA')
             runtime = Image.open(ROOT / 'Resources/res' / row['runtime']).convert('RGBA')
@@ -33,13 +37,16 @@ def pixels():
                 assert runtime.tobytes() == original.crop(box).tobytes(), row['runtime']
                 assembled.paste(runtime, box)
         assert assembled.size == original.size and assembled.tobytes() == original.tobytes(), castle['castle']
-    print(f'PASS all 19 source reconstructions and {len(manifest["parts"])} runtime/master RGBA matches', flush=True)
+    print('PASS all 19 source reconstructions and 192 runtime room RGBA matches; structure exports are not bundled', flush=True)
     return manifest
 
 
 def native(exe, height, manifest):
     dest = WORK / f'native-{height}'
     dest.mkdir(exist_ok=True)
+    for old in dest.glob('parts-*.png'):
+        assert old.resolve().is_relative_to(dest.resolve())
+        old.unlink()
     trace, loads, draws = (dest / name for name in ('phases.log','loads.log','draws.log'))
     for path in (trace, loads, draws):
         path.unlink(missing_ok=True)
@@ -81,9 +88,9 @@ def native(exe, height, manifest):
             image.verify()
     assert 'MISSING' not in loads.read_text(encoding='utf-8')
     drawn = draws.read_text(encoding='utf-8')
-    missing = [p['runtime'] for p in manifest['parts'] if 'res/'+p['runtime'] not in drawn]
+    missing = [p['runtime'] for p in manifest['parts'] if p['kind']=='room' and 'res/'+p['runtime'] not in drawn]
     assert not missing, missing
-    print(f'PASS native {height}: {expected_captures} captures and all {len(manifest["parts"])} parts actually drawn', flush=True)
+    print(f'PASS native {height}: {expected_captures} captures and all 192 rooms actually drawn', flush=True)
     return {'height':height,'captures':expected_captures,'all_parts_actually_drawn':True}
 
 

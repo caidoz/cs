@@ -1,0 +1,54 @@
+{
+  "scope": "Windows name order: castle_artillery-attacks.png through castle-native-entrances.png",
+  "removed_count": 19,
+  "removed_runtime_bytes": 8356934,
+  "reason": "Unused structure-only cutouts are not upgrade targets; castle interiors draw their full source scene instead. Room/save identities are unchanged.",
+  "removed": [
+    "res/castle-interior-part-01-01.png",
+    "res/castle-interior-part-02-04.png",
+    "res/castle-interior-part-03-04.png",
+    "res/castle-interior-part-04-05.png",
+    "res/castle-interior-part-05-05.png",
+    "res/castle-interior-part-06-06.png",
+    "res/castle-interior-part-07-08.png",
+    "res/castle-interior-part-08-08.png",
+    "res/castle-interior-part-09-09.png",
+    "res/castle-interior-part-10-10.png",
+    "res/castle-interior-part-11-10.png",
+    "res/castle-interior-part-12-10.png",
+    "res/castle-interior-part-13-12.png",
+    "res/castle-interior-part-14-12.png",
+    "res/castle-interior-part-15-14.png",
+    "res/castle-interior-part-16-16.png",
+    "res/castle-interior-part-17-18.png",
+    "res/castle-interior-part-18-19.png",
+    "res/castle-interior-part-19-21.png"
+  ],
+  "retained_groups": [
+    {
+      "count": 1,
+      "family": "castle_artillery-attacks.png",
+      "used_by": "CastleArtilleryRuntime.inc / stage projectiles and lobby turret debug fire"
+    },
+    {
+      "count": 1,
+      "family": "castle_cannon_v2-atlas.png",
+      "used_by": "Func_Draw.cpp / equipped cannon and castle renderers"
+    },
+    {
+      "count": 10,
+      "family": "castle_four_rooms_v5-rooms-*.png",
+      "used_by": "MergeCastleMist.inc / facility scene rendering"
+    },
+    {
+      "count": 192,
+      "family": "castle-interior-part-*.png (room cutouts)",
+      "used_by": "CastleCompactFacilityMenu.inc and construction completion"
+    },
+    {
+      "count": 1,
+      "family": "castle-native-entrances.png",
+      "used_by": "PortraitLobbyCamp.inc / native boarding doors"
+    }
+  ]
+}

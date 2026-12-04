@@ -217,6 +217,9 @@ static const Part Parts[Count]={
  {u8"\ucc3d\uace0",18,20,601,989,188,104,false,1,12},
  {u8"\uc131 \uad6c\uc870 \u00b7 \uc9c0\ubd95 \u00b7 \uacc4\ub2e8 \u00b7 \ubc30\uad00",18,21,0,0,862,1152,true,-1,0},
 };
+constexpr int ImageCount=192;
+inline int ImageIndex(int part){return part>=0&&part<Count&&!Parts[part].structure?part-Parts[part].castle:-1;}
+inline int PartIndex(int image){if(image<0||image>=ImageCount)return -1;for(int c=0;c<19;++c)if(image<Offsets[c+1]-c-1)return image+c;return -1;}
 inline int Begin(int c){return Offsets[c<0?0:c>18?18:c];}
 inline int End(int c){return Offsets[(c<0?0:c>18?18:c)+1];}
 inline int Size(int c){return End(c)-Begin(c);}

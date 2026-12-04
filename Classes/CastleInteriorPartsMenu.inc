@@ -1,7 +1,8 @@
 // Real cutaway rooms are independent upgrade targets.
 namespace CastleFinal {
 static void InteriorPartImage(int index,int x,int top,int width,int height){
- const int img=CASTLE_INTERIOR_PART_FIRST_IMG+index;
+ const int image=CastleInteriorParts::ImageIndex(index);if(image<0)return;
+ const int img=CASTLE_INTERIOR_PART_FIRST_IMG+image;
  if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  const float z=Min(width/(float)size.width,height/(float)size.height);
