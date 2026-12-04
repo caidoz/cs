@@ -1576,7 +1576,7 @@ void drawEntryChoice(){
     const Box p=entryChoiceBox(0);const float s=DX/640.f;
     const auto yy=[&](int offset){return p.y-(int)(offset*s);};
     DrawUiPopupFrame(p.x,p.y,p.w,p.h);
-    label(lobbyExpeditionMode?u8"기습 준비":u8"약탈 준비",DX/2,yy(20),1.05f,0xFFF0CD);
+    label(lobbyExpeditionMode?u8"기습 준비":u8"전투 준비",DX/2,yy(20),1.05f,0xFFF0CD);
     {const Box c=entryChoiceBox(3);DrawUiPopupClose(c.x,c.y,c.w);}
     Run saved;const int wave=entryResume(&saved)?saved.wave:0;
     char text[128];
@@ -1629,7 +1629,7 @@ void drawEntryChoice(){
         DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
     };
     if(lobbyExpeditionMode)mode(2,u8"기습 출발",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
-    else mode(1,u8"약탈 출격",ICON_EVENT_2SWORD,RaisedButton::Green);
+    else mode(1,u8"전투 시작",ICON_EVENT_2SWORD,RaisedButton::Green);
     if(!message.empty())label(message.c_str(),DX/2,yy(571),.52f,0xFFE0A0);
 }
 //---- 웨이브마다의 체력과 공격 ----
@@ -1670,7 +1670,7 @@ void drawBattleHeaderBackdrop(const Layout& l) {
 void drawWaveHeader(const Layout& l) {
     const float s=l.scale;const Box header={(int)(60*s),DY-(int)(8*s),(int)(410*s),(int)(58*s)};
     MergeTutorialRememberHeader(header.x,header.y,header.w,header.h);
-    char line[80];std::snprintf(line,sizeof(line),u8"약탈 %02d / %02d",run.wave+1,WavesPerStage);
+    char line[80];std::snprintf(line,sizeof(line),u8"웨이브 %02d / %02d",run.wave+1,WavesPerStage);
     label(line,(int)(205*s),header.y-(int)(4*s),.95f,0xFFF3D9);
     portraitGlyph(6,{(int)(337*s),header.y-(int)(3*s),(int)(30*s),(int)(30*s)});
     std::snprintf(line,sizeof(line),"%lld",robin.gold);label(line,(int)(415*s),header.y-(int)(5*s),.65f,0xE7C878);
@@ -2672,7 +2672,7 @@ void showPendingEncounterReward(){
     for(const auto& e:run.pendingRewards){RewardPopup::Entry item;item.type=e.type;item.detail=e.detail;item.grade=e.grade;item.lv=e.lv;item.count=e.count;entries.push_back(item);}
     RewardPopup::drawButton=rewardButton;RewardPopup::onClose=closeEncounterReward;
     RewardPopup::show(u8"전리품",entries,run.pendingTutorial?u8"요새로":u8"계속",-1,-1,run.pendingChest);
-    if(run.pendingTutorial)RewardPopup::summaryNote=u8"첫 약탈 성공! 빼앗은 상자를 열어 보세요";
+    if(run.pendingTutorial)RewardPopup::summaryNote=u8"첫 출정 성공! 빼앗은 상자를 열어 보세요";
 }
 void finishCombatTurn() {
     const int accountBefore=robin.lv;
@@ -2735,7 +2735,7 @@ void finishCombatTurn() {
                 robin.mergeStageCleared=(unsigned char)std::max((int)robin.mergeStageCleared,std::min((int)CastleMenuModel::VisualCount,run.stage));
             AccountLevelGain(AccountLevel::bossExp(std::max(0,run.stage-1)),false);
             PlayMusic(M_CHEER);
-            message=u8"약탈 완료! 전리품을 챙겨 요새로";
+            message=u8"전투 승리! 전리품을 챙겨 요새로";
             if(!review) {
                 int type=ITEM_SWORD+hero.type,lv=1;
                 int detail=StageClearWeaponDetail(type,defeatedStage),grade=GRADE_NORMAL;
@@ -2754,9 +2754,9 @@ void finishCombatTurn() {
                 for(const auto& e:rewards){Run::PendingCard item;item.type=e.type;item.detail=e.detail;item.grade=e.grade;item.lv=e.lv;item.count=e.count;run.pendingRewards.push_back(item);}
                 showPendingEncounterReward();RewardPopup::sourceX=enemyBodyKnown?(float)enemyBodyX:DX*.85f;RewardPopup::sourceY=enemyBodyKnown?(float)enemyBodyY:layout().ground+48*DX/640.f;
             }
-            if(stageClear&&accountBefore<AccountLevel::Max){char note[96];std::snprintf(note,sizeof(note),u8"약탈 EXP +%lld  ·  Lv.%d",std::max(0LL,(long long)robin.exps-accountExpBefore),robin.lv+1);RewardPopup::summaryNote=note;}
+            if(stageClear&&accountBefore<AccountLevel::Max){char note[96];std::snprintf(note,sizeof(note),u8"모험 EXP +%lld  ·  Lv.%d",std::max(0LL,(long long)robin.exps-accountExpBefore),robin.lv+1);RewardPopup::summaryNote=note;}
             else if(stageClear)RewardPopup::summaryNote=u8"성주 최고 레벨 달성";
-            else if(lessonKill)RewardPopup::summaryNote=u8"첫 약탈 성공! 빼앗은 상자를 열어 보세요";
+            else if(lessonKill)RewardPopup::summaryNote=u8"첫 출정 성공! 빼앗은 상자를 열어 보세요";
             // The payout and removal of the completed run share one save snapshot.
             if(stageClear){robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;SaveGame();}
         }

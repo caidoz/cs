@@ -49,10 +49,10 @@ static void words(const char** title,const char** text){
  case Camp:*title=u8"세바스찬";*text=u8"성주님, 앞쪽에 보급대가 있습니다.\n잠시 쉬었다가 털고 가시지요.";break;
  case CampReply:*title=u8"모닥불 곁에서";*text=u8"마왕군의 창고는 가득하답니다.\n저희 요새에 조금 옮겨 담으시지요.";break;
  case Warning:*title=u8"오늘 밤의 표적";*text=u8"보급대를 지키는 경비병입니다.\n상자부터 확보하시지요, 성주님.";break;
- case AfterBattle:*title=u8"첫 약탈의 수확";*text=u8"제법 챙기셨습니다, 성주님.\n전리품으로 요새를 손보시지요.";break;
+ case AfterBattle:*title=u8"첫 출정의 수확";*text=u8"제법 챙기셨습니다, 성주님.\n전리품으로 요새를 손보시지요.";break;
  case Equipment:case EquipmentCard:*title=u8"장비 확인";*text=u8"장비 메뉴에서 새 장갑을\n선택해 주십시오.";break;
  case Equip:*title=u8"직접 장착";*text=u8"「장착하기」를 눌러 주십시오.\n장비 능력이 전투에 반영됩니다.";break;
- case Castle:case CastlePart:*title=u8"달리는 약탈 요새";*text=u8"성 메뉴의 첫 방을 강화하십시오.\n빼앗은 골드와 재료를 쓰십시오.";break;
+ case Castle:case CastlePart:*title=u8"달리는 성";*text=u8"성 메뉴의 첫 방을 강화하십시오.\n빼앗은 골드와 재료를 쓰십시오.";break;
  case CastleConfirm:*title=CastleConstructionBusy()?u8"첫 공사가 진행 중입니다":u8"강화 확정";*text=CastleConstructionBusy()?u8"완공되면 방의 효과가 높아집니다.\n잠시만 기다려 주십시오, 성주님.":u8"비용과 변화를 확인하신 뒤\n「강화 확정」을 눌러 주십시오.";break;
  case Shop:case FreeChest:*title=u8"매일의 무료 보급";*text=u8"「무료 열기」를 눌러 주십시오.\n하루 한 번, 광고 없이 받습니다.";break;
  default:*title=u8"다음 역을 향해";*text=u8"준비가 되셨습니다, 성주님.\n다음 보급대로 출발하시지요.";break;

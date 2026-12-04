@@ -10,7 +10,7 @@ static void DrawAccountLevelMenu(){
  DrawMenuBackButton((int)(12*s),top-(int)(4*s),TOUCH_FUNC_POPUP_CLOSE);
  int y=top-(int)(82*s);char value[160];
  std::snprintf(value,sizeof(value),"Lv.%d",level+1);text(value,y,1.5f,0xF2D17C);
- text(u8"약탈과 토벌로 쌓은 성장 기록",y-(int)(51*s),.65f,0x90ACB3);
+ text(u8"모험과 토벌로 쌓은 성장 기록",y-(int)(51*s),.65f,0x90ACB3);
  y-=(int)(95*s);
  const long long required=maximum?1:AccountLevel::next(level)-AccountLevel::floor(level);
  const long long current=maximum?1:AccountLevel::progress(level,robin.exps);

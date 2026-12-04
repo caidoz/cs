@@ -446,7 +446,7 @@ void drawResult(){
     static const char* labels[1]={u8"요새로"};static const int fills[1]={0x196345};
     char body[96];std::snprintf(body,sizeof(body),run.lost?"%d턴 만에 성에서 밀려났습니다.":u8"%d턴 만에 경쟁 요새를 함락시켰습니다.",turnNo);
     ResetRectPoint();
-    DrawUiDialog(run.lost?"패배":u8"공성 약탈 성공!",body,"연습 상대 · 보상은 없습니다.",1,labels,nullptr,fills,nullptr);
+    DrawUiDialog(run.lost?"패배":u8"공성전 승리!",body,"연습 상대 · 보상은 없습니다.",1,labels,nullptr,fills,nullptr);
 }
 //결과 창이 떠 있는 동안의 입력은 전부 여기서 받는다.
 bool resultTouch(int touchPhase,int id,float x,float y){

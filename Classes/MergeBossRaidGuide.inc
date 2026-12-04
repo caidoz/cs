@@ -33,7 +33,7 @@ void drawGuide(){
         break;}
     case 4:lit[0]=listBox();title=u8"보유 목록";text=u8"구입한 카드는 밝게 표시됩니다.\n위아래로 밀어 확인하십시오.";break;
     case 5:lit[0]=rerollBox();title=u8"다시 돌리기";text=u8"동전을 내시면\n상품을 바꾸실 수 있습니다.";break;
-    default:lit[0]={(int)(8*s),DY-(int)(120*s),DX-(int)(16*s),DY-(int)(120*s)-ground};title=u8"약탈 출격";text=u8"이제 전투가 계속 진행됩니다.\n성을 지키며 보스를 처치하십시오.";break;
+    default:lit[0]={(int)(8*s),DY-(int)(120*s),DX-(int)(16*s),DY-(int)(120*s)-ground};title=u8"전투 시작";text=u8"이제 전투가 계속 진행됩니다.\n성을 지키며 보스를 처치하십시오.";break;
     }
     guide.draw(lit,count,title,text,observe,hand);
 }

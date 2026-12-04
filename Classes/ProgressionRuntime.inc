@@ -12,7 +12,7 @@ int view=-1;std::string notice;Progression::AdSession ad;
 int monthlyCatalogOffset=0;
 int catalogReturnY=0,catalogReturnLimit=0;
 constexpr int SupplyHeight=388;
-const char* passNames[]={u8"약탈 돌파 패스",u8"약탈단 모집 패스",u8"보복 토벌 패스"};
+const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보복 토벌 패스"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
 const char* price(int product){const char* live=IapPriceText(product);return live&&live[0]?live:IapPlannedKrwPrice(product);}
 void text(const char* t,int x,int top,int w,float z=.55f,int color=0xF2EBD8){SetFontColor(color);FittedTextStrSolid(t,x,top,w,40,z,CENTER,false);}
