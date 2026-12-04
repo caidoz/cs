@@ -171,7 +171,7 @@ void drawPortraitTopbar(){
   DrawUiOutlinedText(n,(int)(left[i]*s),top,(int)(width[i]*s),h,24);
  }
  const int xs[4]={12,144,302,406},ws[4]={128,156,100,154};
- const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_RAINBOW_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
+ const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
  for(int i=0;i<4;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
 }
 

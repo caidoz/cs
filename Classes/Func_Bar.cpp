@@ -467,7 +467,7 @@ void BarDraw(BAR* barP, float zoom)
 		StarBarDraw(count, barP->icon + (barP->iconFrame > 0 ? barP->aniFrame % barP->iconFrame : 0), xOffset + barP->x, barP->y, false, zoom, true);
 		SetRectPoint(xOffset + barP->x + (float)(GOLDBARWIDTH - 10 * _2X - 48) * zoom,
 			barP->y - 10.0f * zoom, 40.0f * zoom, 40.0f * zoom,
-			TOUCH_FUNC_GOTO_RAINBOW_IAP);
+			TOUCH_FUNC_GOTO_GEM_IAP);
 
 		if (barP->addView)
 			DrawNum2AutoSpaceing(barP->addViewSum, xOffset + barP->x + (float)(GOLDBARWIDTH - 4 * _2X) * zoom, barP->y - (float)GOLDBARHEIGHT * zoom - (float)(1 * _2X) * zoom, RIGHT, false, barP->addViewSum >= 0 ? PLUS : MINUS, GOLDBARWIDTH, true, 0.3f * zoom, false, true);

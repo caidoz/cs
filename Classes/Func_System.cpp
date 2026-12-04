@@ -638,7 +638,7 @@ void InitBar(int type)
 		bar[BAR_HAMMER].zoom = BAR_HAMMER_ZOOM;
 		break;
 	case BAR_SHIELD:
-		//상단의 방패/PVP 방어 바 자리를 레인보우 코인 바에 넘긴다.
+		//The old shield bar is not displayed in the current resource header.
 		bar[BAR_SHIELD].active = false;
 		bar[BAR_SHIELD].type = BAR_SHIELD;
 

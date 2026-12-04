@@ -3452,12 +3452,8 @@ const char* const textId[] = {
 
 	"shop_banner_gold",
 	"shop_banner_heart",
-	"shop_banner_cash",
 	"shop_banner_box",
 	"shop_card_box",
-	"shop_cash_coin",
-	"shop_cash_icon",
-	"shop_cash_piles",
 	"shop_pass_art",
 	"gacha-castle-reactor",
 	"bg0_ground",

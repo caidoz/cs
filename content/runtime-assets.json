@@ -9869,13 +9869,13 @@
       "encoded_sha256": "458333c9cd5faeb1a91490d702a5e71d6eb3223316856154da72149bde012af9"
     },
     {
-      "source": "asset_library/production/runtime-9b579af4b1e619b2bd62ab87d64bb7a5dfcf0f1a9f7031fb2c343e11fb040bf7.webp",
+      "source": "asset_library/production/runtime-5b38ff66881213428576fbf552a17cbcd21ceaf2c7b317cfbb2f4d9a46092224.webp",
       "target": "res/i7.png",
       "original_source": "asset_library/reference/Resources/res/i7.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "2fe2df55ceda3ec8b7d9f18346f3d8e78e4736799601a9ac0e8a399fdfbc4b0b",
-      "original_sha256": "49eb21e5261b03a7a42262bbad8ba9177d7f56a4f38183b9ba5838e0b2224f84",
-      "encoded_sha256": "5d7524d35359fc156e137fcd425c0b7bc9deb6ca553fb2d269d16f49104e7206"
+      "rgba_sha256": "e0aa012e45fb03aec84e71db04c4ba8a592d8458c91fcfbc64ba5b954923680f",
+      "original_sha256": "bb2e831e2a1a9805ae131f9c3ae03f9196132bbd848e78434dbb335a2451c41e",
+      "encoded_sha256": "32ba11b580051f3d76270b28c2fd8986e0bc972b0a3b77c185c3192960cc0a61"
     },
     {
       "source": "asset_library/production/ios-bgm-battle-rails-of-courage.m4a",
@@ -14233,15 +14233,6 @@
       "rgba_sha256": "6dd0702017970338c3f72b6189b6dc7b7f29f98fa7eb5c33ed2d88f0717dd614",
       "original_sha256": "9d3eedaf56b3ba0923fbe5715a17bae67fe5e50f833429d91f78bac27f619de3",
       "encoded_sha256": "80bb84a962324f197940a9d1571118a68ffee7b88d8d20c0997c7736f3be9d5a"
-    },
-    {
-      "source": "asset_library/production/runtime-558b35d1ea8aa2b72a9ddd518013fd2842135c30c8ede6fc9c55333d92a0bf2f.webp",
-      "target": "res/shop_cash_piles.png",
-      "original_source": "asset_library/reference/Resources/res/shop_cash_piles.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "8886c14f5952e48e391b829b9a77f84a55391e0c040403fb3e08a8db6dbab8e9",
-      "original_sha256": "1a1887cfce8e934662238a71dd062038a630d2f7e1af4769a4224dd9b7e7b2c8",
-      "encoded_sha256": "ea759d961b2c933d5834e55130af51605264eccee63dd7ee0c81bd21f4d7c6eb"
     },
     {
       "source": "asset_library/production/runtime-dccf56d7f75c2aa5cd567dd2dffc0599d46d161a432165c382297ed5a5ea32cf.webp",

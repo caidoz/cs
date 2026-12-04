@@ -2202,9 +2202,9 @@ void DrawCombatPower(long long pow, int icon, int x, int y, int alpha, float zoo
 
 }
 
-void StarBarDraw(long long pow, int icon, int x, int y, int alpha, float zoom, bool rainbowShop)
+void StarBarDraw(long long pow, int icon, int x, int y, int alpha, float zoom, bool premiumBar)
 {
-	if (!rainbowShop) {
+	if (!premiumBar) {
 		DrawRoundBar(x, y, 1.0f, ROUNDBAR_SMALL, BARCOLOR_PURPLE,
 			alpha, 0.5f * zoom);
 		DrawIcon(icon, x + (float)(5 * _2X) * zoom,
@@ -2231,7 +2231,6 @@ void StarBarDraw(long long pow, int icon, int x, int y, int alpha, float zoom, b
 		false, false, false, false, alpha == false ? false : alpha,
 		zx, zy, sprite[UI_NEW_IMG], UI_NEW_IMG);
 
-	//i7.png의 빈 하단 영역에 넣은 64x64 레인보우 코인 10프레임.
 	//캐시는 다이아다. 전에는 그림 장의 코인 칸(0,198)을 좌표로 찍어서
 	//아이콘 표를 고쳐도 여기는 안 바뀌었다.
 	DrawIcon(ITEM_PREMIUM_DIAMOND_ICON,
@@ -2251,7 +2250,7 @@ void StarBarDraw(long long pow, int icon, int x, int y, int alpha, float zoom, b
 #endif
 	float plusX = x + (wide - 48.0f) * zoom;
 	float plusY = y - 11.0f * zoom;
-	float press = GetButtonScale(TOUCH_FUNC_GOTO_RAINBOW_IAP,
+	float press = GetButtonScale(TOUCH_FUNC_GOTO_GEM_IAP,
 		plusX, plusY, 40.0f * zoom, 40.0f * zoom);
 	float size = 40.0f * zoom * press;
 	DrawImage(64, 64, 521, 640,
@@ -6748,7 +6747,6 @@ void CollectionDetailListDraw(int x, int y, int collectionIdx, float zoom)
 enum {
 	SHOPTAB_GOLD = 0,		//골드 재화 6종
 	SHOPTAB_HEART,			//하트 재화 6종
-	SHOPTAB_CASH,			//무지개 캐시 코인 6종
 	SHOPTAB_BOX,			//상자 : 코인으로 산다
 	SHOPTAB_PASS,			//스페셜 패스 상품
 	TOTALSHOPTAB,
@@ -6766,13 +6764,6 @@ static const char* ShopProductName(int product)
 {
 	static const char* gemName[]={"다이아 110","다이아 220","다이아 600","다이아 2,500","다이아 6,500","다이아 14,000"};
 	if(product>=IAP_COIN_01&&product<=IAP_COIN_06)return gemName[product-IAP_COIN_01];
-	static const char* rainbowName[6] = {
-		"레인보우 코인 60", "레인보우 코인 180", "레인보우 코인 600",
-		"레인보우 코인 1,500", "레인보우 코인 3,500", "레인보우 코인 8,000"
-	};
-
-	if (product >= IAP_CASH_01 && product <= IAP_CASH_06)
-		return rainbowName[product - IAP_CASH_01];
 	return IapProductName(product);
 }
 
@@ -6864,6 +6855,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 {
 	bool isBox = itemType == ITEM_BOX;
 	int product = detail;
+	if(!isBox&&product>=IAP_CASH_01&&product<=IAP_CASH_06)return;
 	if ((!isBox && (product < 0 || product >= TOTALIAPPRODUCT))
 		|| (isBox && (detail < BOX_PAID0 || detail > BOX_PAID5)))
 		return;
@@ -6918,13 +6910,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 			false, false, false, false, false, artSize / 448.0f * sCdU,
 			sprite[HEART_0_IMG + variant], HEART_0_IMG + variant);
 	}
-	else if (product >= IAP_CASH_01 && product <= IAP_CASH_06) {
-		int variant = product - IAP_CASH_01;
-		DrawImage(512, 512, (variant % 3) * 512, (variant / 3) * 512,
-			Loc(artX), LocY(artY), false, false, false, false, false,
-			artSize / 512.0f * sCdU,
-			sprite[SHOP_CASH_PILES_IMG], SHOP_CASH_PILES_IMG);
-	}
+
 	else {
 		int pass = product - IAP_PASS_HEART;
 		const int passCell = 627; //shop_pass_art.png는 1254x1254, 2x2 시트다.
@@ -6961,7 +6947,6 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 	else {
 		static const long long coinAmount[6] = { 110, 220, 600, 2500, 6500, 14000 };
 		static const long long heartAmount[6] = { 100, 300, 1000, 5000, 15000, 50000 };
-		static const long long cashAmount[6] = { 60, 180, 600, 1500, 3500, 8000 };
 		long long amount = 0;
 		if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 			amount = coinAmount[product - IAP_COIN_01];
@@ -6970,18 +6955,8 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 			amount = heartAmount[product - IAP_HEART_01];
 			DrawIcon(ICON_HEART, Loc(310.0f), LocY(935.0f), 2.0f * sCdU, false, false, true, 1);
 		}
-		else if (product >= IAP_CASH_01 && product <= IAP_CASH_06) {
-			amount = cashAmount[product - IAP_CASH_01];
-			//결제 확인 화면의 캐시 그림도 다이아다. 돌아가던 열 칸짜리
-			//애니메이션은 코인 그림의 것이라 같이 걷는다.
-			DrawIcon(ITEM_PREMIUM_DIAMOND_ICON, (int)Loc(310.0f), (int)LocY(935.0f),
-				64.0f * sCdU / ITEMICONSIZE, false, false, false, true);
-		}
 		if(product>=IAP_COIN_01&&product<=IAP_COIN_06){char value[80];sprintf(value,"보석 %lld",amount);CdText(value,CD_DESIGNW/2.0f,945.0f,2.0f,CENTER,COLOR_WHITE);}
-		else if (amount) {
-			sprintf(tempStr, "%lld", amount);
-			CdText(tempStr, 435.0f, 955.0f, 2.15f, LEFT, COLOR_WHITE);
-		}
+		else if(amount){sprintf(tempStr,"%lld",amount);CdText(tempStr,435.0f,955.0f,2.15f,LEFT,COLOR_WHITE);}
 	}
 	if (isBox) {
 		long long boxPrice = GetBoxPrice(detail, GRADE_NORMAL);
@@ -7064,6 +7039,7 @@ void GachaRatesDraw(int boxDetail){
 //터치를 안 건다. 눌리는데 아무 일도 안 일어나는 것이 제일 나쁘다.
 static void ShopCard(int product, float x, float y, float w, float h, float zoom)
 {
+	if(product>=IAP_CASH_01&&product<=IAP_CASH_06)return;
 	const char* name = ShopProductName(product);
 	bool storeReady = false;
 	const char* price = ShopPriceText(product, &storeReady);
@@ -7077,10 +7053,8 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 	int cardColor = 0x142E43;
 	if (product >= IAP_HEART_01 && product <= IAP_HEART_06)
 		cardColor = 0x263245;
-	else if (product >= IAP_CASH_01 && product <= IAP_CASH_06)
-		cardColor = 0x272B4B;
+
 	const int artImg=product>=IAP_HEART_01&&product<=IAP_HEART_06?HEART_0_IMG+product-IAP_HEART_01:
-		product>=IAP_CASH_01&&product<=IAP_CASH_06?SHOP_CASH_PILES_IMG:
 		product>=IAP_COIN_01&&product<=IAP_COIN_06?SHOP_GEM_BUNDLE_FIRST_IMG+product-IAP_COIN_01:SHOP_PASS_ART_IMG;
 	if(!sprite[artImg])LoadImg(artImg);
 	DrawMenuReferencePanel((int)x,(int)y,(int)w,(int)h,0,cardColor,0xD9B775);
@@ -7104,14 +7078,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 			false, false, false, false, false, artSize / 448.0f,
 			sprite[HEART_0_IMG + variant], HEART_0_IMG + variant);
 	}
-	else if (product >= IAP_CASH_01 && product <= IAP_CASH_06) {
-		int variant = product - IAP_CASH_01;
-		int sx = (variant % 3) * 512;
-		int sy = (variant / 3) * 512;
-		DrawImage(512, 512, sx, sy, artX, artY,
-			false, false, false, false, false, artSize / 512.0f,
-			sprite[SHOP_CASH_PILES_IMG], SHOP_CASH_PILES_IMG);
-	}
+
 	else if (product >= IAP_PASS_HEART && product <= IAP_INVEN_20) {
 		int pass = product - IAP_PASS_HEART;
 		const int passCell = 627;
@@ -7216,6 +7183,6 @@ void RetroUiReviewMenuDraw(int v){
  if(v==9){menuItem=20;DrawLobbyEquipmentDetail(&robin.inven[20]);}
  if(v==10)TreasurePurchaseDraw(BOX_PAID0);
  if(v==11){castleBrowse=robin.castle;castleModal=4;castleUpgradeIsRoom=true;castleUpgradePart=0;castleUpgradeLevel=0;castleUpgradePrice=CastleMenuModel::ActualRoomCost(robin.castle,0);CastleMenuNewDraw();castleModal=0;}
- if(v==12)IapConfirmDraw(ITEM_GOLD,IAP_CASH_01,DX/2,DY/2,1);
+ if(v==12)IapConfirmDraw(ITEM_GOLD,IAP_COIN_01,DX/2,DY/2,1);
  if(v==13){static const char* labels[]={u8"취소",u8"확인"};DrawUiDialog(u8"확인",u8"공통 고정 크기와 픽셀 테두리",u8"모서리 · 선 두께 · 여백을 같은 기준으로 유지합니다.",2,labels,nullptr,nullptr,nullptr);}
 }

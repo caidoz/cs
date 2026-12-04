@@ -1628,7 +1628,6 @@ inline bool RuntimeImageApproved(const std::string& name) {
   "res/sfx-victory.ogg",
   "res/shadow.png",
   "res/shine.png",
-  "res/shop_cash_piles.png",
   "res/shop_gems_v1-tier-01.png",
   "res/shop_gems_v1-tier-02.png",
   "res/shop_gems_v1-tier-03.png",

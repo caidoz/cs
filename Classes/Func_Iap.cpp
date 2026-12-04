@@ -438,6 +438,8 @@ bool IapCanPurchase(int product)
 	// Both mobile adapter and production receipt verifier are currently placeholders.
 	// Existing pending journals still recover through IapUpdate; only new sales stop.
 	if(product<0||product>=TOTALIAPPRODUCT||product==IAP_INVEN_20||product==IAP_PASS_HEART||product==IAP_PASS_GROWTH)return false;
+	// Retired product numbers remain receipt-journal compatible; never sell them.
+	if(product>=IAP_CASH_01&&product<=IAP_CASH_06)return false;
 	if(product==IAP_STARTER&&robin.progression[29])return false;
 	if(product>=IAP_ADV_PASS&&product<=IAP_BOSS_PASS&&(!SeasonPass::id(MC_knlCurrentTimeStamp())||SeasonPass::owned(robin.progressionOwned[product-IAP_ADV_PASS],MC_knlCurrentTimeStamp())))return false;
 	return SHOP_STORE_CONNECTED&&SHOP_RECEIPTS_VERIFIED&&IapPriceText(product)[0]!=0;

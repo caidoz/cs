@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-04): the rainbow coin is retired. Do not restore its atlas frames, shop illustrations, image IDs, or purchase/draw routes. Premium currency uses the canonical blue diamond; historical IAP slot numbers remain only for receipt compatibility and cannot be sold.
+
 - User direction (2026-12-04, clarified): simple decision dialogs use a fixed logical height based on the space between the resource bar and bottom main navigation on a 1:1.33 screen. On taller phones (including 1:2.2), keep that height and center within the same safe area; never stretch the dialog vertically. Use RetroUi::Dialog for this shared rule.
 
 - User direction (2026-12-03): never shrink reward icons or quantities as reward types increase. Pass rewards use fixed 94 x 94 tiles, two columns per lane; grow each tier vertically and scroll for additional rewards. Free and premium lanes share the same tile size and tier height.

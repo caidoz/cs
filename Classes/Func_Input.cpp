@@ -1404,8 +1404,8 @@ void PlayKey(int obj)
 			break;
 		case AVK_GOTO_GOLD_IAP:
 		case AVK_GOTO_ENERGY_IAP:
-		case AVK_GOTO_RAINBOW_IAP:
-			ShopJumpToIapSection(systemKey == AVK_GOTO_ENERGY_IAP ? SHOPSEC_HEART : systemKey == AVK_GOTO_GOLD_IAP ? SHOPSEC_GOLD : SHOPSEC_CASH);
+		case AVK_GOTO_GEM_IAP:
+			ShopJumpToIapSection(systemKey == AVK_GOTO_ENERGY_IAP ? SHOPSEC_HEART : systemKey == AVK_GOTO_GOLD_IAP ? SHOPSEC_GOLD : SHOPSEC_GEMS);
 			curMenuBack = curMenu;
 			curMenu = MENU_SHOP;
 			menuDepth = 0;
@@ -3926,8 +3926,8 @@ void touchFunc(int func)
 		case TOUCH_FUNC_GOTO_ENERGY_IAP:
 			systemKey = AVK_GOTO_ENERGY_IAP;
 			break;
-		case TOUCH_FUNC_GOTO_RAINBOW_IAP:
-			systemKey = AVK_GOTO_RAINBOW_IAP;
+		case TOUCH_FUNC_GOTO_GEM_IAP:
+			systemKey = AVK_GOTO_GEM_IAP;
 			break;
 		case TOUCH_FUNC_DAILYQUEST:
 			systemKey = AVK_DAILYQUEST;

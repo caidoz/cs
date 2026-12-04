@@ -40,7 +40,7 @@ bool reviewOriginalTopbar(){
   int level=0,gold=0,cash=0,energy=0,settings=0;bool collect=false;
   for(int i=0;i<touchIndex;++i)if(touchRect[i][1]>=DY-LOBBY_BAR_H){const int c=touchRect[i][4];
    level+=c==TOUCH_FUNC_POPUP_LVUPREWARD;gold+=c==TOUCH_FUNC_GOTO_GOLD_IAP;
-   cash+=c==TOUCH_FUNC_GOTO_RAINBOW_IAP;energy+=c==TOUCH_FUNC_GOTO_ENERGY_IAP;settings+=c==TOUCH_FUNC_SETTING;collect|=c==TOUCH_FUNC_CASTLE_INCOME;
+   cash+=c==TOUCH_FUNC_GOTO_GEM_IAP;energy+=c==TOUCH_FUNC_GOTO_ENERGY_IAP;settings+=c==TOUCH_FUNC_SETTING;collect|=c==TOUCH_FUNC_CASTLE_INCOME;
   }
   reviewTrace(level==1&&gold==1&&cash==1&&energy==1&&settings==1&&!collect?
    "PASS original level gold diamond energy strip with native settings and no collect button":"FAIL original topbar touch targets");

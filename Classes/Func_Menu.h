@@ -102,7 +102,7 @@ enum {
 	SHOPSEC_CASTLE = 0,
 	SHOPSEC_GOLD,
 	SHOPSEC_HEART,
-	SHOPSEC_CASH,
+	SHOPSEC_GEMS,
 	SHOPSEC_BOX,
 	SHOPSEC_PASS,
 	TOTALSHOPSEC,
@@ -135,7 +135,7 @@ void ItemOptionCompareDraw(ITEM * it1, ITEM * it2, int x, int y, float zoom);
 void ItemOptionDraw(ITEM * it, int x, int y, float zoom, bool equipped);
 void EquipInfoDraw(ITEM * it, int x, int y, int itemType, int itemDetail, int itemGrade, int depth, int menuX, float zoom);
 void DrawCombatPower(long long pow, int icon, int x, int y, int alpha, float zoom);
-void StarBarDraw(long long pow, int icon, int x, int y, int alpha, float zoom, bool rainbowShop = false);
+void StarBarDraw(long long pow, int icon, int x, int y, int alpha, float zoom, bool premiumBar = false);
 void IapConfirmDraw(int itemType, int detail, int x, int y, float zoom);
 void GachaRatesDraw(int boxDetail);
 void GachaRatesScrollOpen();
