@@ -1,4 +1,5 @@
 #pragma once
+int ChestImageId(int detail);
 bool CollectCastleSupply();
 void DrawFormationGridPreview(int columns,int x,int top,int width,int height);
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame=true,bool animatedBorder=true);

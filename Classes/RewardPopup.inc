@@ -131,7 +131,7 @@ inline void draw(){
   float base=sourceY+(restingBase-sourceY)*q+std::sin(t*3.14159265f)*52*s;
   if(age>=DropFrames&&age<DropFrames+14)base+=std::sin((age-DropFrames)/14.f*3.14159265f)*7*s;
   const float size=(60+164*easeOut(t))*s;
-  const int img=BOX0_IMG+chestDetail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
+  const int img=ChestImageId(chestDetail);if(!sprite[img])LoadImg(img);
   if(age==DropFrames)PlayMusic(M_BUTTON);
   if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
   SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));

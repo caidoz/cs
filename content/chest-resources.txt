@@ -1,0 +1,20 @@
+상자 리소스 분류
+
+box0.png ~ box18.png: 기존 맵의 성별 상자 19종 (BOX_CASTLE0 ~ BOX_CASTLE18)
+box19.png ~ box26.png: 전투 보상 상자 8종 (BOX_REWARD0 ~ BOX_REWARD7)
+box27.png ~ box32.png: 상점 상자 6종 (BOX_PAID0 ~ BOX_PAID5)
+상점 순서: 브론즈 / 실버 / 크리스탈 / 아케인 / 로열 / 레전드.
+일일 무료 브론즈 상자도 box27.png를 공유한다.
+
+총 33종이며, 각 파일은 1024x512의 닫힘/열림 2개 포즈를 포함한다.
+33개 파일은 모두 RGBA 그림이 서로 다르다. 숫자는 등급 순서가 아니다.
+BOX_INGAME은 상자 아이템의 예약 값 0이며 별도의 box33.png가 필요하지 않다.
+기존 아이템·보상·맵 식별자를 보존하기 위해 파일을 재번호화하거나 합치지 않는다.
+
+이미지 조회는 ChestImageId(detail), 범위 정의는 Classes/Data/ChestCatalog.h를 사용한다.
+열린 뚜껑의 경계는 기존 ChestAtlasFrames::Seam 및 DrawChestAtlasFrame을 사용한다.
+실제 보상 확률과 내용은 상자 이미지가 아니라 기존 전투/상점 보상 테이블에서 결정한다.
+
+검사 및 전체 미리보기: python tools/assets/audit_chests.py
+개별 용도표: content/chest-resources.json
+전체 미리보기: asset_library/work/chest-catalog/contact-sheet.png

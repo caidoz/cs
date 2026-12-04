@@ -61,7 +61,7 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
  else {
   UiAction::Icon art;art.tag=GetItemIcon(type,detail,grade);
   if(type==ITEM_BOX){art.tag=detail;art.paint=[](int px,int py,int n,int tier){
-   const int img=BOX0_IMG+BOX_PAID0+tier-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
+   const int img=ChestImageId(BOX_PAID0+tier);if(!sprite[img])LoadImg(img);
    if(sprite[img])DrawChestAtlasFrame(img,false,px,py,false,n/512.f);
   };}else art.paint=[](int px,int py,int n,int icon){DrawIcon(icon,px,py,n/(float)ITEMICONSIZE,0,false,false,true);};
   DrawUiOutlinedIcon(art,left,iy,size,true);

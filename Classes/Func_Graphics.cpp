@@ -1,4 +1,5 @@
 #include "Core.h"
+#include "Data/ChestCatalog.h"
 #include <chrono>
 #include "TitleLobbyMotion.h"
 #include "AccountLevelModel.h"
@@ -7175,8 +7176,9 @@ void DrawChestAtlasFrame(int image,bool opened,int x,int top,bool mirrored,float
  const float shift=opened?(mirrored?0.f:(seam-512)*zoom):(mirrored?(512-seam)*zoom:0.f);
  DrawImageScale(w,512,sx,0,x+(int)std::round(shift),top,mirrored,0,0,0,0,zoom,zoom,sprite[image],image);
 }
+int ChestImageId(int detail){const int index=ChestCatalog::ImageIndex(detail);return index>=0?BOX0_IMG+index:-1;}
 void DrawCastleBoxXY(int index,bool opened,int dirX,int x,int y,int color,float zoom){
- const int img=BOX0_IMG+index-BOX_CASTLE0;
+ const int img=ChestImageId(index);if(img<0)return;
  SetAlpha(32-Abs(frame/2%32-16));SetColor(color);
  for(int i=0;i<4;++i)DrawChestAtlasFrame(img,opened,x+solidPosition[i*2]*3,y+solidPosition[i*2+1]*3,1-dirX,zoom);
  SetAlpha(32);SetColor(false);DrawChestAtlasFrame(img,opened,x,y,1-dirX,zoom);

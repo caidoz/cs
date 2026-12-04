@@ -1,0 +1,309 @@
+{
+  "total": 33,
+  "groups": {
+    "castle": 19,
+    "battle": 8,
+    "shop": 6
+  },
+  "unique_artwork": 33,
+  "runtime_bytes": 11154514,
+  "entries": [
+    {
+      "file": "res/box0.png",
+      "index": 0,
+      "item_detail": 1,
+      "constant": "BOX_CASTLE0",
+      "group": "castle",
+      "name": "성별 상자 1",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box1.png",
+      "index": 1,
+      "item_detail": 2,
+      "constant": "BOX_CASTLE1",
+      "group": "castle",
+      "name": "성별 상자 2",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box2.png",
+      "index": 2,
+      "item_detail": 3,
+      "constant": "BOX_CASTLE2",
+      "group": "castle",
+      "name": "성별 상자 3",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box3.png",
+      "index": 3,
+      "item_detail": 4,
+      "constant": "BOX_CASTLE3",
+      "group": "castle",
+      "name": "성별 상자 4",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box4.png",
+      "index": 4,
+      "item_detail": 5,
+      "constant": "BOX_CASTLE4",
+      "group": "castle",
+      "name": "성별 상자 5",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box5.png",
+      "index": 5,
+      "item_detail": 6,
+      "constant": "BOX_CASTLE5",
+      "group": "castle",
+      "name": "성별 상자 6",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box6.png",
+      "index": 6,
+      "item_detail": 7,
+      "constant": "BOX_CASTLE6",
+      "group": "castle",
+      "name": "성별 상자 7",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box7.png",
+      "index": 7,
+      "item_detail": 8,
+      "constant": "BOX_CASTLE7",
+      "group": "castle",
+      "name": "성별 상자 8",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box8.png",
+      "index": 8,
+      "item_detail": 9,
+      "constant": "BOX_CASTLE8",
+      "group": "castle",
+      "name": "성별 상자 9",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box9.png",
+      "index": 9,
+      "item_detail": 10,
+      "constant": "BOX_CASTLE9",
+      "group": "castle",
+      "name": "성별 상자 10",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box10.png",
+      "index": 10,
+      "item_detail": 11,
+      "constant": "BOX_CASTLE10",
+      "group": "castle",
+      "name": "성별 상자 11",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box11.png",
+      "index": 11,
+      "item_detail": 12,
+      "constant": "BOX_CASTLE11",
+      "group": "castle",
+      "name": "성별 상자 12",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box12.png",
+      "index": 12,
+      "item_detail": 13,
+      "constant": "BOX_CASTLE12",
+      "group": "castle",
+      "name": "성별 상자 13",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box13.png",
+      "index": 13,
+      "item_detail": 14,
+      "constant": "BOX_CASTLE13",
+      "group": "castle",
+      "name": "성별 상자 14",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box14.png",
+      "index": 14,
+      "item_detail": 15,
+      "constant": "BOX_CASTLE14",
+      "group": "castle",
+      "name": "성별 상자 15",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box15.png",
+      "index": 15,
+      "item_detail": 16,
+      "constant": "BOX_CASTLE15",
+      "group": "castle",
+      "name": "성별 상자 16",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box16.png",
+      "index": 16,
+      "item_detail": 17,
+      "constant": "BOX_CASTLE16",
+      "group": "castle",
+      "name": "성별 상자 17",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box17.png",
+      "index": 17,
+      "item_detail": 18,
+      "constant": "BOX_CASTLE17",
+      "group": "castle",
+      "name": "성별 상자 18",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box18.png",
+      "index": 18,
+      "item_detail": 19,
+      "constant": "BOX_CASTLE18",
+      "group": "castle",
+      "name": "성별 상자 19",
+      "usage": "기존 맵의 성별 상자"
+    },
+    {
+      "file": "res/box19.png",
+      "index": 19,
+      "item_detail": 20,
+      "constant": "BOX_REWARD0",
+      "group": "battle",
+      "name": "전투 보상 1",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box20.png",
+      "index": 20,
+      "item_detail": 21,
+      "constant": "BOX_REWARD1",
+      "group": "battle",
+      "name": "전투 보상 2",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box21.png",
+      "index": 21,
+      "item_detail": 22,
+      "constant": "BOX_REWARD2",
+      "group": "battle",
+      "name": "전투 보상 3",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box22.png",
+      "index": 22,
+      "item_detail": 23,
+      "constant": "BOX_REWARD3",
+      "group": "battle",
+      "name": "전투 보상 4",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box23.png",
+      "index": 23,
+      "item_detail": 24,
+      "constant": "BOX_REWARD4",
+      "group": "battle",
+      "name": "전투 보상 5",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box24.png",
+      "index": 24,
+      "item_detail": 25,
+      "constant": "BOX_REWARD5",
+      "group": "battle",
+      "name": "전투 보상 6",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box25.png",
+      "index": 25,
+      "item_detail": 26,
+      "constant": "BOX_REWARD6",
+      "group": "battle",
+      "name": "전투 보상 7",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box26.png",
+      "index": 26,
+      "item_detail": 27,
+      "constant": "BOX_REWARD7",
+      "group": "battle",
+      "name": "전투 보상 8",
+      "usage": "전투 승리·지역 진행 보상"
+    },
+    {
+      "file": "res/box27.png",
+      "index": 27,
+      "item_detail": 28,
+      "constant": "BOX_PAID0",
+      "group": "shop",
+      "name": "브론즈 보물상자",
+      "usage": "보물상자 상점·패스 상자 보상·일일 무료 상자"
+    },
+    {
+      "file": "res/box28.png",
+      "index": 28,
+      "item_detail": 29,
+      "constant": "BOX_PAID1",
+      "group": "shop",
+      "name": "실버 보물상자",
+      "usage": "보물상자 상점·패스 상자 보상"
+    },
+    {
+      "file": "res/box29.png",
+      "index": 29,
+      "item_detail": 30,
+      "constant": "BOX_PAID2",
+      "group": "shop",
+      "name": "크리스탈 보물상자",
+      "usage": "보물상자 상점·패스 상자 보상"
+    },
+    {
+      "file": "res/box30.png",
+      "index": 30,
+      "item_detail": 31,
+      "constant": "BOX_PAID3",
+      "group": "shop",
+      "name": "아케인 보물상자",
+      "usage": "보물상자 상점·패스 상자 보상"
+    },
+    {
+      "file": "res/box31.png",
+      "index": 31,
+      "item_detail": 32,
+      "constant": "BOX_PAID4",
+      "group": "shop",
+      "name": "로열 보물상자",
+      "usage": "보물상자 상점·패스 상자 보상"
+    },
+    {
+      "file": "res/box32.png",
+      "index": 32,
+      "item_detail": 33,
+      "constant": "BOX_PAID5",
+      "group": "shop",
+      "name": "레전드 보물상자",
+      "usage": "보물상자 상점·패스 상자 보상"
+    }
+  ]
+}

@@ -109,7 +109,7 @@ int supply(int x,int top,int w,bool showChest=true){
  const bool chest=robin.progression[Progression::ChestDay]<today;
  if(showChest){
  DrawPixelPanel(x,top,w,96,0x172732,0x526B7B);
- const int chestImg=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[chestImg])LoadImg(chestImg);
+ const int chestImg=ChestImageId(BOX_PAID0);if(!sprite[chestImg])LoadImg(chestImg);
  DrawImage(510,512,0,0,x+12,top-14,false,false,false,false,false,64.f/512,sprite[chestImg],chestImg);
  text(u8"매일 무료 브론즈 상자",x+(w-72)/2,top-14,w-240,.47f);
  text(HeroFragmentRewardTarget()>=0?u8"매일 1회 · 히어로 조각 2개 포함":u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);

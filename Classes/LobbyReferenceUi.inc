@@ -23,7 +23,7 @@ static void DrawLobbyReferenceFooter(){
  SetFontColor(0xFFF0CD);DrawTextStrSystem(text,summaryX+50,nav+157,.82f,LEFT,false);
  const int split=summaryX+summaryW/2+4;MemRect(split,nav+160,1,24,0xB49D72);
  int used=0;for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type!=EMPTY&&robin.inven[n].count>0)++used;
- const int chest=BOX0_IMG+BOX_PAID0-BOX_CASTLE0;if(!sprite[chest])LoadImg(chest);
+ const int chest=ChestImageId(BOX_PAID0);if(!sprite[chest])LoadImg(chest);
  DrawImageScale(510,512,0,0,split+12,nav+160,false,0,0,0,0,.055f,.055f,sprite[chest],chest);
  snprintf(text,sizeof(text),u8"보관 중 %d",used);
  SetFontColor(0xFFF0CD);FittedTextStrSolid(text,split+48,nav+159,summaryX+summaryW-split-58,28,1.f,LEFT,false);

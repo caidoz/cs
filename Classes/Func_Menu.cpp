@@ -6814,7 +6814,7 @@ static void TreasurePurchaseDraw(int detail){
  const auto text=[&](const char* value,int cx,int ty,float size=0.8f,int color=0xFFF0CD){SetFontColor(color);CenterTextStrSolid(value,cx,ty,size*s);};
  DrawUiPopupFrame(x,top,w,h);
  // A single uniformly scaled chest floats above the compact information panel.
- const int img=BOX0_IMG+detail-BOX_CASTLE0;if(!sprite[img])LoadImg(img);
+ const int img=ChestImageId(detail);if(!sprite[img])LoadImg(img);
  const float z=110*s/512.f;
  if(sprite[img])DrawImageScale(496,512,0,0,DX/2-248*z,top-(int)(56*s),false,0,0,0,0,z,z,sprite[img],img);
  text(names[tier],DX/2,top-(int)(24*s),.97f);
@@ -6891,7 +6891,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 	if (isBox) {
 		//DrawCastleBoxXY의 피격광 4중 잔상은 큰 UI에서 왼쪽 조각처럼 보인다.
 		//상점 상세에서는 상자 원본 한 장만 정확한 오프셋으로 그린다.
-		int boxImg = BOX0_IMG + detail - BOX_CASTLE0;
+		int boxImg = ChestImageId(detail);
 		//텍스처 오른쪽 절반은 열린 상자다. 경계 필터링으로 그 조각이 보이지
 		//않도록 닫힌 상자의 오른쪽 2px을 제외해서 그린다.
 		DrawImageScale(510, 512, 0, 0, Loc(artX), LocY(artY), false, false,
@@ -7113,7 +7113,7 @@ static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
  SetFontColor(COLOR_WHITE);FittedTextStrSolid(textId[TEXT_ITEMNAME_BOX+detail],x+w/2,y-16,w-16,40,.75f,CENTER,false);
  UiAction::Icon art;art.tag=detail;
  art.paint=[](int px,int py,int size,int tag){
-  const int image=BOX0_IMG+tag-BOX_CASTLE0;if(!sprite[image])LoadImg(image);if(!sprite[image])return;
+  const int image=ChestImageId(tag);if(!sprite[image])LoadImg(image);if(!sprite[image])return;
   DrawImage(510,512,0,0,px,py,false,0,0,0,0,size/512.f,sprite[image],image);
  };
  const int size=(int)Min(w-20,h-126);
