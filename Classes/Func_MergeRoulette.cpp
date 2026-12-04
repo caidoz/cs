@@ -4897,6 +4897,7 @@ namespace {
 #include "RewardReadyReview.inc"
 bool MergeRouletteLobbyDeparting(){return lobbyDepartureAge>=0;}
 void MergeRouletteLobbyTopbarDraw(){drawPortraitTopbar();}
+bool CollectCastleSupply(){return CastleVault::collect();}
 void MergeRouletteBottomNavDraw(){if(MergeRouletteLobbyDockVisible())drawLobbyBottomNav();} // Shared navigation retains existing actions.
 void MergeRouletteUiFrame(int x,int top,int width,int height,int style){portraitSkin(std::max(0,std::min(6,style)),{x,top,width,height});}
 void DrawFormationGridPreview(int columns,int x,int top,int width,int height){
@@ -6310,7 +6311,9 @@ bool MaterialVaultRewardReview(){
  RewardPopup::closeNow();CastleVault::age=-1;CastleVault::flights.clear();gLobbyGoldInFlight=0;robin.gold=0;
  const auto now=MC_knlCurrentTimeStamp();robin.castleIncomeTs=now-601;robin.castleRepair.materialIncomeTs=now-601;
  int before[4];for(int f=0;f<4;++f)before[f]=GetItemCount(MaterialFamilyType(f),0,0);
- bool ok=CastleVault::collect()&&RewardPopup::open()&&!CastleVault::collect();
+ const auto energy=robin.heart,expectedGold=CastleIncomeNow();
+ touchFunc(TOUCH_FUNC_CASTLE_INCOME);systemKey=0;
+ bool ok=RewardPopup::open()&&robin.gold==expectedGold&&robin.heart==energy&&!CastleVault::collect()&&CastleVault::flights.empty()&&gLobbyGoldInFlight==0;
  for(int f=0;f<4;++f){const int expected=MaterialEconomy::production(f,1).count;bool shown=false;
   for(const auto& e:RewardPopup::entries)if(e.type==MaterialFamilyType(f)&&e.detail==0&&e.count==expected)shown=true;
   ok=ok&&shown&&GetItemCount(MaterialFamilyType(f),0,0)==before[f]+expected;

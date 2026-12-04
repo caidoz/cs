@@ -4018,9 +4018,7 @@ void touchFunc(int func)
 		case TOUCH_FUNC_CASTLE_INCOME:
 		{
 			//금고를 걷는다. 걷은 뒤부터 다시 쌓인다.
-			const long long got = CastleIncomeTake();
-
-			PlayMusic(got > 0 ? M_COIN : M_ERROR);
+			CollectCastleSupply();
 			systemKey = 0;
 			return;
 		}

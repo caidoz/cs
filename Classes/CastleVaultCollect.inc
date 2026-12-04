@@ -61,12 +61,13 @@ inline void navCenter(int i,float* x,float* y){const Box nav=lobbyBottomNav();*x
 inline bool collect(){
  if(busy()||RewardPopup::open())return false;
  const Plan p=plan();
- if(p.gold<=0){message=u8"금고가 비어 있습니다";PlayMusic(M_ERROR);return false;}
+ ITEM materialRewards[4];const int materialCount=CastleMaterialIncomeNow(materialRewards,4);
+ if(p.gold<=0&&materialCount==0){message=u8"아직 쌓인 보급품이 없습니다";PlayMusic(M_ERROR);return false;}
  if(robin.gold>GOLD_MAX-p.gold){message=u8"골드 보유 한도를 확인해주세요.";PlayMusic(M_ERROR);return false;}
  const Box b=box();const float s=DX/640.f,cx=b.x+b.w*.5f,cy=b.y-b.h*.5f;
- ITEM materialRewards[4];const int materialCount=CastleMaterialIncomeNow(materialRewards,4);
+ const auto materialStamp=robin.castleRepair.materialIncomeTs;
  const long long got=CastleIncomeTake();   //여기서 골드가 들어가고 금고 시계가 다시 선다
- if(got!=p.gold)return false;
+ if(got!=p.gold||(got==0&&robin.castleRepair.materialIncomeTs==materialStamp))return false;
  flights.clear();age=0;lastGold=got;lastGear=lastCrew=0;
  const Box coin=portraitTopbarGlyph(0);const float gx=coin.x+coin.w*.5f,gy=coin.y-coin.h*.5f;
  const int coins=(int)std::max((long long)VAULT_COIN_MIN,std::min((long long)VAULT_COIN_MAX,got/50));
@@ -108,21 +109,25 @@ inline bool collect(){
   for(int m=0;m<materialCount;++m){RewardPopup::Entry e;e.type=materialRewards[m].type;e.detail=materialRewards[m].detail;e.count=materialRewards[m].count;summary.push_back(e);}
   for(const auto& f:flights)if(f.type!=ITEM_GOLD){RewardPopup::Entry e;e.type=f.type;e.detail=f.detail;e.grade=f.grade;e.lv=f.lv;e.count=f.count;summary.push_back(e);}
   RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::showCollection(u8"요새 보급품",summary,u8"\ud655\uc778");
+  RewardPopup::summaryNote=u8"재료는 10분마다 생산 · 최대 8시간 보관";
  }
+ // Supply is reviewed in the reward popup; nothing flies to navigation/HUD.
+ flights.clear();age=-1;gLobbyGoldInFlight=0;
  SaveGame();PlayMusic(M_COIN);message.clear();
  return true;
 }
 inline void drawButton(){
  if(LoadoutOpen())return;
  const Box b=box();const float s=DX/640.f;const Plan p=plan();
- const bool ready=p.gold>0&&!busy();
+ ITEM materials[4];const bool ready=(p.gold>0||CastleMaterialIncomeNow(materials,4)>0)&&!busy()&&!RewardPopup::open();
  const Box d=b;
  // The chest is the collection action, not a currency glyph. Use the same
  // action-icon size/zoom as the adjacent expedition boot; amount still formats gold.
  UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.amount=p.gold;
+ ui.command=TOUCH_FUNC_CASTLE_INCOME;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  ui.claimable=ready;
- ITEM materials[4];ui.title=CastleMaterialIncomeNow(materials,4)>0?u8"요새 보급 / 재료":u8"요새 보급";
+ ui.title=u8"요새 보급";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;
  DrawUiActionButton(d.x,d.y,d.w,d.h,ui);
