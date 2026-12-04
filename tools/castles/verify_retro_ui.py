@@ -28,15 +28,17 @@ def popups(height):
             if p.poll() is None:p.terminate()
             p.wait(timeout=10)
     assert text.count('PASS retro UI capture')==(15 if BUTTONS else 14)
-    top=(height-530)//2
-    # All actual modal renderers use the exact same outer 560x530 pixel frame.
+    # Fixed 1:1.33 reference height, centered between the resource bar and nav.
+    popup_height=int(640*1.33)-166
+    top=height-(height-74+92+popup_height)//2
     for view in range(1,14):
+        if view in (3,8,11):continue  # Preparation/detail/comparison are dedicated views.
         with Image.open(dest/f'retro-{view:02}.png') as im:
             im=im.convert('RGB');assert im.size==(640,height)
-            for y in (top+30,top+265,top+500):
-                assert im.getpixel((40,y))==(167,175,184),(view,height,y,im.getpixel((40,y)))
-                assert im.getpixel((599,y))==(102,113,126),(view,height,y,im.getpixel((599,y)))
-    print(f'PASS 13 native popup types share exact frame and size at 640x{height}',flush=True)
+            for y in (top+120,top+popup_height//2,top+popup_height-30):
+                assert im.getpixel((16,y))==(167,175,184),(view,height,y,im.getpixel((16,y)))
+                assert im.getpixel((623,y))==(102,113,126),(view,height,y,im.getpixel((623,y)))
+    print(f'PASS 10 simple popup types retain reference height at 640x{height}',flush=True)
     return str(dest.relative_to(ROOT))
 
 if __name__=='__main__':

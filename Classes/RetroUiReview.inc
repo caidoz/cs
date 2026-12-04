@@ -46,6 +46,8 @@ void RetroUiReviewDraw(){
  if(v<8){MergeRouletteRetroUiReviewDraw(v);return;}
  ResetRectPoint();SetAlpha(23);MemRect(0,DY,DX,DY,0);SetAlpha(32);
  RetroUiReviewMenuDraw(v);
+ // Companion and castle comparison are dedicated views, not decision dialogs.
+ if(v==8||v==11)return;
  static int checked=-1;if(checked!=v){checked=v;int px,pt,pw,ph;UiDialogRect(&px,&pt,&pw,&ph);bool ok=true;
   for(int n=0;n<touchIndex;++n)ok=ok&&touchRect[n][0]>=px&&touchRect[n][0]+touchRect[n][2]<=px+pw&&touchRect[n][1]<=pt&&touchRect[n][1]-touchRect[n][3]>=pt-ph;
   CastleReviewTrace(ok?"PASS popup actions stay inside shared frame":"FAIL popup action outside frame");}

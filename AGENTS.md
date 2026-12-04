@@ -2,6 +2,8 @@
 
 # Visual identity
 
+- User direction (2026-12-04, clarified): simple decision dialogs use a fixed logical height based on the space between the resource bar and bottom main navigation on a 1:1.33 screen. On taller phones (including 1:2.2), keep that height and center within the same safe area; never stretch the dialog vertically. Use RetroUi::Dialog for this shared rule.
+
 - User direction (2026-12-03): never shrink reward icons or quantities as reward types increase. Pass rewards use fixed 94 x 94 tiles, two columns per lane; grow each tier vertically and scroll for additional rewards. Free and premium lanes share the same tile size and tier height.
 
 - Hero-fragment rewards (2026-12-03): chest reveals use full companion-sized hero-fragment fronts with the original card background atlas, readable hero name and fragment quantity, and a continuously flowing rainbow border. Animate that border outside cached card fronts so it keeps moving after settlement. Show hero fragments first and treat them as valuable rewards. Gold/resource fronts in chest reveals share the same tall card footprint and thick type-specific border; compact reward tiles elsewhere stay rounded squares. Daily free supply grants 2–3 total result cards including hero fragments and optional gold; do not truncate already-granted results or silently reduce paid chest contents.
