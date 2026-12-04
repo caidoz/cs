@@ -3761,17 +3761,6 @@ const char* const textId[] = {
 	"bg15_boss",
 	"bg15_boss_fx",
 
-	//성 단계별 가방 테두리. ImgDef.h 의 GRID_FRAME_FIRST_IMG 와 같은 차례다.
-	"grid0",
-	"grid1",
-	"grid2",
-	"grid3",
-	"grid4",
-	"grid5",
-	"grid6",
-	"grid7",
-	"grid8",
-	"grid9",
 
 	//인벤토리 전용 투구 그림. 128x128 이라 64 짜리 칸으로 2x2 다.
 	//코스튬 쪽 h0 / h1 / h2 는 캐릭터에 합성해 쓰는 것이라 따로 둔다.

@@ -70,7 +70,6 @@ float StageCastleGroundingPx(void) { return StageBg::kCastleGroundingPx; }
 #endif
 #include "CastleSlotData.h"
 #include "CrewLines.h"
-#include "GridFrameMetrics.inc"
 
 
 //���
@@ -1911,27 +1910,6 @@ static bool GridMaskAt(int col, int row)
 	return gGridMask[row][col];
 }
 
-static void DrawSdInventoryGrid(int castle,int left,int top,int cell)
-{
- // Restore the original connected castle silhouette, shared by every board.
- const int c=Max(0,Min(9,castle)),img=GRID_FRAME_FIRST_IMG+c;
- if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- const auto size=sprite[img]->getContentSize();
- const float zoom=cell/(float)GRID_FRAME_CELL;
- const int pad=(int)std::lround(GRID_FRAME_PAD*zoom);
- DrawImage((int)size.width,(int)size.height,0,0,left-pad,top+pad,false,0,0,0,0,zoom,sprite[img],img);
-}
-
-bool SceneGridReviewCheck(void){
- const int c=GridLayoutCastleStage(),img=GRID_FRAME_FIRST_IMG+c;
- if(!sprite[img])return false;
- int columns=0,rows=0;
- const int first=castleGridCellStart[c],count=castleGridCellCnt[c];
- for(int i=0;i<count;++i){columns=Max(columns,castleGridCell[(first+i)*2]+1);rows=Max(rows,castleGridCell[(first+i)*2+1]+1);}
- const auto size=sprite[img]->getContentSize();
- return size.width==columns*GRID_FRAME_CELL+GRID_FRAME_PAD*2 && size.height==rows*GRID_FRAME_CELL+GRID_FRAME_PAD*2;
-}
-
 //---- 살 수 있는 장비 ----
 //
 // 크기는 부위의 생김새에서 온다. 검은 세로로 길고, 갑옷은 몸통이라
@@ -2408,7 +2386,7 @@ static void GridTestLayout(void)
  if(layoutFrame!=frame) { StageUiSlideStep(); layoutFrame=frame; }
  // Both inventories use literal 48px cells; wide grids pan instead of shrinking.
  gGridCell=BattleMenuLayout::Cell(DX,_2X);
- const int pad=(int)(GRID_FRAME_PAD*(float)gGridCell/GRID_FRAME_CELL);
+ const int pad=BattleMenuLayout::Padding(gGridCell);
  gBattleInventoryPan=Max(0,Min(gBattleInventoryPan,BattleMenuLayout::ScrollMax(DX,gGridW,gGridCell,pad)));
  gGridX=BattleMenuLayout::Origin(DX,gGridW,gGridCell,pad,gBattleInventoryPan);
  gGridBottom=StageShopTopBase()-StageGridDrop();
@@ -2437,7 +2415,7 @@ static int LoadoutMenuTop(void);
 static int LoadoutGridTopY(void);
 int GetStageSceneGroundY(void) {
 	GridTestLayout();
-	const int framePad=(int)(GRID_FRAME_PAD*(float)gGridCell/GRID_FRAME_CELL);
+	const int framePad=BattleMenuLayout::Padding(gGridCell);
 
 	//---- 출정 준비가 떠 있으면 그 판 위가 땅이다 ----
 	//
@@ -3073,7 +3051,6 @@ static void StageFoeInvenDraw(int alpha)
 
  const int cell=gGridCell,x=gGridX,y=DY-64;
  const int castle=GridLayoutCastleStage();
- DrawSdInventoryGrid(castle,x,y,cell);
  bool occupied[GRIDTEST_H][GRIDTEST_W]={};
  const auto fits=[&](const GridPart& part,int col,int row) {
   for(int dy=0;dy<part.h;++dy) for(int dx=0;dx<part.w;++dx) if(GridPartCell(&part,dx,dy)) {
@@ -6390,7 +6367,7 @@ static int LoadoutStoreHeight(void) {
 static int LoadoutMenuTop(void) {
 	GridLoadCells(GridLayoutCastleStage());
 	const int cell=BattleMenuLayout::Cell(DX,_2X);
-	const int pad=(int)(GRID_FRAME_PAD*(float)cell/GRID_FRAME_CELL);
+	const int pad=BattleMenuLayout::Padding(cell);
 	return LoadoutFootY()+32*_2X+LoadoutStoreHeight()+12*_2X
 		+BattleMenuLayout::GridHeight(gGridH,cell)+2*pad+20*_2X;
 }
@@ -6400,7 +6377,7 @@ static void LoadoutWorldStep(void) {
 }
 void BattleInventoryScroll(int direction) {
  const int cell=BattleMenuLayout::Cell(DX,_2X);
- const int pad=(int)(GRID_FRAME_PAD*(float)cell/GRID_FRAME_CELL);
+ const int pad=BattleMenuLayout::Padding(cell);
  gBattleInventoryPan=Max(0,Min(gBattleInventoryPan+direction*cell*2,
      BattleMenuLayout::ScrollMax(DX,gGridW,cell,pad)));
 }
@@ -6411,7 +6388,7 @@ void BattleWarehouseScroll(int direction) {
 }
 static void BattleInventoryArrows(int top) {
  const int cell=BattleMenuLayout::Cell(DX,_2X);
- const int pad=(int)(GRID_FRAME_PAD*(float)cell/GRID_FRAME_CELL);
+ const int pad=BattleMenuLayout::Padding(cell);
  const int maximum=BattleMenuLayout::ScrollMax(DX,gGridW,cell,pad);
  if(!maximum) return;
  DrawUiButton(4,top,UiAction::Sizing::ToolEdge,UiAction::Sizing::ToolEdge,"<",TOUCH_FUNC_BATTLE_GRID_PREV,false,gBattleInventoryPan>0);
@@ -7477,7 +7454,7 @@ static void LoadoutGridDraw(int top, int bottom)
 	if (cell < 8 * _2X)
 		cell = 8 * _2X;
 
-	const int framePad=(int)(GRID_FRAME_PAD*(float)cell/GRID_FRAME_CELL);
+	const int framePad=BattleMenuLayout::Padding(cell);
 	gBattleInventoryPan=Max(0,Min(gBattleInventoryPan,BattleMenuLayout::ScrollMax(DX,gGridW,cell,framePad)));
 	left = BattleMenuLayout::Origin(DX,gGridW,cell,framePad,gBattleInventoryPan);
 
@@ -7489,7 +7466,7 @@ static void LoadoutGridDraw(int top, int bottom)
 	//가운데에 두던 것을 바꿨다. 가운데면 자리가 남을 때 아래위로 반씩
 	//나뉘는데, 아래쪽 틈은 보관함이 바로 받고 있어 쓸 데가 없다.
 	base = bottom + cell * gGridH
-	     + (int)(GRID_FRAME_PAD * (float)cell / (float)GRID_FRAME_CELL);
+	     + BattleMenuLayout::Padding(cell);
 	(void)areaH;
 
 	//끌어온 것을 어디에 떨어뜨려야 실리는지. 그리는 쪽에서만 아는 값이라
@@ -7498,14 +7475,6 @@ static void LoadoutGridDraw(int top, int bottom)
 	gLoadoutGridY = base;
 	gLoadoutGridW = cell * gGridW;
 	gLoadoutGridH = cell * gGridH;
-
-	//---- 가방 테두리 ----
-	//
-	//전투 화면과 같은 그림(grid0 ~ grid9)을 쓴다. 여기서만 네모를 그리면
-	//"출정 준비에서 본 가방"과 "싸울 때의 가방"이 다른 물건처럼 보인다.
-	{
-		DrawSdInventoryGrid(GridLayoutCastleStage(),left,base,cell);
-	}
 
 	//---- 빈 칸과 성의 생김새 ----
 	//
@@ -9044,20 +9013,6 @@ void GridTestDraw(void)
 				gGridDragRow = tr;
 			}
 		}
-	}
-
-	//---- 격자 ----
-	//
-	//가방 테두리를 그림 한 장으로 그린다(grid0 ~ grid9).
-	//
-	//전에는 표의 칸마다 네모를 하나씩 찍었다. 칸은 맞지만 성벽으로는 안
-	//보였고, 이어진 테나 발광 같은 것을 낼 수가 없었다. 그림은 같은 표를
-	//읽어 만든 것이라(tools/bag/build_frames.py) 칸과 어긋나지 않는다.
-	//
-	//그림 안의 칸 간격과 바깥 여백은 GridFrameMetrics.inc 가 들고 있다.
-	//그 파일도 같은 도구가 내므로 그림을 다시 뽑으면 같이 바뀐다.
-	{
-		DrawSdInventoryGrid(GridLayoutCastleStage(),gGridX,gGridBottom+gGridH*gGridCell,gGridCell);
 	}
 
 	//---- 성보관함 ----

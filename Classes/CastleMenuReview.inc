@@ -765,7 +765,6 @@ static void CastleMenuReviewStep()
             }
             if(c==0 && step==10)CastleReviewClick(TOUCH_FUNC_DEBUG_TOGGLE);
             if(step==24){
-                CastleReviewTrace(SceneGridReviewCheck()?"PASS original castle grid and cell alignment":"FAIL castle grid resource");
                 bool debug=false,pvp=false,maximum=false,background=false;
                 for(int i=0;i<touchIndex;++i){const int f=touchRect[i][4];debug|=f==TOUCH_FUNC_DEBUG_TOGGLE;pvp|=f==TOUCH_FUNC_PVP_TEST;maximum|=f==TOUCH_FUNC_DEBUG_MAXSTATUS;background|=f==TOUCH_FUNC_DEBUG_STAGEBG;}
                 CastleReviewTrace(debug&&pvp&&maximum&&background?"PASS expanded debug controls accessible":"FAIL debug controls missing");

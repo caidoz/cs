@@ -79,7 +79,6 @@ def main():
     #번호를 아는 표식들이 제자리에 있는지 본다.
     marks = [
         ("STAGEBG_FIRST_IMG", "bg1_far"),
-        ("GRID_FRAME_FIRST_IMG", "grid0"),
     ]
     bad = 0
     for key, want in marks:

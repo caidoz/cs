@@ -785,12 +785,6 @@ typedef enum _imgDef {
 	STAGEBG_CYCLE_COLOR_CNT = 7,
 	STAGEBG_LAST_IMG = STAGEBG_FIRST_IMG + STAGEBG_PER_REGION * STAGEBG_REGION_CNT - 1,
 
-	// 성 단계별 가방 테두리. grid0 이 1 단계다 - 성 번호와 짝이다.
-	// 모양은 Data/CastleData.cpp 의 castleGridCell 표를 따르고, 그림은
-	// tools/bag/build_frames.py 가 그 표를 읽어 낸다.
-	GRID_FRAME_FIRST_IMG,
-	//열 장. 여기는 Def 헤더라 CASTLE_STAGE_CNT 가 아직 안 보인다.
-	GRID_FRAME_LAST_IMG = GRID_FRAME_FIRST_IMG + 10 - 1,
 
 	// Inventory-only 128x128 headgear artwork. Costume h0/h1/h2 parts remain
 	// separate because they are composited onto the character sprites.

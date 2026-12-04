@@ -2,6 +2,7 @@
 // Coordinates are measured upward from the bottom of the game viewport.
 // Keep every physical row; menu content changes the world position, not cell size.
 namespace BattleMenuLayout {
+inline int Padding(int cell){return cell/4;}
 inline int Rows(int rows) { return rows<4?4:rows; }
 inline int Cell(int width,int unit) {
  (void)width; (void)unit; return 48;
