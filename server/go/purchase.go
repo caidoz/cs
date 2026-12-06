@@ -30,8 +30,8 @@
 // 영수증 검증은 아직 자리만 있다
 // -----------------------------------------------------------------------------
 //
-// Verifier 가 그 자리다. 지금 들어 있는 것은 통과시키기만 하는 것이라,
-// 스토어를 붙이기 전까지는 이 서버를 밖에 열어두면 안 된다. 실제 검증은
+// Verifier 가 그 자리다. 스토어 검증이 설정되지 않으면 지급을 중단하고
+// 재시도 가능한 오류를 반환한다. 실제 검증은
 // Apple 의 verifyReceipt / App Store Server API 와 Google 의
 // androidpublisher.purchases.products.get 을 붙인다. 붙이는 자리가 한 곳뿐이라
 // 그때 이 파일의 아래쪽만 고치면 된다.
@@ -133,14 +133,14 @@ type Verifier interface {
 	Verify(ctx context.Context, req PurchaseReq) error
 }
 
-// verifierAllow 는 다 통과시킨다. 스토어를 붙이기 전의 자리다.
-//
-// 이것이 켜져 있는 동안에는 아무나 아무 상품이나 받아갈 수 있다. 그래서
-// 서버는 이 상태를 로그로 계속 알린다. 조용히 열려 있는 것이 제일 나쁘다.
-type verifierAllow struct{}
+var errPurchaseVerificationUnavailable = errors.New("store receipt verification is not configured")
 
-func (verifierAllow) Verify(ctx context.Context, req PurchaseReq) error {
-	return nil
+// Unconfigured verification cannot grant or permanently reject a real receipt.
+// The caller returns a retryable status so clients retain pending purchases.
+type verifierUnavailable struct{}
+
+func (verifierUnavailable) Verify(context.Context, PurchaseReq) error {
+	return errPurchaseVerificationUnavailable
 }
 
 // LoadProduct 는 상품과 그 지급 목록을 찾는다. 꺼져 있으면 없는 것으로 본다.
@@ -392,7 +392,13 @@ func (s *Store) Grant(ctx context.Context, v Verifier, userID int64,
 	}
 
 	//---- 3. 영수증 ----
+	if v == nil {
+		return res, errPurchaseVerificationUnavailable
+	}
 	if err := v.Verify(ctx, req); err != nil {
+		if errors.Is(err, errPurchaseVerificationUnavailable) {
+			return res, err
+		}
 		res.State = purchaseRejected
 		res.Reason = "영수증 확인 실패"
 		s.logRejected(ctx, userID, req, res.Reason)
@@ -410,6 +416,32 @@ func (s *Store) Grant(ctx context.Context, v Verifier, userID int64,
 	}
 
 	defer tx.Rollback()
+	// Different verified orders can pass the optimistic ownership check together.
+	// Serialize account purchases, then check both replay and once-only ownership
+	// again before inserting a receipt or applying any grant.
+	var currentRevision int64
+	if err := tx.QueryRowContext(ctx, `SELECT revision FROM player WHERE user_id=? FOR UPDATE`, userID).Scan(&currentRevision); err != nil {
+		return res, err
+	}
+	if got, exists, err := findPurchaseWith(ctx, tx, req.Platform, req.OrderID); err != nil {
+		return res, err
+	} else if exists {
+		got.Repeat = true
+		return got, nil
+	}
+	if p.Once() {
+		var owned int
+		if err := tx.QueryRowContext(ctx, `SELECT COUNT(*) FROM purchase WHERE user_id=? AND product_id=? AND state=?`, userID, req.ProductID, purchaseGranted).Scan(&owned); err != nil {
+			return res, err
+		}
+		if owned > 0 {
+			_ = tx.Rollback()
+			res.State = purchaseRejected
+			res.Reason = "이미 산 상품"
+			s.logRejected(ctx, userID, req, res.Reason)
+			return res, nil
+		}
+	}
 
 	text := grantText(p.Grants)
 
@@ -425,6 +457,7 @@ func (s *Store) Grant(ctx context.Context, v Verifier, userID int64,
 		//uq_order 에 걸렸다. 1번과 여기 사이에 다른 요청이 먼저 끝냈다.
 		//그쪽이 준 것이 맞으므로 그 결과를 읽어 돌려준다.
 		if isDupKey(err) {
+			_ = tx.Rollback()
 			got, ok, err2 := s.findPurchase(ctx, req.Platform, req.OrderID)
 
 			if err2 != nil {
@@ -462,11 +495,20 @@ func (s *Store) Grant(ctx context.Context, v Verifier, userID int64,
 // findPurchase 는 이미 처리한 거래를 찾는다.
 func (s *Store) findPurchase(ctx context.Context, platform, orderID string) (
 	PurchaseResult, bool, error) {
+	return findPurchaseWith(ctx, s.db, platform, orderID)
+}
+
+type purchaseReader interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func findPurchaseWith(ctx context.Context, reader purchaseReader, platform, orderID string) (
+	PurchaseResult, bool, error) {
 
 	var res PurchaseResult
 	var reason sql.NullString
 
-	err := s.db.QueryRowContext(ctx, `
+	err := reader.QueryRowContext(ctx, `
 		SELECT state, granted, reason
 		  FROM purchase
 		 WHERE platform = ? AND order_id = ?`, platform, orderID).

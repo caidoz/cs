@@ -1,5 +1,6 @@
 ﻿#include "Core.h"
 #include "GameSfx.h"
+#include "Nickname.h"
 #include "GameDetailSheet.h"
 #include "Func_MergeRoulette.h"
 #include "Func.h"
@@ -7,6 +8,11 @@
 #include "Text.h"
 
 // KeyPress
+void OpenAcquiredHeroMenu(int hero){
+ if(hero<0||hero>=TOTALCHAR||!IsGetHero(hero))return;
+ systemKey=AVK_COLLECTIONS;PlayKey(PLAYER);systemKey=0;
+ SetPlayerHero(hero);curEquipTab=EQUIPTAB_GEAR;scY[MENU_COLLECTIONS]=0;menuDepth=0;mustRefresh=true;
+}
 
 //인벤토리에서 찾아 장비시킨다.
 //GetInvenIdx()는 못 찾으면 -1을 돌려주는데, 그대로 &robin.inven[-1]을 넘기면
@@ -101,6 +107,7 @@ void KeyCore(void)
 
 void TitleKey(void)
 {
+	if(DeviceOptionKey(systemKey))return;
 	int i, j, k;
 
 	//타이틀에서도 게임 안과 같은 환경설정 팝업을 쓴다. 로그인 전에는
@@ -567,6 +574,14 @@ void TalkKey(void)
 
 void PlayKey(int obj)
 {
+ if(DeviceOptionKey(systemKey))return;
+ if(EquipmentSalvageCommand(systemKey)){systemKey=0;return;}
+ if(systemKey==EquipmentUnequipCommand){
+  if(drawHandle==MD_LOBBY&&curMenu==MENU_COLLECTIONS&&menuDepth==1&&popUpCnt>0&&popUp[popUpCnt-1].type==POPUPTYPE_COLLECTIONS&&!MergeRouletteLobbyDeparting()&&!BattleEntryLocked()&&!IsTutorialPlaying()&&!RailStoryActive()){
+   if(UnequipEquipmentInventory(menuItem)){SetPlayerHero(curHero);PlayMusic(M_BUTTON);}
+  }
+  systemKey=0;return;
+ }
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}
     if(systemKey==AVK_CLR&&popUpCnt==0&&MergeRouletteRaidBack()){systemKey=0;return;}   //보스 습격: 뒤로 가기
     // Preparing an admitted run must not return to the lobby before combat.
@@ -605,7 +620,10 @@ void PlayKey(int obj)
 	rpVar2.roomFrame = 0;
 
 	if(systemKey>=AVK_SELECT_HERO && systemKey<AVK_SELECT_HERO+TOTALCHAR) {
-        SetPlayerHero(systemKey-AVK_SELECT_HERO);scY[MENU_COLLECTIONS]=0;systemKey=0;return;
+        const int hero=systemKey-AVK_SELECT_HERO;
+        if(!IsGetHero(hero))EquipmentMenuHeroGuideOpen(hero);
+        else {SetPlayerHero(hero);scY[MENU_COLLECTIONS]=0;}
+        systemKey=0;return;
     }
 	switch (systemKey) {
 	case AVK_1:
@@ -2242,8 +2260,15 @@ void AlertKey(void)
 	if (winAniFrame < 8)
 
 		return;
+	const auto confirmEquipmentSale=[](){
+		const long long got=SellNormalItems();
+		OutOfAlert();PlayMusic(got>0?M_COIN:M_ERROR);
+	};
 
 	switch (systemKey) {
+	case AVK_SELLITEM:
+		if(alert==ALERT_SELL)confirmEquipmentSale();
+		break;
 	case AVK_4:
 		yesNo = 0;
 		break;
@@ -2259,6 +2284,8 @@ void AlertKey(void)
 			infoFrame = 0;
 
 			switch (alert) {
+			case ALERT_SELL:
+				confirmEquipmentSale();return;
 			case ALERT_INVENFULL:
 
 				break;
@@ -2915,6 +2942,9 @@ void SetRectPoint(int rx, int ry, int width, int height, int func)
 
 void touchFunc(int func)
 {
+ if(func==DeviceSettings::NotificationSettingsCommand){GameNotifications::openSettings();systemKey=0;return;}
+ if(func>=EquipmentSalvageOpenCommand&&func<=EquipmentSalvageCloseCommand){systemKey=func;return;}
+ if(func==EquipmentUnequipCommand){systemKey=EquipmentUnequipCommand;return;}
  if(RailStoryCommand(func))return;
  if(GameDetailCommand(func)){systemKey=0;return;}
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}

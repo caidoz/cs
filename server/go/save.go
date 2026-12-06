@@ -12,8 +12,12 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"log"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/go-sql-driver/mysql"
 )
 
 // ErrConflict 는 다른 기기가 먼저 저장한 것이다. 409 로 답한다.
@@ -40,6 +44,26 @@ const insertChunk = 100
 // 성공하면 새 revision 을 준다. 거절이면 ErrConflict 와 함께 서버가 들고
 // 있던 revision 을 준다.
 func (s *Store) SaveDump(ctx context.Context, userID int64, d *Dump) (int64, int64, error) {
+	for attempt := 0; ; attempt++ {
+		revision, serverRevision, err := s.saveDumpOnce(ctx, userID, d)
+		var deadlock *mysql.MySQLError
+		// InnoDB 1213 guarantees this entire transaction was rolled back.
+		// Never retry conflicts or ambiguous connection/commit failures here.
+		if attempt >= 3 || !errors.As(err, &deadlock) || deadlock.Number != 1213 {
+			return revision, serverRevision, err
+		}
+		log.Printf("save: retry rolled-back deadlock user=%d attempt=%d", userID, attempt+1)
+		delay := time.NewTimer(time.Duration(10<<attempt) * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			delay.Stop()
+			return 0, 0, ctx.Err()
+		case <-delay.C:
+		}
+	}
+}
+
+func (s *Store) saveDumpOnce(ctx context.Context, userID int64, d *Dump) (int64, int64, error) {
 	// 남의 것을 덮으려는 것인지 먼저 본다. 헤더의 열쇠로 정해진 유저가
 	// 정답이고, 몸통에 적힌 #user 는 참고일 뿐이다.
 	if d.User != 0 && d.User != userID {
@@ -69,6 +93,11 @@ func (s *Store) SaveDump(ctx context.Context, userID int64, d *Dump) (int64, int
 	}
 
 	defer tx.Rollback()
+	if at := indexOf(player.Cols, "nickname"); at >= 0 {
+		name, nameErr := s.nicknameForSave(ctx, tx, userID)
+		if nameErr != nil { return 0, 0, nameErr }
+		player.Rows[0][at] = &name
+	}
 
 	// 지난 저장과 견줘 눈에 띄는 것을 남긴다. 막지는 않는다 — 왜 아직
 	// 안 막는지는 watch.go 머리주석에 적었다.
@@ -239,7 +268,7 @@ func (s *Store) bumpPlayer(ctx context.Context, tx *sql.Tx,
 	var serverRev int64
 
 	err = tx.QueryRowContext(ctx,
-		"SELECT revision FROM player WHERE user_id = ?", userID).Scan(&serverRev)
+		"SELECT revision FROM player WHERE user_id = ? FOR UPDATE", userID).Scan(&serverRev)
 
 	if err == sql.ErrNoRows {
 		// 첫 저장이다. 넣을 행이 아직 없었을 뿐이라 충돌이 아니다.
@@ -323,37 +352,51 @@ func (s *Store) clearTable(ctx context.Context, tx *sql.Tx,
 // 넘어가면 이 번호는 서버가 발급한다" 고 적고 있다.
 //
 // 그러면 inventory_option / inventory_socket 이 가리키던 번호가 떠버린다.
-// 그것을 자연키(uq_inventory = user_id + item_type + detail + grade)로 다시
-// 잇는다. AUTO_INCREMENT 가 연달아 준다는 가정에 기대지 않으려고 그렇게 한다.
+// Kind/detail/grade is not an identity: duplicate physical equipment and legacy
+// zero-count rows must remain separate. source_slot preserves the submitted UID
+// only long enough to join each new global UID without assuming consecutive IDs.
 //
 // (dumpformat.md 는 hero_equip 이 이 번호를 참조한다고 적고 있는데, 실제
 // 스키마에서는 아니다. item_type/detail/grade 를 제 안에 들고 있다.)
 func (s *Store) insertInventory(ctx context.Context, tx *sql.Tx,
 	meta *TableMeta, t *Table, userID int64) (map[int64]int64, error) {
 
+	if !meta.Has("source_slot") {
+		return nil, fmt.Errorf("inventory instance migration 011 is required")
+	}
 	uidAt := indexOf(t.Cols, "item_uid")
-
-	// 번호를 뺀 채로 넣는다.
-	if err := s.insertRows(ctx, tx, meta, t, userID, nil); err != nil {
+	prepared := Table{Name: t.Name, Cols: append([]string(nil), t.Cols...)}
+	slotAt := indexOf(prepared.Cols, "source_slot")
+	if slotAt < 0 {
+		slotAt = len(prepared.Cols)
+		prepared.Cols = append(prepared.Cols, "source_slot")
+	}
+	seen := make(map[int64]bool, len(t.Rows))
+	for i, row := range t.Rows {
+		old := int64(i + 1)
+		if uidAt >= 0 {
+			var ok bool
+			old, ok = asInt(row[uidAt])
+			if !ok || old <= 0 || seen[old] {
+				return nil, dumpErr("inventory has invalid or duplicate item_uid")
+			}
+		}
+		seen[old] = true
+		values := append([]*string(nil), row...)
+		slot := strconv.FormatInt(old, 10)
+		if slotAt == len(values) {
+			values = append(values, &slot)
+		} else {
+			values[slotAt] = &slot // Ignore caller-provided source_slot metadata.
+		}
+		prepared.Rows = append(prepared.Rows, values)
+	}
+	if err := s.insertRows(ctx, tx, meta, &prepared, userID, nil); err != nil {
 		return nil, err
 	}
 
-	if uidAt < 0 {
-		// 클라이언트가 번호를 안 보냈다. 이어줄 것이 없다.
-		return map[int64]int64{}, nil
-	}
-
-	typeAt := indexOf(t.Cols, "item_type")
-	detailAt := indexOf(t.Cols, "detail")
-	gradeAt := indexOf(t.Cols, "grade")
-
-	if typeAt < 0 || detailAt < 0 || gradeAt < 0 {
-		// 자연키가 모자라서 이을 수 없다. 참조하는 표가 있으면 그때 걸린다.
-		return map[int64]int64{}, nil
-	}
-
 	rows, err := tx.QueryContext(ctx,
-		`SELECT item_uid, item_type, detail, grade FROM inventory WHERE user_id = ?`, userID)
+		`SELECT item_uid, source_slot FROM inventory WHERE user_id = ?`, userID)
 
 	if err != nil {
 		return nil, err
@@ -361,42 +404,20 @@ func (s *Store) insertInventory(ctx context.Context, tx *sql.Tx,
 
 	defer rows.Close()
 
-	fresh := map[string]int64{}
+	out := make(map[int64]int64, len(t.Rows))
 
 	for rows.Next() {
-		var uid, it, de, gr int64
+		var uid, source int64
 
-		if err := rows.Scan(&uid, &it, &de, &gr); err != nil {
+		if err := rows.Scan(&uid, &source); err != nil {
 			return nil, err
 		}
 
-		fresh[natKey(it, de, gr)] = uid
+		out[source] = uid
 	}
 
 	if err := rows.Err(); err != nil {
 		return nil, err
-	}
-
-	out := make(map[int64]int64, len(t.Rows))
-
-	for _, row := range t.Rows {
-		old, ok := asInt(row[uidAt])
-
-		if !ok {
-			continue
-		}
-
-		it, ok1 := asInt(row[typeAt])
-		de, ok2 := asInt(row[detailAt])
-		gr, ok3 := asInt(row[gradeAt])
-
-		if !ok1 || !ok2 || !ok3 {
-			continue
-		}
-
-		if nu, ok := fresh[natKey(it, de, gr)]; ok {
-			out[old] = nu
-		}
 	}
 
 	return out, nil
@@ -507,10 +528,6 @@ func indexOf(cols []string, name string) int {
 	}
 
 	return -1
-}
-
-func natKey(itemType, detail, grade int64) string {
-	return fmt.Sprintf("%d|%d|%d", itemType, detail, grade)
 }
 
 func asInt(v *string) (int64, bool) {

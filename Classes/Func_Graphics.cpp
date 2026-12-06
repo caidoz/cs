@@ -1192,7 +1192,8 @@ std::string  GetResourceName(int type, int idx)
 		if(idx==PORTRAIT_RAIL_IMG)return "res/portrait-rail-stone.png";
 		if(idx==PORTRAIT_ICONS_IMG)return "res/portrait-icons.png";
 		if(idx==PORTRAIT_ROULETTE_GEAR_IMG)return "res/portrait-roulette-gear.png";
-		if(idx==LEGACY_LOBBY_ICONS_IMG)return "res/legacy-lobby-icons.png";
+		if(idx==ROULETTE_DISCARD_BIN_IMG)return "res/roulette-discard-bin.png";
+		if(idx==LEGACY_LOBBY_ICONS_IMG)return "res/lobby-nav-classic.png";
 		if(idx>=MONSTER_PARTS_FIRST_IMG&&idx<=MONSTER_PARTS_LAST_IMG)return "res/monster_parts-atlas-"+std::to_string(idx-MONSTER_PARTS_FIRST_IMG)+".png";
 		if(idx>=GRID_ITEM_FIRST_IMG && idx<=GRID_ITEM_LAST_IMG) return "res/grid_items-grid"+std::to_string(idx-GRID_ITEM_FIRST_IMG)+".png";
 		if(idx>=ITEM_SERIES_FIRST_IMG && idx<=ITEM_SERIES_LAST_IMG) return "res/i"+std::to_string((idx-ITEM_SERIES_FIRST_IMG)/64)+".png";

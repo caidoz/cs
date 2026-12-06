@@ -29,5 +29,16 @@ int main(){
  }
  State invalid;assert(!start(invalid,Expansion,18,0,0,500,100000));assert(!start(invalid,Room,0,0,0,0,100000));
  assert(seconds(Room,0,0)==30&&seconds(Turret,0,0)==45&&seconds(Expansion,0,0)==300&&seconds(Expansion,17,0)==21600);
+ CastleMenuModel::Progress fresh={};fresh.version=4;fresh.owned=1;
+ assert(quotedSeconds(Room,0,0,fresh)==3&&quotedSeconds(Turret,0,0,fresh)==3);
+ State first;assert(start(first,Room,0,0,0,120,100000,quotedSeconds(Room,0,0,fresh)));
+ assert(first.until-first.started==3&&remaining(first,100002)==1&&remaining(first,100003)==0);
+ State reopened;std::memcpy(&reopened,&first,sizeof(first));assert(valid(reopened)&&remaining(reopened,100001)==2);
+ CastleMenuModel::ActualRoomSlot(fresh,0)=1;
+ assert(quotedSeconds(Room,0,0,fresh)==30&&quotedSeconds(Room,0,1,fresh)==60&&quotedSeconds(Turret,0,0,fresh)==45);
+ CastleMenuModel::ActualRoomSlot(fresh,0)=0;CastleMenuModel::Turret(fresh,0)=1;
+ assert(quotedSeconds(Room,0,0,fresh)==30&&quotedSeconds(Turret,0,1,fresh)==90);
+ assert(quotedSeconds(Room,1,0,fresh)==30&&quotedSeconds(Expansion,0,0,fresh)==300);
+ std::cout<<"PASS only the first starter-castle construction takes three seconds; saved receipt and later durations preserved\n";
  std::cout<<"PASS construction duration persistence duplicate guards and all 19 drop tables\n";
 }

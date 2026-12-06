@@ -222,6 +222,9 @@ CREATE TABLE player_flag (
     -- 9 = versioned TURNRPG run ASCII bytes (idx 0..8190), idx 8191 = hero + 1.
     -- Missing kind 9 is an old save with no active merge run. No migration needed.
     -- 10 = highest merge-battle stage cleared (idx 0, value 1..19). Required to grow the castle.
+    -- 17 = worn equipment identity bytes (idx = (hero*TOTALEQUIP+slot)*8+byte).
+    -- 18 = gold production timestamp (idx 0..7), retained bank gold (idx 8..15), eight little-endian bytes each.
+    -- 19 = cloud save request receipt bytes (idx 0..15), never game ownership.
     flag_kind TINYINT UNSIGNED NOT NULL,
     flag_idx  SMALLINT UNSIGNED NOT NULL,
     -- openedMenu는 unsigned char라 0/1이 아닐 수 있어 값을 그대로 담는다.
@@ -244,14 +247,14 @@ CREATE TABLE player_consumable (
 -- =============================================================================
 -- 3. 인벤토리
 --
--- 지금 인벤은 ITEM inven[500] 고정 배열이고, GetInvenIdx(type, detail, grade)로
--- 한 칸을 찾는다. 즉 (종류, 세부, 등급)이 같으면 한 칸에 개수로 쌓인다.
--- 그래서 그 셋을 UNIQUE로 잡는다.
+-- Equipment instances and legacy zero-count entries may share kind/detail/grade.
+-- source_slot binds one submitted row to its newly allocated global item_uid.
 -- =============================================================================
 
 CREATE TABLE inventory (
     item_uid  BIGINT UNSIGNED   NOT NULL AUTO_INCREMENT,
     user_id   BIGINT UNSIGNED   NOT NULL,
+    source_slot BIGINT UNSIGNED NOT NULL,
     item_type TINYINT UNSIGNED  NOT NULL,  -- ITEM_SWORD .. ITEM_CREW 등
     detail    SMALLINT UNSIGNED NOT NULL,
     grade     TINYINT UNSIGNED  NOT NULL,  -- GRADE_NORMAL ..
@@ -261,7 +264,8 @@ CREATE TABLE inventory (
     exp       INT               NOT NULL DEFAULT 0,
     seen      TINYINT UNSIGNED  NOT NULL DEFAULT 0,  -- 상세정보를 본 적 있는지
     PRIMARY KEY (item_uid),
-    UNIQUE KEY uq_inventory (user_id, item_type, detail, grade),
+    UNIQUE KEY uq_inventory_source (user_id, source_slot),
+    KEY idx_inventory_kind (user_id, item_type, detail, grade),
     CONSTRAINT fk_inv_player FOREIGN KEY (user_id)
         REFERENCES player (user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -660,3 +664,74 @@ CREATE TABLE schema_version (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO schema_version (version) VALUES (8);
+-- Authoritative delivery/claim ledger. Never included in client save dumps.
+CREATE TABLE IF NOT EXISTS mail_campaign (
+ campaign_key VARCHAR(96) NOT NULL PRIMARY KEY,
+ title VARCHAR(160) NOT NULL,
+ body TEXT NOT NULL,
+ sender VARCHAR(80) NOT NULL,
+ rewards TEXT NOT NULL,
+ issued_at BIGINT NOT NULL,
+ expires_at BIGINT NOT NULL,
+ request_hash CHAR(64) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS mailbox (
+ user_id BIGINT UNSIGNED NOT NULL,
+ campaign_key VARCHAR(96) NOT NULL,
+ read_at BIGINT NOT NULL DEFAULT 0,
+ claimed_at BIGINT NOT NULL DEFAULT 0,
+ PRIMARY KEY(user_id,campaign_key),
+ CONSTRAINT fk_mail_player FOREIGN KEY(user_id) REFERENCES player(user_id) ON DELETE CASCADE,
+ CONSTRAINT fk_mail_campaign FOREIGN KEY(campaign_key) REFERENCES mail_campaign(campaign_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS service_maintenance (
+ singleton TINYINT NOT NULL PRIMARY KEY,
+ title VARCHAR(160) NOT NULL,
+ message TEXT NOT NULL,
+ starts_at BIGINT NOT NULL,
+ ends_at BIGINT NOT NULL,
+ enabled BOOLEAN NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(9);
+CREATE TABLE IF NOT EXISTS social_auth_flow (
+ flow_id CHAR(64) NOT NULL PRIMARY KEY,
+ poll_hash CHAR(64) NOT NULL,
+ ticket_hash CHAR(64) NOT NULL DEFAULT '',
+ provider TINYINT NOT NULL,
+ intent VARCHAR(8) NOT NULL,
+ owner_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ result_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ provider_uid VARCHAR(255) NOT NULL DEFAULT '',
+ nonce CHAR(64) NOT NULL,
+ verifier CHAR(64) NOT NULL,
+ return_uri VARCHAR(200) NOT NULL,
+ status VARCHAR(16) NOT NULL DEFAULT 'pending',
+ error_code VARCHAR(32) NOT NULL DEFAULT '',
+ expires_at BIGINT NOT NULL,
+ profile_name VARCHAR(100) NOT NULL DEFAULT '',
+ KEY idx_social_expiry(expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(10);
+INSERT IGNORE INTO schema_version(version) VALUES(11);
+-- 소셜 프로필의 표시 이름(012). 서버만 쓰는 표라 유저 덤프에 넣지 않는다.
+-- 이메일·사진 주소는 저장하지 않는다.
+CREATE TABLE IF NOT EXISTS account_profile (
+ user_id BIGINT UNSIGNED NOT NULL,
+ provider TINYINT UNSIGNED NOT NULL,
+ display_name VARCHAR(100) NOT NULL DEFAULT '',
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,provider),
+ CONSTRAINT fk_profile_account FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(12);
+
+-- Nickname reservations are server-owned and survive a lost claim response.
+CREATE TABLE IF NOT EXISTS account_nickname (
+ user_id BIGINT UNSIGNED NOT NULL,
+ name VARCHAR(24) NOT NULL,
+ name_key VARBINARY(192) NOT NULL,
+ PRIMARY KEY(user_id),
+ UNIQUE KEY unique_nickname(name_key),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(13);

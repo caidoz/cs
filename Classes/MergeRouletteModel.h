@@ -19,7 +19,7 @@
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=19 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=22 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -71,6 +71,7 @@ struct Stats {
     bool realVitals=false;
     long long heroHealth=0,heroArmor=0;
     long long weapon=20;   // 검 블록 Lv1 한 방 = 히어로 평타
+    long long partyAttack[2]={}; // Unlocked gunner/hunter join every attack exchange.
 };
 // 역할 × ★ 에 어떤 동료가 설 수 있는가(보유 기준). 합성 결과·릴 결과가 여기서 뽑힌다.
 struct Roster {
@@ -166,7 +167,7 @@ struct Run {
     long long guard=0,guardMax=0;
     void setVitals(long long hp,long long armor) {
         hp=std::max(1LL,std::min(1000000000000000LL,hp));
-        const long double ratio=lives/(long double)std::max(1LL,maxLives);
+        const long double ratio=std::min(1.0L,lives/(long double)std::max(1LL,maxLives));
         lives=lives>0?std::max(1LL,(long long)std::llround(hp*ratio)):0;
         //통은 체력에 비례한다. 체력이 바뀌면(장비·레벨) 남은 비율을 지켜 다시 잰다. 처음 들어오면 가득.
         const long double guardRatio=guardMax>0?guard/(long double)guardMax:1.0L;
@@ -208,6 +209,12 @@ struct Run {
     //마지막으로 시도한 합성이 어디서 걸렸는가.
     const char* lastFail="";
     int wave=0, stage=0, skipTurns=0, dotTurns=0, nextShot=0;
+    // The model commits a shot once, while its physical contacts deliver the
+    // result over time. Persist only the still-undelivered HP/guard budget.
+    int contactShot=-1;
+    long long contactDamage=0,contactGuard=0;
+    void clearContacts(){contactShot=-1;contactDamage=contactGuard=0;}
+    bool spinPending=false; // Paid reel results still owe their one turn/counter.
     long long enemyHp=330, enemyMax=330, dot=0, reward=0, damageDone=0;
     int monsterNpc=-1,monsterActionTurn=0,monsterStage=-1,monsterWave=-1;
     struct DurableEnemy {long long hp=1,maxHp=1;int steps=0;};
@@ -234,12 +241,13 @@ struct Run {
         return value/2+(weapon==0?(MonsterParts::attackDamage(base,l)+1)/2-rounded:0);
     }
     long long monsterAbsorption() const {
-        if(monsterNpc<0)return std::min(guard,counterHit());
+        const long long budget=counterHit();if(budget<=0)return 0;
+        if(monsterNpc<0)return std::min(guard,budget);
         const auto l=monsterLoadout();long long available=guard,total=0;
         for(int i=0;i<l.weaponCount;++i){const long long hit=monsterWeaponDamage(i);
             const long long amount=std::min(available,hit-hit*MonsterParts::piercePct(l,MonsterParts::action(monsterNpc,i))/100);
             available-=amount;total+=amount;
-        }return total;
+        }return std::min(budget,total);
     }
     bool choosing=true, attacking=false, lost=false, drafted=false, counterResolved=false;
     //공격 없이 턴만 넘기는 중(돌리기). 적의 반격만 받고 finish 가 가볍게 끝낸다. 세이브에는 안 넣는다.
@@ -389,7 +397,7 @@ struct Run {
         //재료 둘이 덮고 있던 한가운데. 합친 것이 그 자리를 중심으로 앉아야
         //눈으로 쫓을 수 있다 - 판 반대편으로 튀면 어디로 갔는지 모른다.
         const float cx=t.x+Wide(t)*.5f,cy=t.y+Tall(t)*.5f;
-        Block best=out;float bestScore=-1.0f;
+        Block best=out,crowded=out;float bestScore=-1.0f,crowdedScore=-1.0f;
 
         //눕혀도 본다. ★5 는 5x1 이라 가로로는 안 들어가도 세로로는 들어가는
         //자리가 많다.
@@ -399,19 +407,34 @@ struct Run {
 
             for(int y=0;y<shape.height;++y) for(int x=0;x<shape.width;++x) {
                 Block cand=form;cand.x=x;cand.y=y;
-                if(!fits(cand,target,ignore)) continue;
-
                 const float dx=x+Wide(cand)*.5f-cx,dy=y+Tall(cand)*.5f-cy;
                 //가운데에서 먼 만큼 벌점. 눕힌 쪽은 아주 조금 뒤로 민다 -
                 //같은 거리면 세워 둔 모양이 읽기 쉽다.
                 const float score=dx*dx+dy*dy+(turn?0.25f:0.0f);
 
+                if(!fits(cand,target,ignore)){
+                    if(!fits(cand,target,ignore,true))continue;
+                    int overlap=0;
+                    for(int i=0;i<(int)board.size();++i){
+                        if(i==target||i==ignore)continue;
+                        const auto& b=board[i];
+                        overlap+=std::max(0,std::min(x+Wide(cand),b.x+Wide(b))-std::max(x,b.x))*
+                                 std::max(0,std::min(y+Tall(cand),b.y+Tall(b))-std::max(y,b.y));
+                    }
+                    const float cost=overlap*10000.f+score;
+                    if(crowdedScore<0||cost<crowdedScore){crowdedScore=cost;crowded=cand;}
+                    continue;
+                }
+
                 if(bestScore<0.0f||score<bestScore) {bestScore=score;best=cand;}
             }
         }
 
-        if(bestScore<0.0f) return false;
-        out=best;
+        // A crowded board may require rearranging after a successful merge.
+        // Retain every other card and the owned board shape; never clear cards
+        // or grant capacity merely to make room for a growing result.
+        if(bestScore<0.0f&&crowdedScore<0.0f)return false;
+        out=bestScore>=0?best:crowded;
         return true;
     }
     // Validate first: a failed merge/move never loses or changes either block.
@@ -430,7 +453,7 @@ struct Run {
             bool merged=false;
             if(t.family!=moving.family) lastFail="family";
             else if(t.level!=moving.level) lastFail="level";
-            else if(!canGrow(t.family,t.level)) lastFail="grow";
+            else if(!canGrow(t.family,t.level)) {lastFail="grow";return false;}
             else if(!mergedPreview(target,moving,fromTray?-1:index,combined)) lastFail="room";
             else if(combined.family<Roles&&(combined.crew=pickCrew(combined.family,combined.level))<0) lastFail="crew";
             else merged=true;
@@ -439,6 +462,10 @@ struct Run {
                 mergeInputs[0]=moving;mergeInputs[1]=t;mergeResult=combined;
                 board[target]=combined;
                 source.erase(source.begin()+index);
+                const int resultIndex=target-(!fromTray&&index<target?1:0);
+                if(!fits(board[resultIndex],resultIndex)){
+                    board.erase(board.begin()+resultIndex);board.push_back(combined);
+                }
 
                 //연출이 걸릴 자리를 남긴다(그리는 쪽이 읽는다).
                 mergeX=combined.x;mergeY=combined.y;
@@ -527,7 +554,9 @@ struct Run {
         const Block& m=source[index];const float mw=(float)Wide(m),mh=(float)Tall(m);
         int target=-1;float best=.20f;
         for(int i=0;i<(int)board.size();++i){
-            if((!fromTray&&i==index)||!mergeable(board[i],m))continue;
+            // Include terminal pairs so dropping one on the other rejects the
+            // merge without falling through to an overlapping placement.
+            if((!fromTray&&i==index)||board[i].family!=m.family||board[i].level!=m.level)continue;
             const float w=std::max(0.f,std::min(centerX+mw/2,board[i].x+(float)Wide(board[i]))-std::max(centerX-mw/2,(float)board[i].x));
             const float h=std::max(0.f,std::min(centerY+mh/2,board[i].y+(float)Tall(board[i]))-std::max(centerY-mh/2,(float)board[i].y));
             if(w*h>best){best=w*h;target=i;}
@@ -786,11 +815,12 @@ struct Run {
         Effects e; long long result=dotTurns>0?dot:0;
         for(const auto& summon:summons) result+=summon.damage;
         for(const Block& b:ordered()) result+=evaluate(b,st,e).damage;
+        if(!board.empty())for(int h=0;h<2;++h)result+=std::max(0LL,st.partyAttack[h]);
         return result;
     }
     bool attack(const Stats& st) {
         if(choosing || attacking || lost || board.empty()) return false;
-        shots.clear(); nextShot=0; effects=Effects(); damageDone=0;counterResolved=false;
+        clearContacts();shots.clear(); nextShot=0; effects=Effects(); damageDone=0;counterResolved=false;
         field.killMark=field.kills;
         // Persistent damage ticks on attack exchanges, never while arranging/spinning.
         if(field.active) {   //지속 피해는 적마다 따로 돌고(enemyPhase), 소환수는 맨 앞 적을 친다
@@ -802,6 +832,7 @@ struct Run {
         }
         summons.erase(std::remove_if(summons.begin(),summons.end(),[](const Shot& s){return s.summonTurns<=0;}),summons.end());
         for(const Block& b:ordered())if(b.family!=Gloves)shots.push_back(evaluate(b,st,effects));
+        for(int h=0;h<2;++h)if(st.partyAttack[h]>0){Shot s;s.block.family=Sword;s.block.level=1;s.block.crew=-101-h;s.block.x=s.block.y=-1;s.damage=st.partyAttack[h];shots.push_back(s);}
         attacking=true; settleGuard(); return true;
     }
     //---- 성의 대포 ----
@@ -811,7 +842,7 @@ struct Run {
     //판이 비어 있어도 쏠 수 있다. 공성 무기라 상대 방어막에는 두 배로 들어간다(step).
     bool fireCannon(long long damage) {
         if(choosing || attacking || lost || damage<=0) return false;
-        shots.clear(); nextShot=0; effects=Effects(); damageDone=0;counterResolved=false;
+        clearContacts();shots.clear(); nextShot=0; effects=Effects(); damageDone=0;counterResolved=false;
         Shot s;s.block.family=-1;s.block.level=0;s.damage=damage;shots.push_back(s);
         field.killMark=field.kills;
         attacking=true; settleGuard(); return true;
@@ -838,14 +869,15 @@ struct Run {
     //shouldCounterattack → finish)을 타되, finish 는 보상·돌리기 횟수 초기화를 하지 않는다.
     bool passTurn(const Stats& st) {
         if(choosing || attacking || lost) return false;
-        shots.clear(); nextShot=0; damageDone=0; counterResolved=false;
+        spinPending=false;
+        clearContacts();shots.clear(); nextShot=0; damageDone=0; counterResolved=false;
         field.killMark=field.kills;
         gatherDefense(st); settleGuard();
         attacking=true; passing=true; return true;
     }
     // One block at a time, in board order, so the adapter can animate every shot.
     bool step() {
-        if(!attacking || enemyHp<=0 || nextShot>=(int)shots.size()) return false;
+        if(!attacking || contactShot>=0 || enemyHp<=0 || nextShot>=(int)shots.size()) return false;
         Shot s=shots[nextShot++];
         damageDone+=s.damage;
         if(field.active) {
@@ -880,7 +912,7 @@ struct Run {
     }
     bool shouldCounterattack() const {
         if(field.active)return false;
-        return attacking&&nextShot==(int)shots.size()&&enemyHp>0&&!counterResolved&&skipTurns+effects.skip<=0;
+        return attacking&&contactShot<0&&nextShot==(int)shots.size()&&enemyHp>0&&!counterResolved&&skipTurns+effects.skip<=0;
     }
     //---- 반격이 얼마나 들어오는가 ----
     //
@@ -901,7 +933,7 @@ struct Run {
     //반격을 실제로 받는다: 통을 깎고 남은 것이 체력을 깎는다.
     void takeCounter() {
         const long long hit=counterHit();
-        if(realVitals){const long long absorbed=monsterAbsorption();guard-=absorbed;lives=std::max(0LL,lives-(hit-absorbed));}
+        if(realVitals){const long long absorbed=monsterAbsorption();guard-=absorbed;lives=std::max(0LL,lives-std::max(0LL,hit-absorbed));}
         else lives=std::max(0LL,lives-counterDamage());
         if(monsterNpc>=0){enemyHp+=monsterHealing();++monsterActionTurn;
             for(auto& e:monsterObjects)e.steps=std::min(3,e.steps+1);
@@ -929,7 +961,7 @@ struct Run {
             else if(!heroDown())chargeGuard();
             field.enemies.clear();summons.clear();dot=0;dotTurns=skipTurns=0;
         }
-        shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
+        clearContacts();shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
         if(!onlyPass)spins=std::min(100,SpinLimit+extraSpins);
         lost=field.castle<=0;
         return hearts;
@@ -944,7 +976,7 @@ struct Run {
                 else if(!counterResolved) takeCounter();
             }
             chargeGuard();
-            shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
+            clearContacts();shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
             lost=lives==0; return 0;
         }
         // Resolve equipment effects only once, after the presentation completes.
@@ -965,7 +997,7 @@ struct Run {
             monsterActionTurn=0;monsterObjects.clear();monsterStage=stage;monsterWave=wave;
             dot=0;dotTurns=skipTurns=0;summons.clear();
         }
-        shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
+        clearContacts();shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
         spins=std::min(100,SpinLimit+extraSpins); lost=lives==0;
         return hearts;
     }
@@ -997,6 +1029,8 @@ struct Run {
         o<<' '<<monsterObjects.size();for(const auto& e:monsterObjects)o<<' '<<e.hp<<' '<<e.maxHp<<' '<<e.steps;
         o<<' '<<pendingChest<<' '<<pendingTutorial<<' '<<pendingRewards.size();
         for(const auto& e:pendingRewards)o<<' '<<e.type<<' '<<e.detail<<' '<<e.grade<<' '<<e.lv<<' '<<e.count;
+        o<<' '<<contactShot<<' '<<contactDamage<<' '<<contactGuard;
+        o<<' '<<spinPending;
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -1005,14 +1039,17 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
-           || r.maxLives<1 || r.maxLives>(version>=10?1000000000000000LL:20LL) || r.lives<0 || r.lives>r.maxLives
+           || r.maxLives<1 || r.maxLives>(version>=10?1000000000000000LL:20LL) || r.lives<0 || r.lives>1000000000000000LL
            || r.wave<0 || r.wave>=WavesPerStage || r.stage<0 || r.stage>100000
            || r.enemyMax<1 || r.enemyMax>1000000000000000LL || r.enemyHp<0 || r.enemyHp>r.enemyMax
            || r.dot<0 || r.dot>1000000000000000LL || r.dotTurns<0 || r.dotTurns>4 || r.skipTurns<0 || r.skipTurns>100) return false;
+        // Earlier skipped counters could heal above the cap. Keep the battle
+        // and its rewards/progress when loading it, while normalizing HP only.
+        r.lives=std::min(r.lives,r.maxLives);
         for(int& f:r.families) if(!(in>>f)||f<0||f>=FamilyCount) return false;
         if(!(in>>r.shape.width>>r.shape.height))return false;
         for(unsigned& row:r.shape.rows)if(!(in>>row))return false;
@@ -1043,28 +1080,36 @@ struct Run {
         if(!(in>>r.attacking>>r.nextShot>>r.reward>>r.damageDone
              >>r.effects.expose>>r.effects.inspire>>r.effects.skip>>r.effects.protect
              >>r.effects.half>>r.effects.dot>>r.effects.dotTurns>>count))return false;
-        if(count<0||count>Cells||r.nextShot<0||r.nextShot>count||r.reward<0||r.reward>1000000000000LL
+        if(count<0||count>Cells+2||r.nextShot<0||r.nextShot>count||r.reward<0||r.reward>1000000000000LL
            ||r.damageDone<0||r.damageDone>1000000000000000LL||r.effects.expose<0||r.effects.expose>9000
            ||r.effects.inspire<1||r.effects.inspire>5||r.effects.skip<0||r.effects.skip>200
            ||r.effects.protect<0||r.effects.protect>(version>=10?Cells*1000000000000000LL:Cells*2LL)||r.effects.dot<0||r.effects.dot>1000000000000000LL
            ||r.effects.dotTurns<0||r.effects.dotTurns>4)return false;
-        auto sorted=r.ordered();
-        // Accept both old saves containing glove turns and new passive-only gloves.
-        if(count!=(int)sorted.size())sorted.erase(std::remove_if(sorted.begin(),sorted.end(),[](const Block& b){return b.family==Gloves;}),sorted.end());
-        bool cannonShot=false;
-        for(int i=0;i<count;++i) {
+        std::vector<Shot> savedShots;int partyCount=0;
+        for(int i=0;i<count;++i){
             Shot s;if(!(in>>s.block.family>>s.block.level>>s.block.crew>>s.block.x>>s.block.y>>s.damage>>s.summonTurns)
                 ||s.damage<0||s.damage>1000000000000000LL||s.summonTurns<0||s.summonTurns>3)return false;
+            if(version>=20&&s.block.family==Sword&&(s.block.crew==-101||s.block.crew==-102))++partyCount;
+            savedShots.push_back(s);
+        }
+        if(partyCount>2)return false;
+        auto sorted=r.ordered();
+        // Compare board turns separately: two party turns can otherwise conceal two passive gloves.
+        if(count-partyCount!=(int)sorted.size())sorted.erase(std::remove_if(sorted.begin(),sorted.end(),[](const Block& b){return b.family==Gloves;}),sorted.end());
+        bool cannonShot=false;int lastParty=-100;
+        for(int i=0;i<count;++i) {
+            Shot s=savedShots[i];
             if(count==1&&s.block.family==-1) {   //날아가는 중인 포탄 한 발
                 if(s.block.level!=0||s.block.x<-1||s.block.x>FieldRules::MapLength||s.block.y<-1||s.block.y>1)return false;
                 cannonShot=true;r.shots.push_back(s);continue;
             }
+            if(version>=20&&i>=(int)sorted.size()&&s.block.family==Sword&&s.block.level==1&&s.block.x==-1&&s.block.y==-1&&s.block.crew>=-102&&s.block.crew<=-101&&s.block.crew<lastParty&&s.summonTurns==0){lastParty=s.block.crew;r.shots.push_back(s);continue;}
             if(i>=(int)sorted.size())return false;
             const Block& b=sorted[i];
             if(s.block.family!=b.family||s.block.level!=b.level||s.block.crew!=b.crew||s.block.x!=b.x||s.block.y!=b.y)return false;
             s.block=b;r.shots.push_back(s);
         }
-        if(r.attacking?((count!=(int)sorted.size()&&!cannonShot&&!(version>=12&&count==0))||r.choosing||r.lost):(count!=0||r.nextShot!=0))return false;
+        if(r.attacking?((count-partyCount!=(int)sorted.size()&&!cannonShot&&!(version>=12&&count==0))||r.choosing||r.lost):(count!=0||r.nextShot!=0))return false;
         if(version>=9&&!(in>>r.counterResolved))return false;
         if(version>=10) {
             if(!(in>>r.realVitals>>r.baseArmor>>r.enemyAttack)||r.baseArmor<0||r.baseArmor>1000000000000000LL||r.enemyAttack<1||r.enemyAttack>1000000000000000LL)return false;
@@ -1086,7 +1131,7 @@ struct Run {
             if(!(in>>r.monsterNpc>>r.monsterActionTurn>>r.passing)||r.monsterActionTurn<0||r.monsterActionTurn>1000000
                ||(r.monsterNpc!=-1&&!MonsterParts::enemy(r.monsterNpc)))return false;
             r.monsterStage=r.stage;r.monsterWave=r.wave;
-            if(r.passing?(!r.attacking||count!=0||r.nextShot!=0):(r.attacking&&count!=(int)sorted.size()&&!cannonShot))return false;
+            if(r.passing?(!r.attacking||count!=0||r.nextShot!=0):(r.attacking&&count-partyCount!=(int)sorted.size()&&!cannonShot))return false;
         }
         if(version>=15&&(!(in>>r.battleEnergy)||r.battleEnergy<0||r.battleEnergy>BattleEnergyMax))return false;
         in>>std::ws;
@@ -1097,6 +1142,12 @@ struct Run {
         if(version>=18){int n;if(!(in>>n)||n<0||n>3)return false;for(int i=0;i<n;++i){DurableEnemy e;if(!(in>>e.hp>>e.maxHp>>e.steps)||e.hp<1||e.hp>e.maxHp||e.maxHp>1000000000000000LL||e.steps<0||e.steps>3)return false;r.monsterObjects.push_back(e);}}
         if(version>=19){int n;if(!(in>>r.pendingChest>>r.pendingTutorial>>n)||n<0||n>64||r.pendingChest< -1||r.pendingChest>1024||(n==0)!=(r.pendingChest==-1))return false;
             for(int i=0;i<n;++i){PendingCard e;if(!(in>>e.type>>e.detail>>e.grade>>e.lv>>e.count)||e.type<0||e.type>255||e.detail<0||e.detail>1000000||e.grade<0||e.grade>255||e.lv<0||e.lv>100000||e.count<1||e.count>1000000000000000LL)return false;r.pendingRewards.push_back(e);}}
+        if(version>=21){
+            if(!(in>>r.contactShot>>r.contactDamage>>r.contactGuard)||r.contactShot< -1||r.contactDamage<0||r.contactGuard<0||r.contactDamage>1000000000000000LL||r.contactGuard>1000000000000000LL)return false;
+            if(r.contactShot<0){if(r.contactDamage||r.contactGuard)return false;}
+            else if(!r.attacking||r.counterResolved||r.field.active||r.contactShot>=count||r.contactShot+1!=r.nextShot||r.shots[r.contactShot].block.family==Gloves)return false;
+        }
+        if(version>=22&&(!(in>>r.spinPending)||(r.spinPending&&(r.choosing||r.attacking||r.lost))))return false;
         if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.enemyHp<=0)))return false;
         in>>std::ws;if(!in.eof()) return false;
         if(r.field.active) {
@@ -1110,6 +1161,7 @@ struct Run {
         for(int i=0;i<r.nextShot;++i)if(r.shots[i].block.family==Gloves)++passiveBefore;
         r.shots.erase(std::remove_if(r.shots.begin(),r.shots.end(),[](const Shot& shot){return shot.block.family==Gloves;}),r.shots.end());
         r.nextShot-=passiveBefore;
+        if(r.contactShot>=0)r.contactShot-=passiveBefore;
         *this=r;return true;
     }
 };

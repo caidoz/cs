@@ -12,10 +12,11 @@ bool CastleConstructionStart(int kind,int c,int part,int level,int price){
  const bool valid=kind==CastleConstruction::Expansion?CastleMenuModel::Advance(copy,c,wallet,robin.mergeStageCleared):
   kind==CastleConstruction::Room?CastleMenuModel::UpgradeActualRoom(copy,c,part,wallet):CastleMenuModel::Upgrade(copy,c,3,false,wallet);
  if(!valid||robin.gold-wallet!=price)return false;
- if(!CastleConstruction::start(robin.castleConstruction,kind,c,part,level,price,MC_knlCurrentTimeStamp()))return false;
+ const int duration=CastleConstruction::quotedSeconds(kind,c,level,robin.castleProgress);
+ if(!CastleConstruction::start(robin.castleConstruction,kind,c,part,level,price,MC_knlCurrentTimeStamp(),duration))return false;
  robin.gold-=price;
  if(kind!=CastleConstruction::Expansion)CastleSpendUpgradeMaterials(c,part,level);
- CastleSaveChanges();return true;
+ CastleSaveChanges();NetCheckpoint();return true;
 }
 }
 void CastleConstructionUpdate(){
@@ -46,7 +47,7 @@ bool CastleConstructionCommit(){
 }
 void CastleConstructionAcknowledge(){
  if(!CastleConstructionBusy()||!robin.castleConstruction.committed)return;
- robin.castleConstruction=CastleConstruction::State();UiAttentionInvalidate();SaveGame();
+ robin.castleConstruction=CastleConstruction::State();UiAttentionInvalidate();SaveGame();NetCheckpoint();
 }
 const char* CastleConstructionLabel(){
  static char label[192];label[0]=0;if(!CastleConstructionBusy())return label;

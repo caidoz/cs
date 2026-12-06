@@ -4209,6 +4209,15 @@ void AddObject(OBJECT* pObj, int motionEvent)
 		}
 		break;
 	case _ADDBULLET:
+		if(pObj->type==DIANA&&pObj->attack==ATTACK_NORMAL){
+			for(i=BULLET;i<ENEMY;++i)if(!ao[i].active){
+				objPtr=&ao[i];memset(objPtr,0,sizeof(OBJECT));objPtr->active=true;
+				objPtr->dirX=objPtr->dirF=pObj->dirF;objPtr->zoom=pObj->zoom*.18f;
+				objPtr->cmf=DIANA;objPtr->motion=dianaBulletData[0];objPtr->moveHandler=dianaBulletData[1];objPtr->drawHandler=dianaBulletData[2];
+				objPtr->x=pObj->x+24*_2X*DIR(pObj->dirF);objPtr->y=pObj->y-20*_2X;
+				objPtr->status=3;objPtr->mom=objPtr->target=GetObjFromPtr(pObj);break;
+			}break;
+		}
 		if(pObj->type!=DIANA || pObj->attack<DIANA_SKILL_3WAY || pObj->attack>DIANA_SKILL_SATELLITESHOT)break;
 		if (pObj->attack == DIANA_SKILL_GUIDEDSHOT) {
 			//모든 이벤트를 사용해 정확히 8프레임마다 한 발씩 쏜다.

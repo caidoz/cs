@@ -41,6 +41,7 @@ void JoyStickRelease(void);
 int GetBetHeart(int itemDetail, int itemGrade, int betGrade);
 
 int printCoords(void);
+void OpenAcquiredHeroMenu(int hero);
 int printBoxCoords(void);
 bool rectContainsTouchPoint(int x, int y, int w, int h);
 

@@ -1429,7 +1429,7 @@
       "power": 5,
       "cooldown_seconds": 8.0
     },
-    "drawback": "맥스와 출전하면 비행 중에만 수리",
+    "drawback": "부메랑헌터와 출전하면 비행 중에만 수리",
     "name": "대장장이로키",
     "npc_id": 376,
     "npc_enum": "NPC_CRAFTMAN",

@@ -1,4 +1,5 @@
 #pragma once
+#include "../Config/BalanceGenerated.h"
 // One 19-stage contract shared by art export, mounting, UI and combat.
 namespace TurretAttack {
 enum Kind { Stone, Shell, Missiles, Rapid, Laser, Magnetic, Bolt, Mortar, Composite };
@@ -12,7 +13,7 @@ struct Stage {
  int width,foot,shots,entryPercent,maxPercent,portCount;Port ports[4];
 };
 static const Stage Stages[Count]={
- {u8"투석기",TurretAttack::Stone,112,61,1,200,850,1,{{.20f,.32f}}},
+ {u8"투석기",TurretAttack::Stone,112,61,1,MERGE_STARTER_CANNON_PCT,850,1,{{.20f,.32f}}},
  {u8"기본 철제포",TurretAttack::Shell,120,67,1,850,935,1,{{.98f,.34f}}},
  {u8"강화 철제포",TurretAttack::Shell,128,72,1,935,1030,1,{{.98f,.34f}}},
  {u8"경량 박격포",TurretAttack::Mortar,136,76,1,1030,1135,1,{{.94f,.24f}}},

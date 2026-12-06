@@ -1,6 +1,14 @@
-﻿#include "cocos2d.h"
+﻿#if defined(_WIN32)
+#include <winsock2.h>
+#pragma comment(lib,"ws2_32.lib")
+#endif
+#include "cocos2d.h"
 
 #include "MergeRouletteModel.h"
+#include "SocialAuth.h"
+#include <thread>
+#include <atomic>
+#include <climits>
 #include "CastleTutorialModel.h"
 #ifndef _FUNC_H_
 #include "Func.h"
@@ -32,6 +40,16 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <chrono>
+#include <climits>
+#include "json/document.h"
+#include "json/writer.h"
+#include "json/stringbuffer.h"
+#include "Mailbox.h"
+static bool UsingServer(void);
+// Offline development receipts are stored atomically with the account, never
+// accepted as the online authority. No ROBINDATA/save ABI change is needed.
+static std::map<std::string,int> sLocalMailReceipts;
 
 USING_NS_CC;
 
@@ -76,6 +94,11 @@ void NetSetServerTime(long serverNow)
 
 //서버가 마지막으로 준 몸통. 저장할 때 여기에 새로 만들어 넣고 보낸다.
 static std::string sNetBody;
+// A transport receipt, independent of gameplay RNG and account progression.
+// It identifies one uncertain cloud save across retries and a killed process.
+static std::array<unsigned char,16> sSaveAttemptNonce={};
+static bool sSaveAttemptUncertain=false;
+static bool NetSaveHasPendingRequest();
 
 //=============================================================================
 // 1. 문자열 유틸
@@ -240,7 +263,7 @@ static void NetBuildDump(std::string& out)
 
 	std::string body;
 
-	sprintf(head, "#insamdb\t1\n#schema\t1\n#user\t%lld\n#revision\t%lld\n#written\t%ld\n",
+	sprintf(head, "#insamdb\t1\n#schema\t11\n#user\t%lld\n#revision\t%lld\n#written\t%ld\n",
 		gNetUserId, gNetRevision, (long)MC_knlCurrentTimeStamp());
 	body = head;
 
@@ -308,10 +331,16 @@ static void NetBuildDump(std::string& out)
 	//---- player_flag ----
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
+ // Keep gold production independent of the material clock (kind 13).
+ for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(18);PutNum(b);PutNum(((unsigned long long)Max(0L,robin.castleIncomeTs)>>(8*b))&255);RowEnd();}
+ for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(18);PutNum(8+b);PutNum(((unsigned long long)Max(0LL,robin.castleGoldCarry)>>(8*b))&255);RowEnd();}
+ if(UsingServer())for(int b=0;b<16;++b){PutNum(gNetUserId);PutNum(19);PutNum(b);PutNum(sSaveAttemptNonce[b]);RowEnd();}
+ for(int h=0;h<TOTALCHAR;++h)for(int s=0;s<TOTALEQUIP;++s){const auto& worn=robin.charData[h].equip[s];if(worn.type==EMPTY||!worn.id)continue;for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(17);PutNum((h*TOTALEQUIP+s)*8+b);PutNum(((unsigned long long)worn.id>>(8*b))&255);RowEnd();}}
  for(int n=0;n<(int)sizeof(robin.castleConstruction);++n){PutNum(gNetUserId);PutNum(16);PutNum(n);PutNum(((const unsigned char*)&robin.castleConstruction)[n]);RowEnd();}
  HeroFragmentsEnsure();
  PutNum(gNetUserId);PutNum(15);PutNum(0);PutNum(robin.heroFragmentVersion);RowEnd();
  for(int n=0;n<12;++n){PutNum(gNetUserId);PutNum(15);PutNum(n+1);PutNum(((unsigned int)robin.heroFragments[n/4]>>(8*(n%4)))&255);RowEnd();}
+ PutNum(gNetUserId);PutNum(15);PutNum(13);PutNum(robin.heroUnlockSeen&6);RowEnd();
  PutNum(gNetUserId);PutNum(14);PutNum(0);PutNum(robin.railStory);RowEnd();
  for(int n=0;n<8;++n){PutNum(gNetUserId);PutNum(14);PutNum(n+1);PutNum(((unsigned long long)robin.railStoryGear>>(n*8))&255);RowEnd();}
  PutNum(gNetUserId);PutNum(14);PutNum(9);PutNum(robin.railStoryRoomLevel);RowEnd();
@@ -710,6 +739,11 @@ static void NetBuildDump(std::string& out)
 	}
 	TableEnd(body);
 
+	if(!UsingServer()){
+	 TableBegin("local_mail","key\tstate");
+	 for(const auto& entry:sLocalMailReceipts){PutStr(entry.first.c_str());PutNum(entry.second);RowEnd();}
+	 TableEnd(body);
+	}
 	//---- 꼬리 ----
 	sprintf(head, "#end\t%08x\n", NetCrc32(body.c_str(), body.size()));
 
@@ -878,13 +912,15 @@ static bool NetParseDump(const std::string& text, NetTableMap& out,
 //---- 표 묶음을 robin에 붓는다 ----
 static void NetApplyDump(NetTableMap& tables)
 {
+	sLocalMailReceipts.clear();
+	if(!UsingServer()) {auto local=tables.find("local_mail");if(local!=tables.end())for(const auto& row:local->second.rows)sLocalMailReceipts[RowStr(row,ColIdx(local->second,"key"))]=(int)RowNum(row,ColIdx(local->second,"state"),0);}
 	for(int n=0;n<3;++n)robin.dailySupplyClaimDay[n]=0;
 	memset(robin.progression,0,sizeof(robin.progression));memset(robin.progressionOwned,0,sizeof(robin.progressionOwned));
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
 	robin.castleProgress=CastleMenuModel::Progress();
- robin.castleConstruction=CastleConstruction::State();robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;memset(robin.heroFragments,0,sizeof(robin.heroFragments));robin.heroFragmentVersion=0;
+ robin.castleConstruction=CastleConstruction::State();robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;memset(robin.heroFragments,0,sizeof(robin.heroFragments));robin.heroFragmentVersion=0;robin.heroUnlockSeen=0;robin.castleGoldCarry=0;
 	NetTableMap::iterator it;
 	size_t r;
 	int i, j;
@@ -944,10 +980,12 @@ static void NetApplyDump(NetTableMap& tables)
 	}
 
 	//player_flag
+ for(int h=0;h<TOTALCHAR;++h)for(int s=0;s<TOTALEQUIP;++s)robin.charData[h].equip[s].id=0;
 	if ((it = tables.find("player_flag")) != tables.end()) {
 		NetTableIn& t = it->second;
 		int cK = ColIdx(t, "flag_kind"), cI = ColIdx(t, "flag_idx"), cV = ColIdx(t, "value");
 		int tutorial[3] = { 1, -1, 0 };   //kind 8: 형식 번호 · 단계 · 힌트. 줄 차례에 기대지 않고 모아서 읽는다
+		unsigned long long incomeClock=0,incomeCarry=0;unsigned incomeClockBytes=0,incomeCarryBytes=0;
 
 		for (r = 0; r < t.rows.size(); r++) {
 			int kind = (int)RowNum(t.rows[r], cK, -1);
@@ -958,8 +996,10 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
+			case 18: if(idx<16&&val>=0&&val<=255){if(idx<8){incomeClock|=(unsigned long long)val<<(8*idx);incomeClockBytes|=1u<<idx;}else{incomeCarry|=(unsigned long long)val<<(8*(idx-8));incomeCarryBytes|=1u<<(idx-8);}}break;
+			case 17: if(idx<TOTALCHAR*TOTALEQUIP*8&&val>=0&&val<=255){auto& id=robin.charData[idx/(TOTALEQUIP*8)].equip[(idx/8)%TOTALEQUIP].id;id=(long long)((unsigned long long)id|((unsigned long long)val<<(8*(idx%8))));}break;
 			case 16: if(idx>=0&&idx<(int)sizeof(robin.castleConstruction)&&val>=0&&val<=255)((unsigned char*)&robin.castleConstruction)[idx]=(unsigned char)val;break;
-            case 15: if(idx==0&&val==1)robin.heroFragmentVersion=1;else if(idx>=1&&idx<=12&&val>=0&&val<=255)robin.heroFragments[(idx-1)/4]|=(unsigned int)val<<(8*((idx-1)%4));break;
+            case 15: if(idx==0&&val==1)robin.heroFragmentVersion=1;else if(idx==13&&val>=0&&val<=6)robin.heroUnlockSeen=val&6;else if(idx>=1&&idx<=12&&val>=0&&val<=255)robin.heroFragments[(idx-1)/4]|=(unsigned int)val<<(8*((idx-1)%4));break;
             case 14: if(idx==9&&val>=0&&val<=5)robin.railStoryRoomLevel=val;else if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
 			case 13: if(idx<(int)sizeof(robin.castleRepair)&&val>=0&&val<=255)((unsigned char*)&robin.castleRepair)[idx]=(unsigned char)val;break;
 			case 12: if(idx<128&&val>=0&&val<=255)robin.progression[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
@@ -981,6 +1021,8 @@ static void NetApplyDump(NetTableMap& tables)
 			}
 		}
 		CastleTutorialLoadSaved(tutorial[0], tutorial[1], tutorial[2]);
+		if(incomeClockBytes==255&&incomeClock<=(unsigned long long)LONG_MAX)robin.castleIncomeTs=(long)incomeClock;
+		if(incomeCarryBytes==255&&incomeCarry<=(unsigned long long)GOLD_MAX)robin.castleGoldCarry=(long long)incomeCarry;
 	}
 
 	//player_consumable
@@ -1443,22 +1485,23 @@ bool NetDailySupplySelfTest(void){
  for(int i=0;i<3;++i)robin.dailySupplyClaimDay[i]=9750+i;
  const auto expected=[](int i){return i==23?-2147483647:i==24?-1:(1<<20)-1-i;};
  for(int i=0;i<32;++i)robin.progression[i]=expected(i);
+ robin.castleIncomeTs=849000123;robin.castleGoldCarry=4321;
  std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
  bool ok=NetParseDump(dump,tables,&user,&revision);
- if(ok){NetApplyDump(tables);for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==9750+i;
+ if(ok){robin.castleIncomeTs=17;robin.castleGoldCarry=0;NetApplyDump(tables);ok=ok&&robin.castleIncomeTs==849000123&&robin.castleGoldCarry==4321;for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==9750+i;
   for(int i=0;i<32;++i)ok=ok&&robin.progression[i]==expected(i);
   auto& flags=tables["player_flag"];const int k=ColIdx(flags,"flag_kind");
-  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==11||RowNum(row,k,0)==12;}),flags.rows.end());
-  NetApplyDump(tables);for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==0;
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==11||RowNum(row,k,0)==12||RowNum(row,k,0)==18;}),flags.rows.end());
+  robin.castleIncomeTs=123;NetApplyDump(tables);ok=ok&&robin.castleIncomeTs==123&&robin.castleGoldCarry==0;for(int i=0;i<3;++i)ok=ok&&robin.dailySupplyClaimDay[i]==0;
   for(int i=0;i<32;++i)ok=ok&&robin.progression[i]==0;
  }
  robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
 }
 bool NetCastleRepairRoundtripSelfTest(){
- const auto construction=robin.castleConstruction;const auto expected=robin.castleRepair;const auto gold=robin.gold;HeroFragmentsEnsure();const int fragmentVersion=robin.heroFragmentVersion;int fragments[3];memcpy(fragments,robin.heroFragments,sizeof(fragments));
+ const auto construction=robin.castleConstruction;const auto expected=robin.castleRepair;const auto gold=robin.gold;HeroFragmentsEnsure();const int fragmentVersion=robin.heroFragmentVersion,unlockSeen=robin.heroUnlockSeen&6;int fragments[3];memcpy(fragments,robin.heroFragments,sizeof(fragments));
  std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,rev=0;
  if(!NetParseDump(dump,tables,&user,&rev))return false;
- NetApplyDump(tables);return memcmp(&construction,&robin.castleConstruction,sizeof(construction))==0&&memcmp(&expected,&robin.castleRepair,sizeof(expected))==0&&gold==robin.gold&&fragmentVersion==robin.heroFragmentVersion&&memcmp(fragments,robin.heroFragments,sizeof(fragments))==0;
+ NetApplyDump(tables);return memcmp(&construction,&robin.castleConstruction,sizeof(construction))==0&&memcmp(&expected,&robin.castleRepair,sizeof(expected))==0&&gold==robin.gold&&fragmentVersion==robin.heroFragmentVersion&&unlockSeen==robin.heroUnlockSeen&&memcmp(fragments,robin.heroFragments,sizeof(fragments))==0;
 }
 bool NetCastleProtocolSelfTest(void)
 {
@@ -1491,6 +1534,7 @@ bool NetCastleProtocolSelfTest(void)
         for(int e=0;e<12;++e)CastleMenuModel::SetRoomCarry(p,e,(e*37+selected*11)%1296);
         const CastleMenuModel::Progress expected = p;
         CastleRepair::normalize(robin.castleRepair,selected);robin.castleRepair.damage[0]=25;robin.castleRepair.until[0]=2000000000LL+selected;robin.castleRepair.lastResult=123456+selected;
+        robin.castleRepair.damage[CastleRepair::Turret]=0;robin.castleRepair.until[CastleRepair::Turret]=-1900000000LL-selected;
         std::string dump;
         NetBuildDump(dump);
         NetTableMap tables;
@@ -1500,7 +1544,7 @@ bool NetCastleProtocolSelfTest(void)
         robin.castle = 0;
         robin.gold = robin.coin = 0;
         NetApplyDump(tables);
-        if(robin.castleRepair.damage[0]!=25||robin.castleRepair.until[0]!=2000000000LL+selected||robin.castleRepair.lastResult!=123456+selected)return fail(selected,5);
+        if(robin.castleRepair.damage[0]!=25||robin.castleRepair.until[0]!=2000000000LL+selected||robin.castleRepair.lastResult!=123456+selected||robin.castleRepair.until[CastleRepair::Turret]!=-1900000000LL-selected)return fail(selected,5);
         MergeRoulette::Run restored;
         if(robin.mergeRouletteHero!=selected%3 || !restored.decode(robin.mergeRouletteRun)
            || restored.encode()!=expectedMerge)return fail(selected,2);
@@ -1570,7 +1614,8 @@ static bool ServerWriteFile(const char* name, const std::string& data)
 	//윈도우 rename()은 대상이 있으면 실패한다. 개발용 win32에서만 쓰는 경로다.
 	//iOS/안드로이드에서는 아래 remove 없이 rename 한 번으로 끝난다.
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	remove(dst.c_str());
+	if(MoveFileExA(tmp.c_str(),dst.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH))return true;
+	remove(tmp.c_str());return false;
 #endif
 
 	if (rename(tmp.c_str(), dst.c_str()) != 0) {
@@ -1674,6 +1719,18 @@ static int ServerLogin(void)
 //덮어버린다.
 static bool sCacheUnsent = false;
 
+static bool NetSaveNonce(const NetTableMap& tables,std::array<unsigned char,16>& nonce){
+ auto found=tables.find("player_flag");if(found==tables.end())return false;
+ const auto& flags=found->second;const int kind=ColIdx(flags,"flag_kind"),index=ColIdx(flags,"flag_idx"),value=ColIdx(flags,"value");
+ unsigned mask=0;bool nonzero=false;nonce={};
+ for(const auto& row:flags.rows)if(RowNum(row,kind,-1)==19){
+  const auto i=RowNum(row,index,-1),v=RowNum(row,value,-1);
+  if(i<0||i>=16||v<0||v>255||(mask&(1u<<i)))return false;
+  mask|=1u<<i;nonce[(size_t)i]=(unsigned char)v;nonzero=nonzero||v!=0;
+ }
+ return mask==65535&&nonzero;
+}
+
 static bool NetWriteUnsentCache(const std::string& body)
 {
 	char buf[64];
@@ -1686,6 +1743,7 @@ static bool NetWriteUnsentCache(const std::string& body)
 		return false;
 
 	text.insert(at, "#unsent\t1\n");
+ if(UsingServer()&&NetSaveHasPendingRequest())text.insert(at,"#pending_save\t1\n");
 
 	at = text.rfind("#end\t");
 
@@ -1736,7 +1794,7 @@ static int LoadFromCache(long long wantUser)
 //적이 없는 값이라, 그걸로 올리면 잠금이 안 맞아 거절당한다.
 static long long NetPeekMeta(const std::string& text, const char* key);
 
-static bool NetTakeUnsentCache(long long serverUser, long long serverRev)
+static bool NetTakeUnsentCache(long long serverUser, long long serverRev,const NetTableMap* authority=nullptr)
 {
 	std::string text;
 	NetTableMap tables;
@@ -1757,6 +1815,15 @@ static bool NetTakeUnsentCache(long long serverUser, long long serverRev)
 			userId, serverUser);
 		return false;
 	}
+	// A lost acknowledgement may advance exactly one revision with this local
+	// in-flight receipt. A grant/other device must still retain server authority.
+ std::array<unsigned char,16> localNonce={},serverNonce={};
+ const bool pending=NetPeekMeta(text,"#pending_save")==1&&NetSaveNonce(tables,localNonce);
+ const bool ownAccepted=pending&&authority&&revision>=0&&revision<LLONG_MAX&&serverRev==revision+1&&NetSaveNonce(*authority,serverNonce)&&localNonce==serverNonce;
+	if(revision!=serverRev&&!ownAccepted){CCLOG("NetTakeUnsentCache: stale revision; keep server account");return false;}
+ if(pending&&!ownAccepted){sSaveAttemptNonce=localNonce;sSaveAttemptUncertain=true;}
+ else {sSaveAttemptNonce={};sSaveAttemptUncertain=false;}
+ if(ownAccepted)CCLOG("NetTakeUnsentCache: recovered own committed save after lost acknowledgement");
 
 	NetApplyDump(tables);
 
@@ -1928,7 +1995,13 @@ static int ServerSave(const std::string& body)
 //서버를 쓰는가. NetConfig.h 의 한 줄이 정한다.
 static bool UsingServer(void)
 {
-	return NET_SERVER_URL[0] != '\0';
+	return NetServerUrl()[0] != '\0';
+}
+const char* NetServerUrl(){
+#ifdef GAMEDEBUG
+ if(const char* url=getenv("CS_SOCIAL_REVIEW_URL"))return url;
+#endif
+ return NET_SERVER_URL;
 }
 
 //---- 게스트 열쇠 ----
@@ -1946,6 +2019,7 @@ static std::string sGuestKey;
 // 파일에 안 남긴다. 어차피 켤 때마다 로그인부터 하므로 남길 이유가 없고,
 // 남기면 열쇠를 하나 더 흘리는 셈이다.
 static std::string sToken;
+static bool sLocalLogin=false;
 
 //토큰이 거절당했다. 다음 요청 전에 다시 로그인해야 한다.
 static bool sNeedRelogin = false;
@@ -2064,7 +2138,7 @@ static void HttpBegin(int reqType, const std::string& body)
 	}
 
 	network::HttpRequest* req = sHttpReq;
-	std::string url = NET_SERVER_URL;
+	std::string url = NetServerUrl();
 	int gen = ++sHttpGen;
 
 	sHttpState = NETHTTP_WAIT;
@@ -2090,7 +2164,7 @@ static void HttpBegin(int reqType, const std::string& body)
 		//계정을 만들기 전에 봐야 하는 것이라 자격증명이 없고, 부팅마다
 		//보는 것이라 사람이 늘면 그 횟수가 그대로 는다. 엣지에서 끝나는
 		//편이 맞다.
-		url = std::string(CONTENT_CDN_URL) + "terms.tsv";
+		url = CONTENT_CDN_URL[0]?std::string(CONTENT_CDN_URL)+"terms.tsv":std::string(NetServerUrl())+"/v1/terms";
 		req->setRequestType(network::HttpRequest::Type::GET);
 		break;
 
@@ -2124,9 +2198,9 @@ static void HttpBegin(int reqType, const std::string& body)
 	// 한 번 새면 계정을 통째로 잃는다. 토큰은 기한이 있어서 새도 그때뿐이다.
 	headers.push_back("Content-Type: text/plain; charset=utf-8");
 
-	if (!sToken.empty())
+	if (reqType!=NETREQ_TERMS&&!sToken.empty())
 		headers.push_back(std::string("Authorization: Bearer ") + sToken);
-	else
+	else if(reqType!=NETREQ_TERMS&&!SocialAuth::session)
 		headers.push_back(std::string("X-Guest-Key: ") + NetGuestKey());
 
 	req->setHeaders(headers);
@@ -2139,7 +2213,7 @@ static void HttpBegin(int reqType, const std::string& body)
 		if (gen != sHttpGen)
 			return;		//지나간 요청의 답이다. 버린다.
 
-		if (res && res->isSucceed()) {
+		if (res && res->getResponseCode()>=100 && res->getResponseCode()<=599) {
 			std::vector<char>* d = res->getResponseData();
 
 			sHttpReached = true;
@@ -2309,6 +2383,7 @@ static std::string NetEscapeMeta(const char* s)
 bool NetPurchaseBegin(const char* platform, const char* productId,
 	const char* orderId, const char* receipt)
 {
+	if(Mailbox::claimPending()||Mailbox::maintenance())return false;
 	if (!UsingServer())
 		return false;
 
@@ -2369,6 +2444,13 @@ static int NetTakeResponse(int reqType)
 		return NETRESULT_ERR_NOTFOUND;
 
 	case 409:
+		if(reqType==NETREQ_SAVE&&sSaveAttemptUncertain&&NetParseDump(sHttpBody,tables,&userId,&revision)){
+   std::array<unsigned char,16> acceptedNonce={};const auto sent=NetPeekMeta(sNetBody,"#revision");
+   if(userId==gNetUserId&&sent>=0&&sent<LLONG_MAX&&revision==sent+1&&NetSaveNonce(tables,acceptedNonce)&&acceptedNonce==sSaveAttemptNonce){
+    gNetRevision=revision;sSaveAttemptUncertain=false;NetMarkDirty();
+    CCLOG("Net: own save was committed; recover lost acknowledgement and retain newer local progress");return NETRESULT_OK;
+   }
+  }
 		//다른 기기가 먼저 저장했다. 몸통에 서버가 들고 있는 덤프가 실려
 		//오지만, 지금은 구역 6의 재로드 경로를 그대로 쓴다. 왕복 한 번을
 		//아끼는 것은 나중에 정리할 일이고, 지금 고치면 검증할 것이 는다.
@@ -2377,6 +2459,9 @@ static int NetTakeResponse(int reqType)
 	case 400:
 		CCLOG("Net: 서버가 규격 위반이라고 한다");
 		return NETRESULT_ERR_FORMAT;
+	case 503:
+		Mailbox::acceptStatus(sHttpBody);
+		return NETRESULT_ERR_NETWORK;
 
 	case 401:
 	case 403:
@@ -2441,6 +2526,7 @@ static int NetTakeResponse(int reqType)
 		//게스트 열쇠로 간다 — 서버가 옛 판일 수 있다.
 		sToken = NetPeekMetaStr(sHttpBody, "#token");
 		sNeedRelogin = false;
+		sLocalLogin = false;
 
 		if (sToken.empty())
 			CCLOG("Net: 로그인 답에 토큰이 없다. 게스트 열쇠로 계속한다");
@@ -2450,6 +2536,7 @@ static int NetTakeResponse(int reqType)
 	case NETREQ_LOAD:
 		if (!NetParseDump(sHttpBody, tables, &userId, &revision))
 			return NETRESULT_ERR_FORMAT;
+		sLocalLogin = false;
 
 		gNetUserId = userId;
 		gNetRevision = revision;
@@ -2462,7 +2549,7 @@ static int NetTakeResponse(int reqType)
 		//revision 은 서버 것을 쓴다. 그 값은 서버가 정하는 것이고, 다시 올릴
 		//때 이 값으로 잠금을 맞춰야 받아들여진다. 그 사이 다른 기기가 저장
 		//했다면 충돌로 거절당하고, 그건 이미 다루고 있다.
-		if (NetTakeUnsentCache(userId, revision))
+		if (NetTakeUnsentCache(userId, revision,&tables))
 			return NETRESULT_OK;
 
 		NetApplyDump(tables);
@@ -2476,6 +2563,10 @@ static int NetTakeResponse(int reqType)
 
 		return NETRESULT_OK;
 
+	case NETREQ_SAVE:
+  revision=NetPeekMeta(sHttpBody,"#revision");
+  {const auto sent=NetPeekMeta(sNetBody,"#revision");if(sent<0||sent==LLONG_MAX||revision!=sent+1)return NETRESULT_ERR_FORMAT;}
+  gNetRevision=revision;sSaveAttemptUncertain=false;sLocalLogin=false;return NETRESULT_OK;
 	default:
 		//저장이 받아들여졌다. revision 은 서버가 정한다.
 		gNetRevision = NetPeekMeta(sHttpBody, "#revision");
@@ -2533,6 +2624,7 @@ static bool ServerPoll(int reqType, int* out)
 //=============================================================================
 
 static int sReq = NETREQ_NONE;		//지금 도는 요청
+static bool NetSaveHasPendingRequest(){return sReq==NETREQ_SAVE||sSaveAttemptUncertain;}
 static int sDelay = 0;				//남은 지연 프레임
 static bool sSent = false;			//그 요청을 이미 띄웠는가
 static int sLastReq = NETREQ_NONE;
@@ -2552,7 +2644,6 @@ enum {
 static int sBootStep = NETBOOT_NONE;
 static int sBootResult = NETRESULT_NONE;
 static int sLocalBootPending=0;
-static bool sLocalLogin=false;
 
 //---- 저장 재시도 ----
 //보내려다 못 보낸 것을 얼마나 기다렸다 또 해볼지. 바로 다시 하면 서버가
@@ -2593,11 +2684,12 @@ static int NetBootMigrate(void)
 //서버에 못 붙었다. 오프라인 캐시로 시작해 본다.
 static int NetBootFallback(int result)
 {
- sLocalLogin=true;
+	if(SocialAuth::session)return result;
 	//"없다"는 못 붙은 것이 아니라 서버가 제대로 답한 것이다. 그때는 이
 	//기기에 있던 것을 올리는 쪽으로 간다.
 	if (result == NETRESULT_ERR_NOTFOUND)
 		return NetBootMigrate();
+	sLocalLogin=true;
 
 	//로그인이 됐으면 그 계정 것인지 따진다. 로그인부터 실패했으면 따질
 	//기준이 없으므로 캐시를 그대로 믿는다.
@@ -2633,6 +2725,10 @@ enum {
 
 void NetInit(void)
 {
+#ifdef GAMEDEBUG
+	if(const char* path=getenv("CS_QA_ACCOUNT_PATH"))FileUtils::getInstance()->setWritablePath(path);
+	if(getenv("CS_SOCIAL_REVIEW"))if(const char* path=getenv("CS_SOCIAL_ACCOUNT_PATH"))FileUtils::getInstance()->setWritablePath(path);
+#endif
 	sReq = NETREQ_NONE;
 	sDelay = 0;
 	sSent = false;
@@ -2669,6 +2765,7 @@ void NetInit(void)
 	sConflictNotice = false;
 	sConflictShow = 0;
 	sNetBody.clear();
+ sSaveAttemptNonce={};sSaveAttemptUncertain=false;
 
 	//gNetTimeOffset 은 일부러 안 지운다. 한 번 서버와 맞춘 시각은 통신 상태와
 	//무관하게 계속 맞다. 여기서 0으로 되돌리면 재연결 사이에 시각이 기기
@@ -2693,17 +2790,22 @@ int NetLastResult(void)
 //요청 하나를 띄운다. 답은 NETDELAY_MIN~MAX 프레임 뒤에 온다.
 bool NetRequest(int reqType)
 {
+ if(reqType==NETREQ_SAVE&&!GameSaveAllowed())return false;
+	if(Mailbox::claimInFlight()&&(reqType==NETREQ_SAVE||reqType==NETREQ_PURCHASE))return false;
 	if (sReq != NETREQ_NONE)
 		return false;
 
 	//보낼 것을 지금 만들어 둔다. 답이 올 때까지 robin이 바뀔 수 있으므로
 	//전송 시점의 값을 찍어 두어야 한다. 진짜 서버도 이렇게 동작한다.
-	if (reqType == NETREQ_SAVE)
+	if (reqType == NETREQ_SAVE){
+  if(UsingServer()&&!sSaveAttemptUncertain){for(auto& byte:sSaveAttemptNonce)byte=(unsigned char)rd();}
 		NetBuildDump(sNetBody);
+ }
 
 	sReq = reqType;
 	sSent = false;
 	sLastResult = NETRESULT_NONE;
+ if(reqType==NETREQ_SAVE&&UsingServer()&&GameSaveAllowed()&&!NetWriteUnsentCache(sNetBody))CCLOG("NetRequest: cannot checkpoint outgoing cloud save receipt");
 
 	//지연은 "기다림을 견디는 코드"를 미리 만들려고 넣은 흉내다. 진짜 서버가
 	//붙으면 진짜로 기다리게 되므로 흉내를 얹을 이유가 없다.
@@ -2734,21 +2836,27 @@ void NetMarkDirty(void)
 //캐시에 둔다. 다음 부팅이 그것을 보고 서버 것 대신 이쪽을 쓴 다음 올린다.
 //
 //돌아오는 경우도 있다. 그때를 위해 묶기를 풀어 두면 바로 나간다.
-void NetSuspend(void)
+bool NetCheckpoint(void)
 {
+	if(!GameSaveAllowed())return false; // Presentation/review worlds cannot write account state.
 	std::string body;
 
 	if (sDirty == false)
-		return;
+		return true;
 
 	NetBuildDump(body);
+	const bool saved=NetWriteUnsentCache(body);
+	NetFlush();
+	return saved;
+}
 
-	if (NetWriteUnsentCache(body))
+void NetSuspend(void)
+{
+	if(!sDirty)return;
+	if (NetCheckpoint())
 		CCLOG("NetSuspend: 못 보낸 판을 캐시에 남겼다");
 	else
 		CCLOG("NetSuspend: 캐시를 못 남겼다");
-
-	NetFlush();
 }
 
 void NetFlush(void)
@@ -2848,14 +2956,21 @@ void NetUpdate(void)
 				//표시가 붙어 있을 때만 쓴다. 저장이 잘 되는 동안에는 캐시를
 				//건드릴 이유가 없다 — 매번 쓰면 판마다 파일을 쓰게 된다.
 				if (sCacheUnsent) {
-					if (ServerWriteFile(SERVERDBFILE, sNetBody))
-						CCLOG("NetUpdate: 밀린 판이 올라갔다. 캐시 표시를 지운다");
-
-					sCacheUnsent = false;
+					// The acknowledgement owns a newer revision than sNetBody.
+					// A suspend may also have cached rewards earned after that request.
+					// Never replace either with the old request snapshot.
+					std::string current;NetBuildDump(current);
+					if(sDirty){NetWriteUnsentCache(current);NetFlush();}
+					else if(ServerWriteFile(SERVERDBFILE,current)){
+						sCacheUnsent=false;
+						CCLOG("NetUpdate: saved current acknowledged revision in cache");
+					}
 				}
 			}
 			else if (sLastResult != NETRESULT_ERR_CONFLICT) {
-				if (NetWriteUnsentCache(sNetBody))
+    if(UsingServer())sSaveAttemptUncertain=true;
+				std::string current;NetBuildDump(current);
+				if (NetWriteUnsentCache(current))
 					CCLOG("NetUpdate: 저장을 못 보냈다. 캐시에 남긴다");
 				else
 					CCLOG("NetUpdate: 저장도 캐시도 못 했다");
@@ -2947,6 +3062,7 @@ void NetUpdate(void)
 			}
 		}
 		else if (sBootStep == NETBOOT_LOAD && sLastReq == NETREQ_LOAD) {
+			if(SocialAuth::session&&sLastResult!=NETRESULT_OK&&sLastResult!=NETRESULT_ERR_NOTFOUND){SocialAuth::message=u8"계정 데이터를 받지 못했습니다. 다시 로그인해 주세요.";sLoginChoiceWaiting=true;sBootStep=NETBOOT_NONE;sBootResult=NETRESULT_NONE;return;}
 			sBootResult = (sLastResult == NETRESULT_OK)
 				? NETRESULT_OK : NetBootFallback(sLastResult);
 			sBootStep = NETBOOT_DONE;
@@ -2971,6 +3087,7 @@ void NetUpdate(void)
 	//먼저다. 실패하면 잠시 쉬었다 또 해본다 — 서버가 죽어 있을 때
 	//매 프레임 두드리지 않으려는 것이다.
 	if (sNeedRelogin) {
+		if(SocialAuth::session)return;
 		if (sSaveWait > 0) {
 			sSaveWait--;
 			return;
@@ -3069,6 +3186,7 @@ void NetBootstrapBegin(void)
 	//NetLoadTerms() 는 그대로 부른다. 이미 받아둔 동의를 잊으면 나중에
 	//이 줄을 0 으로 되돌렸을 때 사람에게 또 묻게 된다.
 	#if NET_SKIP_LOGIN
+	if(!UsingServer()){
 	NetLoadTerms();
 
 	sBootResult = ServerLogin();
@@ -3082,6 +3200,7 @@ void NetBootstrapBegin(void)
 	CCLOG("NetBootstrapBegin: 로그인을 건너뛰고 바로 시작한다 (result=%d)",
 		sBootResult);
 	return;
+	}
 	#endif
 
 	if (!UsingServer()) {
@@ -3171,85 +3290,29 @@ bool NetRememberGuestLogin(){
  return ok;
 }
 bool NetLoginProviderAvailable(int provider){
- // No provider credential exchange exists yet; never impersonate it as guest.
- return provider==LOGIN_GUEST;
+ return provider==LOGIN_GUEST||SocialAuth::available(provider);
 }
 
 bool NetChooseLogin(int provider)
 {
-	if(!NetLoginProviderAvailable(provider))return false;
-	//---- 게스트는 문턱을 안 넘는다 ----
-	//
-	//아래 sLoginChoiceWaiting 검사부터 이 함수의 나머지는 모두 부팅이
-	//약관 응답을 받고 로그인 선택 단계까지 왔다는 것을 전제한다. 서버에
-	//못 붙으면 그 전제가 안 서고, 버튼은 그려지는데 눌러도 아무 일이
-	//안 일어난다. 서버가 없을 때 쓰라는 버튼이 서버를 타는 셈이었다.
-	//
-	//그래서 게스트만 여기서 먼저 끊는다. 약관 대기든 로그인 선택 대기든
-	//상태를 따지지 않고, 이 기기에 있는 것으로 그 자리에서 부팅을 끝낸다.
-	#if NET_GUEST_LOCAL_PASS
-	if (provider == LOGIN_GUEST) {
-		//Guest는 소셜 사진이 없으므로 4x4 기본 프로필 중 하나를 이번 로그인의
-		//대표 이미지로 고른다. 서버 프로필이 연결되면 그 인덱스로 덮어쓴다.
-		profileImg[0] = Random(16);
-		//두 게이트를 같이 내린다. 하나만 내리면 다른 하나가 화면을 덮는다.
-		sLoginChoiceWaiting = false;
-		sTermsWaiting = false;
-
-		//둘 다 serverdb.dat 만 읽는다. 여기서 HTTP 가 안 나간다.
-        sLocalLogin=true;sLocalBootPending=1;
-        sBootResult=NETRESULT_NONE;sBootStep=NETBOOT_LOGIN;
-
-		return true;
-	}
-	#endif
-
-	if (!sLoginChoiceWaiting)
-		return false;
-
-	//TOTAL_LOGIN 순서: Facebook, Google, Apple, Guest.
-	//UI 시험 중에는 어느 것을 골라도 게스트 인증으로 진행한다. 실제 OAuth를
-	//붙이면 시험 플래그를 끄고 각 provider의 credential을 보내야 한다.
-	#if !NET_SOCIAL_LOGIN_UI_TEST
-	if (provider != LOGIN_GUEST)
-		return false;
-	#endif
-
-	#if NET_SOCIAL_LOGIN_UI_TEST
-	// 현재 로그인 선택 화면은 OAuth 연동 전의 UI 시험 단계다. 사용자가
-	// 선택하면 서버 응답을 기다리지 말고 이 기기의 게스트/캐시 데이터로
-	// 즉시 부팅을 끝낸다. "아무거나 누르면 게임으로"라는 시험 규칙이며,
-	// 실제 소셜 로그인을 붙일 때 이 블록은 설정값과 함께 빠진다.
-	sLoginChoiceWaiting = false;
-	int localResult = ServerLogin();
-	if (localResult == NETRESULT_OK)
-		localResult = ServerLoad();
-	if (localResult != NETRESULT_OK)
-		localResult = NetBootFallback(localResult);
-	sBootResult = localResult;
-	sBootStep = NETBOOT_DONE;
-	return true;
-	#else
-
-	// 요청을 실제로 큐에 넣기 전에 선택 화면을 닫으면, 다른 HTTP 요청이
-	// 아직 사용 중인 경우 로그인 요청은 사라지고 버튼만 눌렸다 풀린 것처럼
-	// 보인다. 접수에 성공한 뒤에만 입력을 잠그고 로딩 화면으로 넘어간다.
-	if (!NetRequest(NETREQ_LOGIN))
-		return false;
-
-	sLoginChoiceWaiting = false;
-	sBootStep = NETBOOT_LOGIN;
-	return true;
-	#endif
+ if(!NetLoginProviderAvailable(provider))return false;
+ if(provider!=LOGIN_GUEST)return SocialAuth::start(provider);
+ SocialAuth::message.clear();
+ SocialAuth::session=false;SocialAuth::profileName.clear();SocialAuth::profileProvider.clear();
+ if(!UsingServer()){
+  profileImg[0]=Random(16);sLoginChoiceWaiting=false;sTermsWaiting=false;
+  sLocalLogin=true;sLocalBootPending=1;sBootResult=NETRESULT_NONE;sBootStep=NETBOOT_LOGIN;return true;
+ }
+ if(!sLoginChoiceWaiting||sTermsWaiting)return false;
+ if(!NetRequest(NETREQ_LOGIN))return false;
+ sLocalLogin=false;sLoginChoiceWaiting=false;sBootStep=NETBOOT_LOGIN;return true;
 }
 
-//부팅이 끝났으면 결과를, 아직이면 NETRESULT_NONE 을 준다.
-//NetUpdate() 가 돌아야 진행된다.
 int NetBootstrapPoll(void)
 {
 	return sBootStep == NETBOOT_DONE ? sBootResult : NETRESULT_NONE;
 }
-bool NetLoginUsesLocalData(void){return sLocalLogin||!UsingServer()||NET_SKIP_LOGIN;}
+bool NetLoginUsesLocalData(void){return sLocalLogin||!UsingServer();}
 NetLoginDisplayStage NetLoginDisplayState(void)
 {
  if(sBootStep==NETBOOT_DONE)return NET_LOGIN_FINISHED;
@@ -3332,3 +3395,6 @@ void NetApplyHeroEffects(void)
 
 	gHeroEffectLoaded = false;
 }
+#include "MailboxProtocol.inc"
+#include "SocialAuthProtocol.inc"
+#include "NicknameProtocol.inc"

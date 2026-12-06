@@ -113,7 +113,7 @@ inline bool collect(){
  }
  // Supply is reviewed in the reward popup; nothing flies to navigation/HUD.
  flights.clear();age=-1;gLobbyGoldInFlight=0;
- SaveGame();PlayMusic(M_COIN);message.clear();
+ SaveGame();NetCheckpoint();PlayMusic(M_COIN);message.clear();
  return true;
 }
 inline void drawButton(){

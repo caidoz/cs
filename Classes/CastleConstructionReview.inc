@@ -24,13 +24,14 @@ bool CastleConstructionTransactionReview(){
  }
  robin=*saved;castleBrowse=browse;castleModal=0;gMobileCastleVisual=robin.castle;return ok;
 }
-bool CastleConstructionReviewPrepare(int kind,int c,bool committed){
+bool CastleConstructionReviewPrepare(int kind,int c,bool committed,int part){
  robin.castle=c;castleBrowse=c;castleModal=0;robin.castleProgress={};auto& p=robin.castleProgress;p.version=4;p.owned=(1u<<(c+1))-1;
  robin.castleRepair={};robin.castleConstruction={};robin.gold=100000000;
  if(kind==CastleConstruction::Expansion){for(int r=0;r<CastleMenuModel::ActualRoomCount(c);++r)CastleMenuModel::ActualRoomSlot(p,r)=5;CastleMenuModel::Turret(p,c)=5;}
  for(int f=0;f<4;++f)GetItem(MaterialFamilyType(f),1,0,0,1000,false);
- const int price=kind==CastleConstruction::Expansion?CastleMenuModel::GoldPrice(c+1):CastleMenuModel::ActualRoomCost(c,0);
- const bool started=CastleConstructionStart(kind,c,0,0,price);
+ if(kind==CastleConstruction::Turret)part=CastleRepair::Turret;
+ const int price=kind==CastleConstruction::Expansion?CastleMenuModel::GoldPrice(c+1):kind==CastleConstruction::Turret?CastleMenuModel::UpgradeCost(c,0,false):CastleMenuModel::ActualRoomCost(c,0);
+ const bool started=CastleConstructionStart(kind,c,part,0,price);
  auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp()+(committed?0:kind==3?10:0);job.started=job.until-CastleConstruction::seconds(kind,c,0);
  if(committed||kind!=3)CastleConstructionCommit();
  return started&&CastleConstructionBusy();

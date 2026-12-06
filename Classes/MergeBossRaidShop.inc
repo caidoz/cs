@@ -159,13 +159,32 @@ std::string savePath(){
 }
 //다른 검증 실행은 저장 파일을 건드리지 않는다.
 bool saveAllowed(){return !review||std::getenv("CS_RAID_REVIEW")||std::getenv("CS_RAID_SWARM_REVIEW");}
+bool publishSave(const std::string& temp,const std::string& path){
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+    // FileUtilsWin32::renameFile unlinks the live file before MoveFile. A
+    // sharing violation on the temporary file must not erase the previous run.
+    const auto wide=[](const std::string& value){
+        const int count=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,value.c_str(),(int)value.size(),nullptr,0);
+        std::wstring result(count>0?count:0,L'\0');
+        if(count>0)MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,value.c_str(),(int)value.size(),&result[0],count);
+        return result;
+    };
+    const auto from=wide(temp),to=wide(path);
+    return !from.empty()&&!to.empty()&&MoveFileExW(from.c_str(),to.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
+#else
+    return cocos2d::FileUtils::getInstance()->renameFile(temp,path);
+#endif
+}
 void writeSave(){
     saveClock=0;
     if(!open||state.over()||!saveAllowed())return;
     BossShop::Meta meta;meta.castle=castle;meta.region=state.waveRegion;meta.hero=curHero;
     auto* files=cocos2d::FileUtils::getInstance();
     const std::string path=savePath(),temp=path+".tmp";
-    if(files->writeStringToFile(BossShop::save(state,shop,meta),temp))savePending=files->renameFile(temp,path)||savePending;
+    if(files->writeStringToFile(BossShop::save(state,shop,meta),temp)){
+        const bool published=publishSave(temp,path);savePending=published||savePending;
+        if(!published)CCLOG("Boss raid: save publication failed; previous run retained");
+    }
 }
 void clearSave(){
     savePending=false;saveClock=0;

@@ -9,8 +9,10 @@
 #include "MaterialEconomy.h"
 #include "Data/MergeTreeData.h"
 #include "NativeGearIcons.h"
+#include "NativeSkillObjects.h"
 #include <deque>
 #include <memory>
+#include <fstream>
 namespace { std::deque<ITEM> inventoryOverflow; }
 ITEM& InventoryOverflowAt(int index){
  while(index>=(int)inventoryOverflow.size()){
@@ -1439,6 +1441,25 @@ int MakeItemId(void)
     }
 }
 
+void EnsureEquipmentInstanceIds(void)
+{
+ bool changed=false;
+ for(int i=0;i<GetMaxInven();++i){auto& owned=robin.inven[i];if(owned.type==EMPTY||!IsEquipItemType(owned.type)||owned.count<=0||owned.id)continue;
+  const long long id=MakeItemId();
+  owned.id=id;changed=true;
+ }
+ // hero_equip stores only the legacy basic fields. Restore the full owned
+ // instance by its saved identity; old saves may be matched only when unique.
+ for(int h=0;h<TOTALCHAR;++h)for(int slot=0;slot<TOTALEQUIP;++slot){auto& worn=robin.charData[h].equip[slot];if(worn.type==EMPTY)continue;int match=-1;
+  for(int i=0;i<GetMaxInven();++i){const auto& owned=robin.inven[i];if(owned.count<=0||owned.type!=worn.type)continue;
+   const bool fits=worn.id?owned.id==worn.id:(owned.detail==worn.detail&&owned.grade==worn.grade&&owned.lv==worn.lv&&owned.cooldown==worn.cooldown);
+   if(!fits)continue;if(match>=0){match=-1;break;}match=i;
+  }
+  if(match>=0&&memcmp(&worn,&robin.inven[match],sizeof(ITEM))){worn=robin.inven[match];changed=true;}
+ }
+ if(changed){UiAttentionInvalidate();NetMarkDirty();}
+}
+
 //---- 재료로 쓸 수 있는가 ----
 //
 //세는 쪽(메뉴의 "같은 장비 N / 3")과 합치는 쪽이 규칙을 따로 들고 있었다.
@@ -1466,7 +1487,7 @@ int EquipmentMergeMaterial(const ITEM* it,int which){const int d=EquipmentMergeT
  const int star=GetItemStar(it->type,it->detail,0),next=GetItemStar(it->type,d,0);if(next==star)return 0;
  return which==0?(next==5?10:0):which==1?(next==6?20:0):which==2?(next==6?3:0):0;
 }
-bool ItemMergeUsable(const ITEM* it){return it&&it->type!=EMPTY&&!it->locked&&EquipmentMergeTarget(it)>=0;}
+bool ItemMergeUsable(const ITEM* it){return it&&it->type!=EMPTY&&it->count>0&&!it->locked&&EquipmentMergeTarget(it)>=0;}
 static void ConsumeMergeMaterial(int type,int detail,int count){
  for(int i=0;i<GetMaxInven()&&count>0;++i){auto& it=robin.inven[i];if(it.type!=type||it.detail!=detail||it.grade!=0)continue;
  const int use=Min(count,Max(1,it.count));count-=use;it.count=Max(1,it.count)-use;if(!it.count){it={};it.type=EMPTY;if(robin.count)--robin.count;}}
@@ -1550,6 +1571,7 @@ int MergeItems(bool doMerge)
 			}
 
 			MakeItem(head, type, lv, grade, detail, EMPTY);
+			head->count = 1; // One owned result, independent of MakeItem's socket defaults.
 			head->id = MakeItemId();
 			head->seen = false;head->cooldown=(unsigned short)enhancement;robin.equipGet[itemStartCnt[type]+detail]=true;
 
@@ -1620,35 +1642,26 @@ int EquipmentMergePreview(long long& gold){const auto plan=BuildEquipmentMergePl
 //"버리기보다는 낫다" 정도가 된다.
 //
 //착용 중인 것은 건드리지 않는다. 판 뒤에 빈손이 되면 안 된다.
+bool EquipmentCanSell(int index){
+ if(index<0||index>=GetMaxInven())return false;const ITEM& it=robin.inven[index];
+ if(it.type==EMPTY||!IsEquipItemType(it.type)||it.grade!=GRADE_NORMAL||it.locked||it.count<=0||it.id<=0)return false;
+ for(int h=0;h<TOTALCHAR;++h)for(int e=0;e<TOTALEQUIP;++e)
+  if((ao[h].equip[e].type!=EMPTY&&ao[h].equip[e].id==it.id)||(robin.charData[h].equip[e].type!=EMPTY&&robin.charData[h].equip[e].id==it.id))return false;
+ return true;
+}
+long long EquipmentSaleUnitGold(const ITEM* it){return it&&IsEquipItemType(it->type)?BalancePacing::equipmentSaleGold(GetItemStar(it->type,it->detail,it->grade)):0;}
+long long EquipmentSaleQuote(long long* quantity){
+ long long gold=0,count=0;for(int n=0;n<GetMaxInven();++n)if(EquipmentCanSell(n)){const ITEM& it=robin.inven[n];count+=it.count;gold+=EquipmentSaleUnitGold(&it)*it.count;}
+ if(quantity)*quantity=count;return gold;
+}
 long long SellNormalItems(void)
 {
-	long long got = 0;
+	const long long got=EquipmentSaleQuote();
+	if(got<=0||robin.gold>GOLD_MAX-got||(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return 0;
 
 	for (int i = 0; i < GetMaxInven(); i++) {
 		ITEM* it = &robin.inven[i];
-		bool worn = false;
-
-		if (it->type == EMPTY || IsEquipItemType(it->type) == false)
-			continue;
-
-		if (it->grade != GRADE_NORMAL)
-			continue;
-
-		//자물쇠를 건 것은 털지 않는다.
-		if (it->locked)
-			continue;
-
-		for (int h = 0; h < TOTALCHAR && !worn; h++)
-			for (int e = 0; e < TOTALEQUIP; e++)
-				if (ao[h].equip[e].type != EMPTY && ao[h].equip[e].id == it->id) {
-					worn = true;
-					break;
-				}
-
-		if (worn)
-			continue;
-
-		got += Max(1, (int)(it->gold / 2));
+		if(!EquipmentCanSell(i))continue;
 		memset(it, 0, sizeof(ITEM));
 		it->type = EMPTY;
 
@@ -1656,6 +1669,8 @@ long long SellNormalItems(void)
 			robin.count--;
 	}
 
+	if (got > 0)
+		UiAttentionInvalidate();
 	if (got > 0)
 		GetItem(ITEM_GOLD, false, false, false, got, false);
 
@@ -1677,6 +1692,7 @@ void ItemToggleLock(int invenIdx)
 		return;
 
 	it->locked = !it->locked;
+ UiAttentionInvalidate();SaveGame();
 }
 
 //---- 성 파츠가 주는 값 ----
@@ -1723,18 +1739,25 @@ void CastleRepairUpdate(){
   CastleRepair::settle(s,now);const auto rate=CastleIncomePerHour(),cap=CastleIncomeCap();const int interval=CastleEnergyRecoverySeconds();
   if((rate!=oldRate||cap!=oldCap)&&robin.castleIncomeTs>0&&robin.castleIncomeTs<=now){
    const long long begin=Max((long long)robin.castleIncomeTs,(long long)now-INCOME_MAX_SEC),split=Max(begin,Min((long long)now,deadline));
-   const long long pending=Min(cap,Min(oldCap,oldRate*(split-begin)/3600)+rate*(now-split)/3600);
-   robin.castleIncomeTs=now;if(pending>0)GetItem(ITEM_GOLD,0,0,0,pending,false);
+   const long long held=Max(0LL,robin.castleGoldCarry);
+   const long long before=held+Min(Max(0LL,oldCap-held),oldRate*(split-begin)/3600);
+   robin.castleGoldCarry=before+Min(Max(0LL,cap-before),rate*(now-split)/3600);
+   robin.castleIncomeTs=now;
   }
   if(interval!=oldInterval&&oldInterval>0&&robin.heartTimeStamp>0&&robin.heartTimeStamp<=deadline){
    const long long elapsed=deadline-robin.heartTimeStamp;
-   robin.heart=Min((long long)GetInitHeart(),robin.heart+GetHeartAmount()*(elapsed/oldInterval));
+   // Only natural recovery is capped; completed repairs cannot consume banked rewards.
+   if(robin.heart<GetInitHeart())robin.heart=Min((long long)GetInitHeart(),robin.heart+GetHeartAmount()*(elapsed/oldInterval));
    robin.heartTimeStamp=robin.heart>=GetInitHeart()?now:(long)(deadline-(elapsed%oldInterval)*interval/oldInterval);
   }
   for(int h=0;h<TOTALPLAYER;++h)RefreshStat(&ao[h]);SaveGame();
  }
 }
 bool CastleRepairBusy(){const auto now=MC_knlCurrentTimeStamp();for(auto t:robin.castleRepair.until)if(t>now)return true;return false;}
+bool CastleRepairAcknowledgeCompletion(int part,long long receipt){
+ if(!CastleRepair::acknowledge(robin.castleRepair,part,receipt))return false;
+ UiAttentionInvalidate();SaveGame();NetCheckpoint();return true;
+}
 bool CastleReceiveInvasion(long long result,bool defended){
  CastleRepairUpdate();const int c=robin.castle;auto& s=robin.castleRepair;
  const auto oldRate=CastleIncomePerHour(),oldCap=CastleIncomeCap();const int oldInterval=CastleEnergyRecoverySeconds();
@@ -1746,7 +1769,7 @@ bool CastleStartRepair(int part){
  CastleRepairUpdate();if(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)return false;
  if(part!=CastleRepair::Turret&&(part<0||part>=CastleMenuModel::ActualRoomCount(robin.castle)))return false;
  const int lv=part==CastleRepair::Turret?CastleMenuModel::TurretLevel(robin.castleProgress,robin.castle):CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,part);
- if(!CastleRepair::start(robin.castleRepair,part,lv,MC_knlCurrentTimeStamp(),robin.gold))return false;SaveGame();return true;
+ if(!CastleRepair::start(robin.castleRepair,part,lv,MC_knlCurrentTimeStamp(),robin.gold))return false;SaveGame();NetCheckpoint();return true;
 }
 
 long long CastleIncomePerHour(void)
@@ -1771,53 +1794,53 @@ int CastleEnergyRecoverySeconds(void){
 }
 bool CastleProductionReview(){
  if(!getenv("CS_FACILITY_ECONOMY_REVIEW"))return false;
- const auto saved=robin.castleProgress;const int castle=robin.castle;
- const long long heart=robin.heart,gold=robin.gold;
- const long goldTs=robin.castleIncomeTs,heartTs=robin.heartTimeStamp,clock=currentTimeStamp;
+ const auto trace=[](const char* line){const char* path=getenv("CS_CASTLE_REVIEW_PATH");if(path){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<line<<'\n';}};
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();const long clock=currentTimeStamp;
  const bool savedAuto=autoPlay;const int savedAutoFrame=autoFrame;
- autoPlay=false;bool ok=true;robin.castleProgress.owned=1023u;
- for(int c=0;c<10;++c){
-  robin.castle=c;
-  for(int i=0;i<5;++i)robin.castleProgress.rooms[c][i]=0;
-  for(int i=0;i<CastleFacilities::Counts[c];++i){
+ autoPlay=false;bool ok=true;robin.castleProgress={};robin.castleProgress.version=4;robin.castleProgress.owned=(1u<<CastleMenuModel::VisualCount)-1;
+ for(int c=0;c<CastleMenuModel::VisualCount;++c){
+  robin.castle=c;robin.castleProgress.owned=(1u<<(c+1))-1;robin.castleRepair={};CastleRepair::normalize(robin.castleRepair,c);
+  for(int i=0;i<CastleRoomGrowth::Count(c);++i){
    const long long rate=CastleIncomePerHour();const int interval=CastleEnergyRecoverySeconds();
-   const int attack=CastleMenuModel::Attack(robin.castleProgress,c);
-   robin.castleProgress.rooms[c][i]=5;
-   ok=ok&&CastleEnergyRecoverySeconds()==interval;
-   ok=ok&&(CastleFacilities::Food(c,i)?CastleIncomePerHour()>rate:CastleIncomePerHour()==rate);
-   ok=ok&&(CastleFacilities::Armory(c,i)?CastleMenuModel::Attack(robin.castleProgress,c)>attack:CastleMenuModel::Attack(robin.castleProgress,c)>=attack);
-   robin.castleProgress.rooms[c][i]=0;
+   CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=5;
+   const int effect=CastleRoomGrowth::Room(c,i).effect;
+   const bool valid=(effect==CastleRoomGrowth::EnergyRecovery?CastleEnergyRecoverySeconds()<interval:CastleEnergyRecoverySeconds()==interval)&&(effect==CastleRoomGrowth::Income?CastleIncomePerHour()>rate:CastleIncomePerHour()==rate);
+   if(!valid){char line[180];snprintf(line,sizeof(line),"FAIL production actual room castle=%d part=%d effect=%d income=%lld->%lld recovery=%d->%d",c,i,effect,rate,CastleIncomePerHour(),interval,CastleEnergyRecoverySeconds());trace(line);}ok=ok&&valid;
+   CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=0;
   }
  }
- robin.castle=1;const long now=MC_knlCurrentTimeStamp();currentTimeStamp=now;
+ robin.castle=1;robin.castleProgress.owned=3;robin.castleRepair={};CastleRepair::normalize(robin.castleRepair,1);const long now=MC_knlCurrentTimeStamp();currentTimeStamp=now;
  const int interval=CastleEnergyRecoverySeconds();
  robin.heart=0;robin.heartTimeStamp=now-interval*2-7;RefreshHeartTime();
  ok=ok&&robin.heart==Min((long long)GetInitHeart(),2LL*GetHeartAmount())&&robin.heartTimeStamp==now-7;
+ if(!ok)trace("FAIL production natural recovery phase");
  robin.heart=GetInitHeart()+7;RefreshHeartTime();ok=ok&&robin.heart==GetInitHeart()+7;
- robin.heart=0;robin.heartTimeStamp=now-interval/2;robin.castleIncomeTs=now-600;
+ robin.heart=0;robin.heartTimeStamp=now-interval/2;robin.castleIncomeTs=now-600;robin.castleGoldCarry=0;
  const long long before=CastleIncomeNow(),rate=CastleIncomePerHour(),cap=CastleIncomeCap();robin.gold=0;
- robin.castleProgress.rooms[1][1]=5;robin.castleProgress.rooms[1][0]=5;
+ for(int i=0;i<CastleRoomGrowth::Count(1);++i)if(CastleRoomGrowth::Room(1,i).effect==CastleRoomGrowth::Income||CastleRoomGrowth::Room(1,i).effect==CastleRoomGrowth::EnergyRecovery)CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=5;
  CastleProductionRebase(rate,interval,cap);
- ok=ok&&robin.gold==before&&CastleIncomeNow()==0;
+ ok=ok&&robin.gold==0&&CastleIncomeNow()==before;
+ if(!ok)trace("FAIL production rebase phase");
  const int nextInterval=CastleEnergyRecoverySeconds();
  ok=ok&&robin.heart==0&&now-robin.heartTimeStamp<=nextInterval/2;
- robin.gold=0;robin.castleIncomeTs=now-600;const long long after=CastleIncomeNow(),take=CastleIncomeTake();
+ robin.gold=0;robin.castleGoldCarry=0;robin.castleIncomeTs=now-600;robin.castleRepair.materialIncomeTs=now;const long long after=CastleIncomeNow(),take=CastleIncomeTake();
  ok=ok&&robin.gold==take&&take==after&&CastleIncomeTake()==0;
+ if(!ok)trace("FAIL production collection phase");
  robin.heart=0;robin.heartTimeStamp=now+1000;RefreshHeartTime();ok=ok&&robin.heart==0&&robin.heartTimeStamp==now;
- robin.castleProgress=saved;robin.castle=castle;robin.heart=heart;robin.gold=gold;
- robin.castleIncomeTs=goldTs;robin.heartTimeStamp=heartTs;currentTimeStamp=clock;autoPlay=savedAuto;autoFrame=savedAutoFrame;
+ robin=*saved;InventoryRestoreOverflow(overflow);currentTimeStamp=clock;autoPlay=savedAuto;autoFrame=savedAutoFrame;
  return ok;
 }
 void CastleProductionRebase(long long oldGoldPerHour,int oldEnergySeconds,long long oldGoldCap){
  const long now=MC_knlCurrentTimeStamp();
  if(robin.castleIncomeTs>0 && robin.castleIncomeTs<=now){
   const long elapsed=Min((long)INCOME_MAX_SEC,now-robin.castleIncomeTs);
-  const long long pending=Min(oldGoldCap,oldGoldPerHour*elapsed/3600);
+  const long long held=Max(0LL,robin.castleGoldCarry);
+  const long long pending=held+Min(Max(0LL,oldGoldCap-held),oldGoldPerHour*elapsed/3600);
   if(oldGoldPerHour!=CastleIncomePerHour() || oldGoldCap!=CastleIncomeCap()){
-   // Settle at the old rate before starting the new clock. Do not round-trip
-   // fractional timestamps: repeated castle switching must never mint gold.
+   // Keep old-rate earnings in the bank. Only explicit collection credits the
+   // wallet, so changing rates cannot silently discard earnings at wallet cap.
    robin.castleIncomeTs=now;
-   if(pending>0)GetItem(ITEM_GOLD,false,false,false,pending,false);
+   robin.castleGoldCarry=pending;
   }
  }
  else robin.castleIncomeTs=now;
@@ -1845,7 +1868,7 @@ long long CastleIncomeNow(void)
 	//처음 들어왔거나 시계가 거꾸로 갔다. 지금을 기준으로 다시 잡는다.
 	if (robin.castleIncomeTs <= 0 || robin.castleIncomeTs > now) {
 		robin.castleIncomeTs = now;
-		return 0;
+		return Max(0LL,robin.castleGoldCarry);
 	}
 
 	long sec = now - robin.castleIncomeTs;
@@ -1853,7 +1876,8 @@ long long CastleIncomeNow(void)
 	if (sec > INCOME_MAX_SEC)
 		sec = INCOME_MAX_SEC;
 
-	return Min(CastleIncomeCap(), CastleIncomePerHour() * sec / 3600);
+	const long long held=Max(0LL,robin.castleGoldCarry);
+	return held+Min(Max(0LL,CastleIncomeCap()-held),CastleIncomePerHour()*sec/3600);
 }
 
 //금고를 걷는다. 걷은 양을 돌려준다.
@@ -1869,7 +1893,7 @@ long long CastleIncomeTake(void)
   robin=*before;InventoryRestoreOverflow(overflow);return 0;
  }
  if(got>0&&!GetItem(ITEM_GOLD,0,0,0,got,false)){robin=*before;InventoryRestoreOverflow(overflow);return 0;}
- robin.castleIncomeTs=now;
+ robin.castleIncomeTs=now;robin.castleGoldCarry=0;
  robin.castleRepair.materialIncomeTs=count?now-(now-begin)%MaterialEconomy::ProductionSeconds:(begin>0&&begin<=now?begin:now);
  return got;
 }
@@ -1900,6 +1924,7 @@ bool IsEquipItemType(int type)
 
 int GetItem(int type, int lv, int detail, int grade, long long count, int set)
 {
+    if(nativeSkillObjectReplay)return 0; // Rewards belong to committed gameplay, never presentation replays.
 	int i;
 	ITEM* it;
 
@@ -1981,8 +2006,9 @@ int GetItem(int type, int lv, int detail, int grade, long long count, int set)
 			MakeItem(&robin.inven[itemObj], type, lv, grade, detail, set);
 
 
-			if (count > 1)
-				robin.inven[itemObj].count = count;
+			// MakeItem may leave a legacy socket-roll count. Ownership must be
+			// the actual grant quantity, including singleton rewards.
+			robin.inven[itemObj].count = count;
 
 			robin.inven[itemObj].id = MakeItemId();
 			it = GetItemPtr(ITEMPTR_INVEN + itemObj);
@@ -2239,6 +2265,30 @@ long long EquipmentEnhanceCost(const ITEM* it){
  if(!it||!IsEquipItemType(it->type)||it->type>=ITEM_NECK||it->cooldown>=itemUpgradeHammer_COUNT)return -1;
  return GetUpgradeHammer(it->type,it->detail,it->grade,it->cooldown);
 }
+int EquipmentSalvageHammers(const ITEM* it){
+ if(!it||it->type<ITEM_SWORD||it->type>=ITEM_NECK||!IsEquipItemType(it->type)||it->count<=0)return 0;
+ return Max(1,Min(6,GetItemStar(it->type,it->detail,it->grade)));
+}
+unsigned long long EquipmentSalvageFingerprint(const ITEM* it){
+ if(!it)return 0;unsigned long long value=1469598103934665603ULL;const auto hash=[&](long long x){value^=(unsigned long long)x;value*=1099511628211ULL;};
+ hash(it->id);hash(it->type);hash(it->detail);hash(it->grade);hash(it->lv);hash(it->count);hash(it->cooldown);hash(it->locked);
+ for(const auto& option:it->option){hash(option[0]);hash(option[1]);}for(auto socket:it->socket)hash(socket);return value;
+}
+bool CanSalvageEquipment(int index){
+ if(index<0||index>=GetMaxInven())return false;const auto& it=robin.inven[index];
+ if(!it.id||it.locked||EquipmentSalvageHammers(&it)<=0)return false;
+ for(int h=0;h<TOTALCHAR;++h)for(int s=0;s<TOTALEQUIP;++s)if(robin.charData[h].equip[s].type!=EMPTY&&robin.charData[h].equip[s].id==it.id)return false;
+ for(int h=0;h<TOTALCHAR;++h)for(int s=0;s<TOTALEQUIP;++s)if(ao[h].equip[s].type!=EMPTY&&ao[h].equip[s].id==it.id)return false;
+ if(it.type<=ITEM_BOOMERANG&&it.count==1){bool another=false;for(int n=0;n<GetMaxInven();++n)if(n!=index&&robin.inven[n].type==it.type&&robin.inven[n].count>0){another=true;break;}if(!another)return false;}
+ return true;
+}
+bool SalvageEquipmentInventory(int index,unsigned long long fingerprint){
+ if(!CanSalvageEquipment(index)||(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return false;
+ auto& it=robin.inven[index];if(EquipmentSalvageFingerprint(&it)!=fingerprint)return false;
+ const int reward=EquipmentSalvageHammers(&it);if(robin.hammer>std::numeric_limits<long long>::max()-reward)return false;
+ if(--it.count<=0){memset(&it,0,sizeof(it));it.type=EMPTY;if(robin.count>0)--robin.count;}
+ robin.hammer+=reward;UiAttentionInvalidate();SaveGame();NetCheckpoint();return true;
+}
 bool EnhanceEquipmentInventory(int index){
  if(index<0||index>=GetMaxInven()||(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return false;
  ITEM& it=robin.inven[index];const long long cost=EquipmentEnhanceCost(&it);
@@ -2250,7 +2300,7 @@ bool EnhanceEquipmentInventory(int index){
   if(robin.charData[h].equip[s].id==it.id)robin.charData[h].equip[s].cooldown=it.cooldown;
  if(it.id)for(int h=0;h<PLAYERALL;++h){bool changed=false;for(int s=0;s<TOTALEQUIP;++s)
   if(ao[h].equip[s].id==it.id){ao[h].equip[s].cooldown=it.cooldown;changed=true;}if(changed)RefreshStat(&ao[h]);}
- SaveGame();return true;
+ SaveGame();NetCheckpoint();return true;
 }
 
 int GetStageBossObjectIdx(void)
@@ -3540,29 +3590,25 @@ void EquipItem(OBJECT* pObj, ITEM* it)
 //���� ��Ţ�� �ִ� ���?�κ��丮�� �ְ� ��Ţ�����͸� �����ϸ鼭 �̹����� �����ش�.
 void UnEquipItem(OBJECT* pObj, ITEM* it)
 {
-	int i;
+ if(!pObj||!it||it->type==EMPTY||!IsEquipItemType(it->type))return;
+ // Equipment remains in inventory; removing its worn copy needs no free slot.
+ // Keep its original type for effect cleanup instead of indexing EMPTY (255).
+ ITEM previous=*it;
+ memset(it,0,sizeof(ITEM));it->type=EMPTY;
+ for(int i=0;i<12;++i)it->option[i][0]=EMPTYINT;
+ for(int i=0;i<6;++i)it->socket[i]=EMPTYINT;
+ UnEquipEffect(pObj,&previous);UiAttentionInvalidate();SaveGame();
+}
 
-	if (robin.count < GetMaxInven()) {
-		//memcpy(&robin.inven[robin.count], it, sizeof(ITEM));
-		//robin.equipGet[it->type][it->detail][it->grade] = true;
-		//robin.count++;
-		//ArrangeInven();
-
-		memset(it, 0, sizeof(ITEM));
-		it->type = EMPTY;
-
-		for (i = 0; i < 12; i++)
-			it->option[i][0] = EMPTYINT;
-
-		for (i = 0; i < 6; i++)
-			it->socket[i] = EMPTYINT;
-
-		UnEquipEffect(pObj, it);
-	}
-	else
-		menuResult = 50;
-
-	SaveGame();
+bool UnequipEquipmentInventory(int index)
+{
+ if(index<0||index>=GetMaxInven())return false;
+ const auto& owned=robin.inven[index];
+ if(owned.type==EMPTY||!IsEquipItemType(owned.type)||owned.count<=0)return false;
+ const int slot=itemEquipSlot[owned.type];if(slot<0||slot>=TOTALEQUIP)return false;
+ auto& worn=ao[PLAYER].equip[slot];
+ if(worn.type==EMPTY||worn.id!=owned.id)return false;
+ UnEquipItem(&ao[PLAYER],&worn);return true;
 }
 
 void UnEquipEffect(OBJECT* pObj, ITEM* it)

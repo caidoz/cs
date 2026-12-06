@@ -42,11 +42,11 @@ void portraitTile(const Box& b,float angle){
  }
  SetColor(previous);
 }
-void portraitCog(const Box& b,float angle){
+void portraitCog(const Box& b,float angle,int tint=0){
  const int img=PORTRAIT_ROULETTE_GEAR_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto& f=MergeCastleArt::UiFrames[MergeCastleArt::Gear];
  const float z=std::min(b.w/(float)f.w,b.h/(float)f.h);
- const int previous=baseColor;SetColor(0);
+ const int previous=baseColor;SetColor(tint);
  RotateImage(f.w,f.h,f.x,f.y,b.x+b.w/2,b.y-b.h/2,false,angle,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);
  SetColor(previous);
 }

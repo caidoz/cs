@@ -68,6 +68,7 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
   stats.push_back({ICON_HAMMER,u8"필요 해머 / 보유",std::to_string(enhanceCost)+" / "+std::to_string(robin.hammer)});
  }
  if(enhanceCost>=0){
+  stats.push_back({ICON_HAMMER,u8"해머 획득처",u8"장비 분해"});
   stats.push_back({ICON_GOLD,u8"\uac15\ud654 \uace8\ub4dc / \ubcf4\uc720",std::to_string(EquipmentEnhanceGold(it))+" / "+std::to_string(robin.gold)});
   for(int m=0;m<2;++m){const auto need=EquipmentEnhanceMaterial(it,m);if(need.count>0)stats.push_back({GetItemIcon(need.type,need.detail,0),textId[TEXT_ITEMNAME_START+GetItemName(need.type,need.detail,0)],std::to_string(GetItemCount(need.type,need.detail,0))+" / "+std::to_string(need.count)});}
   stats.push_back({ICON_HAMMER,u8"\uc7ac\ub8cc \ud68d\ub4dd\ucc98",u8"\uc131 \uc0dd\uc0b0 / \uc6d0\uc815"});
@@ -92,8 +93,9 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  const char* name=textId[GetItemName(it->type,it->detail,it->grade)+TEXT_ITEMNAME_START];
  SetFontColor(0xFFF0C9);FittedTextStrSolid(name,DX/2,foot-14,popup.w-48,32,1.f,CENTER,false);
  const int footer=upper-dialogH+76;
- if(it->locked)DrawUiButton(DX/2-150,foot-45,300,32,u8"판매·합성 보호 해제",TOUCH_FUNC_ITEM_LOCK);
- left=popup.x+20;top=foot-(it->locked?95:60);width=popup.w-40;height=Max(40,top-footer-(enhanceCost>=0?124:64));visible=true;
+ UiAction::Button protect;protect.text=it->locked?u8"보호 해제":u8"장비 보호";protect.command=TOUCH_FUNC_ITEM_LOCK;protect.surface=UiAction::Secondary;protect.enabled=!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(popup.x+20,foot-45,(popup.w-52)/2,32,protect);
+ UiAction::Button salvage;salvage.text=u8"분해";salvage.command=EquipmentSalvageOpenCommand;salvage.surface=UiAction::Secondary;salvage.enabled=idx>=0&&CanSalvageEquipment(idx)&&!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(DX/2+6,foot-45,(popup.w-52)/2,32,salvage);
+ left=popup.x+20;top=foot-95;width=popup.w-40;height=Max(40,top-footer-(enhanceCost>=0?124:64));visible=true;
  limit=Max(0.f,(float)stats.size()*40-height);scroll=Max(0.f,Min(limit,scroll));
  DrawPixelPanel(left,top,width,height,0x102F36,0x43859B);
  SetSectionClip(left+4,top-4,width-8,height-8,false);
@@ -115,13 +117,16 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
   for(int m=0;m<count-1;++m)DrawUpgradeMaterialCost(EquipmentEnhanceMaterial(it,m),left+(m+1)*(cw+8),footer+80,cw,28);
  }
  sEquipBtnX=popup.x+20;sEquipBtnY=footer;sEquipBtnW=(popup.w-52)/2;sEquipBtnH=48;
- DrawUiButton(popup.x+20,footer,(popup.w-52)/2,48,worn?"현재 장착 중":"장착하기",TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx),true,!worn&&idx>=0);
+ UiAction::Button equip;equip.text=worn?u8"장착 해제":u8"장착하기";equip.command=worn?EquipmentUnequipCommand:TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx);
+ equip.surface=worn?UiAction::Secondary:UiAction::Raised;equip.fill=0x72BB27;equip.enabled=idx>=0&&(!worn||(!IsTutorialPlaying()&&!RailStoryActive()));
+ DrawUiActionButton(popup.x+20,footer,(popup.w-52)/2,48,equip);
  UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.title=u8"강화";upgrade.primary.image=ICON_HAMMER;upgrade.fill=0x72BB27;
  upgrade.amount=Max(0LL,enhanceCost);upgrade.command=TOUCH_FUNC_ITEM_UPGRADE;
  upgrade.enabled=EquipmentEnhanceReady(it)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT);
  if(enhanceCost<0){upgrade.content=UiAction::Text;upgrade.amount=-1;upgrade.text=u8"강화 완료";}
  DrawUiActionButton(DX/2+6,footer,(popup.w-52)/2,48,upgrade);
  SetFontColor(COLOR_WHITE);
+ EquipmentSalvageDraw();
 }
 
 bool EquipmentDetailStatsReview(int step){

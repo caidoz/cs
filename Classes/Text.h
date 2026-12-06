@@ -4058,7 +4058,7 @@ const char* const textId[] = {
 	"turret_attack-crystal-orb",
 	"turret_attack-flame-laser",
 	"turret_attack-magnetic-orb",
-	"roulette-mimic-discard-v1",
+	"roulette-discard-bin",
 	"monster_parts-atlas-0",
 	"monster_parts-atlas-1",
 #include "PortraitAssetNames.inc"

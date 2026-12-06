@@ -61,6 +61,17 @@ void GoldCard(int tier,int x,int y,int w,int h){
  UiButtonStyle buyStyle;buyStyle.fill=0x208C46;
  DrawUiButtonIcon(x+6,by,w-12,48,ITEM_PREMIUM_DIAMOND_ICON,text,TOUCH_FUNC_SHOP_GOLD+tier,false,can,buyStyle);
 }
+bool EnergyCanBuy(int tier){return robin.coin>=ShopEnergy::Price(tier)&&robin.heart+ShopEnergy::Amount(tier)<=GetInitHeart()&&!IapIsBusy();}
+void EnergyCard(int tier,int x,int y,int w,int h){
+ DrawMenuReferencePanel(x,y,w,h,0,0x142E43,0xD9B775);
+ char text[80];sprintf(text,"에너지 %d",ShopEnergy::Amount(tier));Label(text,x+w/2,y-14,w-12,.85f);
+ const int size=Min(w-24,h-96);
+ DrawUiCurrencyIcon(UiAction::EnergyResource,x+(w-size)/2,y-44,size);
+ const int by=y-h+40;
+ snprintf(text,sizeof(text),"%lld",(long long)ShopEnergy::Price(tier));
+ UiButtonStyle buyStyle;buyStyle.fill=0x208C46;
+ DrawUiButtonIcon(x+6,by,w-12,48,ITEM_PREMIUM_DIAMOND_ICON,text,TOUCH_FUNC_SHOP_ENERGY+tier,false,EnergyCanBuy(tier),buyStyle);
+}
 void Overlay(int top) {
  if(detail<0&&!resultOpen)return;
  if(resultOpen){
@@ -208,6 +219,12 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int i=0;i<6;++i) {
    GoldCard(i,x+pad+(shown%columns)*(cardW+8),cy-(shown/columns)*pitch,cardW,cardH);++shown;++currencyCardsDrawn;
   }
+  cy-=((shown+columns-1)/columns)*pitch+14;shown=0;
+  DrawMenuPlaque("에너지 · 다이아로 충전",(int)x+inner/6,cy,inner*2/3,48,.94f);cy-=62;
+  {char now[64];snprintf(now,sizeof(now),"현재 에너지 %lld / %d",(long long)robin.heart,GetInitHeart());Label(now,(int)(x+w/2),cy-4,inner,.6f,0xCFD6D8);cy-=30;}
+  for(int i=0;i<ShopEnergy::Tiers;++i) {
+   EnergyCard(i,x+pad+(shown%columns)*(cardW+8),cy-(shown/columns)*pitch,cardW,cardH);++shown;
+  }
   cy-=((shown+columns-1)/columns)*pitch;
  }
  if(IapPendingCount()>0) {Label("미지급 결제를 복구하고 있습니다",(int)(x+w/2),cy,inner,.7f,0xE6C56B);cy-=36;}
@@ -242,7 +259,7 @@ bool ShopMonthlyClaim(){
  const long long now=MC_knlCurrentTimeStamp();const auto p=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
  if(!DailySupply::Any(p)||robin.gold>GOLD_MAX-p.gold||robin.coin>9000000000000000000LL-p.gems||robin.heart>9000000000000000000LL-p.energy)return false;
  GetItem(ITEM_GOLD,0,0,0,p.gold,false);robin.coin+=p.gems;GetItem(ITEM_HEART,0,0,0,p.energy,false);
- DailySupply::Mark(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);SaveGame();PlayMusic(M_COIN);
+ DailySupply::Mark(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);SaveGame();NetCheckpoint();PlayMusic(M_COIN);
  message=u8"오늘의 보급을 수령했습니다";resultUntil=frame+FPS*3;return true;
 }
 
@@ -267,6 +284,17 @@ bool ShopCatalogTouch(int command) {
    robin.coin=gems;robin.gold=gold;lastPurchaseTime=now;SaveGame();PlayMusic(M_COIN);
    message="골드 구매 완료";
   }else message=robin.coin<ShopGold::Price(tier)?"보석이 부족합니다":"골드 보유 한도에 도달했습니다";
+  resultUntil=frame+FPS*3;return true;
+ }
+ if(command>=TOUCH_FUNC_SHOP_ENERGY&&command<=TOUCH_FUNC_SHOP_ENERGY_END){
+  const int tier=command-TOUCH_FUNC_SHOP_ENERGY;
+  const auto now=std::chrono::steady_clock::now();
+  if(purchasing||IapIsBusy()||IsStageRealtime()||StageRunPersistentEquipment(0)||std::chrono::duration_cast<std::chrono::milliseconds>(now-lastPurchaseTime).count()<500)return true;
+  long long gems=robin.coin,energy=robin.heart;const int amount=ShopEnergy::Amount(tier);
+  if(ShopEnergy::Buy(tier,gems,energy,GetInitHeart())){
+   robin.coin=gems;GetItem(ITEM_HEART,0,0,0,amount,false);lastPurchaseTime=now;SaveGame();PlayMusic(M_COIN);
+   message="에너지 충전 완료";
+  }else message=robin.coin<ShopEnergy::Price(tier)?"다이아가 부족합니다":"에너지 상한을 넘어 충전할 수 없습니다";
   resultUntil=frame+FPS*3;return true;
  }
  if(command>=TOUCH_FUNC_SHOP_MAIN_TAB&&command<TOUCH_FUNC_SHOP_MAIN_TAB+3) {
@@ -305,6 +333,7 @@ bool ShopPurchaseExistingBox(int boxDetail) {
  if(purchasing||std::chrono::duration_cast<std::chrono::milliseconds>(now-lastPurchaseTime).count()<500||IapIsBusy()||IsStageRealtime()||StageRunPersistentEquipment(0))return fail("다른 구매 또는 탐험이 진행 중입니다");
  if(boxDetail<BOX_PAID0||boxDetail>BOX_PAID5||cost<0)return fail("판매하지 않는 상품입니다");
  if((gems?robin.coin:robin.gold)<cost)return fail(gems?"보석이 부족합니다":"골드가 부족합니다");
+ if(!ShopTreasure::CanPurchase(boxDetail-BOX_PAID0,robin.gold,robin.coin,GOLD_MAX))return fail("골드 보유 한도에 여유가 필요합니다");
  purchasing=true;
  // SaveGame only queues a whole-profile update; no network callback/frame occurs
  // within this synchronous transaction. On any failure restore the complete profile.
@@ -333,7 +362,7 @@ bool ShopPurchaseExistingBox(int boxDetail) {
   for(int i=ROBIN;i<TOTALPLAYER;++i)RefreshStat(&ao[i]);
   return fail("지급하지 못해 구매를 취소했습니다. 재화는 보존됩니다");
  }
- SaveGame();lastPurchaseTime=now;purchasing=false;resultOpen=true;
+ SaveGame();NetCheckpoint();lastPurchaseTime=now;purchasing=false;resultOpen=true;
  if(!transactionReview&&!GotoGachaGranted(granted.data(),(int)granted.size(),boxDetail))SharedRewardShow(granted.data(),(int)granted.size());
  CCLOG("shop grant box=%d profile_count=%d rewards=%d",boxDetail,(int)robin.count,count);
  message="보물상자 구매 완료";PlayMusic(M_ITEM);return true;

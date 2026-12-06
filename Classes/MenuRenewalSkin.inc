@@ -155,7 +155,7 @@ void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int s
  q->setAnchorPoint({0,1});q->setPosition({(float)left,(float)upper});q->setScaleX(1/zx);q->setScaleY(1/zy);
  q->setColor(baseColor?cocos2d::Color3B((baseColor>>16)&255,(baseColor>>8)&255,baseColor&255):cocos2d::Color3B::WHITE);
  q->setGLProgram(cocos2d::GLProgramCache::getInstance()->getGLProgram(grayScale?"grayscale":cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP));
- q->setOpacity(m_lgrpAlpha*255/32);AuditDrawnTexture(texture);q->visit();
+ q->setOpacity(m_lgrpAlpha*255/32);AuditDrawnTexture(texture);VisitConversationSceneSprite(q);
 }
 void DrawCastleMenuBackdrop(int x,int top,int w,int h,int castle){
  MergeRouletteCastleMenuBackdrop(Max(0,Min(9,castle)),x,top,w,h);

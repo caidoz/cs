@@ -206,6 +206,7 @@ void start(bool resume=false){
         clearSave();message=u8"저장한 전투를 읽지 못했습니다.";messageTime=2;PlayMusic(M_ERROR);return;
     }
     if(resume&&meta.hero!=curHero)SetPlayerHero(meta.hero);
+    if(!resume)SetPlayerHero(ROBIN);
     configure();
     castle=resume?meta.castle:std::max(0,std::min(18,run.stage));
     if(!resume&&review&&std::getenv("CS_RAID_REVIEW")){const char* v=std::getenv("CS_RAID_STAGE");castle=std::max(0,std::min(18,v?std::atoi(v):0));}
@@ -225,7 +226,9 @@ void start(bool resume=false){
     }else{
         state.begin({},stats.weapon,stats.heroHealth,CastleTeamBonus(2),region);
         const unsigned seed=review?12345u:(unsigned)std::time(nullptr)^(unsigned)(ticks*2654435761u);
-        shop.begin(state,pool,(int)seats.size(),seed);
+        int heroMask=1;for(int h=1;h<3;++h)if(IsGetHero(h))heroMask|=1<<h;
+        shop.begin(state,pool,(int)seats.size(),seed,heroMask);
+        for(int h=0;h<(int)state.party.size();++h)state.party[h].home=state.party[h].x=-64*h*s/std::max(1.f,lane);
     }
     syncMembers();
     setupHeroes();
@@ -410,9 +413,9 @@ void handle(const BossRaid::Event& ev){
     case BossRaid::HeroDown:
         message=std::string(HeroDisplayName(std::max(0,std::min(BossShop::Heroes-1,ev.target))))+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
         messageTime=2.5f;PlayMusic(M_KUNG);break;
-    case BossRaid::Won:{const int hero=HeroFragmentRewardTarget(),fragments=hero>=0?HeroFragmentCount(hero):0;
+    case BossRaid::Won:{
         const int before=GetItemCount(ITEM_ESSENCE,18,0);ProgressionBossWin();const bool proof=GetItemCount(ITEM_ESSENCE,18,0)>before;
-        if(hero>=0&&HeroFragmentCount(hero)>fragments){ITEM reward={};reward.type=ITEM_ESSENCE;reward.detail=18;reward.lv=1;reward.count=proof?1:0;SharedRewardShow(&reward,proof?1:0,hero,HeroFragmentCount(hero)-fragments);}
+        if(proof){ITEM reward={};reward.type=ITEM_ESSENCE;reward.detail=18;reward.lv=1;reward.count=1;SharedRewardShow(&reward,1);}
         message=proof?u8"용맹의 증표 +1 · 일일 최대 3개":"";messageTime=proof?3.5f:0;
         cuteCamera(.045f,DX*.75f,ground+150*s);PlayMusic(M_POWERUP);break;}
     case BossRaid::Lost:PlayMusic(M_KUNG);break;
@@ -566,6 +569,7 @@ void drawHeroes(){
     //뒤에 선 사람부터.
     int order[BossShop::Heroes]={1,2,0};
     for(int h:order){
+        if(!(shop.heroMask&(1<<h)))continue;
         if(h>=(int)state.party.size())continue;
         const BossRaid::Hero& one=state.party[h];HeroActor& a=actors[h];
         const int x=screenX(one.x);
@@ -652,9 +656,10 @@ void drawBars(){
     const int top=ground-(int)(42*s),h=(int)(48*s),w=DX/2-(int)(36*s);
     portraitStat({(int)(24*s),top,w,h},3,state.castle,state.castleMax,false);
     //히어로 셋의 체력은 오른쪽 절반을 셋으로 나눈다.
-    const int each=(DX/2-(int)(20*s))/BossShop::Heroes;
-    for(int i=0;i<(int)state.party.size()&&i<BossShop::Heroes;++i)
-        drawHeroBar({DX/2+(int)(4*s)+i*(each+(int)(3*s)),top,each,h},i);
+    int count=0;for(int i=0;i<BossShop::Heroes;++i)if(shop.heroMask&(1<<i))++count;
+    const int each=(DX/2-(int)(20*s))/std::max(1,count);
+    int column=0;for(int i=0;i<(int)state.party.size()&&i<BossShop::Heroes;++i)if(shop.heroMask&(1<<i))
+        drawHeroBar({DX/2+(int)(4*s)+column++*(each+(int)(3*s)),top,each,h},i);
     pendingStatDeltas.clear();   //맞은 몫은 피해 숫자가 알린다
 }
 //팝업 단추 자리는 공용 식에서 받는다.

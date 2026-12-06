@@ -47,6 +47,7 @@ struct Shop {
     double fraction = 0;
     unsigned seed = 1;
     int seats = 1, purchases = 0, rerolls = 0, spins = 0;
+    int heroMask=7; // Legacy runs retain their original three heroes.
     bool luckyUsed = false;
     long long baseDamage = 1, baseHeroHp = 1, baseCastle = 1;
     Item offers[3];
@@ -56,9 +57,10 @@ struct Shop {
     std::vector<Item> trials;  //이번 전투에서 써 본 미획득
 
     //s 는 동료 없이 begin() 을 마친 전투다. 긴 전투의 수치를 얹는다.
-    void begin(BossRaid::State& s, const std::vector<Item>& items, int seatCount, unsigned randomSeed) {
+    void begin(BossRaid::State& s, const std::vector<Item>& items, int seatCount, unsigned randomSeed,int unlockedHeroes=7) {
         namespace C = BossRaidShopRules;
         *this = Shop();
+        heroMask=(unlockedHeroes|1)&7;
         pool = items;
         seats = std::max(1, seatCount);
         seed = randomSeed ? randomSeed : 1;
@@ -88,7 +90,7 @@ struct Shop {
             one.home = one.x = C::HeroHomeOf[h]; one.reach = C::HeroReachOf[h]; one.every = C::HeroEveryOf[h];
             one.delay = C::HeroDelayOf[h]; one.lasts = C::HeroLastsOf[h];
             one.timer = .3f * h;
-            one.hp = one.hpMax = std::max(1LL, baseHeroHp * C::HeroHpPct[h] / 100);
+            one.hp = one.hpMax = (heroMask&(1<<h))?std::max(1LL, baseHeroHp * C::HeroHpPct[h] / 100):0;
             s.party.push_back(one);
         }
         apply(s);
@@ -117,6 +119,7 @@ struct Shop {
         s.heroDamage = baseDamage;
         for (int h = 0; h < (int)s.party.size() && h < Heroes; ++h) {
             BossRaid::Hero& one = s.party[h];
+            if(!(heroMask&(1<<h))){one.hp=one.hpMax=one.damage=0;one.busy=0;continue;}
             one.every = C::HeroEveryOf[h] * (100 - gearPct(slotOf(h, Gloves), C::GlovePct)) / 100.f;
             one.damage = std::max(1LL, (long long)(heroDps() * C::HeroEveryOf[h] * C::HeroSharePct / 100.0 * (100 + gearPct(slotOf(h, Weapon), C::WeaponPct)) / 100.0));
             one.hpMax = std::max(1LL, baseHeroHp * C::HeroHpPct[h] / 100 * (100 + gearPct(slotOf(h, Armor), C::ArmorPct)) / 100);
@@ -179,7 +182,7 @@ struct Shop {
     bool wasBought(const Item& item) const { return std::find(bought.begin(), bought.end(), item.key()) != bought.end(); }
     bool eligible(const Item& item) const {
         if (!item.valid() || wasBought(item)) return false;
-        if (item.kind == Gear) return item.slot >= 0 && item.slot < SlotCount && item.star > gearStar(item.slot);
+        if (item.kind == Gear) return item.slot >= 0 && item.slot < SlotCount && (item.slot>=NeckSlot||(heroMask&(1<<wearer(item.slot)))) && item.star > gearStar(item.slot);
         for (const auto& member : team) if (member.id == item.id) return false;
         if (!full()) return true;
         const int at = weakest();
@@ -341,7 +344,8 @@ inline std::string save(const BossRaid::State& s, const Shop& p, const Meta& m) 
     std::ostringstream o;
     o.imbue(std::locale::classic());
     o.precision(17);
-    o << "BR6\n" << m.castle << ' ' << m.region << ' ' << m.hero << '\n';
+    o << "BR7\n" << m.castle << ' ' << m.region << ' ' << m.hero << '\n';
+    o << p.heroMask << '\n';
     o << s.minionTotal << ' ' << s.bossStop << ' ' << s.bossSpeed << ' ' << s.cannonEvery << ' ' << s.cannonTimer << ' ' << s.cannonFlight << ' ' << s.cannonDamage << ' ' << s.cannonArea << '\n';
     o << s.summonerNpc << '\n';
     o << s.time << ' ' << s.spawn << ' ' << s.rush << ' ' << s.heroTimer << ' ' << s.nextId << ' ' << s.nextShot << ' ' << s.kills << ' ' << s.spawned << '\n';
@@ -376,10 +380,11 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
     std::istringstream in(text);
     in.imbue(std::locale::classic());
     std::string tag;
-    if (!(in >> tag) || (tag != "BR2" && tag != "BR5" && tag != "BR6")) return false;
+    if (!(in >> tag) || (tag != "BR2" && tag != "BR5" && tag != "BR6" && tag != "BR7")) return false;
     const bool older = tag == "BR2";   //tag 는 끝 표시를 읽을 때 다시 쓴다
     BossRaid::State s; Shop p; Meta m;
     if (!(in >> m.castle >> m.region >> m.hero)) return false;
+    if(tag=="BR7"&&(!(in>>p.heroMask)||p.heroMask<1||p.heroMask>7||!(p.heroMask&1)))return false;
     if (!older) {
         if (!(in >> s.minionTotal >> s.bossStop >> s.bossSpeed >> s.cannonEvery >> s.cannonTimer >> s.cannonFlight >> s.cannonDamage >> s.cannonArea)) return false;
         if (s.minionTotal < 1 || s.minionTotal > 1000 || !(s.bossSpeed >= 0) || !(s.cannonEvery >= 0) || !(s.cannonFlight > 0) || s.cannonDamage < 0) return false;
@@ -388,7 +393,7 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
         s.minionTotal = C::Minions; s.bossStop = C::BossStopX;
         s.bossSpeed = (BossRaidRules::BossStartX - C::BossStopX) / C::BossArriveSeconds;
     }
-    if(tag=="BR6"&&(!(in>>s.summonerNpc)||s.summonerNpc < -1||s.summonerNpc>=360))return false;
+    if((tag=="BR6"||tag=="BR7")&&(!(in>>s.summonerNpc)||s.summonerNpc < -1||s.summonerNpc>=360))return false;
     if (!(in >> s.time >> s.spawn >> s.rush >> s.heroTimer >> s.nextId >> s.nextShot >> s.kills >> s.spawned)) return false;
     if (!(in >> s.castle >> s.castleMax >> s.hero >> s.heroMax >> s.heroDamage >> s.minionHp)) return false;
     if (!(in >> s.heroEvery >> s.bossEvery >> s.bossPct >> s.minionHeroPct >> s.minionCastlePct >> s.bossGuard >> s.repair >> s.repairStore)) return false;

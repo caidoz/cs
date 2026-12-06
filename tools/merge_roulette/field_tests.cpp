@@ -168,7 +168,11 @@ int main() {
 		Run copy; CHECK(copy.decode(r.encode()) && copy.encode() == r.encode() && copy.field.enemies.size() == r.field.enemies.size());
 		Run legacy; legacy.choosing = false; std::string text = legacy.encode(); Run back;
 		CHECK(back.decode(text) && !back.field.active);
-        text.erase(text.find_last_of(' '));text.erase(text.find_last_of(' '));text.replace(4, 2, "16"); CHECK(back.decode(text) && !back.field.active);
+        // This fresh fixture has empty field/durable/reward/contact/spin journals.
+        // Remove every post-v16 suffix, rather than relabeling current bytes.
+        const int suffix=(SaveVersion>=17?1:0)+(SaveVersion>=18?1:0)+(SaveVersion>=19?3:0)+(SaveVersion>=21?3:0)+(SaveVersion>=22?1:0);
+        for(int i=0;i<suffix;++i)text.erase(text.find_last_of(' '));
+        text.replace(4, 2, "16"); CHECK(back.decode(text) && !back.field.active);
 		std::string broken = r.encode(); broken.erase(broken.find_last_of(' ')); CHECK(!back.decode(broken));
 	}
 	{	// 무작위 행동으로 웨이브를 여러 번. 행동 도중 어느 순간에 저장해도 그대로 돌아오고, 판은 막히지 않는다.

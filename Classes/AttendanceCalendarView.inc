@@ -11,7 +11,7 @@ void attendanceView(int x,int top,int w,int bottom){
  const int rows=(c.firstWeekday+c.days+6)/7;
  const int ch=std::max(76,std::min(108,(top-bottom-284-gap*(rows-1))/rows));
  const int gridTop=top-202;
- const char* weekdays[]={u8"일",u8"월",u8"화",u8"수",u8"목",u8"금",u8"토"};
+ const char* weekdays[]={"weekday.sun","weekday.mon","weekday.tue","weekday.wed","weekday.thu","weekday.fri","weekday.sat"};
  for(int col=0;col<7;++col)text(weekdays[col],left+col*(cw+gap)+cw/2,gridTop+29,cw,.44f,col==0?0xE39B94:col==6?0x8FC4E1:0xD7E1E6);
  const int visible=std::max(1,gridTop-bottom-82),content=rows*(ch+gap)-gap;
  scT[MENU_SHOP]=std::max(0,content-visible);

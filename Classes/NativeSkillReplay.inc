@@ -18,6 +18,7 @@ struct NativeSkillWorldScope {
  std::vector<OBJECT> saved;
  signed char savedBoomerang[PLAYERALL];
  int sequence=attackSequence,delay=attackDelay,savedTurn=turn;
+ bool savedReplay=nativeSkillObjectReplay;
  const decltype(skillMotion) motion=skillMotion;
  const decltype(skillStartFrame) start=skillStartFrame;
  const decltype(skillClosingFrame) end=skillClosingFrame;
@@ -31,7 +32,7 @@ struct NativeSkillWorldScope {
   std::memcpy(boomerangAway,savedBoomerang,sizeof(savedBoomerang));
   attackSequence=sequence;attackDelay=delay;skillMotion=motion;skillStartFrame=start;skillClosingFrame=end;
   turn=savedTurn;
-  nativeSkillObjectReplay=false;
+  nativeSkillObjectReplay=savedReplay;
  }
 };
 void resetNativeSkillObjects(){nativeSkill=NativeSkillReplay();nativeSkillFrames.clear();nativeSkillPlayback=false;nativeSkillFrame=0;}
@@ -55,12 +56,24 @@ void nativeSkillAnchors(){
  if(!owner.active){owner=action.caster;owner.active=true;owner.dead=false;owner.target=ENEMY;owner.dirF=owner.dirX=siegeActive&&Siege::swapped?LEFT:RIGHT;
   owner.zoom=1.f;owner.hp=owner.maxhp=owner.ps[PS_HP]=10000;
  }
- owner.x=allyBodyX/unit;owner.y=nativeSkillObjectFloor;
+ // Forecast the same approach that is drawn. Using the last rendered idle
+ // position made narrow targets miss forever despite the visible sword swing.
+ const bool normalMelee=active&&!nativeTitleIsolate&&!run.field.active&&action.caster.type==ROBIN&&!action.visual.utility();
+ const int partyHero=action.caster.type!=hero.type&&action.caster.type>=DIANA&&action.caster.type<=MAXX&&IsGetHero(action.caster.type)?action.caster.type:-1;
+ const int direction=siegeActive&&Siege::swapped?-1:1;
+ const int home=combatHeroHomeX(layout());
+ const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(64*partyHero*s):allyBodyX;
+ owner.x=attackX/unit;owner.y=nativeSkillObjectFloor;
  owner.motion=action.heroMotion[std::max(0,std::min(nativeSkill.cursor,(int)action.heroMotion.size()-1))];
  InitMotion(&owner);
  OBJECT& target=ao[ENEMY];target.active=true;target.dead=false;target.type=combatEnemyNpc();target.cmf=enemyData[target.type*ENEMYDATASIZE+ENEMYDATA_CMF];
  target.hp=target.maxhp=100000000;target.x=enemyBodyX/unit;target.y=-enemyBodyY/unit;
  target.cpx=-24*s/unit;target.cpy=-38*s/unit;target.cx=48*s/unit;target.cy=76*s/unit;
+ // Large rail bosses have a torso centre far above the hero. Their lower
+ // body still reaches the rail; the fixed 76px proxy omitted that hittable body.
+ // A defeated siege captain exposes the hull, whose hittable body also reaches
+ // the rail. A torso-only proxy above it let level bullets pass underneath.
+ if(active&&!nativeTitleIsolate&&!run.field.active&&(!siegeActive||Siege::down(Siege::swapped))){const float feet=!siegeActive&&railBossScene()?combatRailY():layout().ground+4*s;target.cy=(short)std::min(32767.f,std::max((float)target.cy,-feet/unit-(target.y+target.cpy)));}
  // Native homing/boomerang routines also consult the selected hero slot.
  if(owner.type!=PLAYER&&owner.type<TOTALCHAR)ao[owner.type]=owner;
 }
@@ -95,6 +108,17 @@ void advanceNativeSkillObjects(){
      nativeSkill.hit[i]=0;nativeSkill.lastHit[i]=-10000;++nativeSkill.spawned;nativeSkill.hasObjects=true;
      // Satellite targets the enemy's current lane; the native object owns its beam.
      if(ao[i].moveHandler==BULLETSATELLITEMOVE)ao[i].y=ao[ENEMY].y;
+     // The rear hunter still stands 128px behind the captain. In siege the
+     // exposed hull can be farther away than the authored short basic throw.
+     // Aim that throw's outbound arc at the actual target, retaining its
+     // acceleration ratio, vertical arc, native collisions and return owner.
+     if(siegeActive&&ao[i].moveHandler==BULLETBOOMERANGMOVE&&ao[i].attack==ATTACK_NORMAL&&ao[i].etc==0){
+      auto& shot=ao[i];const float sign=shot.dx<0?-1.f:1.f;
+      float reach=0,velocity=shot.dx;
+      for(int n=0;n<120&&velocity*sign>0;++n){reach+=velocity*sign;velocity+=shot.hp;}
+      const float distance=(ao[ENEMY].x-shot.x)*sign;
+      if(reach>0&&distance>reach){const float gain=std::min(4.f,(distance+24.f)/reach);shot.dx*=gain;shot.hp*=gain;}
+     }
     }
     // The native guided barrage skips its unused events after missile30.
     if(ao[PLAYER].attackFrame>beforeFrame){f=std::min((int)action.heroMotion.size()-1,ao[PLAYER].attackFrame-action.heroFirst-1);action.time.elapsed=action.heroStart+(f+1)*MOTIONDIV;}
@@ -149,6 +173,10 @@ void planNativeSkillContacts(){
   if(empty&&action.time.elapsed>=action.heroStart+action.heroPlayback)break;
  }
  option.se=savedSound;nativeSkillForecast=false;
+ if(getenv("CS_RAIL_STORY_REVIEW")){
+  int width=-100000,height=-100000;for(const auto& f:nativeSkillFrames)if(f.owner.ax>0){const auto& a=f.owner;const auto& b=f.target;width=std::max(width,(int)(std::min(a.x+a.apx+a.ax,b.x+b.cpx+b.cx)-std::max(a.x+a.apx,b.x+b.cpx)));height=std::max(height,(int)(std::min(a.y+a.apy+a.ay,b.y+b.cpy+b.cy)-std::max(a.y+a.apy,b.y+b.cpy)));}
+  if(const char* dir=getenv("CS_CASTLE_REVIEW_PATH")){FILE* f=fopen((std::string(dir)+"phases.log").c_str(),"a");if(f){fprintf(f,"OBS native contacts wave=%d npc=%d hero=%d skill=%d contacts=%d spawned=%d melee_overlap=%d/%d\n",run.wave,combatEnemyNpc(),action.caster.type,action.caster.currentSkill,(int)nativeSkill.contacts.size(),nativeSkill.spawned,width,height);fclose(f);}}
+ }
  const int end=nativeSkillFrames.empty()?savedTime.end:nativeSkillFrames.back().elapsed+18;
  action.contacts=nativeSkill.contacts.empty()?savedContacts:nativeSkill.contacts;
  action.contactIndex=0;action.time=savedTime;action.time.end=std::max(savedTime.end,end);

@@ -1,5 +1,6 @@
 """Drive the opening story and all real onboarding actions in the native game."""
-import argparse, os, subprocess, time
+import argparse, os, subprocess, time, sys, json, shutil, hashlib, re
+import urllib.parse
 from pathlib import Path
 from PIL import Image
 
@@ -8,31 +9,353 @@ p.add_argument('--exe', default='cs.opening-cast.exe')
 p.add_argument('--height', type=int, default=850)
 p.add_argument('--legacy', action='store_true')
 p.add_argument('--opening-only', action='store_true')
+p.add_argument('--normal', action='store_true')
+p.add_argument('--server-url',help='Actual QA Go/MariaDB server bound to loopback; keeps authenticated bootstrap intact')
+p.add_argument('--play-policy',choices=('budget','growth','attack-only'),default='budget',help='QA input strategy: budget/growth compare cannon and attack with real supply recovery; attack-only is a comparison control')
+p.add_argument('--combat-seed',type=int,help='Repeatable combat RNG for named isolated cannon-comparison forks only; never changes rewards or owned inventory')
+p.add_argument('--marathon',action='store_true',help='Isolated endpoint fixture; funded gear/materials and shortened paid construction receipts, never normal pacing evidence')
+p.add_argument('--replay-current',action='store_true',help='Replay this castle once through real inputs when resuming an endpoint route after a content fix')
+p.add_argument('--party-probe',action='store_true',help='Isolated dummy target: verify actual native projectile contacts and exact damage, never real boss/balance evidence')
+p.add_argument('--raid-party',action='store_true',help='Actual Core raid entry/suspend/resume checks on an isolated fork')
+p.add_argument('--raid-victory',action='store_true',help='Actual raid combat and existing proof reward reveal; requires --raid-party')
+p.add_argument('--raid-crash-reward',action='store_true',help='Terminate immediately after the actual raid reward grant without suspend or an extra checkpoint')
+p.add_argument('--free-claims',action='store_true',help='Collect actually claimable daily/attendance/pass rewards through Core in an isolated fork')
+p.add_argument('--attack-restart',choices=('prepare','baseline','checkpoint','recheckpoint','resume'),help='Actual Core turn/checkpoint capture on a frozen QA fork')
+p.add_argument('--attack-boundary',choices=('first','gunner','boomerang','counter','cannon','spin','spin-overlap','spin-last'),default='gunner')
+p.add_argument('--cannon',action='store_true')
+p.add_argument('--repeat-cannon',action='store_true',help='QA policy: use the actual cannon on subsequent turns while battle energy permits')
+p.add_argument('--resume-account', type=Path)
+p.add_argument('--encounters',type=int,default=1)
+p.add_argument('--lose',action='store_true')
+p.add_argument('--timeout',type=int,default=180)
+p.add_argument('--label',default='')
+p.add_argument('--menus',action='store_true')
+p.add_argument('--settings',action='store_true',help='Real Core settings controls and all locale choices; use an isolated copied account')
+p.add_argument('--localization',action='store_true',help='Real Core language selection and four read-only menu pages in all 12 locales')
+p.add_argument('--pointer-boot',action='store_true',help='Select guest login through actual Core callbacks on an isolated QA account')
+p.add_argument('--nickname-flow',action='store_true',help='Actual pre-departure nickname UI against an isolated loopback server; seed TakenHero on a separate QA account')
+p.add_argument('--nickname-later',action='store_true',help='Defer the initial name, finish the real tutorial and reopen naming through Settings')
+p.add_argument('--loadout',action='store_true',help='Equip genuinely owned stronger gear in every slot through actual Core details and visible scrolling')
+p.add_argument('--inspect',action='store_true')
+p.add_argument('--merge',action='store_true')
+p.add_argument('--sell',action='store_true')
+p.add_argument('--chest-economy',action='store_true')
+p.add_argument('--economic-boundaries',action='store_true')
+p.add_argument('--debug-cap-buys',action='store_true',help='Historical pre-fix overflow repro; current builds use --economic-boundaries')
+p.add_argument('--verify-reward-quantity',action='store_true',help='Compatibility with older executables; current purchase audits always verify quantity')
+p.add_argument('--growth',action='store_true')
+p.add_argument('--expedition',action='store_true',help='Spend actual earned entry energy on one quoted expedition and inspect/scroll its real rewards')
+p.add_argument('--earned-expansion',action='store_true',help='Allow an affordable eligible expansion using only existing earned assets and its real timer')
+p.add_argument('--debug-expansion',action='store_true')
+p.add_argument('--resume-expansion',action='store_true')
+p.add_argument('--salvage',action='store_true')
+p.add_argument('--equipment-crash',choices=('salvage','enhance'),help='Immediate termination after an actual earned equipment transaction')
+p.add_argument('--salvage-preview',action='store_true')
+p.add_argument('--checkpoint-start',action='store_true')
+p.add_argument('--checkpoint-combat',action='store_true')
+p.add_argument('--checkpoint-wave',type=int,choices=range(15),help='Pause through Core on this actual encounter before another action; requires --checkpoint-combat')
+p.add_argument('--checkpoint-reward',action='store_true')
+p.add_argument('--reward-boundary',choices=('closed','opening','card','summary'),default='closed',help='Real reward animation boundary before forced termination')
+p.add_argument('--crash-checkpoint',action='store_true',help='Terminate immediately at a real pending reward checkpoint, without suspend or save wait')
+p.add_argument('--suspend-checkpoint',action='store_true',help='Exercise production suspend hooks at the actual reward boundary before cold restart')
+p.add_argument('--resume-reward',type=Path)
+p.add_argument('--expect-combat',type=Path)
+p.add_argument('--resume-opening',type=Path)
 args = p.parse_args()
+assert args.checkpoint_wave is None or args.checkpoint_combat
+assert not args.crash_checkpoint or args.checkpoint_reward
+assert not args.suspend_checkpoint or (args.checkpoint_reward and not args.crash_checkpoint)
 root = Path(__file__).resolve().parents[2]
-out = root / 'output/rail-story' / (('legacy-' if args.legacy else '')+str(args.height))
+assert not args.label or all(c.isalnum() or c=='-' for c in args.label)
+out = root / 'output/rail-story' / ((args.label+'-' if args.label else 'resume-' if args.resume_account else 'legacy-' if args.legacy else '')+str(args.height))
 out.mkdir(parents=True, exist_ok=True)
+if args.resume_account or args.resume_opening:
+    account=(args.resume_account or args.resume_opening).resolve()
+    assert account.is_relative_to(root/'output') and (account/'serverdb.dat').is_file(), 'QA resumes only isolated output accounts'
+else:
+    account=out/('account-'+str(time.time_ns()))
+    account.mkdir()
 trace = out / 'phases.log'
+if args.localization:
+    shipped=root/'proj.win32/Debug.win32/Resources/locales/game.tsv'
+    source=root/'content/locales/game.tsv'
+    assert shipped.read_bytes()==source.read_bytes(),'Native executable has a stale game language pack'
+    (out/'runtime-catalog.json').write_text(json.dumps(dict(path=str(shipped),sha256=hashlib.sha256(shipped.read_bytes()).hexdigest(),bytes=shipped.stat().st_size),indent=2),encoding='utf-8')
+if args.server_url:
+    parsed=urllib.parse.urlsplit(args.server_url)
+    assert parsed.scheme=='http' and parsed.hostname=='127.0.0.1' and parsed.port and parsed.path in ('','/') and not parsed.username
+    args.server_url=args.server_url.rstrip('/')
+    assert not any((args.party_probe,args.raid_party,args.attack_restart,args.marathon,args.debug_expansion,args.economic_boundaries,args.debug_cap_buys,args.legacy)), 'Synthetic/forked fixtures must not share a live QA cloud account'
+    origin=account/'qa-server-origin.json'
+    if args.resume_account or args.resume_opening:
+        assert origin.exists() and json.loads(origin.read_text())['url']==args.server_url,'Online resume requires this isolated server account origin'
+    else:
+        origin.write_text(json.dumps(dict(url=args.server_url)),encoding='utf-8')
+        (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n',encoding='utf-8',newline='\n')
+    print('ONLINE QA account: '+str(account),flush=True)
+if args.party_probe or args.raid_party or args.free_claims or args.attack_restart:
+    assert args.resume_account and not args.marathon
+    source_account=account
+    if args.free_claims and not args.server_url:
+        source_digest=hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest()
+    if args.server_url:
+        print('ONLINE CLAIM TEST uses current isolated cloud account: '+str(account),flush=True)
+    else:
+        account=out/('debug-party-account-'+str(time.time_ns()))
+        shutil.copytree(source_account,account)
+        print(('ATTACK RESTART TEST' if args.attack_restart else 'PROJECTILE FIXTURE' if args.party_probe else 'FREE CLAIM TEST' if args.free_claims else 'RAID PARTY TEST')+' fork: '+str(account),flush=True)
+if args.marathon:
+    assert args.resume_account, 'Marathon requires an earned QA source and always forks it'
+    source_account=account
+    account=out/('debug-account-marathon-'+str(time.time_ns()))
+    shutil.copytree(source_account,account)
+    (out/'marathon-source.txt').write_text(str(source_account),encoding='utf-8')
+    (out/'marathon-source-sha256.txt').write_text(hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest(),encoding='utf-8')
+    args.normal=True
+    args.encounters=15
+    print('ENDPOINT FIXTURE fork: '+str(account),flush=True)
+if args.debug_expansion:
+    assert args.growth and args.resume_account, 'Debug funding requires a fork of an existing QA account'
+    source_account=account
+    source_digest=hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest()
+    account=out/('debug-account-'+str(time.time_ns()))
+    shutil.copytree(source_account,account)
+    (out/'debug-source.txt').write_text(str(source_account),encoding='utf-8')
+    (out/'debug-source-sha256.txt').write_text(source_digest,encoding='utf-8')
+    print('DEBUG funded fork: '+str(account),flush=True)
 trace.write_text('')
+if args.nickname_flow:(out/'nickname-flow.log').write_text('',encoding='utf-8')
+
+def ownership_snapshot():
+    # Reuse the protocol validator; compare real persisted assets, excluding
+    # naturally advancing clocks, admission energy and revision metadata.
+    sys.path.insert(0,str(root/'server/tools'))
+    from split_dump import parse
+    _, tables=parse(account/'serverdb.dat')
+    result={}
+    by_name={name:(cols,rows) for name,cols,rows in tables}
+    def account_values(cols,rows):
+        # An isolated guest fork may acquire a new transport user ID on boot.
+        # Keep every owned value and physical identity; exclude only that binding.
+        return sorted('\t'.join(v for col,v in zip(cols,row.split('\t')) if col!='user_id') for row in rows)
+    if 'inventory' in by_name:
+        cols,rows=by_name['inventory']
+        items={row.split('\t')[cols.index('item_uid')]:dict(zip(cols,row.split('\t'))) for row in rows}
+        for item in items.values():
+            item.pop('item_uid');item.pop('user_id',None)
+            item.pop('source_slot',None)  # Server transport binding is not ownership.
+            item['options']=[];item['sockets']=[]
+        for table,key in (('inventory_option','options'),('inventory_socket','sockets')):
+            if table not in by_name:continue
+            fields,entries=by_name[table]
+            for entry in entries:
+                values=dict(zip(fields,entry.split('\t')));uid=values.pop('item_uid')
+                assert uid in items, 'Orphan persisted inventory metadata'
+                items[uid][key].append(values)
+        for item in items.values():
+            for key in ('options','sockets'):item[key].sort(key=lambda value:json.dumps(value,sort_keys=True))
+        # item_uid is a serialized slot address. Loading compacts empty slots;
+        # join metadata first, then compare physical identities and full values.
+        result['inventory']=sorted(json.dumps(item,sort_keys=True) for item in items.values())
+    for name,cols,rows in tables:
+        if name in ('hero_equip','hero_skill','crew_slot'):
+            result[name]=account_values(cols,rows)
+        elif name=='player':
+            fields=dict(zip(cols,rows[0].split('\t')))
+            result[name]={k:fields[k] for k in ('lv','exps','gold','medal','star','hammer','coin','castle','stage')}
+        elif name=='player_flag':
+            kind=cols.index('flag_kind')
+            result[name]=account_values(cols,[row for row in rows if int(row.split('\t')[kind]) in (4,5,6,7,10,14,15,17)])
+            result['worn_ids']=account_values(cols,[row for row in rows if int(row.split('\t')[kind])==17])
+    return result
+
+before_inspection=ownership_snapshot() if args.inspect else None
+settings_before=ownership_snapshot() if args.settings or args.localization else None
+party_before=ownership_snapshot() if args.party_probe or args.raid_party or args.attack_restart else None
+if args.party_probe or args.raid_party or args.attack_restart:
+    (out/'ownership-before.json').write_text(json.dumps(party_before,indent=2),encoding='utf-8')
+reward_ownership=ownership_snapshot() if args.resume_reward else None
+if args.resume_reward:
+    assert reward_ownership==json.loads((args.resume_reward/'ownership-checkpoint.json').read_text(encoding='utf-8')), 'Reward checkpoint assets changed before resume'
+if args.inspect:
+    (out/'save-before.dat').write_bytes((account/'serverdb.dat').read_bytes())
+    (out/'ownership-before.json').write_text(json.dumps(before_inspection,indent=2),encoding='utf-8')
 env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
+if args.combat_seed is not None:
+    assert 'cannon-comparison-' in account.as_posix(), 'Fixed combat RNG requires an isolated cannon-comparison fork'
+    env['CS_QA_COMBAT_SEED']=str(args.combat_seed)
 env.update(CS_RAIL_STORY_REVIEW='1', CS_TUTORIAL_REVIEW='1',
+           CS_QA_ACCOUNT_PATH=account.as_posix()+'/',
            CS_CASTLE_REVIEW_PATH=out.as_posix()+'/', CS_BATTLE_MENU_REVIEW='1',
            CS_BATTLE_MENU_HEIGHT=str(args.height))
+if args.server_url:env.update(CS_QA_NET_POINTER_BOOT='1',CS_SOCIAL_REVIEW_URL=args.server_url)
+else:env['CS_SOCIAL_REVIEW_URL']='' # Copied/offline QA profiles never contact the configured production service.
+if args.pointer_boot:env['CS_QA_NET_POINTER_BOOT']='1'
+if args.nickname_flow:
+    assert args.server_url and args.label.startswith('nickname-')
+    env['CS_QA_NICKNAME_FLOW']='1'
+if args.nickname_later:
+    assert args.nickname_flow
+    env['CS_QA_NICKNAME_LATER']='1'
 if args.legacy:
     env['CS_RAIL_STORY_LEGACY'] = '1'
+if args.normal:
+    env['CS_QA_NORMAL_ENCOUNTER']='1'
+    env['CS_QA_PLAY_POLICY']=args.play_policy
+if args.cannon:
+    assert args.normal
+    env['CS_QA_CANNON_ONCE']='1'
+if args.repeat_cannon:
+    assert args.cannon and args.normal
+    env['CS_QA_CANNON_REPEAT']='1'
+if args.checkpoint_combat:
+    if args.checkpoint_wave is not None:env['CS_QA_CHECKPOINT_WAVE']=str(args.checkpoint_wave)
+    assert args.normal and args.resume_account
+    env['CS_QA_COMBAT_CHECKPOINT']='1'
+if args.checkpoint_reward:
+    assert args.normal and args.resume_account
+    env['CS_QA_REWARD_CHECKPOINT']='1'
+if args.crash_checkpoint:env['CS_QA_CRASH_CHECKPOINT']='1'
+if args.suspend_checkpoint:env['CS_QA_SUSPEND_REWARD']='1'
+if args.checkpoint_reward:env['CS_QA_REWARD_BOUNDARY']=args.reward_boundary
+env['CS_QA_ENCOUNTERS']=str(args.encounters)
+if args.marathon:
+    env.update(CS_QA_MARATHON='1',CS_QA_DEBUG_EXPANSION='1',CS_QA_DEBUG_FUNDED_RESUME='1')
+if args.replay_current:
+    assert args.marathon
+    env['CS_QA_REPLAY_CURRENT']='1'
+if args.party_probe:
+    env['CS_QA_PARTY_PROJECTILES']='1'
+if args.raid_party:
+    env['CS_QA_RAID_PARTY']='1'
+if args.free_claims:
+    env['CS_QA_FREE_CLAIMS']='1'
+if args.attack_restart:
+    env['CS_QA_ATTACK_RESTART']=args.attack_restart
+    env['CS_QA_ATTACK_BOUNDARY']=args.attack_boundary
+if args.raid_victory:
+    assert args.raid_party
+    env['CS_QA_RAID_VICTORY']='1'
+if args.raid_crash_reward:
+    assert args.raid_party and args.raid_victory
+    env['CS_QA_RAID_REWARD_CHECKPOINT']='1'
+if args.lose:env['CS_QA_LOSE']='1'
+if args.menus:
+    assert args.resume_account, 'menu QA uses actual earned progress'
+    env['CS_QA_MENUS']='1'
+if args.settings:
+    assert args.resume_account
+    env['CS_QA_SETTINGS']='1'
+if args.localization:
+    assert args.resume_account
+    env['CS_QA_LOCALIZATION']='1'
+    env['CS_QA_NET_POINTER_BOOT']='1'
+if args.loadout:
+    assert args.resume_account
+    env['CS_QA_EARNED_LOADOUT']='1'
+if args.chest_economy:
+    assert args.resume_account
+    env['CS_QA_CHEST_ECONOMY']='1'
+if args.debug_cap_buys:
+    assert args.chest_economy and account.name.startswith('debug-boundary-account-')
+    env['CS_QA_DEBUG_CAP_BUYS']='1'
+if args.verify_reward_quantity:
+    assert args.chest_economy
+    env['CS_QA_VERIFY_REWARD_QUANTITY']='1'
+if args.economic_boundaries:
+    assert args.resume_account and account.name.startswith('debug-boundary-account-')
+    env['CS_QA_ECONOMIC_BOUNDARIES']='1'
+if args.merge:
+    assert args.menus, 'actual merge follows the equipment tour'
+    env['CS_QA_EXECUTE_MERGE']='1'
+if args.sell:
+    assert args.menus and not args.merge
+    env['CS_QA_EXECUTE_SELL']='1'
+if args.growth:
+    assert args.resume_account, 'growth QA uses an existing earned account'
+    env['CS_QA_GROWTH']='1'
+if args.expedition:
+    assert args.resume_account
+    env['CS_QA_EARNED_EXPEDITION']='1'
+if args.earned_expansion:
+    assert args.growth and args.resume_account and not args.debug_expansion
+    env['CS_QA_EARNED_EXPANSION']='1'
+if args.debug_expansion:env['CS_QA_DEBUG_EXPANSION']='1'
+if args.resume_expansion:
+    assert args.growth and args.resume_account and 'debug-account-' in account.name
+    env['CS_QA_DEBUG_EXPANSION']='1'
+    env['CS_QA_DEBUG_FUNDED_RESUME']='1'
+if args.salvage:
+    assert args.resume_account, 'salvage uses real earned equipment'
+    env['CS_QA_SALVAGE']='1'
+if args.equipment_crash:
+    assert args.salvage
+    env['CS_QA_EQUIPMENT_CRASH']=args.equipment_crash
+if args.salvage_preview:
+    assert args.salvage, 'preview uses the actual salvage tour'
+    env['CS_QA_SALVAGE_PREVIEW']='1'
+if args.resume_account:
+    env['CS_QA_RESUME']='1'
+if args.inspect:
+    assert args.resume_account, 'inspection requires an existing isolated account'
+    env['CS_QA_INSPECT']='1'
+if args.checkpoint_start:env['CS_QA_STARTUP_CHECKPOINT']='1'
+if args.resume_opening:env['CS_QA_RESUME_OPENING']='1'
 startup = subprocess.STARTUPINFO()
 startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
 startup.wShowWindow = 0
+expected_checked=False
 with (out / 'stdout.log').open('w') as log:
-    proc = subprocess.Popen([str(root / 'proj.win32/Debug.win32' / args.exe)],
+    command=[str(root / 'proj.win32/Debug.win32' / args.exe)]
+    if os.environ.get('CS_QA_CDB'):
+        debugger=Path(os.environ['CS_QA_CDB']);assert debugger.is_file()
+        script=out/'capture-crash.txt'
+        capture='kv; .exr -1; !analyze -v; .dump /ma '+(out/'native-crash.dmp').as_posix()+'; q'
+        script.write_text('sxd -c2 "'+capture+'" av\nsxd -c2 "'+capture+'" eh\ng\n',encoding='utf-8')
+        command=[str(debugger),'-G','-o','-y',str(root/'proj.win32/Debug.win32'),'-logo',str(out/'debugger.log'),'-cf',str(script)]+command
+    proc = subprocess.Popen(command,
                             cwd=root/'Resources', env=env, startupinfo=startup,
                             stdout=log, stderr=log)
     try:
-        end = time.monotonic()+180
+        end = time.monotonic()+args.timeout
         while time.monotonic() < end:
             result = trace.read_text()
+            if args.nickname_flow:
+                nickname_trace=out/'nickname-flow.log'
+                if nickname_trace.exists():
+                    nickname_result=nickname_trace.read_text(encoding='utf-8')
+                    assert 'FAIL' not in nickname_result,nickname_result
             if 'FAIL' in result:
                 raise RuntimeError(result)
+            if args.settings and 'DONE rail story review' in result:
+                assert 'PASS title and lobby settings actions and all locales' in result
+                print(result,flush=True)
+                break
+            if args.localization and 'DONE rail story review' in result:
+                assert result.count('PASS localized Core menu tour language=')==12
+                assert 'PASS localized menus through real Core' in result
+                print(result,flush=True)
+                break
+            if args.party_probe:
+                checked=set()
+                for match in re.finditer(r'OBS native contacts wave=\d+ npc=\d+ hero=([12]) skill=-1 contacts=(\d+) spawned=(\d+)',result):
+                    hero,contacts,spawned=map(int,match.groups())
+                    assert contacts>0 and spawned>0, f'Hero {hero} lacks a real projectile hit: {match.group(0)}'
+                    checked.add(hero)
+                if 'DONE rail story review' in result:
+                    assert len(checked)==2 and 'PASS actual party projectile exchange delivers exact model damage' in result,result
+                    print('PASS both automatic heroes produce authored projectile objects and exact actual damage\n'+result,flush=True)
+                    break
+            if args.expect_combat and not expected_checked and 'OBS ready run ' in result:
+                state=next(line.removeprefix('OBS ready run ') for line in result.splitlines() if line.startswith('OBS ready run '))
+                assert state==args.expect_combat.read_text(encoding='utf-8'), 'Restored combat state differs from actual checkpoint'
+                expected_checked=True
+                print('PASS restart restores the complete actual combat state',flush=True)
+            if args.checkpoint_start and 'DONE startup checkpoint' in result:
+                assert 'PASS startup inventory remains one identified club' in result
+                assert (account/'serverdb.dat').exists()
+                print(str(account)+'\n'+result,flush=True)
+                break
             if args.opening_only and 'INFO story step 7' in result:
                 assert result.count('PASS synopsis precedes lobby controls') == 3
                 assert result.count('PASS opening camp has only hero and minister NPC') == 3
@@ -42,6 +365,58 @@ with (out / 'stdout.log').open('w') as log:
                 print(result, flush=True)
                 break
             if 'DONE rail story review' in result:
+                if args.expedition:
+                    assert 'PASS actual earned expedition settles exact quote' in result or 'PASS actual earned expedition unavailable without spending' in result,result
+                    print(result,flush=True)
+                    break
+                if args.attack_restart:
+                    expected='OBS prepared attack ' if args.attack_restart=='prepare' else 'OBS interrupted attack ' if args.attack_restart in ('checkpoint','recheckpoint') else 'OBS settled attack '
+                    assert expected in result,result
+                    print(result,flush=True)
+                    break
+                if args.free_claims:
+                    assert 'PASS actual free reward collection through Core leaves no claimable' in result,result
+                    print(result,flush=True)
+                    break
+                if args.raid_party:
+                    assert 'PASS actual raid uses owned heroes only' in result,result
+                    assert ('PASS actual raid reward granted before immediate termination' if args.raid_crash_reward else 'PASS actual raid victory proof is revealed once without hero fragments' if args.raid_victory else 'PASS actual BR7 raid suspension') in result,result
+                    print(result,flush=True)
+                    break
+                if args.marathon:
+                    assert 'PASS maximum castle and current final boss verified' in result
+                    assert hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest()==(out/'marathon-source-sha256.txt').read_text()
+                    print(result,flush=True)
+                    break
+                if args.economic_boundaries:
+                    assert 'PASS actual economic boundary tour completes' in result
+                    print(result,flush=True)
+                    break
+                if args.chest_economy:
+                    assert 'PASS actual chest purchase and sale tour completes' in result
+                    print(result,flush=True)
+                    break
+                if args.debug_expansion or args.resume_expansion:
+                    assert 'PASS debug funded castle expansion completes through real timers and Core input' in result
+                if args.checkpoint_combat or args.checkpoint_reward:
+                    assert ('PASS actual committed reward checkpoint before opening chest' if args.checkpoint_reward else 'PASS actual combat checkpoint without further actions') in result
+                    state=next(line.removeprefix('OBS checkpoint run ') for line in result.splitlines() if line.startswith('OBS checkpoint run '))
+                    (out/'combat-checkpoint.txt').write_text(state,encoding='utf-8')
+                    print(result,flush=True)
+                    break
+                if args.expect_combat:
+                    assert expected_checked, 'No stable resumed combat boundary observed'
+                # Let normal debounced persistence finish before terminating the
+                # process; the native review stops taking actions after DONE.
+                if args.resume_account:
+                    assert 'OBS resumed actual saved account' in result
+                    assert ('PASS actual Core equipment transaction before immediate termination' in result if args.equipment_crash else 'PASS actual earned full loadout completes' in result if args.loadout else 'PASS actual salvage and enhancement tour completes' in result if args.salvage else 'PASS actual castle growth tour completes' in result if args.growth else 'PASS actual account inspection' in result if args.inspect else 'PASS real earned equipment tour completes' in result if args.menus else 'PASS first normal encounter completes' in result or 'OBS first normal encounter lost' in result)
+                    print(result,flush=True)
+                    break
+                if args.resume_opening:
+                    assert 'PASS real equip room upgrade free chest and story persistence' in result
+                    print(result,flush=True)
+                    break
                 assert result.count('PASS conversation camera follows visible speaker without spotlight') == 5
                 assert 'PASS conversation camera returns and temporary speaker leaves' in result
                 assert 'PASS real equip room upgrade free chest and story persistence' in result
@@ -59,5 +434,60 @@ with (out / 'stdout.log').open('w') as log:
             raise RuntimeError('Timeout '+trace.read_text())
     finally:
         if proc.poll() is None:
+            if not args.crash_checkpoint and not args.raid_crash_reward and not args.equipment_crash:time.sleep(3)
             proc.terminate()
-        proc.wait(timeout=5)
+        try:proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill();proc.wait(timeout=10)
+if args.debug_expansion:
+    assert hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest()==source_digest, 'Debug QA modified the source account'
+    print('PASS debug funding leaves the original QA account byte-for-byte unchanged',flush=True)
+if args.free_claims and not args.server_url:
+    assert hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest()==source_digest,'Free claims changed their source account'
+    print('PASS actual free claims preserve the frozen source account',flush=True)
+if args.checkpoint_combat or args.checkpoint_reward:
+    (out/'save-checkpoint.dat').write_bytes((account/'serverdb.dat').read_bytes())
+    (out/'ownership-checkpoint.json').write_text(json.dumps(ownership_snapshot(),indent=2),encoding='utf-8')
+if args.resume_reward:
+    reward_after=ownership_snapshot()
+    (out/'ownership-after-reward.json').write_text(json.dumps(reward_after,indent=2),encoding='utf-8')
+    assert reward_after==reward_ownership, 'Resumed chest presentation changed already committed assets'
+    print('PASS interrupted chest resumes and confirms without another grant or asset loss',flush=True)
+if args.nickname_flow:
+    nickname_result=(out/'nickname-flow.log').read_text(encoding='utf-8')
+    assert ('cold restart restores the exact mixed nickname' in nickname_result if args.resume_account or args.resume_opening else 'DONE nickname flow' in nickname_result),nickname_result
+    if args.nickname_later and not (args.resume_account or args.resume_opening):
+        assert 'Settings reopens naming through actual Core input after Later' in nickname_result,nickname_result
+        assert 'closing Settings after naming returns to the normal lobby' in nickname_result,nickname_result
+    print(nickname_result,flush=True)
+if args.inspect:
+    after_inspection=ownership_snapshot()
+    (out/'save-after.dat').write_bytes((account/'serverdb.dat').read_bytes())
+    (out/'ownership-after.json').write_text(json.dumps(after_inspection,indent=2),encoding='utf-8')
+    changed=[key for key in before_inspection if before_inspection[key]!=after_inspection.get(key)]
+    assert not changed, 'Reopening changed persisted assets: '+', '.join(changed)
+    print('PASS real process restart preserves persisted currency, inventory, worn identities and progression',flush=True)
+if args.settings or args.localization:
+    settings_after=ownership_snapshot()
+    assert settings_before==settings_after,'Settings controls changed account assets or progression'
+    (out/'settings-ownership.json').write_text(json.dumps(dict(before=settings_before,after=settings_after),indent=2),encoding='utf-8')
+    print('PASS settings controls preserve inventory, currency, worn identities and progression',flush=True)
+if args.party_probe or args.raid_party or args.attack_restart:
+    party_after=ownership_snapshot()
+    (out/'ownership-after.json').write_text(json.dumps(party_after,indent=2),encoding='utf-8')
+    for key in (('hero_equip','worn_ids','hero_skill','crew_slot') if args.raid_victory else ('inventory','hero_equip','worn_ids','hero_skill','crew_slot')):
+        assert party_before.get(key)==party_after.get(key), 'Native projectile presentation changes account ownership/loadout: '+key
+    if args.raid_victory:
+        def split_proof(snapshot):
+            other,proof=[],0
+            for encoded in snapshot['inventory']:
+                item=json.loads(encoded)
+                # Stable save IDs: ITEM_ESSENCE/26, existing raid proof detail 18.
+                if item['item_type']=='26' and item['detail']=='18':proof+=int(item['cnt'])
+                else:other.append(encoded)
+            return other,proof
+        old_items,old_proof=split_proof(party_before)
+        new_items,new_proof=split_proof(party_after)
+        assert old_items==new_items and new_proof==old_proof+1,'Raid trial/shop/result changes permanent items beyond its one proof reward'
+        print('PASS actual raid grants exactly one existing proof and preserves every other inventory item',flush=True)
+    print('PASS native party presentation preserves all owned equipment, options, quantities and worn identities',flush=True)

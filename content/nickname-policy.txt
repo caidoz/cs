@@ -1,0 +1,63 @@
+Nickname UI and mixed-language policy (2026-12-06)
+
+Entry: Sebastian's Warning conversation, immediately before first departure.
+Accounts with an existing name retain it. Unnamed returning accounts are prompted
+on a clean lobby. Later defers the prompt for this session; Settings > Set name
+reopens it. Rewards and existing popups take priority. This assigns the initial
+name only; it does not add paid/free renaming or change any progression reward.
+
+UI: native single-line EditBox (IME composition is not filtered on each keystroke),
+Check availability, Suggest a name, Use this name, Later. Editing a checked name
+invalidates its check. Only recommendations replace input; delayed check replies
+never overwrite a newer edit. Confirmation rechecks and reserves on the server.
+Offline/unconfigured service never pretends that a global name is available.
+
+Policy: 2..12 base characters, at most 24 Unicode scalars in the existing
+VARCHAR(24). Supported Latin (including Vietnamese), Greek, Cyrillic, Hangul
+syllables, hiragana, katakana, BMP CJK and Thai may be mixed with ASCII digits and
+underscore. Supported combining accents/kana/Thai marks attach to a preceding
+base and do not count as additional base characters. This is a bounded supported
+script policy, not a claim of complete Unicode grapheme segmentation.
+Reject malformed UTF-8, whitespace, renderer/TSV markup, invisible formatting,
+direction overrides, emoji and unsupported scripts. Arabic/Indic shaping, emoji
+sequences and decomposed Hangul input are outside the current supported policy.
+Native phone IME composition and safe-area/keyboard behavior need device testing.
+
+All characters in a mixed nickname use the existing shared Unicode font selected
+for that string; there is no requirement to preload every language font. The
+native editor uses unifont. User names bypass localization through RawScope.
+Names are not account identity. Distinct-script lookalikes are not transliterated.
+
+Server: NFC display form; NFC + Unicode case folding for the unique binary key.
+Knight and knight, precomposed/decomposed accents, and equivalent kana share a
+key. A unique index arbitrates concurrent final claims. Check and recommendation
+responses do not reserve names. Suggestions use the selected locale's authored
+word pairs plus four random digits, validate length and check current availability.
+
+Reservation survives a lost response. Status and LoadDump restore it; ordinary
+saves preserve the reservation and cannot bypass the claim endpoint or clear it.
+Claim touches no wallet, inventory or save revision. Existing names/duplicates
+are preserved and their normalized keys are excluded from new registrations.
+Legacy-name availability currently scans nonempty player names; before large-scale
+rollout, backfill/index their normalized keys to avoid this compatibility scan.
+
+Deployment: apply server/migrations/013_nickname.sql before deploying the new Go
+server. The account_nickname table is server-only, never a client-owned dump table.
+No production service or database was changed as part of this implementation.
+
+Validation: tools/social/test_nickname.cmd; Go TestNicknamePolicy,
+TestNicknameEndpoint, TestNicknameConcurrentClaimAndRecovery,
+TestNicknameLegacyNamePreserved; tools/social/verify_nickname_ui.py.
+Native fixture captures cover 640x850, 640x1069 and 640x1408 using mixed Japanese/
+Hangul/Latin, Vietnamese accents and Thai. Fixtures are desktop layout/font
+evidence, not observed onboarding or physical-phone certification.
+
+Actual Core follow-up (2026-12-07): NewGame reconstructs ROBINDATA in place instead
+of byte-zeroing its std::strings. Settings queues AVK_OPTION_NICKNAME and opens
+the editor only through ordinary release dispatch, preserving the popup stack.
+tools/lobby/verify_rail_story.py --nickname-flow exercises real pre-departure
+entry against an explicitly selected isolated loopback server. Add
+--nickname-later to finish the actual tutorial and reopen through Settings.
+The fixture requires a separate account to reserve TakenHero for duplicate QA;
+text values are set in the native EditBox and actions use real Core pointers.
+See docs/qa-bug-report.md for full-run evidence and remaining phone IME coverage.

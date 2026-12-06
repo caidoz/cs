@@ -22,7 +22,7 @@ void drawGuide(){
     const char* title="";const char* text="";bool observe=true;
     switch(guide.page){
     case 0:lit[0]=bossBar;lit[1]=castleBar;count=2;title=u8"보복 토벌";text=u8"마왕군의 보복대가 왔습니다.\n보스와 졸병을 모두 처치하십시오.";break;
-    case 1:lit[0]=heroBars;title=u8"히어로";text=u8"세 영웅이 스스로 싸웁니다.\n갑옷을 사시면 부활합니다.";break;
+    case 1:lit[0]=heroBars;title=u8"히어로";text=u8"획득한 영웅들이 함께 싸웁니다.\n갑옷을 사시면 부활합니다.";break;
     case 2:lit[0]=goldBox();title=u8"코인";text=u8"명중할 때마다 동전을 얻습니다.\n성도 매초 동전 하나를 만듭니다.";break;
     case GuideBuyPage:{
         lit[0]={first.x,first.y,last.x+last.w-first.x,first.h};title=u8"구입";

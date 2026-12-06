@@ -1,0 +1,21 @@
+{
+  "scope": "Desktop native portrait viewport tests from manufacturer full-rectangle pixel resolutions; not physical-device, notch or OS-inset certification.",
+  "logical_width": 640,
+  "baseline": [
+    {"name": "base-1.33", "height": 851},
+    {"name": "base-1.67", "height": 1069},
+    {"name": "base-2.2", "height": 1408}
+  ],
+  "phones": [
+    {"name": "iPhone SE 3", "width": 750, "height": 1334, "source": "https://support.apple.com/en-us/111866"},
+    {"name": "iPhone 16 Pro", "width": 1206, "height": 2622, "source": "https://support.apple.com/en-us/121031"},
+    {"name": "Galaxy S25 Ultra", "width": 1440, "height": 3120, "source": "https://www.samsung.com/sec/smartphones/galaxy-s25-ultra/specs/"},
+    {"name": "Pixel 9", "width": 1080, "height": 2424, "source": "https://support.google.com/pixelphone/answer/7158570"},
+    {"name": "Xperia 1 V", "width": 1644, "height": 3840, "source": "https://www.sony.com/electronics/support/mobile-phones-tablets-mobile-phones/xperia-1-v-256gb/specifications"},
+    {"name": "Galaxy Z Fold6 cover", "width": 968, "height": 2376, "source": "https://samsungmobilepress.com/media-assets/galaxy-z-fold6?tab=specs"}
+  ],
+  "stress": [
+    {"name": "existing-850-regression", "height": 850},
+    {"name": "reduced-usable-height-stress", "height": 1280}
+  ]
+}

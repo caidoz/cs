@@ -25,6 +25,10 @@ void prepareCombatPresentation(){
  }else action.contacts.push_back(action.time.impact);
  action.time.impact=action.contacts.front();if(!action.heroVisual)action.time.end=std::max(action.time.end,action.contacts.back()+18);
  if(action.heroVisual)planNativeSkillContacts();
+ if(run.contactShot==action.index){
+  action.planned=true;action.time.applied=true;
+  action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
+ }
 }
 ImpactKind combatImpactKind(const Block& b,bool heroVisual=false){
  if(b.family<0){
@@ -99,12 +103,13 @@ void advanceCombatContacts(int before){
     const long long hp=run.enemyHp,total=run.monsterHealth(),guard=run.enemyGuard;const auto objects=run.monsterObjects;run.step();++skillModelCommits;
     action.plannedDamage=total-run.monsterHealth();action.plannedGuard=guard-run.enemyGuard;
     run.enemyHp=hp;run.enemyGuard=guard;run.monsterObjects=objects;
+    run.contactShot=action.index;run.contactDamage=action.plannedDamage;run.contactGuard=action.plannedGuard;
    }
    action.planned=true;action.time.applied=true;action.time.impact=action.time.elapsed;
   }
   const int n=(int)action.contacts.size();
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
-  if(!fieldCombat()){run.hurtMonster(damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);}
+  if(!fieldCombat()){run.hurtMonster(damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);run.contactDamage=std::max(0LL,run.contactDamage-damage);run.contactGuard=std::max(0LL,run.contactGuard-guard);}
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
   }
@@ -135,7 +140,10 @@ PlayMusic(rapid?M_SWORDHIT:cannon?M_BANG:M_SWORDHIT);
   if(std::getenv("CS_GATLING_REVIEW")&&run.shots[action.index].block.family<0&&turretFire.type==TurretAttack::Rapid){
    char trace[240];snprintf(trace,sizeof(trace),"GATLING_HIT hit=%d count=%d frame=%d damage=%lld total=%lld hp=%lld stop=%d",i+1,n,action.time.elapsed,damage,action.plannedDamage,run.enemyHp,cuteHitStop);reviewTrace(trace);
   }
-  if(action.contactIndex==n)save();
+  if(!fieldCombat()){
+   if(action.contactIndex==n||(!run.contactDamage&&!run.contactGuard))run.clearContacts();
+   save(); // Keep the lifecycle checkpoint current at each physical contact.
+  }else if(action.contactIndex==n)save();
  }
 }
 #include "TurretEnergyFx.inc"

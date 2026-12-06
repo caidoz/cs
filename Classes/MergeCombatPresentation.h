@@ -4,6 +4,10 @@
 #include <cmath>
 
 namespace MergeCombat {
+inline int meleeAttackX(int home,int target,int frame,int duration,int direction,float scale){
+    const float approach=std::max(0.f,std::min(1.f,std::min(frame/12.f,(duration-frame)/12.f)));
+    return home+(int)((target-home-32.f*scale*direction)*approach);
+}
 inline float lobbyCastleLift(float width,float height) {
     const float scale=width/640.f,baseline=850.f*scale,target=2.2f*width;
     // The authored castle spans the roof finial (y=83) to the wheel contact at 96px.

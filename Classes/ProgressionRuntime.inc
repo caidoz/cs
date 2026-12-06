@@ -149,7 +149,7 @@ bool dailyChest(bool reveal=true){
  }
  if(items.empty()){robin=*backup;InventoryRestoreOverflow(overflow);return false;}
  const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,2,false)?2:0;
- robin.progression[Progression::ChestDay]=today;SaveGame();
+ robin.progression[Progression::ChestDay]=today;SaveGame();NetCheckpoint();
  if(reveal){if(fragments)SharedRewardShow(items.data(),(int)items.size(),fragmentHero,fragments);else if(!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());}PlayMusic(M_COIN);return true;
 }
 int heroLevel(int who){int lv=1;while(lv<99&&robin.charData[who].exps>=NextExp(lv))++lv;return lv;}
@@ -179,10 +179,9 @@ void ProgressionBossWin(){
  const int day=Progression::day(MC_knlCurrentTimeStamp()),old=robin.castleRepair.raidProofDay;
  const int count=old/4==day?old%4:0;
  if(count<3&&GetItem(ITEM_ESSENCE,1,18,0,1,false)){
-  const int hero=HeroFragmentRewardTarget();if(hero>=0)GrantHeroFragments(hero,3,false);
   robin.castleRepair.raidProofDay=day*4+count+1;
  }
- SaveGame();
+ SaveGame();NetCheckpoint();
 }
 void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&&view<3)||view==7;}
@@ -265,7 +264,7 @@ bool ProgressionTouch(int cmd){
  if(n==4){if(view==9&&!robin.progression[29])buy(IAP_STARTER);else if(view<3&&!SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp()))buy(IAP_ADV_PASS+view);else if(view>=3&&view<6&&!robin.progressionOwned[view]&&IsGetHero(view-3))buy(IAP_ROBIN_GROWTH+view-3);return true;}
  if(view<3&&n>=40&&n<80){const bool paid=n>=60;const int tier=n-(paid?60:40);int& claims=robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+view];
   const long long now=MC_knlCurrentTimeStamp();
-  if(Progression::canClaim(SeasonPass::progress(robin.progression,view,now),claims,view,tier,!paid||SeasonPass::owned(robin.progressionOwned[view],now))&&grant(Progression::reward(view,tier,paid))){claims|=1<<tier;SaveGame();PlayMusic(M_COIN);revealExtraGrant();}return true;
+  if(Progression::canClaim(SeasonPass::progress(robin.progression,view,now),claims,view,tier,!paid||SeasonPass::owned(robin.progressionOwned[view],now))&&grant(Progression::reward(view,tier,paid))){claims|=1<<tier;SaveGame();NetCheckpoint();PlayMusic(M_COIN);revealExtraGrant();}return true;
  }
  if(view>=3&&view<6&&n>=90&&n<94){const int who=view-3,tier=n-90,levels[]={1,10,20,30};int& claims=robin.progression[Progression::HeroClaims+who];
   if(robin.progressionOwned[3+who]&&heroLevel(who)>=levels[tier]&&!(claims&(1<<tier))&&grant(Progression::heroReward(tier))){claims|=1<<tier;SaveGame();PlayMusic(M_COIN);}return true;
@@ -277,7 +276,7 @@ bool ProgressionTouch(int cmd){
   const long long now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);const int date=n-159;
   if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,c.days))){
    AttendanceCalendar::mark(robin.progression,now,date);attendanceStampDay=date;attendanceStampFrame=frame;
-   SaveGame();revealExtraGrant();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
+   SaveGame();NetCheckpoint();revealExtraGrant();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
   }return true;
  }
 
@@ -375,8 +374,8 @@ bool HeroFragmentSourcesNativeReview(){
  ok=ok&&ProgressionUi::grant(r)&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
  robin.castleRepair.raidProofDay=day*4;
  for(int n=0;n<3;++n)ProgressionBossWin();
- ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==16;
- ProgressionBossWin();ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==16;
+ ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
+ ProgressionBossWin();ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
  ok=ok&&NetCastleRepairRoundtripSelfTest();
  GrantHeroFragments(1,100,false);GrantHeroFragments(2,100,false);ok=ok&&HeroFragmentRewardTarget()==-1;
  robin.progression[Progression::ChestDay]=day-1;

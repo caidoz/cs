@@ -22,6 +22,13 @@ inline const Loot& LootFor(int tier){
 }
 inline long long Price(int tier){static const long long p[]={100,10,30,100,300,1000};return tier>=0&&tier<6?p[tier]:-1;}
 inline bool UsesGems(int tier){return tier>=1&&tier<6;}
+inline bool CanPurchase(int tier,long long gold,long long gems,long long goldCap){
+ if(tier<0||tier>=6||gold<0||gold>goldCap)return false;
+ const long long price=Price(tier);if((UsesGems(tier)?gems:gold)<price)return false;
+ const auto& loot=LootFor(tier);const long long maximumGold=loot.goldRate>0?loot.goldMax:0;
+ const long long afterPayment=gold-(UsesGems(tier)?0:price);
+ return maximumGold<=goldCap&&afterPayment<=goldCap-maximumGold;
+}
 inline int GoldReward(int tier,int amount){const auto& row=LootFor(tier);return amount<row.goldMin?row.goldMin:amount>row.goldMax?row.goldMax:amount;}
 inline int HeartReward(int tier,int amount){static const int cap[]={3,5,8,12,16,20};return tier>=0&&tier<6&&amount>cap[tier]?cap[tier]:amount;}
 }
@@ -32,5 +39,17 @@ inline bool Buy(int tier,long long& gems,long long& gold,long long cap){
  const long long amount=Amount(tier),price=Price(tier);
  if(amount<=0||price<=0||gems<price||gold<0||gold>cap-amount)return false;
  gems-=price;gold+=amount;return true;
+}
+}
+// Energy refill for diamonds. Selling energy for cash is deliberately not a store SKU.
+// A refill must fit under the current energy cap, so it cannot be stockpiled past a full bar.
+namespace ShopEnergy {
+enum { Tiers=3 };
+inline int Amount(int tier){static const int v[]={5,10,20};return tier>=0&&tier<Tiers?v[tier]:0;}
+inline long long Price(int tier){static const long long v[]={10,19,36};return tier>=0&&tier<Tiers?v[tier]:0;}
+inline bool Buy(int tier,long long& gems,long long& energy,long long cap){
+ const long long amount=Amount(tier),price=Price(tier);
+ if(amount<=0||price<=0||gems<price||energy<0||cap<=0||energy>cap-amount)return false;
+ gems-=price;energy+=amount;return true;
 }
 }

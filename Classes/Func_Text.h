@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Core.h"
+#include "GameLocalization.h"
 
 #ifndef _FUNC_TEXT_H_
 #define _FUNC_TEXT_H_
@@ -14,6 +15,8 @@ float StringWidth(const char*, float zoom);
 float SubstringWidth(const char*, int, int, float zoom);
 
 void ResetLabel(void);
+void BeginFontLabelFrame(void);
+void RefreshLocalizedTextLayout();
 void EraiseColorFont(char*);
 int GetSameStringIndex(const char* str);
 int GetFontLabelIndex(std::string);

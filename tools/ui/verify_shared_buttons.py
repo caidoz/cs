@@ -10,15 +10,18 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs_complex_monsters.exe')
+parser.add_argument('--label',default='')
 args = parser.parse_args()
+assert not args.label or all(c.isalnum() or c=='-' for c in args.label)
 for height in (850, 1408):
-    dest = ROOT / f'output/shared-buttons/{height}'
+    dest = ROOT / 'output/shared-buttons' / args.label / str(height)
     dest.mkdir(parents=True, exist_ok=True)
+    account=dest/('debug-shared-buttons-account-'+str(time.time_ns()));account.mkdir()
     trace = dest / 'checks.log'
     trace.unlink(missing_ok=True)
     env = {key: value for key, value in os.environ.items() if not key.startswith('CS_')}
     env.update(CS_MERGE_REVIEW='1', CS_UI_BUTTON_REVIEW='1', CS_MERGE_REVIEW_HEIGHT=str(height),
-               CS_MERGE_REVIEW_PATH=dest.as_posix() + '/')
+               CS_MERGE_REVIEW_PATH=dest.as_posix() + '/',CS_QA_ACCOUNT_PATH=account.as_posix()+'/')
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
@@ -42,7 +45,9 @@ for height in (850, 1408):
                                 for box in csv.DictReader((dest/'centers.csv').open()):
                                     x, top, w, h, down = (int(box[k]) for k in ('x','top','w','h','down'))
                                     region = img.convert('RGB').crop((x+4, height-top+3, x+w-4, height-top+h-3))
-                                    ink = [(xx+x+4, yy+height-top+3) for yy in range(region.height) for xx in range(region.width) if min(region.getpixel((xx,yy))) > 240]
+                                    # These enabled blue action rows use the authored
+                                    # 0x333333 plain pixel caption, not retired white ink.
+                                    ink = [(xx+x+4, yy+height-top+3) for yy in range(region.height) for xx in range(region.width) if all(abs(c-0x33)<=2 for c in region.getpixel((xx,yy)))]
                                     assert ink, (height, box, 'no text ink')
                                     cx = (min(p[0] for p in ink)+max(p[0] for p in ink))/2
                                     cy = (min(p[1] for p in ink)+max(p[1] for p in ink))/2

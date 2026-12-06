@@ -32,6 +32,9 @@ static void CastleReviewClick(int command) {
 #include "RailDayReview.inc"
 bool RailStoryNativeReview(const char* path);
 bool CastleCompletionNativeReview(const char* path);
+bool LobbyTimedCompletionNativeReview(const char* path);
+bool CastleFacilityCompletionNativeReview(const char* path);
+bool CastleDamageNativeReview(const char* path);
 bool EquipmentMergeNativeReview(const char* path);
 #include <chrono>
 #include "CurrentVersionTour.inc"
@@ -44,6 +47,9 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(LobbyTimedCompletionNativeReview(path))return;
+    if(CastleDamageNativeReview(path))return;
+    if(CastleFacilityCompletionNativeReview(path))return;
     if(CastleCompletionNativeReview(path))return;
     if(GameBgmNativeReview(path))return;
     if(EquipmentMergeNativeReview(path))return;
@@ -616,27 +622,11 @@ static void CastleMenuReviewStep()
         return;
     }
     if(getenv("CS_FACILITY_ECONOMY_REVIEW")){
-        static int tick=0;static long long expectedGold=0;static bool pending=false;if(pending)return;++tick;
-        if(tick==20){robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt>0)ClosePopUp();}
-        if(tick==30)CastleReviewTrace(CastleProductionReview()?"PASS production resources upgrades recovery collection and clock rebasing":"FAIL production economy");
-        if(tick==40){
-            robin.castleProgress.version=2;robin.castleProgress.owned=1023u;robin.gold=1000000;
-            for(int c=0;c<10;++c)for(int i=0;i<4;++i)robin.castleProgress.rooms[c][i]=0;
-            systemKey=AVK_POPUP_CASTLEMENU;PlayKey(PLAYER);systemKey=0;CastleMenuModuleReviewSet(9,0);
-        }
-        if(tick==50){scY[MENU_CASTLE]=scT[MENU_CASTLE];scDir=SCROLL_NOTHING;}
-        if(tick==65){
-            pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS economy capture":"FAIL economy capture");},std::string(path)+"economy.png");
-        }
-        if(tick==70)CastleReviewClick(TOUCH_FUNC_CASTLE_FACILITY_UPGRADE+0);
-        if(tick==80){
-            pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS economy capture":"FAIL economy capture");},std::string(path)+"confirm.png");
-        }
-        if(tick==85){expectedGold=robin.gold-240+CastleIncomeNow();CastleReviewClick(TOUCH_FUNC_CASTLE_NEW_CONFIRM);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);}
-        if(tick==90){
-            CastleReviewTrace(robin.castleProgress.rooms[9][0]==1&&robin.castleProgress.rooms[0][0]==1&&robin.gold==expectedGold?"PASS economy upgrade charges once":"FAIL economy upgrade charge");
-            CastleReviewTrace("PASS facility economy complete");
-        }
+        // Native production model audit; current construction input/costs are
+        // covered separately by QARewardRestart and CastleConstructionReview.
+        static int tick=0;++tick;
+        if(tick==20){robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt>0)ClosePopUp();}
+        if(tick==30){CastleReviewTrace(CastleProductionReview()?"PASS production resources upgrades recovery collection and clock rebasing":"FAIL production economy");CastleReviewTrace("PASS facility economy complete");}
         return;
     }
     if(getenv("CS_FUNCTIONAL_CASTLES_REVIEW")){

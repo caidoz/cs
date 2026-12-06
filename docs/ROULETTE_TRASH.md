@@ -1,19 +1,19 @@
 # Roulette overflow and discard
 
-Spinning no longer requires three empty cells. It requires no unresolved tray results and a valid board without overlapping or out-of-shape blocks. Existing life/spin/animation/turn guards remain.
+Spinning requires no unresolved tray results and a valid board. Drag one pending result or board card onto the discard bin to remove exactly that card, with no cost or refund. A spin turn completes after every result is placed or discarded. Card movement and input rules are unchanged.
 
-A trash target sits to the right of the roulette, above the wheel and away from bottom action buttons. Drag a pending reel result or a placed board block onto it to discard exactly that block. Discarding costs nothing and refunds nothing. Pending results remain individually selectable; empty reel positions clear as results are removed. A normal spin turn completes when all results have been placed or discarded.
+## Current artwork (2026-12-06)
 
-When automatic placement fails, results remain in the tray. A second spin is rejected without charging. Attacking no longer silently destroys leftover results: the player must place or explicitly discard them.
+Runtime: `Resources/res/roulette-discard-bin.png`. Master: `asset_library/production/roulette-discard-bin.png`. Two equal square alpha frames show the same wooden salvage bin closed and open, with dark forged-iron bands, bronze rivets and a muted red discard stripe. It matches the castle/equipment pixel palette and has no face or monster features. Renderer reads the actual sheet dimensions and preserves frame aspect ratio in the existing 56px target.
 
-Validation: model checks cover full-board spins, unresolved-result blocking, overlap blocking, individual discard, invalid indices and save roundtrip. Live review pays for a spin with zero free cells, attempts a blocked repeat, drags all three results to the trash, and verifies one removal each, unchanged board/heart charge, and normal turn completion, at 640x850 and 640x1408.
+Built-in image_gen created the sprite; authoring output and prompt are in `asset_library/work/discard-bin-20261206/`. Promote through runtime_assets.py, optimize losslessly and stage. No authoring images belong in Resources.
 
-Preview: `proj.win32/Debug.win32/cs_roulette_trash.exe`.
+## Retired artwork
 
-The final object is a cute SD silver galvanized tin can matching the user's reference photo, with small eyes, vertical flutes and a domed lid. Two alpha sprites crossfade between closed and open lid poses. Dragging within 16 reference pixels of the object opens it; dropping there swallows one block, briefly bounces the body and closes the lid.
+The modern silver tin was still actively referenced while the older mimic had been retired from runtime but retained a reference master, compressed production copy, old image-name entry and obsolete QA script. Both old designs have now been deleted from masters, production encodings and staged resource copies. The old image ID/name and mimic-specific verifier were replaced, retaining the enum slot to avoid shifting following IDs. Historical QA screenshots/reports remain evidence, not deployable resources.
 
-Asset: `Resources/res/roulette/trash-object.png` (512x256 RGBA, two registered frames), generated with built-in imagegen and resized/aligned for runtime.
+## Validation
 
-Prompt:
+`python tools/merge_roulette/verify_discard_bin.py` checks transparent closed/open frames, aligned baselines and real native drag-to-discard at 640x850 and 640x1408. It requires `proj.win32/Debug.win32/cs.discard-bin.exe` and uses named isolated fixture accounts. The fixture checks lid proximity, three individual removals, unchanged cost and normal turn completion. It does not claim natural acquisition evidence.
 
-Use the attached photograph only as the object/material reference: ordinary silver galvanized tin trash can with vertically fluted cylindrical body, round domed removable lid and small loop handle. Create a CUTE SD game sprite sheet with exactly TWO equal panels side by side on truly transparent background. LEFT: closed lid, friendly two small black oval eyes on front below rim, squat rounded chibi proportions. RIGHT: identical tin trash can same body size/base/angle with lid tipped up/back like a mouth opening, dark smooth cavity visible, cheerful eyes. Keep unmistakably SILVER TIN, subtle blue grey metal shadows, broad soft white highlights, simple vertical grooves, little side handles. NO WOOD, no gold or brass, NO teeth, no fangs, no heavy machinery or joints, no scary mimic, no elaborate ornament, no recycle logo, no text. Soft simple hand-painted pixel-edged casual fantasy RPG asset, readable at 64 pixels. Each pose centered in its half, same base height, modest transparent padding, no background no floor no cast shadow, no UI border. Closed and open lid poses only.
+Opponent discard destination is visible during real discard drags and release feedback. The same bin/lip draws in front of an oversized held card; release shrink is drawn behind it. `verify_discard_bin.py --exe <current-preview.exe>` tests player Core drags; `verify_siege_opponent.py --exe <current-preview.exe> --pending-only --height 850 1408` checks actual opponent target/open/release rendering and individual removal.

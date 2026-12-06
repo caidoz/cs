@@ -64,10 +64,16 @@ var TableOrder = []string{
 
 // 서버가 저 혼자 쓰는 표. 유저 덤프에 넣지 않는다.
 var serverOnlyTables = map[string]bool{
-	"save_conflict_log": true,
-	"product":           true,
-	"purchase":          true,
-	"schema_version":    true,
+	"account_nickname": true,
+	"mail_campaign":       true,
+	"mailbox":             true,
+	"service_maintenance": true,
+	"social_auth_flow":    true,
+	"account_profile":     true,
+	"save_conflict_log":   true,
+	"product":             true,
+	"purchase":            true,
+	"schema_version":      true,
 }
 
 // Table 은 덤프 안의 표 하나다. Rows 의 값은 이스케이프가 풀린 상태이고,

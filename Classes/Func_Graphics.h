@@ -261,4 +261,5 @@ void DrawIllustratedCardFrame(int x,int top,int w,int h,int rank,bool selected,i
 // Scoped atmospheric perspective for the distant special castle only.
 void SetDistantCastleHaze(bool enabled);
 void SetConversationSceneTransform(float zoom,float dx,float dy);
+void TransformConversationScenePoint(float& x,float& y);
 void VisitConversationSceneSprite(cocos2d::Sprite* sprite);

@@ -776,6 +776,8 @@ typedef struct _robin {
 	int heroFragments[3]={};
 	int heroFragmentVersion=0;
  CastleConstruction::State castleConstruction;
+    int heroUnlockSeen=0; // Append only: preserve all legacy raw-save offsets.
+    long long castleGoldCarry=0; // Earned bank balance retained across production-rate changes.
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -872,7 +874,9 @@ typedef struct _robin {
 			railStoryRoomLevel,
 			heroFragments,
 			heroFragmentVersion,
-            castleConstruction
+			castleConstruction,
+            heroUnlockSeen,
+            castleGoldCarry
 		);
 	}
 } ROBINDATA;
@@ -956,7 +960,9 @@ typedef struct _movie {
 	unsigned short index;
 	unsigned char talker;
 	unsigned short robinMotion[TOTALOBJECT];
-	unsigned short movies[11];
+	// Every authored demo may be eligible in the same room. Runtime only;
+	// this queue is not part of the account save layout.
+	unsigned short movies[TOTALDEMO];
 	signed char type;
 	signed char face;
 } MOVIE;
@@ -1397,15 +1403,6 @@ extern cocos2d::RenderTexture* bufferTexture[TOTALBUFFER];
 #ifdef ATLAS
 extern cocos2d::Sprite* renderAtlas;
 #endif
-
-extern cocos2d::CCImage* fontImage;
-extern int fontImageWidth;
-extern int fontImageHeight;
-extern long fontImageDataLen;
-
-//cocos2d::Sprite* fontImageSolid;
-extern unsigned char* fontImageData;
-
 
 extern int* gScreenPtr, * gImagePtr;
 extern cocos2d::Sprite* atlas;

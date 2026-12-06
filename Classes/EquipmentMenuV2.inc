@@ -1,6 +1,8 @@
 ﻿// Equipment view uses the existing inventory IDs and detail/equip handlers.
 namespace EquipmentV2 {
 static int heroOffset=0;static long long storyFocusId=0;
+static int guideHero=-1;
+constexpr int HeroGuideClose=1900001100;
 static bool mergeOpen=false;
 static EquipmentMergePlan mergePlan;
 static int mergeScroll=0,mergeLimit=0;
@@ -46,20 +48,42 @@ static void HeroStrip(){
   DrawPlayer(&portrait,0,x+32,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
   SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-20,HeroWidth()-72,24,.72f,CENTER,false);
   if(!unlocked){
+   const auto amount=std::to_string(HeroFragmentCount(h))+" / "+std::to_string(HeroFragmentRequired(h));
+   FittedTextStrSolid(amount.c_str(),x+64+(HeroWidth()-72)/2,HeroY()-46,HeroWidth()-72,14,.38f,CENTER,false);
    const int bx=x+8,by=HeroY()-64,bw=HeroWidth()-16;
    const float progress=std::min(1.f,HeroFragmentCount(h)/(float)std::max(1,HeroFragmentRequired(h)));
    DrawRenewalPanel(bx,by,bw,10,0x0A151E,0x597986);
    if(progress>0)MemRect(bx+2,by-2,std::max(1,(int)((bw-4)*progress)),6,0x59CAD3);
   }
-  if(menuDepth==0&&unlocked)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
+  if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
   DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
  UnSectionClip(false);
+}
+
+static void HeroGuide(){
+ if(guideHero<1||guideHero>2)return;
+ const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);const auto close=RetroUi::Close(r,DX);
+ ResetRectPoint();ScreenDarken(SCREENDARKEN);DrawUiPopupFrame(r.x,r.top,r.w,r.h);
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroDisplayName(guideHero),DX/2,r.top-28*s,r.w-96*s,40*s,1.0f*s,CENTER);
+ const auto amount=std::to_string(HeroFragmentCount(guideHero))+" / "+std::to_string(HeroFragmentRequired(guideHero));
+ FittedTextStrSolid((u8"히어로 조각  "+amount).c_str(),DX/2,r.top-86*s,r.w-64*s,36*s,.8f*s,CENTER);
+ FittedTextStrSolid(u8"100개를 모으면 자동으로 합류합니다",DX/2,r.top-135*s,r.w-64*s,30*s,.6f*s,CENTER);
+ const char* names[]={u8"매일 무료 상자",u8"월간 출석",u8"일반 지역 완주"};
+ const char* details[]={u8"매일 1회 · 조각 2개",u8"7·14·21·28일 5개 / 마지막 날은 10개",u8"15전투와 마지막 보스 클리어 · 3개"};
+ for(int i=0;i<3;++i){const int top=r.top-(200+i*104)*s;
+  DrawRenewalPanel(r.x+24*s,top,r.w-48*s,88*s,0x14232D,0x53636D);
+  FittedTextStrSolid(names[i],DX/2,top-12*s,r.w-80*s,28*s,.72f*s,CENTER);
+  FittedTextStrSolid(details[i],DX/2,top-48*s,r.w-80*s,24*s,.51f*s,CENTER);
+ }
+ FittedTextStrSolid(u8"미해금 히어로 중 조각이 적은 쪽부터 지급",DX/2,r.top-r.h+88*s,r.w-64*s,30*s,.48f*s,CENTER);
+ UiAction::Button x;x.surface=UiAction::PopupClose;x.command=HeroGuideClose;DrawUiActionButton(close.x,close.top,close.w,close.h,x);gTouchRectLocked=true;
 }
 }
 
 #include "EquipmentMergeModal.inc"
 void EquipmentMenuFocusItem(long long id){EquipmentV2::storyFocusId=id;}
+void EquipmentMenuHeroGuideOpen(int hero){if(hero>=1&&hero<=2&&!IsGetHero(hero))EquipmentV2::guideHero=hero;}
 int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
 bool EquipmentMenuV2MergeCommand(int cmd){
  using namespace EquipmentV2;
@@ -76,6 +100,7 @@ bool EquipmentMenuV2MergeCommand(int cmd){
 
 bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int previousY)
 {
+ if(drawHandle==MD_ALERT)return false;
  if(curMenu!=MENU_COLLECTIONS || menuDepth!=0 || IsTutorialPlaying()) return false;
  if(EquipmentV2::mergeOpen){const auto list=EquipmentV2::MergeList();if(startX>=list.x&&startX<=list.x+list.w&&startY<=list.top&&startY>=list.top-list.h){EquipmentV2::mergeScroll=Max(0,Min(EquipmentV2::mergeLimit,EquipmentV2::mergeScroll+previousY-y));scDir=SCROLL_VERTICAL;scAccelY=0;}return true;}
  if(gTouchRectLocked)return false;
@@ -95,7 +120,14 @@ bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int pre
 
 bool EquipmentMenuV2Touch(int phase,int id,float x,float y){
  static int finger=-1,command=0;static float downX=0,downY=0,lastX=0,lastY=0;static bool dragged=false;
- const bool visible=curMenu==MENU_COLLECTIONS&&menuDepth==0&&popUpCnt&&popUp[popUpCnt-1].type==POPUPTYPE_COLLECTIONS&&curEquipTab!=EQUIPTAB_CODEX&&!IsTutorialPlaying();
+ if(EquipmentV2::guideHero>=1){
+  if(curMenu!=MENU_COLLECTIONS){EquipmentV2::guideHero=-1;finger=-1;return false;}
+  if(phase==0){finger=id;command=GetTouchFunc(x,y);downX=x;downY=y;dragged=false;}
+  if(finger==id){if(std::abs(x-downX)>=8||std::abs(y-downY)>=8)dragged=true;
+   if(phase==2||phase==3){if(phase==2&&!dragged&&command==EquipmentV2::HeroGuideClose&&GetTouchFunc(x,y)==command)EquipmentV2::guideHero=-1;finger=-1;}}
+  return true;
+ }
+ const bool visible=drawHandle!=MD_ALERT&&curMenu==MENU_COLLECTIONS&&menuDepth==0&&popUpCnt&&popUp[popUpCnt-1].type==POPUPTYPE_COLLECTIONS&&curEquipTab!=EQUIPTAB_CODEX&&!IsTutorialPlaying();
  if(!visible){finger=-1;return false;}
  if(phase==0){if(finger>=0)return true;finger=id;downX=lastX=x;downY=lastY=y;dragged=false;command=GetTouchFunc(x,y);scDir=SCROLL_NOTHING;scAccelY=0;return true;}
  if(id!=finger)return false;
@@ -217,6 +249,8 @@ static void EquipmentMenuV2Draw()
   }
  }
  if(mergeOpen&&menuDepth==0){DrawMergeModal();gTouchRectLocked=true;}
+ EquipmentSalvageRewardsDraw();
+ HeroGuide();
 }
 
 bool EquipmentMenuV2ReviewChecks()

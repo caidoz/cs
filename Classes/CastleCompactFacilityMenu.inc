@@ -28,7 +28,7 @@ static void PartArt(int c,int room,int lv,int x,int top,int w,int h){
 static bool Working(int c,int room){const auto& j=robin.castleConstruction;return CastleConstructionBusy()&&j.castle==c&&j.kind==(room<0?CastleConstruction::Turret:CastleConstruction::Room)&&j.part==Part(room);}
 static void TimeRow(int x,int top,int w,int kind,int c,int lv,bool working){
  SmallIcon(ICON_EVENT_CLOCK,x,top,22);
- const std::string value=working?std::string(u8"남은 시간 ")+Duration(CastleConstruction::remaining(robin.castleConstruction,MC_knlCurrentTimeStamp())):std::string(u8"소요 시간 ")+Duration(CastleConstruction::seconds(kind,c,lv));
+ const std::string value=working?std::string(u8"남은 시간 ")+Duration(CastleConstruction::remaining(robin.castleConstruction,MC_knlCurrentTimeStamp())):std::string(u8"소요 시간 ")+Duration(CastleConstruction::quotedSeconds(kind,c,lv,robin.castleProgress));
  Text(value.c_str(),x+28,top-2,w-28,.58f);
  if(working){const auto& j=robin.castleConstruction;const float ratio=1.f-CastleConstruction::remaining(j,MC_knlCurrentTimeStamp())/(float)Max(1LL,(long long)(j.until-j.started));MemRect(x,top-27,w,4,0x34434A);MemRect(x,top-27,(int)(w*Max(0.f,Min(1.f,ratio))),4,0xF0CA55);}
 }
@@ -50,7 +50,7 @@ static void FacilityRow(int c,int room,int x,int top,int w){
  else Text(u8"최대 단계 · 강화 완료",x+136,top-84,w-152,.62f);
  UiAction::Button action;action.content=UiAction::IconText;action.primary.image=ICON_GOLD;action.resource=UiAction::GoldResource;action.amount=damaged?CastleRepair::price(robin.castleRepair,part,lv):price;
  action.title=damaged?u8"수리":working?u8"공사 중":lv>=5?u8"완료":u8"강화";action.command=command;action.fill=0x76BC2B;
- action.enabled=c==robin.castle&&!CastleConstructionBusy()&&lv<5&&!SaveConflict()&&robin.gold>=action.amount&&(damaged?!CastleRepairBusy():CastleUpgradeMaterialsReady(c,part,lv));
+ action.enabled=c==robin.castle&&!SaveConflict()&&(damaged||(!CastleConstructionBusy()&&lv<5&&robin.gold>=action.amount&&CastleUpgradeMaterialsReady(c,part,lv)));
  if(!castleModal)DrawUiActionButton(x+w-148,top-44,136,44,action);
 }
 static void OverviewStats(int x,int top,int w){

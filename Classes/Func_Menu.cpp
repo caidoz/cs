@@ -1,4 +1,5 @@
-#include "RetroUiLayout.h"
+﻿#include "RetroUiLayout.h"
+#include "SocialAuth.h"
 #pragma once
 #include "Core.h"
 #include "Func_MergeRoulette.h"
@@ -1154,6 +1155,7 @@ static void DrawEquipPreview(float px, float py, float pw, float ph)
 }
 
 #include "EquipmentDetailStats.h"
+#include "EquipmentSalvageUi.inc"
 #include "GameDetailSheet.inc"
 
 void EquipDetailDraw(ITEM* it)
@@ -2590,7 +2592,7 @@ enum {
 };
 
 //고객지원 메일 주소. 실제 주소가 정해지면 여기만 바꾸면 된다.
-#define OPTION_SUPPORTMAIL "support@bigpixel.kr"
+#define OPTION_SUPPORTMAIL DeviceSettings::supportEmail()
 
 //국기 12개의 아틀라스 x좌표. 윗줄 6개, 아랫줄 6개 순서다.
 static const short optionLangFlagX[12] = {
@@ -2818,67 +2820,35 @@ void OptionLanguageDraw(int x, int y, float zoom)
  const float gap=8*zoom,cw=(width-24*zoom-gap)/2,rh=UiAction::Sizing::StandardHeight*zoom;
  for(int i=0;i<TOTALLANGUAGE;++i){
   UiAction::Button choice;choice.surface=UiAction::SelectionTab;choice.content=UiAction::IconText;choice.sizeRole=UiAction::StandardSize;
-  choice.text=optionLangName[i];choice.command=TOUCH_FUNC_OPTION_LANGUAGE_SELECT+i;choice.selected=option.language==i;choice.primary.tag=i;
+  choice.text=GameLocalization::name(i);choice.command=TOUCH_FUNC_OPTION_LANGUAGE_SELECT+i;choice.selected=option.language==i;choice.primary.tag=i;
   choice.primary.paint=[](int ix,int iy,int size,int language){
    const float scale=size/(float)OPT_FLAG_W;const int height=(int)(OPT_FLAG_H*scale);
    DrawOptionPart(optionLangFlagX[language],language<6?OPT_FLAGROW0:OPT_FLAGROW1,OPT_FLAG_W,OPT_FLAG_H,ix,iy-(size-height)/2,scale);
   };
-  DrawUiActionButton(left+12*zoom+(cw+gap)*(i%2),top-12*zoom-(rh+gap)*(i/2),cw,rh,choice);
+   GameLocalization::RawScope nativeLanguageName;
+   DrawUiActionButton(left+12*zoom+(cw+gap)*(i%2),top-12*zoom-(rh+gap)*(i/2),cw,rh,choice);
  }
 }
 
 //알림 설정. 전체 스위치 하나와 종류별 스위치들.
-void OptionPushAlarmDraw(int x, int y, float zoom)
-{
-	//표에 이름과 아이콘만 적어두고 아래에서 한 줄씩 찍는다.
-	static const struct {
-		const char* name;
-		int iconX, iconY;
-	} row[TOTAL_PUSHALARM] = {
-		{ "전체 푸시 알림", OPT_ICONCOL2, OPT_ICONROW0 },
-		{ "하트 충전 완료", OPT_ICONCOL0, OPT_ICONROW1 },
-		{ "보스 등장",      OPT_ICONCOL0, OPT_ICONROW2 },
-		{ "이벤트 알림",    OPT_ICONCOL1, OPT_ICONROW2 },
-		{ "마케팅 알림",    OPT_ICONCOL2, OPT_ICONROW1 },
-	};
-
-	const float w = (float)POPUPWINDOWSIZE_X * zoom;
-	const float h = (float)POPUPWINDOWSIZE_Y * zoom;
-	const float s = w / (float)OPT_WIN_W;
-
-	float panelL, panelTop, panelW, panelH;
-	float rowH, cy;
-	int i;
-
-	DrawOptionSubWindow("알림 설정", OPT_BADGE_BELL, x, y, w, h, &panelL, &panelTop, &panelW, &panelH);
-
-	rowH = 62.0f * zoom;
-	cy = panelTop - 14.0f * zoom;
-
-	for (i = 0; i < TOTAL_PUSHALARM; i++) {
-		float bx = panelL + 12.0f * zoom;
-		float bw = panelW - 24.0f * zoom;
-
-		//전체 스위치는 나머지와 성격이 달라서 한 칸 띄운다.
-		if (i == 1)
-			cy -= 10.0f * zoom;
-
-		DrawOptionPart9(OPT_GROUP_X, OPT_GROUP_Y, OPT_GROUP_W, OPT_GROUP_H, OPT_GROUP_EDGE,
-			bx, cy, bw, rowH, s * 0.5f);
-
-		DrawOptionRowLabel(row[i].iconX, row[i].iconY, row[i].name, bx, cy, rowH);
-
-		//전체가 꺼져 있으면 나머지는 어차피 안 나가므로 같이 꺼진 것으로 보여준다.
-		DrawOptionToggle(option.pushAlarm != 0
-			&& (i == 0 || (option.pushAlarmOff & (1 << i)) == 0),
-			bx + bw - rowH * 0.2f, cy - rowH / 2, rowH * 0.62f,
-			TOUCH_FUNC_OPTION_PUSHALARM_TYPE + i);
-
-		cy -= rowH + 6.0f * zoom;
-	}
+void OptionPushAlarmDraw(int x,int y,float zoom){
+ float left,top,width,height;
+ DrawOptionSubWindow("알림 설정",OPT_BADGE_BELL,x,y,POPUPWINDOWSIZE_X*zoom,POPUPWINDOWSIZE_Y*zoom,&left,&top,&width,&height);
+ const float pad=12*zoom,row=62*zoom;float cy=top-pad;
+ if(!GameNotifications::supported())return;
+ const char* names[]={"전체 푸시 알림","하트 충전 완료","공사 완료"};
+ for(int i=0;i<3;++i){
+  DrawRenewalPanel(left+pad,cy,width-2*pad,row,0x152D37,0x65827F);
+  DrawOptionRowLabel(OPT_ICONCOL2,OPT_ICONROW0,names[i],left+pad,cy,row);
+  DrawOptionToggle(option.pushAlarm&&(i==0||!(option.pushAlarmOff&(1<<i))),left+width-2*pad,cy-row/2,row*.62f,TOUCH_FUNC_OPTION_PUSHALARM_TYPE+i);
+  cy-=row+8*zoom;
+ }
+ SetFontColor(COLOR_WHITE);
+ DrawTextStr(GameNotifications::allowed()?"알림이 허용되었습니다.":"기기에서 알림을 허용해 주세요.",left+pad,cy,.85f*zoom);
+ cy-=40*zoom;
+ DrawUiButton(left+pad,cy,width-2*pad,48*zoom,"기기 알림 설정",DeviceSettings::NotificationSettingsCommand);
 }
 
-//고객센터. 문의 메일 주소와 함께 보내야 할 정보를 알려준다.
 void OptionHelpDraw(int x, int y, float zoom)
 {
 	static const char* const guide[3] = {
@@ -2930,7 +2900,7 @@ void OptionHelpDraw(int x, int y, float zoom)
 		SetFontColor(COLOR_WHITE);
 
 		for (i = 0; i < 3; i++) {
-			DrawTextStr(guide[i], textL, ty - (float)FONT_HEIGHT * OPTIONTEXTZOOM * 0.15f * zoom, OPTIONTEXTZOOM * zoom);
+			FittedTextStrSolid(guide[i],textL,ty-(float)FONT_HEIGHT*OPTIONTEXTZOOM*.15f*zoom,(int)(bx+bw-pad-textL),(int)lineH,OPTIONTEXTZOOM*zoom,LEFT,false);
 			ty -= lineH;
 		}
 
@@ -2992,7 +2962,7 @@ void OptionHelpDraw(int x, int y, float zoom)
 		SetFontColor(COLOR_WHITE);
 
 		for (i = 0; i < 4; i++) {
-			DrawTextStr(need[i], bx + pad * 2, ty - (float)FONT_HEIGHT * OPTIONTEXTZOOM * 0.15f * zoom, OPTIONTEXTZOOM * zoom);
+			FittedTextStrSolid(need[i],bx+pad*2,ty-(float)FONT_HEIGHT*OPTIONTEXTZOOM*.15f*zoom,(int)(bw-pad*4),(int)lineH,OPTIONTEXTZOOM*zoom,LEFT,false);
 			ty -= lineH;
 		}
 
@@ -3018,7 +2988,7 @@ void OptionHelpDraw(int x, int y, float zoom)
 #include "MenuRenewalOptions.inc"
 void OptionDraw(int x, int y, float zoom)
 {
- if(drawHandle==MD_LOBBY){RenewalOptionsDraw();return;}
+ RenewalOptionsDraw();return;
 	const bool titleMode = (drawHandle == MD_TITLE);
 	const float w = (float)POPUPWINDOWSIZE_X * zoom;
 	const float h = (float)POPUPWINDOWSIZE_Y * zoom;
@@ -3070,10 +3040,12 @@ void OptionDraw(int x, int y, float zoom)
 		const float profileY = y - 20.0f * s;
 		SocialProfileImageDraw(profileImg[0], (int)profileX, (int)profileY, profileSize);
 		SetFontColor(COLOR_WHITE);
-		DrawTextStrSystem(robin.nickname.empty() ? "Guest" : robin.nickname.c_str(),
+		const std::string displayedNickname=robin.nickname.empty()?GameLocalization::render("Guest"):robin.nickname;
+		{GameLocalization::RawScope rawNickname;
+		DrawTextStrSystem(displayedNickname.c_str(),
 			profileX + profileSize + 10.0f * zoom,
 			profileY - profileSize / 2 + (float)FONT_HEIGHT * 0.72f / 2,
-			0.72f, LEFT, true);
+			0.72f, LEFT, true);}
 	}
 
 	//닫기 버튼. 창 그림에는 X 가 없어서 직접 얹는다.
@@ -3784,6 +3756,10 @@ void DrawHandleExec(int drawIdx)
 	case MD_TITLE:
 		TitleDraw();
 		break;
+	case MD_LOBBY:
+		LobbyDraw();
+		MergeRouletteLobbyDraw();
+		break;
 	case MD_PLAY:
 	case MD_BATTLE:
 	case MD_RAID:
@@ -3833,12 +3809,15 @@ void AlertDraw(void)
 		default: message = textId[pText]; break;
 		}
 		const bool yesNo = *(ucPtr + 3) != 0;
+		std::string saleMessage;long long saleQuantity=0,saleGold=0;
+		if(alert==ALERT_SELL){saleGold=EquipmentSaleQuote(&saleQuantity);saleMessage=u8"장비 "+std::to_string(saleQuantity)+u8"개를 판매합니다.\n획득 골드 "+UiAction::Sizing::amount(saleGold)+u8"\n착용·보호 장비는 제외됩니다.";message=saleMessage.c_str();}
 		//예 단추가 하는 일은 알림마다 다르다. 옛 YesNoDraw 가 잡던 터치 번호 그대로다.
 		const int yesFunc = alert == ALERT_SELL ? TOUCH_ALERT_ITEMSELL : TOUCH_ALERT_INVENTORYFULL_YES;
-		const char* labels[2] = { yesNo ? textId[TEXT_YES] : textId[TEXT_CONFIRM], textId[TEXT_NO] };
+		const char* labels[2] = { alert==ALERT_SELL?u8"판매 확정":yesNo ? textId[TEXT_YES] : textId[TEXT_CONFIRM], alert==ALERT_SELL?u8"취소":textId[TEXT_NO] };
 		const int funcs[2] = { yesNo ? yesFunc : TOUCH_FUNC_CLOSEALERT, TOUCH_ALERT_NO };
-		const int fills[2] = { yesNo ? 0x196345 : 0x17444A, 0x344553 };
-		DrawUiDialog(u8"알림", message, nullptr, yesNo ? 2 : 1, labels, funcs, fills, nullptr);
+		const int fills[2] = { alert==ALERT_SELL?0xD94B40:yesNo ? 0x196345 : 0x17444A, 0x344553 };
+		const bool enabled[2]={alert!=ALERT_SELL||(saleQuantity>0&&robin.gold<=GOLD_MAX-saleGold&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)),true};
+		DrawUiDialog(u8"알림", message, nullptr, yesNo ? 2 : 1, labels, funcs, fills, enabled);
 		if (touch)
 			touchModeOld = null;
 	}
@@ -6841,7 +6820,10 @@ static void TreasurePurchaseDraw(int detail){
  snprintf(value,sizeof(value),"%d~%d",loot.goldMin,loot.goldMax);
  text(value,right+(int)(147*s),y(170),tier>=4?.69f:.82f);
  snprintf(value,sizeof(value),u8"%d%% 확률",loot.goldRate);text(value,right+(int)(147*s),y(204),.52f,0xC4DDD7);
- const bool canBuy=!IapIsBusy()&&(ShopTreasure::UsesGems(tier)?robin.coin:robin.gold)>=GetBoxPrice(detail,GRADE_NORMAL);
+ const bool affordable=(ShopTreasure::UsesGems(tier)?robin.coin:robin.gold)>=GetBoxPrice(detail,GRADE_NORMAL);
+ const bool fits=ShopTreasure::CanPurchase(tier,robin.gold,robin.coin,GOLD_MAX);
+ const bool canBuy=!IapIsBusy()&&fits;
+ if(affordable&&!fits)text(u8"골드 보유 한도에 여유가 필요합니다",DX/2,y(275),.55f,0xE4B16B);
  const int bx=x+(int)(148*s),bw=w-(int)(296*s),by=y(300),bh=(int)(55*s);
  char priceText[32];snprintf(priceText,sizeof(priceText),"%lld",GetBoxPrice(detail,GRADE_NORMAL));
  UiButtonStyle buyStyle;buyStyle.fill=0x168044;
@@ -6957,7 +6939,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 	float buttonY = (float)CD_BTN_Y;
 	float buttonH = (float)CD_BTN_H;
 	bool canBuy = !IapIsBusy();
-	if(isBox)canBuy=canBuy&&(ShopTreasure::UsesGems(detail-BOX_PAID0)?robin.coin:robin.gold)>=GetBoxPrice(detail,GRADE_NORMAL);
+	if(isBox)canBuy=canBuy&&ShopTreasure::CanPurchase(detail-BOX_PAID0,robin.gold,robin.coin,GOLD_MAX);
  UiButtonStyle buyStyle;buyStyle.fill=0x168044;
  DrawUiButton(Loc(buttonX),LocY(buttonY),buttonW*sCdU,buttonH*sCdU,u8"\uAD6C\uB9E4\uD558\uAE30",TOUCH_FUNC_SHOP_IAP_CONFIRM,false,canBuy,buyStyle);
 }
@@ -7152,6 +7134,11 @@ void ShopDraw(int x,int y,float zoom)
 }
 
 #include "CastleMenuRuntime.inc"
+void DrawCastleRepairPart(int c,int part,int x,int top,int w,int h){
+ if(part==CastleRepair::Turret)MergeRouletteManagementTurret(c,x,top,w,h);
+ else CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(c)+part,x,top,w,h);
+}
+
 #include "UiAttentionState.inc"
 void CastleMenuDraw(int x,int y,float zoom) { CastleMenuNewDraw(); }
 

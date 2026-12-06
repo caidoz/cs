@@ -101,6 +101,10 @@ void NetMarkDirty(void);
 //지금 당장 보낸다. 기다릴 수 없을 때 쓴다.
 void NetFlush(void);
 
+// Persist a completed reward/purchase and its receipt before showing success.
+// This writes the unsent cache synchronously; transmission still uses NetUpdate.
+bool NetCheckpoint(void);
+
 //앱이 화면 밖으로 나간다. AppDelegate 가 부른다.
 //
 //백그라운드로 가면 메인 루프가 멎어 NetUpdate() 가 안 돈다. 그래서 쌓인

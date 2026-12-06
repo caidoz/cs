@@ -28,10 +28,17 @@
 #import "cocos2d.h"
 #import "AppDelegate.h"
 #import "RootViewController.h"
+#include "SocialAuth.h"
 
 @implementation AppController
 
 @synthesize window;
+- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
+    if (![url.scheme isEqualToString:@"castlesurvivor"] || ![url.host isEqualToString:@"auth"] || ![url.path isEqualToString:@"/complete"]) return NO;
+    std::string value=url.absoluteString.UTF8String;
+    cocos2d::Director::getInstance()->getScheduler()->performFunctionInCocosThread([value](){SocialAuth::receiveURL(value.c_str());});
+    return YES;
+}
 
 #pragma mark -
 #pragma mark Application lifecycle

@@ -5,6 +5,9 @@
 #include "Text.h"
 #include <unordered_map>
 #include "PixelTextStyle.h"
+#include <array>
+#include <sstream>
+#include "GameLocalization.inc"
 
 namespace {
 std::unordered_map<std::string,int> firstFontLabel;
@@ -12,6 +15,11 @@ int indexedFontLabels=0;
 bool pixelUiText=false;
 int fittedWidth=0,fittedHeight=0;
 std::vector<std::vector<int>> lastGlyphColors;
+std::string framedOriginalText;
+int framedWidth=0,framedLines=0;
+float framedZoom=1;
+char framedColor=0;
+bool framedInitialized=false;
 }
 
 // Text Handling
@@ -65,7 +73,8 @@ float StringWidthTTF(const char* str, float zoom)
 	Size textSize;
 	float width;
 
-	fontLabelWidth = Label::createWithTTF(str, "fonts/neodgm.ttf", FONT_HEIGHT + 1 * _2X);
+	const std::string localized=GameLocalization::render(str);str=localized.c_str();
+	fontLabelWidth = Label::createWithTTF(str, GameLocalization::font(str), FONT_HEIGHT + 1 * _2X);
 	textSize = fontLabelWidth->getContentSize();
 	width = textSize.width;
 	//fontLabelWidth->release();
@@ -74,6 +83,7 @@ float StringWidthTTF(const char* str, float zoom)
 //문자열의 길이 리턴
 float StringWidth(const char* str, float zoom)
 {
+	const std::string localized=GameLocalization::render(str);str=localized.c_str();
 	int i, len, rtn = 0, byte_len = strlen(str);
 
 	for (i = 0; i < byte_len; i += len) {
@@ -129,12 +139,10 @@ void ResetLabel()
 	int i;
     firstFontLabel.clear();indexedFontLabels=0;lastGlyphColors.clear();
 
-	for (i = 0; i < curFontLabelCnt; i++) {
-		curScene->removeChild(fontLabel[i]);
-	}
 	curFontLabelCnt = 0;
 
 	for (i = 0; i < totalFontLabelCnt; i++) {
+		if(curScene&&fontLabel[i]->getParent()==curScene)curScene->removeChild(fontLabel[i]);
 		fontLabel[i]->release();
 	}
 	totalFontLabelCnt = 0;
@@ -147,6 +155,14 @@ void ResetLabel()
 	memset(&sameFontLabelArr, 0, sizeof(sameFontLabelArr));
 	memset(&curFontLabelArr, 0, sizeof(curFontLabelArr));
 
+}
+
+void BeginFontLabelFrame()
+{
+    // Changing health/timers must not retain every historical string until
+    // fixed lookup arrays overflow. The previous frame has finished rendering;
+    // never recycle labels while this frame still has queued render commands.
+    if(totalFontLabelCnt>=2048)ResetLabel();
 }
 
 void EraiseColorFont(const char* str)
@@ -239,6 +255,7 @@ int GetFontLabelIndex(const char* str)
 
 	//처음 같은 문자열을 가진 라벨 인덱스를 리턴
 	index = GetSameStringIndex(str);
+	if(index<0||index>=MAXFONTLABELCNT){getFontLabelIdx=-1;return -1;}
 	if(sameFontLabelCur[index]<sameFontLabelMax[index] && sameFontLabelCur[index]<100){
 		getFontLabelIdx=sameFontLabelArr[index][sameFontLabelCur[index]++];
 		return getFontLabelIdx;
@@ -273,21 +290,24 @@ int GetFontLabelIndex(const char* str)
 
 void LoadFontLabelFromText(const char* str)
 {
+	if(curFontLabelCnt>=MAXFONTLABELCNT){getFontLabelIdx=-1;return;}
 	int length = strlen(str);
 	int fontIdx;
 
 	fontIdx = GetSameStringIndex(str);
 	getFontLabelIdx = GetFontLabelIndex(str);
+	if(getFontLabelIdx<0)return;
 
 
 	if (getFontLabelIdx == totalFontLabelCnt) {
+		if(totalFontLabelCnt>=MAXFONTLABELCNT){getFontLabelIdx=-1;return;}
 
 		//str으로 변환할 char 배열을 labelStr2로 하고 초기화한다.
 		memset(&labelStr2, 0, sizeof(labelStr2));
 		//str으로 변환할 char 배열을 labelStr2로 하고 초기화한다.
 		TextToString((char*)&labelStr, strlen(labelStr), (char*)&labelStr2);
 
-		fontLabel[getFontLabelIdx] = Label::createWithTTF(labelStr2, "fonts/neodgm.ttf", FONT_HEIGHT + 1 * _2X);
+		fontLabel[getFontLabelIdx] = Label::createWithTTF(labelStr2, GameLocalization::font(labelStr2), FONT_HEIGHT + 1 * _2X);
 		fontLabel[getFontLabelIdx]->retain();
 		fontLabelIndex[getFontLabelIdx] = getFontLabelIdx;
 		fontLabelMotherIndex[getFontLabelIdx] = fontIdx;
@@ -307,7 +327,7 @@ void LoadFontLabelFromText(const char* str)
 		curFontLabelCnt++;
 	}
 
-	const char* wantedFont="fonts/neodgm.ttf";
+	const char* wantedFont=GameLocalization::font(labelStr2);
 	auto fontConfig=fontLabel[getFontLabelIdx]->getTTFConfig();
 	if(fontConfig.fontFilePath!=wantedFont){fontConfig.fontFilePath=wantedFont;fontLabel[getFontLabelIdx]->setTTFConfig(fontConfig);}
 	const int opacity=(int)(m_lgrpAlpha * EMPTY / 32);
@@ -320,7 +340,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 {
 	// The retro font deliberately has a small symbol set. Use readable ASCII
 	// equivalents instead of missing-glyph squares in navigation and comparisons.
-	std::string safe=str?str:"";
+	std::string safe=GameLocalization::render(str);
 	static const char* symbols[]={u8"→",u8"←",u8"›",u8"‹",u8"★",u8"☆",u8"✓",u8"−"};
 	static const char* replacements[]={">","<",">","<","*","*","+","-"};
 	for(int n=0;n<8;++n){size_t at=0;while((at=safe.find(symbols[n],at))!=std::string::npos){safe.replace(at,strlen(symbols[n]),replacements[n]);at+=strlen(replacements[n]);}}
@@ -357,6 +377,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	EraiseColorFont(str);
 
 	LoadFontLabelFromText(labelStr);
+	if(getFontLabelIdx<0)return 0;
 	src = fontLabel[getFontLabelIdx];
 	length = strlen(labelStr);
 	textSize = src->getContentSize();
@@ -746,6 +767,7 @@ int LineText(int index, int x, int y, int width, float zoom)
 
 int LineTextStr(const char* str, int x, int y, int dx, int lines, int lines2, float zoom)
 {
+	const std::string localized=GameLocalization::render(str);str=localized.c_str();
 
 	int i, cnt, ofs, end, wide = 0;
 
@@ -782,6 +804,7 @@ int LineTextStr(const char* str, int x, int y, int dx, int lines, int lines2, fl
 
 int LineTextStrSolid(const char* str, int x, int y, int dx, int lines, int lines2, float zoom)
 {
+	const std::string localized=GameLocalization::render(str);str=localized.c_str();
 
 	int i, cnt, ofs, end, wide = 0;
 
@@ -822,10 +845,11 @@ void SetFrameText(int index, int dx, int line, float zoom)
 
 void SetFrameTextStr(const char* str, int dx, int line, float zoom, char startCol)
 {
+	const std::string original=str?str:"";framedOriginalText=original;framedWidth=dx;framedLines=line;framedZoom=zoom;framedColor=startCol;framedInitialized=true;
 	int i, cnt, ofs, end, wide = 0;
 	char color;
 
-	textString = str;
+	static std::string framedLocalizedText;framedLocalizedText=GameLocalization::render(original.c_str());textString=framedLocalizedText.c_str();
 	end = StringLength(textString);
 	textPage = 0;
 	color = startCol;
@@ -867,6 +891,12 @@ void SetFrameTextStr(const char* str, int dx, int line, float zoom, char startCo
 	textCurPage = 0;
 	textFrame = 0;	//텍스트 프레임초기화
 	textLines = line;
+}
+
+void RefreshLocalizedTextLayout(){
+ if(!framedInitialized)return;
+ const std::string source=framedOriginalText;
+ SetFrameTextStr(source.c_str(),framedWidth,framedLines,framedZoom,framedColor);
 }
 
 //������ �б�� ���Ⱑ ������ ���·� ������ ����.

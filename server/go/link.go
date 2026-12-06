@@ -49,7 +49,10 @@ func (s *Store) FindLinked(ctx context.Context, p Provider, uid string) (int64, 
 
 	if err := s.db.QueryRowContext(ctx,
 		`SELECT IFNULL(banned_until > NOW(), 0) FROM account WHERE user_id = ?`,
-		userID).Scan(&banned); err == nil && banned {
+		userID).Scan(&banned); err != nil {
+		return 0, err
+	}
+	if banned {
 		return 0, ErrBanned
 	}
 

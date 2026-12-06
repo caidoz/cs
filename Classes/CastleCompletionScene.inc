@@ -1,40 +1,56 @@
-// Native scene art, doors and actors are reused; tarp/fireworks are transient
+#include "CastleRevealCurtain.h"
+// Native scene art, doors and actors are reused; curtain/fireworks are transient
 // pixel effects. No gameplay clock, combat run or reward is advanced here.
 namespace CastleCompletionScene {
 float age=-1;bool sound=false;int finger=-1;
+int repairPart=-1;long long repairReceipt=0;
 float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
 bool open(){return age>=0;}
+#include "CastleRevealCurtain.inc"
+#include "CastleFacilityCompletion.inc"
 bool safe(){return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
- !BossRaidScene::open&&!RailStoryActive()&&!RailStoryConversationReturning()&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen();}
+ !BossRaidScene::open&&!RailStoryActive()&&!RailStoryConversationReturning()&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!LobbyCastleDamage::popupOpen()&&LiveOpsUi::selected<0&&starterInteriorFinger<0&&portraitCameraFinger<0;}
 bool draw(){
- if(!CastleConstructionBusy()){age=-1;return false;}
- auto& job=robin.castleConstruction;const bool whole=job.kind==CastleConstruction::Expansion;
- if(age<0){if(!safe()||(!job.committed&&CastleConstruction::remaining(job,MC_knlCurrentTimeStamp())>(whole?10:0)))return false;
+ auto& job=robin.castleConstruction;
+ if(age<0){
+  if(!safe())return false;
+  CastleRepairUpdate();CastleConstructionUpdate();
+  const long long now=MC_knlCurrentTimeStamp();
+  const bool ready=CastleConstructionBusy()&&(job.committed||CastleConstruction::remaining(job,now)<=(job.kind==CastleConstruction::Expansion?10:0));
+  long long earliest=ready?job.until:std::numeric_limits<long long>::max();repairPart=-1;repairReceipt=0;
+  for(int part=0;part<CastleRepair::Parts;++part){
+   if(part!=CastleRepair::Turret&&part>=CastleMenuModel::ActualRoomCount(robin.castle))continue;
+   if(CastleRepair::completed(robin.castleRepair,part)&&-robin.castleRepair.until[part]<earliest){
+    earliest=-robin.castleRepair.until[part];repairPart=part;repairReceipt=robin.castleRepair.until[part];
+   }
+  }
+  if(!ready&&repairPart<0)return false;
+  const bool whole=repairPart<0&&job.kind==CastleConstruction::Expansion;
+  if(repairPart>=0){age=0;sound=false;finger=-1;configure();run.stage=robin.castle;}
+  else{
+  if(!whole&&!job.committed&&!CastleConstructionCommit())return false;
   age=job.committed&&whole?12.f:0.f;sound=false;finger=-1;
   configure();run.stage=robin.castle;
+  }
  }
+ if((repairPart>=0&&robin.castleRepair.until[repairPart]!=repairReceipt)||(repairPart<0&&!CastleConstructionBusy())){restoreFacility();age=-1;repairPart=-1;repairReceipt=0;return false;}
+ const bool whole=repairPart<0&&job.kind==CastleConstruction::Expansion;
  cocos2d::Director::getInstance()->setDisplayStats(false);
  age+=std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
  ++ticks;
  ResetRectPoint();SetAlpha(32);SetColor(0);grayScale=0;const float s=DX/640.f;
- if(!whole){
-  // Keep the actual camp on screen for a short room-completion celebration.
-  drawWorld(layout(),false);const auto g=campGateBox(layout());
-  const float q=std::min(1.f,age/2.4f);
-  for(int i=0;i<28;++i){const float a=i*2.39996f,r=(20+85*q)*s;const int col=i%2?0xFFCC4D:0x85E6BA;
-   SetAlpha((int)(32*(1-q)));MemRect(g.x+g.w/2+std::cos(a)*r,g.y+std::sin(a)*r,4*s,4*s,col);}
-  SetAlpha(32);CastleConstructionDrawCompletedPart(120*s,DY*.69f,DX-240*s,230*s);
-  CastleConstructionDrawStatus(36*s,DY*.76f,DX-72*s);
-  if(!sound){PlayMusic(M_LEVELUP);sound=true;}
-  if(age>=2.4f){CastleConstructionAcknowledge();age=-1;}mustRefresh=true;++frame;return true;
- }
+ if(!whole){drawFacility();return true;}
  const bool revealed=job.committed!=0;
  const int castle=revealed?job.castle+1:job.castle;
- const float floor=DY*.27f;
+ // Author the reveal once at 640x850. Taller phones add world above/below
+ // this centered composition; they must not enlarge the castle or its actors.
+ const float sceneHeight=std::min((float)DY,850.f*s),sceneBottom=(DY-sceneHeight)*.5f;
+ const auto sceneY=[&](float fraction){return sceneBottom+sceneHeight*fraction;};
+ const float floor=sceneY(.27f);
  Layout l=layout();run.stage=castle;portraitNight((int)floor);
  SetAlpha(16);MemRect(0,DY,DX,DY,0x070E1B);SetAlpha(32);
  const float zoom=ease(age/2.f),width=DX*(.70f+.23f*zoom);
- const Box area={(int)((DX-width)/2),(int)(DY*.76f),(int)width,(int)(DY*.76f-floor)};
+ const Box area={(int)((DX-width)/2),(int)sceneY(.76f),(int)width,(int)(sceneHeight*.49f)};
  drawPortraitCastlePreview(castle,area);
  // Match the exact scale and coordinates of the preview, including its wheels.
  const auto& dim=PortraitCastleArt::Sizes[castle];const float wheel=PortraitCastleArt::WheelSize(castle);
@@ -47,15 +63,9 @@ bool draw(){
  // Every owned companion identity joins, rather than the usual three residents.
  std::vector<LobbyCamp::Owned> crew;bool seen[64]={};for(const auto& member:portraitCampOwned())if(member.id>=0&&member.id<64&&!seen[member.id]){seen[member.id]=true;crew.push_back(member);}
  const int count=(int)crew.size()+1,columns=std::min(12,count);
- // Opaque construction cloth covers the full old/new hull, leaving actors in
- // front. At reveal it travels upward; there is no white screen flash.
- float cover=age<2?ease((age-.9f)/1.1f):age<12?1.f:1.f-ease((age-12)/1.8f);
- if(cover>0){const int left=18*s,right=DX-18*s,top=DY*.80f,bottom=floor-4*s;
-  const int raised=(top-bottom)*(1-cover);
-  MemRect(left,top+raised,right-left,top-bottom,0x343A50);
-  for(int i=0;i<10;++i){const int x=left+i*(right-left)/10;MemRect(x,top+raised,(right-left)/20,top-bottom,0x414963);}
-  MemRect(left,top+raised,right-left,5*s,0xB09A65);MemRect(left, bottom+raised+8*s,right-left,8*s,0x252C40);
- }
+ // Seven bundled sail folds unfurl from the batten. At completion the top
+ // releases, lower folds pile onto the ground, settle, then fade in place.
+ drawCurtain(age,44*s,DX-44*s,sceneY(.82f),floor-4*s,s);
  for(int i=0;i<count;++i){
   const int row=i/columns,col=i%columns,n=std::min(columns,count-row*columns);
   const float targetX=DX/2+(col-(n-1)*.5f)*45*s,targetY=floor+14*s+row*(count>24?16:20)*s;
@@ -66,7 +76,7 @@ bool draw(){
   else {const int id=crew[i-1].id;campCrewSprite(id,t<1?crewWalkMotion(id,ticks/4):crewIdleMotion(id,ticks/8),x,y,(count>24?34:52)*s,direction);}
  }
  if(age>=2&&age<12){char countText[8];snprintf(countText,sizeof(countText),"%d",std::max(1,10-(int)(age-2)));
-  SetFontColor(0xFFE074);FittedTextStrSolid(countText,DX/2,DY*.57f,180*s,100*s,3.4f*s,CENTER);}
+  SetFontColor(0xFFE074);FittedTextStrSolid(countText,DX/2,sceneY(.57f),180*s,100*s,3.4f*s,CENTER);}
  if(age>=12&&!job.committed){
   // If the wall-clock deadline has not yet elapsed, hold the last count.
   if(!CastleConstructionCommit()){age=11.95f;mustRefresh=true;++frame;return true;}
@@ -76,7 +86,7 @@ bool draw(){
   static const int colors[]={0xFFD65A,0xF6887B,0x81DCEB,0xB0E787,0xDBAEF3};
   for(int burst=0;burst<20;++burst){
    const float local=age-12-burst*.33f;if(local<0||local>2.3f)continue;
-   const float bx=DX*(.12f+.76f*((burst*7%13)/12.f)),by=DY*(.59f+.28f*((burst*5%11)/10.f));
+   const float bx=DX*(.12f+.76f*((burst*7%13)/12.f)),by=sceneY(.59f+.28f*((burst*5%11)/10.f));
    for(int ray=0;ray<40;++ray){const float a=ray*6.2831853f/40+burst*.4f,r=local*(60+ray%4*18)*s;
     SetAlpha((int)(32*std::min(1.f,(2.3f-local)/.9f)));for(int trail=0;trail<5;++trail){const float k=1-trail*.065f;
      MemRect(bx+std::cos(a)*r*k,by+std::sin(a)*r*k-local*local*22*s,(trail?3:5)*s,(trail?3:5)*s,trail?colors[burst%5]:0xFFF6D1);}}
@@ -86,7 +96,7 @@ bool draw(){
  if(age<2)snprintf(text,sizeof(text),u8"모두 모이세요! 요새가 새로워집니다");
  else if(age<12)snprintf(text,sizeof(text),u8"새 요새 공개까지  %d",std::max(1,10-(int)(age-2)));
  else snprintf(text,sizeof(text),u8"증축 완공 · %s",PortraitCastleArt::Names[job.castle+1]);
- SetFontColor(age<12?0xFFF1CF:0xFFE074);FittedTextStrSolid(text,DX/2,DY*.89f,DX-40*s,42*s,.95f*s,CENTER);
+ SetFontColor(age<12?0xFFF1CF:0xFFE074);FittedTextStrSolid(text,DX/2,sceneY(.89f),DX-40*s,42*s,.95f*s,CENTER);
  if(age>=19){DrawUiButton(DX/2-110*s,80*s,220*s,48*s,u8"요새로",1900000300,false,true);}
  mustRefresh=true;++frame;return true;
 }

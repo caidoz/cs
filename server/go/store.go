@@ -300,6 +300,17 @@ func (s *Store) LoadDump(ctx context.Context, userID int64) (*Dump, error) {
 		d.Tables = append(d.Tables, *tab)
 	}
 
+	if player := findTable(d.Tables, "player"); player != nil && len(player.Rows) == 1 {
+		if at := indexOf(player.Cols, "nickname"); at >= 0 {
+			var name string
+			err := s.db.QueryRowContext(ctx, `SELECT name FROM account_nickname WHERE user_id=?`, userID).Scan(&name)
+			if err == nil {
+				player.Rows[0][at] = &name
+			} else if err != sql.ErrNoRows {
+				return nil, err
+			}
+		}
+	}
 	return d, nil
 }
 

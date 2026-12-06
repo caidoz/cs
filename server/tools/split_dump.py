@@ -176,6 +176,8 @@ def write_out(header, tables, out_dir):
     stmts = []
 
     for name, cols, rows in tables:
+        if name == 'local_mail':
+            continue  # Offline development receipts are never server authority.
         tsv = os.path.join(out_dir, name + '.tsv')
 
         #LOAD DATA는 파일에 데이터 줄만 있기를 바란다. 메타는 빼고 쓴다.
@@ -186,6 +188,7 @@ def write_out(header, tables, out_dir):
         #경로는 슬래시로. 윈도우 역슬래시를 그대로 넣으면 SQL 문자열에서
         #이스케이프로 먹힌다.
         sql_path = tsv.replace('\\', '/')
+        instance_slot = "\n  SET `source_slot` = `item_uid`" if name == 'inventory' and 'source_slot' not in cols and 'item_uid' in cols else ''
 
         stmts.append(
             "LOAD DATA LOCAL INFILE '%s'\n"
@@ -193,8 +196,8 @@ def write_out(header, tables, out_dir):
             "  CHARACTER SET utf8mb4\n"
             "  FIELDS TERMINATED BY '\\t' ESCAPED BY '\\\\'\n"
             "  LINES TERMINATED BY '\\n'\n"
-            "  (%s);\n"
-            % (sql_path, name, ', '.join('`%s`' % c for c in cols)))
+            "  (%s)%s;\n"
+            % (sql_path, name, ', '.join('`%s`' % c for c in cols), instance_slot))
 
     load_sql = os.path.join(out_dir, 'load.sql')
 

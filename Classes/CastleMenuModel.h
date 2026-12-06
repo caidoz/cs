@@ -153,7 +153,7 @@ inline int All(const Progress& p,int c) { return 0; }
 inline int CannonDamageMultiplier(const Progress& p,int c) { return 100+10*TurretLevel(p,c); }
 inline int CannonCooldownMultiplier(const Progress& p,int c) { return 100-3*TurretLevel(p,c); }
 //턴 포격 계수(2026-11-22 ×4): 포 한 발 = 히어로 공격력 × 이 값. 번개 1개를 써서 쏘는 것이라 룰렛 한 번(블록 셋)을
-//포기하는 값이어야 한다 - Lv0 200% 는 ★1 블록 셋 한 번 공격, Lv5 850% 는 검 Lv2 세 장 값. 옛 50~250% 는 ★1 블록 반 개였다.
+//초기 계수는 balance.tsv에서 조정한다. 검 한 장(300%)보다 강하지만 두 장/합성 진형보다 약하게 시작하며, 최대 850%에서 다음 성으로 이어진다.
 inline int CannonTurnPercent(int level){return CastleTurrets::Percent(0,level);}
 inline int CannonTurnPercent(int castle,int level){return CastleTurrets::Percent(castle,level);}
 }

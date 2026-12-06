@@ -1,12 +1,15 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include "Config/BalanceGenerated.h"
 // First calibration: 30 minutes/day, two collection sessions, ~180-day growth.
 // Premium prices, purchased entitlements, item identities and save layouts stay fixed.
 namespace BalancePacing {
 constexpr int DailyMinutes=30,TargetDays=180;
 constexpr int StageClearEnergy=2;
 constexpr int SiegeHeroHitBudget=10,SiegeGuardDivisor=5;
+constexpr int SiegeCannonHitBudget=6;
+inline int equipmentSaleGold(int star){int gold=EQUIPMENT_SALE_BASE_GOLD;for(int n=1;n<std::max(1,std::min(6,star));++n)gold*=EQUIPMENT_SALE_STAR_FACTOR;return gold;}
 inline int castle(int c){return std::max(0,std::min(18,c));}
 inline long long incomeHour(int c,int crew){return 1000LL+100*castle(c)+10*std::max(0,std::min(64,crew));}
 inline int encounterGold(int c){return 150+75*castle(c);}

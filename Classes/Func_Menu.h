@@ -278,6 +278,7 @@ void RailStoryDraw();
 bool RailStoryTouch(int phase,int finger,float x,float y);
 bool RailStoryCommand(int command);
 void EquipmentMenuFocusItem(long long id);
+void EquipmentMenuHeroGuideOpen(int hero);
 // Read-only attention queries. Acknowledgement occurs only after a real detail tap.
 bool UiHasAttention(int command);
 bool UiItemHasAttention(int index);
@@ -301,4 +302,6 @@ const char* CastleConstructionLabel();
 void CastleConstructionDrawStatus(int x,int top,int width);
 void CastleConstructionDrawCompletedPart(int x,int top,int width,int height);
 bool CastleConstructionTransactionReview();
-bool CastleConstructionReviewPrepare(int kind,int castle,bool committed);
+bool CastleConstructionReviewPrepare(int kind,int castle,bool committed,int part=0);
+
+void DrawCastleRepairPart(int castle,int part,int x,int top,int width,int height);

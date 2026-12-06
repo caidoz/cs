@@ -215,6 +215,7 @@ static void wave() {
     //졸병 수가 정해지기 전의 저장(BR2)은 지금 규칙의 한 웨이브로 읽는다.
     BossRaid::State fresh; fresh.begin({}, 1000, 5000, 0, 0); Shop f; f.begin(fresh, pool(Middle), 16, 8);
     std::string old = save(fresh, f, meta);
+    {const size_t metaEnd=old.find('\n',4),maskEnd=old.find('\n',metaEnd+1);old.erase(metaEnd+1,maskEnd-metaEnd);} // Remove BR7 ownership mask.
     const size_t head = old.find('\n', 4), tail = old.find('\n', head + 1);   //셋째 줄(웨이브)을 뺀다
     const size_t afterSummoner=old.find('\n',tail+1); // BR6 added a summoner line; BR2 has neither line.
     old.erase(head + 1, afterSummoner - head);
@@ -267,6 +268,14 @@ static void cannon() {
 }
 
 int main() {
+    for(int mask:{1,3,5,7}){
+        BossRaid::State state;state.begin({},100,1000,0,0);Shop shop;shop.begin(state,{},16,123,mask);
+        for(int h=0;h<3;++h)CHECK((state.party[h].hp>0)==!!(mask&(1<<h)));
+        BossRaid::State loaded;Shop resumed;Meta meta;CHECK(load(save(state,shop,meta),loaded,resumed,meta)&&resumed.heroMask==mask);
+        resumed.apply(loaded);for(int h=0;h<3;++h)CHECK((loaded.party[h].hpMax>0)==!!(mask&(1<<h)));
+        for(int h=0;h<3;++h){Item item;item.kind=Gear;item.id=100;item.slot=slotOf(h,Weapon);item.star=1;CHECK(shop.eligible(item)==!!(mask&(1<<h)));}
+    }
+    std::puts("PASS raid unlocked hero masks, disabled gear offers and saved ownership roundtrip");
     rules();
     resume();
     wave();

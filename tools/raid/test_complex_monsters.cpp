@@ -25,7 +25,7 @@ int main(){
   raid.minionTotal=100;raid.party.resize(3);BossShop::Shop shop;shop.seats=1;BossShop::Meta meta;
   const std::string saved=BossShop::save(raid,shop,meta);BossRaid::State loaded;BossShop::Shop savedShop;BossShop::Meta savedMeta;
   assert(BossShop::load(saved,loaded,savedShop,savedMeta)&&loaded.find(bug)&&loaded.find(bug)->hp==60&&loaded.summonerNpc==npc);
-  std::string legacy=saved;legacy.replace(0,3,"BR5");size_t at=0;for(int line=0;line<3;++line)at=legacy.find('\n',at)+1;legacy.erase(at,legacy.find('\n',at)-at+1);
+  std::string legacy=saved;{const size_t metaEnd=legacy.find('\n',4),maskEnd=legacy.find('\n',metaEnd+1);legacy.erase(metaEnd+1,maskEnd-metaEnd);}legacy.replace(0,3,"BR5");size_t at=0;for(int line=0;line<3;++line)at=legacy.find('\n',at)+1;legacy.erase(at,legacy.find('\n',at)-at+1);
   assert(BossShop::load(legacy,loaded,savedShop,savedMeta)&&loaded.summonerNpc==-1);
   shot.damage=60;raid.shots.push_back(shot);raid.step(.01f);assert(!raid.find(bug)&&raid.kills==0&&raid.boss()->hp==700);
  }

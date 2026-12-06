@@ -48,12 +48,22 @@ int main(){
         assert(resumed.counterattack()&&resumed.enemyHp==6000);
     }
     Run boar=fixture(12);const auto loadout=boar.monsterLoadout();assert(loadout.weaponCount==2);
+    // A deferred spin/pass must not turn a skipped enemy hit into healing.
+    for(int npc=3;npc<360;++npc){Run skipped=fixture(npc);skipped.passing=true;skipped.effects.skip=1;
+        const auto hp=skipped.lives,guard=skipped.guard;
+        assert(skipped.counterHit()==0&&skipped.monsterAbsorption()==0);
+        skipped.finish();assert(skipped.lives==hp&&skipped.guard>=guard&&skipped.lives<=skipped.maxLives);
+    }
     assert(MonsterParts::action(12,0).nativePattern==1&&MonsterParts::action(12,1).nativePattern==0);
     assert(MonsterParts::action(12,1).kind==MonsterParts::Rush);
     const auto hp=boar.lives,predicted=boar.counterDamage();assert(predicted>0);boar.counterattack();assert(boar.lives==hp-predicted&&boar.guard>0);
     boar=fixture(12);boar.passing=true;Run resumed;
     assert(resumed.decode(boar.encode())&&resumed.passing);resumed.counterattack();resumed.finish();assert(resumed.monsterActionTurn==1&&!resumed.passing);
     resumed.wave++;resumed.configureMonster(12);assert(resumed.monsterActionTurn==0);
-    std::string old=boar.encode();old.replace(4,2,"11");for(int i=0;i<3;++i)old.erase(old.find_last_of(' '));assert(resumed.decode(old)&&resumed.monsterNpc==-1);
+    Run overflow=fixture(12);overflow.lives=overflow.maxLives+10;overflow.wave=2;
+    const auto savedGold=overflow.reward,savedEnemy=overflow.enemyHp;
+    assert(resumed.decode(overflow.encode())&&resumed.lives==resumed.maxLives&&resumed.wave==2&&resumed.reward==savedGold&&resumed.enemyHp==savedEnemy);
+    overflow.setVitals(5000,0);assert(overflow.lives==5000);
+    std::string old=boar.encode();old.replace(4,2,"11");for(int i=0;i<9;++i)old.erase(old.find_last_of(' '));assert(resumed.decode(old)&&resumed.monsterNpc==-1);
     std::cout<<"PASS 357 monsters: 1..3 active weapons, passive growth, exact damage/absorption, capped passive regeneration, stun/death and save migration\n";
 }

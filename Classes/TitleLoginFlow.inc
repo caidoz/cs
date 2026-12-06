@@ -1,4 +1,4 @@
-﻿// Title controls are separate from artwork and survive InitMenu during bootstrap.
+// Title controls are separate from artwork and survive InitMenu during bootstrap.
 namespace TitleLogin {
 static bool requested=false;
 static bool resetPending=false;
@@ -77,20 +77,26 @@ static void Button(int x,int y,int w,int h,const char* label,int command,bool en
 }
 static void Draw(){
  ResetRectPoint();
+ // Remote bootstrap opens MENU_LOGIN before the legacy title-frame switch can
+ // clear its initial input lock. Visible, settled login controls own that lock.
+ if(drawHandle==MD_TITLE&&titleEntranceClock>=1.95f&&titleLobbyClock<0&&!requested&&!resetPending)touchDisable=false;
  const int w=Min(DX-48,320),h=44,gap=10,x=(DX-w)/2;
  const int guestY=Max(86,Min(150,DY/9));
+ if(!requested&&!resetPending){UiAction::Button settings;settings.content=UiAction::Text;settings.text=u8"설정";settings.surface=UiAction::Secondary;settings.command=TOUCH_FUNC_TITLE_OPTION;
+  DrawUiActionButton(16,DY-16,112,48,settings);}
  if(resetPending){Button(x,guestY,w,h,"초기화 중",TOUCH_FUNC_TITLE_RESET_SAVE,false);return;}
  if(requested){
+  if(SocialAuth::busy()){
+   SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY+148,DX-64,60,.65f,CENTER);
+   Button(x,guestY,w,h,u8"로그인 취소",1900000903,true);return;
+  }
   DrawRail(32,DX-64);return;
  }
  int row=1;
-#if CC_TARGET_PLATFORM != CC_PLATFORM_IOS
  Button(x,guestY+(h+gap)*row++,w,h,"Google 로그인",TOUCH_FUNC_TITLE_LOGIN_GOOGLE,NetLoginProviderAvailable(LOGIN_GOOGLE));
-#endif
-#if CC_TARGET_PLATFORM != CC_PLATFORM_ANDROID
  Button(x,guestY+(h+gap)*row++,w,h,"Apple 로그인",TOUCH_FUNC_TITLE_LOGIN_APPLE,NetLoginProviderAvailable(LOGIN_APPLE));
-#endif
  Button(x,guestY,w,h,"게스트 로그인",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
+ if(!SocialAuth::message.empty()){SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY-54,DX-48,40,.48f,CENTER);}
 #if !defined(CS_STEAM_PC)
  Button(DX-110,DY-14,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
 #endif
@@ -105,7 +111,7 @@ void TitleLoginReset(){
 }
 void TitleLoginStart(int provider){
  if(drawHandle!=MD_TITLE||TitleLoginBusy()||!NetLoginProviderAvailable(provider))return;
- if(NetBootstrapPoll()==NETRESULT_NONE && !NetChooseLogin(provider))return;
+ if((provider!=LOGIN_GUEST||NetBootstrapPoll()==NETRESULT_NONE)&&!NetChooseLogin(provider))return;
  TitleLogin::started=std::chrono::steady_clock::now();TitleLogin::elapsed=0;TitleLogin::process=0;TitleLogin::resource=0;TitleLogin::processStarted=0;TitleLogin::requested=true;TitleLogin::ticks=0;TitleLogin::railProgress=0;TitleLogin::lastStage=-1;TitleLogin::stageTicks=0;curMenu=MENU_LOADING;touchDisable=false;PlayMusic(M_SELECT);
 }
 void TitleLoginStep(bool dataReady){
@@ -118,6 +124,7 @@ void TitleLoginStep(bool dataReady){
   return;
  }
  if(!TitleLogin::requested)return;
+ if(!SocialAuth::busy()&&!SocialAuth::message.empty()&&NetBootstrapPoll()==NETRESULT_NONE){TitleLogin::requested=false;curMenu=MENU_LOGIN;return;}
  curMenu=MENU_LOADING;++TitleLogin::ticks;
  const double previousElapsed=TitleLogin::elapsed;
  TitleLogin::elapsed=std::chrono::duration<double>(std::chrono::steady_clock::now()-TitleLogin::started).count();
@@ -155,7 +162,7 @@ void TitleLoginStep(bool dataReady){
  const float advance=float(Min(.1,TitleLogin::elapsed-previousElapsed)/TitleLogin::TravelSeconds);
  TitleLogin::railProgress=Min(target,TitleLogin::railProgress+advance);
  if(dataReady && TitleLogin::process==6 && TitleLogin::elapsed>=TitleLogin::TravelSeconds && TitleLogin::railProgress>=1.f){
-  NetRememberGuestLogin();TitleLogin::requested=false;TitleLogin::ticks=0;
+  if(!SocialAuth::session)NetRememberGuestLogin();TitleLogin::requested=false;TitleLogin::ticks=0;
   BeginTitleLobbyMotion();GotoLobby();
  }
 }

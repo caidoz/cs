@@ -1,6 +1,7 @@
 ﻿#include "../../Classes/MergeRouletteModel.h"
 #include "../../Classes/Data/MergeTreeData.h"
 #include "../../Classes/MergeOwnedGearPolicy.h"
+#include "../../Classes/MergeCrewGrowth.h"
 #include "legacy_snapshot.h"
 #include <cassert>
 #include <iostream>
@@ -15,6 +16,92 @@ Roster fullRoster() {
 }
 int main(int argc,char**) {
     {
+        Roster ladder;MergeCrewGrowth::complete(ladder,7u);
+        for(int family=0;family<FamilyCount;++family){
+            const int level=family==1?5:MaxLevel;
+            Run r;r.roster=&ladder;r.choosing=false;r.shape=BattleShape(0);
+            r.board={block(family,level,0,0),block(family,level,2,0)};
+            const auto before=r.encode();
+            assert(!r.canGrow(family,level)&&!r.mergeable(r.board[0],r.board[1]));
+            assert(!r.place(false,0,2,0)&&std::string(r.lastFail)=="grow"&&r.encode()==before);
+            assert(!r.drop(false,0,2.5f,1.f)&&std::string(r.lastFail)=="grow"&&r.encode()==before);
+            r.tray={block(family,level)};const auto trayBefore=r.encode();
+            assert(!r.drop(true,0,.5f,1.f)&&std::string(r.lastFail)=="grow"&&r.encode()==trayBefore);
+            // Maximum cards remain movable to real empty cells.
+            assert(r.place(false,0,1,2)&&r.board[0].level==level);
+        }
+        std::cout<<"PASS terminal crew and all six gear families reject board/tray merges without changing cards, RNG, or energy; ordinary moves remain available\n";
+    }
+    {
+        Roster owned;assert(owned.add(MergeTrees::Role(3),1,3));
+        MergeCrewGrowth::complete(owned,1u); // Captain only, no owned next-tier crew.
+        assert(owned.count[0][1]==1&&!owned.has(1,1)&&!owned.has(2,1)&&!owned.has(3,1));
+        for(int star=2;star<=6;++star){
+            assert(owned.has(0,star));
+            for(int k=0;k<owned.count[0][star];++k)assert(MergeTrees::OwnerHero(owned.crew[0][star][k])==0);
+        }
+        for(int star=1;star<6;++star){
+            Run r;r.roster=&owned;r.choosing=false;r.shape=BattleShape(0);
+            const int crew=owned.first(0,star);r.board={block(0,star,0,0,crew),block(0,star,3,0,crew)};
+            const int energy=r.battleEnergy,spins=r.spins;
+            assert(r.drop(false,0,3.5f,1.f)&&r.board.size()==1&&r.board[0].level==star+1);
+            assert(MergeTrees::OwnerHero(r.board[0].crew)==0&&r.battleEnergy==energy&&r.spins==spins);
+        }
+        std::cout<<"PASS unowned higher-tier battle crew merges, no new base reel families, locked hero exclusion, no action cost\n";
+    }
+    {
+        Run r;r.choosing=false;r.shape=BattleShape(0);
+        MergeBoard::SetGearShape(0,2,2,1);MergeBoard::SetGearShape(0,3,3,1);
+        r.board={block(Sword,2,0,0),block(Sword,2,2,3)};
+        for(int y=0;y<4;++y)for(int x=0;x<4;++x)if(r.at(x,y)<0)r.board.push_back(block(Armor,1,x,y));
+        const auto count=r.board.size();const auto rng=r.rng;const int energy=r.battleEnergy;
+        assert(r.drop(false,0,3.f,3.5f)&&r.board.size()==count-1);
+        assert(r.board.back().family==Sword&&r.board.back().level==3&&!r.boardResolved());
+        assert(std::count_if(r.board.begin(),r.board.end(),[](const Block& b){return b.family==Armor;})==12);
+        assert(r.shape.width==4&&r.shape.height==4&&r.battleEnergy==energy&&r.rng==rng);
+        assert(!r.canSpin());
+        Run copy;assert(copy.decode(r.encode())&&copy.board.size()==r.board.size()&&!copy.boardResolved());
+        std::cout<<"PASS crowded growing merge succeeds, retains all other cards and capacity, waits for rearrangement, saves overlap\n";
+        MergeBoard::ResetGearShapes();
+    }
+    {
+        Run r;r.choosing=false;r.spinPending=true;
+        Run copy;assert(copy.decode(r.encode())&&copy.spinPending&&copy.encode()==r.encode());
+        Run invalid=r;invalid.choosing=true;assert(!copy.decode(invalid.encode()));
+        invalid=r;invalid.lost=true;assert(!copy.decode(invalid.encode()));
+        Stats st;assert(r.passTurn(st)&&!r.spinPending&&r.attacking&&r.passing);
+        assert(copy.decode(r.encode())&&!copy.spinPending);
+        std::string old=r.encode();old.erase(old.find_last_of(' '));old.replace(4,2,"21");
+        assert(copy.decode(old)&&!copy.spinPending);
+        std::cout<<"PASS paid spin turn persistence, pass commit, invalid flags and v21 migration\n";
+    }
+    {
+        Run r;r.choosing=false;r.enemyHp=r.enemyMax=100000;r.board={block(Sword,1,0,0)};
+        Stats st;assert(r.attack(st));assert(r.step());
+        // The shot is committed; only a physical-contact budget remains. It
+        // must survive a save without allowing another shot/counter to run.
+        r.contactShot=0;r.contactDamage=15;r.contactGuard=3;
+        Run resumed;assert(resumed.decode(r.encode())&&resumed.encode()==r.encode());
+        const auto saved=resumed.encode();assert(!resumed.step()&&!resumed.shouldCounterattack());assert(resumed.encode()==saved);
+        Run invalid=r;invalid.contactShot=1;assert(!resumed.decode(invalid.encode()));
+        invalid=r;invalid.contactDamage=-1;assert(!resumed.decode(invalid.encode()));
+        invalid=r;invalid.counterResolved=true;assert(!resumed.decode(invalid.encode()));
+        r.clearContacts();std::string legacy=r.encode();
+        for(int i=0;i<4;++i)legacy.erase(legacy.find_last_of(' '));
+        legacy.replace(4,2,"20");assert(resumed.decode(legacy)&&resumed.contactShot==-1&&resumed.contactDamage==0&&resumed.contactGuard==0);
+    }
+    std::cout<<"PASS partial contact budget persistence, single model commit, invalid saves and v20 migration\n";
+    for(int mask=0;mask<4;++mask){
+        Run r;r.choosing=false;r.enemyHp=r.enemyMax=1000000;
+        r.shape.width=Width;r.shape.height=Height;for(int y=0;y<Height;++y)r.shape.rows[y]=(1<<Width)-1;
+        r.board={block(Sword,1,0,0),block(Gloves,1,4,0),block(Gloves,1,8,0)};
+        Stats st;st.partyAttack[0]=(mask&1)?23:0;st.partyAttack[1]=(mask&2)?31:0;
+        assert(r.attack(st));assert(r.shots.size()==1+!!(mask&1)+!!(mask&2));
+        for(int n=0;n<(int)r.shots.size();++n){Run restored;assert(restored.decode(r.encode()));assert(restored.encode()==r.encode());assert(r.step());}
+        assert(r.damageDone>=st.partyAttack[0]+st.partyAttack[1]);
+    }
+    std::cout<<"PASS unlocked party attacks, passive glove ordering and every in-flight shot save roundtrip\n";
+    {
         Run r;assert(r.battleEnergy==5);
         for(int n=4;n>=0;--n){assert(r.spendBattleEnergy()&&r.battleEnergy==n);Run copy;assert(copy.decode(r.encode())&&copy.battleEnergy==n);}
         assert(!r.spendBattleEnergy()&&r.battleEnergy==0);
@@ -23,12 +110,11 @@ int main(int argc,char**) {
         r.lost=false;r.attacking=true;assert(!r.finishSupplies()&&!r.lost);
         r.attacking=false;
         r.refillBattleEnergy();assert(r.battleEnergy==5);
-        std::string v15=r.encode();v15.erase(v15.find_last_of(' '));v15.erase(v15.find_last_of(' '));v15.replace(4,2,"15");Run prior;assert(prior.decode(v15)&&prior.battleEnergy==5);
+        std::string v15=r.encode();for(int n=0;n<9;++n)v15.erase(v15.find_last_of(' '));v15.replace(4,2,"15");Run prior;assert(prior.decode(v15)&&prior.battleEnergy==5);
         assert(!r.finishSupplies()&&!r.lost);
         std::string old=v15;old.erase(old.find_last_of(' '));old.replace(4,2,"14");
         Run migrated;assert(migrated.decode(old)&&migrated.battleEnergy==5);
-        std::string invalid=r.encode();invalid.replace(invalid.find_last_of(' ')+1,std::string::npos,"6");
-        assert(!migrated.decode(invalid));
+        Run invalid=r;invalid.battleEnergy=6;assert(!migrated.decode(invalid.encode()));
         std::cout<<"PASS five local battle energy spend empty guard refill save and v14 migration\n";
     }
 

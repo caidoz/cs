@@ -19,7 +19,9 @@ parser.add_argument('--output-dir',type=Path)
 options=parser.parse_args()
 assert options.start<options.count
 cases=options.count-options.start
-profiles=[tuple(map(int,p)) for p in re.findall(r'TurretAttack::\w+,\d+,\d+,\d+,(\d+),(\d+),\d+,\{\{',(ROOT/'Classes/Data/CastleTurretProgression.h').read_text(encoding='utf-8-sig'))]
+turrets=(ROOT/'Classes/Data/CastleTurretProgression.h').read_text(encoding='utf-8-sig')
+starter=re.search(r'^MERGE_STARTER_CANNON_PCT\t(\d+)\t',(ROOT/'content/balance.tsv').read_text(encoding='utf-8-sig'),re.M).group(1)
+profiles=[tuple(map(int,p)) for p in re.findall(r'TurretAttack::\w+,\d+,\d+,\d+,(\d+),(\d+),\d+,\{\{',turrets.replace('MERGE_STARTER_CANNON_PCT',starter))]
 assert len(profiles)==19
 for height in options.height:
     base=options.output_dir if options.output_dir is not None else Path('output/turret-attack-review' if options.level is None else f'output/turret-upgrade-fx/lv-{options.level}')
@@ -29,6 +31,8 @@ for height in options.height:
     trace.unlink(missing_ok=True)
     for name in ('loads.log','draws.log'):(dest/name).unlink(missing_ok=True)
     env = os.environ.copy()
+    account=dest/('debug-turret-account-'+str(time.time_ns()));account.mkdir()
+    env['CS_QA_ACCOUNT_PATH']=account.as_posix()+'/'
     env.update(CS_MERGE_REVIEW='1', CS_MERGE_TURRET_REVIEW='1',
                CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=dest.as_posix() + '/',
                CS_ASSET_AUDIT=str(dest/'loads.log'),CS_ASSET_DRAW_AUDIT=str(dest/'draws.log'))
@@ -52,7 +56,7 @@ for height in options.height:
                 if 'DONE turret attack review' in text:
                     assert text.count('PASS turret native type muzzle and burst') == cases
                     assert text.count('PASS turret damage commits exactly once') == cases
-                    energy_types=re.findall(r'TurretAttack::(\w+),\d+,\d+,\d+,\d+,\d+,\d+,\{\{',(ROOT/'Classes/Data/CastleTurretProgression.h').read_text(encoding='utf-8-sig'))
+                    energy_types=re.findall(r'TurretAttack::(\w+),\d+,\d+,\d+,\d+,\d+,\d+,\{\{',turrets.replace('MERGE_STARTER_CANNON_PCT',starter))
                     extra=2*sum(k in ('Laser','Magnetic','Composite') for k in energy_types[options.start:options.count]) if options.details else 0
                     assert text.count('PASS capture ') == cases*4+extra
                     power=re.findall(r'DETAIL turret stage=(\d+) grade=(\d+) raw=(\d+) final=(\d+)',text)

@@ -7,10 +7,11 @@
 //   적 공격    waveAttack(성, w)    = 기준 × (50+10w)% / 14            (전력 보정 없음 - 히어로 체력은 그만큼 안 큰다)
 //   전력 보정  powerFactor(전력)    = sqrt(max(1, 전력 / MERGE_POWER_BASE))
 //
-// 전력(powerIndex)은 "지금 판에 설 수 있는 가장 센 ★1 블록값" 이다: max(히어로 공격 × HeroGearPct%, 로스터에서
+// 전력(powerIndex)은 대장 중심 블록값이다: max(대장 공격 × HeroGearPct%, 대장 소속 로스터에서
 // 가장 센 동료의 power). 동료 STR 이 ★1 15 → ★6 1500 으로 벌어져서, ★4 이상을 들고 1성에 오면 어떤 곡선도
 // 무너진다. 그래서 곡선 자체는 ★1~2 로스터·공격 27(블록 81)에 맞추고, 그보다 센 전력은 제곱근만큼만 적을
 // 키운다(★4 400 → ×2.2, ★6 1400 → ×4.2). 제곱근이라 강해질수록 여전히 쉬워지되 한 방에 녹지는 않는다.
+// 자동 합류 히어로와 그 히어로 소속 동료의 해금만으로 이 보정값을 올리지 않는다.
 #include <algorithm>
 #include <cmath>
 #include "Config/BalanceGenerated.h"

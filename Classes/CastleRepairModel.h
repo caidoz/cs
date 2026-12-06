@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 namespace CastleRepair {
 enum { Parts=25,Turret=24,DailyInvasions=5,DailyLosses=3 };
 #pragma pack(push,1)
@@ -17,9 +18,13 @@ struct State {
 static_assert(sizeof(State)==269,"Repair flag transport must be identical on Win32 and Android");
 inline void normalize(State& s,int castle){
  if(s.version!=1||s.castle!=castle){const int proof=s.raidProofDay;const auto stamp=s.materialIncomeTs;s=State();s.version=1;s.castle=castle;s.raidProofDay=proof;s.materialIncomeTs=stamp;}
- for(int i=0;i<Parts;++i){s.damage[i]=std::min<int>(100,s.damage[i]);if(s.until[i]<0||!s.damage[i])s.until[i]=0;}
+ // Negative deadlines are durable, presentation-only completion receipts.
+ // Keep the existing 269-byte save/flag layout; effects have already settled.
+ for(int i=0;i<Parts;++i){s.damage[i]=std::min<int>(100,s.damage[i]);if(s.until[i]==std::numeric_limits<int64_t>::min()||(!s.damage[i]&&s.until[i]>0))s.until[i]=0;}
 }
-inline void settle(State& s,int64_t now){for(int i=0;i<Parts;++i)if(s.until[i]>0&&s.until[i]<=now){s.until[i]=0;s.damage[i]=0;}}
+inline void settle(State& s,int64_t now){for(int i=0;i<Parts;++i)if(s.until[i]>0&&s.until[i]<=now){s.until[i]=-s.until[i];s.damage[i]=0;}}
+inline bool completed(const State& s,int part){return part>=0&&part<Parts&&s.until[part]<0&&s.until[part]!=std::numeric_limits<int64_t>::min();}
+inline bool acknowledge(State& s,int part,int64_t receipt){if(!completed(s,part)||s.until[part]!=receipt)return false;s.until[part]=0;return true;}
 inline bool damaged(const State& s,int part){return part>=0&&part<Parts&&s.damage[part]>0;}
 inline bool healthy(const State& s){for(auto d:s.damage)if(d)return false;return true;}
 inline int effect(const State& s,int part,int value){return damaged(s,part)?value*(100-s.damage[part]/2)/100:value;}

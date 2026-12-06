@@ -19,6 +19,7 @@ int MakeItemGrade(int, int, int);
 int MakeItemValue(int, int, int, int);
 int GetItemUpgradeValue(int type, int detail, int grade, int lv);
 int MakeItemId(void);
+void EnsureEquipmentInstanceIds(void);
 int GetItem(int, int, int, int, long long, int);
 bool IsEquipItemType(int type);		//무기 ~ 반지. 한 점씩 따로 들어간다
 int GetMaxInven(void);				//성이 정하는 가방 칸 수
@@ -33,6 +34,9 @@ long long CastleIncomeCap(void);	//금고 상한
 long long CastleIncomeNow(void);	//지금 쌓여 있는 양
 long long CastleIncomeTake(void);	//걷는다. 걷은 양을 돌려준다
 long long SellNormalItems(void);	//일반 등급을 한 번에 판다
+bool EquipmentCanSell(int index);
+long long EquipmentSaleUnitGold(const ITEM* item);
+long long EquipmentSaleQuote(long long* quantity=nullptr);
 int EquipmentMergeTarget(const ITEM*);
 int EquipmentMergeRequired(const ITEM*);
 long long EquipmentMergeGold(const ITEM*);
@@ -59,6 +63,7 @@ void CastleRepairUpdate();
 bool CastleReceiveInvasion(long long result,bool defended);
 bool CastleStartRepair(int part);
 bool CastleRepairBusy();
+bool CastleRepairAcknowledgeCompletion(int part,long long receipt);
 int MergeItems(bool doMerge);		//Execute the same funded recipe plan shown in the confirmation.
 int MergeItemsBest(void);		//가장 많이 모인 같은 장비가 몇 점인가
 extern bool gInvenFullNotice;		//가방이 차서 못 받은 것이 있다
@@ -181,6 +186,20 @@ int EquipCheck(OBJECT *, ITEM * it);
 void EquipNewItem(OBJECT* pObj, ITEM * it);
 void EquipItem(OBJECT *, ITEM * it);
 void UnEquipItem(OBJECT *, ITEM * it);
+constexpr int EquipmentUnequipCommand=1900001000;
+constexpr int EquipmentSalvageOpenCommand=1900001010;
+constexpr int EquipmentSalvageConfirmCommand=1900001011;
+constexpr int EquipmentSalvageCloseCommand=1900001012;
+int EquipmentSalvageHammers(const ITEM*);
+bool CanSalvageEquipment(int);
+unsigned long long EquipmentSalvageFingerprint(const ITEM*);
+bool SalvageEquipmentInventory(int,unsigned long long);
+bool EquipmentSalvageCommand(int);
+bool EquipmentSalvageTouch(int,int,float,float);
+bool EquipmentSalvageOpen();
+void EquipmentSalvageDraw();
+void EquipmentSalvageRewardsDraw();
+bool UnequipEquipmentInventory(int index);
 void UnEquipEffect(OBJECT *, ITEM * it);
 void UseRing(OBJECT *, int);
 void SetHotKey(OBJECT* pObj, int type, int idx, int where);

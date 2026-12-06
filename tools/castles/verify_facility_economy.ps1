@@ -3,11 +3,14 @@ $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $review=Join-Path $root "output/facility-economy-$Height"
 New-Item -ItemType Directory -Force $review | Out-Null
-$keys=@('CS_CASTLE_REVIEW_PATH','CS_FACILITY_ECONOMY_REVIEW','CS_BATTLE_MENU_REVIEW','CS_BATTLE_MENU_HEIGHT')
+$keys=@('CS_QA_ACCOUNT_PATH','CS_CASTLE_REVIEW_PATH','CS_FACILITY_ECONOMY_REVIEW','CS_BATTLE_MENU_REVIEW','CS_BATTLE_MENU_HEIGHT')
 $saved=@{};foreach($key in $keys){$saved[$key]=[Environment]::GetEnvironmentVariable($key)}
 $process=$null
 try{
  Set-Content (Join-Path $review 'phases.log') ''
+ $account=Join-Path $review ('account-'+[DateTime]::UtcNow.Ticks)
+ New-Item -ItemType Directory -Force $account | Out-Null
+ $env:CS_QA_ACCOUNT_PATH=$account.Replace('\','/')+'/'
  $env:CS_CASTLE_REVIEW_PATH=$review.Replace('\','/')+'/'
  $env:CS_FACILITY_ECONOMY_REVIEW='1';$env:CS_BATTLE_MENU_REVIEW='1';$env:CS_BATTLE_MENU_HEIGHT=[string]$Height
  $process=Start-Process (Join-Path $root $Executable) -WorkingDirectory (Join-Path $root 'Resources') -WindowStyle Hidden -PassThru
@@ -20,7 +23,7 @@ try{
   if($process.HasExited){throw 'Review exited'}
  }while([DateTime]::UtcNow -lt $limit)
  if($log -notmatch 'PASS facility economy complete'){throw 'Review timeout'}
- "PASS facility resource production, real recovery/collection, upgrade and preserved accrual: 640 x $Height"
+ "PASS native 19-castle production model, recovery, collection and retained accrual: 640 x $Height (construction Core QA runs separately)"
 }finally{
  if($process -and !$process.HasExited){Stop-Process -Id $process.Id}
  foreach($key in $keys){[Environment]::SetEnvironmentVariable($key,$saved[$key])}

@@ -1,10 +1,15 @@
 ﻿#include "NativeSkillObjects.h"
 #include "Core.h"
+#include <new>
 #include "TitleLobbyMotion.h"
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
 #include "Func_MergeRoulette.h"
+#include "DeviceSettings.h"
+#include "Nickname.h"
+#include "GameNotificationsRuntime.inc"
+#include "DeviceSettingsRuntime.inc"
 
 #ifndef _WIN32
 #include <sys/time.h>
@@ -2023,7 +2028,11 @@ void NewGame(void)
 
 	InitGame();
 
-	memset(&robin, 0, sizeof(ROBINDATA));
+	// ROBINDATA owns std::strings, including nested OBJECT names. Byte-zeroing
+	// their capacity corrupts later short UTF-8 assignments on MSVC. Recreate
+	// the value in place: no large stack temporary and no save-layout change.
+	robin.~ROBINDATA();
+	new (&robin) ROBINDATA();
 
 	CastleTutorialNewGame();
 	robin.startTime = GetCurrentTimeMs();
@@ -2057,18 +2066,13 @@ void NewGame(void)
 	//시작 시점에는 세바스찬만 데리고 있는다. 나머지 동료는 상자를 열어서 얻는다.
 	//예전에는 TOTAL_CREW 전부를 넣어줘서 튜토리얼의 "동료를 획득했다" 연출이 의미가 없었다.
 	
-	robin.inven[CREW_SEBASTIAN].count = 1;
-	robin.inven[CREW_SEBASTIAN].lv = 1;
+	// New accounts own no combat companions. The opening minister is an NPC.
 	
-	k = 0;
-	for (i = 0; i < EQUIP_NECK; i++) {
-		for (j = 0; j < (itemStartCnt[i * TOTALCHAR + 1] - itemStartCnt[i * TOTALCHAR]); j++) {
-			MakeItem(&robin.inven[robin.count], i * TOTALCHAR, 0, 0, j, false);
-			robin.inven[robin.count].count = 1;
-			robin.inven[robin.count].lv = 1;
-			robin.count++;
-		}
-	}
+	MakeItem(&robin.inven[robin.count], ITEM_SWORD, 1, GRADE_NORMAL, ITEM_SWORD_STICK, false);
+	robin.inven[robin.count].id=MakeItemId();
+	robin.inven[robin.count].count = 1;
+	robin.inven[robin.count].lv = 1;
+	++robin.count;
 
 	//무기하나 주기
 	//MakeItem(&robin.inven[0], ITEM_SWORD, 0, 0, 0, false);
@@ -2088,9 +2092,9 @@ void NewGame(void)
 		for (j = 0; j < TOTALEQUIP; j++) {
 			ao[i].equip[j].type = EMPTY;
 			for (k = 0; k < 12; k++)
-				ao[i].equip[i].option[j][0] = EMPTYINT;
+				ao[i].equip[j].option[k][0] = EMPTYINT;
 			for (k = 0; k < 6; k++)
-				ao[i].equip[i].socket[j] = EMPTYINT;
+				ao[i].equip[j].socket[k] = EMPTYINT;
 		}
 
 		switch (i) {
@@ -2100,13 +2104,9 @@ void NewGame(void)
 			//MakeItem(&ao[i].equip[EQUIP_WEAPON], ITEM_SWORD, 1, GRADE_NORMAL, ITEM_SWORD_STICK, 0);
 			break;
 		case DIANA:
-			robin.inven[GetInvenIdx(ITEM_GUN, ITEM_GUN_PISTOL, GRADE_NORMAL)].lv = 1;
-			EquipItem(&ao[i], &robin.inven[GetInvenIdx(ITEM_GUN, ITEM_GUN_PISTOL, GRADE_NORMAL)]);
 			//MakeItem(&ao[i].equip[EQUIP_WEAPON], ITEM_GUN, 1, GRADE_NORMAL, ITEM_GUN_PISTOL, 0);
 			break;
 		case MAXX:
-			robin.inven[GetInvenIdx(ITEM_BOOMERANG, ITEM_BOOMERANG_BOOMERANG, GRADE_NORMAL)].lv = 1;
-			EquipItem(&ao[i], &robin.inven[GetInvenIdx(ITEM_BOOMERANG, ITEM_BOOMERANG_BOOMERANG, GRADE_NORMAL)]);
 			//MakeItem(&ao[i].equip[EQUIP_WEAPON], ITEM_BOOMERANG, 1, GRADE_NORMAL, ITEM_BOOMERANG_BOOMERANG, 0);
 			break;
 		}
@@ -2213,16 +2213,12 @@ void NewGame(void)
 	robin.calendarTimeStamp = MC_knlCurrentTimeStamp();
 	robin.freeRewardTimeStamp = MC_knlCurrentTimeStamp();
 
-	option.bgm = true;
-	option.se = true;
-	option.effect = true;
-	option.voice = false;
+	// Device preferences survive new accounts; defaults belong to LoadOption.
 	option.maxInven = STARTINVENTORY;
 
 	option.gameControl = CONTROL_AUTO;
 	option.gameSpeed = FPS;
 	option.macro = false;
-	option.vibration = false;
 
 	SaveOption();
 
@@ -2486,6 +2482,7 @@ void GotoTitle(void)
 
 void GotoLobby(void)
 {
+	MergeRouletteLobbyTimedEntry();
 	MergeRouletteCampArrive();
 	StageRunEquipmentEnd();
 	//자동전투는 판을 떠나면 끈다. 다음에 들어와서는 전투 버튼을 눌러야 싸운다.
@@ -4081,10 +4078,15 @@ void ChangeTile(int x, int y, int width, int height, int type)
 }
 
 // Save & Load
+bool GameSaveAllowed(void)
+{
+    return !nativeSkillObjectReplay && !getenv("CS_MERGE_REVIEW") && !getenv("CS_PROGRESSION_REVIEW")
+        && !getenv("CS_STAGE_COMBAT_REVIEW") && !getenv("CS_MAX_WEAPON_REVIEW")
+        && !getenv("CS_ALLY_LINK_REVIEW") && !getenv("CS_ALLIES_BALANCE_REVIEW");
+}
 void SaveGame(void)
 {
-	if(getenv("CS_MERGE_REVIEW")||getenv("CS_PROGRESSION_REVIEW")) return;
-	if(getenv("CS_STAGE_COMBAT_REVIEW") || getenv("CS_MAX_WEAPON_REVIEW") || getenv("CS_ALLY_LINK_REVIEW") || getenv("CS_ALLIES_BALANCE_REVIEW")) return;
+    if(!GameSaveAllowed())return;
 	int i;
 
 	running = false;
@@ -4098,7 +4100,9 @@ void SaveGame(void)
 
 	for (i = ROBIN; i < TOTALPLAYER; i++) {
 		const int heroType=ao[i].type;
-		if(heroType<ROBIN || heroType>=TOTALCHAR || (i!=PLAYER && (heroType!=i || heroType==ao[PLAYER].type))) continue;
+		// Before SetHero/LoadHeroObjAt, a zeroed slot has type ROBIN but no
+		// initialized level. Economic completions may save while still on title.
+		if(ao[i].lv<1 || heroType<ROBIN || heroType>=TOTALCHAR || (i!=PLAYER && (heroType!=i || heroType==ao[PLAYER].type))) continue;
 		RefreshStat(&ao[i]);
 		const ITEM* persistent=StageRunPersistentEquipment(i);
 		memcpy((char*)&robin.charData[heroType].equip, persistent?persistent:ao[i].equip, sizeof(ITEM) * TOTALEQUIP);
@@ -4171,8 +4175,9 @@ void LoadGame(void)
 	//for (i = 0; i < GetMaxInven(); i++)
 	//	memcpy(&robin.inven[i], saveMem + i * sizeof(ITEM), sizeof(ITEM));
 	memcpy((char*)&robin, saveMem, sizeof(ROBINDATA));
-	// The former debug capacity was 99; normalize legacy energy to the castle cap.
-	robin.heart=Min((long long)GetInitHeart(),Max(0LL,robin.heart));
+	// The castle cap limits natural recovery, not already granted mail/shop energy.
+	// Loading must preserve banked rewards above that recovery cap.
+	robin.heart=Max(0LL,robin.heart);
 
 	//crewCnt는 ROBINDATA에 들어가지 않는 순수 전역이라 세이브에서 복원되지 않는다.
 	//NewGame()에서만 세팅하면, 세이브가 생긴 뒤(튜토리얼 중에도 SaveGame()이 수시로 호출된다)
@@ -4189,7 +4194,7 @@ void LoadGame(void)
 void LoadGameAfterNet(void)
 {
 	CastleProgressEnsure();
-	robin.heart=Min((long long)GetInitHeart(),Max(0LL,robin.heart));
+	robin.heart=Max(0LL,robin.heart);
 	CrewGrantEnsure();
 	GearGrantEnsure();
 	gMobileCastleVisual=CastleMenuModel::ClampVisual(robin.castle);
@@ -4296,12 +4301,16 @@ void SetPlayerHero(int hero)
 
 void LoadOption(void)
 {
+	option=OPTION();option.language=0; // Korean on first launch; saved choices load below.
+	option.bgm=true;option.se=true;option.effect=true;
+	option.maxInven=STARTINVENTORY;option.gameSpeed=FPS;option.pushAlarm=0;
 #ifdef CRYPT
 	DecryptFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
 #else
 	LoadFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
 #endif
 
+option.language=(unsigned char)GameLocalization::normalized(option.language);
 option.gameMode=(unsigned char)GameModePolicy::persistent(option.gameMode);
 
 #ifdef TOUCH_ADVANCE
@@ -4354,8 +4363,6 @@ void MakeAiHouse(void)
 {
 	int i, j, k;
 
-	int houseGoldTier;//현재 골드티어
-
 	int crewCnt;
 
 	//일단 적 순서대로 넣고, 세기 및 티어를 먹인다.
@@ -4386,8 +4393,11 @@ void MakeAiHouse(void)
 		//현재 공격하는 유저의 상태에 따라 결정해 준다.
 		//집 종류로 정한다. 스테이지로 정하는 표(houseGoldStage)도 있었는데
 		//아무도 읽지 않아 지웠다.
-		houseGoldTier = aiUserHouse[i].houseType;
-		aiUserHouse[i].gold = houseGold[aiUserHouse[i].houseType] + Random(houseGold[aiUserHouse[i + 1].houseType] - houseGold[aiUserHouse[i].houseType]);
+		// The next row is not initialized yet, and does not exist on the last
+		// iteration. All generated rows use this same castle tier; preserve its
+		// base gold instead of reading a neighboring HOUSE as a price bound.
+		const int houseGoldTier=Max(0,Min((int)aiUserHouse[i].houseType,houseGold_COUNT-1));
+		aiUserHouse[i].gold = houseGold[houseGoldTier];
 
 		//---- 성 ----
 		//

@@ -1,0 +1,3042 @@
+{
+  "Lv.%d": [
+    {
+      "path": "Classes/AccountLevelMenu.inc",
+      "line": 12
+    },
+    {
+      "path": "Classes/Func_Menu.cpp",
+      "line": 3291
+    },
+    {
+      "path": "Classes/MenuRenewalEquipment.inc",
+      "line": 58
+    },
+    {
+      "path": "Classes/PortraitGameUi.inc",
+      "line": 156
+    }
+  ],
+  "END": [
+    {
+      "path": "Classes/BossRaidShop.h",
+      "line": 436
+    }
+  ],
+  "Lv.": [
+    {
+      "path": "Classes/CompanionDetailStage.inc",
+      "line": 76
+    },
+    {
+      "path": "Classes/ProgressionRuntime.inc",
+      "line": 219
+    }
+  ],
+  "User ID  %lld": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 462
+    }
+  ],
+  "Data revision  %lld": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 463
+    }
+  ],
+  "PAUSE": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 1133
+    }
+  ],
+  "Slingshot Kid": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Little Cheerer": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Herbal Granny": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Village Elder": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Town Watchman": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Needle Maiden": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Eager Worker": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Village Matron": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4246
+    }
+  ],
+  "Tide Merfolk": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Trident Marine": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Combo Striker": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Hasty Courier": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Lasso Sailor": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Pathfinder Explorer": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Sprout Shaman": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Frost Archer": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4247
+    }
+  ],
+  "Caravan Merchant": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Gale Swordsman": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Elven Sage": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Royal Guard Captain": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Lookout Owl": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Cleansing Maid": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Lucky Bunny Girl": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Master Cartographer": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4248
+    }
+  ],
+  "Academy Teacher": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Bubble Merboy": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Bomb Pirate": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Plunder Pirate": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Elder Rune Sage": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Venom Hunter": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Royal Gardener": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Rhythm Dancer": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4249
+    }
+  ],
+  "Contractor Baron": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Chronicle Scholar": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Grand Merchant": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Castle Epicure": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Master Blacksmith": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Royal Princess": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Loyal Guard Dog": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Dueling Knight": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4250
+    }
+  ],
+  "Cauldron Witch": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Bistro Chef": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Court Chancellor": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Master Angler": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Beast King": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Cleric of Light": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Senior Strategist": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Palm Master": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4251
+    }
+  ],
+  "Shadow Assassin": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Shock Sorcerer": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Assault General": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Frost Phantom": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Phantom Butler": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Surge Specter": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Frost Valkyrie": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Parade Ambassador": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4252
+    }
+  ],
+  "Royal Executive Chef": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Flagship Captain": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Crimson Paladin": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Adjudicator Count": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Grand Barrier Mage": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Phantom Blade Saint": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Radiant Saintess": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Sovereign High King": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 4253
+    }
+  ],
+  "Lv%d": [
+    {
+      "path": "Classes/Func_Draw.cpp",
+      "line": 9030
+    }
+  ],
+  "Remained": [
+    {
+      "path": "Classes/Func_Menu.cpp",
+      "line": 2385
+    }
+  ],
+  "Turn": [
+    {
+      "path": "Classes/Func_Menu.cpp",
+      "line": 2386
+    }
+  ],
+  "ON": [
+    {
+      "path": "Classes/Func_Menu.cpp",
+      "line": 2757
+    },
+    {
+      "path": "Classes/Text.h",
+      "line": 7121
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 108
+    }
+  ],
+  "OFF": [
+    {
+      "path": "Classes/Func_Menu.cpp",
+      "line": 2757
+    },
+    {
+      "path": "Classes/Text.h",
+      "line": 7122
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 109
+    }
+  ],
+  "Guest": [
+    {
+      "path": "Classes/Func_Menu.cpp",
+      "line": 3042
+    },
+    {
+      "path": "Classes/MenuRenewalOptions.inc",
+      "line": 30
+    },
+    {
+      "path": "Classes/Text.h",
+      "line": 4090
+    }
+  ],
+  "MYTHIC": [
+    {
+      "path": "Classes/RouletteRewardPresentation.h",
+      "line": 6
+    }
+  ],
+  "LEGENDARY": [
+    {
+      "path": "Classes/RouletteRewardPresentation.h",
+      "line": 6
+    }
+  ],
+  "EPIC": [
+    {
+      "path": "Classes/RouletteRewardPresentation.h",
+      "line": 6
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 279
+    }
+  ],
+  "BEFORE": [
+    {
+      "path": "Classes/ShopRuntime.inc",
+      "line": 107
+    },
+    {
+      "path": "Classes/Text.h",
+      "line": 8593
+    }
+  ],
+  "AFTER": [
+    {
+      "path": "Classes/ShopRuntime.inc",
+      "line": 108
+    },
+    {
+      "path": "Classes/Text.h",
+      "line": 8594
+    }
+  ],
+  "POINT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7068
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 13
+    }
+  ],
+  "POISON": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7069
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 14
+    }
+  ],
+  "SLOW": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7070
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 15
+    }
+  ],
+  "BLIND": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7071
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 16
+    }
+  ],
+  "STUN": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7072
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 17
+    }
+  ],
+  "CURSE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7073
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 18
+    }
+  ],
+  "PHYSICAL": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7074
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 19
+    }
+  ],
+  "FLAME": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7075
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 20
+    }
+  ],
+  "LIGHTNING": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7077
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 22
+    }
+  ],
+  "HOLY": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7078
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 23
+    }
+  ],
+  "DARKNESS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7079
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 24
+    }
+  ],
+  "SELECT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7080
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 25
+    }
+  ],
+  "BACK": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7081
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 26
+    }
+  ],
+  "BUY": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7083
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 34
+    }
+  ],
+  "SELL": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7084
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 35
+    }
+  ],
+  "EXIT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7085
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 36
+    }
+  ],
+  "ENCHANT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7086
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 37
+    }
+  ],
+  "SOCKET": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7087
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 38
+    }
+  ],
+  "DAILY": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7088
+    }
+  ],
+  "EXIT ARENA": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7089
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 41
+    }
+  ],
+  "V.": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7091
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 51
+    }
+  ],
+  "STATUE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7092
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 52
+    }
+  ],
+  "KEY ITEM": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7093
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 53
+    }
+  ],
+  "ITEM": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7094
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 54
+    }
+  ],
+  "REGIST": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7095
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 58
+    }
+  ],
+  "PLUS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7097
+    }
+  ],
+  "MINUS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7098
+    }
+  ],
+  "QUICK": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7102
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 81
+    }
+  ],
+  "ACTIVE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7103
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 82
+    }
+  ],
+  "PASSIVE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7104
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 83
+    }
+  ],
+  "OK": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7106
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 86
+    }
+  ],
+  "Lv": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7108
+    }
+  ],
+  "MAIN": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7109
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 92
+    }
+  ],
+  "STATUS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7112
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 94
+    }
+  ],
+  "INVENTORY": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7113
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 95
+    }
+  ],
+  "SKILL": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7114
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 96
+    }
+  ],
+  "OPTION": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7115
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 100
+    }
+  ],
+  "VIEW RANKING": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7116
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 101
+    }
+  ],
+  "SHOP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7117
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 147
+    }
+  ],
+  "PLAYER TITLE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7118
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 105
+    }
+  ],
+  "REPORTS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7119
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 106
+    }
+  ],
+  "SUPPORTERS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7120
+    }
+  ],
+  "USE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7125
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 112
+    }
+  ],
+  "REWARD": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7126
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 113
+    }
+  ],
+  "REQUIRE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7127
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 114
+    }
+  ],
+  "QUEST": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7128
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 97
+    }
+  ],
+  "SWORD": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7130
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 115
+    }
+  ],
+  "GUN": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7131
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 116
+    }
+  ],
+  "BOOMERANG": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7132
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 117
+    }
+  ],
+  "HELM": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7133
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 118
+    }
+  ],
+  "HAT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7134
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 119
+    }
+  ],
+  "CAP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7135
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 120
+    }
+  ],
+  "ARMOR": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7136
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 121
+    }
+  ],
+  "VEST": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7137
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 122
+    }
+  ],
+  "COAT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7138
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 123
+    }
+  ],
+  "GUNTLET": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7139
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 124
+    }
+  ],
+  "ARMLET": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7140
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 125
+    }
+  ],
+  "GLOVE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7141
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 126
+    }
+  ],
+  "KILT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7142
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 127
+    }
+  ],
+  "SKIRT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7143
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 128
+    }
+  ],
+  "PANTS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7144
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 129
+    }
+  ],
+  "GREAVES": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7145
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 130
+    }
+  ],
+  "SHOES": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7146
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 131
+    }
+  ],
+  "BOOTS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7147
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 132
+    }
+  ],
+  "NECKLACE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7148
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 133
+    }
+  ],
+  "RING": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7149
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 134
+    }
+  ],
+  "GEM": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7151
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 135
+    }
+  ],
+  "WASTES": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7152
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 136
+    }
+  ],
+  "IRON": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7153
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 137
+    }
+  ],
+  "LEATHER": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7154
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 138
+    }
+  ],
+  "CLOTH": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7155
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 139
+    }
+  ],
+  "WOOD": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7156
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 140
+    }
+  ],
+  "ESSENCE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7157
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 141
+    }
+  ],
+  "RECIPE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7158
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 142
+    }
+  ],
+  "PRICE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7159
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 146
+    }
+  ],
+  "EQUIP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7160
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 149
+    }
+  ],
+  "HELP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7161
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 152
+    }
+  ],
+  "SETUP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7162
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 153
+    }
+  ],
+  "QUIT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7163
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 154
+    }
+  ],
+  "ROBIN": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7164
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 155
+    }
+  ],
+  "DIANA": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7165
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 156
+    }
+  ],
+  "MAXX": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7166
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 157
+    }
+  ],
+  "DATA RESET": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7167
+    }
+  ],
+  "GAME OVER": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7168
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 162
+    }
+  ],
+  "TAP SCREEN": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7169
+    }
+  ],
+  "NO": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7170
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 166
+    }
+  ],
+  "GOLD": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7171
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 167
+    }
+  ],
+  "TIME": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7172
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 173
+    }
+  ],
+  "GIVE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7173
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 174
+    }
+  ],
+  "RESULT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7175
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 176
+    }
+  ],
+  "FROM": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7176
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 177
+    }
+  ],
+  "LOADING": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7178
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 179
+    }
+  ],
+  "NOW": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7179
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 181
+    }
+  ],
+  "TIME LEFT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7180
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 182
+    }
+  ],
+  "MENU": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7181
+    }
+  ],
+  "ORDER": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7182
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 184
+    }
+  ],
+  "TOTAL": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7183
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 185
+    }
+  ],
+  "ARENA": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7184
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 186
+    }
+  ],
+  "RANK": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7185
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 192
+    }
+  ],
+  "SCORE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7186
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 193
+    }
+  ],
+  "MASTER": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7187
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 194
+    }
+  ],
+  "GIFT": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7188
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 199
+    }
+  ],
+  "COUPON": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7189
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 201
+    }
+  ],
+  "TOP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7190
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 205
+    }
+  ],
+  "PLAYER": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7192
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 211
+    }
+  ],
+  "Coin Sword": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7193
+    }
+  ],
+  "Empty": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7194
+    }
+  ],
+  "AUTO": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7195
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 310
+    }
+  ],
+  "RESCUE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7196
+    }
+  ],
+  "HEROES": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7197
+    }
+  ],
+  "MONSTERS": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7198
+    }
+  ],
+  "Bet": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7199
+    }
+  ],
+  "STAGE CLEARED!": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7200
+    }
+  ],
+  "PHASE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 7543
+    }
+  ],
+  "Heart is full.": [
+    {
+      "path": "Classes/Text.h",
+      "line": 8439
+    }
+  ],
+  "Hold for Auto": [
+    {
+      "path": "Classes/Text.h",
+      "line": 8568
+    }
+  ],
+  "Heart Up!": [
+    {
+      "path": "Classes/Text.h",
+      "line": 8569
+    }
+  ],
+  "STOP": [
+    {
+      "path": "Classes/Text.h",
+      "line": 8570
+    },
+    {
+      "path": "Classes/Text.h",
+      "line": 8591
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 388
+    }
+  ],
+  "SPIN": [
+    {
+      "path": "Classes/Text.h",
+      "line": 8590
+    }
+  ],
+  "CREW": [
+    {
+      "path": "Classes/Text.h",
+      "line": 8592
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 251
+    }
+  ],
+  "WAVE": [
+    {
+      "path": "Classes/Text.h",
+      "line": 9103
+    }
+  ],
+  "T: OK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 27
+    }
+  ],
+  "T: OZ": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 28
+    }
+  ],
+  "BACK : CLR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 30
+    }
+  ],
+  "SELECT : OK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 32
+    }
+  ],
+  "SELECT : OZ": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 33
+    }
+  ],
+  "O : DAILY": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 39
+    }
+  ],
+  "GUILD VS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 40
+    }
+  ],
+  "EXIT DUNGEON": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 42
+    }
+  ],
+  "ERASE : CLR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 43
+    }
+  ],
+  "SEND : NET INVEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 84
+    }
+  ],
+  "SEND : SINGLE INVEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 85
+    }
+  ],
+  "NETWORK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 90
+    }
+  ],
+  "SINGLE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 91
+    }
+  ],
+  "MAP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 98
+    }
+  ],
+  "HINT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 99
+    }
+  ],
+  "ITEM SHOP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 102
+    }
+  ],
+  "NET INVENTORY": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 103
+    }
+  ],
+  "RECOMMEND": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 104
+    }
+  ],
+  "MONSTER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 107
+    }
+  ],
+  "DAMAGE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 110
+    }
+  ],
+  "DEFENSE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 111
+    }
+  ],
+  "QUEST ITEM": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 143
+    }
+  ],
+  "NET ITEM": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 144
+    }
+  ],
+  "TALK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 145
+    }
+  ],
+  "STAR SHOP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 148
+    }
+  ],
+  "SAVE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 150
+    }
+  ],
+  "SCREEN SHOT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 151
+    }
+  ],
+  "SLOT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 158
+    }
+  ],
+  "NO DATA": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 159
+    }
+  ],
+  "HELL MODE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 161
+    }
+  ],
+  "PRESS ANY KEY": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 163
+    }
+  ],
+  "TOUCH SCREEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 164
+    }
+  ],
+  "TOUCH": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 165
+    }
+  ],
+  "SKIP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 168
+    }
+  ],
+  "GET QUEST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 169
+    }
+  ],
+  "DAILY QUEST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 170
+    }
+  ],
+  "CLIENT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 172
+    }
+  ],
+  "MENU :": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 183
+    }
+  ],
+  "MINIGAME B": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 187
+    }
+  ],
+  "MINIGAME C": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 188
+    }
+  ],
+  "MINIGAME D": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 189
+    }
+  ],
+  "MINIGAME E": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 190
+    }
+  ],
+  "MINIGAME F": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 191
+    }
+  ],
+  "NET INVEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 195
+    }
+  ],
+  "NET SHOP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 196
+    }
+  ],
+  "SALE SHOP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 197
+    }
+  ],
+  "COUPON SHOP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 198
+    }
+  ],
+  "PHONE NUMBER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 200
+    }
+  ],
+  "VIEW": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 202
+    }
+  ],
+  "VER ": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 203
+    }
+  ],
+  "SALE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 208
+    }
+  ],
+  "WEEK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 209
+    }
+  ],
+  "GOAL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 210
+    }
+  ],
+  "PLUS DMG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 212
+    }
+  ],
+  "PERCENT DMG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 213
+    }
+  ],
+  "PIERCE ATK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 214
+    }
+  ],
+  "MENU OPEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 215
+    }
+  ],
+  "ABILITY": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 216
+    }
+  ],
+  "EXTRA ATK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 217
+    }
+  ],
+  "HP RESTORE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 218
+    }
+  ],
+  "BUFFTIME UP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 219
+    }
+  ],
+  "IGNORE DEF": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 220
+    }
+  ],
+  "HP DRAIN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 221
+    }
+  ],
+  "DEBUF DOWN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 222
+    }
+  ],
+  "SKILL DMG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 223
+    }
+  ],
+  "STATUS UP": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 224
+    }
+  ],
+  "SKILL COOL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 225
+    }
+  ],
+  "CRITICAL PROB": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 226
+    }
+  ],
+  "CRITICAL DMG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 227
+    }
+  ],
+  "DIRECTOR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 228
+    }
+  ],
+  "SHINN JONG MU": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 229
+    }
+  ],
+  "GAME DESIGN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 230
+    }
+  ],
+  "KIM DAE WON": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 231
+    }
+  ],
+  "CHOI JIN HYOUNG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 232
+    }
+  ],
+  "PROGRAM": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 233
+    }
+  ],
+  "KIM KYOUNG HO": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 234
+    }
+  ],
+  "KIM HYUN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 235
+    }
+  ],
+  "GRAPHICS DESIGN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 236
+    }
+  ],
+  "LEE KYU WON": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 237
+    }
+  ],
+  "SON MIN SEOK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 238
+    }
+  ],
+  "SOUND DESIGN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 239
+    }
+  ],
+  "NAUTS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 240
+    }
+  ],
+  "NIEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 241
+    }
+  ],
+  "ARTWORK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 242
+    }
+  ],
+  "DEBUG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 243
+    }
+  ],
+  "JEONG CHUNG WOO": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 244
+    }
+  ],
+  "ADVERTISEMENT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 245
+    }
+  ],
+  "LEE KYU SEUNG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 246
+    }
+  ],
+  "SPECIAL THANKS TO": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 247
+    }
+  ],
+  "HWANG SEONG WON": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 248
+    }
+  ],
+  "PARK JUN HYOUNG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 249
+    }
+  ],
+  "EXECUTIVE PRODUCER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 250
+    }
+  ],
+  "GOOGLE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 252
+    }
+  ],
+  "GUEST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 253
+    }
+  ],
+  "KNIGHT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 254
+    }
+  ],
+  "GUNNER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 255
+    }
+  ],
+  "HUNTER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 256
+    }
+  ],
+  "PLAY": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 257
+    }
+  ],
+  "HOUSE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 258
+    }
+  ],
+  "NEWS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 259
+    }
+  ],
+  "GIFTS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 260
+    }
+  ],
+  "SWORD COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 261
+    }
+  ],
+  "HELM COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 262
+    }
+  ],
+  "ARMOR COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 263
+    }
+  ],
+  "PANTS COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 264
+    }
+  ],
+  "GLOVE COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 265
+    }
+  ],
+  "BOOTS COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 266
+    }
+  ],
+  "CREWS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 267
+    }
+  ],
+  "LEADERBOARD": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 268
+    }
+  ],
+  "FRIENDS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 269
+    }
+  ],
+  "INVITE FRIENDS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 270
+    }
+  ],
+  "REWARD CALLENDAR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 271
+    }
+  ],
+  "SETTING": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 272
+    }
+  ],
+  "COLLECTIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 273
+    }
+  ],
+  "COMPLETED": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 274
+    }
+  ],
+  "NORMAL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 275
+    }
+  ],
+  "SUPERIOR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 276
+    }
+  ],
+  "RARE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 277
+    }
+  ],
+  "SET": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 278
+    }
+  ],
+  "LEGEND": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 280
+    },
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 353
+    }
+  ],
+  "PAGE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 282
+    }
+  ],
+  "MEDAL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 283
+    }
+  ],
+  "MAIL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 284
+    }
+  ],
+  "FREE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 285
+    }
+  ],
+  "DUNGEON": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 286
+    }
+  ],
+  "ARBEIT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 287
+    }
+  ],
+  "BOSS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 288
+    }
+  ],
+  "BOSSRAID": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 289
+    }
+  ],
+  "BOSSDMG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 290
+    }
+  ],
+  "TRADE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 291
+    }
+  ],
+  "HIRED": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 292
+    }
+  ],
+  "CURRENT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 293
+    }
+  ],
+  "USER INFO": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 294
+    }
+  ],
+  "CLASS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 295
+    }
+  ],
+  "NICKNAME": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 296
+    }
+  ],
+  "STAGE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 297
+    }
+  ],
+  "STAGE CLEAR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 298
+    }
+  ],
+  "STAGE FAILED": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 299
+    }
+  ],
+  "NEW STAGE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 300
+    }
+  ],
+  "BASE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 301
+    }
+  ],
+  "RANKING": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 302
+    }
+  ],
+  "INTEREST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 303
+    }
+  ],
+  "REMAINED": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 304
+    }
+  ],
+  "BIG PIXEL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 305
+    }
+  ],
+  "DAMAGE BIG BANG": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 306
+    }
+  ],
+  "CONNECTING TO SERVER..": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 307
+    }
+  ],
+  "CHECKING VERSION..": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 308
+    }
+  ],
+  "LOADING DATA..": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 309
+    }
+  ],
+  "ABSORB": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 311
+    }
+  ],
+  "EVASION": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 312
+    }
+  ],
+  "NOTICE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 313
+    }
+  ],
+  "FIRE REGIST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 314
+    }
+  ],
+  "FROST REGIST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 315
+    }
+  ],
+  "THUNDER REGIST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 316
+    }
+  ],
+  "HOLY REGIST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 317
+    }
+  ],
+  "DARK REGIST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 318
+    }
+  ],
+  "FIRE ATTACK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 319
+    }
+  ],
+  "FROST ATTACK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 320
+    }
+  ],
+  "THUNDER ATTACK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 321
+    }
+  ],
+  "HOLY ATTACK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 322
+    }
+  ],
+  "DARK ATTACK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 323
+    }
+  ],
+  "CONGRATULATIONS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 324
+    }
+  ],
+  "NEW GAME": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 325
+    }
+  ],
+  "MAX GAME": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 326
+    }
+  ],
+  "NORMALAI": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 327
+    }
+  ],
+  "FULLAI": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 328
+    }
+  ],
+  "TOGGLE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 329
+    }
+  ],
+  "SWIPE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 330
+    }
+  ],
+  "MANUAL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 332
+    }
+  ],
+  "FROM ONE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 333
+    }
+  ],
+  "FROM TEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 334
+    }
+  ],
+  "CUTOFF": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 335
+    }
+  ],
+  "HEAD": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 337
+    }
+  ],
+  "EFFECT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 338
+    }
+  ],
+  "BIGNUM": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 339
+    }
+  ],
+  "SATK": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 341
+    }
+  ],
+  "ASPD": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 342
+    }
+  ],
+  "GRADE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 345
+    }
+  ],
+  "TYPE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 346
+    }
+  ],
+  "BRONZE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 347
+    }
+  ],
+  "SILVER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 348
+    }
+  ],
+  "PLATINUM": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 349
+    }
+  ],
+  "DIAMOND": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 350
+    }
+  ],
+  "CHALLENGER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 351
+    }
+  ],
+  "HERO": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 352
+    }
+  ],
+  "GRAND MASTER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 354
+    }
+  ],
+  "CHAMPION": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 355
+    }
+  ],
+  "GRAND CHAMPION": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 356
+    }
+  ],
+  "TIER": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 357
+    }
+  ],
+  "RESET": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 358
+    }
+  ],
+  "CHALLENGE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 359
+    }
+  ],
+  "SOCIAL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 361
+    }
+  ],
+  "BATTLE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 362
+    }
+  ],
+  "FREE PASS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 363
+    }
+  ],
+  "ROYAL PASS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 364
+    }
+  ],
+  "TRAINING": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 365
+    }
+  ],
+  "SPEED": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 367
+    }
+  ],
+  "MACRO": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 368
+    }
+  ],
+  "GREEN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 369
+    }
+  ],
+  "BLUE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 370
+    }
+  ],
+  "PURPLE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 371
+    }
+  ],
+  "CHEST": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 372
+    }
+  ],
+  "RAID": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 373
+    }
+  ],
+  "YOU WIN !": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 374
+    }
+  ],
+  "TAB TO COLLECT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 375
+    }
+  ],
+  "TAB TO START": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 376
+    }
+  ],
+  "MISS": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 377
+    }
+  ],
+  "GOOD": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 378
+    }
+  ],
+  "GREAT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 379
+    }
+  ],
+  "PERFECT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 380
+    }
+  ],
+  "YOU GOT A": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 381
+    }
+  ],
+  "NEW !": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 382
+    }
+  ],
+  "NEW CARD !": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 383
+    }
+  ],
+  "RANDOM": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 384
+    }
+  ],
+  "COIN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 385
+    }
+  ],
+  "GOT A CREW": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 386
+    }
+  ],
+  "PULL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 387
+    }
+  ],
+  "CLEAR": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 389
+    }
+  ],
+  "BOSS DUEL": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 390
+    }
+  ],
+  "START": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 391
+    }
+  ],
+  "CASTLE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 393
+    }
+  ],
+  "HIT": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 394
+    }
+  ],
+  "DAY": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 395
+    }
+  ],
+  "LIFE": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 396
+    }
+  ],
+  "BOSS SUMMON IN": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 397
+    }
+  ],
+  "NEW CREW !": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 500
+    }
+  ],
+  "NEW ITEM !": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 501
+    }
+  ],
+  "LEGENDARY !!": [
+    {
+      "path": "Classes/Data/AlphaTextData.inc",
+      "line": 502
+    }
+  ]
+}

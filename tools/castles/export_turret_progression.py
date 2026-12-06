@@ -18,6 +18,8 @@ WORK=ROOT/'asset_library/work/turret-progression-20261129'
 
 def profiles():
     text=(ROOT/'Classes/Data/CastleTurretProgression.h').read_text(encoding='utf-8-sig')
+    starter=re.search(r'^MERGE_STARTER_CANNON_PCT\t(\d+)\t',(ROOT/'content/balance.tsv').read_text(encoding='utf-8-sig'),re.M).group(1)
+    text=text.replace('MERGE_STARTER_CANNON_PCT',starter)
     pattern=r'\{u8"([^"]+)",TurretAttack::(\w+),(\d+),(\d+),(\d+),(\d+),(\d+),(\d+),'
     rows=[]
     for i,values in enumerate(re.findall(pattern,text),1):

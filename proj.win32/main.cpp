@@ -66,6 +66,12 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
         }
 #endif
     }
+#ifdef _DEBUG
+    // Account-owned files (including the IAP journal) load during Core::init,
+    // before NetInit runs on the first frame. Select the isolated account now.
+    if (const char* accountPath = getenv("CS_QA_ACCOUNT_PATH"))
+        FileUtils::getInstance()->setWritablePath(accountPath);
+#endif
 
 #if defined(CS_STEAM_PC)
     // Support Steam, a shortcut or a launch from an unrelated working directory.

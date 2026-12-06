@@ -1,6 +1,7 @@
 // Visual identities follow individual board residents, including duplicate crews.
 void resetCastleSorties(bool settled){
  castleSorties.clear();heroSortieAge=settled?CastleSortieFrames:0;
+ partySortieAge=settled?CastleSortieFrames+20:0;
  for(int i=0;i<(int)run.board.size();++i){const auto& b=run.board[i];
   if(b.family<Roles&&b.crew>=0)castleSorties.push_back({b,i,settled?CastleSortieFrames:-1,0});
  }
@@ -8,12 +9,14 @@ void resetCastleSorties(bool settled){
 }
 bool castleSortiesArriving(){
  if(heroSortieAge>=0&&heroSortieAge<CastleSortieFrames)return true;
+ for(int h=1;h<3;++h)if(IsGetHero(h)&&partySortieAge>=0&&partySortieAge<CastleSortieFrames+h*10)return true;
  for(const auto& a:castleSorties)if(a.age>=0&&a.age<CastleSortieFrames+a.delay)return true;
  return false;
 }
 void advanceCastleSorties(int steps){
  if(siegeActive||defenseOn())return;
  if(heroSortieAge>=0)heroSortieAge=std::min((int)CastleSortieFrames,heroSortieAge+steps);
+ if(partySortieAge>=0)partySortieAge=std::min((int)CastleSortieFrames+20,partySortieAge+steps);
  std::vector<CastleSortie> next;std::vector<bool> used(castleSorties.size(),false);int stagger=0;
  for(int i=0;i<(int)run.board.size();++i){const auto& b=run.board[i];if(b.family>=Roles||b.crew<0)continue;
   int found=-1;
@@ -49,6 +52,7 @@ float castleSortieDoorOpen(){
  float open=0;
  const auto phase=[](int age){const float t=age/(float)CastleSortieFrames;return BaseCamp::ease(t,0,.12f)*(1-BaseCamp::ease(t,.42f,.65f));};
  if(heroSortieAge>=0&&heroSortieAge<CastleSortieFrames)open=phase(heroSortieAge);
+ for(int h=1;h<3;++h)if(IsGetHero(h)&&partySortieAge>=h*10&&partySortieAge<CastleSortieFrames+h*10)open=std::max(open,phase(partySortieAge-h*10));
  for(const auto& a:castleSorties)if(a.age>=a.delay&&a.age<a.delay+CastleSortieFrames)open=std::max(open,phase(a.age-a.delay));
  return open;
 }

@@ -33,7 +33,8 @@ inline int shade(int color,double hour,int layer){
  if(p.night>.1f&&p.night<.8f)day=LobbySkyCycle::mix(day,p.horizon,.12f);
  return pack(LobbySkyCycle::mix(day,night,p.night));
 }
-// Presentation only: monster rosters, combat regions, rewards and save IDs do not change.
+// Stable authored nineteen-castle route. Combat rosters and scene artwork must
+// use the same Biomes entry; the retired ten-stage region formula hid regions 2-14.
 static const int Assets[Count]={0,15,1,2,3,4,5,6,7,8,9,10,11,12,13,16,14,17,18};
 static const int Biomes[Count]={0,0,1,2,3,4,5,6,7,8,9,10,11,12,13,13,14,14,14};
 static const char* Names[Count]={
@@ -43,6 +44,7 @@ static const char* Names[Count]={
  u8"마왕성 외곽",u8"우주지대",u8"버려진 전초기지",u8"붕괴한 궤도"
 };
 inline int sceneForStage(int stage){return stage<0?0:stage>=Count?Count-1:stage;}
+inline int regionForStage(int stage){return Biomes[sceneForStage(stage)];}
 inline const char* name(int stage){return Names[sceneForStage(stage)];}
 inline int imageOffset(int stage){const int asset=Assets[sceneForStage(stage)];return asset<BiomeCount?asset*5:(asset-BiomeCount)*5+1;}
 inline int sceneForBiome(int biome){for(int i=0;i<Count;++i)if(Biomes[i]==biome)return i;return 0;}

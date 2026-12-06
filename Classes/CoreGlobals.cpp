@@ -307,15 +307,6 @@ cocos2d::RenderTexture* bufferTexture[TOTALBUFFER];
 cocos2d::Sprite* renderAtlas;
 #endif
 
-cocos2d::CCImage* fontImage;
-int fontImageWidth;
-int fontImageHeight;
-long fontImageDataLen;
-
-//cocos2d::Sprite* fontImageSolid;
-unsigned char* fontImageData;
-
-
 int* gScreenPtr, * gImagePtr;
 cocos2d::Sprite* atlas;
 cocos2d::SpriteFrameCache* Cache;

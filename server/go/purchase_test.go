@@ -6,6 +6,11 @@ import (
 	"testing"
 )
 
+// Successful store verification is a test double, never a production fallback.
+type verifierAllow struct{}
+
+func (verifierAllow) Verify(context.Context, PurchaseReq) error { return nil }
+
 // 결제에서 틀리면 안 되는 것은 하나다 - 한 번 산 것을 한 번만 주는가.
 //
 // 말로는 당연한데 코드로는 안 당연하다. 같은 결제가 두 번 오는 것이 정상이라

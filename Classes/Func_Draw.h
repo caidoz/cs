@@ -34,6 +34,7 @@ bool CastleTutorialCommand(int command);
 void CastleTutorialEvent(int event);
 void CastleTutorialLoadSaved(int version,int step,int hints);   //서버가 준 값(형식 1 은 옮겨 읽는다)
 bool CastleTutorialLive(void);           //안내가 살아 있는가(리뷰 중이면 꺼진다)
+bool CastleTutorialEnabled(void);        //완료 후 로비 힌트도 허용하는 안내 설정
 bool CastleTutorialHintSeen(int bit);    //CastleTutorial::Hint
 void CastleTutorialHintMark(int bit);
 bool CastleTutorialReadable(void);       //안내 카드가 다 나타났는가

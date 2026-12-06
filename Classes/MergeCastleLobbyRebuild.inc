@@ -63,6 +63,11 @@ PortraitCastleArt::Size portraitHullSize(int c){
  }
  return PortraitCastleArt::Sizes[c];
 }
+// The extra left hull is a render scope; gameplay keeps the right target hull.
+bool siegeDrawingOwnCastle=false;
+bool siegeOwnerSnapshotVerified=false;
+bool portraitCastleMirrored(){return siegeActive&&!siegeDrawingOwnCastle;}
+bool portraitTurretFiring(){return turretFire.running()&&(!siegeActive||portraitCastleMirrored()==Siege::swapped);}
 float portraitCastleZoom(const Layout& l){
  if(raidCastleView)return raidCastleZoom;
  const float battleZoom=PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight);
@@ -89,7 +94,7 @@ Box portraitCastleBox(const Layout& l){
   const float right=std::max((float)b.w,b.w*PortraitCastleArt::FrontWheelAt(c)+gunWidth-portraitCannonFootX(c)*z);
   b.x=(int)((8*l.scale)*(1-BaseCamp::travel(lobbyDepartureAge))+battleX*BaseCamp::travel(lobbyDepartureAge));
  }
- if(siegeActive)b.x=DX-b.x-b.w;return b;
+ if(portraitCastleMirrored())b.x=DX-b.x-b.w;return b;
 }
 Box castleCannonBox(const Layout& l){
  const int c=std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage));
@@ -97,10 +102,15 @@ Box castleCannonBox(const Layout& l){
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();const Box hull=portraitCastleBox(l);
  const float z=portraitCastleZoom(l);const int w=(int)((c==0?StarterCastleRig::W:size.width)*z),h=(int)((c==0?StarterCastleRig::H:size.height)*z);
  const float at=PortraitCastleArt::FrontWheelAt(c);
- const int axle=hull.x+(int)(hull.w*(siegeActive?1.f-at:at));
+ // Register the left mount once, then reflect its full bounds. Flooring both
+ // axle fractions separately can move the mirrored muzzle by one pixel.
+ const bool mirror=portraitCastleMirrored();
+ const int leftHull=mirror?DX-hull.x-hull.w:hull.x;
+ const int axle=leftHull+(int)(hull.w*at);
  const int foot=(int)(portraitCannonFootX(c)*z);
  const int bottom=hull.y-hull.h+(int)(PortraitCastleArt::CannonBaseFromFloor(c)*z);
- return {axle-(siegeActive?w-foot:foot),bottom+h,w,h};
+ const int left=axle-foot;
+ return {mirror?DX-left-w:left,bottom+h,w,h};
 }
 
 // Draw only the articulated turret; the mounting strip and castle stay fixed.
@@ -140,11 +150,11 @@ TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,in
  const Box b=castleCannonBox(l);
  if(c==0){
   const auto p=StarterCastleRig::cup(age);const float z=portraitCastleZoom(l);
-  const float left=siegeActive?DX-b.x-b.w:b.x;
+  const float left=portraitCastleMirrored()?DX-b.x-b.w:b.x;
   const float x=left+p.x*z;
   return {mirror?DX-x:x,b.y-p.y*z};
  }
- const float left=siegeActive?DX-b.x-b.w:b.x;
+ const float left=portraitCastleMirrored()?DX-b.x-b.w:b.x;
  const auto port=CastleTurrets::Muzzle(c,barrel);
  float x=left+b.w*port.x,y=b.y-b.h*port.y;
  if(TurretAttack::kind(c)==TurretAttack::Rapid){
@@ -163,7 +173,7 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
  const auto dim=sprite[img]->getTexture()->getContentSizeInPixels();const Box b=castleCannonBox(l);
  if(stage==0){
   using namespace StarterCastleRig;
-  const bool firing=(active||raidCastleView)&&turretFire.running()&&turretFire.castle==0;
+  const bool firing=(active||raidCastleView)&&portraitTurretFiring()&&turretFire.castle==0;
   const int age=firing?turretFire.age:-1;const float z=portraitCastleZoom(l),angle=catapultAngle(age,turretFire.release);
   turretPart(img,0,0,StarterCastleRig::W,StarterCastleRig::H,b,0,.5f,.5f,mirror);
   const float loaded=loadAlpha(age,turretFire.release,turretFire.impact());
@@ -174,11 +184,11 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
   return;
  }
  const float z=portraitCastleZoom(l);const Box hull=portraitCastleBox(l);
- const bool rapid=TurretAttack::kind(stage)==TurretAttack::Rapid&&((active&&run.attacking)||raidCastleView)&&turretFire.running()&&turretFire.castle==stage;
+ const bool rapid=TurretAttack::kind(stage)==TurretAttack::Rapid&&((active&&run.attacking)||raidCastleView)&&portraitTurretFiring()&&turretFire.castle==stage;
  const float phase=rapid?Gatling::angle(turretFire.age,turretFire.release,turretFire.launch(turretFire.count-1)):-1;
  const auto kind=TurretAttack::kind(stage);
  const float kick=kind==TurretAttack::Rapid?2.5f:kind==TurretAttack::Mortar?11.f:kind==TurretAttack::Shell?8.f+stage*.15f:kind==TurretAttack::Missiles?3.f:kind==TurretAttack::Laser?2.f:4.f;
- drawMountedPortraitGun(img,b,hull,mirror,turretFire.running()?kick*l.scale*turretFire.recoil():0,phase);
+ drawMountedPortraitGun(img,b,hull,mirror,portraitTurretFiring()?kick*l.scale*turretFire.recoil():0,phase);
 
 }
 
@@ -190,7 +200,7 @@ Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
 Box lobbyModeBox(const Layout& l,int mode){return mode?lobbyUtilityBox(l,1):lobbyStart(l);}
-Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground+(int)(125*s),(int)(80*s),(int)(80*s)};}
+Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground+(int)(125*s),UiAction::Sizing::px(UiAction::Sizing::MinWidth,s),UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,s)};}
 struct CastleMap {
  float sx[4],sy[4],dx[4],dy[4];
  float x(float p) const {int k=p<sx[1]?0:p<sx[2]?1:2;return dx[k]+(p-sx[k])*(dx[k+1]-dx[k])/(sx[k+1]-sx[k]);}
@@ -274,20 +284,21 @@ void drawCastleHull(const Layout& l,bool combat){
  castleWheelTravel=castleScrollSeconds*110.f*l.scale;
  const Box hull=portraitCastleBox(l);
  drawnPortraitWheelBaseline=hull.y-hull.h;drawnPortraitTurret=-1;
- if(!nativeTitleBodyOnly&&!portraitAssembledSample())drawPortraitFarWheels(c,hull,portraitCastleZoom(l),castleWheelTravel,siegeActive);
+ if(!nativeTitleBodyOnly&&!portraitAssembledSample())drawPortraitFarWheels(c,hull,portraitCastleZoom(l),castleWheelTravel,portraitCastleMirrored());
  drawnPortraitInterior=-1;
  if(portraitLobbyWorld()&&!titleCampOnly){drawPortraitHabitatShell(c,hull);drawCastleResidents(l,c,hull);}   //바퀴와 포대보다 뒤
- else portraitImage(portraitHullImage(c),hull,siegeActive);
+ else portraitImage(portraitHullImage(c),hull,portraitCastleMirrored());
  if(portraitAssembledSample())return;
+ if(!combat)LobbyCastleDamage::drawDamage(c,hull);
  if(!nativeTitleBodyOnly){
   const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);
   if(sprite[img]){const auto sz=sprite[img]->getTexture()->getContentSizeInPixels();const float z=portraitCastleZoom(l);
    const int count=PortraitCastleArt::WheelCount(c);for(int i=0;i<count;++i){const float at=PortraitCastleArt::WheelAt(c,i);
-    RotateImage((int)sz.width,(int)sz.height,0,0,hull.x+(int)(hull.w*(siegeActive?1.f-at:at)),hull.y-hull.h-(int)(sz.height*z*.08f),false,(siegeActive?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f),0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
+    RotateImage((int)sz.width,(int)sz.height,0,0,hull.x+(int)(hull.w*(portraitCastleMirrored()?1.f-at:at)),hull.y-hull.h-(int)(sz.height*z*.08f),false,(portraitCastleMirrored()?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f),0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
  }
  // Lobby doorway and boarding actors belong behind the turret carriage.
  if(combat&&!siegeActive&&castleSortieDoorOpen()>0)drawCampGateBack(campGateBox(l),1);
- if(combat||titleCampOnly||nativeTitleBodyOnly)drawCastleCannon(l,c,siegeActive);
+ if(combat||titleCampOnly||nativeTitleBodyOnly)drawCastleCannon(l,c,portraitCastleMirrored());
 }
 
 Box lobbyBottomNav(){const float s=DX/640.f;return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}
@@ -301,18 +312,13 @@ void classicLobbyNavIcon(int index,const Box& b){
    {b.x+(int)((b.w-width*z)*.5f),b.y-(int)((b.h-height*z)*.5f),(int)(width*z),(int)(height*z)});
   return;
  }
- static const int columns[5]={2,0,5,1,3};
- static const int bounds[5][4]={{16,16,96,96},{16,16,96,96},{16,32,96,88},{12,16,104,96},{12,16,104,96}};
+ //옛 하단 메뉴 타일에서 그림만 도려낸 것(tools/art/extract_classic_lobby_icons.py). 타일 바탕이 남으면
+ //아이콘 테두리 처리가 네모 상자를 그린다.
+ static const int bounds[5][4]={{16,16,96,96},{16,16,96,96},{0,0,1,1},{12,16,104,96},{12,16,104,96}};
  const auto& r=bounds[index];const float z=std::min(b.w/(float)r[2],b.h/(float)r[3]);
- artCut(BOTTOMMENU_IMG,{columns[index]*128+r[0],r[1],r[2],r[3]},
-  {b.x+(int)((b.w-r[2]*z)*.5f),b.y-(int)((b.h-r[3]*z)*.5f),(int)(r[2]*z),(int)(r[3]*z)});
-}
-void legacyLobbyIcon(int index,const Box& b){
  const int img=LEGACY_LOBBY_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- static const int bounds[5][4]={{19,34,103,100},{21,27,91,101},{21,24,107,106},{7,31,102,101},{17,29,105,100}};
- const auto& q=bounds[std::max(0,std::min(4,index))];const int w=q[2]-q[0],h=q[3]-q[1];
- const float z=std::min(b.w/(float)w,b.h/(float)h);
- artCut(img,{index*128+q[0],q[1],w,h},{b.x+(int)((b.w-w*z)*.5f),b.y-(int)((b.h-h*z)*.5f),(int)(w*z),(int)(h*z)});
+ artCut(img,{index*128+r[0],r[1],r[2],r[3]},
+  {b.x+(int)((b.w-r[2]*z)*.5f),b.y-(int)((b.h-r[3]*z)*.5f),(int)(r[2]*z),(int)(r[3]*z)});
 }
 void drawLobbyStartButton(const Box& b){
  char cost[16];std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::BattleCost);

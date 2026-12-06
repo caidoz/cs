@@ -72,6 +72,9 @@ func main() {
 	// 신분증(JWT)을 주는 곳은 클라이언트 ID 만 있으면 된다.
 	SetAudiences(ProviderGoogle, os.Getenv("INSAM_GOOGLE_AUD"))
 	SetAudiences(ProviderApple, os.Getenv("INSAM_APPLE_AUD"))
+	if err := loadBrowserProviders(); err != nil {
+		log.Fatalf("social authentication configuration: %v", err)
+	}
 	SetAudiences(ProviderKakao, os.Getenv("INSAM_KAKAO_AUD"))
 	SetAudiences(ProviderLine, os.Getenv("INSAM_LINE_AUD"))
 
@@ -116,6 +119,12 @@ func main() {
 	if err := st.LoadSchema(ctx, *dbName); err != nil {
 		log.Fatalf("스키마를 못 읽었다: %v", err)
 	}
+	if inventory := st.Schema().Tables["inventory"]; inventory == nil || !inventory.Has("source_slot") {
+		log.Fatal("inventory instance schema is missing; apply migrations/011_inventory_instances.sql before starting the server")
+	}
+	if names := st.Schema().Tables["account_nickname"]; names == nil || !names.Has("name_key") || st.Schema().Version < 13 {
+		log.Fatal("nickname schema is missing; apply migrations/013_nickname.sql before starting the server")
+	}
 
 	log.Printf("스키마 %d, 표 %d개를 읽었다", st.Schema().Version, len(st.Schema().Tables))
 
@@ -134,24 +143,34 @@ func main() {
 		return
 	}
 
-	// 영수증 검증은 아직 자리만 있다. 이 상태로 밖에 열어두면 아무나
-	// 아무 상품이나 받아간다. 그래서 뜰 때마다 크게 알린다.
-	log.Printf("!! 영수증 검증이 꺼져 있다. 스토어를 붙이기 전까지 결제를 열지 마라")
+	// Receipt verification is not configured; keep pending receipts retryable.
+	log.Printf("스토어 영수증 검증 미설정: 신규 결제 지급은 중단된다")
 
-	s := &server{store: st, verifier: verifierAllow{}}
+	s := &server{store: st, verifier: verifierUnavailable{}}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/healthz", s.handleHealth)
 	mux.HandleFunc("/v1/login", s.handleLogin)
+	mux.HandleFunc("/v1/terms", s.handleTermsInfo)
 	mux.HandleFunc("/v1/save", s.handleSave)
 	mux.HandleFunc("/v1/link", s.handleLink)
 	mux.HandleFunc("/v1/consent", s.handleConsent)
 	mux.HandleFunc("/v1/account", s.handleAccount)
 	mux.HandleFunc("/v1/purchase", s.handlePurchase)
+	mux.HandleFunc("/v1/mail", s.handleMail)
+	mux.HandleFunc("/v1/nickname", s.handleNickname)
+	mux.HandleFunc("/v1/status", s.handleStatus)
+	mux.HandleFunc("/v1/auth/providers", s.handleSocialProviders)
+	mux.HandleFunc("/v1/auth/start", s.handleSocialStart)
+	mux.HandleFunc("/v1/auth/poll", s.handleSocialPoll)
+	mux.HandleFunc("/oauth/callback/google", s.handleSocialCallback)
+	mux.HandleFunc("/oauth/callback/apple", s.handleSocialCallback)
+	mux.HandleFunc("/ops/mail", s.handleOperations)
+	mux.HandleFunc("/ops/maintenance", s.handleOperations)
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           logging(mux),
+		Handler:           logging(s.maintenanceGate(mux)),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,
@@ -197,7 +216,7 @@ func (s *server) handleLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1024))
+	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8192))
 
 	if err != nil {
 		writeText(w, http.StatusBadRequest, "본문을 못 읽었다\n")
@@ -376,6 +395,11 @@ func (s *server) handlePurchase(w http.ResponseWriter, r *http.Request) {
 	}
 
 	res, err := s.store.Grant(r.Context(), s.verifier, userID, req)
+	if errors.Is(err, errPurchaseVerificationUnavailable) {
+		w.Header().Set("Retry-After", "60")
+		writeText(w, http.StatusServiceUnavailable, "영수증 검증을 준비 중입니다. 잠시 후 다시 시도해 주세요\n")
+		return
+	}
 
 	if err != nil {
 		log.Printf("purchase: user=%d order=%s %v", userID, req.OrderID, err)
@@ -674,7 +698,7 @@ func splitCred(body string) (Provider, string) {
 func (s *server) loginByProvider(w http.ResponseWriter, r *http.Request,
 	p Provider, idToken string) {
 
-	if !Enabled(p) {
+	if !ProviderEnabled(p) {
 		writeText(w, http.StatusNotImplemented, "이 연동은 아직 안 켰다\n")
 		return
 	}
@@ -742,12 +766,12 @@ func (s *server) handleLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if !Enabled(p) {
+	if !ProviderEnabled(p) {
 		writeText(w, http.StatusNotImplemented, "이 연동은 아직 안 켰다\n")
 		return
 	}
 
-	uid, err := VerifyIDToken(p, idToken, time.Now())
+	uid, err := VerifyCredential(r.Context(), p, idToken, time.Now())
 
 	if err != nil {
 		log.Printf("link: %s 신분증을 못 믿겠다 (%v)", p.Name(), err)

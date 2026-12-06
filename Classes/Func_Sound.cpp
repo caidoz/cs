@@ -21,6 +21,7 @@ void stop(){
 void ensure(int next){
  if(!option.bgm){stop();return;}
  if(next==scene&&current>=0&&AudioEngine::getState(current)!=AudioEngine::AudioState::ERROR)return;
+ if(std::getenv("CS_QA_SETTINGS")){std::printf("OBS settings BGM start next=%d previous=%d current=%d state=%d starts=%d\n",next,scene,current,current>=0?(int)AudioEngine::getState(current):-99,starts);std::fflush(stdout);}
  if(outgoing>=0)AudioEngine::stop(outgoing);
  outgoing=current;outgoingVolume=current>=0?AudioEngine::getVolume(current):0;
  current=AudioEngine::play2d(PlatformAudioPath(GameBgm::path(next)),true,0,nullptr);scene=next;age=0;++starts;
@@ -56,7 +57,11 @@ void UpdateGameBgm(){
   logged[scene]=true;std::printf("PASS native %s loop decoded and playing\n",scene==GameBgm::Title?"48-second original title":"40-second calm base camp");std::fflush(stdout);
  }
 }
-void PlayCampMusic(bool){BgmPlayback::ensure(GameBgmCurrentScene());}
+// The title reuses the lobby renderer under a temporary MD_LOBBY handle.
+// Its explicit camp identity must survive that drawing scope.
+void PlayCampMusic(bool lobby){BgmPlayback::ensure(lobby?GameBgmCurrentScene():GameBgm::Title);}
+int GameBgmVoiceCount(){return (BgmPlayback::current>=0)+(BgmPlayback::outgoing>=0);}
+int GameBgmStartCount(){return BgmPlayback::starts;}
 
 namespace NewSfx {
 struct Voice{int audio,cue,priority;};

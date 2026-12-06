@@ -10,6 +10,7 @@ long long MergeRouletteDetailCrewDamage(int crew,int level,bool field);
 void MergeRouletteDebugToggleAllCrew();
 bool MergeRouletteDebugAllCrew();
 void MergeRouletteUiFrame(int x,int top,int width,int height,int style=4);
+void MergeRouletteLobbyTimedEntry();
 void MergeRouletteUiGlyph(int icon,int x,int top,int width,int height);
 //CS_TUTORIAL_REVIEW 운전(MergeTutorialRuntime.inc). stop 단계의 화면이 서거나 끝에 닿으면 true.
 bool MergeTutorialReviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop);
@@ -19,6 +20,7 @@ bool MergeTutorialReviewMonsterReal();    //지금 몬스터 체력이 실제 �
 bool MergeRouletteTitleCastlesDraw();
 bool MergeRouletteTitleCastlesLayoutReview();
 void SharedRewardShow(const ITEM* items,int count,int fragmentHero=-1,int fragments=0,long long gems=0);
+void SharedCollectionShow(const char* title,const ITEM* items,int count);
 void SharedChestShow(const ITEM* items,int count,int detail,void(*closed)()=nullptr);
 void SharedRewardAdvance();
 int SharedRewardPhase();
@@ -53,7 +55,7 @@ bool MergeRouletteHousePreview(int house,int x,int top,int width,int height);
 void MergeRouletteDraw();
 // 보스 습격이 열려 있으면 뒤로 가기를 받아 간다.
 bool MergeRouletteRaidBack();
-void MergeRouletteRaidSuspend();   //보스 습격의 중간 저장
+void MergeRouletteSuspend();   //일반전/보스 습격의 실제 현재 상태 저장
 // phase: 0 begin, 1 drag, 2 release, 3 cancel. Consumes only its own mode.
 bool MergeRouletteTouch(int phase,int id,float x,float y);
 bool MergeRouletteEntryChoiceReview(int step);

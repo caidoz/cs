@@ -18,10 +18,12 @@
 //   끝: 상대 성 0 = 승리. 내 성 0 = 패배 화면.
 //
 // 상대 정보는 세이브(encode 문자열)로 받을 수 있게 loadFoe() 를 둔다. 실제
-// 상대 데이터가 없는 동안은 dressFoe() 가 성 번호로 표본(다이애나)을 만든다.
+// 상대 데이터가 없는 동안은 dressFoe() 가 성 번호로 검사 대장의 표본을 만든다.
 // 몬스터의 반격(beginEnemyTurn)은 쓰지 않는다. 세이브하지 않는다.
 //==========================================================================
 namespace Siege {
+long long playerCannonDamage=1,foeCannonDamage=1;
+bool defenderPartyVisible[3]={};
 Run foe;
 Stats foeStats;
 OBJECT foeHero;
@@ -34,6 +36,9 @@ int foeCostumeLevels[GearCount]={};
 //phase: 0 내 차례 · 1 상대 턴 · 2 승리 · 3 상대 시작 뽑기 · 4 내 시작 뽑기 대기
 int phase=0;
 bool swapped=false;      //true 면 run 이 상대의 런이다
+Block parkedReelSymbols[2][3];
+bool parkedReelKnown[2]={false,false};
+Box friendlyReelDrawn={0,0,0,0};
 int timer=0,turnNo=0,aiSpins=3,spinsDone=0;
 bool actedThisTurn=false;   //이번 턴에 하단 버튼을 한 번 눌렀는가 (하트 하나 = 한 번)
 long long foeDamage=0;
@@ -65,24 +70,30 @@ void drawCastleGauges(const Layout& l){
 enum Step{Idle,Pulling,Spinning,Dragging,Pressing,Attacking};
 Step step=Idle;
 ChoiceKind selectedAction=ChoiceSpin;
-// Finish a vulnerable target first; otherwise mix growth with the stronger attack.
-ChoiceKind chooseAction(long long attack,long long shell,long long hp,long long guard,bool canAttack,bool canSpin,unsigned roll){
-    const long long cannonDamage=std::max(0LL,shell-guard/2);
-    const long long attackDamage=canAttack?std::max(0LL,attack-guard):0;
-    if(cannonDamage>=hp&&hp>0)return ChoiceCannon;
-    if(attackDamage>=hp&&hp>0)return ChoiceAttack;
-    if(canSpin&&roll<45)return ChoiceSpin;
-    if(!canAttack)return ChoiceCannon;
-    const bool cannonStronger=cannonDamage>=attackDamage;
-    return roll%100<(cannonStronger?75u:25u)?ChoiceCannon:ChoiceAttack;
+SiegeOpponent::Mind mind;
+float thinkRemaining=0;
+int pressFrames=18,dragDuration=44,mergesThisTurn=0,mergeBudget=4;
+bool dragTray=false,dragDiscard=false;
+void think(){thinkRemaining=mind.between(280,820)/1000.f;}
+ChoiceKind chooseAction(){
+    const auto decision=SiegeOpponent::decide(run,stats,cannonShell(),foe.preview(foeStats),mind);
+    if(review){char out[180];snprintf(out,sizeof(out),"OBS opponent decision turn=%d style=%d action=%d reason=%s",turnNo,(int)mind.style,(int)decision.action,decision.reason);reviewTrace(out);}
+    return decision.action==SiegeOpponent::Grow?ChoiceSpin:decision.action==SiegeOpponent::Cannon?ChoiceCannon:ChoiceAttack;
 }
 //끌기 연출
 int dragFrom=-1,dragTx=0,dragTy=0,dragFrame=0;
 float dragX0=0,dragY0=0,dragX1=0,dragY1=0;
 //손
 bool handVisible=false;float handX=0,handY=0;
+SiegeTurnPresentation::State presentation;
+bool endingTurn=false;long long pendingEndDamage=0;
+SiegeTurnPresentation::Plan panelPlan(){
+ const auto b=PortraitGame::battle(DX,DY,std::max(1,refRows),run.shape.width);
+ const int arena=b.boardTop+(int)(54*b.scale);
+ return SiegeTurnPresentation::plan(DX,DY,run.shape.width,std::max(1,refRows),b.cell,b.boardTop,arena,b.slotWidth,b.slotHeight);
+}
 float boardArrival=-1.f;
-void beginBoardArrival(){if(boardArrival<0)boardArrival=MergeCastleTransition::CoverEnd;}
+void beginBoardArrival(){if(boardArrival<0)boardArrival=MergeCastleTransition::Duration;}
 bool boardArriving(){return boardArrival>=0&&boardArrival<MergeCastleTransition::Duration;}
 bool expanded=false;
 Box panelBox={0,0,0,0};
@@ -91,44 +102,52 @@ bool blocked(){return phase!=0;}
 
 //---- 두 런을 맞바꾼다 ----
 void swapSides(){
+    const int outgoing=swapped?1:0;
+    parkedReelKnown[outgoing]=hasReelSymbols;
+    std::copy(reelSymbols,reelSymbols+3,parkedReelSymbols[outgoing]);
     std::swap(run,foe);std::swap(hero,foeHero);std::swap(stats,foeStats);
     std::swap_ranges(costumeLevels,costumeLevels+GearCount,foeCostumeLevels);
     swapped=!swapped;
     gearTableOverride=swapped?foeGear:nullptr;
     hero.dirX=hero.dirF=swapped?LEFT:RIGHT;foeHero.dirX=foeHero.dirF=swapped?RIGHT:LEFT;
     updateHeroCostume(false);
-    rememberReelSymbols();
+    const int incoming=swapped?1:0;
+    if(parkedReelKnown[incoming]){std::copy(parkedReelSymbols[incoming],parkedReelSymbols[incoming]+3,reelSymbols);hasReelSymbols=true;}
+    else rememberReelSymbols();
     heroHealthDisplay=MergeCombat::AnimatedValue();heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);
     enemyHealthDisplay=MergeCombat::AnimatedValue();enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
     picked=finger=-1;
 }
 //---- 성주 다이애나 (표본) ----
 //
-//성 번호에 맞춰 장비를 만들어 입힌다. 총은 번호가 35까지라 성마다 3씩,
+//성 번호에 맞춰 장비를 만들어 입힌다. 무기는 번호가 35까지라 성마다 2씩,
 //나머지 부위는 8까지라 둘에 하나씩 오른다. 단은 성 번호의 두 배 + 10.
 void dressFoe(){
-    //몸은 cmf 가 고른다(requestHeroAction 과 같다). type 만 바꾸면 로빈 몸에 총을 든다.
-    foeHero=hero;foeHero.type=foeHero.cmf=DIANA;
-    if(cmfLoaded[DIANA]!=DIANA)CmfRead(DIANA,DIANA);
+    //양쪽 모두 검사 대장과 해금된 두 합류 히어로를 사용한다.
+    foeHero=hero;foeHero.type=foeHero.cmf=ROBIN;
+    if(cmfLoaded[ROBIN]!=ROBIN)CmfRead(ROBIN,ROBIN);
     static const int slots[GearCount]={EQUIP_WEAPON,EQUIP_ARMOR,EQUIP_BOOTS,EQUIP_HELM,EQUIP_GLOVE,EQUIP_PANTS};
     static const int types[GearCount]={ITEM_SWORD,ITEM_ARMOR,ITEM_GREAVES,ITEM_HELM,ITEM_GUNTLET,ITEM_KILT};
     const int lv=10+castle*2,grade=castle>=6?GRADE_RARE:GRADE_NORMAL;
     for(int g=0;g<GearCount;++g){
-        const int type=types[g]+1;
-        //총 번호는 성마다 2씩(10성 = 20번). 30번대 총은 그림이 사람보다 커서 표본으로 맞지 않다.
+        const int type=types[g]+ROBIN;
+        //표본 외형은 성 단계에 따라 오르고 실제 전력은 아래의 대칭 표본을 쓴다.
         const int detail=g==0?std::min(34,castle*2+2):std::min(7,castle/2+2);
         for(int l=0;l<MaxLevel;++l)
             MakeItem(&foeEquipment[g][l],type,lv,grade,MergeTrees::GearDetail(Sword+g,detail,l+1),0);
-        //성주도 맨몸으로 시작해 판의 블록대로 입는다(updateHeroCostume). 수치는 끼고 있는 총 기준.
+        //성주도 맨몸으로 시작해 판의 블록대로 입는다(updateHeroCostume).
         std::memset(&foeHero.equip[slots[g]],0,sizeof(ITEM));foeHero.equip[slots[g]].type=EMPTY;foeHero.equipImg[slots[g]]=0;
     }
-    //표본 상대의 수치는 나와 같다. 총 그림만 성 단계를 따른다.
+    //표본 상대의 수치는 나와 같다. 장비 그림만 성 단계를 따른다.
     foeStats=stats;
     for(int g=0;g<GearCount;++g)foeCostumeLevels[g]=0;
 }
 void reset(){
+    parkedReelKnown[0]=parkedReelKnown[1]=false;friendlyReelDrawn={0,0,0,0};
     foe=Run();phase=0;swapped=false;timer=turnNo=spinsDone=0;foeDamage=0;step=Idle;actedThisTurn=false;
     dragFrom=-1;dragFrame=0;handVisible=expanded=false;boardArrival=-1.f;
+    presentation.reset();endingTurn=false;pendingEndDamage=0;
+    mind.begin(1);thinkRemaining=0;mergesThisTurn=0;dragTray=dragDiscard=false;
 }
 //한 런의 방어막: 기본 방어 + 판 위 갑옷 블록 몫. 맞는 쪽이 턴 시작 때 치는 쪽의
 //run.enemyGuard 로 건너간다(step 이 피해를 여기서 먼저 깎는다).
@@ -139,8 +158,10 @@ long long guardOf(const Run& r,const Stats& st){
 }
 void begin(){
     siegeActive=false;siegeHullStage=-1;
+    SetPlayerHero(ROBIN); // Equipment inspection never selects the combat captain.
     MergeRouletteBegin(false);
     if(!active)return;
+    playerCannonDamage=foeCannonDamage=cannonShell(); // Freeze both practice profiles at entry.
     run.field=FieldBattle::State();   //공성전은 성 대 성이다. 거리 눈금을 쓰지 않는다.
     reset();
     //상대 성은 내 성과 같은 단계다. 더 센 성이면 포 배율 차이로 첫 상대 턴에 판이 끝난다.
@@ -156,8 +177,14 @@ void begin(){
     foe.stage=castle;foe.setBattleShape(castle,ProgressionGridLevel());   //두 판의 칸 수와 모양이 같다
     refRows=std::max(run.shape.height,foe.shape.height);
     foe.start(pool,treeWeights);
+    mind.begin(foe.rng^0x9E3779B9u);
     //리뷰: 상대의 첫 차례에 끌어 합치기가 반드시 나오게 같은 블록을 하나 더 놓는다.
     if(review&&!foe.board.empty()){foe.tray.push_back(foe.board.front());foe.autoPlace(0);}
+    // The opponent's intro draws these exact opening cards. Seed its parked
+    // reel before the first swap, rather than reconstructing anonymous role
+    // symbols after the player's intro has already finished.
+    parkedReelKnown[1]=foe.board.size()>=3;
+    if(parkedReelKnown[1])std::copy(foe.board.begin(),foe.board.begin()+3,parkedReelSymbols[1]);
     //양쪽 성 체력은 같다 - 시작 판의 공격(둘 중 센 쪽)에서 뽑아 공격이 여러 번 오간다.
     //히어로의 실제 체력을 쓰면 판 하나의 공격이 체력의 수십 배라 첫 턴에 끝난다.
     //기본 방어는 그 공격의 1/5. 판 위 갑옷 블록 몫은 guardOf 가 따로 더한다.
@@ -166,8 +193,9 @@ void begin(){
     //성 몫은 눈금 전투의 성문처럼 방어 시설이 키운다.
     const long long hit=std::max(std::max(1LL,(long long)stats.weapon*Run::HeroGearPct/100),
         std::max((long long)run.preview(stats),(long long)foe.preview(foeStats)));
-    const long long heroPart=hit*BalancePacing::SiegeHeroHitBudget,castlePart=heroPart*(100+CastleTeamBonus(2))/100;
-    const long long pool=heroPart+castlePart,foeArmor=hit/BalancePacing::SiegeGuardDivisor;
+    const auto vitals=SiegeVitals::mirrored(hit,std::max(playerCannonDamage,foeCannonDamage),CastleTeamBonus(2));
+    const long long heroPart=vitals.hero,castlePart=vitals.castle;
+    const long long pool=vitals.total(),foeArmor=vitals.guard;
     heroMax=heroPart;castleMax=castlePart;
     foeStats.heroHealth=pool;foeStats.heroArmor=foeArmor;
     stats.heroHealth=pool;stats.heroArmor=foeArmor;
@@ -182,10 +210,40 @@ void begin(){
 }
 //---- 상대의 손 ----
 bool findMerge(int& from,int& tx,int& ty){
+    int best=-1000000;bool found=false;
     for(int i=0;i<(int)run.board.size();++i)for(int j=0;j<(int)run.board.size();++j){
         if(i==j||!run.mergeable(run.board[j],run.board[i]))continue;
-        Run trial=run;trial.roster=&roster;
-        if(trial.place(false,i,run.board[j].x,run.board[j].y)){from=i;tx=run.board[j].x;ty=run.board[j].y;return true;}
+        // A covered target can pass mergedPreview while place() hits a
+        // different topmost card. Quote the exact move the hand will execute.
+        Run trial=run;
+        if(!trial.place(false,i,run.board[j].x,run.board[j].y,false)||trial.mergeSeq==run.mergeSeq)continue;
+        const auto& b=run.board[i];
+        const bool defense=DefensiveGear(b.family);
+        int score=b.level*12+(b.family==Sword?28:0)+(b.family<Roles?20:0);
+        if(defense)score+=run.lives*3<run.maxLives?55:15;
+        if(mind.style==SiegeOpponent::Builder)score+=b.level*4;
+        if(score>best){best=score;from=i;tx=run.board[j].x;ty=run.board[j].y;found=true;}
+    }
+    return found;
+}
+void beginDrag(int from,bool tray,int tx,int ty,bool discard=false){
+    const auto l=layout();dragFrom=from;dragTray=tray;dragDiscard=discard;dragTx=tx;dragTy=ty;dragFrame=0;dragDuration=mind.between(32,52);
+    const auto& b=tray?run.tray[from]:run.board[from];
+    const Box a=tray?slotWindow(l.slot,std::min(2,from)):blockBox(b,l);
+    Block target=b;target.x=tx;target.y=ty;const Box dest=discard?rouletteTrash(l):blockBox(target,l);
+    dragX0=a.x+a.w*.5f;dragY0=a.y-a.h*.5f;dragX1=dest.x+dest.w*.5f;dragY1=dest.y-dest.h*.5f;
+    timer=0;step=Dragging;
+}
+bool arrangePending(){
+    if(!run.boardResolved()){int from,tx,ty;if(findMerge(from,tx,ty)){beginDrag(from,false,tx,ty);return true;}}
+    for(int i=0;i<(int)run.board.size();++i)if(!run.fits(run.board[i],i)){
+        for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x){Block b=run.board[i];b.x=x;b.y=y;if(run.fits(b,i)){beginDrag(i,false,x,y);return true;}}
+        beginDrag(i,false,0,0,true);return true;
+    }
+    if(!run.tray.empty()){
+        for(int j=0;j<(int)run.board.size();++j){Run trial=run;if(trial.place(true,0,run.board[j].x,run.board[j].y,false)&&trial.mergeSeq!=run.mergeSeq){beginDrag(0,true,run.board[j].x,run.board[j].y);return true;}}
+        for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x){Block b=run.tray[0];b.x=x;b.y=y;if(run.fits(b)){beginDrag(0,true,x,y);return true;}}
+        beginDrag(0,true,0,0,true);return true;
     }
     return false;
 }
@@ -199,8 +257,9 @@ void refillTurnEnergy(){run.battleEnergy=Run::BattleEnergyMax;heartDisplay=run.b
 void startFoeTurn(){
     foe.lives=run.enemyHp;   //상대 성 체력을 상대 런에도 맞춰 둔다
     const long long myGuard=guardOf(run,stats);
-    swapSides();phase=1;step=Idle;actedThisTurn=false;timer=0;run.spins=std::max(1,run.spins);
-    expanded=false;
+    swapSides();phase=1;step=Idle;actedThisTurn=false;timer=0;
+    expanded=false;presentation.begin(panelPlan().compact);endingTurn=false;
+    mergesThisTurn=0;mergeBudget=mind.between(2,5);think();
     refillTurnEnergy();
     run.enemyGuard=run.enemyGuardMax=myGuard;   //이제 치는 쪽은 상대, 맞는 쪽은 나
     message="";messageTime=0;showTurn(false);
@@ -224,6 +283,10 @@ void afterMySpin(){
     startFoeTurn();
 }
 //---- 공격이 끝났다(tick 의 finish 뒤). 누구 공격인지는 swapped 가 안다 ----
+void requestEndFoeTurn(long long damage){
+    pendingEndDamage=damage;endingTurn=true;handVisible=false;presentation.leave();
+    if(presentation.stage==SiegeTurnPresentation::Hidden){endingTurn=false;endFoeTurn(damage);}
+}
 void afterAttack(bool killed){
     if(!swapped){
         foe.lives=run.enemyHp;
@@ -232,10 +295,16 @@ void afterAttack(bool killed){
         return;
     }
     spinsDone=0;
-    endFoeTurn(run.damageDone);
+    requestEndFoeTurn(run.damageDone);
 }
 //---- 매 프레임. 틱을 막지 않는다(릴·착지·공격은 틱이 돌린다) ----
 bool advance(float dt){
+    presentation.advance(dt);
+    if(endingTurn){
+        if(presentation.stage==SiegeTurnPresentation::Hidden){endingTurn=false;endFoeTurn(pendingEndDamage);}
+        return true;
+    }
+    if(phase==1&&(presentation.arriving()||presentation.stage==SiegeTurnPresentation::Clearing))return true;
     if(boardArrival>=0)boardArrival=std::min(MergeCastleTransition::Duration,boardArrival+dt);
     if(swapped)beginBoardArrival();
     if(phase==1&&boardArriving())return true;
@@ -247,56 +316,67 @@ bool advance(float dt){
     switch(step){
     case Idle:{
         if(spinFlying()||animation>0||run.attacking)return false;
+        thinkRemaining-=std::min(.1f,std::max(0.f,dt));if(thinkRemaining>0)return false;
+        if(arrangePending())return false;
         int from,tx,ty;
-        //사람처럼: 먼저 합칠 수 있는 것을 다 합치고(공짜), 하단 버튼을 한 번 누르고, 턴을 넘긴다.
-        if(findMerge(from,tx,ty)){
-            dragFrom=from;dragTx=tx;dragTy=ty;dragFrame=0;
-            const Box a=blockBox(run.board[from],l);
-            dragX0=a.x+a.w*.5f;dragY0=a.y-a.h*.5f;
-            Block target=run.board[from];target.x=tx;target.y=ty;
-            const Box b=blockBox(target,l);
-            dragX1=b.x+b.w*.5f;dragY1=b.y-b.h*.5f;
-            step=Dragging;
+        //처치 기회를 먼저 보고, 제한된 합성 판단 뒤 버튼 행동 한 번으로 턴을 넘긴다.
+        const bool finish=SiegeOpponent::forecast(run,stats,cannonShell(),false).lethal||SiegeOpponent::forecast(run,stats,cannonShell(),true).lethal;
+        if(!finish&&mergesThisTurn<mergeBudget&&findMerge(from,tx,ty)){
+            beginDrag(from,false,tx,ty);++mergesThisTurn;
         }
-        else if(actedThisTurn){endFoeTurn(0);}
+        else if(actedThisTurn){requestEndFoeTurn(0);}
         else {
-            selectedAction=chooseAction(run.preview(stats),cannonShell(),run.enemyHp,run.enemyGuard,
-                !run.board.empty()&&run.boardResolved(),run.canSpin(),run.random(100));
-            if(review&&turnNo==1&&run.canSpin())selectedAction=ChoiceSpin;   //리뷰: 상대의 첫 차례는 돌리기
-            handTo(selectedAction==ChoiceSpin?l.spin:selectedAction==ChoiceCannon?l.cannon:l.attack);
-            timer=0;step=selectedAction==ChoiceSpin?Pulling:Pressing;
+            selectedAction=chooseAction();
+            if(review&&getenv("CS_MERGE_SIEGE_REVIEW")&&!getenv("CS_FOE_PENDING_REVIEW")&&!getenv("CS_FOE_OVERLAP_MERGE_REVIEW")&&turnNo==1&&run.canSpin())selectedAction=ChoiceSpin;   //일반 장면 리뷰만 첫 돌리기를 고정한다
+            handTo(selectedAction==ChoiceSpin?l.lever:selectedAction==ChoiceCannon?l.cannon:l.attack);
+            pressFrames=mind.between(12,26);timer=0;step=selectedAction==ChoiceSpin?Pulling:Pressing;
         }
         return false;}
     case Pulling:
-        if(timer>=18){
+        if(timer>=pressFrames){
             run.spin();rememberReelSymbols();gearStartAngle=gearAngle;animation=REEL_SPIN_FRAMES;
+            mind.remember(SiegeOpponent::Grow);run.spendBattleEnergy();
+            if(review){char out[128];snprintf(out,sizeof(out),"OBS opponent executed turn=%d action=grow energy=%d",turnNo,run.battleEnergy);reviewTrace(out);}
             ++spinsDone;actedThisTurn=true;handVisible=false;step=Spinning;
         }
         return false;
     case Spinning:
         if(animation>0||spinFlying())return false;
-        //자리가 없어 착지 못 한 결과는 상대도 어쩔 수 없다 - 버린다.
-        if(!run.tray.empty()){run.tray.clear();}
-        step=Idle;return false;
+        //남은 결과는 다음 판단에서 실제 이동/합성/한 장 폐기로 처리한다.
+        step=Idle;think();return false;
     case Dragging:{
         ++dragFrame;
-        const float t=std::min(1.f,dragFrame/36.f),e=1.f-std::pow(1.f-t,3.f);
+        const float t=std::min(1.f,dragFrame/(dragDuration-8.f)),e=1.f-std::pow(1.f-t,3.f);
         pointerX=dragX0+(dragX1-dragX0)*e;pointerY=dragY0+(dragY1-dragY0)*e;
         handVisible=true;handX=pointerX;handY=pointerY;
         if(dragFrame<8){picked=-1;return false;}              //집기 전 잠깐
-        picked=dragFrom;pickedTray=false;pickCellX=pickCellY=0;
-        if(dragFrame>=44){
+        picked=dragFrom;pickedTray=dragTray;pickCellX=pickCellY=0;
+        if(dragFrame>=dragDuration){
             picked=-1;
-            if(run.place(false,dragFrom,dragTx,dragTy))observeDeckMerge();
-            dragFrom=-1;handVisible=false;step=Idle;
+            const int before=run.mergeSeq;
+            if(dragDiscard){
+                const auto& source=dragTray?run.tray:run.board;
+                if(dragFrom>=0&&dragFrom<(int)source.size()){
+                    const Block discarded=source[dragFrom];
+                    if(run.discard(dragTray,dragFrom)){
+                        beginDiscardFeedback(discarded,pointerX,pointerY);
+                        if(review)reviewTrace("OBS opponent visibly discards one blocked card");
+                    }
+                }
+            }
+            else if(run.place(dragTray,dragFrom,dragTx,dragTy,false)&&run.mergeSeq!=before)observeDeckMerge();
+            dragFrom=-1;handVisible=false;step=Idle;think();
         }
         return false;}
     case Pressing:
-        if(timer>=18){
-            handVisible=false;
+        if(timer>=pressFrames){
+            handVisible=false;presentation.attack();
+            if(!presentation.attackReady())return true;
             const bool fired=selectedAction==ChoiceCannon?run.fireCannon(stats,cannonShell()):run.attack(stats);
-            if(fired){actedThisTurn=true;action=CombatAction();enemyTurn=EnemyTurn();animation=1;message="";messageTime=0;step=Attacking;}
-            else endFoeTurn(0);
+            if(fired){run.spendBattleEnergy();mind.remember(selectedAction==ChoiceCannon?SiegeOpponent::Cannon:SiegeOpponent::Attack);
+                if(review){char out[128];snprintf(out,sizeof(out),"OBS opponent executed turn=%d action=%s energy=%d",turnNo,selectedAction==ChoiceCannon?"cannon":"attack",run.battleEnergy);reviewTrace(out);}
+                actedThisTurn=true;action=CombatAction();enemyTurn=EnemyTurn();animation=1;message="";messageTime=0;step=Attacking;}
+            else requestEndFoeTurn(0);
         }
         return false;
     case Attacking:
@@ -305,12 +385,8 @@ bool advance(float dt){
     return false;
 }
 //상대 판 터치: 작은 판을 누르면 펼치고, 펼친 상태에서는 아무 데나 누르면 닫는다.
-bool tapPanel(float x,float y){
-    if(topBoardPanel())return false;   //붙박이 판은 늘 보이니 펼칠 것이 없다
-    if(expanded){expanded=false;return true;}
-    if(panelBox.has(x,y)){expanded=true;boardArrival=MergeCastleTransition::CoverEnd;return true;}
-    return false;
-}
+bool tapPanel(float x,float y){(void)x;(void)y;return false;}
+
 //---- 그리기 ----
 //몬스터 자리의 사람. 평소엔 성주, 맞바꾼 동안엔 내 히어로가 여기 선다.
 //
@@ -319,13 +395,14 @@ void drawGuardCrew(int ex,int ey,float z,int dir){
     const float s=DX/640.f;
     std::vector<int> crew;for(const auto& b:foe.board)if(b.family<Roles&&b.crew>=0&&b.crew<64)crew.push_back(b.crew);
     const int n=(int)crew.size(),behind=dir==RIGHT?-1:1;if(!n)return;
-    const float gap=MergeCombat::DeckGap*s,room=(behind<0?ex-30*s:DX-30*s-ex)-gap;
+    const float partySpace=(IsGetHero(MAXX)?128:IsGetHero(DIANA)?64:0)*s;
+    const float gap=MergeCombat::DeckGap*s,room=(behind<0?ex-30*s:DX-30*s-ex)-gap-partySpace;
     const float step=n>1?std::min(gap,std::max(0.f,room)/(n-1)):gap;
     for(int k=n-1;k>=0;--k){
         const int npc=crewData[crew[k]*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
         if(cmf<0||cmf>=MAXCMF)continue;
         if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
-        const int x=ex+behind*(int)(gap+k*step),idle=crewIdleMotion(crew[k],ticks/6+k*3);
+        const int x=ex+behind*(int)(partySpace+gap+k*step),idle=crewIdleMotion(crew[k],ticks/6+k*3);
         drawDeckShadow(cmf,x,ey,z);
         DrawCmfDetail(cmf,idle>=0?idle:crewPos[npc*5],x,ey,dir,z,0,false);
     }
@@ -340,8 +417,22 @@ void drawFoe(const Layout& l,int ex,int ey){
     const int motion=heroNeutralMotion(foeHero,2),direction=swapped?RIGHT:LEFT;
     drawGuardCrew(ex,ey,z,direction);
     const bool defenderMine=swapped,fallen=down(defenderMine);
+    std::fill(defenderPartyVisible,defenderPartyVisible+3,false);
+    if(sideHp(defenderMine)>0){
+        for(int h=2;h>=1;--h)if(IsGetHero(h)){
+            OBJECT member=foeHero;member.type=member.cmf=h;
+            std::memcpy(member.equip,robin.charData[h].equip,sizeof(member.equip));
+            for(int e=0;e<TOTALEQUIP;++e)member.equipImg[e]=member.equip[e].type==EMPTY?0:member.equip[e].detail+1;
+            if(cmfLoaded[h]!=h)CmfRead(h,h);
+            const int x=ex+(direction==RIGHT?-1:1)*(int)(64*h*s);
+            const int idle=GetHeroLoopMotion(h,HEROLOOP_NEUTRAL,ticks/6);
+            DrawPlayer(&member,idle>=0?idle:0,x,ey,direction,z,0,false,true);
+            defenderPartyVisible[h]=true;
+        }
+    }
     if(!fallen){
         DrawPlayer(&foeHero,motion,ex,ey,direction,z,0,false,true);
+        defenderPartyVisible[ROBIN]=true;
         const auto body=heroTorsoPoint(foeHero,motion,ex,ey,direction,z);
         enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;
     }else{
@@ -374,48 +465,44 @@ void drawBoardAt(const Run& r,int bx,int by,int cell){
     }
     gearTableOverride=keep;
 }
-void drawFoeBoard(const Layout& l){
-    const float s=l.scale;
-    if(topBoardPanel()){
-        //긴 화면: 위는 늘 상대의 판, 아래는 늘 내 판이다. 치는 쪽의 판은 본 그리기(l.board)가
-        //그 자리에 그리고, 여기서는 위의 틀·이름과 쉬는 쪽의 판을 그린다.
-        const int cell=l.cell;   //아래 판과 같은 칸 크기
-        const int bw=cell*foe.shape.width,bh=cell*foe.shape.height;
-        const int bx=(DX-bw)/2,top=topPanelTop();
-        panelBox={bx-(int)(8*s),top+(int)(8*s),bw+(int)(16*s),bh+(int)(58*s)};
-        SetAlpha(28);panel(panelBox,0x1E2433,0x61718C);SetAlpha(32);
-        const Run& theirs=swapped?run:foe;const Stats& power=swapped?stats:foeStats;
-        char text[96];std::snprintf(text,sizeof(text),"상대의 판 · 예상 피해 %lld",(long long)theirs.preview(power));
-        boxLabel(text,bx+bw/2,top-bh-(int)(14*s),panelBox.w-(int)(16*s),0xFFE6C0);   //상대 차례의 판 테두리 아래
-        if(!swapped){drawBoardAt(foe,bx,top,cell);return;}
-        //상대 차례: 아래에는 내 판(foe 변수에 든 쪽)이 그대로 남는다.
-        const int mine=PortraitGame::battle(DX,DY,foe.shape.height,foe.shape.width).boardBottom+bh;
-        portraitSkin(0,{bx-(int)(8*s),mine+(int)(8*s),bw+(int)(16*s),bh+(int)(16*s)});
-        drawBoardAt(foe,bx,mine,cell);
-        return;
+void drawIdleSideReel(const Box& box,bool enemy){
+    const bool wasEnemy=drawingEnemyReel,wasFriendly=drawingFriendlyReel;
+    drawingEnemyReel=enemy;drawingFriendlyReel=!enemy;drawSlotFrame(box);
+    const ITEM* keep=gearTableOverride;gearTableOverride=enemy?foeGear:nullptr;
+    const int side=enemy?1:0;
+    for(int i=0;i<3;++i){const Box window=slotWindow(box,i);SetSectionClip(window.x,window.y,window.w,window.h,false);
+        const Block b=parkedReelKnown[side]?parkedReelSymbols[side][i]:foe.tray.empty()?(i<(int)foe.board.size()?foe.board[i]:Block()):foe.tray[std::min(i,(int)foe.tray.size()-1)];
+        if(b.family>=0)icon(b.family,window,1.f,true,b.level,b.crew,0,&b);UnSectionClip(false);
     }
-    //낮은 화면: 아래 판과 같은 크기의 판은 설 자리가 없고, 줄여 놓으면 사람과 수치 칸을 가린다.
-    //단추 하나만 두고 누르면 같은 크기로 펼친다. 상대 턴에는 아래 판이 상대의 것이라 단추가 없다
-    //(내 판은 내 차례에 늘 아래에 보인다).
-    if(swapped){panelBox={0,0,0,0};expanded=false;return;}
-    panelBox={DX-(int)(184*s),DY-(int)(58*s),(int)(170*s),(int)(46*s)};
-    UiButtonStyle style;style.fill=RaisedButton::Red;
-    DrawUiButton(panelBox.x,panelBox.y,panelBox.w,panelBox.h,u8"\uC0C1\uB300 \uD310 \uBCF4\uAE30",0,false,true,style);
+    gearTableOverride=keep;slotRim(box);drawingEnemyReel=wasEnemy;drawingFriendlyReel=wasFriendly;
 }
-//펼친 판: 내 판 위에 같은 칸 크기로. 내 블록이 그려진 뒤에 불러야 덮인다(MergeRouletteDraw 끝).
-void drawExpanded(const Layout& l){
-    if(!expanded||topBoardPanel())return;
-    const float s=l.scale;
-    const int big=l.cell,gw=big*foe.shape.width,gh=big*foe.shape.height;
-    const int gx=(DX-gw)/2,gy=std::max(l.board.y-(l.board.h-gh)/2,l.slot.y+(int)(60*s)+gh);
-    SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(32);   //뒤를 어둡게 눌러 펼친 판만 보이게 한다
-    const int pw=std::max(gw+(int)(20*s),(int)(440*s));
-    panel({(DX-pw)/2,gy+(int)(44*s),pw,gh+(int)(94*s)},0x1E2433,0xFFC966);
-    char text[96];std::snprintf(text,sizeof(text),"%s · %d칸 · 예상 피해 %lld",swapped?"내 판":"상대의 판",foe.shape.width*foe.shape.height,(long long)foe.preview(swapped?stats:foeStats));
-    boxLabel(text,DX/2,gy-gh-(int)(10*s),pw-(int)(24*s),0xFFE6C0);
-    drawBoardAt(foe,gx,gy,big);
-    label("터치하면 닫힙니다",DX/2,gy+(int)(34*s),.46f,0xC9D3E8);
+void drawFriendlyReel(){
+    if(!swapped)return;
+    const auto own=PortraitGame::battle(DX,DY,foe.shape.height,foe.shape.width);
+    const Box reel={(DX-own.slotWidth)/2,own.slotTop,own.slotWidth,own.slotHeight};
+    drawIdleSideReel(reel,false);friendlyReelDrawn=reel;
 }
+void drawFoeBoard(const Layout& l){
+    friendlyReelDrawn={0,0,0,0};
+    panelBox={0,0,0,0};expanded=false;
+    const auto p=panelPlan();
+    if(!swapped){
+        if(p.compact)return;
+        const Box reel={(int)p.reel.x,(int)p.reel.y,(int)p.reel.w,(int)p.reel.h};
+        drawIdleSideReel(reel,true);
+        portraitSkin(0,{(int)p.board.x-8,(int)p.board.y+8,(int)p.board.w+16,(int)p.board.h+16});
+        drawBoardAt(foe,(int)p.board.x,(int)p.board.y,l.cell);return;
+    }
+    {
+        const auto own=PortraitGame::battle(DX,DY,foe.shape.height,foe.shape.width);
+        // Keep the player's stopped reel and formation in their own position.
+        // The opponent board is drawn afterward and covers the friendly board
+        // only while physically using that same lower position for combat.
+        const int bw=l.cell*foe.shape.width,bh=l.cell*foe.shape.height,bx=(DX-bw)/2,top=own.boardTop;
+        portraitSkin(0,{bx-8,top+8,bw+16,bh+16});drawBoardAt(foe,bx,top,l.cell);
+    }
+}
+void drawExpanded(const Layout& l){(void)l;}
 //---- 차례 알림 ----
 //
 //머리글과 상태 줄은 두지 않는다(전장이 좁아진다). 차례가 바뀔 때만 큰 글자가 빠르게 지나간다.
@@ -466,4 +553,15 @@ void drawHand(const Layout& l){
     if(!handVisible)return;
     DrawHandAtTarget((int)handX,(int)handY,ticks/4,1.3f*l.scale);
 }
+}
+
+// The gameplay, flight origins and drag planner all consume this same pose.
+bool topBoardPanel(){return !Siege::panelPlan().compact;}
+void siegeOpponentLayout(Layout& l){
+ const auto p=Siege::panelPlan();
+ const auto reel=Siege::phase==3?p.reel:Siege::presentation.reel(p,DY);
+ const auto board=Siege::phase==3?p.board:Siege::presentation.board(p,DY);
+ l.slot={(int)std::lround(reel.x),(int)std::lround(reel.y),(int)reel.w,(int)reel.h};
+ l.board={(int)std::lround(board.x),(int)std::lround(board.y),(int)board.w,(int)board.h};
+ l.lever=originalSlotCogBox(l.slot,1);
 }

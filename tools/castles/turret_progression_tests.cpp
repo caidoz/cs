@@ -25,7 +25,7 @@ int main(){
   for(int shot=-1;shot<s.shots;++shot){const auto port=CastleTurrets::Muzzle(c,shot);assert(port.x>0&&port.x<=1&&port.y>=0&&port.y<=1);}
   for(int grade=0;grade<=5;++grade){
    TurretAttack::Sequence sequence;sequence.begin(c,grade);int contacts[12]={},n=0;
-   if(sequence.type==TurretAttack::Laser){for(int i=0;i<3;++i)contacts[n++]=sequence.release+sequence.flight+i*5;}
+   if(sequence.type==TurretAttack::Laser){for(int i=0;i<3;++i)contacts[n++]=sequence.release+sequence.flight+i*TurretEnergy::look(c).gap;}
    else for(int i=0;i<sequence.count;++i)contacts[n++]=sequence.launch(i)+sequence.flight;
    assert(contacts[n-1]==sequence.impact()&&sequence.end()>contacts[n-1]);
    long long delivered=0;int hits=0;
@@ -44,6 +44,6 @@ int main(){
  assert(CastleTurrets::Of(1).kind==TurretAttack::Shell&&CastleTurrets::Of(2).kind==TurretAttack::Shell);
  assert(CastleTurrets::Of(6).shots==3&&CastleTurrets::Of(10).shots==4&&CastleTurrets::Of(15).shots==2);
  assert(CastleTurrets::Of(18).shots==4&&CastleTurrets::Of(18).kind==TurretAttack::Composite);
- assert(CannonTurnPercent(0)==200&&CannonTurnPercent(5)==850&&sizeof(Progress)==108);
+ assert(CannonTurnPercent(0)==MERGE_STARTER_CANNON_PCT&&CannonTurnPercent(5)==850&&sizeof(Progress)==108);
  std::puts("PASS 19 names, increasing sizes/relative sizes, 114 upgrade timelines, exact volley totals and no power loss on growth");
 }

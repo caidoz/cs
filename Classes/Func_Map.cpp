@@ -2619,6 +2619,9 @@ void SetNpc(OBJECT *pObj)
 void SetRoom_Demo(void)
 {
 	int i;
+	const auto prerequisiteSeen = [](int index) {
+		return index >= 0 && index < TOTALDEMO && robin.demoSeen[index];
+	};
 
 	for (i = 0, movie.dCount = 0; i < TOTALDEMO; i++) {
 		//만약 현재 방이
@@ -2629,7 +2632,7 @@ void SetRoom_Demo(void)
 				switch (demoData[i * DDLEN + 1]) {
 				case TRIGGER_ALWAYS_ROOM:
 				case TRIGGER_ROOM:
-					if (robin.demoSeen[demoData[i * DDLEN + 2]] == true && robin.demoSeen[demoData[i * DDLEN + 3]] == true) {
+					if (prerequisiteSeen(demoData[i * DDLEN + 2]) && prerequisiteSeen(demoData[i * DDLEN + 3])) {
 						movie.movies[movie.dCount] = i;
 						movie.dCount++;
 					}
@@ -2637,7 +2640,7 @@ void SetRoom_Demo(void)
 					//case TRIGGER_TALK:
 					//case TRIGGER_PLACE:
 				default:
-					if (robin.demoSeen[demoData[i * DDLEN + 3]] == true || demoData[i * DDLEN + 3] == null) {
+					if (demoData[i * DDLEN + 3] == null || prerequisiteSeen(demoData[i * DDLEN + 3])) {
 						movie.movies[movie.dCount] = i;
 						movie.dCount++;
 					}

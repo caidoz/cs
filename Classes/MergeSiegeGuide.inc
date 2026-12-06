@@ -5,6 +5,10 @@
 namespace SiegeGuide {
 ModeGuide::Session session;
 enum {Pages=5};
+bool blocking(){
+    return siegeActive&&Siege::phase==0&&!Siege::swapped&&CastleModeGuideAllowed()&&
+        (session.running()||!CastleTutorialHintSeen(CastleTutorial::HintSiege));
+}
 bool ready(){
     return siegeActive&&Siege::phase==0&&!Siege::swapped&&!run.lost&&!run.attacking&&animation==0&&picked<0&&!quitPromptOpen&&
         Siege::bannerAge>=Siege::BannerEnd&&!entering()&&!introActive()&&!spinFlying()&&!deckArriving()&&!automaticMerge.active();
@@ -27,11 +31,11 @@ void draw(){
         lit[0]=sidePlates(l,true);lit[1]=sidePlates(l,false);count=2;
         title=u8"공성전";text=u8"경쟁 요새와 번갈아 행동합니다.\n성문을 무너뜨리면 공성전 승리입니다.";break;
     case 1:
-        lit[0]=Siege::panelBox;title=u8"상대 판";
-        text=topBoardPanel()?u8"붉은 판이 상대의 판입니다.\n상대는 그곳에서 행동합니다.":u8"「상대 판 보기」를 누르시면\n상대의 판을 확인하실 수 있습니다.";break;
-    case 2:   //내 차례의 단추는 공격과 룰렛 둘이다(대포 단추는 없다).
-        lit[0]={l.attack.x,l.attack.y,l.spin.x+l.spin.w-l.attack.x,l.attack.h};
-        title=u8"내 차례";text=u8"한 행동이 한 턴입니다.\n룰렛이나 공격을 선택하십시오.";break;
+        lit[0]=topBoardPanel()?Box{(int)Siege::panelPlan().board.x,(int)Siege::panelPlan().board.y,(int)Siege::panelPlan().board.w,(int)Siege::panelPlan().board.h}:sidePlates(l,false);title=u8"상대 판";
+        text=u8"상대는 위쪽 붉은 룰렛에서\n바로 아래 붉은 판으로 카드를 보냅니다.";break;
+    case 2:
+        lit[0]={l.cannon.x,l.cannon.y,l.spin.x+l.spin.w-l.cannon.x,l.cannon.h};
+        title=u8"내 차례";text=u8"한 행동이 한 턴입니다.\n룰렛·공격·포격을 선택하십시오.";break;
     case 3:
         lit[0]=l.board;title=u8"합성";text=u8"합성에는 턴을 쓰지 않습니다.\n합성 후 행동을 선택하십시오.";break;
     default:
@@ -40,7 +44,9 @@ void draw(){
     session.draw(lit,count,title,text,true);
 }
 bool touch(int phase,int id,float x,float y){
-    if(!siegeActive||!session.running()||!ready())return false;
+    if(!blocking())return false;
+    if(!ready())return true;
+    session.begin(CastleTutorial::HintSiege,Pages);
     return session.touch(phase,id,x,y,true);
 }
 }

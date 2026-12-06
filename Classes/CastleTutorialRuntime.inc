@@ -83,9 +83,6 @@ void main(){
 
 // Floating portrait and centered dialogue; only actions have button surfaces.
 static void Speech(const char* text,int x,int top,int w,int h,int color,float size){
- const int edge=Max(1,(int)(2*DX/640.f));
- for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)
-  DrawUiTextBox(text,x+dx*edge,top+dy*edge,w,h,0x080B12,size);
  DrawUiTextBox(text,x,top,w,h,color,size);
 }
 static int HandFrame(float age){return (int)(age*8.f);}
@@ -177,7 +174,8 @@ void CastleTutorialLoadSaved(int version,int step,int hints){
 //새 게임·리뷰 픽스처: 지금 형식의 단계 하나를 넣는다(-1 은 아직 정하지 않음).
 void CastleTutorialLoad(int step){CastleTutorialLoadSaved(CastleTutorial::Version,step,0);}
 void CastleTutorialNewGame(){robin.railStory=1;robin.railStoryGear=0;robin.railStoryRoomLevel=0;gCastleTutorialStep=CastleTutorial::Welcome;gCastleTutorialHints=0;robin.demoSeen[DEMO_TUTORIAL_END]=true;}
-bool CastleTutorialLive(){return !CastleGuide::DisabledReview()&&gCastleTutorialStep>=0;}
+bool CastleTutorialEnabled(){return !CastleGuide::DisabledReview()&&gCastleTutorialStep>=0;}
+bool CastleTutorialLive(){return CastleTutorialEnabled()&&gCastleTutorialStep<CastleTutorial::Done;}
 bool CastleTutorialHintSeen(int bit){return (gCastleTutorialHints&bit)!=0;}
 void CastleTutorialHintMark(int bit){if(gCastleTutorialHints&bit)return;gCastleTutorialHints|=bit;SaveGame();}
 void CastleTutorialEvent(int event){

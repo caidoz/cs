@@ -39,6 +39,32 @@ import android.view.View;
 import android.view.WindowInsets;
 
 public class AppActivity extends Cocos2dxActivity {
+    public static boolean notificationsAllowed(){return instance!=null&&LocalReminders.allowed(instance);}
+    public static void requestNotificationPermission(){
+        final AppActivity a=instance;if(a!=null&&Build.VERSION.SDK_INT>=33)a.runOnUiThread(()->{
+            if(a.liveActivity()&&!LocalReminders.allowed(a))a.requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS},501);
+        });
+    }
+    public static void openNotificationSettings(){
+        final AppActivity a=instance;if(a!=null)a.runOnUiThread(()->{
+            android.content.Intent i=new android.content.Intent(Build.VERSION.SDK_INT>=26?android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS:android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            if(Build.VERSION.SDK_INT>=26)i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE,a.getPackageName());
+            else i.setData(android.net.Uri.parse("package:"+a.getPackageName()));
+            a.startActivity(i);
+        });
+    }
+    public static void scheduleGameReminder(String title,String body,int seconds,int id){final AppActivity a=instance;if(a!=null)LocalReminders.schedule(a,title,body,seconds,id);}
+    public static void cancelGameReminders(){final AppActivity a=instance;if(a!=null)LocalReminders.cancel(a);}
+	private static native void nativeSocialAuthReturn(String url);
+	@Override protected void onNewIntent(android.content.Intent intent) {
+		super.onNewIntent(intent);
+		if (intent == null || intent.getData() == null) return;
+		android.net.Uri uri = intent.getData();
+		if ("castlesurvivor".equals(uri.getScheme()) && "auth".equals(uri.getHost()) && "/complete".equals(uri.getPath())) {
+			final String url = uri.toString();
+			runOnGLThread(() -> nativeSocialAuthReturn(url));
+		}
+	}
 	private static AppActivity instance;
 	private static int safeInsetTopPx;
 	private static int safeInsetBottomPx;

@@ -594,15 +594,6 @@
       "rgba_sha256": "15d8cbf21fd552aa769031644914777e9510ad672f00c13b35111cd69f487b1d",
       "original_sha256": "69ab4aaf992b7b515f145fe19236761e298aa8544224ecddefe01315ab63b2ec",
       "encoded_sha256": "2abefbe70d38f808af5cf4723315c7cf788842cc463fb9d890ddcfe1e5d884a1"
-    },
-    {
-      "source": "asset_library/production/runtime-cb2a8fe0d68a95ddf5f618d2593b7ca56a86fa313f4215025fe2f76e1bba0d2a.webp",
-      "target": "res/roulette-mimic-discard-v1.png",
-      "original_source": "asset_library/reference/Resources/res/roulette/mimic-discard-v1.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "990f55c9cb6e89f5cbc14e69cac05ce919ccaf2c048df1d5d629d7989f9d330d",
-      "original_sha256": "69c107b68d1f8e221a71a44f68c9cb463072ada4492c05331a354151f7eff089",
-      "encoded_sha256": "65c1f5185c509c571629dab64fb07368ab202892335a9d495159622de4e7fc06"
     }
   ]
 }

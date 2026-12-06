@@ -82,7 +82,7 @@ struct FieldTurnFx {
     long long hero=0,blocked=0,castleMelee=0,castleSiege=0,castleShown=-1;
     std::vector<int> melee,siege,summon;
 } fieldFx;
-extern bool pendingPass;   //아래 endSpinTurn 앞에서 정의
+extern bool& pendingPass;   //아래 endSpinTurn 앞에서 정의, 저장된 회전 턴과 동일한 상태
 void portraitShortAmount(char* out,size_t size,long long value);
 void portraitStat(const Box& b,int kind,long long value,long long maximum,bool enemy);
 bool fieldAiming=false;

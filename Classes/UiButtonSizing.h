@@ -14,6 +14,7 @@ constexpr int PriceHeight=40,StandardHeight=48,PrimaryHeight=64;
 constexpr int LobbyUtilityHeight=52; // User-authored +4px utility row exception.
 constexpr int PriceMaxWidth=200,CurrencyIcon=30,ActionIcon=36,PrimaryIcon=44;
 constexpr int ToolEdge=40,CloseEdge=44,CloseMark=28,TitleHeight=24,TitleGap=8;
+constexpr int ShortcutHeight=96;
 constexpr int CompactFont=18,StandardFont=22,PrimaryFont=28;
 constexpr int PriceNumberFont=30,RewardNumberFont=28;
 constexpr int InkOutline=2,NavCaption=24,NavIdleIcon=60,NavSelectedIcon=64;

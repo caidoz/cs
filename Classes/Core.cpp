@@ -8,6 +8,8 @@
 
 
 #include "cocos2d.h"
+#include "Mailbox.h"
+#include "SocialAuth.h"
 #include "NativeInterface.h"
 #include "ui/CocosGUI.h"
 #include <iostream>
@@ -86,6 +88,9 @@ using namespace rapidjson;
 
 
 
+// Shared nickname layout keeps large text readable in preview and native editing.
+#include "NicknameUi.inc"
+
 Scene* Core::createScene()
 {
 	int i;
@@ -112,10 +117,13 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
 	auto touchPoint = touch->getLocation();
+	if(SocialAuth::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
+	if(Mailbox::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
+	if(NicknameUi::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (RailStoryTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (MergeRouletteTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (GameDetailTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
-	if (EquipDetailStatsTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
+	if (EquipmentSalvageTouch(0,touch->getID(),touchPoint.x,touchPoint.y)||EquipDetailStatsTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
  if(CastleMenuTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
  if(EquipmentMenuV2Touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	//log("onTouchBegan id = %d, x = %f, y = %f", touch->getID(), touchPoint.x, touchPoint.y);
@@ -179,6 +187,9 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 void Core::onTouchMoved(Touch* touch, Event* unused_event)
 {
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(1,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=touch->getLocation();if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(Mailbox::touch(1,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(NicknameUi::touch(1,touch->getID(),p.x,p.y))return;}
 	int i;
 	rapidSwipe = false;
 
@@ -187,7 +198,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 	if (MergeRouletteTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailOverlayOpen()) return;
-	if (EquipDetailStatsTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
+	if (EquipmentSalvageTouch(1,touch->getID(),touchPoint.x,touchPoint.y)||EquipDetailStatsTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
  if(CastleMenuTouch(1,touch->getID(),touchPoint.x,touchPoint.y))return;
  if(EquipmentMenuV2Touch(1,touch->getID(),touchPoint.x,touchPoint.y))return;
 
@@ -443,11 +454,14 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 {
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=touch->getLocation();if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(NicknameUi::touch(3,touch->getID(),p.x,p.y))return;}
 	auto touchPoint = touch->getLocation();
 	if (RailStoryTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
-	if (EquipDetailStatsTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
+	if (EquipmentSalvageTouch(3,touch->getID(),touchPoint.x,touchPoint.y)||EquipDetailStatsTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
  if(CastleMenuTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
  if(EquipmentMenuV2Touch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	rapidSwipe = false;
@@ -537,9 +551,12 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 void Core::onTouchEnded(Touch* touch, Event *unused_event)
 {
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=touch->getLocation();if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(NicknameUi::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(RailStoryTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=touch->getLocation();if(EquipmentSalvageTouch(2,touch->getID(),p.x,p.y)||GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
  {auto p=touch->getLocation();if(CastleMenuTouch(2,touch->getID(),p.x,p.y))return;}
  {auto p=touch->getLocation();if(EquipmentMenuV2Touch(2,touch->getID(),p.x,p.y))return;}
 	rapidSwipe = false;
@@ -869,17 +886,6 @@ bool Core::init()
 
 	UnSectionClip(false);
 
-	fontImage = new CCImage();
-	fontImage->initWithImageFile("res/f.png");
-	fontImageWidth = fontImage->getWidth();
-	fontImageHeight = fontImage->getHeight();
-	fontImageDataLen = fontImage->getDataLen();
-
-	fontImageData = new unsigned char[fontImage->getDataLen() * 4];
-	fontImageData = fontImage->getData();
-
-	fontImage->retain();
-
 	LoadImg(LOGO_IMG);
 	LoadTexture(LOGO_IMG);
 
@@ -1165,6 +1171,12 @@ void Core::Run(float delta) {
 
 	if (netBootStarted)
 		NetUpdate();
+	SocialAuth::tick();
+	if(drawHandle==MD_TITLE&&SocialAuth::busy())netBooted=false;
+	Mailbox::tick();
+	static bool maintenanceDuringBoot=false;
+	if(!netBooted&&Mailbox::maintenance())maintenanceDuringBoot=true;
+	if(maintenanceDuringBoot&&!Mailbox::maintenance()){maintenanceDuringBoot=false;netBooted=false;NetBootstrapBegin();}
 
 	HeapProbe("통신 뒤");
 
@@ -1193,7 +1205,7 @@ void Core::Run(float delta) {
 			//서버가 준 값이 robin에 이미 들어가 있다. 나머지를 세운다.
 			LoadGameAfterNet();
 		}
-		else if (LoadFile(SAVEFILE, saveMem, sizeof(ROBINDATA))) {
+		else if (!SocialAuth::session&&LoadFile(SAVEFILE, saveMem, sizeof(ROBINDATA))) {
 			//서버에는 없는데 예전 save.dat이 있다. 한 번만 옮겨 담는다.
 			//다음 저장부터는 서버(=새 형식)로만 나간다. save.dat은 그대로
 			//남겨두므로 문제가 생기면 되돌릴 수 있다.
@@ -1204,13 +1216,48 @@ void Core::Run(float delta) {
 		}
 		else {
 			NewGame();
+			if(SocialAuth::session){NetMarkDirty();NetFlush();}
 		}
 		}
 	}
 
+#ifdef GAMEDEBUG
+ if(getenv("CS_QA_MAINTENANCE_BOOT")&&Mailbox::maintenance()){
+  static bool observed=false;
+  const char* account=getenv("CS_QA_ACCOUNT_PATH");
+  const char* maintenancePath=getenv("CS_CASTLE_REVIEW_PATH");
+  if(!observed&&account&&maintenancePath&&std::string(account).find("/output/reward-restart/")!=std::string::npos){
+   for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==1900000805){
+    observed=true;
+    CastleReviewTrace(touchIndex==1&&Mailbox::modal()?"PASS real maintenance bootstrap exposes only retry and blocks gameplay":"FAIL maintenance bootstrap exposes gameplay");
+    cocos2d::Touch pointer;pointer.setTouchInfo(982,touchRect[i][0]+touchRect[i][2]/2,DY-touchRect[i][1]+touchRect[i][3]/2);
+    onTouchBegan(&pointer,nullptr);onTouchEnded(&pointer,nullptr);
+    cocos2d::utils::captureScreen([](bool ok,const std::string&){const char* path=getenv("CS_CASTLE_REVIEW_PATH");if(path){std::ofstream f(std::string(path)+"maintenance-observed.txt");f<<(ok?"1":"0");}CastleReviewTrace(ok?"PASS maintenance bootstrap capture":"FAIL maintenance bootstrap capture");},std::string(maintenancePath)+"maintenance-boot.png");
+    break;
+   }
+  }
+ }
+ if(getenv("CS_QA_NET_POINTER_BOOT")){
+  static int bootReviewFrames=0;++bootReviewFrames;
+  if(bootReviewFrames%120==0)CCLOG("QA transport boot draw=%d menu=%d pending=%d busy=%d targets=%d running=%d refresh=%d entrance=%.2f boot=%d disabled=%d",drawHandle,curMenu,NetLoginChoicePending(),TitleLoginBusy(),touchIndex,running,mustRefresh,titleEntranceClock,netBooted,touchDisable);
+  if(bootReviewFrames==240&&drawHandle==MD_TITLE&&!netBooted)if(const char* path=getenv("CS_CASTLE_REVIEW_PATH"))cocos2d::utils::captureScreen([](bool,const std::string&){},std::string(path)+"transport-title.png");
+ }
+ if(getenv("CS_QA_NET_POINTER_BOOT")&&drawHandle==MD_TITLE&&NetLoginChoicePending()&&!TitleLoginBusy()){
+  const char* account=getenv("CS_QA_ACCOUNT_PATH");
+  if(account&&(std::string(account).find("/output/reward-restart/")!=std::string::npos||std::string(account).find("/output/rail-story/")!=std::string::npos)){
+   for(int target=touchIndex-1;target>=0;--target)if(touchRect[target][4]==TOUCH_FUNC_TITLE_LOGIN_GUEST){
+    static int attempts=0;if(attempts++<3)CCLOG("QA guest Core input disabled=%d key=%d target=%d",touchDisable,keyHandle,touchRect[target][4]);
+    cocos2d::Touch pointer;pointer.setTouchInfo(981,touchRect[target][0]+touchRect[target][2]/2,DY-touchRect[target][1]+touchRect[target][3]/2);
+    onTouchBegan(&pointer,nullptr);onTouchEnded(&pointer,nullptr);break;
+   }
+  }
+ }
+#endif
 	TitleLoginStep(netBooted);
     UpdateGameBgm();
 	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();CastleConstructionUpdate();}
+	// Opt-in QA drives real release dispatch and checks the deferred popup stack.
+	if(netBooted)NicknameUi::qaStep(this);
 	//결제를 한 칸 굴린다. 스토어 답을 받고, 못 보낸 영수증을 다시 보낸다.
 	//
 	//부팅 뒤에 둔다. 그 전에는 토큰이 없어서 보내봐야 거절당하고, 무엇보다
@@ -1218,7 +1265,7 @@ void Core::Run(float delta) {
 	//그 전에 도착하면 빈 판을 덮게 된다.
 	if (netBooted)
 		IapUpdate();
-	if ((netBooted||(getenv("CS_CASTLE_INTERIOR_PARTS_REVIEW")&&drawHandle!=MD_LOGO)) && !getenv("CS_QUIET_CARD_REVIEW") && !getenv("CS_CURRENT_CANNON_ICON_REVIEW") && !getenv("CS_COMPACT_EQUIPMENT_REVIEW") && !getenv("CS_HERO_ALLIES_AUDIT")) CastleMenuReviewStep();
+	if (!getenv("CS_SOCIAL_REVIEW") && !getenv("CS_MAILBOX_REVIEW") && (netBooted||(getenv("CS_CASTLE_INTERIOR_PARTS_REVIEW")&&drawHandle!=MD_LOGO)) && !getenv("CS_QUIET_CARD_REVIEW") && !getenv("CS_CURRENT_CANNON_ICON_REVIEW") && !getenv("CS_COMPACT_EQUIPMENT_REVIEW") && !getenv("CS_HERO_ALLIES_AUDIT")) CastleMenuReviewStep();
 
 
 	//콘텐츠 갱신을 한 칸 굴린다. 네트워크는 HttpClient 가 자기 실에서 하므로
@@ -1263,10 +1310,11 @@ void Core::Run(float delta) {
 					curScene->removeChild(fontLabel[i]);
 				}
 			}
+			BeginFontLabelFrame();
 			curFontLabelCnt = 0;
 			memset(&curFontLabelArr, 0, sizeof(curFontLabelArr));
 			memset(&sameFontLabelCur, 0, sizeof(sameFontLabelCur));
-			// Label slots are append-only until ResetLabel(), just like sprites.
+			// Label history is bounded at frame boundaries; current-frame slots stay stable.
 
 			if (!screenBuffer) {
 				for (i = 0; i < curTextLabelCnt; i++) {
@@ -1305,10 +1353,10 @@ void Core::Run(float delta) {
 		//밀린 뗌은 다음 누름 때 KeyCore() 첫 줄이 그냥 버려버린다(is_key_released = false).
 		//그래서 연타하면 탭이 통째로 사라져 대사가 안 넘어가고 튜토리얼이 멈춰 보였다.
 		//뗌과 누름은 서로 다른 사건이므로 한 프레임에 둘 다 처리해도 된다.
-		if (is_release_finished == false && is_key_released == true && scDir == SCROLL_NOTHING)
+		if (!Mailbox::modal() && !SocialAuth::modal() && is_release_finished == false && is_key_released == true && scDir == SCROLL_NOTHING)
 			ReleaseCore();
 
-		if (isTouchKey == TOUCH_DRAG || (is_press_finished == false && is_key_pressed == true)) {
+		if (!Mailbox::modal() && !SocialAuth::modal() && (isTouchKey == TOUCH_DRAG || (is_press_finished == false && is_key_pressed == true))) {
 
 			KeyCore();
 
@@ -1320,10 +1368,12 @@ void Core::Run(float delta) {
 			}
 		}
 
+		if(!Mailbox::modal()&&!SocialAuth::modal()){
 		RefreshQuestTime();
         CastleRepairUpdate();
 		RefreshHeartTime();
 		if (!MergeRouletteActive()) RefreshEnemyTime();
+		}
 
 		bool drawThisFrame = (running == true);
 		if(TitleLoginBusy())drawThisFrame=true;
@@ -1638,6 +1688,15 @@ void PaintClet(int x, int y, int w, int h)
 		CastleMenuReviewStep();
 		return;
 	}
+	if(getenv("CS_MAILBOX_REVIEW")&&(drawHandle==MD_TITLE||netBooted)){Mailbox::review(0);return;}
+	if(getenv("CS_SOCIAL_REVIEW")&&(drawHandle==MD_TITLE||netBooted)){SocialAuth::review(0);return;}
+	// Render inside the normal screen-buffer/pool lifecycle. Simulation and
+	// economic settlement resume after the modal closes, using real timestamps.
+	if(NicknameUi::reviewing()&&NicknameUi::active()){NicknameUi::draw();return;}
+	if(Mailbox::maintenance()&&drawHandle!=MD_LOGO){Mailbox::draw();return;}
+	if(SocialAuth::modal()&&drawHandle!=MD_LOGO){SocialAuth::draw();return;}
+	if(Mailbox::modal()&&drawHandle!=MD_LOGO){Mailbox::draw();return;}
+	if(NicknameUi::active()){NicknameUi::draw();return;}
 	if(TitleLoginBusy())mustRefresh=true;
 	if (mustRefresh == true) {
 		if (isScreenShot == false) {
@@ -2238,7 +2297,9 @@ void PaintClet(int x, int y, int w, int h)
 	//SHOPINFO 팝업이 스택에 남아 있는데, 이를 여기서 그리면 GachaDraw가
 	//등록한 카드 터치 영역을 ResetRectPoint로 모두 지워버린다.
 	//스택 자체는 보존해 가챠 종료 뒤 원래 상점으로 자연스럽게 돌아간다.
-	if (popUpCnt > 0 && drawHandle != MD_GACHA) {
+	// AlertDraw already paints its background and then owns the foreground and
+	// input. Repainting the saved equipment/shop popup here hides the alert.
+	if (popUpCnt > 0 && drawHandle != MD_GACHA && drawHandle != MD_ALERT) {
 		const int topPopupType = popUp[popUpCnt - 1].type;
 		// These are persistent lobby sections, not modal dialogs. LobbyDraw has
 		// already rendered them inside the area above BOTTOMMENUHEIGHT and then

@@ -136,7 +136,7 @@ void drawPortraitLobby(const Layout& l){
  Box pvp=lobbyPvp(l);
  UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"공성전";siege.textZoom=.65f;siege.iconSize=64;
  siege.primary.paint=[](int x,int top,int n,int){const int alpha=m_lgrpAlpha,p=std::max(1,n/32);SetAlpha(alpha*22/32);for(int k=0;k<10;++k){const float a=k*.6283185f+ticks*.018f;const int r=(int)(n*.46f);MemRect(x+n/2+(int)(std::cos(a)*r)-p,top-n/2+(int)(std::sin(a)*r)+p,2*p,2*p,k%3?0x58B7D9:0xC6F4FF);}SetAlpha(alpha);const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
- DrawUiActionButton(pvp.x,pvp.y,pvp.w,std::max(pvp.h,(int)(90*s)),siege);
+ DrawUiActionButton(pvp.x,pvp.y,pvp.w,pvp.h,siege);
  if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}
  uiSceneMotionY=0;
  // MergeRouletteTouch owns the PVP hit box.
@@ -144,7 +144,7 @@ void drawPortraitLobby(const Layout& l){
 
 void drawPortraitTopbar(){
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
- portraitSkin(4,{(int)(12*s),top,(int)(548*s),h});
+ portraitSkin(4,{(int)(12*s),top,(int)(496*s),h});
  // No social-photo payload is supplied by the current guest login adapter.
  MemRect((int)(20*s),top-(int)(6*s),(int)(44*s),(int)(44*s),0x293A48);
  UiAction::Icon profile;profile.paint=[](int x,int y,int n,int){
@@ -158,19 +158,18 @@ void drawPortraitTopbar(){
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
  settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
  DrawUiActionButton((int)(572*s),top,(int)(56*s),h,settings);
- const int glyphs[3]={6,7,3},left[3]={184,344,450},width[3]={112,58,98};
+ Mailbox::drawHeader((int)(520*s),top-(int)(8*s),(int)(40*s));
+ const int glyphs[3]={6,7,3},left[3]={184,344,448},width[3]={112,58,60};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
  for(int i=0;i<3;++i){
   const Box b=portraitTopbarGlyph(i);UiAction::Icon art;art.tag=glyphs[i];
   art.paint=[](int x,int top,int n,int tag){portraitGlyph(tag,{x,top,n,n});};
   DrawUiOutlinedIcon(art,b.x,b.y,b.w);
   if(i==2)std::snprintf(n,sizeof(n),"%lld/%d",values[i],GetInitHeart());
-  else if(values[i]>=1000000)std::snprintf(n,sizeof(n),"%.1fM",values[i]/1000000.);
-  else if(i==1&&values[i]>=10000)std::snprintf(n,sizeof(n),"%.0fK",values[i]/1000.);
-  else std::snprintf(n,sizeof(n),"%lld",values[i]);
+  else std::snprintf(n,sizeof(n),"%s",UiAction::Sizing::amount(values[i]).c_str());
   DrawUiOutlinedText(n,(int)(left[i]*s),top,(int)(width[i]*s),h,24);
  }
- const int xs[4]={12,144,302,406},ws[4]={128,156,100,154};
+ const int xs[4]={12,144,302,406},ws[4]={128,156,100,102};
  const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
  for(int i=0;i<4;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
 }

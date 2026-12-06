@@ -12,7 +12,8 @@ for height in (850,1408):
     out.mkdir(parents=True,exist_ok=True)
     trace=out/'phases.log'
     trace.write_text('')
-    env=dict(os.environ,CS_CASTLE_COMPARISON_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
+    account=out/('debug-first-construction-'+str(time.time_ns()));account.mkdir()
+    env=dict(os.environ,CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_CASTLE_COMPARISON_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
     startup=subprocess.STARTUPINFO()
     startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow=0

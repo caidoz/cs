@@ -210,14 +210,32 @@ static bool IapSaveJournal(void)
 		return false;
 	}
 
-	fflush(fp);
-	fclose(fp);
+	const bool flushed = fflush(fp) == 0;
+	const bool closed = fclose(fp) == 0;
+	if (!flushed || !closed) {
+		remove(tmp.c_str());
+		return false;
+	}
 
-#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
-	remove(dst.c_str());
+#ifdef GAMEDEBUG
+	// Explicit crash boundary in an isolated QA account, never a normal store path.
+	if (getenv("CS_QA_IAP_PUBLISH_BOUNDARY") && sPendingCnt == 1 &&
+		dst.find("/output/reward-restart/") != std::string::npos &&
+		dst.find("/account-") != std::string::npos) {
+		FILE* marker = fopen(IapPath("iap-publish-boundary.txt").c_str(), "wb");
+		if (marker) { fputs("1", marker); fclose(marker); }
+		return false;
+	}
 #endif
 
-	if (rename(tmp.c_str(), dst.c_str()) != 0) {
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32)
+	// Never unlink the live receipt ledger before publishing its replacement.
+	const bool published = MoveFileExA(tmp.c_str(), dst.c_str(),
+		MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+#else
+	const bool published = rename(tmp.c_str(), dst.c_str()) == 0;
+#endif
+	if (!published) {
 		remove(tmp.c_str());
 		CCLOG("Iap: 장부 rename 실패");
 		return false;

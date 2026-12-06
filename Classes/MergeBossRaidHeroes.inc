@@ -52,6 +52,7 @@ void setupHeroes(){
     for(int h=0;h<BossShop::Heroes;++h){
         HeroActor& a=actors[h];
         a=HeroActor();
+        if(!(shop.heroMask&(1<<h)))continue;
         a.body=hero;
         if(h!=std::max(0,std::min(2,(int)hero.type))){
             a.body.type=a.body.cmf=h;
@@ -62,7 +63,7 @@ void setupHeroes(){
         a.caster=a.body;
     }
     applyHeroGear();
-    for(int h=0;h<BossShop::Heroes&&h<(int)state.party.size();++h)recordHero(h);
+    for(int h=0;h<BossShop::Heroes&&h<(int)state.party.size();++h)if(shop.heroMask&(1<<h))recordHero(h);
 }
 //날아간 총알·부메랑. 기록의 자리를 이 히어로의 자리로 옮겨 그린다.
 void drawHeroShots(int h){

@@ -3,8 +3,10 @@
 #include "../../Classes/SeasonPass.h"
 #include "../../Classes/DailySupplyModel.h"
 #include "../../Classes/Config/IapConfig.h"
+#include "../../Classes/Config/ShopConfig.h"
 #include <cassert>
 #include <cstdio>
+#include <cstring>
 int main(){
  using namespace Progression;
  {
@@ -65,6 +67,16 @@ int main(){
  assert(fits({10,20,30},90,0,0,100)&&!fits({11,0,0},90,0,0,100));
  assert(adCap(0)==3&&adCap(1)==3&&adCap(2)==1);
  assert(heroReward(0).gems*4==1500&&heroReward(0).gold*4==30000);
- assert(IapPlannedKrwPrice(IAP_GRID_32)[0]=='3');
- std::puts("PASS progression: monthly calendar/leap/rollover/migration/replay, independent grids, KST reset, 120 free/premium claims, retroactive unlock, ad nonce/completion/replay, capacity, hero totals and cash price");
+ assert(std::strcmp(IapPlannedKrwPrice(IAP_GRID_32),u8"19,900원")==0);
+ { // Diamond energy refill: price/amount ladder, insufficient gems, cap, no partial charge.
+  assert(ShopEnergy::Amount(0)==5&&ShopEnergy::Price(0)==10&&ShopEnergy::Amount(2)==20&&ShopEnergy::Price(2)==36);
+  assert(ShopEnergy::Amount(3)==0&&ShopEnergy::Price(-1)==0);
+  for(int tier=1;tier<ShopEnergy::Tiers;++tier)assert(ShopEnergy::Price(tier)*ShopEnergy::Amount(tier-1)<ShopEnergy::Price(tier-1)*ShopEnergy::Amount(tier)); // volume discount
+  long long gems=100,energy=10;assert(ShopEnergy::Buy(1,gems,energy,40)&&gems==81&&energy==20);
+  gems=9;energy=0;assert(!ShopEnergy::Buy(0,gems,energy,40)&&gems==9&&energy==0); // not enough diamonds
+  gems=100;energy=36;assert(!ShopEnergy::Buy(0,gems,energy,40)&&gems==100&&energy==36); // would exceed cap
+  gems=100;energy=35;assert(ShopEnergy::Buy(0,gems,energy,40)&&energy==40&&gems==90); // exactly full is allowed
+  gems=100;energy=45;assert(!ShopEnergy::Buy(0,gems,energy,40)); // already above cap
+ }
+ std::puts("PASS progression: monthly calendar/leap/rollover/migration/replay, independent grids, KST reset, 120 free/premium claims, retroactive unlock, ad nonce/completion/replay, capacity, hero totals, cash price and diamond energy refill");
 }

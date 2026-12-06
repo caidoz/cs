@@ -47,7 +47,8 @@ static bool CastleEconomyRepairReview(const char* path){
  if(tick==45){CastleMenuCommand(1900000224);before=robin.gold;}
  if(tick==60){
   const int cost=CastleRepair::price(robin.castleRepair,CastleRepair::Turret,5);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
-  const auto gold=robin.gold,deadline=robin.castleRepair.until[CastleRepair::Turret];CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
+  const auto gold=robin.gold;
+  const auto deadline=robin.castleRepair.until[CastleRepair::Turret];CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
   bool ok=gold==before-cost&&robin.gold==gold&&deadline>MC_knlCurrentTimeStamp()&&!CastleStartRepair(0);
   CastleReceiveInvasion(102,false);ok=ok&&robin.castleRepair.until[CastleRepair::Turret]==deadline;
   CastleReviewTrace(ok?"PASS paid repair timer no double charge no attack reset":"FAIL repair start");

@@ -7,6 +7,7 @@
 #include "CoreClass.h"
 #include "Func_Net.h"
 #include "Func_MergeRoulette.h"
+#include "GameNotifications.h"
 #include <cstdlib>
 //#define SDKBOX_ENABLED
 #ifdef SDKBOX_ENABLED
@@ -194,8 +195,9 @@ void AppDelegate::applicationDidEnterBackground() {
 	if (getenv("CS_CASTLE_REVIEW_PATH")) return;
 	//루프를 세우기 전에 남긴다. 세우고 나면 NetUpdate() 가 안 돌아서
 	//쌓인 변경을 내보낼 기회가 없다.
-	MergeRouletteRaidSuspend();   //보스 습격 중이면 지금 상태를 남긴다
+	MergeRouletteSuspend();   //일반전/보스 습격의 현재 실제 상태를 먼저 남긴다
 	NetSuspend();
+	GameNotifications::background();
 
 	Director::getInstance()->stopAnimation();
 
@@ -209,6 +211,7 @@ void AppDelegate::applicationDidEnterBackground() {
 
 // this function will be called when the app is active again
 void AppDelegate::applicationWillEnterForeground() {
+	GameNotifications::cancel();
 
 	Director::getInstance()->startAnimation();
 	

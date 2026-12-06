@@ -1,0 +1,19 @@
+﻿product_id,type,status,title_ko,title_en,description_ko,description_en,price_krw,price_usd_anchor,server_grant,note
+coin_01,consumable,active,다이아 110,110 Diamonds,다이아 110개,110 Diamonds,1100,0.99,coin 110,
+coin_02,consumable,active,다이아 220,220 Diamonds,다이아 220개,220 Diamonds,2200,1.99,coin 220,
+coin_03,consumable,active,다이아 600,600 Diamonds,다이아 600개,600 Diamonds,5500,4.99,coin 600,개당 9.17원
+coin_04,consumable,active,"다이아 2,500","2,500 Diamonds","다이아 2,500개","2,500 Diamonds",22000,19.99,coin 2500,개당 8.8원
+coin_05,consumable,active,"다이아 6,500","6,500 Diamonds","다이아 6,500개","6,500 Diamonds",55000,49.99,coin 6500,개당 8.46원
+coin_06,consumable,active,"다이아 14,000","14,000 Diamonds","다이아 14,000개","14,000 Diamonds",110000,99.99,coin 14000,개당 7.86원
+starter,non-consumable,active,초심자 패키지,Starter Pack,"다이아 2,000개와 하트 300개 (계정당 1회)","2,000 Diamonds and 300 Hearts (once per account)",1100,0.99,coin 2000 + heart 300,지급량이 기준 환율의 약 18배. 출시 전 경제 확인 권장
+pass_adventure,consumable,active,모험 돌파 패스,Adventure Pass,30일 시즌 프리미엄 보상 트랙,Premium reward track for a 30-day season,9900,8.99,adventure 1,시즌 갱신 때 재구매
+pass_collection,consumable,active,동료 수집 패스,Companion Collection Pass,30일 시즌 프리미엄 보상 트랙,Premium reward track for a 30-day season,14900,12.99,collection 1,시즌 갱신 때 재구매
+pass_boss,consumable,active,보스 토벌 패스,Boss Hunt Pass,30일 시즌 프리미엄 보상 트랙,Premium reward track for a 30-day season,19900,17.99,boss 1,시즌 갱신 때 재구매
+growth_robin,non-consumable,active,검사 성장 패키지,Swordsman Growth Pack,검사 레벨 1/10/20/30 달성 보상,"Rewards at Swordsman levels 1, 10, 20 and 30",14900,12.99,robin 1,
+growth_diana,non-consumable,active,거너 성장 패키지,Gunner Growth Pack,거너 레벨 1/10/20/30 달성 보상,"Rewards at Gunner levels 1, 10, 20 and 30",14900,12.99,diana 1,
+growth_maxx,non-consumable,active,부메랑헌터 성장 패키지,Boomerang Hunter Growth Pack,부메랑헌터 레벨 1/10/20/30 달성 보상,"Rewards at Boomerang Hunter levels 1, 10, 20 and 30",14900,12.99,maxx 1,
+grid_32,non-consumable,active,전투 진형 확장 · 32칸,Battle Grid Expansion · 32 Slots,전투 진형을 32칸으로 확장 (앞 3단계 선행),Expands the battle grid to 32 slots (requires the earlier steps),19900,17.99,grid32 1,현금 전용
+coin_07,consumable,hold,"다이아 1,200","1,200 Diamonds","다이아 1,200개","1,200 Diamonds",11000,9.99,coin 1200 (제안),보류: 상점 UI·상품 그림이 6단 고정이라 7번째 단 작업 후 등록
+pass_heart_30,consumable,excluded,하트 패스 30일,Heart Pass (30 days),"30일 동안 하트 상한 +50, 회복 2배",30 days: +50 max hearts and 2x heart regeneration,3300,2.99,pass_heart 30,제외: 신규 판매 차단된 에너지 월정액. 에너지 충전은 현금 상품 없이 다이아 교환(ShopEnergy)으로 제공하므로 스토어 등록 불필요
+pass_growth_30,consumable,excluded,성장 패스 30일,Growth Pass (30 days),30일 동안 전투 골드 +20%,30 days: +20% battle gold,5500,4.99,pass_growth 30,제외: 코드(IapCanPurchase)에서 신규 판매 차단된 성장 월정액. 등록하지 않음
+inven_20,non-consumable,excluded,가방 +20칸,Bag +20 Slots,가방을 20칸 영구 확장,Permanently adds 20 bag slots,3300,2.99,inven 20,제외: 코드(IapCanPurchase)에서 신규 판매 차단. 등록하지 않음

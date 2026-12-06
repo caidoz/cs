@@ -32,7 +32,7 @@ void crewSkillSampleReset(int mode){
  heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
  guardDisplay=MergeCombat::AnimatedValue();guardDisplay.set(run.guard);guardDisplay.advance(1);
  for(const auto& b:run.board)if(b.crew>=0)deckReveal[b.crew].age=MergeCombat::ResidentReveal::Duration;
- updateHeroCostume(false);rememberReelSymbols();crewSampleReady=true;
+ updateHeroCostume(false);resetCastleSorties(true);rememberReelSymbols();crewSampleReady=true;
  char detail[240];std::snprintf(detail,sizeof(detail),"SAMPLE mode=%d buffer=%d recipient=%d cells=%d multiplier=%d baseline=%lld boosted=%lld",mode,crewSampleBuffer,mode==1?-1:61,(int)run.board.size(),crewSampleMultiplier,crewSampleBase,crewSampleBoosted);reviewTrace(detail);
 }
 void crewSkillSampleInitialize(){

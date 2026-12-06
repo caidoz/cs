@@ -22,15 +22,17 @@ UiAction::Surface surface(int command){
   ||command==TOUCH_FUNC_OPTION_BGM||command==TOUCH_FUNC_OPTION_SE||command==TOUCH_FUNC_OPTION_VIBRATION
   ||within(TOUCH_FUNC_OPTION_PUSHALARM_TYPE,TOUCH_FUNC_OPTION_PUSHALARM_TYPE+TOTAL_PUSHALARM)
   ||command==TOUCH_FUNC_EQUIPTAB_MERGE||command==TOUCH_FUNC_SHOP_IAP_CANCEL
-  ||command==TOUCH_FUNC_CASTLE_NEW_CANCEL||command==TOUCH_FUNC_SOCIAL_BACK)return UiAction::Secondary;
+  ||command==TOUCH_FUNC_CASTLE_NEW_CANCEL||command==TOUCH_FUNC_SOCIAL_BACK||command==TOUCH_ALERT_NO)return UiAction::Secondary;
  return UiAction::Raised;
 }
 
-float width(const std::string& text){
+float width(const std::string& source){
+ const std::string text=GameLocalization::render(source.c_str());
  static std::unordered_map<std::string,float> cache;
  const auto found=cache.find(text);if(found!=cache.end())return found->second;
  static cocos2d::Label* measure=nullptr;
  if(!measure){measure=cocos2d::Label::createWithTTF("", "fonts/neodgm.ttf",FONT_HEIGHT+_2X);measure->retain();}
+ auto config=measure->getTTFConfig();const char* selected=GameLocalization::font(text.c_str());if(config.fontFilePath!=selected){config.fontFilePath=selected;measure->setTTFConfig(config);}
  measure->setString(text);const float result=measure->getContentSize().width;
  if(cache.size()>2048)cache.clear();cache[text]=result;return result;
 }
@@ -52,7 +54,7 @@ struct InkMetrics {float topToCenter=0,centerOffsetX=0;};
 InkMetrics ink(const std::string& text){
  static std::unordered_map<std::string,InkMetrics> cache;
  const auto found=cache.find(text);if(found!=cache.end())return found->second;
- auto* label=cocos2d::Label::createWithTTF(text,"fonts/neodgm.ttf",FONT_HEIGHT+_2X);
+ auto* label=cocos2d::Label::createWithTTF(text,GameLocalization::font(text.c_str()),FONT_HEIGHT+_2X);
  const auto size=label->getContentSize();float lo=size.height,hi=0,left=size.width,right=0;int index=0;
  for(const char* p=text.c_str();*p;p+=CharByteLen(p),++index)if(auto* glyph=label->getLetter(index)){
   const auto r=glyph->getBoundingBox();lo=std::min(lo,r.getMinY());hi=std::max(hi,r.getMaxY());left=std::min(left,r.getMinX());right=std::max(right,r.getMaxX());
@@ -62,6 +64,7 @@ InkMetrics ink(const std::string& text){
  if(cache.size()>2048)cache.clear();cache[text]=result;return result;
 }
 std::vector<std::string> lines(const char* text,int width,float zoom){
+ const std::string localized=GameLocalization::render(text);text=localized.c_str();
  std::vector<std::string> result;std::string line;
  if(!text)return result;
  for(const char* p=text;*p;){
@@ -183,6 +186,7 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
 namespace UiControls {
 // Compatibility name only: pixel captions intentionally have no outline/shadow.
 void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color){
+  const std::string localized=GameLocalization::render(value);value=localized.c_str();
   const bool numeric=value&&value[0]&&std::strspn(value,"0123456789,~./%+- ")==std::strlen(value);
   if(numeric)z=std::min(z,std::max(1,pw)/std::max(1.f,UiControls::width(value)));
   auto lines=numeric?std::vector<std::string>{value}:UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
@@ -263,6 +267,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
   else if((button.command>=TOUCH_FUNC_SHOP_BUYBOX1&&button.command<=TOUCH_FUNC_SHOP_BUYBOX6)
    ||(button.command>=TOUCH_FUNC_SHOP_IAP&&button.command<TOUCH_FUNC_SHOP_IAP+TOTALIAPPRODUCT)
    ||(button.command>=TOUCH_FUNC_SHOP_GOLD&&button.command<=TOUCH_FUNC_SHOP_GOLD_END)
+   ||(button.command>=TOUCH_FUNC_SHOP_ENERGY&&button.command<=TOUCH_FUNC_SHOP_ENERGY_END)
    ||n==4||(n>=10&&n<=19))button.fill=RaisedButton::Yellow;
   else if(button.command==TOUCH_FUNC_EQUIPTAB_SELL||button.command==TOUCH_FUNC_BATTLE_ABANDON)button.fill=RaisedButton::Red;
  }

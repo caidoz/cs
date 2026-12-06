@@ -82,7 +82,7 @@ const Words StepWords[Done]={
     {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
     {u8"공격",u8"경비병을 공격해 주십시오.\n판의 블록이 모두 출격합니다."},
-    {u8"번개",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
+    {"resource.battle_energy",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
     {u8"첫 출정 성공",u8"보급대를 제압하셨습니다.\n빼앗은 상자를 열어 주십시오."},
 };
@@ -195,7 +195,7 @@ bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     return false;
 }
 void drawLobbyHints(const Layout& l){
-    if(RailStoryActive()||!CastleTutorialLive()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
+    if(RailStoryActive()||!CastleTutorialEnabled()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
     Box target={0,0,0,0};const char* text="";
     if(!visitHint){
         for(int hint:{HintVault,HintExpedition,HintEquip,HintCastle}){
@@ -220,10 +220,13 @@ void beginBattle(){heldFinger=-1;heldSkip=false;visitHint=0;}
 //사람처럼 누르고 끌어 단계를 지난다. 단계마다 "밝힌 화면을 찍고 → 잠시 뒤 그 조작" 한 번.
 //stop 단계의 화면이 서면(그 조작은 하지 않고) true. Done 에 닿아도 true.
 int reviewShot=-1,reviewActed=-1,reviewWait=0,reviewSeq=0,reviewBaseWave=0;
-inline void tapBox(const Box& b){const float x=b.x+b.w*.5f,y=b.y-b.h*.5f;MergeRouletteTouch(0,777,x,y);MergeRouletteTouch(2,777,x,y);}
+inline void tapBox(const Box& b){const float x=b.x+b.w*.5f,y=b.y-b.h*.5f;Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return;cocos2d::Touch touch;touch.setTouchInfo(777,x,DY-y);core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);}
 inline void dragBox(const Box& a,const Box& b){
     const float x0=a.x+a.w*.5f,y0=a.y-a.h*.5f,x1=b.x+b.w*.5f,y1=b.y-b.h*.5f;
-    MergeRouletteTouch(0,778,x0,y0);MergeRouletteTouch(1,778,(x0+x1)*.5f,(y0+y1)*.5f);MergeRouletteTouch(2,778,x1,y1);
+    Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return;
+    cocos2d::Touch touch;touch.setTouchInfo(778,x0,DY-y0);core->onTouchBegan(&touch,nullptr);
+    touch.setTouchInfo(778,(x0+x1)*.5f,DY-(y0+y1)*.5f);core->onTouchMoved(&touch,nullptr);
+    touch.setTouchInfo(778,x1,DY-y1);core->onTouchEnded(&touch,nullptr);
 }
 //20자·카드 폭 검사. 모든 안내 글을 한 번에 본다.
 bool captionsFit(){

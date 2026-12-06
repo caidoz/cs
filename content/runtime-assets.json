@@ -10042,6 +10042,15 @@
       "encoded_sha256": "9012a44d9ae8d7f71e5ce5433fac9a233a16da9e74e7c894169a21cc85d36112"
     },
     {
+      "source": "asset_library/production/runtime-72104c88a7910ccbcd76792f57a0b2e0915ca517b2f9dd52e06cc92d22e30f60.webp",
+      "target": "res/lobby-nav-classic.png",
+      "original_source": "asset_library/production/lobby-nav-classic.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "9a019df458d9c5804ec981a172bfdea2e6f097b5d3679282d0eefc07575ebb20",
+      "original_sha256": "4df719bd182da86ae6ae2210b086b8ad1bb9ae959e304720ea31036d7e481e03",
+      "encoded_sha256": "7793e64a81823a132b7141864b28fbba1f326939e84a5b5be84e8e06892914f9"
+    },
+    {
       "source": "asset_library/production/runtime-ab68d42faa8ab5ef7928db8e869caea7d58932c7175bf669ab777e3da0557081.webp",
       "target": "res/lobby-package-icons.png",
       "original_source": "asset_library/production/lobby-package-icons.png",
@@ -11599,6 +11608,15 @@
       "encoded_sha256": "beb3245ae4469894b0a5fbbb32c96913a3a4920920d667afd25803f07cca126a"
     },
     {
+      "source": "asset_library/production/runtime-1f4267ed8f2cfaf6c82184ad48ebddee6a57df3d16d568b95d740cd66bced489.webp",
+      "target": "res/roulette-discard-bin.png",
+      "original_source": "asset_library/production/roulette-discard-bin.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "fd319f97417516e7bed1baa2318588b6b97980c8468b32c161299de49a90c3e9",
+      "original_sha256": "cc6391c6bf93aebcf5c12d2272f7c762d7b5a5e7347cbf02fc928aa9a8ec14d0",
+      "encoded_sha256": "31dd346639584b9151aa55c6340872eeaef0c3d293b0670efd02b9e8f0c21d12"
+    },
+    {
       "source": "asset_library/production/runtime-3bfc0421a51b6d36274f46d6f1b66b16def3affe217f0bf26bc351c9b54c5ef6.webp",
       "target": "res/sIcon.png",
       "original_source": "asset_library/reference/Resources/res/sIcon.png",
@@ -12307,6 +12325,22 @@
       "rgba_sha256": "864ceaa1784d345a0402d66d9aaadd1e733125d4d151654ed51dd71ec148bcab",
       "original_sha256": "fca1555618d6728430230a572b99c5e98858bef9089fdc0219925a90abfde05b",
       "encoded_sha256": "6d30ce9947bb135d5038d2de56dd837b86502289dfcfab99369a28897844b7db"
+    },
+    {
+      "source": "content/locales/ui.tsv",
+      "target": "locales/ui.tsv"
+    },
+    {
+      "source": "content/locales/game.tsv",
+      "target": "locales/game.tsv"
+    },
+    {
+      "source": "Resources/fonts/unifont-16.0.01.otf",
+      "target": "fonts/unifont-16.0.01.otf"
+    },
+    {
+      "source": "Resources/fonts/unifont-LICENSE.txt",
+      "target": "fonts/unifont-LICENSE.txt"
     }
   ],
   "max_image_bytes": 209715200

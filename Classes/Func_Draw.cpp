@@ -1,6 +1,7 @@
-#include "Core.h"
+﻿#include "Core.h"
 #include <chrono>
 #include "GameBgm.h"
+#include "SocialAuth.h"
 #include "TitleLobbyMotion.h"
 #include "Data.h"
 #include "Data/CmfData.h"
@@ -6814,51 +6815,11 @@ void GridEnsureSampleLayout(void)
 	GridEnsureTacticScroll();
 }
 
-//---- 성의 대포를 인벤토리에 둔다 ----
-//
-//성 파츠의 대포 칸(parts[성][3], 0~5)을 올리면 그 단계의 포가 인벤토리에
-//있어야 한다. 상점에서 사는 것이 아니라 성이 주는 것이다.
-//
-//성별로 보유한 포를 유지한다. 디버그에서는 열 종류를 모두 지급하고,
-//일반 빌드에서는 선택한 성의 포를 지급한다. 기존 보유 등급은 낮추지 않는다.
-//
-//인벤토리에 64명 동료가 누락되지 않도록 확인하고 지급한다.
+// Legacy ownership adapters must not create rewards on load or preview.
 void CrewGrantEnsure(void)
 {
-	for (int c = 0; c < gTotalCrew; ++c) {
-		if (!LoadoutCrewReal(c))
-			continue;
-		//고유 동료: 주인 히어로를 얻기 전에는 창고에도 주지 않는다. 이미 있는 것은 두고 손보기만 한다.
-		const bool available = MergeCrewAvailable(c);
-
-		int at = -1, empty = -1;
-		for (int i = 0; i < GetMaxInven(); ++i) {
-			if (robin.inven[i].type == ITEM_CREW && robin.inven[i].detail == c) {
-				at = i;
-				break;
-			}
-			if (empty < 0 && robin.inven[i].type == EMPTY)
-				empty = i;
-		}
-
-		if (at >= 0) {
-			ITEM& it = robin.inven[at];
-			if (it.count < 1) it.count = 1;
-			if (it.lv < 1) it.lv = 1;
-			continue;
-		}
-
-		if (empty < 0 || !available)
-			continue;
-
-		ITEM& it = robin.inven[empty];
-		memset(&it, 0, sizeof(it));
-		it.type = ITEM_CREW;
-		it.detail = (unsigned char)c;
-		it.grade = GRADE_NORMAL;
-		it.lv = 1;
-		it.count = 1;
-	}
+ // Compatibility entry point: viewing/loading never grants or unlocks crew.
+ // Actual ownership is changed only by the existing reward/upgrade paths.
 }
 
 //MakeItem 을 안 쓴다. 그 함수는 아이템 표(itemStartCnt)를 종류로 색인하는데
@@ -6869,11 +6830,7 @@ void CannonGrantEnsure(void)
 
     const int CANNON_PART = 3;
     const int selected = CastleMenuModel::Clamp(robin.castle);
-#if defined(_DEBUG)
-    const int first = 0, end = CASTLE_STAGE_CNT;
-#else
     const int first = selected, end = selected + 1;
-#endif
     for (int castle = first; castle < end; ++castle) {
         const int level = Max(0,Min((int)robin.castleProgress.parts[castle][CANNON_PART],
             InventoryCannons::Levels-1));
@@ -6901,67 +6858,12 @@ void CannonGrantEnsure(void)
     }
 }
 
-//---- 지금 히어로의 장비를 창고에 둔다 ----
-//
-//히어로 한 명에게 모든 것을 몰아주는 판이다(CLAUDE.md 2장). 가방에 올릴
-//물건이 없으면 역할 표(GearRoleData.h)가 무엇을 하는지 눈으로 볼 수가
-//없다. 그래서 대포·동료와 같은 규칙으로 장비도 보장 지급한다.
-//
-//창고는 히어로마다 다르다. 부위마다 종류가 셋이고 그 셋이 로빈·다이애나·
-//맥스에 1:1 로 묶여 있어서다(ITEM_SWORD + curHero 규칙). 그래서 지금 고른
-//히어로의 줄과, 셋이 같이 쓰는 방패·장신구만 준다 - 남의 줄을 줘도 그
-//히어로는 끼지 못한다.
-//
-//히어로를 바꿔 다시 들어오면 그 줄이 그때 더해진다. 먼저 받은 줄은 그대로
-//남는다 - 창고는 하나고, 쓸 수 있는 줄만 히어로마다 갈린다.
-//
-//표의 종류마다 첫 품목(detail 0) 하나씩이다. 이미 들고 있으면 손대지
-//않는다 - 등급과 레벨을 되돌리면 모아 둔 것을 깎는 셈이다.
-//
-//MakeItem 을 쓴다. 대포와 달리 장비는 아이템 표(itemStartCnt)에 있으므로
-//값과 옵션까지 제대로 채워진다. 표 길이는 늘리지 않는다.
+// Repair existing equipment identities without granting missing equipment.
 void GearGrantEnsure(void)
 {
-	const int hero = Max(0, Min(GEAR_LINE_MAXX, (int)curHero));
-
-	for (int k = 0; k < TOTAL_GEAR_ROLE; ++k) {
-		const int type = kGearRole[k].type;
-		const int line = kGearRole[k].line;
-
-		if (type < 0 || type >= TOTALITEMTYPE)
-			continue;
-
-		//보석은 소켓이라 혼자서는 아무 일도 안 한다. 지급 목록에서 뺀다.
-		if (line == GEAR_LINE_SOCKET || line == GEAR_LINE_TACTIC)
-			continue;
-
-		//남의 히어로 줄은 주지 않는다.
-		if (line != GEAR_LINE_COMMON && line != hero)
-			continue;
-
-		//그 종류에 품목이 하나도 없으면(표가 비었으면) 건너뛴다.
-		if ((int)itemStartCnt[type + 1] - (int)itemStartCnt[type] <= 0)
-			continue;
-
-		if (GetInvenIdx(type, 0, GRADE_NORMAL) >= 0)
-			continue;
-
-		int empty = -1;
-		for (int i = 0; i < GetMaxInven(); ++i) {
-			if (robin.inven[i].type == EMPTY) {
-				empty = i;
-				break;
-			}
-		}
-
-		if (empty < 0)
-			return;
-
-		ITEM& it = robin.inven[empty];
-		MakeItem(&it, type, 1, GRADE_NORMAL, 0, 0);
-		it.lv = Max(1, (int)it.lv);
-		it.count = Max(1LL, (long long)it.count);
-	}
+ // Do not manufacture missing gear during load or formation preview.
+ // Repair identity metadata on already-owned equipment only.
+ EnsureEquipmentInstanceIds();
 }
 
 //---- 성급마다 한 판, 판들을 옆으로 잇는다 ----

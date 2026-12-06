@@ -55,6 +55,7 @@ void combatFeelReview(const Layout& l){
   capture("ready");phase=1;return;
  }
  if(phase==1){
+  if(entering()||introActive()||deckArriving()||automaticMerge.active()||waveTransition.active())return;
   reviewTap(test.skill==-2?l.spin:test.castle>=0?l.cannon:l.attack);
   reviewTrace(test.skill==-2?animation>0?"PASS roulette starts through actual spin input":"FAIL roulette input":run.attacking?"PASS effect attack starts through real input":"FAIL effect attack input");
   phase=2;return;

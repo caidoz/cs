@@ -23,7 +23,7 @@ void CastleMenuComparisonReviewStep(int step){
   const auto a=CastleUpgradeMaterial(0,0,0,0),b=CastleUpgradeMaterial(0,0,0,1);
   const auto countA=GetItemCount(a.type,a.detail,0),countB=GetItemCount(b.type,b.detail,0);
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);const auto charged=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
-  check(CastleConstructionBusy()&&robin.gold==gold-price&&robin.gold==charged&&GetItemCount(a.type,a.detail,0)==countA-a.count&&GetItemCount(b.type,b.detail,0)==countB-b.count&&robin.castleConstruction.until-robin.castleConstruction.started==CastleConstruction::seconds(CastleConstruction::Room,0,0),"PASS kitchen timer and exact one time material charge","FAIL kitchen start");
+  check(CastleConstructionBusy()&&robin.gold==gold-price&&robin.gold==charged&&GetItemCount(a.type,a.detail,0)==countA-a.count&&GetItemCount(b.type,b.detail,0)==countB-b.count&&robin.castleConstruction.until-robin.castleConstruction.started==CastleConstruction::quotedSeconds(CastleConstruction::Room,0,0,robin.castleProgress),"PASS kitchen timer and exact one time material charge","FAIL kitchen start");
   scY[MENU_CASTLE]=CastleFinal::ScrollMax();
  }
  if(step==3){

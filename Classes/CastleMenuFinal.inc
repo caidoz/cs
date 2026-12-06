@@ -85,7 +85,12 @@ bool CastleMenuTouch(int phase,int id,float x,float y){
   lastY=y;return true;
  }
  finger=-1;
- if(phase==2&&!dragged&&command&&GetTouchFunc(x,y)==command){startTouchCheck=true;ExecTouchFunc((int)x,(int)y);startTouchCheck=false;}
+ if(phase==2&&!dragged&&command&&GetTouchFunc(x,y)==command){
+  // This menu consumes the release; dispatch queued navigation exactly once.
+  systemKey=0;startTouchCheck=true;ExecTouchFunc((int)x,(int)y);startTouchCheck=false;
+  if(systemKey)PlayKey(PLAYER);
+  systemKey=0;
+ }
  is_key_pressed=is_touchkey_pressed=is_key_released=false;
  is_press_finished=is_release_finished=true;scDir=SCROLL_NOTHING;return true;
 }
