@@ -145,8 +145,11 @@ void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int s
  if(!texture||w<=0||h<=0||sw<=0||sh<=0)return;
  const int left=Max(x,clipX),right=Min(x+w,clipX2),upper=Min(top,clipY),lower=Max(top-h,clipY2);
  if(left>=right||upper<=lower)return;
- static std::vector<cocos2d::Sprite*> quads;static int stamp=-1,slot=0;
- if(stamp!=frame){stamp=frame;slot=0;}
+ static std::vector<cocos2d::Sprite*> quads;static unsigned stamp=~0u;static int slot=0;
+ // Gameplay animation can stop on defeat or a modal. Queued draw commands
+ // still need a fresh pool cursor on every renderer frame.
+ const unsigned renderFrame=cocos2d::Director::getInstance()->getTotalFrames();
+ if(stamp!=renderFrame){stamp=renderFrame;slot=0;}
  if(slot>=(int)quads.size()){auto* q=cocos2d::Sprite::createWithTexture(texture);q->retain();quads.push_back(q);}
  auto* q=quads[slot++];q->setTexture(texture);q->setFlippedY(false);q->setFlippedX(mirror);
  const float zx=sw/(float)w,zy=sh/(float)h;

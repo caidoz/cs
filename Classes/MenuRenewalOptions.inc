@@ -35,7 +35,11 @@ static void RenewalOptionsDraw(){
  section("사운드");
  toggle(OPT_ICONCOL1,OPT_ICONROW0,textId[TEXT_BGM],option.bgm!=0,TOUCH_FUNC_OPTION_BGM);
  toggle(OPT_ICONCOL0,OPT_ICONROW0,textId[TEXT_SE],option.se!=0,TOUCH_FUNC_OPTION_SE);
- if(GameNotifications::supported()){
+ bool showNotifications=GameNotifications::supported();
+#ifdef GAMEDEBUG
+ if(getenv("CS_QA_STORE_REVIEW")){const char* path=getenv("CS_QA_ACCOUNT_PATH");showNotifications|=path&&std::string(path).find("/output/store-review/")!=std::string::npos;}
+#endif
+ if(showNotifications){
  section("알림");
  toggle(OPT_ICONCOL2,OPT_ICONROW0,"푸시 알림",option.pushAlarm!=0,TOUCH_FUNC_OPTION_PUSHALARM_TYPE);
  DrawUiButton(left,y,width,row,"알림 종류 설정",TOUCH_FUNC_OPTION_PUSHALARM);y-=row+gap;
@@ -48,9 +52,11 @@ static void RenewalOptionsDraw(){
  SetFontColor(0xF2E7CB);DrawTextStrSystem(textId[TEXT_VERSION],DX-40*s,y-row/2+10*s,.8f,RIGHT,false);y-=row+gap;
  const char* links[]={"고객센터","이용약관","개인정보 처리방침","확률정보"};
  const int actions[]={TOUCH_FUNC_OPTION_HELP,TOUCH_FUNC_OPTION_POLICY,TOUCH_FUNC_OPTION_PRIVACY,TOUCH_FUNC_OPTION_RATES};
- for(int i=0;i<4;++i){
-  const int w=(width-gap)/2;
-  DrawUiButton(left+(w+gap)*(i%2),y-(row+gap)*(i/2),w,row,links[i],actions[i]);
+ const bool adPrivacy=DeviceSettings::adPrivacyRequired();const int columns=adPrivacy?3:2;
+ for(int i=0;i<(adPrivacy?5:4);++i){
+  const int w=(width-gap*(columns-1))/columns;
+  const char* caption=i==4?u8"광고 선택":adPrivacy&&i==2?u8"개인정보":links[i];
+  DrawUiButton(left+(w+gap)*(i%columns),y-(row+gap)*(i/columns),w,row,caption,i==4?DeviceSettings::AdPrivacyCommand:actions[i]);
  }
  SetFontColor(COLOR_WHITE);
 }

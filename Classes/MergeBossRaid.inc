@@ -4,7 +4,16 @@
 //로비 오른쪽의 우주 회오리·보스 배지로 들어간다. 성은 실내가 열린 채 서고, 보유 동료는 방에 멈춰 서서 저마다의
 //쿨타임이 차면 쏜다. 히어로는 성 바로 앞에서 친다. 판(격자)도 릴도 없다.
 namespace BossRaidScene {
+bool demoEnabled(){
+#if defined(_DEBUG)
+    const char* account=std::getenv("CS_QA_ACCOUNT_PATH");
+    return std::getenv("CS_QA_BOSS_DEMO")&&account&&std::string(account).find("debug-party-account")!=std::string::npos;
+#else
+    return false;
+#endif
+}
 bool open=false;
+bool autoMode=false;float autoThink=0;
 BossRaid::State state;
 struct Member {
     int crew=0,npc=0,cmf=0,icon=0;
@@ -97,11 +106,13 @@ void geometry(){
     for(int i=CastleInteriorParts::Begin(castle);i<CastleInteriorParts::End(castle);++i)
         if(!CastleInteriorParts::Parts[i].structure)first=std::min(first,(float)CastleInteriorParts::Parts[i].x);
     if(first<1e8f)left=std::max(left,(int)(2*s-first*castleZoom*.5f));
+    left-=(int)(80*s);
     hull={left,ground+(int)(wheel*castleZoom*.58f+size.h*castleZoom),(int)(size.w*castleZoom),(int)(size.h*castleZoom)};
+    hull.y+=PortraitGame::battleRailOffset(DX,portraitRailGauge(castleZoom));
     raidCastleZoom=castleZoom;raidCastleHull=hull;
     Layout l=layout();l.ground=ground;
     raidCastleView=true;const Box gun=castleCannonBox(l);raidCastleView=false;
-    heroX=std::min((int)(DX*.66f),std::max(hull.x+hull.w,gun.x+gun.w)+(int)(22*s));
+    heroX=std::min((int)(DX*.66f)-(int)(80*s),std::max(hull.x+hull.w,gun.x+gun.w)+(int)(22*s));
     lane=DX-heroX-30*s;
 }
 //공격 자세와 총탄 그림.
@@ -191,6 +202,16 @@ bool raidBossStands(int npc){
 #include "MergeBossRaidShop.inc"
 #include "MergeBossRaidHeroes.inc"
 #include "MergeBossRaidGuide.inc"
+Box autoBox(){const float s=scale();return {(int)(18*s),DY-(int)(174*s),(int)(128*s),(int)(44*s)};}
+void advanceAuto(float dt){
+    if(!autoMode||confirming||guide.running()||state.over()||RewardPopup::open()||finger>=0||listFinger>=0||cameraFinger>=0)return;
+    autoThink=std::max(0.f,autoThink-dt);
+    if(autoThink>0||!landed(2))return;
+    autoThink=.9f;
+    const int choice=autoChoice();
+    if(choice>=0)buyOffer(choice);
+    else if(autoShouldReroll())rerollOffers();
+}
 void clearEffects(){
     combatNumbers.clear();cuteBursts.clear();cuteCameraAge=100;cuteHitStop=0;pendingStatDeltas.clear();
     for(auto& side:statPulses)for(auto& pulse:side)pulse=MergeCombat::StatPulse();
@@ -200,6 +221,7 @@ void clearEffects(){
 }
 //동료 없이 히어로만으로 시작하거나, 중간 저장에서 이어 싸운다.
 void start(bool resume=false){
+    if(!resume&&!EarlyModeUnlocked(EarlyProgression::Raid)){message=EarlyModeRequirement(EarlyProgression::Raid);messageTime=3;PlayMusic(M_ERROR);return;}
     demonRealmClear();
     BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
     if(resume&&!readSave(saved,savedShop,meta)){
@@ -207,6 +229,7 @@ void start(bool resume=false){
     }
     if(resume&&meta.hero!=curHero)SetPlayerHero(meta.hero);
     if(!resume)SetPlayerHero(ROBIN);
+    autoMode=false;autoThink=0;
     configure();
     castle=resume?meta.castle:std::max(0,std::min(18,run.stage));
     if(!resume&&review&&std::getenv("CS_RAID_REVIEW")){const char* v=std::getenv("CS_RAID_STAGE");castle=std::max(0,std::min(18,v?std::atoi(v):0));}
@@ -228,9 +251,16 @@ void start(bool resume=false){
         const unsigned seed=review?12345u:(unsigned)std::time(nullptr)^(unsigned)(ticks*2654435761u);
         int heroMask=1;for(int h=1;h<3;++h)if(IsGetHero(h))heroMask|=1<<h;
         shop.begin(state,pool,(int)seats.size(),seed,heroMask);
-        for(int h=0;h<(int)state.party.size();++h)state.party[h].home=state.party[h].x=-64*h*s/std::max(1.f,lane);
+        for(int h=0;h<(int)state.party.size();++h)state.party[h].home=state.party[h].x=-96*h*s/std::max(1.f,lane);
     }
     syncMembers();
+    state.partySpacing=96*s/std::max(1.f,lane);
+    for(int h=1;h<(int)state.party.size();++h)
+        state.party[h].reach=state.party[0].reach+state.partySpacing*h+24*s/std::max(1.f,lane);
+    if(resume)for(int h=0;h<(int)state.party.size();++h){
+        auto& one=state.party[h];const float home=-96*h*s/std::max(1.f,lane);
+        one.x+=home-one.home;one.home=home;
+    }
     setupHeroes();
     bossLook=battleLook(kRegionRoster[region].boss[2],true);
     bugLook=bossLook;bugLook.zoom=actorZoom()*.75f;bugLook.bug=true;
@@ -246,6 +276,7 @@ void start(bool resume=false){
 }
 //keep 이면 저장을 남겨 두고 나간다(나중에 이어하기).
 void close(bool keep=false){
+    autoMode=false;autoThink=0;
     demonRealmClear();
     guide.stop();raidPaused=false;
     resetCannon();raidCamera=0;cameraFinger=-1;
@@ -261,7 +292,7 @@ void suspend(){if(open)writeSave();}
 const Look& lookOf(const BossRaid::Enemy& e){return e.boss?bossLook:e.look==4?bugLook:minionLook[std::max(0,std::min(3,e.look))];}
 int enemyLaneLift(const BossRaid::Enemy&){return 0;} // Logical attack queues share the side-view floor.
 int enemyLaneShift(const BossRaid::Enemy& e){return 0;}
-//몸통 한가운데의 화면 x. 걷는 보스는 화면 밖에서 성에 앞면이 닿는 곳까지 규칙 좌표에 비례해 온다.
+//몸통 한가운데의 화면 x. 걷는 보스는 화면 밖에서 성에 앞면이 닿는 곳까지 전진한다.
 //자리를 지키는 보스는 서는 자리에서 화면 밖으로 나가지 않게 안으로 당긴다.
 int enemyCenter(const Look& v,bool boss,float x){
     if(!boss||v.cmf<0)return screenX(x);
@@ -272,6 +303,11 @@ int enemyCenter(const Look& v,bool boss,float x){
     const float clear=std::min(heroX+130*s+width*.38f,DX+width*.5f-width*.7f);
     const float stand=std::max(clear,std::max(heroX+80*s,std::min((float)screenX(BossRaidRules::BossStandX),DX-right-2*s)));
     const float outside=DX-raidMotionProfile(v.npc).left*v.zoom+24*s;
+    if(NativeRig::species(v.npc)==ENEMY_CASTLE_BOSS4){
+        const float destination=state.bossStop<BossRaidRules::BossStandX?heroX-22*s+width*.38f:stand;
+        const float visible=std::max(destination+24*s,DX-std::min(width*.25f,96*s));
+        return (int)RaidBossEntrance::center(outside,visible,destination,BossRaidRules::BossStartX,state.bossStop,state.bossSpeed,x);
+    }
     if(state.bossStop<BossRaidRules::BossStandX){
         const float contact=heroX-22*s+width*.38f;
         const float walked=(x-state.bossStop)/(BossRaidRules::BossStartX-state.bossStop);
@@ -297,12 +333,15 @@ void castlePoint(float& x,float& y){x=std::max(24*scale(),hull.x+hull.w*.72f);y=
 
 //---- 성의 대포: 일반 전투와 같은 충전 · 포격 연출 ----
 TurretAttack::Sequence cannonSequence(){
-    TurretAttack::Sequence q;q.begin(castle,std::max(0,std::min(5,CastleVisualPartLevel(castle,3))));return q;
+    TurretAttack::Sequence q;q.begin(castle,std::max(0,std::min(5,CastleVisualPartLevel(castle,3))));
+    if(castle==18){q.type=TurretAttack::Laser;q.count=1;q.flight=12;}
+    q.release=std::max(1,(int)(state.cannonEvery*FPS+.5f));
+    return q;
 }
 //충전·비행 시간과 맞는 범위를 규칙에 알려 준다. 직사(투석·포·연사)는 하나, 나머지는 화면의 적 모두.
 void armCannon(){
     const auto q=cannonSequence();
-    state.cannonFlight=q.impact()/(float)FPS;
+    state.cannonFlight=(q.impact()-q.release)/(float)FPS;
     state.cannonArea=q.type!=TurretAttack::Stone&&q.type!=TurretAttack::Shell&&q.type!=TurretAttack::Rapid;
 }
 void resetCannon(){turretFire.age=-1;action=CombatAction();cannonShot=cannonTarget=-1;}
@@ -310,6 +349,18 @@ void advanceCannon(){
     const BossRaid::Shot* shot=nullptr;
     for(const auto& one:state.shots)if(one.source==BossRaid::CannonSource)shot=&one;
     const int before=turretFire.age;
+    const auto prepare=[&](){
+        turretFire=cannonSequence();
+        turretFire.age=std::max(0,std::min(turretFire.release-1,
+            turretFire.release-(int)(state.cannonTimer*FPS+.5f)));
+        if(before<0||before>=turretFire.release){
+            if(turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic||turretFire.type==TurretAttack::Composite)PlayMusic(M_LASER2);
+        }
+    };
+    if(!shot&&!state.over()&&(before<0||before<turretFire.release)){
+        if(state.cannonEvery>0)prepare();
+        return;
+    }
     if(shot){
         if(shot->id!=cannonShot){
             cannonShot=shot->id;turretFire=cannonSequence();
@@ -319,23 +370,48 @@ void advanceCannon(){
             if(turretFire.type==TurretAttack::Laser){for(int i=0;i<3;++i)action.contacts.push_back(turretFire.release+turretFire.flight+i*TurretEnergy::look(turretFire.castle).gap);}
             else for(int i=0;i<turretFire.count;++i)action.contacts.push_back(turretFire.launch(i)+turretFire.flight);
             cannonX=(float)DX*.86f;cannonY=ground+60*scale();
-            if(turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic)PlayMusic(M_LASER2);
         }
         cannonTarget=shot->target;
-        turretFire.age=std::max(0,(int)(shot->age*FPS+.5f));
+        turretFire.age=turretFire.release+std::max(0,(int)(shot->age*FPS+.5f));
     }else if(turretFire.age>=0)++turretFire.age;
     if(turretFire.age<0)return;
     for(int i=0;i<(turretFire.type==TurretAttack::Laser?1:turretFire.count);++i)
         if(before<turretFire.launch(i)&&turretFire.age>=turretFire.launch(i))
-            PlayMusic(turretFire.type==TurretAttack::Stone?M_SWORDSTRONG:turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic?M_LASER:turretFire.type==TurretAttack::Rapid?M_GUN:M_GUNSTRONG);
-    float x=0,y=0;if(targetPoint(cannonTarget,x,y)){cannonX=x;cannonY=y;}
+            PlayMusic(turretFire.projectile(i)==TurretAttack::Stone?M_SWORDSTRONG:turretFire.projectile(i)==TurretAttack::Laser||turretFire.projectile(i)==TurretAttack::Magnetic?M_LASER:turretFire.type==TurretAttack::Rapid?M_GUN:M_GUNSTRONG);
+    float x=0,y=0;if(targetPoint(cannonTarget,x,y)){
+        if(const auto* enemy=state.find(cannonTarget)){
+            const auto& look=lookOf(*enemy);
+            if(look.cmf>=0){const auto* bounds=cmfMotionImgSize[look.cmf]+raidMotionProfile(look.npc).idle*4;
+                x-=bounds[2]*look.zoom*.35f;
+            }
+        }
+        cannonX=x;cannonY=y;
+    }
     if(!turretFire.running())turretFire.age=-1;
+    // The same preparation pose spans the actual cooldown. Once the old
+    // impact has finished there is no idle gap and no second charge on fire.
+    if(!shot&&turretFire.age<0&&!state.over()&&state.cannonEvery>0){
+        prepare();
+    }
 }
 void drawCannonFire(const Layout& l){
     if(turretFire.age<0)return;
-    const int lift=(int)raidCamera,emitter=action.emitterY;action.emitterY=emitter-lift;
-    raidCastleView=true;drawTurretAttack(l,(int)cannonX,(int)cannonY-lift);raidCastleView=false;
-    action.emitterY=emitter;
+    const int lift=(int)raidCamera;
+    raidCastleView=true;
+    const auto muzzle=cannonMuzzle(l,castle,false,turretFire.age);
+    action.emitterX=(int)muzzle.x;action.emitterY=(int)muzzle.y;action.emitterReady=true;
+    drawTurretAttack(l,(int)cannonX,(int)cannonY-lift);
+    if(demoEnabled()&&castle==18){
+        static unsigned captured=0;
+        const int thresholds[3]={120,turretFire.release,turretFire.release+6};
+        const char* names[3]={"boss-laser-charge","boss-laser-release","boss-laser-recoil"};
+        for(int i=0;i<3;++i)if(!(captured&(1u<<i))&&turretFire.age>=thresholds[i]){
+            captured|=1u<<i;reviewCapture(names[i]);
+            char line[240];const auto box=castleCannonBox(l);
+            std::snprintf(line,sizeof(line),"BOSS LASER age=%d charge=%d hullX=%d gunX=%d muzzle=%.1f,%.1f recoil=%.1f camera=%d",turretFire.age,turretFire.release,hull.x,box.x,muzzle.x,muzzle.y,raidLaserRecoil(castle,turretFire.age,l.scale),lift);reviewTrace(line);
+        }
+    }
+    raidCastleView=false;
 }
 //---- 화면 높이 ----
 //큰 성은 손가락으로 밀어 위층을 본다. 저절로 움직이지 않고, 밀어 둔 높이에 머문다.
@@ -560,7 +636,7 @@ void drawCastle(const Layout& l){
     const int img=PORTRAIT_WHEEL_FIRST_IMG+castle;if(!sprite[img])LoadImg(img);
     if(sprite[img]){const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
         for(int i=0;i<PortraitCastleArt::WheelCount(castle);++i){const float at=PortraitCastleArt::WheelAt(castle,i);
-            RotateImage((int)size.width,(int)size.height,0,0,hull.x+(int)(hull.w*at),hull.y-hull.h-(int)(size.height*z*.08f),false,0,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
+            drawPortraitWheel(castle,hull.x+(int)(hull.w*at),hull.y-hull.h,z,0);}}
     drawCastleCannon(l,castle,false);
 }
 //히어로 셋. 달릴 때는 뛰는 동작, 칠 때는 기본 공격 동작, 그 밖에는 선 자세다.
@@ -653,6 +729,11 @@ void drawBars(){
     portraitStat({(int)(30*s),DY-(int)(62*s),DX-(int)(54*s),(int)(48*s)},2,bossHp,boss?bossMax:keptMax,true);
     const Box out=exitBox();
     DrawUiButton(out.x,out.y,out.w,out.h,"II",0);
+    if(!state.over()){
+        const Box b=autoBox();UiAction::Button button;button.surface=UiAction::Secondary;button.content=UiAction::Text;
+        button.text=autoMode?u8"오토 ON":u8"오토 OFF";button.fill=autoMode?0xE8D69B:0x33414C;
+        DrawUiActionButton(b.x,b.y,b.w,b.h,button);
+    }
     const int top=ground-(int)(42*s),h=(int)(48*s),w=DX/2-(int)(36*s);
     portraitStat({(int)(24*s),top,w,h},3,state.castle,state.castleMax,false);
     //히어로 셋의 체력은 오른쪽 절반을 셋으로 나눈다.
@@ -757,7 +838,10 @@ void draw(){
 void frame(){
     const float dt=review&&reviewCapturePending?0.f:std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
     run.stage=castle;run.setBattleShape(castle,ProgressionGridLevel());
-    if(!std::getenv("CS_RAID_REVIEW")||!review)advance(dt);
+    const bool energyShot=turretFire.age>=0&&(turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic||turretFire.type==TurretAttack::Composite);
+    const float shotPace=energyShot&&turretFire.age>=turretFire.release-12&&turretFire.age<turretFire.release+24?.35f:1.f;
+    if(!std::getenv("CS_RAID_REVIEW")||!review)advance(dt*(demoEnabled()?2.f:1.f)*shotPace);
+    advanceAuto(dt);
     draw();
 }
 
@@ -771,7 +855,7 @@ bool touch(int phase,int id,float x,float y){
     else if(!state.over()&&listTouch(phase,id,x,y))return true;
     if(confirming){for(int i=0;i<3;++i)if(dialogButton(i,3).has(x,y))part=2+i;}
     else if(resultShown()){if(dialogButton(0,1).has(x,y))part=5;}
-    else if(!state.over()){part=exitBox().has(x,y)?1:demonRealm.visible()&&demonCastleDrawn.has(x,y)?20:shopPart(x,y);}
+    else if(!state.over()){part=exitBox().has(x,y)?1:autoBox().has(x,y)?21:demonRealm.visible()&&demonCastleDrawn.has(x,y)?20:shopPart(x,y);}
     if(cameraFinger==id){
         if(phase==1)raidCamera=std::max(0.f,std::min(cameraRange(),cameraStart+(cameraDown-y)));
         else if(phase>=2)cameraFinger=-1;
@@ -791,6 +875,7 @@ bool touch(int phase,int id,float x,float y){
     else if(chosen==5)close();
     else if(chosen==13)rerollOffers();
     else if(chosen==20){demonCastleInterior=!demonCastleInterior;PlayMusic(M_BUTTON);}
+    else if(chosen==21){autoMode=!autoMode;autoThink=.9f;PlayMusic(M_BUTTON);}
     else if(chosen>=10)buyOffer(chosen-10);
     return true;
 }

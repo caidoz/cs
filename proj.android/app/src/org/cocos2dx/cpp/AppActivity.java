@@ -103,6 +103,7 @@ public class AppActivity extends Cocos2dxActivity {
 		instance = this;
         super.setEnableVirtualButton(false);
         super.onCreate(savedInstanceState);
+        PlayBilling.init(this);
         // Workaround in https://stackoverflow.com/questions/16283079/re-launch-of-activity-on-home-button-but-only-the-first-time/16447508
         if (!isTaskRoot()) {
             // Android launched another instance of the root activity into an existing task
@@ -134,7 +135,14 @@ public class AppActivity extends Cocos2dxActivity {
     }
 
 	@Override
+	protected void onResume() {
+		super.onResume();
+		PlayBilling.resume(this);
+	}
+
+	@Override
 	protected void onDestroy() {
+		PlayBilling.shutdown(this);
 		if (instance == this) {
             adHandler.removeCallbacksAndMessages(null);
             ++loadGeneration; cachedRewarded = null;
@@ -152,6 +160,31 @@ public class AppActivity extends Cocos2dxActivity {
     private long rewardedToken, loadedAt, retryAt;
     private int loadGeneration, failedLoads;
     private boolean consentStarted, consentReady, sdkStarted, sdkReady;
+    private volatile boolean privacyOptionsRequired;
+    private boolean privacyFormShowing;
+    public static boolean adPrivacyOptionsRequired() {
+        final AppActivity a=instance;return a!=null&&a.privacyOptionsRequired&&!a.rewardedUnit().isEmpty();
+    }
+    private void updatePrivacyEntry(ConsentInformation consent) {
+        privacyOptionsRequired=consent.getPrivacyOptionsRequirementStatus()==ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+    }
+    public static void showAdPrivacyOptions() {
+        final AppActivity a=instance;if(a==null)return;
+        a.runOnUiThread(()->{
+            if(!a.liveActivity()||!a.privacyOptionsRequired||a.rewardedToken!=0||a.privacyFormShowing)return;
+            a.privacyFormShowing=true;
+            // Invalidate every cached/in-flight ad before changing consent.
+            ++a.loadGeneration;a.cachedRewarded=null;a.rewardedState=5;a.consentReady=false;
+            UserMessagingPlatform.showPrivacyOptionsForm(a,error->{
+                if(!a.liveActivity())return;
+                a.privacyFormShowing=false;++a.loadGeneration;a.cachedRewarded=null;
+                final ConsentInformation consent=UserMessagingPlatform.getConsentInformation(a);
+                a.updatePrivacyEntry(consent);a.consentReady=consent.canRequestAds();
+                a.rewardedState=a.consentReady?0:5;
+                if(a.consentReady)a.warmRewarded();
+            });
+        });
+    }
     private RewardedAd cachedRewarded;
     private final android.os.Handler adHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private String rewardedUnit() {
@@ -173,7 +206,7 @@ public class AppActivity extends Cocos2dxActivity {
         if (activity != null) activity.runOnUiThread(() -> activity.showRewarded(token));
     }
     private void warmRewarded() {
-        if (!liveActivity() || rewardedToken != 0 || rewardedUnit().isEmpty()) return;
+        if (!liveActivity() || rewardedToken != 0 || privacyFormShowing || rewardedUnit().isEmpty()) return;
         final long now = android.os.SystemClock.elapsedRealtime();
         if (cachedRewarded != null && now - loadedAt < 55 * 60 * 1000L) { rewardedState = 2; return; }
         cachedRewarded = null;
@@ -186,10 +219,12 @@ public class AppActivity extends Cocos2dxActivity {
             consent.requestConsentInfoUpdate(this, new ConsentRequestParameters.Builder().build(),
                 () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, error -> {
                     if (!liveActivity()) return;
+                    updatePrivacyEntry(consent);
                     consentReady = consent.canRequestAds();
                     if (consentReady) warmRewarded(); else rewardedState = 5;
                 }), error -> {
                     if (!liveActivity()) return;
+                    updatePrivacyEntry(consent);
                     consentReady = consent.canRequestAds();
                     if (consentReady) warmRewarded(); else rewardedState = 5;
                 });

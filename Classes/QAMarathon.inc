@@ -1,6 +1,7 @@
 // Windows Debug only. Never run this fixture against a normal/user account.
 static bool marathonFreeRewards(){
- static int phase=0,hold=0,pass=0,scrolls=0,attendanceWait=0,monthlyWait=0;static long long gems=0;
+ static int phase=0,hold=0,pass=0,scrolls=0,attendanceWait=0,monthlyWait=0,passDirection=1,pendingTier=-1,claimWait=0;static long long gems=0;
+ static std::string returnAssets;
  if(CastleConstructionPresentationActive()){if(CastleCompletionScene::age>=19)tap(1900000300);return false;}
  if(HeroUnlockPresentation::open()){tap(HeroUnlockPresentation::Confirm);return false;}
  if(stepVisibleDrag())return false;
@@ -24,23 +25,66 @@ static bool marathonFreeRewards(){
  if(phase==3){if(tap(TOUCH_FUNC_PROGRESSION+120)){trace("PASS marathon actual daily free chest claim");return false;}if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}phase=4;return false;}
  if(phase==4){if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}
   if(ShopHasClaimableSupply()){
-   if(!LiveOpsUi::Visible())return false;const int slot=3-LiveOpsUi::first[1];
+   if(!LiveOpsUi::Visible())return false;int ordinal=-1;for(int n=0;n<LiveOpsUi::CatalogCount(1);++n)if(LiveOpsUi::CatalogIndex(1,n)==3)ordinal=n;const int slot=ordinal-LiveOpsUi::first[1];
    if(slot<0||slot>=LiveOpsUi::Slots()){const Box tile=LiveOpsUi::Tile(1,0);queueVisibleDrag(tile,{tile.x,tile.y+(slot<0?-108:108),tile.w,tile.h});return false;}
    tapBox(LiveOpsUi::Tile(1,slot));monthlyWait=0;phase=42;return false;
   }
   if(pass>=3){phase=7;return false;}if(!ProgressionHasClaimable(pass)){++pass;return false;}
-  if(tap(TOUCH_FUNC_PROGRESSION+10+pass)){phase=5;scrolls=0;return false;}
+  if(tap(TOUCH_FUNC_PROGRESSION+10+pass)){phase=51;scrolls=0;return false;}
   // The other passes may be reached through the actual package catalogue.
   if(tap(TOUCH_FUNC_SHOP)){phase=6;scrolls=0;return false;}trace("FAIL marathon pass navigation");return true;
  }
- if(phase==6){if(scrolls==0){if(!tap(TOUCH_FUNC_SHOP_MAIN_TAB+1)){trace("FAIL marathon package tab");return true;}++scrolls;return false;}if(tap(TOUCH_FUNC_PROGRESSION+10+pass)){phase=5;scrolls=0;return false;}
+ if(phase==6){if(scrolls==0){if(!tap(TOUCH_FUNC_SHOP_MAIN_TAB+1)){trace("FAIL marathon package tab");return true;}++scrolls;return false;}if(tap(TOUCH_FUNC_PROGRESSION+10+pass)){phase=51;scrolls=0;return false;}
   if(++scrolls>24){trace("OBS claimable secondary pass not reachable in this catalogue viewport");++pass;phase=4;return false;}
   queueVisibleDrag({DX/2,DY/2,24,24},{DX/2,DY/2+160,24,24},[](){});return false;
  }
+ if(phase==51){
+  // Product auto-focus follows current progress, not the oldest unclaimed
+  // tier. Return through real scrolling before scanning the complete free lane.
+  if(scY[MENU_SHOP]>2){if(++scrolls>100){trace("FAIL actual pass scroll cannot reach the first tier");return true;}const int y=(int)(DY*.28f);queueVisibleDrag({DX/2,y,24,24},{DX/2,y-60,24,24},[](){});return false;}
+  trace("PASS actual Core scrolling reaches the first pass tier before collecting");phase=5;scrolls=0;passDirection=1;return false;
+ }
  if(phase==5){
-  for(int n=40;n<60;++n)if(tap(TOUCH_FUNC_PROGRESSION+n)){char out[100];snprintf(out,sizeof(out),"PASS actual free pass reward pass=%d tier=%d",pass,n-40);trace(out);scrolls=0;return false;}
-  if(!ProgressionHasClaimable(pass)||++scrolls>24){++pass;phase=4;return false;}
-  queueVisibleDrag({DX/2,DY/2,24,24},{DX/2,DY/2+160,24,24},[](){});return false;
+  int oldest=-1;const int progress=SeasonPass::progress(robin.progression,pass,MC_knlCurrentTimeStamp());
+  for(int tier=0;tier<Progression::Tiers;++tier)if(Progression::canClaim(progress,robin.progression[Progression::FreeClaims+pass],pass,tier,true)){oldest=tier;break;}
+  if(oldest<0){++pass;phase=4;return false;}
+  Box claimTarget;
+  if(RailStory::find(TOUCH_FUNC_PROGRESSION+40+oldest,&claimTarget)){
+   char state[380];snprintf(state,sizeof(state),"OBS pass pointer expected=%d tier=%d box=%d,%d,%d,%d draw=%d popups=%d press=%d pressed=%d release=%d released=%d auto=%d mode=%d/%d dir=%d",TOUCH_FUNC_PROGRESSION+40+oldest,oldest,claimTarget.x,claimTarget.y,claimTarget.w,claimTarget.h,drawHandle,popUpCnt,is_press_finished,is_key_pressed,is_release_finished,is_key_released,autoScroll,touchMode,touchModeOld,scDir);trace(state);
+   if(getenv("CS_QA_PASS_FRAMED_POINTER")){
+    pendingTier=oldest;claimWait=0;phase=52;
+    const bool cancel=getenv("CS_QA_PASS_CANCEL_POINTER")!=nullptr;
+    queueVisibleDrag(claimTarget,claimTarget,[cancel](){trace(cancel?"OBS actual pass pointer cancelled after36 rendered frames":"OBS actual pass pointer released after36 rendered frames");},false,cancel);return false;
+   }
+  }
+  if(tap(TOUCH_FUNC_PROGRESSION+40+oldest)){
+   char state[200];snprintf(state,sizeof(state),"OBS pass pointer dispatched expected=%d actual_hit=%d draw=%d press=%d pressed=%d dir=%d",TOUCH_FUNC_PROGRESSION+40+oldest,gTouchHitFunc,drawHandle,is_press_finished,is_key_pressed,scDir);trace(state);
+   pendingTier=oldest;claimWait=0;phase=52;return false;
+  }
+  Box box;for(int tier=oldest+1;tier<Progression::Tiers;++tier)if(RailStory::find(TOUCH_FUNC_PROGRESSION+40+tier,&box)){passDirection=-1;break;}
+  if(scY[MENU_SHOP]<=2)passDirection=1;else if(scY[MENU_SHOP]>=scT[MENU_SHOP]-2)passDirection=-1;
+  if(++scrolls>180){trace("FAIL oldest claimable free pass tier cannot be reached by real scrolling");capture("qa-free-pass-unreachable");return true;}
+  const int y=(int)(DY*.28f);queueVisibleDrag({DX/2,y,24,24},{DX/2,y+40*passDirection,24,24},[](){});return false;
+ }
+ if(phase==52){
+  if(robin.progression[Progression::FreeClaims+pass]&(1<<pendingTier)){
+   char out[100];snprintf(out,sizeof(out),"PASS actual free pass reward pass=%d tier=%d",pass,pendingTier);trace(out);scrolls=0;
+   if(getenv("CS_QA_PASS_RETURN_PROBE")&&Progression::reward(pass,pendingTier,false).boxes){
+    Box close;if(!RailStory::find(TOUCH_FUNC_POPUP_CLOSE,&close)){trace("FAIL pass return probe has no actual close target");return true;}
+    returnAssets=QAAccountSnapshot();phase=53;
+    trace("OBS first post-chest gesture closes the pass without an intervening scroll or retry");queueVisibleDrag(close,close);return false;
+   }
+   phase=5;return false;
+  }
+  if(++claimWait<12)return false;
+  char state[500];snprintf(state,sizeof(state),"OBS rejected free pass pass=%d tier=%d view=%d menu=%d key=%d hit=%d scroll=%d/%d direction=%d notice=%s",pass,pendingTier,ProgressionActiveView(),curMenu,systemKey,gTouchHitFunc,scY[MENU_SHOP],scT[MENU_SHOP],scDir,ProgressionNoticeForReview());trace(state);
+  trace("FAIL actual free pass release did not commit its real claim bit");capture("qa-free-pass-claim-rejected");return true;
+ }
+ if(phase==53){
+  const bool assetsMatch=QAAccountSnapshot()==returnAssets;
+  char state[180];snprintf(state,sizeof(state),"OBS first post-chest return view=%d menu=%d popups=%d assets_match=%d",ProgressionActiveView(),curMenu,popUpCnt,assetsMatch);trace(state);
+  const bool ok=ProgressionActiveView()<0&&curMenu==MENU_SHOP&&popUpCnt>0&&assetsMatch;
+  trace(ok?"PASS very first actual post-chest Core gesture closes pass without changing settled assets":"FAIL very first actual post-chest Core gesture is swallowed or changes settled assets");capture("qa-first-post-chest-gesture");return true;
  }
  if(phase==42){if(!ShopHasClaimableSupply()){phase=43;return false;}if(tap(TOUCH_FUNC_SHOP_MONTHLY_CLAIM)&&!ShopHasClaimableSupply()){trace("PASS actual daily free supply claim through Core without purchasing subscription");capture("qa-actual-free-supply");phase=43;return false;}if(++monthlyWait<24)return false;trace("FAIL free daily supply claim not reachable");return true;}
  if(phase==43){if(LiveOpsUi::selected>=0){tapBox(LiveOpsUi::Close());return false;}phase=4;return false;}
@@ -50,13 +94,14 @@ static bool marathonFreeRewards(){
   }
   char out[180];snprintf(out,sizeof(out),"OBS real free diamond collection delta=%lld balance=%lld grid_cells=%d; no premium currency or cash entitlement injected",robin.coin-gems,robin.coin,16+4*level);trace(out);phase=0;return true;
  }
- if(phase==80){tap(TOUCH_FUNC_SHOP_MAIN_TAB);phase=8;return false;}
+ if(phase==80){tap(TOUCH_FUNC_SHOP_MAIN_TAB+1);phase=8;return false;}
  if(phase==8){const int level=ProgressionGridLevel();if(tap(TOUCH_FUNC_PROGRESSION+150+level)){phase=9;return false;}if(++scrolls>24){trace("FAIL affordable grid preview not reachable");return true;}queueVisibleDrag({DX/2,DY/2,24,24},{DX/2,DY/2+160,24,24},[](){});return false;}
  if(phase==9){const int level=ProgressionGridLevel();const auto before=robin.coin;if(!tap(TOUCH_FUNC_PROGRESSION+100+level)){trace("FAIL affordable grid purchase input");return true;}char out[150];snprintf(out,sizeof(out),"OBS actual diamond grid purchase before=%d after=%d debit=%lld",level,ProgressionGridLevel(),before-robin.coin);trace(out);phase=7;return false;}
  return false;
 }
 static bool freeClaimsTour(){
  if(!marathonFreeRewards())return false;
+ if(getenv("CS_QA_PASS_RETURN_PROBE"))return true;
  bool ready=ShopHasClaimableSupply()||ProgressionHasClaimable(7)||ProgressionHasClaimable(8);for(int p=0;p<3;++p)ready=ready||ProgressionHasClaimable(p);
  trace(ready?"FAIL free collection leaves a claimable daily or pass reward":"PASS actual free reward collection through Core leaves no claimable daily or pass reward");capture("qa-free-claims-finished");return true;
 }

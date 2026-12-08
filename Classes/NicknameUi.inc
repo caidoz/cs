@@ -26,9 +26,13 @@ static bool reviewing(){
 }
 static bool needed(){
  if(reviewing())return !deferred&&drawHandle!=MD_LOGO;
+ bool siegeReview=false;
+#ifdef GAMEDEBUG
+ if(const char* mode=getenv("CS_ASYNC_SIEGE_REVIEW")){const char* account=getenv("CS_QA_ACCOUNT_PATH");siegeReview=std::string(mode)=="nickname"&&account&&std::string(account).find("/output/async-siege/")!=std::string::npos;}
+#endif
  return drawHandle==MD_LOBBY&&robin.nickname.empty()&&
   (editor||Nickname::openRequested||(!deferred&&popUpCnt==0&&!SharedRewardOpen()&&(robin.railStory==RailStoryModel::Warning||robin.railStory==RailStoryModel::Complete)))&&
-  (qaFlow()||(!getenv("CS_RAIL_STORY_REVIEW")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_CASTLE_REVIEW_PATH")));
+  (qaFlow()||siegeReview||(!getenv("CS_RAIL_STORY_REVIEW")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_CASTLE_REVIEW_PATH")));
 }
 static void dispose(){if(editor){editor->removeFromParent();editor=nullptr;checked.clear();error.clear();recovering=false;}finger=-1;}
 static bool active(){if(!needed()){dispose();return false;}return true;}
@@ -37,28 +41,29 @@ static void submit(){
  if(!editor)return;
  const std::string value=editor->getText();
  const auto result=NicknamePolicy::validate(value);
- if(result!=NicknamePolicy::Valid){error=result==NicknamePolicy::Length?u8"닉네임은 2~12자로 입력해 주세요.":u8"지원하는 문자와 숫자, 밑줄만 사용할 수 있습니다.";return;}
- if(checked!=value){error=u8"중복 확인을 먼저 눌러 주세요.";return;}
+ if(result!=NicknamePolicy::Valid){PlayMusic(M_ERROR);error=result==NicknamePolicy::Length?u8"닉네임은 2~12자로 입력해 주세요.":u8"지원하는 문자와 숫자, 밑줄만 사용할 수 있습니다.";return;}
+ if(checked!=value){PlayMusic(M_ERROR);error=u8"중복 확인을 먼저 눌러 주세요.";return;}
  Nickname::request("claim",value);
 }
 static void draw(){
  if(Nickname::result){const int result=Nickname::result;Nickname::result=0;
-  if(result==3){robin.nickname=Nickname::name;SaveGame();NetCheckpoint();dispose();recovering=false;Nickname::openRequested=false;mustRefresh=true;return;}
+  if(result==3){PlayMusic(M_UI_CONFIRM);robin.nickname=Nickname::name;SaveGame();NetCheckpoint();dispose();recovering=false;Nickname::openRequested=false;mustRefresh=true;return;}
   if(result==1){
+   PlayMusic(M_SELECT);
    if(editor&&expectingSuggestion)editor->setText(Nickname::name.c_str());
    if(editor&&Nickname::name==editor->getText()){checked=Nickname::name;error=u8"사용할 수 있는 이름입니다.";}
    else {checked.clear();error.clear();}
   }
-  else if(result!=4){checked.clear();error=result==2?u8"이미 사용 중인 이름입니다. 다른 이름을 골라 주세요.":result==-2?u8"사용할 수 없는 이름입니다.":u8"서버에 연결하지 못했습니다. 다시 시도해 주세요.";}
+  else if(result!=4){PlayMusic(M_ERROR);checked.clear();error=result==2?u8"이미 사용 중인 이름입니다. 다른 이름을 골라 주세요.":result==-2?u8"사용할 수 없는 이름입니다.":u8"서버에 연결하지 못했습니다. 다시 시도해 주세요.";}
  }
  gTutorialTouchFunc=TUTORIAL_TOUCH_FREE;ResetRectPoint();
  const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);
  MemRect(0,DY,DX,DY,0x101820);DrawUiPopupFrame(r.x,r.top,r.w,r.h);
- const auto label=[&](const char* value,int y,int height,float size){DrawUiTextBox(value,r.x+12*s,y,r.w-24*s,height*s,COLOR_WHITE,size*s);};
- label(u8"성주님의 이름",r.top-28*s,48,1.35f);
- label(u8"세바스찬: 어떻게 불러 드리면 되겠습니까?",r.top-100*s,64,1.0f);
- label(u8"한글·영문·일본어·한자 등을 섞어 쓸 수 있습니다.",r.top-176*s,64,.90f);
- label(u8"2~12자 · 숫자와 밑줄(_) 사용 가능",r.top-244*s,48,.95f);
+ const auto label=[&](const char* value,int y,int height,PixelTextStyle::Size size){DrawUiTextBox(value,r.x+12*s,y,r.w-24*s,height*s,COLOR_WHITE,UiTextSizeZoom(size));};
+ label(u8"성주님의 이름",r.top-28*s,48,PixelTextStyle::Large);
+ label(u8"세바스찬: 어떻게 불러 드리면 되겠습니까?",r.top-100*s,64,PixelTextStyle::Medium);
+ label(u8"한글·영문·일본어·한자 등을 섞어 쓸 수 있습니다.",r.top-176*s,64,PixelTextStyle::Small);
+ label(u8"2~12자 · 숫자/밑줄(_) 가능 · 공백 불가",r.top-244*s,48,PixelTextStyle::Small);
  const int inputTop=r.top-308*s;
  DrawUiPopupFrame(r.x+32*s,inputTop,r.w-64*s,80*s);
  if(!editor){
@@ -67,7 +72,7 @@ static void draw(){
    editor->setInputMode(cocos2d::ui::EditBox::InputMode::SINGLE_LINE);
    editor->setInputFlag(cocos2d::ui::EditBox::InputFlag::SENSITIVE);
    editor->setReturnType(cocos2d::ui::EditBox::KeyboardReturnType::DONE);
-   editor->setMaxLength(24);editor->setFont("fonts/unifont-16.0.01.otf",36*s);
+   editor->setMaxLength(24);editor->setFont("fonts/unifont-16.0.01.otf",PixelTextStyle::Input*s);
    editor->setFontColor(cocos2d::Color3B::WHITE);
    cocos2d::Director::getInstance()->getRunningScene()->addChild(editor,10000);
    if(!reviewing()&&!recovering){recovering=true;Nickname::request("status","");}
@@ -75,7 +80,7 @@ static void draw(){
  }
  if(editor)editor->setPosition(cocos2d::Vec2(DX/2,inputTop-40*s));
  if(editor){editor->setEnabled(!Nickname::busy);if(!checked.empty()&&checked!=editor->getText()){checked.clear();error.clear();}}
- if(!error.empty())label(error.c_str(),inputTop-164*s,72,.95f);
+ if(!error.empty())label(error.c_str(),inputTop-164*s,72,PixelTextStyle::Small);
  for(int i=0;i<4;++i){int* b=buttons[i];b[0]=r.x+32*s+(i==1?(r.w-72*s)/2+8*s:0);b[1]=i>=2?r.top-r.h+(i==2?116:60)*s:inputTop-96*s;b[2]=i>=2?r.w-64*s:(r.w-72*s)/2;b[3]=i<2?52*s:44*s;
   UiAction::Button ui;ui.text=i==0?u8"중복 확인":i==1?u8"이름 추천":i==3?u8"나중에":Nickname::busy?u8"확인 중…":u8"이 이름으로 시작";ui.command=1900001000+i;
   ui.surface=i==2?UiAction::Raised:UiAction::Secondary;ui.fill=0x4BA76C;ui.enabled=editor&&!Nickname::busy&&(i!=2||!checked.empty());
@@ -84,7 +89,7 @@ static void draw(){
 #ifdef GAMEDEBUG
  if(reviewing()){static int frames=0;++frames;
   // Set fixture text after native layout, as a real suggestion response does.
-  if(frames==20&&editor){const std::string mode=getenv("CS_NICKNAME_REVIEW");editor->setText(mode=="thai"?u8"ผู้กล้า7":mode=="latin"?u8"NguyễnÉtoile":u8"달빛ねこKnight");}
+  if(frames==20&&editor){const std::string mode=getenv("CS_NICKNAME_REVIEW");editor->setText(mode=="max"?u8"가나다라마바사아자차카타":mode=="thai"?u8"ผู้กล้า7":mode=="latin"?u8"NguyễnÉtoile":u8"달빛ねこKnight");} // QA_LITERAL: input data, never translated
   if(frames==45)cocos2d::utils::captureScreen([](bool,const std::string&){},std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"nickname.png");
   if(frames==60&&editor&&getenv("CS_NICKNAME_REVIEW_EDITING"))editor->openKeyboard();
  }
@@ -96,7 +101,7 @@ static bool touch(int phase,int id,float x,float y){
  if(finger!=id)return true;
  if(phase==1){if(hit(x,y)!=pressed)pressed=-1;return true;}
  if(phase==2||phase==3){const int action=phase==2&&hit(x,y)==pressed?pressed:-1;finger=-1;
-  if(!Nickname::busy&&editor){if(action==3){deferred=true;Nickname::openRequested=false;dispose();mustRefresh=true;}else if(action==2)submit();else if(action==1){checked.clear();expectingSuggestion=true;Nickname::request("suggest","");}else if(action==0){const std::string value=editor->getText();expectingSuggestion=false;if(NicknamePolicy::validate(value)==NicknamePolicy::Valid)Nickname::request("check",value);else error=u8"지원하는 문자로 2~12자를 입력해 주세요.";}}
+  if(!Nickname::busy&&editor){if(action==3){PlayMusic(M_CLOSEWINDOW);deferred=true;Nickname::openRequested=false;dispose();mustRefresh=true;}else if(action==2)submit();else if(action==1){PlayMusic(M_BUTTON);checked.clear();expectingSuggestion=true;Nickname::request("suggest","");}else if(action==0){const std::string value=editor->getText();expectingSuggestion=false;if(NicknamePolicy::validate(value)==NicknamePolicy::Valid)Nickname::request("check",value);else {PlayMusic(M_ERROR);error=u8"지원하는 문자로 2~12자를 입력해 주세요.";}}}
  }
  return true;
 }
@@ -106,7 +111,7 @@ static void qaStep(Core* core){
  static int stage=0,delay=0,ticks=0,entry=0,settingsPopups=0;static long long gold=0,coin=0;static int count=0;static bool laterUsed=false;
  const auto trace=[](const char* line){const char* path=getenv("CS_CASTLE_REVIEW_PATH");if(!path)return;FILE* f=fopen((std::string(path)+"nickname-flow.log").c_str(),"a");if(f){fprintf(f,"%s\n",line);fclose(f);}};
  const auto check=[&](bool ok,const char* label){trace((std::string(ok?"PASS ":"FAIL ")+label).c_str());};
- const std::string mixed=u8"달빛ねこ"+std::to_string(gNetUserId%1000000);
+ const std::string mixed=u8"달빛ねこ"+std::to_string(gNetUserId%1000000); // QA_LITERAL: input data, never translated
  if(stage==0&&!robin.nickname.empty()){
   check(robin.nickname==mixed,"cold restart restores the exact mixed nickname");check(!needed(),"named account is not prompted again");stage=99;qaDone=true;return;
  }

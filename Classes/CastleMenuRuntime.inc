@@ -85,6 +85,10 @@ bool CastleSelectDeparture(int c){
 #include "CastleConstructionRuntime.inc"
 
 bool CastleMenuCommand(int func) {
+    struct DecisionSound {
+        int command;long long gold;
+        ~DecisionSound(){if(command==TOUCH_FUNC_CASTLE_NEW_CONFIRM)PlayMusic(robin.gold<gold?M_UI_CONFIRM:M_ERROR);else if(command==TOUCH_FUNC_CASTLE_NEW_CANCEL)PlayMusic(M_CLOSEWINDOW);}
+    } feedback{func,robin.gold};
     if(CastleConstructionBusy()&&((func==TOUCH_FUNC_CASTLE_NEW_CONFIRM&&castleModal!=5)||func==TOUCH_FUNC_CASTLE_NEW_UPGRADE||func==TOUCH_FUNC_CASTLE_NEW_SELECT||func==TOUCH_FUNC_CASTLE_NEW_BUY||func==TOUCH_FUNC_CASTLE_NEW_BUY_GOLD||(func>=TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE&&func<TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE_END)))return true;
     if(func>=1900000200&&func<1900000225){
         if(castleModal||castleBrowse!=robin.castle)return true;

@@ -64,12 +64,17 @@ var TableOrder = []string{
 
 // 서버가 저 혼자 쓰는 표. 유저 덤프에 넣지 않는다.
 var serverOnlyTables = map[string]bool{
-	"account_nickname": true,
+	"player_block":        true,
+	"player_report":       true,
+	"async_siege_defense": true,
+	"async_siege_battle":  true,
+	"account_nickname":    true,
 	"mail_campaign":       true,
 	"mailbox":             true,
 	"service_maintenance": true,
 	"social_auth_flow":    true,
 	"account_profile":     true,
+	"account_activity":    true,
 	"save_conflict_log":   true,
 	"product":             true,
 	"purchase":            true,

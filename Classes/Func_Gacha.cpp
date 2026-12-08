@@ -313,9 +313,10 @@ int GetBoxCandidateDetailByStar(int itemType, int star, int candidateIndex)
 // duplicate rejection or debug/tutorial overrides can change these odds.
 std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  if(tier<0||tier>=6)return {};
- static int levels[6]={-1,-1,-1,-1,-1,-1};
+ static int levels[6]={-1,-1,-1,-1,-1,-1},heroMasks[6]={-1,-1,-1,-1,-1,-1};
+ int heroMask=0;for(int hero=0;hero<3;++hero)if(IsGetHero(hero))heroMask|=1<<hero;
  static std::vector<SHOP_BOX_CANDIDATE> cached[6];
- if(levels[tier]==robin.lv&&!cached[tier].empty())return cached[tier];
+ if(levels[tier]==robin.lv&&heroMasks[tier]==heroMask&&!cached[tier].empty())return cached[tier];
  std::vector<SHOP_BOX_CANDIDATE> out;
  const auto& rule=ShopTreasure::LootFor(tier);
  static const int types[]={ITEM_CREW,ITEM_SWORD,ITEM_HELM,ITEM_ARMOR,ITEM_GUNTLET,ITEM_KILT,ITEM_GREAVES};
@@ -351,7 +352,7 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  // make the draw disagree with the table. Every eligible variant retains a ticket.
  int total=0;for(auto& c:out){c.weight=std::max(1,(int)(c.chance*10000+.5));total+=c.weight;}
  for(auto& c:out)c.chance=total?100.*c.weight/total:0;
- levels[tier]=robin.lv;cached[tier]=out;return out;
+ levels[tier]=robin.lv;heroMasks[tier]=heroMask;cached[tier]=out;return out;
 }
 bool GenerateShopBoxReward(int tier,int cardCount){
  if(tier<0||tier>=6)return false;

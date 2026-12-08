@@ -21,6 +21,8 @@
 #include "CastleMenuModel.h"
 #include "CastleRepairModel.h"
 #include "CastleConstructionModel.h"
+#include "EarlyProgression.h"
+#include "GrowthJourney.h"
 #include "Data/CastlePartData.h"	//성 파츠 표(castlePartLv 가 쓴다)
 #include "ui/UIWebView.h"
 #include <vector>
@@ -778,6 +780,9 @@ typedef struct _robin {
  CastleConstruction::State castleConstruction;
     int heroUnlockSeen=0; // Append only: preserve all legacy raw-save offsets.
     long long castleGoldCarry=0; // Earned bank balance retained across production-rate changes.
+    EarlyProgression::State earlyProgression; // Append-only; player_flag kind 20.
+    GrowthJourney::State growthJourney; // Append-only; player_flag kind 21.
+    char journeyChallenge[GrowthJourney::JournalSize]={}; // kind 22; separate from MR3/BR7.
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -876,7 +881,11 @@ typedef struct _robin {
 			heroFragmentVersion,
 			castleConstruction,
             heroUnlockSeen,
-            castleGoldCarry
+            castleGoldCarry,
+            earlyProgression.version,earlyProgression.seconds,earlyProgression.legacy,
+            earlyProgression.regionClears,earlyProgression.lastEntryCost,
+            growthJourney.version,growthJourney.activeDays,growthJourney.lastActiveDay,growthJourney.claims,
+            growthJourney.rewardDay,growthJourney.bestTier,growthJourney.reserved,journeyChallenge
 		);
 	}
 } ROBINDATA;

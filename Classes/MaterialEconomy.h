@@ -1,9 +1,11 @@
 #pragma once
 #include <algorithm>
+#include "Config/BalanceGenerated.h"
 // Existing material families only; runtime adapters map these to ITEM_* IDs.
 namespace MaterialEconomy {
 enum Family {Iron,Leather,Cloth,Wood};
 enum {ProductionSeconds=600,ProductionTicks=48};
+static_assert(CASTLE_STARTER_MATERIAL_PCT>0&&CASTLE_STARTER_MATERIAL_PCT<=100,"Starter material percentage must be within 1..100");
 struct Stack {int family=Iron,detail=0,count=0;};
 struct Quote {long long gold=0;Stack materials[2];};
 inline Quote equipment(int slot,int hero,int star,int step){
@@ -18,7 +20,9 @@ inline Quote castle(int castle,int level,int effect,bool turret){
  Quote q;if(level<0||level>=5)return q;
  castle=std::max(0,std::min(18,castle));const int n=(level+1)*(1+castle/4);
  const int family=turret?Iron:effect==0||effect==1||effect==11?Wood:effect==4||effect==10?Cloth:effect==3?Leather:Iron;
- q.materials[0]={family,0,(turret?4:3)*n};q.materials[1]={family==Wood?Iron:Wood,0,2*n};return q;
+ q.materials[0]={family,0,(turret?4:3)*n};q.materials[1]={family==Wood?Iron:Wood,0,2*n};
+ if(castle==0)for(auto& material:q.materials)material.count=(material.count*CASTLE_STARTER_MATERIAL_PCT+99)/100;
+ return q;
 }
 inline int ticks(long long elapsed){return (int)(std::max(0LL,std::min((long long)ProductionSeconds*ProductionTicks,elapsed))/ProductionSeconds);}
 inline Stack production(int family,int ticks){return {family,0,std::max(0,std::min<int>(ProductionTicks,ticks))*(family==Iron||family==Wood?2:1)};}

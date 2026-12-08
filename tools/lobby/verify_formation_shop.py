@@ -1,4 +1,4 @@
-"""Native shop placement, expansion preview and purchase guards."""
+"""Isolated funded grid purchase guards; read-only Core navigation is tested separately."""
 from pathlib import Path
 import argparse
 import os
@@ -12,8 +12,12 @@ for height in (850, 1408):
     out.mkdir(parents=True, exist_ok=True)
     trace = out / 'phases.log'
     trace.write_text('')
-    env = dict(os.environ, CS_GRID_OFFER_REVIEW='1', CS_BATTLE_MENU_REVIEW='1',
-               CS_BATTLE_MENU_HEIGHT=str(height), CS_CASTLE_REVIEW_PATH=out.as_posix()+'/')
+    account=out/('synthetic-account-'+str(time.time_ns()));account.mkdir()
+    (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n',encoding='utf-8')
+    env = {k:v for k,v in os.environ.items() if not k.startswith('CS_')}
+    env.update(CS_GRID_OFFER_REVIEW='1',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),
+               CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
+    print('SYNTHETIC: 3000-gem purchase fixture; not natural acquisition or Core navigation evidence: '+str(account),flush=True)
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0

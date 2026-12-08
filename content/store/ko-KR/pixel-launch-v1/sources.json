@@ -1,0 +1,62 @@
+[
+  {
+    "name": "hero",
+    "source": "asset_library/production/promo-robin-illustration.png",
+    "sha256": "0c3f56268851f0b02908659fd61e694ffdbad5c637384cfff13a41fb8afdcdd5",
+    "desktop_capture": false
+  },
+  {
+    "name": "slime",
+    "source": "Resources/res/c33.png",
+    "sha256": "1aa722c58d6e0a9762b471de5131e5699b25dc161c698d9bed2a50a20649e785",
+    "desktop_capture": false
+  },
+  {
+    "name": "castle",
+    "source": "asset_library/production/portrait-castle-19.png",
+    "sha256": "fff0be1c53c4d188c90594c62d130192f00097768f688af2d0c81ea78952cc93",
+    "desktop_capture": false
+  },
+  {
+    "name": "turret",
+    "source": "asset_library/production/portrait-turret-19.png",
+    "sha256": "bb0ec046d39655b4dd2cd84eacdf101aeecac2f58cf6cfac6d57d9e6dd53d7df",
+    "desktop_capture": false
+  },
+  {
+    "name": "wheel",
+    "source": "asset_library/production/portrait-wheel-19.png",
+    "sha256": "3aec3d256ad4ef041689502549fd931926f46bec0acf79eec05ab587b0ff84d2",
+    "desktop_capture": false
+  },
+  {
+    "name": "font",
+    "source": "Resources/fonts/neodgm.ttf",
+    "sha256": "77305267996073aae07bad9313dad2e306a4128e55bfafbed4c41558fee57b4d",
+    "desktop_capture": false
+  },
+  {
+    "name": "dragon",
+    "source": "output/item-series/runtime/store-pixel-20261207/raid-dragon/cannon-4-impact.png",
+    "sha256": "0530f6b57eeb16203d09e7ed79c9a931999cb3753893ecde6217f9153406b38f",
+    "desktop_capture": true
+  },
+  {
+    "name": "volley",
+    "source": "output/item-series/runtime/store-pixel-20261207/raid-dragon/cannon-3-fire.png",
+    "sha256": "3965e0654547a962f95801a8ec2ed57418e3d504e58e1816fecb10d00ca46dc5",
+    "desktop_capture": true
+  },
+  {
+    "name": "lion",
+    "source": "output/item-series/runtime/store-pixel-20261207/raid-lion/cannon-3-fire.png",
+    "sha256": "eb9ec96f7b2788caba707f30fec2c942aadcca7ea0dbd6087011d928feb54cbe",
+    "desktop_capture": true
+  },
+  {
+    "name": "formation",
+    "source": "output/rail-story/settings-followup-normal-850/qa-normal-current.png",
+    "sha256": "69c6ba823984627e41a615b72c8ee8aece3e250f4f7ccfef7339b45ca94b3df0",
+    "desktop_capture": true
+  }
+]

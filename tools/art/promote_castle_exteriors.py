@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from PIL import Image
+from promote_wheel_materials import material_wheel
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / 'asset_library/work/castle-exterior-runtime-20261128'
@@ -67,7 +68,8 @@ def main():
         item['deck_contact_pixels']=deck_pixels[n-1]
         wheel_dest=out/f'portrait-wheel-{n:02d}.png'
         diameter=wheel_sizes[n-1]
-        wheel.resize((round(wheel.width*diameter/wheel.height),diameter),Image.Resampling.LANCZOS).save(wheel_dest)
+        if n==1:wheel.resize((round(wheel.width*diameter/wheel.height),diameter),Image.Resampling.LANCZOS).save(wheel_dest)
+        else:material_wheel(n-1,(round(wheel.width*diameter/wheel.height),diameter)).save(wheel_dest)
         item['wheel']={'runtime_name':'res/'+wheel_dest.name,**promote(wheel_dest)}
         report.append(item)
         new_sizes.append('{'+str(width)+','+str(display_h)+'}')

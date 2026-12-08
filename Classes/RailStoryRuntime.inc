@@ -88,9 +88,10 @@ static bool introDraw(){
  if(!openingStarted){openingStarted=true;openingTicks=ticks;openingFromTitle=titleLobbyClock>=0;titleLobbyClock=-1;openingEntered=std::chrono::steady_clock::now();configure();portraitCameraY=0;starterInteriorReveal=0;}
  const float age=std::chrono::duration<float>(std::chrono::steady_clock::now()-openingEntered).count();
  ticks=openingTicks+(int)(age*60.f);
- const float t=std::min(1.f,age/OpeningArrival),arrival=1.f-std::pow(1.f-t,1.4f);
+ const float t=std::min(1.f,age/OpeningArrival),arrival=BaseCamp::arrivalProgress(t,robin.castle);
  run.stage=std::max(0,std::min(18,(int)robin.castle));
  castleScrollSeconds=arrival*140.f/110.f;
+ if(age<OpeningArrival)MarkCastleTravelAudio();
  ResetRectPoint();SetAlpha(32);SetColor(0);
  const Layout l=layout();portraitNight(l.ground,portraitCastleZoom(l),0);
  const Box hull=portraitCastleBox(l);const float previousX=uiSceneMotionX;

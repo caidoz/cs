@@ -13,7 +13,12 @@ int main(){
  }
  for(int c=0;c<19;++c)for(int effect=0;effect<12;++effect)for(int lv=0;lv<5;++lv){
   const auto q=castle(c,lv,effect,false);assert(q.materials[0].family!=q.materials[1].family);
-  assert(q.materials[0].count==3*(lv+1)*(1+c/4));assert(q.materials[1].count==2*(lv+1)*(1+c/4));
+  const int first=3*(lv+1)*(1+c/4),second=2*(lv+1)*(1+c/4);
+  assert(q.materials[0].count==(c==0?(first*CASTLE_STARTER_MATERIAL_PCT+99)/100:first));
+  assert(q.materials[1].count==(c==0?(second*CASTLE_STARTER_MATERIAL_PCT+99)/100:second));
+  const auto cannon=castle(c,lv,effect,true);const int iron=4*(lv+1)*(1+c/4);
+  assert(cannon.materials[0].count==(c==0?(iron*CASTLE_STARTER_MATERIAL_PCT+99)/100:iron));
+  assert(cannon.materials[0].count>0&&q.materials[1].count>0);
  }
  assert(ticks(-1)==0&&ticks(599)==0&&ticks(600)==1&&ticks(28800)==48&&ticks(864000)==48);
  assert(production(Iron,48).count==96&&production(Cloth,48).count==48);

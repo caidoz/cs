@@ -32,11 +32,11 @@ INSERT INTO product (product_id,kind,memo) VALUES
 ON DUPLICATE KEY UPDATE memo=VALUES(memo);
 INSERT INTO product_grant (product_id,seq,grant_kind,grant_amount) VALUES
  ('coin_01',0,'coin',110),
- ('coin_02',0,'coin',220),
- ('coin_03',0,'coin',600),
- ('coin_04',0,'coin',2500),
- ('coin_05',0,'coin',6500),
- ('coin_06',0,'coin',14000),
+ ('coin_02',0,'coin',240),
+ ('coin_03',0,'coin',750),
+ ('coin_04',0,'coin',3500),
+ ('coin_05',0,'coin',10000),
+ ('coin_06',0,'coin',25000),
  ('heart_01',0,'heart',100),
  ('heart_02',0,'heart',300),
  ('heart_03',0,'heart',1000),

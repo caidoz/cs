@@ -151,8 +151,8 @@ void drawCannonBlockBeam(const Layout& l,int targetX,int targetY){
  SolidRects batch;const int age=turretFire.age,release=turretFire.release,alpha=m_lgrpAlpha;const float s=l.scale;
  const int castle=turretFire.castle,beams=CastleTurrets::Of(castle).portCount;
  const auto look=TurretEnergy::look(castle);
- for(int channel=0;channel<beams;++channel){
-  const auto port=cannonMuzzle(l,castle,siegeActive&&Siege::swapped,age,channel);
+ for(int channel=raidCastleView&&castle==18?beams-1:0;channel<beams;++channel){
+  const auto port=cannonMuzzle(l,castle,siegeActive&&Siege::swapped,age,raidCastleView&&castle==18?-1:channel);
   if(age<release){drawTurretEnergyCharge(l,port,castle,age,release,channel);continue;}
   const float progress=std::min(1.f,(age-release)/(float)std::max(1,turretFire.flight));
   const float dx=targetX-port.x,dy=targetY-port.y;

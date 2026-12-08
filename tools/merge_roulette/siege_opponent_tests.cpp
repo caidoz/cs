@@ -14,6 +14,32 @@ int main(){
  std::puts("PASS starter siege unchanged; upgraded mirrored pool requires at least six unguarded base cannon volleys");
  for(int g=0;g<GearCount;++g)for(int l=1;l<=MaxLevel;++l)MergeBoard::SetGearShape(g,l,1,1);
  Stats st;st.weapon=100;st.realVitals=true;
+ {
+  auto fallen=board();fallen.resting=true;fallen.enemyGuard=fallen.enemyGuardMax=0;
+  Block crew;crew.family=0;crew.crew=0;crew.level=1;crew.x=2;crew.y=0;fallen.board.push_back(crew);
+  Stats alone=st;alone.crew[0].power=90;
+  Stats party=alone;party.partyAttack[0]=1805;party.partyAttack[1]=1890;
+  const auto normal=SiegeOpponent::forecast(fallen,alone,10000,false);
+  const auto supported=SiegeOpponent::forecast(fallen,party,10000,false);
+  assert(normal.health>0&&supported.health==normal.health);
+  assert(fallen.preview(party)==fallen.preview(alone));
+  fallen.enemyHp=normal.health+1;
+  SiegeOpponent::Mind mind;mind.begin(1);
+  assert(!SiegeOpponent::forecast(fallen,party,10000,false).lethal);
+  assert(SiegeOpponent::decide(fallen,party,10000,0,mind).action==SiegeOpponent::Cannon);
+  auto live=fallen;live.resting=false;live.enemyHp=live.enemyMax=10000;
+  assert(SiegeOpponent::forecast(live,party,10000,false).health==SiegeOpponent::forecast(live,alone,10000,false).health+3695);
+  std::puts("PASS fallen party forecast preserves living companion damage, removes skipped hero attacks, chooses a real cannon finish and retains live supports");
+ }
+ {
+  auto live=board();live.baseArmor=12;Block armor;armor.family=Armor;armor.level=1;armor.x=1;armor.y=0;live.board.push_back(armor);st.armor[Armor-Sword][0]=25;
+  assert(SiegeOpponent::equipmentGuard(live,st)==37);const auto frozen=live.encode();live.resting=true;
+  assert(SiegeOpponent::equipmentGuard(live,st)==0&&live.encode()==frozen);
+  auto target=live;target.enemyGuard=target.enemyGuardMax=SiegeOpponent::equipmentGuard(live,st);
+  const auto hit=SiegeOpponent::forecast(target,st,70,true);assert(hit.legal&&hit.health==70&&hit.shield==0);
+  st.armor[Armor-Sword][0]=0;
+  std::puts("PASS fallen hero stops worn/board guard; surviving castle takes exact cannon damage without HP or power changes");
+ }
  SiegeOpponent::Mind mind;mind.begin(9);auto r=board();r.enemyHp=250;
  assert(SiegeOpponent::decide(r,st,350,0,mind).action==SiegeOpponent::Attack);
  r.enemyHp=340;assert(SiegeOpponent::decide(r,st,350,0,mind).action==SiegeOpponent::Cannon);
@@ -22,6 +48,25 @@ int main(){
  assert(a.health==0&&a.shield==300&&c.health==0&&c.shield==700);
  assert(SiegeOpponent::decide(r,st,350,0,mind).action==SiegeOpponent::Cannon);
  std::puts("PASS lethal formation/cannon and exact double shield damage");
+ {
+  auto tight=board();tight.board.clear();tight.enemyGuard=tight.enemyGuardMax=299;tight.enemyHp=tight.enemyMax=5000;
+  for(int n=0;n<14;++n){Block b;b.family=n==0?Sword:Armor;b.level=1;b.x=n%4;b.y=n/4;tight.board.push_back(b);}
+  assert(SiegeOpponent::freeCells(tight)==2);
+  assert(SiegeOpponent::forecast(tight,st,70,false).health==1&&SiegeOpponent::forecast(tight,st,70,true).health==0);
+  const auto frozen=tight.encode();
+  for(unsigned seed=1;seed<=100;++seed){mind.begin(seed);assert(SiegeOpponent::decide(tight,st,70,0,mind).action==SiegeOpponent::Grow);assert(tight.encode()==frozen);
+   mind.consecutiveGrowth=2;assert(SiegeOpponent::decide(tight,st,70,0,mind).action!=SiegeOpponent::Grow);
+   mind.begin(seed);assert(SiegeOpponent::decide(tight,st,70,100000,mind).action!=SiegeOpponent::Grow);
+  }
+  std::puts("PASS two free cells invest past tiny refilling-guard chips without changing board, reel RNG or threat/growth bounds");
+  for(int n=14;n<16;++n){Block b;b.family=Armor;b.level=1;b.x=n%4;b.y=n/4;tight.board.push_back(b);}
+  int removed=0;
+  while(SiegeOpponent::freeCells(tight)<2){const int index=SiegeOpponent::makeRoomForGrowth(tight,st,70,0);assert(index>=0&&DefensiveGear(tight.board[index].family));
+   assert(SiegeOpponent::makeRoomForGrowth(tight,st,70,100000)==-1);const int energy=tight.battleEnergy;const auto random=tight.rng;assert(tight.discard(false,index));assert(tight.battleEnergy==energy&&tight.rng==random);++removed;}
+  assert(removed==2&&SiegeOpponent::makeRoomForGrowth(tight,st,70,0)==-1);
+  mind.begin(1);assert(SiegeOpponent::decide(tight,st,70,0,mind).action==SiegeOpponent::Grow);
+  std::puts("PASS full guarded board makes room by individual defensive discards, preserving offense, energy and reel RNG");
+ }
  // A real siege turn restores guard from the public board each turn. Two
  // shield-only volleys therefore do not advance target HP, even though the
  // per-action damage label is nonzero. Prefer growth over that false gain.

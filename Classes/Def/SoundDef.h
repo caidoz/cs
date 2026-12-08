@@ -79,6 +79,9 @@ typedef enum _musicDef {
 
 	M_JOYSTICK,//70
 	M_SHAKIN,//71
+	M_FIREWORKS,//72: presentation only
+	M_CROWD_CHEER,//73: presentation only
+	M_UI_CONFIRM,//74: accepted decision
 
 	/*
 	M_V0,//70

@@ -170,7 +170,7 @@ int main() {
 		CHECK(back.decode(text) && !back.field.active);
         // This fresh fixture has empty field/durable/reward/contact/spin journals.
         // Remove every post-v16 suffix, rather than relabeling current bytes.
-        const int suffix=(SaveVersion>=17?1:0)+(SaveVersion>=18?1:0)+(SaveVersion>=19?3:0)+(SaveVersion>=21?3:0)+(SaveVersion>=22?1:0);
+        const int suffix=(SaveVersion>=17?1:0)+(SaveVersion>=18?1:0)+(SaveVersion>=19?3:0)+(SaveVersion>=21?3:0)+(SaveVersion>=22?1:0)+(SaveVersion>=23?2:0);
         for(int i=0;i<suffix;++i)text.erase(text.find_last_of(' '));
         text.replace(4, 2, "16"); CHECK(back.decode(text) && !back.field.active);
 		std::string broken = r.encode(); broken.erase(broken.find_last_of(' ')); CHECK(!back.decode(broken));

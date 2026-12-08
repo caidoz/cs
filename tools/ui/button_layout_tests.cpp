@@ -1,6 +1,8 @@
 #include "../../Classes/UiActionButton.h"
 #include "../../Classes/RaisedButtonStyle.h"
+#include "../../Classes/PixelTextStyle.h"
 #include <cassert>
+#include <cmath>
 #include <iostream>
 int main(){
  using namespace UiAction;
@@ -33,6 +35,9 @@ int main(){
  for(int fill:{RaisedButton::Red,RaisedButton::Green,RaisedButton::Blue,RaisedButton::Yellow}){
   auto p=RaisedButton::palette(fill,false);
   for(int color:{p.face,p.depth,p.edge,p.light})assert(((color>>16)&255)==((color>>8)&255)&&((color>>8)&255)==(color&255));
+  const auto luminance=[](int color){const auto channel=[](int c){const double s=c/255.;return s<=.04045?s/12.92:std::pow((s+.055)/1.055,2.4);};return .2126*channel((color>>16)&255)+.7152*channel((color>>8)&255)+.0722*channel(color&255);};
+  const int ink=PixelTextStyle::On(p.face);const double a=luminance(ink),b=luminance(p.face),contrast=(std::max(a,b)+.05)/(std::min(a,b)+.05);
+  if(ink!=PixelTextStyle::Light||contrast<7.){std::cerr<<"FAIL disabled caption readability: face="<<p.face<<" ink="<<ink<<" contrast="<<contrast<<"\n";return 1;}
  }
- std::cout<<"PASS split icons anchor to opposite edges; disabled palettes are truly grayscale\n";
+ std::cout<<"PASS split icons anchor to opposite edges; disabled palettes are grayscale with readable light captions (contrast >= 7)\n";
 }

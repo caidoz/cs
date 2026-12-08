@@ -3,8 +3,10 @@ from pathlib import Path
 from project_audit import ROOT,inspect,parse
 from library_audit import object_info
 from stage_bundle import stage
+from webview_audit import inspect as inspect_webview
 class Checks(unittest.TestCase):
  def test_actual_project_graph(self):self.assertEqual(inspect()['errors'],[])
+ def test_actual_webview_and_framework(self):self.assertEqual(inspect_webview()['errors'],[])
  def test_openstep_script_and_comments(self):
   result=parse('// project\n{ name = "a b"; refs = (A, B,); script = "echo \\"hello\\";\\n"; }')
   self.assertEqual(result['refs'],['A','B']);self.assertIn('"hello";',result['script'])

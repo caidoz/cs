@@ -17,6 +17,34 @@
 #endif
 
 // Initialize and Setting
+#include "ProgressionEconomy.h"
+#include "GameBgm.h"
+namespace {double earlyFraction=0,earlyIdle=0;bool earlyClockDirty=false;}
+void EarlyProgressionEnsure(){
+ const bool existing=robin.castle>0||robin.railStory>=18||robin.progression[Progression::WaveWins]>0||robin.mergeStageCleared>0;
+ EarlyProgression::initialize(robin.earlyProgression,existing);
+}
+void EarlyProgressionActivity(){earlyIdle=0;}
+void EarlyProgressionFlush(){if(earlyClockDirty&&GameSaveAllowed()){NetMarkDirty();earlyClockDirty=false;}}
+int EarlyBattleEntryCost(){EarlyProgressionEnsure();return EarlyProgression::entryCost(robin.earlyProgression);}
+bool EarlyModeUnlocked(EarlyProgression::Mode mode){
+ EarlyProgressionEnsure();return EarlyProgression::unlocked(robin.earlyProgression,mode,robin.railStory>=18,robin.progression[Progression::WaveWins]);
+}
+const char* EarlyModeRequirement(EarlyProgression::Mode mode){
+ return mode==EarlyProgression::Expedition?u8"기본 안내 완료 후 20분 플레이 또는 15전투 승리":mode==EarlyProgression::Raid?u8"기본 안내 완료 후 45분 플레이 또는 30전투 승리":u8"기본 안내 완료 후 90분 플레이 또는 45전투 승리";
+}
+void EarlyProgressionUpdate(float delta){
+ // Core calls this after boot. Level zero is a valid loaded fresh account.
+ if(drawHandle==MD_TITLE||!running||!GameSaveAllowed())return;
+ EarlyProgressionEnsure();
+ if(!std::isfinite(delta)||delta<=0||delta>1)return;
+ earlyIdle+=delta;
+ if(earlyIdle>120&&!MergeRouletteAutomaticCombatRunning())return;
+ const int before=robin.earlyProgression.seconds;
+ EarlyProgression::advance(robin.earlyProgression,delta,earlyFraction);
+ if(robin.earlyProgression.seconds!=before)earlyClockDirty=true;
+ if(robin.earlyProgression.seconds/60!=before/60){SaveGame();earlyClockDirty=false;}
+}
 void InitMotion(OBJECT* pObj)
 {
 	int motion = pObj->motion;
@@ -2033,6 +2061,7 @@ void NewGame(void)
 	// the value in place: no large stack temporary and no save-layout change.
 	robin.~ROBINDATA();
 	new (&robin) ROBINDATA();
+ EarlyProgression::initialize(robin.earlyProgression,false);earlyFraction=earlyIdle=0;earlyClockDirty=false;
 
 	CastleTutorialNewGame();
 	robin.startTime = GetCurrentTimeMs();
@@ -4301,7 +4330,7 @@ void SetPlayerHero(int hero)
 
 void LoadOption(void)
 {
-	option=OPTION();option.language=0; // Korean on first launch; saved choices load below.
+	option=OPTION();option.language=0;
 	option.bgm=true;option.se=true;option.effect=true;
 	option.maxInven=STARTINVENTORY;option.gameSpeed=FPS;option.pushAlarm=0;
 #ifdef CRYPT
@@ -4310,7 +4339,9 @@ void LoadOption(void)
 	LoadFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
 #endif
 
-option.language=(unsigned char)GameLocalization::normalized(option.language);
+// Start in Korean even when an older option file saved another language.
+// The language picker can still change the language during this session.
+option.language=0;
 option.gameMode=(unsigned char)GameModePolicy::persistent(option.gameMode);
 
 #ifdef TOUCH_ADVANCE

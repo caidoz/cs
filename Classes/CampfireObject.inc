@@ -12,6 +12,7 @@ public:
  float seconds()const{return std::chrono::duration<float>(std::chrono::steady_clock::now()-born).count();}
  void draw(float x,float y,float scale){
   const int img=PORTRAIT_CAMPFIRE_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+  MarkCampfireAudio();
   const float time=seconds(),z=63*scale/64.f;
   campFireDrawX=x;campFireDrawY=y;campFireDrawScale=scale;campFireFrame=(int)(time*12.f)%16;
   const int alpha=m_lgrpAlpha;

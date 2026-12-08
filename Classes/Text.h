@@ -25,7 +25,7 @@ const char* const textId[] = {
 	"전투를 종료하시겠습니까?@(지금 전투를 종료하면 보상을 획득할 수 없습니다.)",//TEXT_EXIT
 	"해당 장비를 교체한 뒤 전투력이 감소하며 기존 장비가 분해됩니다. 교체하시겠습니까?",
 
-	"ver 0.1.7",//TEXT_VERSION
+	"ver 1.0.3",//TEXT_VERSION
 
 	"동전가 부족합니다.",//TEXT_NOGOLD
 	"코인이 부족합니다.",//TEXT_NOCOIN

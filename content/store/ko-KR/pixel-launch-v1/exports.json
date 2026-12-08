@@ -1,0 +1,642 @@
+[
+  {
+    "file": "apple/app-icon-1024.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 17395,
+    "sha256": "134ad8df434befc459cd62687022fd058e4ed35bf1fc5773ffe3a298be66db79"
+  },
+  {
+    "file": "apple/screenshot-candidates/01.png",
+    "size": [
+      1290,
+      2796
+    ],
+    "mode": "RGB",
+    "bytes": 641858,
+    "sha256": "1d1cef0d8b87991afc0bd3a88d53c96963550eed1f66a8b4c3df677d228d3313"
+  },
+  {
+    "file": "apple/screenshot-candidates/02.png",
+    "size": [
+      1290,
+      2796
+    ],
+    "mode": "RGB",
+    "bytes": 431777,
+    "sha256": "e1c6a474ec6857b341c80603f51d5a2d67827c06fd33eb83c2219af185f312f2"
+  },
+  {
+    "file": "apple/screenshot-candidates/03.png",
+    "size": [
+      1290,
+      2796
+    ],
+    "mode": "RGB",
+    "bytes": 326679,
+    "sha256": "14237547c9117cec443101a29a0ca21342e238b4965e48a9fd33ea6e8b01dec7"
+  },
+  {
+    "file": "apple/screenshot-candidates/04.png",
+    "size": [
+      1290,
+      2796
+    ],
+    "mode": "RGB",
+    "bytes": 664608,
+    "sha256": "56660f56ecc2a7f718ef2be69281834e66825a5f3aff6853431d2f9374cbfc33"
+  },
+  {
+    "file": "google/app-icon-512.png",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGBA",
+    "bytes": 13482,
+    "sha256": "2a7282b037d817c12bc842e5a183b26f0f468a6cbee5c2d7090ab44e2f492f62"
+  },
+  {
+    "file": "google/feature-a-1024x500.png",
+    "size": [
+      1024,
+      500
+    ],
+    "mode": "RGB",
+    "bytes": 221220,
+    "sha256": "8fb093066c09104fc0b80f9e3146ec989d0a426d6115345ed79b9704d02a293b"
+  },
+  {
+    "file": "google/feature-b-1024x500.png",
+    "size": [
+      1024,
+      500
+    ],
+    "mode": "RGB",
+    "bytes": 256554,
+    "sha256": "623156123ed25943566173487de74711e19a57328cf372e98cb1edd179b417a4"
+  },
+  {
+    "file": "google/feature-c-1024x500.png",
+    "size": [
+      1024,
+      500
+    ],
+    "mode": "RGB",
+    "bytes": 222785,
+    "sha256": "3befb490861501b3d6d3a58e7a0f5b1048751cd0a0e52112a94d961e7d68c51a"
+  },
+  {
+    "file": "google/screenshot-candidates/01.png",
+    "size": [
+      1080,
+      1920
+    ],
+    "mode": "RGB",
+    "bytes": 636192,
+    "sha256": "536c8fde638d0677285641b2f956583ad702582ba7feee4c04390dc8cf5d5ba3"
+  },
+  {
+    "file": "google/screenshot-candidates/02.png",
+    "size": [
+      1080,
+      1920
+    ],
+    "mode": "RGB",
+    "bytes": 429065,
+    "sha256": "d9c1237f1887766581154ff96b7cf2cedc7ebe5fd6281d54e3390a606811585b"
+  },
+  {
+    "file": "google/screenshot-candidates/03.png",
+    "size": [
+      1080,
+      1920
+    ],
+    "mode": "RGB",
+    "bytes": 321701,
+    "sha256": "18b81ebb2ef1879fd0e585389faf28a1a83d025ae3b7eb35f61f7c9824f6142f"
+  },
+  {
+    "file": "google/screenshot-candidates/04.png",
+    "size": [
+      1080,
+      1920
+    ],
+    "mode": "RGB",
+    "bytes": 657110,
+    "sha256": "8e350b93cb3de88cbf6519427b7cd272d176de9fe9ab0b6bc428ea1eae68d85d"
+  },
+  {
+    "file": "onestore/app-icon-512.png",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGB",
+    "bytes": 12671,
+    "sha256": "efd82b75541d0a222faeb782ceaaeec2924b3eb9734fcfe4f35507367d2dc117"
+  },
+  {
+    "file": "onestore/screenshot-candidates/01.png",
+    "size": [
+      720,
+      1280
+    ],
+    "mode": "RGB",
+    "bytes": 376973,
+    "sha256": "376e00a5da762a428d1d4220a164aa324b0adcf25613f9d2bc5b84fa54b67cd9"
+  },
+  {
+    "file": "onestore/screenshot-candidates/02.png",
+    "size": [
+      720,
+      1280
+    ],
+    "mode": "RGB",
+    "bytes": 412239,
+    "sha256": "2e4391043b91d5382eab81ce92ba3c174a84dfba9c86bdefd87af68c48c298c8"
+  },
+  {
+    "file": "onestore/screenshot-candidates/03.png",
+    "size": [
+      720,
+      1280
+    ],
+    "mode": "RGB",
+    "bytes": 307977,
+    "sha256": "58f321762fa0b110124b30bee0585c3bf88bc29aa077dd2b4d2bd61c4dc62904"
+  },
+  {
+    "file": "onestore/screenshot-candidates/04.png",
+    "size": [
+      720,
+      1280
+    ],
+    "mode": "RGB",
+    "bytes": 386744,
+    "sha256": "fcdf13a3cef83022cd47c808c72ed81a5cbf736f0c71b4fa97488735a2635d10"
+  },
+  {
+    "file": "icons/a-lion-cannon-1024.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 17395,
+    "sha256": "134ad8df434befc459cd62687022fd058e4ed35bf1fc5773ffe3a298be66db79"
+  },
+  {
+    "file": "icons/a-lion-cannon-128.png",
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGB",
+    "bytes": 8508,
+    "sha256": "f5372097b6bcb4e4b4334d80d93bb632766a27ba0a214ba33f28dbcf2f3b5939"
+  },
+  {
+    "file": "icons/a-lion-cannon-192.png",
+    "size": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "bytes": 9205,
+    "sha256": "eb567d80ae98bc901f93a81ff79dae0c3a3f5bc0b46f1aed8a7227b36a0806bf"
+  },
+  {
+    "file": "icons/a-lion-cannon-48.png",
+    "size": [
+      48,
+      48
+    ],
+    "mode": "RGB",
+    "bytes": 1635,
+    "sha256": "a0cfa33d46f200b499caf43a8eabd312912e6f307146465336d0e3f4be45ee2a"
+  },
+  {
+    "file": "icons/a-lion-cannon-512.png",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGB",
+    "bytes": 12671,
+    "sha256": "efd82b75541d0a222faeb782ceaaeec2924b3eb9734fcfe4f35507367d2dc117"
+  },
+  {
+    "file": "icons/a-lion-cannon-64.png",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGB",
+    "bytes": 2683,
+    "sha256": "725ab37c11188fe7b5c4111b019128b6206d32a4a7fe8d53c6f78d11e535e562"
+  },
+  {
+    "file": "icons/b-rolling-castle-1024.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 21707,
+    "sha256": "5fcf166da0ea81d358e5db4063c4f33e6bf4f80a248b3966e1a339c7dcd67256"
+  },
+  {
+    "file": "icons/b-rolling-castle-128.png",
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGB",
+    "bytes": 11364,
+    "sha256": "637feca26f71a2d99dde78fdb3cbff79ad170bea1eb665b6493099fe024abfd7"
+  },
+  {
+    "file": "icons/b-rolling-castle-192.png",
+    "size": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "bytes": 12125,
+    "sha256": "edfeb073b796fde06a39abbaeff123b5851e534ff3c2774a5cf727558fa37997"
+  },
+  {
+    "file": "icons/b-rolling-castle-48.png",
+    "size": [
+      48,
+      48
+    ],
+    "mode": "RGB",
+    "bytes": 2104,
+    "sha256": "fd6908f00b3dcbc2d50f20ad743a292b1bb3b1777bbe9c29e1d47304e5a2de29"
+  },
+  {
+    "file": "icons/b-rolling-castle-512.png",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGB",
+    "bytes": 16382,
+    "sha256": "ba64c7edd341bcacb428fb7ad47467046f2aaf86d872b78475c57f06c46a3f4b"
+  },
+  {
+    "file": "icons/b-rolling-castle-64.png",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGB",
+    "bytes": 3458,
+    "sha256": "7531d322b12f14267cdfaec556235aee00551a4252a99c4c60b81f92d8eef707"
+  },
+  {
+    "file": "icons/c-captain-slime-1024.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 9999,
+    "sha256": "15fef3cab8e404532a2c573d239a9b58b3b8c01f504c0c6ddc854d126ff9c586"
+  },
+  {
+    "file": "icons/c-captain-slime-128.png",
+    "size": [
+      128,
+      128
+    ],
+    "mode": "RGB",
+    "bytes": 3843,
+    "sha256": "404da67c0d210da9e680949449fc43b04a92eddfbad5c911125f543e012e3bd5"
+  },
+  {
+    "file": "icons/c-captain-slime-192.png",
+    "size": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "bytes": 4278,
+    "sha256": "abb699fdc8cc1b5d97bed6a450abf524dbe351a2b1a2886a655aa8665708191c"
+  },
+  {
+    "file": "icons/c-captain-slime-48.png",
+    "size": [
+      48,
+      48
+    ],
+    "mode": "RGB",
+    "bytes": 1016,
+    "sha256": "d6a56b47e12b8c6f3e942bc048f2c1a73d2f32c9a2988ed66a970fe09a421f75"
+  },
+  {
+    "file": "icons/c-captain-slime-512.png",
+    "size": [
+      512,
+      512
+    ],
+    "mode": "RGB",
+    "bytes": 6239,
+    "sha256": "194c61e1ad953545611991e89bc3656ae18d4532bfb328672e034bc1f0da86f1"
+  },
+  {
+    "file": "icons/c-captain-slime-64.png",
+    "size": [
+      64,
+      64
+    ],
+    "mode": "RGB",
+    "bytes": 1611,
+    "sha256": "0a6cad54b9714899aa6b9acfe6b74500330004e6d566d2fd69fe7ce97f458c4f"
+  },
+  {
+    "file": "device/android/hdpi.png",
+    "size": [
+      72,
+      72
+    ],
+    "mode": "RGB",
+    "bytes": 3270,
+    "sha256": "07e29ac66bd8bbb82e4c567925217aba11510a5701dc67118cb687e237ba2eea"
+  },
+  {
+    "file": "device/android/ic_launcher_foreground.png",
+    "size": [
+      432,
+      432
+    ],
+    "mode": "RGBA",
+    "bytes": 12772,
+    "sha256": "093253179ab1806455547ae5a30650b87d080064c3d196c1b77839fc05ba5a32"
+  },
+  {
+    "file": "device/android/mdpi.png",
+    "size": [
+      48,
+      48
+    ],
+    "mode": "RGB",
+    "bytes": 1635,
+    "sha256": "a0cfa33d46f200b499caf43a8eabd312912e6f307146465336d0e3f4be45ee2a"
+  },
+  {
+    "file": "device/android/xhdpi.png",
+    "size": [
+      96,
+      96
+    ],
+    "mode": "RGB",
+    "bytes": 5136,
+    "sha256": "26fd8146181d059c0696f8bf9a319d46bc4d9737cc1bff9f200ac6e0edcafabb"
+  },
+  {
+    "file": "device/android/xxhdpi.png",
+    "size": [
+      144,
+      144
+    ],
+    "mode": "RGB",
+    "bytes": 8763,
+    "sha256": "375aaa70c4772e648ff8f323dba24bd286495282451316272c344d0ed802fc81"
+  },
+  {
+    "file": "device/android/xxxhdpi.png",
+    "size": [
+      192,
+      192
+    ],
+    "mode": "RGB",
+    "bytes": 9205,
+    "sha256": "eb567d80ae98bc901f93a81ff79dae0c3a3f5bc0b46f1aed8a7227b36a0806bf"
+  },
+  {
+    "file": "device/ios/AppIcon-1024.png",
+    "size": [
+      1024,
+      1024
+    ],
+    "mode": "RGB",
+    "bytes": 17395,
+    "sha256": "134ad8df434befc459cd62687022fd058e4ed35bf1fc5773ffe3a298be66db79"
+  },
+  {
+    "file": "device/ios/Icon-20.png",
+    "size": [
+      20,
+      20
+    ],
+    "mode": "RGB",
+    "bytes": 427,
+    "sha256": "f058d5075056a769e751cc9b4757561532571de48a644a582fb6480bd017f2be"
+  },
+  {
+    "file": "device/ios/Icon-20@2x.png",
+    "size": [
+      40,
+      40
+    ],
+    "mode": "RGB",
+    "bytes": 1218,
+    "sha256": "8051866ac138d2b6419cf2386ab81d1d691bb435ef0de3a7f3901d234cf4b750"
+  },
+  {
+    "file": "device/ios/Icon-20@3x.png",
+    "size": [
+      60,
+      60
+    ],
+    "mode": "RGB",
+    "bytes": 2413,
+    "sha256": "e57286e5dce21006cb390691f9fefdedf91b1afc69bea3ed0cf190d5264ea257"
+  },
+  {
+    "file": "device/ios/Icon-29.png",
+    "size": [
+      29,
+      29
+    ],
+    "mode": "RGB",
+    "bytes": 778,
+    "sha256": "88dec4107a15b5781456ba07ea4036a85a7c5d801f8af2732b7745062bbcfde4"
+  },
+  {
+    "file": "device/ios/Icon-29@2x.png",
+    "size": [
+      58,
+      58
+    ],
+    "mode": "RGB",
+    "bytes": 2306,
+    "sha256": "7dac8fb53b3d6cd81d4bdee53d2fd231300dd286df77ff067fc1d462c7b0164c"
+  },
+  {
+    "file": "device/ios/Icon-29@3x.png",
+    "size": [
+      87,
+      87
+    ],
+    "mode": "RGB",
+    "bytes": 4456,
+    "sha256": "a33d3e9b183e2770d3e6da3b9632425db5bb4f28efef29b7f36c16ad416d1e99"
+  },
+  {
+    "file": "device/ios/Icon-40.png",
+    "size": [
+      40,
+      40
+    ],
+    "mode": "RGB",
+    "bytes": 1218,
+    "sha256": "8051866ac138d2b6419cf2386ab81d1d691bb435ef0de3a7f3901d234cf4b750"
+  },
+  {
+    "file": "device/ios/Icon-40@2x.png",
+    "size": [
+      80,
+      80
+    ],
+    "mode": "RGB",
+    "bytes": 3931,
+    "sha256": "5584720bc6545b14abc78093b30a4039164416018cfd6155ae9736ba8c18ccc3"
+  },
+  {
+    "file": "device/ios/Icon-40@3x.png",
+    "size": [
+      120,
+      120
+    ],
+    "mode": "RGB",
+    "bytes": 7625,
+    "sha256": "39266c8ef1233c46a3fb666de4932466f1fd9adde3de31fed175e52c714f9326"
+  },
+  {
+    "file": "device/ios/Icon-50.png",
+    "size": [
+      50,
+      50
+    ],
+    "mode": "RGB",
+    "bytes": 1789,
+    "sha256": "546857b998a909a954ca51a107c591cab152aee23a741e3beb190cc17cca06d2"
+  },
+  {
+    "file": "device/ios/Icon-50@2x.png",
+    "size": [
+      100,
+      100
+    ],
+    "mode": "RGB",
+    "bytes": 5631,
+    "sha256": "154f6405b830c86df5fe43e90feaa0ab3d536455bcbbe6e7e3ba97b49d7cbeff"
+  },
+  {
+    "file": "device/ios/Icon-57.png",
+    "size": [
+      57,
+      57
+    ],
+    "mode": "RGB",
+    "bytes": 2239,
+    "sha256": "8e974cb414d0e85a30089457ed8887e7742dfb86ed69a199db07b44fe95a004b"
+  },
+  {
+    "file": "device/ios/Icon-57@2x.png",
+    "size": [
+      114,
+      114
+    ],
+    "mode": "RGB",
+    "bytes": 6906,
+    "sha256": "6fa80f9fe0a41aaf0fe590d27a88bff024c4a00fa7d5afe7e83b92670a24eb9a"
+  },
+  {
+    "file": "device/ios/Icon-60@2x.png",
+    "size": [
+      120,
+      120
+    ],
+    "mode": "RGB",
+    "bytes": 7625,
+    "sha256": "39266c8ef1233c46a3fb666de4932466f1fd9adde3de31fed175e52c714f9326"
+  },
+  {
+    "file": "device/ios/Icon-60@3x.png",
+    "size": [
+      180,
+      180
+    ],
+    "mode": "RGB",
+    "bytes": 9106,
+    "sha256": "aac1bb3fbf2e477d49e989fadb475bab0a2a675adb969e1954dc5f724d03d93c"
+  },
+  {
+    "file": "device/ios/Icon-72.png",
+    "size": [
+      72,
+      72
+    ],
+    "mode": "RGB",
+    "bytes": 3270,
+    "sha256": "07e29ac66bd8bbb82e4c567925217aba11510a5701dc67118cb687e237ba2eea"
+  },
+  {
+    "file": "device/ios/Icon-72@2x.png",
+    "size": [
+      144,
+      144
+    ],
+    "mode": "RGB",
+    "bytes": 8763,
+    "sha256": "375aaa70c4772e648ff8f323dba24bd286495282451316272c344d0ed802fc81"
+  },
+  {
+    "file": "device/ios/Icon-76.png",
+    "size": [
+      76,
+      76
+    ],
+    "mode": "RGB",
+    "bytes": 3572,
+    "sha256": "55abcc44d59ac33bba3890b116bccb7086fb39964f52a424c33c1ff4e6bec446"
+  },
+  {
+    "file": "device/ios/Icon-76@2x.png",
+    "size": [
+      152,
+      152
+    ],
+    "mode": "RGB",
+    "bytes": 8786,
+    "sha256": "2c216eb7d35df9d9e5bd1a3887cc58da027c9d356f2591b85dfe4d2fcde52f7a"
+  },
+  {
+    "file": "device/ios/Icon-83.5@2x.png",
+    "size": [
+      167,
+      167
+    ],
+    "mode": "RGB",
+    "bytes": 8933,
+    "sha256": "19686dcd4561f345638c72b7b93279f7734bb995ee34ecef61453cff0d09d9b1"
+  },
+  {
+    "file": "device/splash-1080x2340.png",
+    "size": [
+      1080,
+      2340
+    ],
+    "mode": "RGB",
+    "bytes": 479328,
+    "sha256": "3c9e75e0e3b7dca258ceae32709ce3a7834ebcf142f338b33c1c04ad0521e25a"
+  }
+]

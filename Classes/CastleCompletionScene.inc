@@ -1,8 +1,10 @@
 #include "CastleRevealCurtain.h"
+#include "CelebrationAudio.h"
 // Native scene art, doors and actors are reused; curtain/fireworks are transient
 // pixel effects. No gameplay clock, combat run or reward is advanced here.
 namespace CastleCompletionScene {
 float age=-1;bool sound=false;int finger=-1;
+unsigned celebrationSounds=0;
 int repairPart=-1;long long repairReceipt=0;
 float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
 bool open(){return age>=0;}
@@ -82,7 +84,8 @@ bool draw(){
   if(!CastleConstructionCommit()){age=11.95f;mustRefresh=true;++frame;return true;}
  }
  if(age>=12){
-  if(!sound){PlayMusic(M_CHEER);sound=true;}
+  if(!sound){celebrationSounds=0;PlayMusic(M_CHEER);sound=true;}
+  PlayCelebrationAudio(age-12,celebrationSounds,true);
   static const int colors[]={0xFFD65A,0xF6887B,0x81DCEB,0xB0E787,0xDBAEF3};
   for(int burst=0;burst<20;++burst){
    const float local=age-12-burst*.33f;if(local<0||local>2.3f)continue;
@@ -105,7 +108,7 @@ bool touch(int phase,int id,float x,float y){
  bool hit=false;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==1900000300)
   hit=age>=19&&x>=touchRect[i][0]&&x<=touchRect[i][0]+touchRect[i][2]&&y<=touchRect[i][1]&&y>=touchRect[i][1]-touchRect[i][3];
  if(phase==0)finger=hit?id:-1;
- if(phase==2||phase==3){if(phase==2&&finger==id&&hit){CastleConstructionAcknowledge();age=-1;MergeRouletteCampArrive();}finger=-1;}
+ if(phase==2||phase==3){if(phase==2&&finger==id&&hit){CastleConstructionAcknowledge();age=-1;MergeRouletteCampArrive();PlayMusic(M_UI_CONFIRM);}finger=-1;}
  return true;
 }
 }

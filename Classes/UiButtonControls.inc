@@ -2,7 +2,9 @@
 #include <chrono>
 #include <cstring>
 #include "PixelTextStyle.h"
+#include "DeviceSettings.h"
 namespace UiControls {
+float standardTextZoom(float requested){return UiTextSizeZoom(PixelTextStyle::NearestSize(requested*(FONT_HEIGHT+_2X)/(DX/640.f)));}
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
 UiAction::Surface surface(int command){
  const auto within=[&](int first,int end){return command>=first&&command<end;};
@@ -18,7 +20,7 @@ UiAction::Surface surface(int command){
  if(progression==0||progression==16||progression==18||progression==130||progression==131
   ||command==TOUCH_FUNC_OPTION_LANGUAGE||command==TOUCH_FUNC_OPTION_PUSHALARM
   ||command==TOUCH_FUNC_OPTION_HELP||command==TOUCH_FUNC_OPTION_POLICY||command==TOUCH_FUNC_OPTION_PRIVACY
-  ||command==TOUCH_FUNC_OPTION_RATES||command==TOUCH_FUNC_POPUP_CLOSE
+  ||command==TOUCH_FUNC_OPTION_RATES||command==DeviceSettings::AdPrivacyCommand||command==TOUCH_FUNC_POPUP_CLOSE
   ||command==TOUCH_FUNC_OPTION_BGM||command==TOUCH_FUNC_OPTION_SE||command==TOUCH_FUNC_OPTION_VIBRATION
   ||within(TOUCH_FUNC_OPTION_PUSHALARM_TYPE,TOUCH_FUNC_OPTION_PUSHALARM_TYPE+TOTAL_PUSHALARM)
   ||command==TOUCH_FUNC_EQUIPTAB_MERGE||command==TOUCH_FUNC_SHOP_IAP_CANCEL
@@ -137,6 +139,7 @@ void DrawUiPanel(int x,int top,int w,int h,int fill,int edge){
 //게임의 모든 단순 팝업은 이 한 모양이다(2026-11-23 통일): 어두운 청록 판 + 금 테두리, 제목·본문·주의 세 줄, 아래에
 //금테 단추 1~3개. 자리는 UiDialogRect / UiDialogButtonRect 가 정하므로 터치를 따로 받는 쪽도 같은 네모를 쓴다.
 //funcs 가 null 이거나 0 이면 터치 영역을 잡지 않는다(부르는 쪽이 UiDialogButtonRect 로 직접 받는다).
+float UiTextSizeZoom(PixelTextStyle::Size size){return (int)size/(float)(FONT_HEIGHT+_2X)*DX/640.f;}
 void UiDialogRect(int* x,int* top,int* w,int* h){
  const auto r=RetroUi::Dialog(DX,DY);if(x)*x=r.x;if(top)*top=r.top;if(w)*w=r.w;if(h)*h=r.h;
 }
@@ -153,13 +156,16 @@ void DrawUiDialog(const char* title,const char* message,const char* note,int but
  int x,top,w,h;UiDialogRect(&x,&top,&w,&h);
  DrawUiPanel(x,top,w,h,0x163C46,0xE4C374);
  const int tx=(int)(x+20*s),tw=(int)(w-40*s);
- if(title&&title[0]){
-  DrawUiTextBox(title,tx,(int)(top-16*s),tw,(int)(48*s),0xFFF0CD);
-  if(message&&message[0])DrawUiTextBox(message,tx,(int)(top-84*s),tw,(int)(64*s),0xFFFFFF);
-  if(note&&note[0])DrawUiTextBox(note,tx,(int)(top-158*s),tw,(int)(96*s),0xD6DBD6);
- }else{
-  if(message&&message[0])DrawUiTextBox(message,tx,(int)(top-24*s),tw,(int)(64*s),0xFFF0CD);
-  if(note&&note[0])DrawUiTextBox(note,tx,(int)(top-112*s),tw,(int)(112*s),0xFFFFFF);
+ const bool titled=title&&title[0];
+ if(titled)DrawUiTextBox(title,tx,(int)(top-16*s),tw,(int)(48*s),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Large));
+ int textTop=(int)(top-(titled?84:24)*s);
+ if(message&&message[0]){
+  const float zoom=UiTextSizeZoom(PixelTextStyle::Medium);const int height=UiWrappedTextHeight(message,tw,zoom);
+  DrawUiTextBox(message,tx,textTop,tw,height,0xFFFFFF,zoom);textTop-=height+(int)(20*s);
+ }
+ if(note&&note[0]){
+  const float zoom=UiTextSizeZoom(PixelTextStyle::Small);const int height=UiWrappedTextHeight(note,tw,zoom);
+  DrawUiTextBox(note,tx,textTop,tw,height,0xFFFFFF,zoom);
  }
  for(int i=0;i<buttonCount;++i){
   int bx,btop,bw,bh;UiDialogButtonRect(i,buttonCount,&bx,&btop,&bw,&bh);
@@ -168,14 +174,14 @@ void DrawUiDialog(const char* title,const char* message,const char* note,int but
  }
  SetAlpha(alpha);
 }
-float UiMinimumTextZoom(){return DX/640.f;}
-float UiTextLineHeight(float zoom){return (FONT_HEIGHT+6*_2X)*std::max(zoom,UiMinimumTextZoom());}
+float UiMinimumTextZoom(){return UiTextSizeZoom(PixelTextStyle::Small);}
+float UiTextLineHeight(float zoom){return (FONT_HEIGHT+6*_2X)*UiControls::standardTextZoom(zoom);}
 int UiWrappedTextHeight(const char* text,int width,float zoom){
- zoom=std::max(zoom,UiMinimumTextZoom());
+ zoom=UiControls::standardTextZoom(zoom);
  return (int)std::ceil(UiControls::lines(text,width,zoom).size()*UiTextLineHeight(zoom));
 }
 void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zoom){
- zoom=std::max(zoom,UiMinimumTextZoom());
+ zoom=UiControls::standardTextZoom(zoom);
  const auto lines=UiControls::lines(text,w,zoom);if(lines.empty())return;
  const float pitch=UiTextLineHeight(zoom),center=top-h*.5f;
  const float first=center+(lines.size()-1)*pitch*.5f+UiControls::font().topToInkCenter*zoom;
@@ -202,7 +208,7 @@ void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int colo
 }
 }
 void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixels,int color){
- const int old=fontColor;UiControls::outlinedText(text,x,top,w,h,fontPixels/(float)(FONT_HEIGHT+_2X)*DX/640.f,color);SetFontColor(old);
+ const int old=fontColor;UiControls::outlinedText(text,x,top,w,h,UiTextSizeZoom(PixelTextStyle::NearestSize((float)fontPixels)),color);SetFontColor(old);
 }
 void DrawUiOutlinedIcon(const UiAction::Icon& art,int x,int top,int size,bool enabled){
  const int oldColor=baseColor,oldGray=grayScale;

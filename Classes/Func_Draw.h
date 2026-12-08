@@ -53,7 +53,8 @@ bool MergeTutorialMergeUnavailable(void);//합칠 짝이 없는 합성 단계
 bool MergeTutorialResumable(void);       //이어 할 판이 남아 있는가
 void MergeTutorialUnlock(void);          //건너뛰기: 픽스처 해제
 void MergeTutorialStepChanged(void);     //단계가 바뀐 직후(픽스처가 첫 몬스터 체력을 맞춘다)
-#ifdef GAMEDEBUG
+// Production castle rendering uses these geometry/accessor functions too.
+// Implementations keep preview input and overrides disabled without GAMEDEBUG.
 bool TitleCastleDebugDraw(void);
 bool TitleCastleDebugActive(void);
 void CastlePartsDrawRect(int level, int x, int yTop, int w, int h);
@@ -79,7 +80,6 @@ bool CastleRoomUpgradeReview(int castle,int level,bool configure);
 bool CastleRoomUpgradeReviewOne(int facility,bool configure);
 bool LobbyCastleDebugHit(float x,float y);
 bool CastleSoftSectorsReview(int operation);
-#endif
 void TitleSkillViewerCommand(int command);
 void TitleTermsCommand(int command);
 void LobbyDraw(void);

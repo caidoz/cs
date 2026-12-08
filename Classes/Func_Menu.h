@@ -260,6 +260,8 @@ void ProgressionBossWin();
 bool HeroFragmentSourcesNativeReview();
 void ProgressionWaveWin();
 void ProgressionOpen(int view);
+int ProgressionActiveView();
+const char* ProgressionNoticeForReview();
 bool ProgressionBack();
 bool ProgressionMusicEvent();
 void ProgressionDraw();

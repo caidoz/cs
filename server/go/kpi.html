@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>캐슬 서바이버 KPI</title>
+<style>
+:root{--bg:#10151c;--panel:#18202a;--line:#2a3544;--fg:#e8edf3;--dim:#8fa0b3;--acc:#e0b050;--ok:#4fc08d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Malgun Gothic",sans-serif;padding:20px;max-width:1100px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:15px;margin:28px 0 10px;color:var(--acc)}
+.sub{color:var(--dim);font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.card b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.card span{color:var(--dim);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;font-variant-numeric:tabular-nums}
+th,td{padding:6px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:600;font-size:12px}
+.wrap{overflow-x:auto}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.note{color:var(--dim);font-size:12px;margin-top:8px}
+#err{color:#ff8b8b}
+</style>
+</head>
+<body>
+<h1>캐슬 서바이버 KPI</h1>
+<div class="sub" id="meta">불러오는 중…</div>
+<div id="err"></div>
+
+<h2>핵심 지표</h2>
+<div class="cards" id="cards"></div>
+
+<h2>리텐션 (최근 90일 가입자 중 측정 가능한 코호트)</h2>
+<div class="cards" id="ret"></div>
+
+<h2>매출 · ARPU · ARPPU</h2>
+<div class="wrap"><table id="win"></table></div>
+<div class="note">매출은 Google Play/App Store 결제의 <b>정가(KRW) 합</b>입니다. 스토어 수수료·부가세·환율 전 금액이고, 환불은 반영되지 않습니다. ARPU=매출÷활성 계정(전체는 누적 가입 계정), ARPPU=매출÷결제 계정.</div>
+
+<h2>일별 (최근 30일)</h2>
+<div class="chart"><svg id="chart" viewBox="0 0 1060 180" width="100%"></svg><div class="note">막대=DAU, 선=신규 가입</div></div>
+<div class="wrap" style="margin-top:10px"><table id="daily"></table></div>
+
+<h2>코호트 리텐션</h2>
+<div class="wrap"><table id="coh"></table></div>
+<div class="note">가입일(첫 접속일, KST) 기준. 그 날이 아직 끝나지 않았으면 비워 둡니다.</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const n=v=>Math.round(v).toLocaleString('ko-KR');
+const pct=v=>v<0?'—':(v*100).toFixed(1)+'%';
+const won=v=>'₩'+n(v);
+function card(label,val){return `<div class="card"><b>${val}</b><span>${label}</span></div>`}
+fetch('/admin/kpi.json',{credentials:'same-origin',cache:'no-store'}).then(r=>{
+  if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+}).then(d=>{
+  $('meta').textContent=`기준 ${d.generated} (KST) · 오늘 ${d.today}`;
+  $('cards').innerHTML=[
+    card('누적 가입 계정',n(d.total_accounts)),card('오늘 DAU',n(d.dau)),
+    card('WAU (7일)',n(d.wau)),card('MAU (30일)',n(d.mau)),
+    card('DAU/MAU (고착도)',d.mau?pct(d.dau/d.mau):'—')].join('');
+  $('ret').innerHTML=d.retention.map(r=>card(`D${r.day} 리텐션`+(r.base?` · 표본 ${n(r.base)}`:''),pct(r.rate))).join('');
+  $('win').innerHTML='<tr><th>기간</th><th>활성 계정</th><th>결제 계정</th><th>전환율</th><th>매출</th><th>ARPU</th><th>ARPPU</th></tr>'+
+    d.windows.map(w=>`<tr><td>${w.label}</td><td>${n(w.active)}</td><td>${n(w.payers)}</td><td>${pct(w.conversion)}</td><td>${won(w.revenue)}</td><td>${won(w.arpu)}</td><td>${won(w.arppu)}</td></tr>`).join('');
+  if(d.unpriced_products&&d.unpriced_products.length)$('err').textContent='가격표에 없는 상품(0원으로 계산): '+d.unpriced_products.join(', ');
+  $('daily').innerHTML='<tr><th>날짜</th><th>신규</th><th>DAU</th><th>결제 계정</th><th>주문</th><th>매출</th><th>ARPDAU</th></tr>'+
+    d.daily.slice().reverse().map(x=>`<tr><td>${x.day}</td><td>${n(x.new)}</td><td>${n(x.dau)}</td><td>${n(x.payers)}</td><td>${n(x.orders)}</td><td>${won(x.revenue)}</td><td>${won(x.arpdau)}</td></tr>`).join('');
+  $('coh').innerHTML='<tr><th>가입일</th><th>가입</th>'+d.retention_days.map(k=>`<th>D${k}</th>`).join('')+'</tr>'+
+    d.cohorts.map(c=>`<tr><td>${c.day}</td><td>${n(c.size)}</td>`+c.ret.map(v=>{
+      const a=v<0?0:Math.min(1,v*1.4);
+      return `<td style="background:rgba(79,192,141,${a*0.55})">${pct(v)}</td>`}).join('')+'</tr>').join('');
+  const W=1060,H=180,pad=24,max=Math.max(1,...d.daily.map(x=>Math.max(x.dau,x.new)));
+  const bw=(W-pad*2)/d.daily.length;let g='';
+  d.daily.forEach((x,i)=>{const h=(H-pad*2)*x.dau/max;g+=`<rect x="${pad+i*bw+2}" y="${H-pad-h}" width="${bw-4}" height="${h}" fill="#4a6fa5"><title>${x.day} DAU ${x.dau}</title></rect>`;});
+  g+='<polyline fill="none" stroke="#e0b050" stroke-width="2" points="'+d.daily.map((x,i)=>`${pad+i*bw+bw/2},${H-pad-(H-pad*2)*x.new/max}`).join(' ')+'"/>';
+  g+=`<text x="${pad}" y="14" fill="#8fa0b3" font-size="11">최대 ${n(max)}</text>`;
+  $('chart').innerHTML=g;
+}).catch(e=>{$('meta').textContent='';$('err').textContent='지표를 불러오지 못했습니다: '+e.message});
+</script>
+</body>
+</html>

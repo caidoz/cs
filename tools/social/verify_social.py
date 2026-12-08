@@ -5,6 +5,8 @@ This test uses real Core touches, HTTP requests, and the bound Windows loopback.
 """
 import argparse
 import json
+import struct
+import sys
 import os
 from pathlib import Path
 import subprocess
@@ -19,7 +21,11 @@ p = argparse.ArgumentParser()
 p.add_argument('--height', type=int, default=0)
 p.add_argument('--exe', default='cs.social-review.exe')
 p.add_argument('--signin', action='store_true')
+p.add_argument('--early-clock',action='store_true',help='Check the freshly authenticated missing-save account emits a new kind-20 clock; identity service remains a loopback double')
+p.add_argument('--label',default='')
 args = p.parse_args()
+assert not args.label or args.label.replace('-','').isalnum()
+assert not args.early_clock or args.signin
 root = Path(__file__).resolve().parents[2]
 
 for height in ([args.height] if args.height else [850, 1408]):
@@ -114,7 +120,9 @@ for height in ([args.height] if args.height else [850, 1408]):
 
     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    out = root/('output/social-signin' if args.signin else 'output/social')/str(height)
+    out = root/('output/social-signin' if args.signin else 'output/social')
+    if args.label:out=out/args.label
+    out=out/str(height)
     out.mkdir(parents=True, exist_ok=True)
     account = out/('account-'+str(time.time_ns()))
     account.mkdir()
@@ -144,6 +152,18 @@ for height in ([args.height] if args.height else [850, 1408]):
                     assert len(state['flows']) == (1 if args.signin else 4), state
                     assert '/v1/login' not in state['requests'], 'OAuth fell back to guest login'
                     assert state['saves'], 'account never saved after authentication'
+                    if args.early_clock:
+                        packet=out/'fresh-auth-save.tsv';packet.write_bytes(state['saves'][-1].encode('utf8'))
+                        sys.path.insert(0,str(root/'server/tools'));from split_dump import parse
+                        _,tables=parse(packet);flags={}
+                        for table,cols,rows in tables:
+                            if table=='player_flag':
+                                for row in rows:
+                                    d=dict(zip(cols,row.split('\t')))
+                                    flags[int(d['flag_kind']),int(d['flag_idx'])]=int(d['value'])
+                        clock=struct.unpack('<5i',bytes(flags[20,i] for i in range(20)))
+                        assert clock[0]==1 and 0<=clock[1]<60 and clock[2:]==(0,0,0),clock
+                        (out/'early-clock-summary.json').write_text(json.dumps(dict(passed=True,clock=clock,authenticated_missing_save=True,http_identity_service_double=True,real_sql=False,natural_acquisition=False,synthetic_guest_wallet_replaced=True),indent=2))
                     for name in (['signin-title', 'signin-browser-wait', 'signin-complete'] if args.signin else ['account-link', 'browser-wait', 'account-linked', 'link-conflict', 'reauthentication']):
                         with Image.open(out/(name+'.png')) as image:
                             assert image.size == (640, height), (name, image.size)

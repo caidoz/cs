@@ -5,6 +5,7 @@ p=argparse.ArgumentParser();p.add_argument('--exe',default='cs.qa3h.handoff.exe'
 root=Path(__file__).resolve().parents[2];source=a.source.resolve();assert source.is_relative_to(root/'output');digest=hashlib.sha256((source/'serverdb.dat').read_bytes()).hexdigest()
 for height in a.height:
  out=root/'output/rail-story'/('mode-handoff-'+str(height))/('run-'+str(time.time_ns()));account=out/'debug-mode-handoff-account';shutil.copytree(source,account)
+ (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n',encoding='utf-8') # Isolated QA consent fixture.
  env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
  env['CS_SOCIAL_REVIEW_URL']='' # Keep the copied handoff profile strictly local.
  env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_QA_MODE_HANDOFF='1',CS_RAIL_STORY_REVIEW='1',CS_TUTORIAL_REVIEW='1',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),CS_CASTLE_REVIEW_PATH=out.as_posix()+'/')

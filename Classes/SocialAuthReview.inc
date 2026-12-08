@@ -1,4 +1,30 @@
 namespace SocialAuth {
+bool reviewAccount(){
+#ifdef GAMEDEBUG
+ const char* root=getenv("CS_CASTLE_REVIEW_PATH"),*account=getenv("CS_QA_ACCOUNT_PATH");
+ if(!root||!account||std::string(account).find("/output/store-review/")==std::string::npos)return false;
+ static int stage=0,wait=0;static bool done=false;static long long gold=0,gems=0;
+ if(done)return true;
+ const bool cancelRun=std::string(getenv("CS_QA_ACCOUNT_DELETE"))=="cancel";
+ const auto trace=[&](const char* line){std::ofstream file(std::string(root)+"phases.log",std::ios::app);file<<line<<'\n';};
+ const auto check=[&](bool ok,const char* name){trace(((ok?"PASS ":"FAIL ")+std::string(name)).c_str());};
+ const auto tap=[&](int command,bool drag=false){
+  for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==command){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;
+   const float x=touchRect[n][0]+touchRect[n][2]/2,y=DY-touchRect[n][1]+touchRect[n][3]/2;cocos2d::Touch t;t.setTouchInfo(973,x,y);core->onTouchBegan(&t,nullptr);if(drag){t.setTouchInfo(973,x+40,y);core->onTouchMoved(&t,nullptr);}core->onTouchEnded(&t,nullptr);return true;}return false;};
+ if(stage==0){robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);gold=robin.gold;gems=robin.coin;stage=1;}
+ SetAlpha(32);SetSectionClip(0,DY,DX,DY,true);if(linkView)draw();else OptionDraw(0,0,1);
+ if(++wait<20)return true;wait=0;
+ if(stage==1){check(tap(Account),"Core opens account settings");stage=2;}
+ else if(stage==2){check(tap(DeleteAccount),"Core opens account deletion explanation without scheduling");stage=3;}
+ else if(stage==3&&!busy()&&accountDeleteKnown){check(cancelRun?accountDeleteAt>0:accountDeleteAt==0,"real SQL account deletion status matches cold process");if(!cancelRun){check(tap(ConfirmDelete,true)&&accountDeleteAt==0,"drag cannot schedule deletion");stage=4;}else stage=4;}
+ else if(stage==4){check(tap(cancelRun?CancelDelete:ConfirmDelete),"Core confirms real server account request");stage=5;}
+ else if(stage==5&&!busy()){check(cancelRun?accountDeleteAt==0:accountDeleteAt>MC_knlCurrentTimeStamp(),"actual server schedule or cancellation completes");check(robin.gold==gold&&robin.coin==gems,"account request never grants or spends currencies");
+  cocos2d::utils::captureScreen([](bool ok,const std::string&){std::ofstream file(std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"phases.log",std::ios::app);file<<(ok?"PASS account deletion capture":"FAIL account deletion capture")<<'\n'<<"DONE account deletion review\n";},std::string(root)+"account-deletion.png");done=true;}
+ return true;
+#else
+ return false;
+#endif
+}
 bool review(int){
  const char* path=getenv("CS_CASTLE_REVIEW_PATH");if(!path)return false;
  static int step=0;static bool pending=false,done=false;static long long wallet=0;

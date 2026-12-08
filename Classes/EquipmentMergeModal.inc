@@ -13,10 +13,10 @@ static void DrawMergeModal(){
  ResetRectPoint();ScreenDarken(SCREENDARKEN);
  const auto r=RetroUi::Dialog(DX,DY),close=RetroUi::Close(r,DX),list=MergeList();const float s=DX/640.f;
  DrawUiPopupFrame(r.x,r.top,r.w,r.h);
- DrawUiOutlinedText(u8"일괄 합성",r.x+(int)(64*s),r.top-(int)(20*s),r.w-(int)(128*s),(int)(34*s),24,0xFFF0C9);
+ DrawUiOutlinedText(u8"일괄 합성",r.x+(int)(64*s),r.top-(int)(20*s),r.w-(int)(128*s),(int)(34*s),PixelTextStyle::Large,0xFFF0C9);
  DrawUiButton(close.x,close.top,close.w,close.h,"X",1900000300);
  char title[128];snprintf(title,sizeof(title),mergePlan.ready?u8"합성 %d회 · 중간 결과 재사용":mergePlan.steps.empty()?u8"같은 카드 수량을 확인해 주세요":u8"합성 %d회 예상 · 재화 부족",(int)mergePlan.steps.size());
- DrawUiOutlinedText(title,r.x+(int)(20*s),r.top-(int)(65*s),r.w-(int)(40*s),(int)(26*s),18);
+ DrawUiOutlinedText(title,r.x+(int)(20*s),r.top-(int)(65*s),r.w-(int)(40*s),(int)(26*s),PixelTextStyle::Medium);
  const int rowHeight=(int)(110*s);mergeLimit=std::max(0,(int)mergePlan.steps.size()*rowHeight-list.h);mergeScroll=std::max(0,std::min(mergeLimit,mergeScroll));
  SetSectionClip(list.x,list.top,list.w,list.h,false);
  for(int row=0;row<(int)mergePlan.steps.size();++row){const int y=list.top-row*rowHeight+mergeScroll;if(y-rowHeight>=list.top||y<=list.top-list.h)continue;

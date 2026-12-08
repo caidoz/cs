@@ -94,11 +94,11 @@ enum {
 //그리기 전까지 게임에 있는 아이콘을 빌려 쓴다.
 #define IAP_PRODUCT_LIST \
 	X(IAP_COIN_01,     "coin_01",        "다이아 110",        ICON_GOLDBAG) \
-	X(IAP_COIN_02,     "coin_02",        "다이아 220",        ICON_GOLDBAG) \
-	X(IAP_COIN_03,     "coin_03",        "다이아 600",        ITEM_GOLDBAR_ICON) \
-	X(IAP_COIN_04,     "coin_04",        "다이아 2,500",       ITEM_GOLDBAR_ICON) \
-	X(IAP_COIN_05,     "coin_05",        "다이아 6,500",       ITEM_GOLDBAR_ICON) \
-	X(IAP_COIN_06,     "coin_06",        "다이아 14,000",      ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_02,     "coin_02",        "다이아 240",        ICON_GOLDBAG) \
+	X(IAP_COIN_03,     "coin_03",        "다이아 750",        ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_04,     "coin_04",        "다이아 3,500",       ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_05,     "coin_05",        "다이아 10,000",       ITEM_GOLDBAR_ICON) \
+	X(IAP_COIN_06,     "coin_06",        "다이아 25,000",      ITEM_GOLDBAR_ICON) \
 	X(IAP_HEART_01,    "heart_01",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
 	X(IAP_HEART_02,    "heart_02",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \
 	X(IAP_HEART_03,    "heart_03",       "\uD310\uB9E4 \uC885\uB8CC \uC0C1\uD488", ICON_STAR) \

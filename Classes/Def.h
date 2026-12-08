@@ -8,6 +8,7 @@
 // 분리된 설정 파일들 include
 // ================================
 #include "Config/BuildConfig.h"
+#include "Config/ReleasePolicy.h"
 #include "GameModePolicy.h"
 #include "Config/Capacity.h"
 #include "Config/BalanceConfig.h"

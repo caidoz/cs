@@ -1,0 +1,30 @@
+[
+  {
+    "file": "Classes/Core.h",
+    "sha256": "2a75c6544b5ca04be1cf875171022e1d406dc0e587e2b670aacc7570b885668a"
+  },
+  {
+    "file": "Classes/Func_System.cpp",
+    "sha256": "9a0beb7bc7fcf53704294e85f03228535d46a40f0a6ff683c905736c6323fb93"
+  },
+  {
+    "file": "Classes/Core.cpp",
+    "sha256": "5f170be68a86dea3a3793cdba84d811fb08581d668014cd9cf3054045f5ad76b"
+  },
+  {
+    "file": "Classes/Func_Input.cpp",
+    "sha256": "e91918a88e01b3d4648a1f03eccf94493805e4eec2b02437d95b697bff93e9fe"
+  },
+  {
+    "file": "Classes/Func_Net.cpp",
+    "sha256": "76c2220878d8682a590a126ce23065b6bbf27248940c70d4ecacae0c16e14a81"
+  },
+  {
+    "file": "Classes/Func_MergeRoulette.cpp",
+    "sha256": "c0364d184aed0e70e9f5c577b0d96a29175c1afb46981104d93361a77bebbc07"
+  },
+  {
+    "file": "Classes/MergeBossRaid.inc",
+    "sha256": "7bacfffbccdd5d712ec6d5e325b518b3823b2675e50c15ffc846ffe1745efe91"
+  }
+]

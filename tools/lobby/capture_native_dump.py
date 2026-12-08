@@ -2,8 +2,8 @@
 import argparse,ctypes
 from ctypes import wintypes as w
 from pathlib import Path
-p=argparse.ArgumentParser();p.add_argument('pid',type=int);p.add_argument('--name',required=True);a=p.parse_args()
-root=Path(__file__).resolve().parents[2];dest=root/'output/qa-six-half-hours-20261205/dumps';dest.mkdir(exist_ok=True)
+p=argparse.ArgumentParser();p.add_argument('pid',type=int);p.add_argument('--name',required=True);p.add_argument('--output',type=Path);a=p.parse_args()
+root=Path(__file__).resolve().parents[2];dest=a.output.resolve() if a.output else root/'output/qa-six-half-hours-20261205/dumps';assert dest.is_relative_to(root/'output');dest.mkdir(exist_ok=True,parents=True)
 assert a.name and all(c.isalnum() or c in '-_' for c in a.name)
 k=ctypes.WinDLL('kernel32',use_last_error=True)
 k.OpenProcess.argtypes=[w.DWORD,w.BOOL,w.DWORD];k.OpenProcess.restype=w.HANDLE

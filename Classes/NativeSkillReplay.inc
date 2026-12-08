@@ -1,5 +1,6 @@
 // Keep the paused legacy world intact while running its original object handlers.
 // Movement retains authored pixel units; drawing applies the arena actor scale.
+bool nativeRaidSkillRecording=false;
 struct NativeSkillReplay {
  std::vector<OBJECT> world=std::vector<OBJECT>(TOTALOBJECT);
  std::vector<unsigned char> hit=std::vector<unsigned char>(TOTALOBJECT);
@@ -59,16 +60,31 @@ void nativeSkillAnchors(){
  // Forecast the same approach that is drawn. Using the last rendered idle
  // position made narrow targets miss forever despite the visible sword swing.
  const bool normalMelee=active&&!nativeTitleIsolate&&!run.field.active&&action.caster.type==ROBIN&&!action.visual.utility();
- const int partyHero=action.caster.type!=hero.type&&action.caster.type>=DIANA&&action.caster.type<=MAXX&&IsGetHero(action.caster.type)?action.caster.type:-1;
+ const int partyHero=action.caster.type!=hero.type&&action.caster.type>=DIANA&&action.caster.type<=MAXX&&combatHeroAvailable(action.caster.type)?action.caster.type:-1;
  const int direction=siegeActive&&Siege::swapped?-1:1;
  const int home=combatHeroHomeX(layout());
- const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(64*partyHero*s):allyBodyX;
+ const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(MergeCombat::HeroRearSpacing*partyHero*s):allyBodyX;
  owner.x=attackX/unit;owner.y=nativeSkillObjectFloor;
  owner.motion=action.heroMotion[std::max(0,std::min(nativeSkill.cursor,(int)action.heroMotion.size()-1))];
  InitMotion(&owner);
  OBJECT& target=ao[ENEMY];target.active=true;target.dead=false;target.type=combatEnemyNpc();target.cmf=enemyData[target.type*ENEMYDATASIZE+ENEMYDATA_CMF];
  target.hp=target.maxhp=100000000;target.x=enemyBodyX/unit;target.y=-enemyBodyY/unit;
  target.cpx=-24*s/unit;target.cpy=-38*s/unit;target.cx=48*s/unit;target.cy=76*s/unit;
+ // Rail bosses use their rendered native CMF body, not a 48px torso proxy.
+ // On tall views that proxy can sit behind the rear gunner's muzzle even
+ // while the visible giant body surrounds the actual projectile path.
+ if(railBossScene()&&renderedEnemyMotion>=0&&renderedEnemyMotion<cmf_m_cnt[target.cmf]){
+  const short* box=cmd_m_crash[target.cmf]+renderedEnemyMotion*8;
+  if(box[2]>0&&box[3]>0){
+   const float zoom=monsterZoom(layout(),target.type,target.cmf),ratio=zoom/unit;
+   float originY=(float)combatRailY();
+   if(NativeRig::special(target.type)){float left,right,top,bottom;NativeRig::bounds(target.type,target.cmf,left,right,top,bottom);originY-=bottom*zoom;}
+   target.x=renderedEnemyX/unit;target.y=-originY/unit;
+   target.cx=(int)(box[2]*ratio);target.cy=(int)(box[3]*ratio);
+   target.cpx=(int)(-DIR(renderedEnemyDir)*box[0]*ratio-renderedEnemyDir*target.cx);
+   target.cpy=(int)(std::min(0,(int)box[1])*ratio);
+  }
+ }
  // Large rail bosses have a torso centre far above the hero. Their lower
  // body still reaches the rail; the fixed 76px proxy omitted that hittable body.
  // A defeated siege captain exposes the hull, whose hittable body also reaches
@@ -108,11 +124,11 @@ void advanceNativeSkillObjects(){
      nativeSkill.hit[i]=0;nativeSkill.lastHit[i]=-10000;++nativeSkill.spawned;nativeSkill.hasObjects=true;
      // Satellite targets the enemy's current lane; the native object owns its beam.
      if(ao[i].moveHandler==BULLETSATELLITEMOVE)ao[i].y=ao[ENEMY].y;
-     // The rear hunter still stands 128px behind the captain. In siege the
+     // The rear hunter stands behind the captain. In siege the
      // exposed hull can be farther away than the authored short basic throw.
      // Aim that throw's outbound arc at the actual target, retaining its
      // acceleration ratio, vertical arc, native collisions and return owner.
-     if(siegeActive&&ao[i].moveHandler==BULLETBOOMERANGMOVE&&ao[i].attack==ATTACK_NORMAL&&ao[i].etc==0){
+     if((siegeActive||nativeRaidSkillRecording||(action.caster.type==MAXX&&combatHeroAvailable(MAXX)))&&ao[i].moveHandler==BULLETBOOMERANGMOVE&&ao[i].attack==ATTACK_NORMAL&&ao[i].etc==0){
       auto& shot=ao[i];const float sign=shot.dx<0?-1.f:1.f;
       float reach=0,velocity=shot.dx;
       for(int n=0;n<120&&velocity*sign>0;++n){reach+=velocity*sign;velocity+=shot.hp;}

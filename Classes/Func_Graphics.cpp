@@ -118,6 +118,7 @@ void DrawQuietCardFrame(int x,int top,int w,int h,int rank,bool selected,int ite
 #include "CastleRoomUpgradeBlend.inc"
 #include "CastleFacilityTone.inc"
 #include "LobbyCampLighting.inc"
+#include "CastleAmbientShader.inc"
 #include "RapidBarrelEffect.inc"
 static void ApplyRasterFilter(cocos2d::Sprite* s,int index) {
  const bool regional=index>=STAGEBG_FIRST_IMG && index<STAGEBG_FIRST_IMG+STAGEBG_PER_REGION*STAGEBG_REGION_CNT && (index-STAGEBG_FIRST_IMG)%STAGEBG_PER_REGION<3;
@@ -1105,6 +1106,7 @@ void AfterSpriting(cocos2d::Sprite* src) {
  const auto scenePosition=src->getPosition();if(uiSceneMotionY!=0||uiSceneMotionX!=0)src->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
  ApplyLobbyCampLight(src);
  ApplyCastleRevealMask(src);
+ ApplyCastleAmbientEffect(src);
 	AuditDrawnTexture(src->getTexture());
 
 	if (gRenderTarget)

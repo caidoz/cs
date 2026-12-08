@@ -65,7 +65,8 @@ void drawFacility(){
   caption(repair?(CastleRepair::damaged(robin.castleRepair,job.part)?u8"수리 이후 추가 손상이 있습니다.":u8"손상 복구 · 시설 효과 회복"):u8"외형 유지 · 시설 효과 강화",184,.57f);
   SetAlpha(old);
  }
- if(age>=.9f&&!sound){PlayMusic(M_LEVELUP);sound=true;}
+ if(age>=.9f&&!sound){celebrationSounds=0;PlayMusic(M_LEVELUP);sound=true;}
+ if(age>=1.f)PlayCelebrationAudio(age-1.f,celebrationSounds,false);
  if(age>=5.2f){restoreFacility();if(repair){CastleRepairAcknowledgeCompletion(repairPart,repairReceipt);repairPart=-1;repairReceipt=0;}else CastleConstructionAcknowledge();age=-1;}
  mustRefresh=true;++frame;
 }

@@ -75,7 +75,7 @@ void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,boo
  const bool fullCard=cardFrame&&h>w*1.2f;
  if(fullCard)DrawIllustratedCardFrame(x,top,w,h,1,false,ITEM_CREW,5,0xABB1C1);
  else{const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);}
- const bool compact=w<64;const int footer=compact?20:fullCard?44:42,body=Max(1,h-footer-12);
+ const bool compact=w<144;const int footer=compact?32:54,body=Max(1,h-footer-12);
  OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=hero;
  if(cmfLoaded[hero]!=hero)CmfRead(hero,hero);
  for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[hero].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
@@ -83,8 +83,8 @@ void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,boo
  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;clipX=Max(cx,x+6);clipX2=Min(cx2,x+w-6);clipY=Min(cy,top-6);clipY2=Max(cy2,top-h+footer);
  if(clipX2>clipX&&clipY>clipY2)DrawPlayer(&portrait,0,x+w/2,top-body-6,RIGHT,z,false,false,true);
  clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
- if(!compact)DrawUiOutlinedText(HeroDisplayName(hero),x+4,top-h+footer,w-8,18,16);
+ if(!compact)DrawUiOutlinedText(HeroDisplayName(hero),x+4,top-h+footer,w-8,28,PixelTextStyle::Small);
  const std::string amount=std::string(u8"\uC870\uAC01 ")+std::to_string(count);
- DrawUiOutlinedText(compact?std::to_string(count).c_str():amount.c_str(),x+4,top-h+(compact?18:28),w-8,compact?16:20,compact?14:18,0xFFE284);
+ DrawUiOutlinedText(compact?std::to_string(count).c_str():amount.c_str(),x+4,top-h+30,w-8,28,PixelTextStyle::Small,0xFFFFFF);
  if(animatedBorder)DrawHeroFragmentRewardBorder(x,top,w,h);
 }

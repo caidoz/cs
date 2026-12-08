@@ -36,15 +36,7 @@ void drawDamage(int c,const Box& hull){
   // Small stepped fractures mark the actual damaged room, even under the shell.
   for(int n=0;n<5;++n){const float dx=(n%2?3:-2)*s;rect(x+dx,y-n*3*s,5*s,3*s,0x27252A,.9f);}
   const bool working=robin.castleRepair.until[part]>MC_knlCurrentTimeStamp();
-  for(int puff=0;puff<7;++puff){
-   const float t=std::fmod(clock*.28f+puff/7.f+part*.173f,1.f);
-   const float size=(9+22*t)*s,px=x+std::sin(t*5+part)*11*s+t*10*s;
-   const float py=std::min(DY-92*s,y+t*62*s);
-   const float alpha=(working?.36f:.75f)*(1-t)*std::min(1.f,t*8);
-   rect(px-size*.5f,py,size,size*.65f,0x62636B,alpha);
-   rect(px-size*.3f,py+size*.2f,size*.7f,size,0x81818A,alpha);
-   rect(px-size*.12f,py+size*.25f,size*.45f,size*.55f,0xA0A0A5,alpha*.65f);
-  }
+  CastleSmokeObject::emit(x,y,s,part,true,working?.48f:1.f);
  }
  smoke->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);
 }

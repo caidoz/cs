@@ -6,6 +6,8 @@
 // Premium prices, purchased entitlements, item identities and save layouts stay fixed.
 namespace BalancePacing {
 constexpr int DailyMinutes=30,TargetDays=180;
+constexpr int IntroFreeSeconds=4*60*60;
+constexpr int IntroExpeditionMinutes=20,IntroRaidMinutes=45,IntroSiegeMinutes=90;
 constexpr int StageClearEnergy=2;
 constexpr int SiegeHeroHitBudget=10,SiegeGuardDivisor=5;
 constexpr int SiegeCannonHitBudget=6;
@@ -17,7 +19,7 @@ inline int encounterAttackPct(int c){return 65+5*std::max(0,std::min(7,c));}
 inline int clearWeaponStar(int c){return std::min(5,1+castle(c)/4);}
 inline long long incomeCapacity(long long hourly,int storagePct){return hourly*4*(100+std::max(0,storagePct))/100;}
 inline int expansionGold(int next){next=std::max(1,castle(next));const int factor=2200+900*std::min(4,next-1);return factor*next*next;}
-inline int passThreshold(int pass,int tier){return (tier+1)*(pass==0?30:pass==1?50:1);}
+inline int passThreshold(int pass,int tier){return (tier+1)*(pass==0?15:pass==1?30:1);}
 inline double raidWeapon(int region){return 27.0*std::pow(1.28,std::max(0,std::min(14,region)));}
 inline double raidHealth(int region){return 60.0*std::pow(1.23,std::max(0,std::min(14,region)));}
 }

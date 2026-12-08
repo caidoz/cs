@@ -331,7 +331,7 @@ func (s *server) handleStatus(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(503)
 		return
 	}
-	jsonReply(w, 200, map[string]interface{}{"now": time.Now().Unix(), "maintenance": m})
+	jsonReply(w, 200, map[string]interface{}{"now": time.Now().Unix(), "maintenance": m,"billing":s.billingCapabilities()})
 }
 func (s *server) maintenanceGate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

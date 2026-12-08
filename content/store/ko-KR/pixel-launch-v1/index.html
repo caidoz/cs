@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>캐슬 서바이버 등록 이미지</title><style>body{background:#0b1428;color:#e7eef2;font:16px/1.7 Malgun Gothic,sans-serif;max-width:1400px;margin:36px auto;padding:24px}h1{color:#ffd277}a{color:#80d9e1}table{border-collapse:collapse;width:100%}td,th{border:1px solid #496171;padding:14px;text-align:left}.gallery{display:flex;flex-wrap:wrap}figure{width:240px;margin:18px}figure.wide{width:600px}figure img{width:100%;image-rendering:pixelated}figcaption{padding:10px 0}</style><h1>캐슬 서바이버 · 한국어 등록 이미지</h1><p>2026-12-07 · 인게임 리소스 기반 픽셀 버전 v1</p>
+    <p>우선안: 사자왕 복합포 아이콘 + 거대 보스/포격 스크린샷. 홍보 핵심 문구: “우리가… 나쁜 놈들이었어?”<br>
+    세계관 연출은 밝은 약탈 코미디. GTA 명칭·로고·공식 모바일판 주장은 사용하지 않음.</p>
+    <p><b>현재 상태:</b> Android/iOS 아이콘과 실행 이미지 프로젝트 적용. 외부 콘솔 등록 0건.<br>
+    콘솔 연결을 검색했으나 해당 서비스 도구가 없음. 계정 인증 자료는 읽거나 업로드하지 않음.</p>
+    <table><tr><th>대상</th><th>파일</th><th>등록 위치</th></tr>
+    <tr><td>Google Play</td><td>google/app-icon-512.png<br>google/feature-a/b/c-1024x500.png (1개 선택)<br>google/screenshot-candidates/01~04.png</td><td>Play Console → 앱 → 사용자 늘리기 → 스토어 등록정보 → 기본 스토어 등록정보 → 한국어 → 그래픽</td></tr>
+    <tr><td>Apple</td><td>apple/app-icon-1024.png (Xcode에도 적용)<br>apple/screenshot-candidates/01~04.png</td><td>아이콘: Xcode AppIcon → Archive/업로드<br>스크린샷: App Store Connect → 나의 앱 → iOS 앱 버전 → 한국어 → 앱 미리보기 및 스크린샷 (1290×2796)</td></tr>
+    <tr><td>ONE store</td><td>onestore/app-icon-512.png<br>onestore/screenshot-candidates/01~04.png</td><td>ONEconsole → 상품 → 해당 게임 → 상세정보/상품정보 → 대표 아이콘·스크린샷 (최소 2장, 최대 8장)</td></tr>
+    <tr><td>폰 실행 이미지</td><td>device/splash-1080x2340.png<br>device/android, device/ios</td><td>스토어 업로드 칸이 아니라 앱 빌드에 포함. Android 12+는 OS 중앙 아이콘 스플래시, iOS는 LaunchScreen.</td></tr></table>
+    <p><b>스크린샷 후보의 범위:</b> Windows 네이티브 앱에서 캡처한 실제 렌더링이다. 01·02·04는 최신 cs.exe의 격리된 사자왕의 성 레이드 연출 검사에서 촬영했다.
+    해당 검사에는 획득 절차를 생략한 성/동료 배치가 포함되며 정상 획득·성장 시간의 증거가 아니다. 03은 기존 일반 전투 QA 캡처다.
+    UI를 다시 그리거나 몬스터·스킬을 합성하지 않았고, 전체 원본을 비율 유지해 배치했다.
+    iPhone/Android 실기기 캡처 또는 인증으로 표시하지 않는다. 특히 Apple 업로드 전 iOS 릴리스 빌드의 동일 장면으로 inputs를 교체하고 재출력해야 한다.
+    현재 레이드 상품 글자 겹침이 원본에 보여 스크린샷은 검토 후보로 분류했다. 이 문제와 기기 캡처 확인 전 최종 심사 이미지로 간주하지 말 것.</p>
+    <p>사자왕의 성은 PortraitCastleArt의 19번째 일반 성, 사자왕 복합포는 CastleTurrets의 19번째 무기다. 마왕성·마왕의 심장은 홍보 자산에 사용하지 않았다.
+    성 전체안은 게임과 같은 차축/포탑 기준으로 실제 부품을 배치했다. 작은 아이콘은 과밀을 피하기 위해 사자왕 복합포만 강조했다.</p>
+    <p>재출력: <code>python tools/store/build_pixel_launch.py --install</code>. 기존 단말 자산은 previous-device-assets에 보존한다.
+    원본/폰트/프롬프트/홍보물은 Resources 런타임 팩에 추가하지 않는다. 최종 선택에 생성형 원화는 사용하지 않았다.
+    초기 imagegen 원화는 drafts/rejected-illustration에 별도 보존한다.</p>
+    <p>규격 출처:
+    <a href="https://support.google.com/googleplay/android-developer/answer/9866151">Google 이미지 규격</a> ·
+    <a href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications">Apple 스크린샷 규격</a> ·
+    <a href="https://developer.apple.com/help/app-review/guideline-reference/2-3-3-screenshots/">Apple 실제 앱 화면 원칙</a> ·
+    <a href="https://onestore-dev.gitbook.io/dev/help/faq/apps">ONE store 스크린샷 수</a> ·
+    <a href="https://onestore-dev.gitbook.io/dev/docs/apps">ONEconsole 등록 안내</a> ·
+    <a href="https://developer.android.com/develop/ui/views/launch/splash-screen">Android 스플래시</a>.
+    ONE store 512 아이콘/720×1280 후보는 공통 호환용 출력이며 콘솔 입력칸의 현재 규격을 최종 확인할 것.</p><div class="gallery"><figure><img src="icons/a-lion-cannon-512.png"><figcaption>A · 사자왕 복합포 / 적용안</figcaption></figure><figure><img src="icons/b-rolling-castle-512.png"><figcaption>B · 사자왕의 성</figcaption></figure><figure><img src="icons/c-captain-slime-512.png"><figcaption>C · 검사와 슬라임</figcaption></figure><figure class="wide"><img src="google/feature-a-1024x500.png"><figcaption>콘셉트 A</figcaption></figure><figure class="wide"><img src="google/feature-b-1024x500.png"><figcaption>콘셉트 B</figcaption></figure><figure class="wide"><img src="google/feature-c-1024x500.png"><figcaption>콘셉트 C</figcaption></figure><figure><img src="google/screenshot-candidates/01.png"><figcaption>플레이 화면 1</figcaption></figure><figure><img src="google/screenshot-candidates/02.png"><figcaption>플레이 화면 2</figcaption></figure><figure><img src="google/screenshot-candidates/03.png"><figcaption>플레이 화면 3</figcaption></figure><figure><img src="google/screenshot-candidates/04.png"><figcaption>플레이 화면 4</figcaption></figure></div>

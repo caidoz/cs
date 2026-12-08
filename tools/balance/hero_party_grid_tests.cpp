@@ -1,4 +1,5 @@
 #include "../../Classes/HeroPartyBalance.h"
+#include "../../Classes/MergeCrewGrowth.h"
 #include "../../Classes/MergeWaveCurve.h"
 #include "../../Classes/BossRaidShop.h"
 #include <cassert>
@@ -17,6 +18,13 @@ int main(){
  assert(HeroPartyBalance::difficultyPower(trio,all,0)==400);
  assert(MergeWave::waveHp(8,14,400)==MergeWave::waveHp(8,14,HeroPartyBalance::difficultyPower(trio,all,0)));
  std::puts("PASS joining hero/foreign crew cannot inflate enemy HP; captain progression still defines difficulty");
+ Roster noOwned,reachable=noOwned;Stats fresh;fresh.weapon=20;
+ for(int c=0;c<64;++c)fresh.crew[c].power=100000;
+ MergeCrewGrowth::complete(reachable,1);
+ assert(HeroPartyBalance::difficultyPower(fresh,noOwned,0)==60);
+ assert(HeroPartyBalance::difficultyPower(fresh,reachable,0)>60);
+ assert(MergeWave::waveHp(0,0,HeroPartyBalance::difficultyPower(fresh,noOwned,0))==288);
+ std::puts("PASS empty physical ownership stays at starter HP 288 despite reachable high-tier merge crew");
  int cases=0;
  for(int grid=0;grid<=4;++grid)for(unsigned seed=1;seed<=100;++seed){
   Run one;one.choosing=false;one.roster=&captain;one.setBattleShape(0,grid);one.rng=seed;

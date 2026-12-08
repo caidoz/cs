@@ -20,10 +20,10 @@ inline int gridCost(int level){const int a[]={3000,8000,15000};return level>=0&&
 inline int threshold(int pass,int tier){return BalancePacing::passThreshold(pass,tier);}
 struct Reward {long long gold=0,gems=0,energy=0;int boxes=0,boxTier=0,material=0,heroFragments=0;};
 inline Reward reward(int pass,int tier,bool paid){
- Reward r;r.gold=(paid?1000:250)*(tier+1);r.gems=paid?(pass==0?150:pass==1?200:250):25;
- r.energy=(tier%5==4)?(paid?20:5):0;
- if(tier%5==4){r.boxes=1;r.boxTier=paid?std::min(3,1+pass):0;}
- if(tier%3==2)r.material=paid?10+pass*5:3;
+ Reward r;r.gold=(paid?2000+1000*pass:250)*(tier+1);r.gems=paid?600+300*pass:25;
+ r.energy=(tier%5==4)?(paid?100+50*pass:5):0;
+ if(tier%5==4){r.boxes=paid?2:1;r.boxTier=paid?std::min(3,1+pass):0;}
+ if(tier%3==2)r.material=paid?30+pass*10:3;
  return r;
 }
 inline bool canClaim(int progress,int claims,int pass,int tier,bool owned){
@@ -32,7 +32,8 @@ inline bool canClaim(int progress,int claims,int pass,int tier,bool owned){
 inline bool fits(const Reward& r,long long gold,long long gems,long long energy,long long cap){
  return r.gold>=0&&r.gems>=0&&r.energy>=0&&gold<=cap-r.gold&&gems<=9000000000000000000LL-r.gems&&energy<=9000000000000000000LL-r.energy;
 }
-inline Reward heroReward(int /*tier*/){return {7500,375,15};}
+inline Reward heroReward(int tier){return tier>=0&&tier<4?Reward{12000LL*(tier+1),600LL*(tier+1),24LL*(tier+1)}:Reward{};}
+inline Reward heroTotal(){Reward total;for(int tier=0;tier<4;++tier){const auto r=heroReward(tier);total.gold+=r.gold;total.gems+=r.gems;total.energy+=r.energy;}return total;}
 inline Reward adReward(int kind){return kind==0?Reward{1000,0,0}:kind==1?Reward{0,0,10}:Reward{0,20,0};}
 inline int adCap(int kind){return kind==2?1:3;}
 struct AdSession {

@@ -1,4 +1,4 @@
-﻿void RetroUiReviewDraw();
+void RetroUiReviewDraw();
 /*----------------------------------------------------------------------------
 **			PRE-DEFINITIONS FOR MODULE
 **--------------------------------------------------------------------------*/
@@ -11,6 +11,7 @@
 #include "Mailbox.h"
 #include "SocialAuth.h"
 #include "NativeInterface.h"
+#include "UiScrollKinetics.h"
 #include "ui/CocosGUI.h"
 #include <iostream>
 #include "ui/UIWebView.h"
@@ -90,6 +91,13 @@ using namespace rapidjson;
 
 // Shared nickname layout keeps large text readable in preview and native editing.
 #include "NicknameUi.inc"
+#include "HeroFragmentPacing.h"
+#include "GrowthJourneyRuntime.inc"
+#include "AsyncSiegeUi.inc"
+#include "QAAccountSnapshot.h"
+#include "GrowthJourneyReview.inc"
+#include "AsyncSiegeReview.inc"
+#include "LiveOpsReadonlyReview.inc"
 
 Scene* Core::createScene()
 {
@@ -114,12 +122,16 @@ Scene* Core::createScene()
 
 bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 {
+ EarlyProgressionActivity();
+
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
 	auto touchPoint = touch->getLocation();
 	if(SocialAuth::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if(Mailbox::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if(NicknameUi::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
+ if(AsyncSiegeTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
+ if(GrowthJourneyTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (RailStoryTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (MergeRouletteTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
 	if (GameDetailTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
@@ -190,6 +202,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 	{auto p=touch->getLocation();if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(Mailbox::touch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(NicknameUi::touch(1,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(AsyncSiegeTouch(1,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(1,touch->getID(),p.x,p.y))return;}
 	int i;
 	rapidSwipe = false;
 
@@ -453,10 +466,14 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 
 void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 {
+ // A menu press may open an overlay that owns its release/cancellation.
+ // Always release the camera's matching finger before that overlay returns.
+ const bool lobbyCameraConsumed=LobbyCamTouchEnded(touch->getID());
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=touch->getLocation();if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(NicknameUi::touch(3,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(AsyncSiegeTouch(3,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(3,touch->getID(),p.x,p.y))return;}
 	auto touchPoint = touch->getLocation();
 	if (RailStoryTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
@@ -467,7 +484,7 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 	rapidSwipe = false;
 
 	//두 번째 손가락을 뗀 것이면 일반 터치의 뗌으로 치지 않는다.
-	if (LobbyCamTouchEnded(touch->getID()))
+	if (lobbyCameraConsumed)
 		return;
 
 	endTouchX = touchPoint.x;
@@ -550,10 +567,14 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 
 void Core::onTouchEnded(Touch* touch, Event *unused_event)
 {
+ // A menu press may open an overlay that owns its release/cancellation.
+ // Always release the camera's matching finger before that overlay returns.
+ const bool lobbyCameraConsumed=LobbyCamTouchEnded(touch->getID());
 	{auto buttonPoint=touch->getLocation();UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=touch->getLocation();if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(NicknameUi::touch(2,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(AsyncSiegeTouch(2,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(RailStoryTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(EquipmentSalvageTouch(2,touch->getID(),p.x,p.y)||GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
@@ -562,7 +583,7 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 	rapidSwipe = false;
 
 	//두 번째 손가락을 뗀 것이면 일반 터치의 뗌으로 치지 않는다.
-	if (LobbyCamTouchEnded(touch->getID()))
+	if (lobbyCameraConsumed)
 		return;
 
 	auto touchPoint = touch->getLocation();
@@ -627,30 +648,10 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 					) {
 					//튜토리얼 중에는 관성 스크롤도 걸리면 안 된다. 손을 뗀 뒤에 화면이
 					//더 밀려서 안내 대상이 스팟라이트 밖으로 나가는 것을 막는다.
-					if (rapidSwipe && IsTutorialPlaying() == false) {
-						//y축으로 이동하면
-						if ((touchPressedKey[0][1] - touchPressedKey[1][1]) > 0 && scDir == SCROLL_VERTICAL) {
-							switch (curMenu) {
-							default:
-								scAccelY = -Min(TSIZE * 3, Max(TSIZE * 3, (touchPressedKey[0][1] - touchPressedKey[1][1])));
-								break;
-							//위쪽으로 갈수록 높은것일 때 이 스크롤을 쓰자
-							case MENU_PLAY:
-								scAccelY = +Min(TSIZE * 3, Max(TSIZE * 3, (touchPressedKey[0][1] - touchPressedKey[1][1])));
-								break;
-							}
-						}
-						else if ((touchPressedKey[0][1] - touchPressedKey[1][1]) < 0 && scDir == SCROLL_VERTICAL) {
-							switch (curMenu) {
-							default:
-								scAccelY = +Min(TSIZE * 3, Max(TSIZE * 3, (touchPressedKey[0][1] - touchPressedKey[1][1])));
-								break;
-							//위로 스크롤
-							case MENU_PLAY:
-								scAccelY = -Min(TSIZE * 3, Max(TSIZE * 3, (touchPressedKey[0][1] - touchPressedKey[1][1])));
-								break;
-							}
-						}
+					if (rapidSwipe && !IsTutorialPlaying() && scDir == SCROLL_VERTICAL) {
+						const int impulse = UiScrollKinetics::releaseImpulse(
+							touchPressedKey[0][1] - touchPressedKey[1][1], TSIZE * 3);
+						scAccelY = curMenu == MENU_PLAY ? impulse : -impulse;
 					}
 					switch (curMenu) {
 					default:
@@ -713,6 +714,10 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 
 void Core::onEnter()
 {
+ auto* journeyKeys=cocos2d::EventListenerKeyboard::create();
+ journeyKeys->onKeyPressed=[](cocos2d::EventKeyboard::KeyCode code,cocos2d::Event* event){if(GrowthJourneyKeyboard((int)code,true))event->stopPropagation();};
+ journeyKeys->onKeyReleased=[](cocos2d::EventKeyboard::KeyCode code,cocos2d::Event* event){if(GrowthJourneyKeyboard((int)code,false))event->stopPropagation();};
+ _eventDispatcher->addEventListenerWithSceneGraphPriority(journeyKeys,this);
 	Layer::onEnter();
 
 	auto listener = EventListenerTouchOneByOne::create();
@@ -735,6 +740,7 @@ void Core::onExit()
 //부팅(로그인 + 첫 로드)이 끝나서 robin 이 채워졌는가.
 //init() 이 NetBootstrapBegin() 으로 띄우고, Run() 의 첫머리가 마무리한다.
 static bool netBooted = false;
+bool GrowthJourneyAccountReady(){return netBooted;}
 //로고에서는 로컬 리소스만 준비한다. 약관/CDN/로그인/DB 로드는 리소스가
 //전부 올라간 뒤 타이틀에 도착해서 시작한다.
 static bool netBootStarted = false;
@@ -1171,6 +1177,7 @@ void Core::Run(float delta) {
 
 	if (netBootStarted)
 		NetUpdate();
+        AsyncSiege::tick();
 	SocialAuth::tick();
 	if(drawHandle==MD_TITLE&&SocialAuth::busy())netBooted=false;
 	Mailbox::tick();
@@ -1244,7 +1251,7 @@ void Core::Run(float delta) {
  }
  if(getenv("CS_QA_NET_POINTER_BOOT")&&drawHandle==MD_TITLE&&NetLoginChoicePending()&&!TitleLoginBusy()){
   const char* account=getenv("CS_QA_ACCOUNT_PATH");
-  if(account&&(std::string(account).find("/output/reward-restart/")!=std::string::npos||std::string(account).find("/output/rail-story/")!=std::string::npos)){
+  if(account&&(std::string(account).find("/output/reward-restart/")!=std::string::npos||std::string(account).find("/output/rail-story/")!=std::string::npos||std::string(account).find("/output/growth-journey/")!=std::string::npos||std::string(account).find("/output/async-siege/")!=std::string::npos||std::string(account).find("/output/store-review/")!=std::string::npos)){
    for(int target=touchIndex-1;target>=0;--target)if(touchRect[target][4]==TOUCH_FUNC_TITLE_LOGIN_GUEST){
     static int attempts=0;if(attempts++<3)CCLOG("QA guest Core input disabled=%d key=%d target=%d",touchDisable,keyHandle,touchRect[target][4]);
     cocos2d::Touch pointer;pointer.setTouchInfo(981,touchRect[target][0]+touchRect[target][2]/2,DY-touchRect[target][1]+touchRect[target][3]/2);
@@ -1258,6 +1265,8 @@ void Core::Run(float delta) {
 	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();CastleConstructionUpdate();}
 	// Opt-in QA drives real release dispatch and checks the deferred popup stack.
 	if(netBooted)NicknameUi::qaStep(this);
+ if(netBooted)AsyncSiegeReviewStep();
+ if(netBooted)LiveOpsReadonlyReviewStep(this);
 	//결제를 한 칸 굴린다. 스토어 답을 받고, 못 보낸 영수증을 다시 보낸다.
 	//
 	//부팅 뒤에 둔다. 그 전에는 토큰이 없어서 보내봐야 거절당하고, 무엇보다
@@ -1370,6 +1379,7 @@ void Core::Run(float delta) {
 
 		if(!Mailbox::modal()&&!SocialAuth::modal()){
 		RefreshQuestTime();
+        EarlyProgressionUpdate(delta);
         CastleRepairUpdate();
 		RefreshHeartTime();
 		if (!MergeRouletteActive()) RefreshEnemyTime();
@@ -1445,6 +1455,7 @@ void PaintClet(int x, int y, int w, int h)
             MergeRouletteSetDefenseEventAvailable(0,true);MergeRouletteBeginDefenseEvent(0);
         }else MergeRouletteBeginMode(TURNRPG);
 	}
+    if(getenv("CS_MERGE_REVIEW")&&getenv("CS_EARLY_PROGRESSION_REVIEW")){MergeRouletteEarlyProgressionReview();return;}
 	if (MergeRouletteActive()) { MergeRouletteDraw(); HitZoomPause();if(!MergeRouletteIsDefenseMode())CastleTutorialDraw();HitZoomResume(); return; }   //전투판 위에도 튜토리얼 안내를 그린다
 	int i, j;
 	//아래에서 MD_NEWCOLLECTION/MD_NEWCARD일 때만 값을 잡는데, MD_STAGECLEAR의
@@ -1672,6 +1683,9 @@ void PaintClet(int x, int y, int w, int h)
 	//버튼 눌림/튀어오름을 한 칸 진행시킨다. 터치영역을 다시 등록하기 전에
 	//돌려야 이번 프레임에 그리는 버튼이 지금 상태로 그려진다.
 	UpdateButtonPress();
+#if defined(_DEBUG)
+    if(getenv("CS_QA_CASTLE_EFFECTS")&&netBooted){MergeRouletteCastleEffectsReview();return;}
+#endif
 
 #ifdef GAMEDEBUG
 	//The title castle preview contains animated running gear.  Ordinary title
@@ -1690,6 +1704,9 @@ void PaintClet(int x, int y, int w, int h)
 	}
 	if(getenv("CS_MAILBOX_REVIEW")&&(drawHandle==MD_TITLE||netBooted)){Mailbox::review(0);return;}
 	if(getenv("CS_SOCIAL_REVIEW")&&(drawHandle==MD_TITLE||netBooted)){SocialAuth::review(0);return;}
+#ifdef GAMEDEBUG
+ if(getenv("CS_QA_ACCOUNT_DELETE")&&netBooted){SocialAuth::reviewAccount();return;}
+#endif
 	// Render inside the normal screen-buffer/pool lifecycle. Simulation and
 	// economic settlement resume after the modal closes, using real timestamps.
 	if(NicknameUi::reviewing()&&NicknameUi::active()){NicknameUi::draw();return;}
@@ -1697,6 +1714,16 @@ void PaintClet(int x, int y, int w, int h)
 	if(SocialAuth::modal()&&drawHandle!=MD_LOGO){SocialAuth::draw();return;}
 	if(Mailbox::modal()&&drawHandle!=MD_LOGO){Mailbox::draw();return;}
 	if(NicknameUi::active()){NicknameUi::draw();return;}
+ if(AsyncSiegeDraw()){
+#ifdef GAMEDEBUG
+  // Existing battle regressions now enter through the real menu and its
+  // practice button, rather than bypassing the unified lobby entry.
+  if(getenv("CS_RAIL_STORY_REVIEW")&&(getenv("CS_QA_MODE_HANDOFF")||getenv("CS_QA_PVP_CANNON")||getenv("CS_QA_PVP_GUIDE_EARLY")||getenv("CS_QA_PVP_PARTY")||getenv("CS_QA_PVP_MELEE")||getenv("CS_QA_PVP_FALLEN_PROFILE")||getenv("CS_QA_PVP_FORECAST_PROFILE")||getenv("CS_QA_PVP_PLAY")||getenv("CS_QA_PVP_CAPTAIN")))AsyncSiegeReviewPractice();
+  if(getenv("CS_MERGE_REVIEW")&&getenv("CS_MODE_TUTORIAL_REVIEW"))AsyncSiegeReviewPractice();
+#endif
+  return;
+ }
+ if(GrowthJourneyDraw())return;
 	if(TitleLoginBusy())mustRefresh=true;
 	if (mustRefresh == true) {
 		if (isScreenShot == false) {
@@ -2321,7 +2348,9 @@ void PaintClet(int x, int y, int w, int h)
 	}
 
  GameDetailOverlayDraw();
+#ifdef GAMEDEBUG
  RetroUiReviewDraw();
+#endif
 	int boxMotion = OBJ_BOX0;
 	//박스가 나오면
 	for (i = 0; i < TOTALBOXMARK; i++) {

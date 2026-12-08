@@ -232,6 +232,7 @@ struct DeckPosition {float x,y;};
 // 데크의 줄 간격. 히어로 뒤 첫 동료까지의 거리(DeckGap)가 동료 사이 간격의 기준이다 -
 // 둘이 같아야 "히어로 - 동료 - 동료" 가 한 줄로 고르게 선다. 자리가 모자라면 그만큼 좁힌다.
 constexpr float DeckGap=52.f;
+constexpr float HeroRearSpacing=96.f;
 inline DeckPosition position(int index,int count,float right,float ground,float scale,float availableWidth) {
     const float step=std::min(DeckGap*scale,std::max(0.f,availableWidth)/std::max(1,count-1));
     return {right-index*step,ground};

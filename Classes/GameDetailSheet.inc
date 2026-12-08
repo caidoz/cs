@@ -233,8 +233,8 @@ bool GameDetailCommand(int cmd){
  if(cmd>=Open&&cmd<=Open+32){overlay=cmd==Open+32?DetailHero:DetailCastle;overlaySubject=cmd==Open+32?curHero:cmd-Open;parentCount=popUpCnt;identity=-1;return true;}
  if(cmd>=Mode&&cmd<Mode+3){mode=cmd-Mode;scroll=0;finger=-1;return true;}
  if(cmd>=Page&&cmd<Page+2){page=cmd-Page;scroll=0;finger=-1;return true;}
- if(cmd==Close){overlay=-1;visible=false;finger=-1;return true;}
- if(overlay>=0){if(cmd==TOUCH_FUNC_POPUP_CLOSE||cmd==TOUCH_FUNC_CLOSEALERT){overlay=-1;visible=false;}return true;}
+ if(cmd==Close){overlay=-1;visible=false;finger=-1;PlayMusic(M_CLOSEWINDOW);return true;}
+ if(overlay>=0){if(cmd==TOUCH_FUNC_POPUP_CLOSE||cmd==TOUCH_FUNC_CLOSEALERT){overlay=-1;visible=false;PlayMusic(M_CLOSEWINDOW);}return true;}
  return false;
 }
 bool GameDetailTouch(int phase,int id,float x,float y){

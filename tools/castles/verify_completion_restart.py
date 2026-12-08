@@ -8,7 +8,7 @@ for height in ([a.height] if a.height else [850,1408]):
   out=root/f'output/completion-restart/{a.label}-{kind}-{height}';out.mkdir(parents=True,exist_ok=True)
   account=out/('account-'+str(time.time_ns()));account.mkdir()
   env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
-  env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_COMPLETION_RESTART=str(kind),CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
+  env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_COMPLETION_RESTART=str(kind),CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),CS_CASTLE_INTERIOR_PARTS_REVIEW='1',CS_SOCIAL_REVIEW_URL='')
   startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
   for reload in [False,True]:
    trace=out/'phases.log';trace.write_text('')

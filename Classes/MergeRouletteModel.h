@@ -19,7 +19,7 @@
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=22 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=24 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -48,6 +48,9 @@ struct Block {
     bool rot=false;
     long long ownedId=0,ownedPower=0;
     int ownedDetail=-1,ownedGrade=0,ownedW=0,ownedH=0;
+    // Ephemeral remote-profile geometry; ordinary saved runs leave these zero.
+    int visualW=0,visualH=0;
+    int weaponHero=0; // 0: captain gear, 1/2: opening support hero weapon.
     bool placed() const { return x>=0 && y>=0; }
 };
 // 동료 블록은 ★ 에 상관없이 1×2. 장비 블록의 칸 모양은 그림이 정한다 -
@@ -57,8 +60,8 @@ inline int Wide(int family,int level) { return family<Roles?MergeBoard::BlockWOf
 inline int Tall(int family,int level) { return family<Roles?MergeBoard::BlockHOf(LINEAGE_CREW,level):MergeBoard::GearH(family-Sword,level); }
 //눕힌 블록은 가로세로가 바뀐다. 크기를 묻는 곳이 전부 이 둘을 거치므로
 //여기 두 줄이면 판정·그리기·저장이 같이 따라온다.
-inline int Wide(const Block& b) { const int w=b.ownedId?b.ownedW:Wide(b.family,b.level),h=b.ownedId?b.ownedH:Tall(b.family,b.level);return b.rot?h:w; }
-inline int Tall(const Block& b) { const int w=b.ownedId?b.ownedW:Wide(b.family,b.level),h=b.ownedId?b.ownedH:Tall(b.family,b.level);return b.rot?w:h; }
+inline int Wide(const Block& b) { const int w=b.ownedId?b.ownedW:b.visualW?b.visualW:Wide(b.family,b.level),h=b.ownedId?b.ownedH:b.visualH?b.visualH:Tall(b.family,b.level);return b.rot?h:w; }
+inline int Tall(const Block& b) { const int w=b.ownedId?b.ownedW:b.visualW?b.visualW:Wide(b.family,b.level),h=b.ownedId?b.ownedH:b.visualH?b.visualH:Tall(b.family,b.level);return b.rot?w:h; }
 // 동료마다 한 방의 세기와 특성. 레벨(=★)은 블록이 들고 있으므로 여기엔 없다.
 struct CrewStats {
     long long power=20;
@@ -95,10 +98,14 @@ struct Effects {
     int dotTurns=0;
 };
 struct Run {
-    struct PendingCard {int type=0,detail=0,grade=0,lv=1;long long count=1;};
+    const int* visualGearShapes=nullptr; // [6][6][2], presentation profile only
+    void stampGeometry(Block& b) const {if(!b.weaponHero&&visualGearShapes&&b.family>=Roles&&b.family<FamilyCount&&b.level>=1&&b.level<=MaxLevel){const int at=((b.family-Sword)*MaxLevel+b.level-1)*2;b.visualW=visualGearShapes[at];b.visualH=visualGearShapes[at+1];}}
+    struct PendingCard {int type=0,detail=0,grade=0,lv=1;long long count=1;int fragmentHero=-1;};
     std::vector<PendingCard> pendingRewards;
     int pendingChest=-1;
     bool pendingTutorial=false;
+    bool pendingRegionClear=false;
+    long long pendingExperience=0;
     //---- 거리 눈금 전투 ----
     //
     //active 면 몬스터 한 마리 대신 0(성문)~8 눈금 위의 여러 적과 싸운다(FieldBattleModel.h). 꺼져 있으면
@@ -368,7 +375,7 @@ struct Run {
     }
     // 합쳐지는가: 같은 계열, 같은 ★, 다음 ★ 이 존재(포격은 ★5 가 끝).
     bool mergeable(const Block& a,const Block& b) const {
-        return a.family==b.family && a.level==b.level && canGrow(a.family,a.level);
+        return a.family==b.family && a.weaponHero==b.weaponHero && a.level==b.level && canGrow(a.family,a.level);
     }
     // 합친 결과(자리·크기·동료)를 미리 본다. 안 들어가면 false. rng 는 건드리지 않는다.
     bool mergedPreview(int target,const Block& moving,int ignore,Block& out) const {
@@ -378,6 +385,7 @@ struct Run {
         out=t;
         if(moving.ownedId&&moving.ownedPower>out.ownedPower){out=moving;out.x=t.x;out.y=t.y;out.rot=t.rot;}
         ++out.level;
+        stampGeometry(out);
         // Same edge-inward placement policy as the existing BoardModel.
         out.x=std::min(out.x,shape.width-Wide(out));
         out.y=std::min(out.y,shape.height-Tall(out));
@@ -640,11 +648,11 @@ struct Run {
         }
     }
     Block starter(int family) {
-        Block b;b.family=family;b.level=1;b.crew=pickCrew(family,1);return b;
+        Block b;b.family=family;b.level=1;b.crew=pickCrew(family,1);stampGeometry(b);return b;
     }
     // Free opening draw: three distinct random lineages, one Lv1 of each.
     // Commit as one state so reloading during the presentation cannot duplicate it.
-    bool start(const std::vector<int>& pool,const int* weights=nullptr,bool fixedFirst=false,bool keepDraft=false) {
+    bool start(const std::vector<int>& pool,const int* weights=nullptr,bool fixedFirst=false,bool keepDraft=false,const std::vector<Block>* openingWeapons=nullptr) {
         if(!choosing || !board.empty() || !tray.empty() || attacking || lost)return false;
         std::vector<int> unique;
         for(int f:pool) {
@@ -670,7 +678,11 @@ struct Run {
             next.families[slot]=Sword;
         }
         next.choosing=false;
-        for(int f:next.families) next.tray.push_back(next.starter(f));
+        if(openingWeapons){
+            if(openingWeapons->empty()||openingWeapons->size()>3)return false;
+            for(const auto& b:*openingWeapons){if(b.family!=Sword||b.level!=1||b.weaponHero<0||b.weaponHero>2)return false;next.tray.push_back(b);}
+            for(int i=(int)openingWeapons->size();i<3;++i)next.tray.push_back(next.starter(next.families[i]));
+        }else for(int f:next.families) next.tray.push_back(next.starter(f));
         while(!next.tray.empty())if(!next.autoPlace(0))return false;
         *this=next;return true;
     }
@@ -771,6 +783,7 @@ struct Run {
             if(trait==Strike)raw+=raw*MergeBoard::StrikePct(lv)/100;
             if(trait==Volley)raw+=raw*MergeBoard::VolleyPct(lv)/100;   //적이 하나라 탄이 전부 한 놈에게
         } else if(heroDown()) return s;
+        else if(b.weaponHero>0)raw=std::max(0LL,st.partyAttack[b.weaponHero-1])*MergeBoard::GearMulOf(0,lv)/std::max(1LL,MergeBoard::GearMulOf(0,1));
         else raw=std::max(st.weapon,b.ownedPower)*HeroGearPct/100*MergeBoard::GearMulOf(b.family-Sword,lv);   //히어로 검은 공격력의 300%
         s.damage=raw*(100+e.expose)/100*e.inspire;e.inspire=1;
         if(b.family<Roles) {
@@ -811,11 +824,12 @@ struct Run {
         for(const Block& b:ordered()) evaluate(b,st,e);
         return e;
     }
+    bool hasPartyWeapon(int h) const {for(const auto& b:board)if(b.family==Sword&&b.weaponHero==h)return true;return false;}
     long long preview(const Stats& st) const {
         Effects e; long long result=dotTurns>0?dot:0;
         for(const auto& summon:summons) result+=summon.damage;
         for(const Block& b:ordered()) result+=evaluate(b,st,e).damage;
-        if(!board.empty())for(int h=0;h<2;++h)result+=std::max(0LL,st.partyAttack[h]);
+        if(!heroDown()&&!board.empty())for(int h=0;h<2;++h)if(!hasPartyWeapon(h+1))result+=std::max(0LL,st.partyAttack[h]);
         return result;
     }
     bool attack(const Stats& st) {
@@ -832,7 +846,7 @@ struct Run {
         }
         summons.erase(std::remove_if(summons.begin(),summons.end(),[](const Shot& s){return s.summonTurns<=0;}),summons.end());
         for(const Block& b:ordered())if(b.family!=Gloves)shots.push_back(evaluate(b,st,effects));
-        for(int h=0;h<2;++h)if(st.partyAttack[h]>0){Shot s;s.block.family=Sword;s.block.level=1;s.block.crew=-101-h;s.block.x=s.block.y=-1;s.damage=st.partyAttack[h];shots.push_back(s);}
+        for(int h=0;h<2;++h)if(!heroDown()&&!hasPartyWeapon(h+1)&&st.partyAttack[h]>0){Shot s;s.block.family=Sword;s.block.level=1;s.block.crew=-101-h;s.block.x=s.block.y=-1;s.damage=st.partyAttack[h];shots.push_back(s);}
         attacking=true; settleGuard(); return true;
     }
     //---- 성의 대포 ----
@@ -1005,14 +1019,16 @@ struct Run {
     // v6: 계열 = 역할 4 + 장비 3, 블록마다 동료 번호. 그 전 판은 읽지 않는다(새 런).
     std::string encode() const {
         std::ostringstream o;
-        o<<"MR3 "<<SaveVersion<<' '<<rng<<' '<<selected<<' '<<spins<<' '<<lives<<' '<<maxLives<<' '
+        int version=23;for(const auto* list:{&board,&tray})for(const auto& b:*list)if(b.weaponHero)version=SaveVersion;
+        o<<"MR3 "<<version<<' '<<rng<<' '<<selected<<' '<<spins<<' '<<lives<<' '<<maxLives<<' '
          <<wave<<' '<<stage<<' '<<enemyHp<<' '<<enemyMax<<' '<<dot<<' '<<dotTurns<<' '
          <<skipTurns<<' '<<choosing<<' '<<lost<<' '<<drafted;
         for(int f:families) o<<' '<<f;
         o<<' '<<shape.width<<' '<<shape.height;for(unsigned row:shape.rows)o<<' '<<row;
         for(const auto* list:{&board,&tray}) {
-            o<<' '<<list->size(); for(const auto& b:*list) o<<' '<<b.family<<' '<<b.level<<' '<<b.crew<<' '<<b.x<<' '<<b.y<<' '<<(b.rot?1:0)
+            o<<' '<<list->size(); for(const auto& b:*list) {o<<' '<<b.family<<' '<<b.level<<' '<<b.crew<<' '<<b.x<<' '<<b.y<<' '<<(b.rot?1:0)
                 <<' '<<b.ownedId<<' '<<b.ownedPower<<' '<<b.ownedDetail<<' '<<b.ownedGrade<<' '<<b.ownedW<<' '<<b.ownedH;
+                if(version>=24)o<<' '<<b.weaponHero<<' '<<(b.weaponHero?b.visualW:0)<<' '<<(b.weaponHero?b.visualH:0);}
         }
         o<<' '<<summons.size();
         for(const auto& s:summons) o<<' '<<s.block.family<<' '<<s.block.level<<' '<<s.block.crew<<' '<<s.damage<<' '<<s.summonTurns;
@@ -1031,6 +1047,8 @@ struct Run {
         for(const auto& e:pendingRewards)o<<' '<<e.type<<' '<<e.detail<<' '<<e.grade<<' '<<e.lv<<' '<<e.count;
         o<<' '<<contactShot<<' '<<contactDamage<<' '<<contactGuard;
         o<<' '<<spinPending;
+        o<<' '<<pendingRegionClear<<' '<<pendingExperience;
+        for(const auto& e:pendingRewards)o<<' '<<e.fragmentHero;
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -1039,7 +1057,7 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=23&&version!=22&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
@@ -1065,6 +1083,11 @@ struct Run {
                     if(b.ownedId&&(b.family<Roles||b.ownedDetail<0||b.ownedDetail>(b.family==Sword?34:7)||b.ownedGrade<0||b.ownedGrade>5||b.ownedW<1||b.ownedW>8||b.ownedH<1||b.ownedH>8))return false;
                 }
                 //장비는 여섯 부위 어느 것이든 판에 설 수 있다. 역할 블록만 시작 슬롯의 역할이어야 한다.
+                if(version>=24){
+                    if(!(in>>b.weaponHero>>b.visualW>>b.visualH)||b.weaponHero<0||b.weaponHero>2)return false;
+                    if(b.weaponHero&&(b.family!=Sword||b.ownedId||b.visualW<1||b.visualW>8||b.visualH<1||b.visualH>8))return false;
+                    if(!b.weaponHero&&(b.visualW||b.visualH))return false;
+                }
                 if(b.family<Roles&&std::find(r.families,r.families+3,b.family)==r.families+3) return false;
                 if(!list) {if(!r.fits(b,-1,-1,true)) return false;r.board.push_back(b);}   //겹친 채로도 저장된다
                 else {if(b.x!=-1||b.y!=-1) return false;r.tray.push_back(b);}
@@ -1148,6 +1171,12 @@ struct Run {
             else if(!r.attacking||r.counterResolved||r.field.active||r.contactShot>=count||r.contactShot+1!=r.nextShot||r.shots[r.contactShot].block.family==Gloves)return false;
         }
         if(version>=22&&(!(in>>r.spinPending)||(r.spinPending&&(r.choosing||r.attacking||r.lost))))return false;
+        if(version>=23){
+            if(!(in>>r.pendingRegionClear>>r.pendingExperience)||r.pendingExperience<0||r.pendingExperience>1000000000000000LL)return false;
+            for(auto& e:r.pendingRewards)if(!(in>>e.fragmentHero)||e.fragmentHero< -1||e.fragmentHero>2)return false;
+            if(r.pendingRegionClear&&(r.pendingRewards.empty()||r.pendingTutorial||r.attacking||r.wave!=0))return false;
+            if(!r.pendingRegionClear&&r.pendingExperience)return false;
+        }
         if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.enemyHp<=0)))return false;
         in>>std::ws;if(!in.eof()) return false;
         if(r.field.active) {

@@ -1,4 +1,24 @@
 namespace DeviceSettings {
+bool adPrivacyRequired(){
+#ifdef GAMEDEBUG
+ if(getenv("CS_QA_STORE_REVIEW")){const char* path=getenv("CS_QA_ACCOUNT_PATH");if(path&&std::string(path).find("/output/store-review/")!=std::string::npos)return true;}
+#endif
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+ cocos2d::JniMethodInfo method;
+ if(cocos2d::JniHelper::getStaticMethodInfo(method,"org/cocos2dx/cpp/AppActivity","adPrivacyOptionsRequired","()Z")){
+  const bool required=method.env->CallStaticBooleanMethod(method.classID,method.methodID);method.env->DeleteLocalRef(method.classID);return required;
+ }
+#endif
+ return false;
+}
+void openAdPrivacy(){
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+ cocos2d::JniMethodInfo method;
+ if(cocos2d::JniHelper::getStaticMethodInfo(method,"org/cocos2dx/cpp/AppActivity","showAdPrivacyOptions","()V")){
+  method.env->CallStaticVoidMethod(method.classID,method.methodID);method.env->DeleteLocalRef(method.classID);
+ }
+#endif
+}
 std::string lastExternalURL;
 void openExternal(const char* url){
  if(!url||!*url)return;lastExternalURL=url;

@@ -4,6 +4,9 @@
 
 #ifndef _FUNC_IAP_H_
 #define _FUNC_IAP_H_
+// Public server capability is short-lived; this never stops pending receipt recovery.
+void IapSetVerificationReady(bool ready);
+bool IapVerificationReady();
 
 //=============================================================================
 // 결제 계층

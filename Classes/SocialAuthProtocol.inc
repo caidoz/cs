@@ -4,13 +4,16 @@ bool session=false,linkView=false;
 bool linkedGoogle=false,linkedApple=false;
 std::string profileName,profileProvider;
 static bool google=false,apple=false,fetching=false,inProgress=false,linking=false,reauth=false;
+static bool accountBusy=false;
+bool accountDeleteView=false,accountDeleteKnown=false;
+long long accountDeleteAt=0;
 static int generation=0,selectedProvider=-1;
 static std::string flow,secret,ticket,returnURI;
 static long long expectedUser=0;
 static double expires=0,nextPoll=0,nextProviders=-1;
 static std::atomic<int> loopGeneration(0);
 double clock(){static const auto birth=std::chrono::steady_clock::now();return std::chrono::duration<double>(std::chrono::steady_clock::now()-birth).count();}
-bool busy(){return inProgress;}
+bool busy(){return inProgress||accountBusy;}
 std::string profileLabel(int maxChars){if(profileName.empty()||maxChars<=0)return "";int count=0;size_t at=0;while(at<profileName.size()){if(count==maxChars)return profileName.substr(0,at)+u8"…";++count;++at;while(at<profileName.size()&&(static_cast<unsigned char>(profileName[at])&0xC0)==0x80)++at;}return profileName;}
 bool modal(){return linkView||(inProgress&&drawHandle!=MD_TITLE);}
 bool needsReauth(){return session&&sNeedRelogin;}
@@ -103,6 +106,24 @@ void tick(){
  if(clock()>=nextProviders){nextProviders=clock()+60;request(0);}
 }
 void refreshProviders(){nextProviders=-1;}
+void accountRequest(int action){ // 0 status, 1 schedule deletion, 2 cancel deletion
+ if(accountBusy||!UsingServer()||gNetUserId<=0||sToken.empty()){
+  message=u8"계정 관리는 온라인 로그인 후 이용할 수 있습니다.";return;
+ }
+ auto req=new(std::nothrow) network::HttpRequest();if(!req)return;
+ accountBusy=true;const auto user=gNetUserId;
+ req->setUrl(std::string(NetServerUrl())+"/v1/account");
+ req->setRequestType(action==0?network::HttpRequest::Type::GET:action==1?network::HttpRequest::Type::DELETE:network::HttpRequest::Type::POST);
+ req->setHeaders({"Authorization: Bearer "+sToken,"Content-Type: text/plain; charset=utf-8"});
+ req->setResponseCallback([action,user](network::HttpClient*,network::HttpResponse* response){
+  accountBusy=false;if(user!=gNetUserId)return;
+  if(!response||response->getResponseCode()!=200){message=u8"계정 요청에 실패했습니다. 연결을 확인하고 다시 시도해 주세요.";return;}
+  std::string body;if(response->getResponseData())body.assign(response->getResponseData()->begin(),response->getResponseData()->end());
+  accountDeleteAt=NetPeekMeta(body,"#delete_at");accountDeleteKnown=true;
+  message=action==1?u8"탈퇴가 예약되었습니다.":action==2?u8"탈퇴 예약을 취소했습니다.":"";
+ });
+ network::HttpClient::getInstance()->send(req);req->release();
+}
 void prepareReview(){
 #ifdef GAMEDEBUG
  if(!getenv("CS_SOCIAL_REVIEW"))return;

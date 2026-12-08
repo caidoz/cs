@@ -2,10 +2,13 @@
 import argparse
 import json
 import zipfile
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(root/'tools/content'))
+from make_manifest import fnv1a64
 parser = argparse.ArgumentParser()
 parser.add_argument('aab', type=Path)
 args = parser.parse_args()
@@ -24,6 +27,7 @@ with zipfile.ZipFile(args.aab) as archive:
         name, size, digest = line.split('\t')
         assert name in expected, f'Unapproved updater manifest entry: {name}'
         assert archive.getinfo(prefix + name).file_size == int(size), f'Stale updater manifest size: {name}'
+        assert f'{fnv1a64(archive.read(prefix + name)):016x}' == digest.lower(), f'Stale updater manifest hash: {name}'
         manifest_entries += 1
     retired_path = root / 'content/archived-runtime-assets.json'
     if retired_path.exists():

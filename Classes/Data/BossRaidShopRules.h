@@ -73,7 +73,8 @@ constexpr float BossArriveSeconds = 360.f;
 constexpr float MinionCrowdLow = .3f, MinionCrowdHigh = 1.5f;
 constexpr float CycleSeconds = 75.f;      //증원 목록이 이 간격으로 다시 온다
 constexpr float CycleHpGrowth = .8f;      //차수마다 졸병 체력 +80%
-//성의 대포: CannonFirst 초에 첫 발, 그 뒤 CannonEvery 초마다. 한 발 = 히어로 초당 화력 × CannonSeconds.
+//성의 대포: CannonFirst 초에 첫 발. 타격 연출 종료 뒤 CannonEvery 초 동안 재장전하고 발사한다.
+//한 발 = 히어로 초당 화력 × CannonSeconds.
 constexpr float CannonFirst = 8.f, CannonEvery = 16.f, CannonSeconds = 3.f;
 constexpr float BossEvery = 6.f;
 constexpr float BossPct = 1.3f;           //내려치기 한 번 = 성 최대 체력의 %

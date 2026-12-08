@@ -3,9 +3,21 @@
 namespace LiveOpsUi {
 static int first[2]={0,0},selected=-1,column=0,owner=-1,pressed=-1,downFirst=0;
 static float downY=0;static bool dragged=false;
+static bool ProductionCatalog(){
+#if CS_STORE_RELEASE
+ return true;
+#elif defined(GAMEDEBUG)
+ const char* account=getenv("CS_QA_ACCOUNT_PATH");
+ return getenv("CS_QA_RETAIL_CATALOG")&&account&&std::string(account).find("/output/rail-story/qa10h-liveops-")!=std::string::npos;
+#else
+ return false;
+#endif
+}
+static int CatalogCount(int c){return LobbyLiveOps::DisplayCount(c,ProductionCatalog());}
+static int CatalogIndex(int c,int index){return LobbyLiveOps::DisplayIndex(c,index,ProductionCatalog());}
 static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
 static int Slots(){return std::max(1,std::min(9,(int)((DY/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-144)/108)));}
-static Box Rail(int c){const float s=DX/640.f;return {(int)((c?552:8)*s),DY-(int)(132*s),(int)(80*s),(int)((24+Slots()*108)*s)};}
+static Box Rail(int c){const float s=DX/640.f;return {(int)((c?552:8)*s),DY-(int)(132*s),(int)(80*s),(int)((24+std::min(Slots(),CatalogCount(c))*108)*s)};}
 static Box Tile(int c,int n){Box b=Rail(c);const float s=DX/640.f;b.y-=(int)((24+n*108)*s);b.h=(int)(100*s);return b;}
 static Box Modal(){const auto r=RetroUi::Dialog(DX,DY);return {r.x,r.top,r.w,r.h};}
 static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return {r.x,r.top,r.w,r.h};}
@@ -13,6 +25,7 @@ static Box Go(){Box b=Modal();const float s=DX/640.f;b.x+=(int)(28*s);b.y-=b.h-(
 static void Fit(const char* text,int x,int y,int width,float size,int color=0xF2EBD8){const float s=DX/640.f;SetFontColor(color);FittedTextStrSolid(text,x,y,width,(int)(20*s),size*s,CENTER,true);}
 static const char* RouteName(LobbyLiveOps::Route r){switch(r){case LobbyLiveOps::Castle:return u8"성 성장 메뉴";case LobbyLiveOps::Crew:return u8"동료 메뉴";case LobbyLiveOps::Equipment:return u8"영웅 / 장비 메뉴";case LobbyLiveOps::Shop:return u8"기존 상점";default:return u8"원정 준비";}}
 static bool Claimable(int c,int entry){
+ if(c==0&&entry==4)return GrowthJourneyHasClaimable();
  if(!c)return entry<4&&ProgressionHasClaimable(entry==0?7:entry-1);
  if(entry==3||entry==4)return ShopHasClaimableSupply();
  if(entry==5)return ProgressionHasClaimable(0)||ProgressionHasClaimable(1)||ProgressionHasClaimable(2);
@@ -23,14 +36,15 @@ static bool Claimable(int c,int entry){
 static void Draw(bool departing=false){
  if(!Visible()&&!departing){selected=-1;owner=-1;return;}const float s=DX/640.f;
  if(departing){selected=-1;owner=-1;}const float savedMotionX=uiSceneMotionX;
- for(int c=0;c<2;++c){const int departureX=departing?(int)((c?1:-1)*DX*BaseCamp::ease(lobbyDepartureAge,.12f+c*.12f,.60f+c*.12f)):0;Box rail=Rail(c);rail.x+=departureX;first[c]=std::max(0,std::min(LobbyLiveOps::Count(c)-Slots(),first[c]));
-  char page[60];std::snprintf(page,sizeof(page),u8"<%s %d/%d>",c?u8"패키지":u8"이벤트",(first[c]+Slots()-1)/Slots()+1,(LobbyLiveOps::Count(c)+Slots()-1)/Slots());
+ for(int c=0;c<2;++c){const int departureX=departing?(int)((c?1:-1)*DX*BaseCamp::ease(lobbyDepartureAge,.12f+c*.12f,.60f+c*.12f)):0;Box rail=Rail(c);rail.x+=departureX;first[c]=std::max(0,std::min(CatalogCount(c)-Slots(),first[c]));
+  char page[60];std::snprintf(page,sizeof(page),u8"<%s %d/%d>",c?u8"패키지":u8"이벤트",(first[c]+Slots()-1)/Slots()+1,(CatalogCount(c)+Slots()-1)/Slots());
   Fit(page,rail.x+rail.w/2,rail.y,(int)(80*s),.43f,0xB7C0C9);
-  for(int n=0;n<Slots();++n){const auto& e=LobbyLiveOps::At(c,first[c]+n);Box b=Tile(c,n);b.x+=departureX;
+  for(int n=0;n<std::min(Slots(),CatalogCount(c));++n){const int entry=CatalogIndex(c,first[c]+n);const auto& e=LobbyLiveOps::At(c,entry);Box b=Tile(c,n);b.x+=departureX;
    const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
    UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=e.shortName;ui.textZoom=.6f;ui.iconSize=64;ui.pressed=held;
-   ui.primary.tag=c*18+first[c]+n;
-   ui.claimable=Claimable(c,first[c]+n);
+   // Keep authored atlas slots stable after removing the duplicate siege tile.
+   ui.primary.tag=c*18+entry+(c==0&&entry>=10?1:0);
+   ui.claimable=Claimable(c,entry);
    ui.primary.paint=[](int x,int top,int size,int tag){RetroLobbyArt::Draw(tag,{x,top,size,size},false);};
    DrawUiActionButton(b.x,b.y-(int)(6*s),b.w,b.h-(int)(6*s),ui);
   }
@@ -70,14 +84,15 @@ static void Draw(bool departing=false){
  Fit(u8"신규 보상과 상품은 정식 개최 / 출시 후 이용",cx,b.y-b.h+(int)(50*s),b.w-(int)(40*s),.36f,0xA9BBC7);
 }
 static void Navigate(){const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(column,selected).route;const bool package=column!=0;const int entry=selected;selected=-1;
+ if(!package&&entry==4){GrowthJourneyOpen();return;}
  if(r==LobbyLiveOps::Expedition){entryChoiceOpen=true;return;}
  const int key=r==LobbyLiveOps::Castle?TOUCH_FUNC_POPUP_CASTLEMENU:r==LobbyLiveOps::Crew?TOUCH_FUNC_POPUP_CREWLIST:r==LobbyLiveOps::Equipment?TOUCH_FUNC_COLLECTIONS:TOUCH_FUNC_SHOP;
  touchFunc(key);PlayKey(PLAYER);systemKey=0;
  if(package){
   ShopOpenPackageTab(entry);
-  if(entry==5){for(int p=0;p<3;++p)if(ProgressionHasClaimable(p)){ProgressionOpen(p);break;}}
-  else if(entry==14){for(int who=0;who<3;++who)if(ProgressionHasClaimable(3+who)){ProgressionOpen(3+who);break;}}
-  else if(entry==13&&ProgressionHasClaimable(8))ProgressionOpen(8);
+  if(entry==0)ProgressionOpen(9);
+  else if(entry==5){int view=0;for(int p=0;p<3;++p)if(ProgressionHasClaimable(p)){view=p;break;}ProgressionOpen(view);}
+  else if(entry==14){int view=3;for(int who=0;who<3;++who)if(ProgressionHasClaimable(3+who)){view=3+who;break;}ProgressionOpen(view);}
  }else if(entry<4){ShopOpenPackageTab(0);ProgressionOpen(entry==0?7:entry-1);}
 }
 static bool Touch(int phase,int id,float x,float y){
@@ -91,12 +106,12 @@ static bool Touch(int phase,int id,float x,float y){
    else if(phase==2&&!monthly&&p==2&&Go().has(x,y))Navigate();}return true;}
  if(phase==0){if(owner>=0)return true;int c=-1;for(int i=0;i<2;++i)if(Rail(i).has(x,y))c=i;if(c<0)return false;
   owner=id;column=c;downY=y;downFirst=first[c];dragged=false;pressed=-1;
-  for(int n=0;n<Slots();++n)if(Tile(c,n).has(x,y))pressed=first[c]+n;
+  for(int n=0;n<std::min(Slots(),CatalogCount(c));++n)if(Tile(c,n).has(x,y))pressed=first[c]+n;
   if(pressed<0&&y>Rail(c).y-24*s)pressed=x<Rail(c).x+Rail(c).w/2?-2:-3;return true;}
  if(owner!=id)return false;
- if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),downFirst+(int)std::round((y-downY)/(108*s))));}
- if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y)){selected=pressed;if((column==0&&selected<4)||(column==1&&(selected==5||selected==13||selected==14)&&Claimable(column,selected)))Navigate();}}
-   else if(pressed==-2||pressed==-3)first[column]=std::max(0,std::min(LobbyLiveOps::Count(column)-Slots(),first[column]+(pressed==-2?-Slots():Slots())));}
+ if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(CatalogCount(column)-Slots(),downFirst+(int)std::round((y-downY)/(108*s))));}
+ if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y)){selected=CatalogIndex(column,pressed);if((column==0&&selected<=4)||(column==1&&LobbyLiveOps::ActualProduct(selected)))Navigate();}}
+   else if(pressed==-2||pressed==-3)first[column]=std::max(0,std::min(CatalogCount(column)-Slots(),first[column]+(pressed==-2?-Slots():Slots())));}
   owner=-1;pressed=-1;}return true;
 }
 }

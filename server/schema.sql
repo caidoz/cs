@@ -225,6 +225,9 @@ CREATE TABLE player_flag (
     -- 17 = worn equipment identity bytes (idx = (hero*TOTALEQUIP+slot)*8+byte).
     -- 18 = gold production timestamp (idx 0..7), retained bank gold (idx 8..15), eight little-endian bytes each.
     -- 19 = cloud save request receipt bytes (idx 0..15), never game ownership.
+    -- 20 = first-session active clock and entry quote (five 32-bit values, idx 0..19).
+    -- 21 = growth journey days, milestone claims and challenge daily receipts (12 32-bit values, idx 0..47).
+    -- 22 = independent JC1 challenge ASCII journal (idx 0..4094); never replaces kind 9 or raid BR7.
     flag_kind TINYINT UNSIGNED NOT NULL,
     flag_idx  SMALLINT UNSIGNED NOT NULL,
     -- openedMenu는 unsigned char라 0/1이 아닐 수 있어 값을 그대로 담는다.
@@ -735,3 +738,63 @@ CREATE TABLE IF NOT EXISTS account_nickname (
  FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT IGNORE INTO schema_version(version) VALUES(13);
+-- Daily activity: one row per account per KST day. Source for DAU and retention.
+-- Server-only (not part of the save dump). Additive.
+CREATE TABLE IF NOT EXISTS account_activity (
+ user_id BIGINT UNSIGNED NOT NULL,
+ day DATE NOT NULL,
+ PRIMARY KEY(user_id,day),
+ KEY idx_activity_day(day),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(14);
+
+-- Server-only feature tables; client dumps with inventory schema 11 remain compatible.
+CREATE TABLE IF NOT EXISTS async_siege_defense (
+ user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+ version INT UNSIGNED NOT NULL DEFAULT 1,
+ castle SMALLINT UNSIGNED NOT NULL,
+ grid_cells TINYINT UNSIGNED NOT NULL,
+ snapshot MEDIUMTEXT NOT NULL,
+ updated_at BIGINT NOT NULL,
+ CONSTRAINT fk_async_defense_player FOREIGN KEY(user_id) REFERENCES player(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS async_siege_battle (
+ battle_id CHAR(32) CHARACTER SET ascii NOT NULL PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,
+ opponent_id BIGINT UNSIGNED NOT NULL,
+ defense_version INT UNSIGNED NOT NULL,
+ snapshot MEDIUMTEXT NOT NULL,
+ started_at BIGINT NOT NULL,
+ finished_at BIGINT NOT NULL DEFAULT 0,
+ result VARCHAR(12) CHARACTER SET ascii NOT NULL DEFAULT 'open',
+ active_player BIGINT UNSIGNED AS (IF(result='open',user_id,NULL)) STORED,
+ UNIQUE KEY uq_async_active_player(active_player),
+ KEY idx_async_battle_owner(user_id,started_at),
+ CONSTRAINT fk_async_battle_player FOREIGN KEY(user_id) REFERENCES player(user_id) ON DELETE CASCADE,
+ CONSTRAINT fk_async_battle_opponent FOREIGN KEY(opponent_id) REFERENCES player(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(15);
+
+-- Server-only moderation and per-user blocks. Never accept these via save dumps.
+CREATE TABLE IF NOT EXISTS player_block (
+ user_id BIGINT UNSIGNED NOT NULL,
+ target_id BIGINT UNSIGNED NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,target_id),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(target_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS player_report (
+ user_id BIGINT UNSIGNED NOT NULL,
+ target_id BIGINT UNSIGNED NOT NULL,
+ reason VARCHAR(32) NOT NULL,
+ reported_name VARCHAR(64) NOT NULL,
+ status VARCHAR(16) NOT NULL DEFAULT 'open',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,target_id,reason),
+ KEY moderation_queue(status,created_at),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(target_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(17);

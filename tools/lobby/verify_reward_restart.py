@@ -9,7 +9,7 @@ from pathlib import Path
 p=argparse.ArgumentParser()
 p.add_argument('--exe',default='cs.qa-reward-restart.exe')
 p.add_argument('--height',type=int,default=0)
-p.add_argument('--source',choices=['supply','attendance','pass','chest','repair','inventory','room-job','turret-job','expansion-job','production','production-cap','expedition','expedition-cap','expedition-gold-cap','hero-seen','battle-reward','rebase-cap','income-job'])
+p.add_argument('--source',choices=['supply','attendance','pass','pass-paid','collection-paid','boss-paid','hero-growth','chest','repair','inventory','room-job','turret-job','expansion-job','production','production-cap','expedition','expedition-cap','expedition-gold-cap','hero-seen','battle-reward','rebase-cap','income-job'])
 p.add_argument('--reload-account',type=Path)
 p.add_argument('--expected-account',type=Path)
 p.add_argument('--label',default='verified')
@@ -26,10 +26,11 @@ for height in ([a.height] if a.height else [850,1408]):
         account=out/('account-'+str(time.time_ns()))
         if a.reload_account:shutil.copytree(a.reload_account,account)
         else:account.mkdir()
+        (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n',encoding='utf-8',newline='\n')
         env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
         env['CS_SOCIAL_REVIEW_URL']='' # Isolated local fixtures never use the production URL.
         env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_QA_REWARD_RESTART=source,
-                   CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),CS_CASTLE_REVIEW_PATH=out.as_posix()+'/')
+                   CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_QA_NET_POINTER_BOOT='1')
         if a.crash:env['CS_QA_REWARD_CRASH']='1'
         if a.expected_account:env['CS_QA_EXPECT_ACCOUNT']=str(a.expected_account.resolve())
         startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0

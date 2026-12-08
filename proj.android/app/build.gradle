@@ -1,6 +1,12 @@
 import org.gradle.internal.os.OperatingSystem
 
 apply plugin: 'com.android.application'
+// The current adapter and receipt verifier are Google Play only. Do not silently
+// label a Play Billing binary as a ONE store submission.
+def distributionStore = project.findProperty('CS_DISTRIBUTION_STORE') ?: 'google'
+if (distributionStore != 'google') {
+    throw new GradleException('This build supports Google Play only. ONE store requires its own SDK, server verification and device purchase QA before submission.')
+}
 
 // 업로드 키. 저장소 밖 파일에서만 읽는다. 없으면 release 는 서명 없이 만든다.
 //   %USERPROFILE%\.android-keys\cs-upload.properties
@@ -24,8 +30,8 @@ android {
     assetPacks = [":assets_base"]
 
     lint {
-        checkReleaseBuilds false
-        abortOnError false
+        checkReleaseBuilds true
+        abortOnError true
     }
 
     packagingOptions {
@@ -146,4 +152,5 @@ dependencies {
     implementation project(':libcocos2dx')
     implementation 'com.google.android.gms:play-services-ads:25.5.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.2.0'
+    implementation 'com.android.billingclient:billing:8.0.0'
 }

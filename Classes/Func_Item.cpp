@@ -1,5 +1,7 @@
 ﻿#include "ProgressionEconomy.h"
 #include "SeasonPass.h"
+#include "HeroRegionFragmentLedger.h"
+#include "HeroFragmentPacing.h"
 #include "Core.h"
 #include "Data.h"
 #include "Func.h"
@@ -2178,12 +2180,10 @@ void HeroFragmentsEnsure(){
  }
  robin.heroFragmentVersion=1;
 }
-int HeroFragmentRequired(int hero){return hero>=0&&hero<3?100:0;}
+int HeroFragmentRequired(int hero){return hero>=0&&hero<3?HeroFragmentPacing::Required:0;}
 int HeroFragmentCount(int hero){HeroFragmentsEnsure();return hero>=0&&hero<3?robin.heroFragments[hero]:0;}
 int HeroFragmentRewardTarget(){
- HeroFragmentsEnsure();int target=-1;
- for(int h=1;h<3;++h)if(robin.heroFragments[h]<100&&(target<0||robin.heroFragments[h]<robin.heroFragments[target]))target=h;
- return target;
+ HeroFragmentsEnsure();return HeroFragmentPacing::target(robin.heroFragments[DIANA],robin.heroFragments[MAXX]);
 }
 bool IsGetHero(int type){
  HeroFragmentsEnsure();
@@ -2196,6 +2196,16 @@ bool GrantHeroFragments(int hero,int count,bool persist){
  robin.heroFragments[hero]+=count;UiAttentionInvalidate();
  if(persist)SaveGame();
  return true;
+}
+int GrantRegionClearHeroFragments(){
+ EarlyProgressionEnsure();
+ const int day=Progression::day(MC_knlCurrentTimeStamp());
+ const int receipt=robin.earlyProgression.regionClears;
+ if(!HeroRegionFragmentLedger::canClaim(receipt,day))return -1;
+ const int hero=HeroFragmentRewardTarget();
+ if(hero<0||!GrantHeroFragments(hero,HeroFragmentPacing::regionClear(hero),false))return -1;
+ robin.earlyProgression.regionClears=HeroRegionFragmentLedger::afterClaim(receipt,day);
+ return hero;
 }
 
 int GetItemName(int type, int detail, int grade)

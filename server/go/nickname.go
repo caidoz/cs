@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math/big"
 	"net/http"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/go-sql-driver/mysql"
@@ -29,6 +30,13 @@ func nicknameLetter(c rune) bool {
 		c >= 0xE40 && c <= 0xE46 || c >= 0xE50 && c <= 0xE59
 }
 func validNickname(s string) bool {
+	// A baseline filter supplements reports and human moderation; no save grants.
+	key := nicknameKey(s)
+	for _, word := range []string{"시발", "씨발", "개새끼", "병신", "fuck", "nigger", "nazi"} {
+		if strings.Contains(key, word) {
+			return false
+		}
+	}
 	if !utf8.ValidString(s) || utf8.RuneCountInString(s) > 24 || utf8.RuneCountInString(norm.NFC.String(s)) > 24 {
 		return false
 	}

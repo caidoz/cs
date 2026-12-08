@@ -15,7 +15,7 @@ bool castleSortieFlowReview(){
   if(active){phase=2;char state[160];snprintf(state,sizeof(state),"SORTIE_CASTLE stage=%d selected=%d debug=%d",run.stage,robin.castle,LobbyCastleDebugCastle());reviewTrace(state);reviewTrace(robin.heart==energy-5&&entering()&&entryElapsed<MergeCastleTransition::TileLaunch(0,portraitGridCapacity())?"PASS boarding hands off once before grid assembly":"FAIL sortie handoff");return false;}
   const float ages[3]={.20f,.65f,1.95f};
   for(int i=0;i<3;++i)if(!(mask&(1<<i))&&lobbyDepartureAge>=ages[i]){mask|=1<<i;char name[48];snprintf(name,sizeof(name),"sortie-departure-%d",i);reviewCapture(name);break;}
-  if(!(mask&512)&&lobbyDepartureAge>=BaseCamp::duration()-.1f){mask|=512;
+  if(!(mask&512)&&lobbyDepartureAge>=BaseCamp::duration(run.stage)-.1f){mask|=512;
    reviewTrace(drawnPortraitGridTiles==0?"PASS boarding never previews the completed grid":"FAIL completed grid flashes before assembly");reviewCapture("sortie-before-grid-launch");}
   active=true;drawHandle=MD_PLAY;return true;
  }

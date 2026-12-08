@@ -61,6 +61,8 @@ func (s *Store) FindLinked(ctx context.Context, p Provider, uid string) (int64, 
 		return 0, err
 	}
 
+	s.touchActivity(ctx, userID)
+
 	return userID, nil
 }
 

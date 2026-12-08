@@ -1,0 +1,238 @@
+--- a/Classes/Core.h
++++ b/Classes/Core.h
+@@ -21,6 +21,7 @@
+ #include "CastleMenuModel.h"
+ #include "CastleRepairModel.h"
+ #include "CastleConstructionModel.h"
++#include "EarlyProgression.h"
+ #include "Data/CastlePartData.h"	//성 파츠 표(castlePartLv 가 쓴다)
+ #include "ui/UIWebView.h"
+ #include <vector>
+@@ -778,6 +779,7 @@
+  CastleConstruction::State castleConstruction;
+     int heroUnlockSeen=0; // Append only: preserve all legacy raw-save offsets.
+     long long castleGoldCarry=0; // Earned bank balance retained across production-rate changes.
++    EarlyProgression::State earlyProgression; // Append-only; player_flag kind 20.
+ 
+ 	template <class Archive>
+ 	void serialize(Archive & ar)
+@@ -876,7 +878,9 @@
+ 			heroFragmentVersion,
+ 			castleConstruction,
+             heroUnlockSeen,
+-            castleGoldCarry
++            castleGoldCarry,
++            earlyProgression.version,earlyProgression.seconds,earlyProgression.legacy,
++            earlyProgression.regionClears,earlyProgression.lastEntryCost
+ 		);
+ 	}
+ } ROBINDATA;
+--- a/Classes/Func_System.cpp
++++ b/Classes/Func_System.cpp
+@@ -17,6 +17,32 @@
+ #endif
+ 
+ // Initialize and Setting
++#include "ProgressionEconomy.h"
++#include "GameBgm.h"
++namespace {double earlyFraction=0,earlyIdle=0;}
++void EarlyProgressionEnsure(){
++ const bool existing=robin.castle>0||robin.railStory>=18||robin.progression[Progression::WaveWins]>0||robin.mergeStageCleared>0;
++ EarlyProgression::initialize(robin.earlyProgression,existing);
++}
++void EarlyProgressionActivity(){earlyIdle=0;}
++int EarlyBattleEntryCost(){EarlyProgressionEnsure();return EarlyProgression::entryCost(robin.earlyProgression);}
++bool EarlyModeUnlocked(EarlyProgression::Mode mode){
++ EarlyProgressionEnsure();return EarlyProgression::unlocked(robin.earlyProgression,mode,robin.railStory>=18,robin.progression[Progression::WaveWins]);
++}
++const char* EarlyModeRequirement(EarlyProgression::Mode mode){
++ return mode==EarlyProgression::Expedition?u8"기본 안내 완료 후 20분 플레이 또는 15전투 승리":mode==EarlyProgression::Raid?u8"기본 안내 완료 후 45분 플레이 또는 30전투 승리":u8"기본 안내 완료 후 90분 플레이 또는 45전투 승리";
++}
++void EarlyProgressionUpdate(float delta){
++ // Core calls this after boot. Level zero is a valid loaded fresh account.
++ if(drawHandle==MD_TITLE||!running||!GameSaveAllowed())return;
++ EarlyProgressionEnsure();
++ if(!std::isfinite(delta)||delta<=0||delta>1)return;
++ earlyIdle+=delta;
++ if(earlyIdle>120&&MergeRouletteMusicScene()!=GameBgm::Raid)return;
++ const int before=robin.earlyProgression.seconds;
++ EarlyProgression::advance(robin.earlyProgression,delta,earlyFraction);
++ if(robin.earlyProgression.seconds/60!=before/60)SaveGame();
++}
+ void InitMotion(OBJECT* pObj)
+ {
+ 	int motion = pObj->motion;
+@@ -2033,6 +2059,7 @@
+ 	// the value in place: no large stack temporary and no save-layout change.
+ 	robin.~ROBINDATA();
+ 	new (&robin) ROBINDATA();
++ EarlyProgression::initialize(robin.earlyProgression,false);earlyFraction=earlyIdle=0;
+ 
+ 	CastleTutorialNewGame();
+ 	robin.startTime = GetCurrentTimeMs();
+--- a/Classes/Core.cpp
++++ b/Classes/Core.cpp
+@@ -114,6 +114,7 @@
+ 
+ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
+ {
++ EarlyProgressionActivity();
+ 	{auto buttonPoint=touch->getLocation();UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
+ 	int i;
+ 	auto touchPoint = touch->getLocation();
+@@ -1370,6 +1371,7 @@
+ 
+ 		if(!Mailbox::modal()&&!SocialAuth::modal()){
+ 		RefreshQuestTime();
++        EarlyProgressionUpdate(delta);
+         CastleRepairUpdate();
+ 		RefreshHeartTime();
+ 		if (!MergeRouletteActive()) RefreshEnemyTime();
+--- a/Classes/Func_Input.cpp
++++ b/Classes/Func_Input.cpp
+@@ -48,6 +48,7 @@
+ 
+ void KeyCore(void)
+ {
++ EarlyProgressionActivity();
+ 	if (is_release_finished == false && is_key_released == true && twice_released == false && systemKey != systemRelease) {
+ 		systemRelease = null;
+ 		is_release_finished = true;
+--- a/Classes/Func_Net.cpp
++++ b/Classes/Func_Net.cpp
+@@ -331,6 +331,8 @@
+ 	//---- player_flag ----
+ 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
+ 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
++ EarlyProgressionEnsure();
++ {const int values[]={robin.earlyProgression.version,robin.earlyProgression.seconds,robin.earlyProgression.legacy,robin.earlyProgression.regionClears,robin.earlyProgression.lastEntryCost};for(int n=0;n<20;++n){PutNum(gNetUserId);PutNum(20);PutNum(n);PutNum(((unsigned int)values[n/4]>>(8*(n%4)))&255);RowEnd();}}
+  // Keep gold production independent of the material clock (kind 13).
+  for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(18);PutNum(b);PutNum(((unsigned long long)Max(0L,robin.castleIncomeTs)>>(8*b))&255);RowEnd();}
+  for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(18);PutNum(8+b);PutNum(((unsigned long long)Max(0LL,robin.castleGoldCarry)>>(8*b))&255);RowEnd();}
+@@ -916,6 +918,7 @@
+ 	if(!UsingServer()) {auto local=tables.find("local_mail");if(local!=tables.end())for(const auto& row:local->second.rows)sLocalMailReceipts[RowStr(row,ColIdx(local->second,"key"))]=(int)RowNum(row,ColIdx(local->second,"state"),0);}
+ 	for(int n=0;n<3;++n)robin.dailySupplyClaimDay[n]=0;
+ 	memset(robin.progression,0,sizeof(robin.progression));memset(robin.progressionOwned,0,sizeof(robin.progressionOwned));
++ robin.earlyProgression=EarlyProgression::State();
+ 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
+ 	robin.mergeStageCleared=0;
+ 	CastleTutorialLoad(-1);
+@@ -986,6 +989,7 @@
+ 		int cK = ColIdx(t, "flag_kind"), cI = ColIdx(t, "flag_idx"), cV = ColIdx(t, "value");
+ 		int tutorial[3] = { 1, -1, 0 };   //kind 8: 형식 번호 · 단계 · 힌트. 줄 차례에 기대지 않고 모아서 읽는다
+ 		unsigned long long incomeClock=0,incomeCarry=0;unsigned incomeClockBytes=0,incomeCarryBytes=0;
++ unsigned earlyBytes=0;int earlyValues[5]={};
+ 
+ 		for (r = 0; r < t.rows.size(); r++) {
+ 			int kind = (int)RowNum(t.rows[r], cK, -1);
+@@ -996,6 +1000,7 @@
+ 				continue;
+ 
+ 			switch (kind) {
++            case 20: if(idx<20&&val>=0&&val<=255){earlyValues[idx/4]|=(unsigned int)val<<(8*(idx%4));earlyBytes|=1u<<idx;}break;
+ 			case 18: if(idx<16&&val>=0&&val<=255){if(idx<8){incomeClock|=(unsigned long long)val<<(8*idx);incomeClockBytes|=1u<<idx;}else{incomeCarry|=(unsigned long long)val<<(8*(idx-8));incomeCarryBytes|=1u<<(idx-8);}}break;
+ 			case 17: if(idx<TOTALCHAR*TOTALEQUIP*8&&val>=0&&val<=255){auto& id=robin.charData[idx/(TOTALEQUIP*8)].equip[(idx/8)%TOTALEQUIP].id;id=(long long)((unsigned long long)id|((unsigned long long)val<<(8*(idx%8))));}break;
+ 			case 16: if(idx>=0&&idx<(int)sizeof(robin.castleConstruction)&&val>=0&&val<=255)((unsigned char*)&robin.castleConstruction)[idx]=(unsigned char)val;break;
+@@ -1020,6 +1025,9 @@
+ 			case 3: if (idx < ITEM_GEM_START) robin.equipGet[idx] = (val != 0); break;
+ 			}
+ 		}
++        if(earlyBytes==((1u<<20)-1)&&earlyValues[0]==EarlyProgression::Version&&earlyValues[1]>=0&&earlyValues[1]<=EarlyProgression::FreeSeconds&&earlyValues[2]>=0&&earlyValues[2]<=1&&earlyValues[3]>=0&&(earlyValues[4]==0||earlyValues[4]==5)){
++         auto& early=robin.earlyProgression;early.version=earlyValues[0];early.seconds=earlyValues[1];early.legacy=earlyValues[2];early.regionClears=earlyValues[3];early.lastEntryCost=earlyValues[4];
++        }
+ 		CastleTutorialLoadSaved(tutorial[0], tutorial[1], tutorial[2]);
+ 		if(incomeClockBytes==255&&incomeClock<=(unsigned long long)LONG_MAX)robin.castleIncomeTs=(long)incomeClock;
+ 		if(incomeCarryBytes==255&&incomeCarry<=(unsigned long long)GOLD_MAX)robin.castleGoldCarry=(long long)incomeCarry;
+--- a/Classes/Func_MergeRoulette.cpp
++++ b/Classes/Func_MergeRoulette.cpp
+@@ -401,7 +401,7 @@
+ void drawCastleResidents(const Layout& l,int castle,const Box& hull);
+ float starterInteriorHeld=0.f,starterInteriorTouchX=0.f,starterInteriorTouchY=0.f;
+ void advanceCastleInteriorHold(float dt){starterInteriorHeld+=std::max(0.f,dt);if(starterInteriorHeld>=3.f)starterInteriorReveal=1.f;}
+-float lobbyDepartureAge=-1.f;bool lobbyDepartureCommit=false,lobbySkipDeparture=false,lobbyDepartureCharge=false;
++float lobbyDepartureAge=-1.f;bool lobbyDepartureCommit=false,lobbySkipDeparture=false,lobbyDepartureCharge=false;int lobbyEntryQuote=0;
+ float lobbyRecallX[4]={},lobbyRecallY[4]={};
+ int baseCampReviewStage=0;
+ int friendlyStatCount=0,hostileStatCount=0,friendlyStatKind[3]={},hostileStatKind[3]={};
+@@ -901,6 +901,7 @@
+ //성 클리어 보상과 같은 MakeItemDetail/Grade)로 나와 공용 보상창에 선다.
+ bool runExpedition() {
+     if(RewardPopup::open())return false;
++    if(!EarlyModeUnlocked(EarlyProgression::Expedition)){message=EarlyModeRequirement(EarlyProgression::Expedition);messageTime=3;PlayMusic(M_ERROR);return false;}
+     const auto reject=[](const char* text){message=text;messageTime=3;PlayMusic(M_ERROR);return false;};
+     if(!MergeExpedition::affordable(robin.heart))return reject(u8"번개가 모자랍니다 (10개 필요)");
+     const long long power=std::max(0LL,GetCombatPower(&ao[PLAYER]));
+@@ -1678,13 +1679,14 @@
+     }
+     const auto mode=[&](int part,const char* title,int icon,int color){
+         const Box b=entryChoiceBox(part);
+-        const int cost=lobbyExpeditionMode?MergeExpedition::Cost:MergeExpedition::BattleCost;
+-        char amount[16];std::snprintf(amount,sizeof(amount),"%d",cost);
++        const int cost=lobbyExpeditionMode?MergeExpedition::Cost:EarlyBattleEntryCost();
++        char amount[16];if(cost)std::snprintf(amount,sizeof(amount),"%d",cost);else std::snprintf(amount,sizeof(amount),u8"무료");
+         auto ui=sortieButton(title,icon,cost,color);ui.text=amount;
+         DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
+     };
+     if(lobbyExpeditionMode)mode(2,u8"기습 출발",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
+     else mode(1,u8"전투 시작",ICON_EVENT_2SWORD,RaisedButton::Green);
++    if(!lobbyExpeditionMode){const int left=EarlyProgression::remaining(robin.earlyProgression);if(left>0){char support[96];std::snprintf(support,sizeof(support),u8"초보 원정 지원 · 입장 무료 %d분 남음",(left+59)/60);label(support,DX/2,yy(548),.48f,0xC4D0D4);}}
+     if(!message.empty())label(message.c_str(),DX/2,yy(571),.52f,0xFFE0A0);
+ }
+ #include "HeroUnlockPresentation.inc"
+@@ -2835,7 +2837,7 @@
+         if(lessonKill&&robin.railStory==RailStoryModel::Battle)RailStoryGrantSupplies(rewards);
+         if(stageClear) {
+             if(!review&&!defenseOn()&&LobbyCastleDebugCastle()<0){const int target=HeroFragmentRewardTarget();if(target>=0&&GrantHeroFragments(target,3,false)){RewardPopup::Entry e;e.fragmentHero=target;e.count=3;rewards.insert(rewards.begin(),e);}}
+-            if(!defenseOn()&&LobbyCastleDebugCastle()<0){GetItem(ITEM_HEART,0,0,0,BalancePacing::StageClearEnergy,false);RewardPopup::Entry energy;energy.type=ITEM_HEART;energy.count=BalancePacing::StageClearEnergy;rewards.push_back(energy);}
++            if(!defenseOn()&&LobbyCastleDebugCastle()<0){const int refund=EarlyProgression::refund(robin.earlyProgression,BalancePacing::StageClearEnergy);if(refund>0){GetItem(ITEM_HEART,0,0,0,refund,false);RewardPopup::Entry energy;energy.type=ITEM_HEART;energy.count=refund;rewards.push_back(energy);}}
+             // Existing materials, committed with the encounter journal below.
+             if(!review&&!defenseOn()&&LobbyCastleDebugCastle()<0){
+                 ITEM materials[2]={};int n=0;
+@@ -4869,7 +4871,7 @@
+ }
+ bool MergeRouletteIsDefenseMode(){return defenseOn();}
+ int MergeRouletteDefenseEventId(){return defenseOn()?defenseEventId:-1;}
+-void MergeRouletteBeginSiege() {lobbySkipDeparture=true;Siege::begin();lobbySkipDeparture=false;}
++void MergeRouletteBeginSiege() {if(!EarlyModeUnlocked(EarlyProgression::Siege)){message=EarlyModeRequirement(EarlyProgression::Siege);messageTime=3;PlayMusic(M_ERROR);return;}lobbySkipDeparture=true;Siege::begin();lobbySkipDeparture=false;}
+ bool MergeRouletteHousePreview(int house,int x,int top,int width,int height) {
+     int castle=0;
+     for(int i=0;i<std::min(19,gTotalCastle);++i)if(castleOrder[i]==house){castle=i;break;}
+@@ -5132,8 +5134,8 @@
+             lobbyDepartureAge=-1;starterInteriorReveal=0;
+             if(lobbyDepartureCharge){
+                 lobbyDepartureCharge=false;
+-                if(robin.heart<MergeExpedition::BattleCost){starterInteriorReveal=1;message=u8"번개가 부족합니다 (5개 필요)";PlayMusic(M_ERROR);return true;}
+-                GetItem(ITEM_HEART,false,false,false,-MergeExpedition::BattleCost,false);AddBar(&bar[BAR_HEART],-MergeExpedition::BattleCost,BARFRAME);
++                if(robin.heart<lobbyEntryQuote){starterInteriorReveal=1;message=u8"번개가 부족합니다 (5개 필요)";PlayMusic(M_ERROR);return true;}
++                GetItem(ITEM_HEART,false,false,false,-lobbyEntryQuote,false);AddBar(&bar[BAR_HEART],-lobbyEntryQuote,BARFRAME);
+             }
+             lobbyDepartureCommit=true;MergeRouletteBegin(false);lobbyDepartureCommit=false;if(!review)MergeRouletteDraw();return true;
+         }
+@@ -6111,12 +6113,14 @@
+                     if(selected==1){
+                         SetPlayerHero(ROBIN);
+                         //튜토리얼 출정은 번개가 모자라도 막지 않는다(막으면 로비에 갇힌다). 모자라면 받지 않는다.
+-                        const bool paid=robin.heart>=MergeExpedition::BattleCost;
++                        const int quote=EarlyBattleEntryCost();const bool paid=robin.heart>=quote;
+                         if(!paid&&!(MergeTutorial::live()&&gCastleTutorialStep==CastleTutorial::Depart)){message=u8"번개가 모자랍니다 (5개 필요)";PlayMusic(M_ERROR);}
+                         else{
+                             const bool cinematic=!std::getenv("CS_MERGE_REVIEW")||std::getenv("CS_BASE_CAMP_REVIEW")||std::getenv("CS_SORTIE_FLOW_REVIEW");
+-                            if(cinematic)lobbyDepartureCharge=paid;
+-                            else if(paid){GetItem(ITEM_HEART,false,false,false,-MergeExpedition::BattleCost,false);AddBar(&bar[BAR_HEART],-MergeExpedition::BattleCost,BARFRAME);SaveGame();}
++                            robin.earlyProgression.lastEntryCost=paid?quote:0;lobbyEntryQuote=quote;
++                            if(cinematic)lobbyDepartureCharge=paid&&quote>0;
++                            else if(paid&&quote>0){GetItem(ITEM_HEART,false,false,false,-quote,false);AddBar(&bar[BAR_HEART],-quote,BARFRAME);}
++                            SaveGame();
+                             entryChoiceOpen=false;MergeRouletteBeginMode(TURNRPG,false);PlayMusic(M_UI_CONFIRM);
+                         }
+                     }
+--- a/Classes/MergeBossRaid.inc
++++ b/Classes/MergeBossRaid.inc
+@@ -200,6 +200,7 @@
+ }
+ //동료 없이 히어로만으로 시작하거나, 중간 저장에서 이어 싸운다.
+ void start(bool resume=false){
++    if(!resume&&!EarlyModeUnlocked(EarlyProgression::Raid)){message=EarlyModeRequirement(EarlyProgression::Raid);messageTime=3;PlayMusic(M_ERROR);return;}
+     demonRealmClear();
+     BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
+     if(resume&&!readSave(saved,savedShop,meta)){

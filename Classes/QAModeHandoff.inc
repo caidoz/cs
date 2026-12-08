@@ -1,6 +1,6 @@
 // Actual in-process Core handoff: PVP foe turn -> normal -> raid -> PVP.
 static bool modeHandoffTour(){
- static int phase=0,hold=0,seenPhase=-1,wait=0,mask=1;static long long entryEnergy=0;
+ static int phase=0,hold=0,seenPhase=-1,wait=0,mask=1,entryQuote=0;static long long entryEnergy=0;
  static std::string assets,raidBytes;
  const auto withoutEnergy=[](){auto v=QAAccountSnapshot();size_t a=v.find(',');a=v.find(',',a+1);const auto b=v.find(',',a+1);v.replace(a+1,b-a-1,"natural-energy");return v;};
  const auto raidFile=[](){std::ifstream input(BossRaidScene::savePath(),std::ios::binary);std::ostringstream out;out<<input.rdbuf();return out.str();};
@@ -47,12 +47,13 @@ static bool modeHandoffTour(){
   if(!pass(!siegeActive&&siegeHullStage==-1&&withoutEnergy()==assets,"PASS foe-side PVP abandon restores lobby and owned profile","FAIL foe-side PVP abandon leaks profile"))return true;
   tapBox(lobbyStart(layout()));phase=6;return false;
  }
- if(phase==6){if(!entryChoiceOpen)return false;entryEnergy=robin.heart;tapBox(entryChoiceBox(1));phase=7;return false;}
+ if(phase==6){if(!entryChoiceOpen)return false;entryEnergy=robin.heart;entryQuote=EarlyBattleEntryCost();tapBox(entryChoiceBox(1));phase=7;return false;}
  if(phase==7){
   if(!active||entering()||introActive()||spinFlying()||deckArriving()||animation||automaticMerge.active())return false;
   if(!pass(!siegeActive&&siegeHullStage==-1&&!portraitCastleMirrored()&&hero.type==ROBIN&&portraitCastleBox(layout()).x<DX/2,"PASS normal entry after foe-side PVP uses own captain and left castle","FAIL PVP castle or captain leaks into normal mode"))return true;
   const long long spent=entryEnergy-robin.heart;
-  if(!pass(spent>=MergeExpedition::BattleCost-1&&spent<=MergeExpedition::BattleCost,"PASS normal handoff pays one real admission with natural recovery tolerance","FAIL cross-mode normal entry double charges or bypasses admission"))return true;
+  char quote[160];snprintf(quote,sizeof(quote),"OBS actual normal handoff quoted_cost=%d wallet_delta=%lld early_seconds=%d legacy=%d",entryQuote,spent,robin.earlyProgression.seconds,robin.earlyProgression.legacy);trace(quote);
+  if(!pass(spent>=entryQuote-1&&spent<=entryQuote,"PASS normal handoff pays one real admission with natural recovery tolerance","FAIL cross-mode normal entry double charges or bypasses admission"))return true;
   capture("qa-mode-normal-entry");tapBox(layout().exit);phase=8;return false;
  }
  if(phase==8){if(!quitPromptOpen)return false;tapBox(resumeChoiceBox(0));phase=9;return false;}

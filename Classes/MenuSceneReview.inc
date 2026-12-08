@@ -1,7 +1,9 @@
 #include "ProgressionEconomy.h"
 namespace ProgressionUi {bool dailyChest(bool reveal);}
 #include "QARewardRestart.inc"
+#include "QAStoreReview.inc"
 static bool MenuSceneReview(const char* path){
+ if(QAStoreReview(path))return true;
  if(QARewardRestart(path))return true;
  if(getenv("CS_DAILY_INLINE_REVIEW")){
   static int tick=0,depth=0;static bool pending=false;if(pending)return true;++tick;
@@ -35,8 +37,8 @@ static bool MenuSceneReview(const char* path){
   static int tick=0;static bool pending=false;if(pending)return true;++tick;
   if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);robin.coin=3000;robin.progression[Progression::Grid]=0;robin.progressionOwned[6]=0;}
   if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
-  if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB);PlayKey(PLAYER);systemKey=0;}
-  if(tick==40)scY[MENU_SHOP]=700;
+  if(tick==30){touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+1);PlayKey(PLAYER);systemKey=0;}
+  if(tick==40)scY[MENU_SHOP]=2000;
   if(tick==80)CastleReviewClick(TOUCH_FUNC_PROGRESSION+150);
   if(tick==120)ProgressionTouch(TOUCH_FUNC_PROGRESSION+153);
   if(tick==130)CastleReviewTrace(robin.coin==3000&&ProgressionGridLevel()==0?"PASS grid preview never spends currency":"FAIL grid preview charged");

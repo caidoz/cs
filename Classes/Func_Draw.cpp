@@ -59,8 +59,9 @@ static float CastleCompanionHeight(float charZoom);
 static float CastleCompanionZoom(float charZoom,int type);
 static float CastleWorldCharZoom(void);
 static float CastleCompanionFootOffset(int type,float zoom);
-#ifdef GAMEDEBUG
 // All ten cannons share the lower command platform and commander-relative placement.
+// These headers also own the production castle/scenery renderer. Their debug
+// interaction paths guard themselves; release rendering needs the definitions.
 #include "CastleModularDebug.h"
 // Shared debug state supplies cosmetic previews to the current lobby renderer.
 #include "LobbyCastleDebug.inc"
@@ -68,7 +69,6 @@ static float CastleCompanionFootOffset(int type,float zoom);
 float StageCastleGroundingPx(void) { return StageBg::kCastleGroundingPx; }
 // CastleModularDebug also exposes its active state to Core so animated title
 // previews can request continuous redraws.
-#endif
 #include "CastleSlotData.h"
 #include "CrewLines.h"
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "PixelTextStyle.h"
 int ChestImageId(int detail);
 bool CollectCastleSupply();
 void DrawFormationGridPreview(int columns,int x,int top,int width,int height);
@@ -172,6 +173,7 @@ struct UiButtonStyle {
 #pragma pack(pop)
 static_assert(sizeof(UiButtonStyle)==24+sizeof(void*),"UI button style must have identical layout in every translation unit");
 float UiMinimumTextZoom();
+float UiTextSizeZoom(PixelTextStyle::Size size);
 float UiTextLineHeight(float zoom);
 void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zoom=1.f);
 int UiWrappedTextHeight(const char* text,int width,float zoom);
@@ -263,3 +265,5 @@ void SetDistantCastleHaze(bool enabled);
 void SetConversationSceneTransform(float zoom,float dx,float dy);
 void TransformConversationScenePoint(float& x,float& y);
 void VisitConversationSceneSprite(cocos2d::Sprite* sprite);
+void SetCastleAmbientEffect(int kind,float clock,const cocos2d::Vec4& protect=cocos2d::Vec4(),float restoreX=-1.f);
+void SetCastleAmbientBase(const cocos2d::Vec4& first,const cocos2d::Vec4& second,const cocos2d::Vec4& protectFirst,const cocos2d::Vec4& protectSecond,const cocos2d::Vec2& kinds);

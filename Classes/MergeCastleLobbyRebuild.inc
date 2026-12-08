@@ -21,6 +21,18 @@ Box drawnFrontCoverBounds={0,0,0,0};
 Box drawnFrontInnerBounds={0,0,0,0};
 float castleWheelTravel=0.f;
 float castleWheelAngle(float radius){return std::fmod(castleWheelTravel/std::max(1.f,radius)*57.2957795f,360.f);}
+float drawnWheelContact[2]={};
+void drawPortraitWheel(int c,int x,int baseline,float z,float angle,int side=0){
+ const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const auto& crop=PortraitCastleArt::WheelCrops[c];
+ const float diameter=PortraitCastleArt::WheelSize(c)*z;
+ const int center=(int)std::round(baseline-diameter*.08f);
+ if(review&&std::getenv("CS_WHEEL_CONTACT_REVIEW"))angle=0;
+ RotateImage(crop.w,crop.h,crop.x,crop.y,x,center,false,angle,0,0,diameter/crop.h,cocos2d::Vec2(.5f,.5f),sprite[img],img);
+ // Register the opaque rim, rather than the padded texture, to one diameter.
+ renderSprite[getSpriteIdx]->setScaleX(diameter/crop.w);
+ drawnWheelContact[side]=renderSprite[getSpriteIdx]->getBoundingBox().getMinY();
+}
 void drawPortraitFarWheels(int c,const Box& hull,float z,float travel,bool mirror=false,bool rollLeft=false,int tint=0xABB3C0){
  const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
@@ -30,8 +42,8 @@ void drawPortraitFarWheels(int c,const Box& hull,float z,float travel,bool mirro
  const int count=PortraitCastleArt::WheelCount(c);
  for(int i=0;i<count;++i){const float at=PortraitCastleArt::WheelAt(c,i);
   const int x=hull.x+(int)(hull.w*(mirror?1.f-at:at))+(int)((mirror?-1.f:1.f)*StarterCastleRig::FarWheelDx*depth*z);
-  const int y=hull.y-hull.h-(int)(size.height*z*.08f)+(int)(StarterCastleRig::FarWheelDy*depth*z);
-  RotateImage((int)size.width,(int)size.height,0,0,x,y,false,angle,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);
+  const int baseline=hull.y-hull.h+(int)(StarterCastleRig::FarWheelDy*depth*z);
+  drawPortraitWheel(c,x,baseline,z,angle,1);
  }
  SetColor(previous);
 }
@@ -74,7 +86,11 @@ float portraitCastleZoom(const Layout& l){
  if(!portraitLobbyWorld())return battleZoom;
  // Width fixes world scale. Aspect ratio changes the viewport, never hull size.
  const float base=(1.21f*.95f*.97f)*(DX-32*l.scale)/(PortraitCastleArt::MaxAssemblyRatio*PortraitCastleArt::Sizes[18].w);
- const float moving=BaseCamp::travel(lobbyDepartureAge);return base*(1-moving)+battleZoom*moving;
+ const float moving=BaseCamp::travel(lobbyDepartureAge,run.stage);return base*(1-moving)+battleZoom*moving;
+}
+float portraitRailGauge(float worldZoom){
+ const int c=std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage));
+ return StarterCastleRig::FarWheelDy*(PortraitCastleArt::Sizes[c].w/256.f)*(worldZoom>0?worldZoom:portraitCastleZoom(layout()));
 }
 Box portraitCastleBox(const Layout& l){
  if(raidCastleView)return raidCastleHull;
@@ -88,11 +104,12 @@ Box portraitCastleBox(const Layout& l){
  int battleX=(fieldBattleView()?(int)(DX*.22f):DX/3)-(int)(size.w*z);
  if(!siegeActive)battleX=std::max(battleX,(int)(16*l.scale-size.w*z*entrance.x/entrance.sourceW));
  Box b={battleX,l.ground+(int)(wheel*.58f+size.h*z),(int)(size.w*z),(int)(size.h*z)};
+ if(!siegeActive)b.y+=PortraitGame::battleRailOffset(DX,portraitRailGauge(z));
  if(portraitLobbyWorld()){
   const float gunWidth=c==0?StarterCastleRig::W*z:sprite[gun]?sprite[gun]->getTexture()->getContentSizeInPixels().width*z:100*z;
   const float left=std::min(0.f,b.w*.15f-wheel*.5f);
   const float right=std::max((float)b.w,b.w*PortraitCastleArt::FrontWheelAt(c)+gunWidth-portraitCannonFootX(c)*z);
-  b.x=(int)((8*l.scale)*(1-BaseCamp::travel(lobbyDepartureAge))+battleX*BaseCamp::travel(lobbyDepartureAge));
+  b.x=(int)((8*l.scale)*(1-BaseCamp::travel(lobbyDepartureAge,c))+battleX*BaseCamp::travel(lobbyDepartureAge,c));
  }
  if(portraitCastleMirrored())b.x=DX-b.x-b.w;return b;
 }
@@ -146,6 +163,12 @@ void drawMountedPortraitGun(int img,const Box& b,const Box& hull,bool mirror,flo
  Box barrel={b.x+(int)((mirror?1:-1)*recoil),b.y,b.w,(int)(split*z)};
  turretPart(img,0,0,(int)dim.width,split,barrel,0,.5f,.5f,mirror,0xFFFFFF,false,rapidAngle);
 }
+float raidLaserRecoil(int c,int age,float scale){
+ if(!raidCastleView||c!=18||!portraitTurretFiring())return 0;
+ const int t=age-turretFire.release;
+ if(t<0||t>=54)return 0;
+ return 24.f*scale*(t<6?t/6.f:std::exp(-(t-6)/14.f));
+}
 TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,int barrel=-1){
  const Box b=castleCannonBox(l);
  if(c==0){
@@ -157,6 +180,7 @@ TurretAttack::Point cannonMuzzle(const Layout& l,int c,bool mirror,int age=-1,in
  const float left=portraitCastleMirrored()?DX-b.x-b.w:b.x;
  const auto port=CastleTurrets::Muzzle(c,barrel);
  float x=left+b.w*port.x,y=b.y-b.h*port.y;
+ x-=raidLaserRecoil(c,age<0?turretFire.age:age,l.scale);
  if(TurretAttack::kind(c)==TurretAttack::Rapid){
   const int shot=std::max(0,barrel);
   const float a=Gatling::angle(age,turretFire.release,turretFire.launch(turretFire.count-1))+shot*1.04719755f;
@@ -188,7 +212,8 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
  const float phase=rapid?Gatling::angle(turretFire.age,turretFire.release,turretFire.launch(turretFire.count-1)):-1;
  const auto kind=TurretAttack::kind(stage);
  const float kick=kind==TurretAttack::Rapid?2.5f:kind==TurretAttack::Mortar?11.f:kind==TurretAttack::Shell?8.f+stage*.15f:kind==TurretAttack::Missiles?3.f:kind==TurretAttack::Laser?2.f:4.f;
- drawMountedPortraitGun(img,b,hull,mirror,portraitTurretFiring()?kick*l.scale*turretFire.recoil():0,phase);
+ const float recoil=raidCastleView&&stage==18?raidLaserRecoil(stage,turretFire.age,l.scale):portraitTurretFiring()?kick*l.scale*turretFire.recoil():0;
+ drawMountedPortraitGun(img,b,hull,mirror,recoil,phase);
 
 }
 
@@ -294,7 +319,7 @@ void drawCastleHull(const Layout& l,bool combat){
   const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);
   if(sprite[img]){const auto sz=sprite[img]->getTexture()->getContentSizeInPixels();const float z=portraitCastleZoom(l);
    const int count=PortraitCastleArt::WheelCount(c);for(int i=0;i<count;++i){const float at=PortraitCastleArt::WheelAt(c,i);
-    RotateImage((int)sz.width,(int)sz.height,0,0,hull.x+(int)(hull.w*(portraitCastleMirrored()?1.f-at:at)),hull.y-hull.h-(int)(sz.height*z*.08f),false,(portraitCastleMirrored()?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f),0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);}}
+    drawPortraitWheel(c,hull.x+(int)(hull.w*(portraitCastleMirrored()?1.f-at:at)),hull.y-hull.h,z,(portraitCastleMirrored()?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f));}}
  }
  // Lobby doorway and boarding actors belong behind the turret carriage.
  if(combat&&!siegeActive&&castleSortieDoorOpen()>0)drawCampGateBack(campGateBox(l),1);

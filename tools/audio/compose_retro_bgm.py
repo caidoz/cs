@@ -1,4 +1,4 @@
-"""Compose the game's original PSG/wavetable score; author outside runtime resources."""
+"""Original PC-8801-inspired FM/SSG score, with a gentle modern chip lobby."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -9,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 SR = 32000
-WORK = ROOT / 'asset_library/work/retro-score-20261202'
+WORK = ROOT / 'asset_library/work/fm-score-20261208'
 
 class Song:
     def __init__(self, name, bpm, beats, seed):
@@ -24,7 +24,7 @@ class Song:
         length = max(.035, duration * self.beat)
         t = np.arange(round(length * SR)) / SR
         f = 440 * 2 ** ((midi - 69) / 12)
-        # Small quantised ROM waves, no orchestral patches or imported recordings.
+        # FM/SSG-inspired timbres, not a hardware emulator or a borrowed game score.
         phase = f * t + (.0025 * np.sin(2*np.pi*5*t) if voice == 'lead' else 0)
         table_t = np.arange(32) / 32
         if voice == 'bass':
@@ -37,7 +37,18 @@ class Song:
         else:
             table = np.sin(2*np.pi*table_t) + .38*np.sin(4*np.pi*table_t) + .12*np.sin(8*np.pi*table_t)
         table = np.round(table / max(abs(table)) * 15) / 15
-        v = table[(np.floor(phase*32).astype(np.int64) % 32)]
+        if self.name == 'lobby-base-morning-patrol':
+            # Rounded chip keys, no abrasive pulse lead or clocked snare in camp.
+            v = table[(np.floor(phase*32).astype(np.int64) % 32)]
+            if voice == 'lead':
+                v = np.sin(2*np.pi*phase) + .12*np.sin(4*np.pi*phase)*np.exp(-t*8)
+        else:
+            index = {'bass': 2.8, 'lead': 1.65, 'pulse': 2.1, 'arp': .9}[voice]
+            ratio = 1 if voice == 'bass' else 2
+            mod = np.sin(2*np.pi*phase*ratio) * index * (.3+.7*np.exp(-t*9))
+            v = np.sin(2*np.pi*phase + mod)
+            if voice in ('lead', 'pulse'):
+                v = .78*v + .22*np.sin(2*np.pi*(phase*1.0015)+mod*.7)
         attack = .008 if voice == 'pulse' else .014
         release = min(.075, length*.25)
         env = np.minimum(t/attack, 1)*np.minimum((length-t)/release, 1)
@@ -85,7 +96,7 @@ class Song:
                         '-c:a','libvorbis','-q:a','5',str(final)], check=True)
         return dict(name=self.name, bpm=self.bpm, seconds=len(self.data)/SR,
                     sha256=hashlib.sha256(final.read_bytes()).hexdigest(),
-                    notes=self.events, source='Original in-house composition; PSG/32-step 5-bit wavetable synthesis')
+                    notes=self.events, source=('Original modern peaceful chip arrangement' if self.name == 'lobby-base-morning-patrol' else 'Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples'))
 
 def title():
     s=Song('lobby-embers-at-rest',60,48,1202)
@@ -108,8 +119,7 @@ def lobby():
         for beat in range(8):
             s.note(ch[0]+(12 if beat%2 else 0),bar*8+beat,.75,.075,'bass')
             s.note(ch[1+beat%3]+12,bar*8+beat+.5,.65,.06,'arp',(-.3,.3)[beat%2])
-            s.drum(bar*8+beat+.5,'hat',.011)
-            if beat%4 in (1,3):s.drum(bar*8+beat,'snare',.025)
+            if beat%2 == 0:s.drum(bar*8+beat,'kick',.018)
     return s
 
 # Scale-degree phrases, with deliberate rests and different rhythmic signatures.

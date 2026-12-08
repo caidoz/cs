@@ -1,0 +1,32 @@
+2026-12-07 적용·검증 상태
+
+APPLIED:
+- Core.h 잠금 해제 후 초기 7개 소스 패치 적용, 이후 저장/QA/표시 보완.
+- BalancePacing.h의 IntroFreeSeconds(14400)와 모드별 20/45/90분 상수 사용.
+- 일반 전투 입장 비용/출정 확정 견적/유료 완주 환급/남은 지원 시간 UI 연결.
+- 기본 안내 후 시간 또는 15/30/45승으로 원정/레이드/공성전 연습 접근.
+- 기존 진행 계정은 기존 접근 유지. 원정 비용 10과 캐릭터 조각 지급량 유지.
+- 정수 누적 초와 입장 영수증은 ROBINDATA 뒤에 추가하고 player_flag kind 20의 20바이트로 왕복.
+- 매분 저장 요청, 실제 NetSuspend 훅에서 부분 분의 누적 초를 dirty 처리해 캐시에 함께 기록하도록 연결.
+
+PASS:
+- reports/early-progression-native-build.log: Windows Debug|Win32 기본 cs.exe 빌드.
+- tools/balance/test_early_progression.cmd: 2/5/10/20분 주기 4시간 입장 소비 0, 무료 환급 적립 방지, 만료 경계 견적, 기존 계정/모드 조건.
+- tools/balance/verify_early_progression.py: 640x850 및 640x1408 실제 Core 포인터 콜백으로 무료/유료 출정, 경계 후 추가 청구 없음, 유료 입장 5를 실제 출정 시 한 번 차감, 환급 견적 2.
+- 같은 네이티브 fixture에서 실제 NetBuildDump/NetParseDump/NetApplyDump 왕복, 불완전한 kind 20 부분 복원 방지, 지갑 유지.
+- 신규 모드 직접 진입 방어, 승리 수 조기 해금, 기존 계정 접근 보존.
+- 신규 자동 첫 전투의 입장 영수증도 무료(0)로 초기화한다. 최종 재빌드 후 850-20261207-030727 / 1408-20261207-030745 두 fixture 재통과.
+- tools/ui/check_reward_contract.py 및 check_button_contract.py.
+
+범위와 한계:
+- output/early-progression-native의 시각별 폴더에 실패 시도를 포함한 로그/화면을 보존한다.
+- 14399/14400초 등을 직접 지정한 격리 상태 fixture다. 실제 4시간 정상 획득/성장 속도 관측이 아니다.
+- 데스크톱 네이티브 viewport 검사이며 iOS/Android 실기기 인증이 아니다.
+- 덤프 프로토콜 왕복을 검사했다. 실제 원격 서버 DB 저장/다중 기기 충돌/백그라운드 후 콜드 부팅까지의 종단 간 검사는 별도다.
+- 캐릭터 1~2시간/3~4시간 가속안은 제안이며 실제 조각 100개 해금 조건과 지급량은 변경하지 않았다.
+- 최초 fixture는 공통 텍스처 2차 로딩 누락 및 원정 버튼 오선택으로 실패했다. 정상 로딩 경로와 실제 전투 시작 Core 포인터로 검사 코드를 수정했다.
+
+재검증:
+tools/balance/test_early_progression.cmd
+python tools/balance/verify_early_progression.py --heights 850 1408
+python tools/balance/prepare_early_progression.py  (적용 감지 후 파일 변경 없이 종료)

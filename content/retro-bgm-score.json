@@ -3,70 +3,70 @@
     "name": "lobby-embers-at-rest",
     "bpm": 60,
     "seconds": 48.0,
-    "sha256": "de1418f3cd5d194bd01ca95173bc6fe51af7b5580186ec00d7ce15c01585e9d8",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "cfee637c094bd9bf0a4d52a3f8eb39d410673adf28c9dbde0b06ebd81a993624",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "lobby-base-morning-patrol",
     "bpm": 96,
     "seconds": 40.0,
-    "sha256": "1f1879f8735470b49937c4cf5417af365f1297dd236ab9edcd3a29e06f64295f",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "4ad2f63cd1a126a599bedea7328a1a396a35033c661a01a6d25687bb7f0a1a42",
+    "source": "Original modern peaceful chip arrangement"
   },
   {
     "name": "bgm-shop-clockwork-bazaar",
     "bpm": 108,
     "seconds": 35.5555625,
-    "sha256": "7db9ed7ec3e30b010905de6badc3f4d61c673738bc940ccde5d84a8829e47e3c",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "2bcfffca7cf4d82d01ddae943f63342400bae845d478cae8f58508c78f8b0d3d",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-equipment-pixel-forge",
     "bpm": 112,
     "seconds": 34.28571875,
-    "sha256": "5605dec258018950bbb68ab1453aa1e7b0544bdf9904e1c65249b1b3ad99410b",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "6ce01c65b8cff540fc65684b70e6efdcdf696e1bcd8f1bb9b5da858482137f60",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-companions-caravan-tales",
     "bpm": 92,
     "seconds": 41.739125,
-    "sha256": "839efb4a8b6a434c5df013bf2c8992e9986757a36e24130e31d48c6496da9142",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "5d2bd3e018581f4e11fb74d5b159a427a89a5ae94fa18aff0bf15444317b6ca1",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-castle-railway-keep",
     "bpm": 84,
     "seconds": 45.71428125,
-    "sha256": "21cce05b90f208198077fc80dadf270305b6d2bc9b4d4798ee5710e437764ef2",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "aca321e3b6786fcdb1a3dbe901b36937bc95affd2d60583fd970595055c3de95",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-event-star-ticket",
     "bpm": 116,
     "seconds": 33.1034375,
-    "sha256": "3f0b58fad4c58fb52c97293ae8ac0bfb21a46d97a93b818a265797d2214a171b",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "72dfe4a182a2f3de60e05e250c51d8399cbc5e3dedb418829422868bc322d3c0",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-battle-rails-of-courage",
     "bpm": 140,
     "seconds": 54.85715625,
-    "sha256": "9ef6841d1ef413061d721833555d08d1118939efe30636574b6e465dd7c0e36d",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "b534b3e7a69b65a77cd8cb392d3220f7930a236f598e23e55c8f8233b8a7d9d6",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-siege-iron-standard",
     "bpm": 132,
     "seconds": 58.1818125,
-    "sha256": "195d93bfea8a5ddbd9ed32b4e59a6c6d7f87e757c7f26cf5685d2accfcf107a1",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "2a2b8320cfcdddf41ae09347f2c9f26947f18f1e733de3f9adac4d930c900bf1",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   },
   {
     "name": "bgm-raid-heart-of-the-abyss",
     "bpm": 152,
     "seconds": 50.5263125,
-    "sha256": "566376598ee50f9e4795ea0fc209bc73f236f916a69e4256374042f93b084a36",
-    "source": "Original in-house composition; PSG/32-step 5-bit wavetable synthesis"
+    "sha256": "e644499b19abd6af6e417759d8c22ec1c403b37d9cadbab3dbac67174ba22a9d",
+    "source": "Original PC-8801-inspired FM/SSG arrangement; no Ys melodies or samples"
   }
 ]

@@ -3,7 +3,7 @@
 Keep Xcode's Info.plist, asset catalog, launch storyboard and signature untouched.
 Pruning is limited to the runtime-owned res/fonts/sounds/data directories.
 """
-import argparse,hashlib,importlib.util,json,os,re,shutil,subprocess,sys
+import argparse,hashlib,importlib.util,json,os,plistlib,re,shutil,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 def stage(bundle,build_pack=True):
@@ -11,6 +11,7 @@ def stage(bundle,build_pack=True):
  if not any(p.suffix=='.app' for p in (bundle,*bundle.parents)):raise ValueError('Destination must be inside a generated .app bundle')
  if bundle==ROOT or bundle.is_relative_to(ROOT/'Resources') or bundle.is_relative_to(ROOT/'asset_library'):
   raise ValueError('Expected a generated Apple app resource directory, not an authoring/runtime source directory')
+ subprocess.run([sys.executable,str(ROOT/'tools/store/apply_apple_tls_fix.py'),'--check'],cwd=ROOT,check=True)
  if build_pack:subprocess.run([sys.executable,str(ROOT/'tools/content/build_pack.py')],cwd=ROOT,check=True)
  spec=importlib.util.spec_from_file_location('runtime_assets',ROOT/'tools/assets/runtime_assets.py');assets=importlib.util.module_from_spec(spec);spec.loader.exec_module(assets)
  # Reuse the canonical stager, including its generated C++ image allowlist.
@@ -18,6 +19,9 @@ def stage(bundle,build_pack=True):
  staging=ROOT/'proj.ios_mac/build'/('approved-runtime-'+identity)
  assets.stage(staging,prune=True)
  catalog=assets.load();bundle.mkdir(parents=True,exist_ok=True)
+ privacy=ROOT/'proj.ios_mac/ios/PrivacyInfo.xcprivacy'
+ with privacy.open('rb') as stream:plistlib.load(stream)
+ shutil.copy2(privacy,bundle/'PrivacyInfo.xcprivacy')
  allowed={a['target'] for a in catalog['assets']}
  for entry in catalog['assets']:
   source=staging/entry['target'];dest=bundle/entry['target']

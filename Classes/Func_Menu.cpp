@@ -6738,8 +6738,6 @@ static void DrawShopGemBundle(int tier,int x,int top,int size){
 }
 static const char* ShopProductName(int product)
 {
-	static const char* gemName[]={"다이아 110","다이아 220","다이아 600","다이아 2,500","다이아 6,500","다이아 14,000"};
-	if(product>=IAP_COIN_01&&product<=IAP_COIN_06)return gemName[product-IAP_COIN_01];
 	return IapProductName(product);
 }
 
@@ -6918,7 +6916,7 @@ void IapConfirmDraw(int itemType, int detail, int cx, int cy, float zoom)
 
 	}
 	else {
-		static const long long coinAmount[6] = { 110, 220, 600, 2500, 6500, 14000 };
+		static const long long coinAmount[6] = { 110, 240, 750, 3500, 10000, 25000 };
 		long long amount = 0;
 		if (product >= IAP_COIN_01 && product <= IAP_COIN_06) {
 			amount = coinAmount[product - IAP_COIN_01];

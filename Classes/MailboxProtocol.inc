@@ -26,7 +26,8 @@ bool boolean(const rapidjson::Value& v,const char* key){return v.IsObject()&&v.H
 bool parse(const std::string& text,bool mail){
  rapidjson::Document d;d.Parse<0>(text.c_str());if(d.HasParseError()||!d.IsObject())return false;
  if(num(d,"now")>0)wallOffset=num(d,"now")-(long long)time(nullptr);
- if(d.HasMember("maintenance")&&d["maintenance"].IsObject()){const auto& m=d["maintenance"];service.title=str(m,"title");service.message=str(m,"message");service.starts=num(m,"starts_at");service.ends=num(m,"ends_at");service.enabled=boolean(m,"enabled");}
+ if(d.HasMember("maintenance")&&d["maintenance"].IsObject()){const auto& m=d["maintenance"];service.title=str(m,"title");service.message=str(m,"message");service.starts=num(m,"starts_at");service.ends=num(m,"ends_at");service.enabled=boolean(m,"enabled");
+  IapSetVerificationReady(!maintenance()&&d.HasMember("billing")&&d["billing"].IsObject()&&boolean(d["billing"],"android"));}
  if(mail){
   if(!d.HasMember("mail")||!d["mail"].IsArray())return false;
   std::vector<Letter> list;
@@ -69,7 +70,7 @@ void request(int op,const std::string& body=""){
   if(op!=1&&user!=gNetUserId)return;
   const int code=response?(int)response->getResponseCode():0;std::string text;if(response&&response->getResponseData())text.assign(response->getResponseData()->begin(),response->getResponseData()->end());
   if(code==503){parse(text,false);statusAt=-1000;}
-  if(op==1){if(code==200)parse(text,false);return;}
+  if(op==1){IapSetVerificationReady(false);if(code==200)parse(text,false);return;}
   if(op==2){if(code!=200||!parse(text,true))notice=u8"우편을 불러오지 못했습니다. 새로고침해 주세요.";else notice.clear();return;}
   if(op==3){pendingRead.clear();if(code==200)for(auto& m:letters)if(m.key==key)m.read=now();return;}
   // The server returns the current account even for an already-claimed retry.

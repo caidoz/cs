@@ -9,10 +9,10 @@
 // 동의는 계정을 만들기 전에 받아야 한다. 게스트 계정도 기기가 만든 UUID 를
 // 서버에 남기는 것이라 개인정보 처리에 해당한다. 그래서 흐름이 이렇게 된다.
 //
-//	1. CDN 의 terms.tsv 로 "지금 약관이 몇 판인가" 를 본다  (계정이 필요 없다)
-//	2. 동의를 받는다                                        (아직 계정이 없다)
-//	3. 로그인한다                                           (여기서 계정이 생긴다)
-//	4. 받은 동의를 서버에 남긴다                            (증빙)
+//  1. CDN 의 terms.tsv 로 "지금 약관이 몇 판인가" 를 본다  (계정이 필요 없다)
+//  2. 동의를 받는다                                        (아직 계정이 없다)
+//  3. 로그인한다                                           (여기서 계정이 생긴다)
+//  4. 받은 동의를 서버에 남긴다                            (증빙)
 //
 // 4번이 3번 뒤인 것이 이상해 보이지만, 남길 자리(user_id)가 3번에서야 생긴다.
 // 클라이언트는 2번에서 받은 것을 들고 있다가 4번에 보낸다.
@@ -92,9 +92,11 @@ func (s *Store) RequestDelete(ctx context.Context, userID int64) (time.Time, err
 	when := time.Now().Add(deleteGrace)
 
 	_, err := s.db.ExecContext(ctx,
-		`UPDATE account SET delete_at = ? WHERE user_id = ?`, when, userID)
-
-	return when, err
+		`UPDATE account SET delete_at = COALESCE(delete_at, ?) WHERE user_id = ?`, when, userID)
+	if err != nil {
+		return time.Time{}, err
+	}
+	return s.PendingDelete(ctx, userID)
 }
 
 // CancelDelete 는 예약을 무른다.
@@ -130,14 +132,34 @@ func (s *Store) PendingDelete(ctx context.Context, userID int64) (time.Time, err
 // 외래키가 전부 ON DELETE CASCADE 라 account 한 행만 지우면 그 유저의
 // 모든 것이 같이 사라진다.
 func (s *Store) PurgeDeleted(ctx context.Context) (int64, error) {
-	res, err := s.db.ExecContext(ctx,
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	// Browser flows have no account FK: remove their provider identifiers/name
+	// along with expired proofs, instead of waiting for a future login request.
+	if _, err = tx.ExecContext(ctx, `DELETE f FROM social_auth_flow f LEFT JOIN account a ON a.user_id=f.owner_id LEFT JOIN account b ON b.user_id=f.result_id WHERE f.expires_at<UNIX_TIMESTAMP() OR a.delete_at<=NOW() OR b.delete_at<=NOW()`); err != nil {
+		return 0, err
+	}
+	if _, err = tx.ExecContext(ctx, `DELETE l FROM save_conflict_log l JOIN account a ON a.user_id=l.user_id WHERE a.delete_at<=NOW()`); err != nil {
+		return 0, err
+	}
+	res, err := tx.ExecContext(ctx,
 		`DELETE FROM account WHERE delete_at IS NOT NULL AND delete_at <= NOW()`)
 
 	if err != nil {
 		return 0, err
 	}
 
-	return res.RowsAffected()
+	n, err := res.RowsAffected()
+	if err != nil {
+		return 0, err
+	}
+	if err = tx.Commit(); err != nil {
+		return 0, err
+	}
+	return n, nil
 }
 
 // -----------------------------------------------------------------------------

@@ -1,5 +1,7 @@
 ﻿#pragma once
 bool MergeRouletteActive();
+bool MergeRouletteLiveOpsReviewRect(int column,int index,float* x,float* y);
+bool MergeRouletteLiveOpsPreviewOpen();
 bool MergeRouletteEntryChoiceReviewReady();
 int MergeRouletteMusicScene();
 bool MergeRouletteMusicRoutingReview();
@@ -56,6 +58,9 @@ void MergeRouletteDraw();
 // 보스 습격이 열려 있으면 뒤로 가기를 받아 간다.
 bool MergeRouletteRaidBack();
 void MergeRouletteSuspend();   //일반전/보스 습격의 실제 현재 상태 저장
+bool MergeRouletteAutomaticCombatRunning();
+void MergeRouletteEarlyProgressionReview();
+bool MergeRouletteJourneyEntryRect(bool nextPage,float* x,float* y);
 // phase: 0 begin, 1 drag, 2 release, 3 cancel. Consumes only its own mode.
 bool MergeRouletteTouch(int phase,int id,float x,float y);
 bool MergeRouletteEntryChoiceReview(int step);
@@ -73,3 +78,4 @@ void MergeRouletteManagementTurret(int castle,int x,int top,int width,int height
 bool MergeRouletteFinalRewardReview(int step);
 
 bool MergeRouletteCurrentTour(int step);
+void MergeRouletteCastleEffectsReview();

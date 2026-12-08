@@ -6,15 +6,19 @@ static bool settingsTour(){
  const auto check=[&](bool yes,const char* message){trace((std::string(yes?"PASS ":"FAIL ")+message).c_str());failed|=!yes;};
  const auto click=[&](int command){const bool yes=tap(command);check(yes,"settings control reached through real Core pointer callbacks");delay=12;};
  if(stage==0){
-  if(robin.lv<=0&&ao[PLAYER].lv<=0)return false;
+  if(robin.lv<=0&&ao[PLAYER].lv<=0&&robin.charData[ROBIN].equip[EQUIP_WEAPON].id<=0)return false;
   if(const char* mode=getenv("CS_QA_SETTINGS_RELOAD")){
    char out[180];snprintf(out,sizeof(out),"OBS persisted options language=%d bgm=%d se=%d vibration=%d size=%d language_offset=%d",option.language,option.bgm,option.se,option.vibration,(int)sizeof(option),(int)offsetof(OPTION,language));trace(out);
-   check(option.language==(atoi(mode)==255?0:atoi(mode)),"saved language normalized and restored on cold process start");
+   check(option.language==0,"startup uses Korean even when another language was saved");
    check(!option.bgm&&!option.se&&option.vibration,"device sound and vibration preferences survive cold load and account creation");return true;
   }
-  GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);gold=robin.gold;stage=1;delay=30;return false;
+  GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;gold=robin.gold;stage=1;delay=30;return false;
  }
- if(stage==1){click(TOUCH_FUNC_SETTING);stage=2;return false;}
+ if(stage==1){
+  // Only the isolated copied run is ended; the source account stays intact.
+  if(resumePromptOpen){tapBox(resumeChoiceBox(0));trace("OBS settings fixture ends copied pending battle through real Core input");delay=30;return false;}
+  click(TOUCH_FUNC_SETTING);stage=2;return false;
+ }
  if(stage==2){
   check(!GameNotifications::supported(),"desktop excludes unsupported mobile reminder controls");
   Box box;check(!RailStory::find(TOUCH_FUNC_OPTION_PUSHALARM,&box)&&!RailStory::find(TOUCH_FUNC_OPTION_PUSHALARM_TYPE,&box),"unsupported reminders have no reserved input targets");

@@ -1,9 +1,15 @@
 #pragma once
 #include <algorithm>
+#include <cmath>
 
 // All rectangles use the native bottom-up coordinates. Reserve space for the
 // maximum inventory before fitting the battlefield, including on 4:3 devices.
 namespace PortraitGame {
+// Move the tracks to the back edge of the existing deck, without widening it.
+inline int battleRailOffset(int width,float gauge){
+ const float s=width/640.f;
+ return (int)(std::ceil(std::max(40*s,gauge+12*s))-gauge-4*s);
+}
 // Actor size is independent of the castle camera scale.
 inline float battleActorScale(int width,int largestHullWidth){return width/(2.f*largestHullWidth)*1.20f/.85f;}
 inline int railLift(int width,int height){

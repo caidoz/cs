@@ -12,6 +12,12 @@ struct Mind {
  void remember(Action a){consecutiveGrowth=a==Grow?consecutiveGrowth+1:0;}
 };
 struct Hit {bool legal=false,lethal=false;long long health=0,shield=0;};
+inline long long equipmentGuard(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats){
+ if(state.heroDown())return 0;
+ long long value=state.baseArmor;
+ for(const auto& card:state.board)if(MergeRoulette::DefensiveGear(card.family))value+=state.armorOf(card,stats);
+ return value;
+}
 inline Hit forecast(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats,long long shell,bool cannon){
  Hit hit;if(state.battleEnergy<=0||!state.boardResolved())return hit;
  auto copy=state;hit.legal=cannon?copy.fireCannon(stats,shell):copy.attack(stats);
@@ -23,6 +29,22 @@ inline int freeCells(const MergeRoulette::Run& state){
  int cells=0;for(int y=0;y<state.shape.height;++y)for(int x=0;x<state.shape.width;++x)if(state.shape.contains(x,y)&&state.at(x,y)<0)++cells;return cells;
 }
 struct Decision {Action action;const char* reason;};
+// Call after visible merge/tray handling. Discarding a battle card is free;
+// this only proposes one public defensive card, never persistent equipment.
+inline int makeRoomForGrowth(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats,long long shell,long long incoming){
+ if(!state.boardResolved()||!state.canSpin()||freeCells(state)>=2||incoming>=state.lives)return -1;
+ const auto hit=forecast(state,stats,shell,false),cannon=forecast(state,stats,shell,true);
+ if(!hit.legal||!cannon.legal||hit.lethal||cannon.lethal||std::max(hit.health,cannon.health)*20>=state.enemyHp)return -1;
+ int selected=-1,bestCost=1000000;
+ for(int n=0;n<(int)state.board.size();++n){const auto& card=state.board[n];if(!MergeRoulette::DefensiveGear(card.family))continue;
+  auto copy=state;if(!copy.discard(false,n))continue;
+  const auto nextHit=forecast(copy,stats,shell,false),nextShell=forecast(copy,stats,shell,true);
+  if(std::max(nextHit.health,nextShell.health)<std::max(hit.health,cannon.health))continue;
+  const int freed=freeCells(copy)-freeCells(state);if(freed<=0)continue;
+  const int cost=card.level*100-std::min(9,freed);if(cost<bestCost){bestCost=cost;selected=n;}
+ }
+ return selected;
+}
 inline Decision decide(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats,long long shell,long long incoming,Mind& mind){
  const auto attack=forecast(state,stats,shell,false),cannon=forecast(state,stats,shell,true);
  if(attack.legal&&attack.lethal)return {Attack,"finish-formation"};
@@ -34,11 +56,12 @@ inline Decision decide(const MergeRoulette::Run& state,const MergeRoulette::Stat
  if(best*3>=state.enemyHp)growthChance-=22;
  if(state.lives*3<state.maxLives)growthChance-=24;
  if(threatened)growthChance=0;
- // Siege refills the defender's guard before the next paid action. When
- // neither forecast reaches HP, shield-only damage cannot break the tie
- // across turns. Build while space and the existing growth limit allow it.
- if(attack.legal&&cannon.legal&&best==0&&state.canSpin()&&freeCells(state)>=3&&!threatened&&mind.consecutiveGrowth<2)
-  return {Grow,"break-refilling-guard"};
+ // Tiny HP chips against a refilling guard can take hundreds of turns. Two
+ // free cells already admit a starter sword; waiting for three permanently
+ // rejects that investment on a nearly full board. Visible tray resolution
+ // still owns every later placement/discard, and growth/threat limits remain.
+ if(attack.legal&&cannon.legal&&best*20<state.enemyHp&&state.canSpin()&&freeCells(state)>=2&&!threatened&&mind.consecutiveGrowth<2)
+  return {Grow,best==0?"break-refilling-guard":"grow-past-chip-damage"};
  if(state.canSpin()&&freeCells(state)>=3&&mind.consecutiveGrowth<2&&mind.between(0,99)<growthChance)return {Grow,"build-board"};
  if(!attack.legal)return {Cannon,"empty-or-fallen-board"};
  if(!cannon.legal)return {Attack,"formation-only"};

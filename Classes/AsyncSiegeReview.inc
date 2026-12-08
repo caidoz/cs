@@ -1,0 +1,64 @@
+// Named local QA accounts only; production menus receive real Core pointers.
+bool MergeRouletteAsyncEntryRect(bool nextPage,float* x,float* y);
+bool MergeRouletteAsyncPlayReview(const char* path);
+static void AsyncSiegeReviewStep(){
+#ifdef GAMEDEBUG
+ const char* mode=getenv("CS_ASYNC_SIEGE_REVIEW"),*path=getenv("CS_CASTLE_REVIEW_PATH"),*account=getenv("CS_QA_ACCOUNT_PATH");
+ if(!mode||!path||!account||std::string(account).find("/output/async-siege/")==std::string::npos||!GrowthJourneyAccountReady())return;
+ static int phase=0,frames=0,wait=0;static bool done=false;static std::string assets;
+ const auto trace=[path](const std::string& v){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<v<<'\n';};
+ const auto check=[&](bool pass,const char* message){trace(std::string(pass?"PASS ":"FAIL ")+message);if(!pass)done=true;return pass;};
+ const auto tapAt=[](float x,float y){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch t;t.setTouchInfo(963,x,DY-y);core->onTouchBegan(&t,nullptr);core->onTouchEnded(&t,nullptr);return true;};
+ const auto tap=[&](int cmd){for(auto r:AsyncSiegeUi::targets)if(r.command==cmd)return tapAt(r.x+r.w/2,r.top-r.h/2);return false;};
+ const auto tapName=[&](int index){const auto& r=NicknameUi::buttons[index];return tapAt(r[0]+r[2]/2,r[1]-r[3]/2);};
+ if(done||wait-->0)return;if(++frames>40000){check(false,"asynchronous native timeout");return;}
+ if(phase==0){GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);gTutorialTouchFunc=TUTORIAL_TOUCH_FREE;assets=QAAccountSnapshot();phase=1;wait=40;return;}
+ if(phase==1){
+  const auto profile=MergeRouletteAsyncDefenseProfile();if(!check(!profile.empty(),"native defense exported from actual saved owned equipment and crew"))return;
+  std::ofstream f(std::string(path)+"profile.json");f<<profile;f.close();
+  if(std::string(mode)=="export"){check(QAAccountSnapshot()==assets,"public snapshot generation preserves all owned assets");trace("DONE async export");done=true;return;}
+  phase=2;
+ }
+ if(phase==2){if(std::string(mode)=="nickname"&&NicknameUi::active()){if(!NicknameUi::editor||Nickname::busy)return;tapName(3);wait=10;return;}float x,y;if(!MergeRouletteAsyncEntryRect(false,&x,&y)){wait=8;return;}tapAt(x,y);if(!check(AsyncSiegeUi::open,"Core release opens unified lobby siege menu"))return;phase=3;return;}
+ if(phase==3&&std::string(mode)=="nickname"){
+  if(NicknameUi::active()){if(!NicknameUi::editor||Nickname::busy)return;tapName(3);wait=10;return;}
+  if(AsyncSiegeUi::targets.empty())return;
+  if(!check(robin.nickname.empty()&&!AsyncSiege::registered,"Later preserves unnamed account without publishing a fictional defense"))return;
+  if(!check(tap(40),"unified menu can reopen naming after Later without closing the menu"))return;
+  phase=20;wait=10;return;
+ }
+ if(phase==20){if(!NicknameUi::editor||Nickname::busy)return;if(!check(NicknameUi::active(),"Core nickname shortcut reopens the actual native edit box"))return;
+  const std::string name=u8"시련"+std::to_string(gNetUserId); // QA_LITERAL: isolated account name, never translated.
+  NicknameUi::editor->setText(name.c_str());tapName(0);phase=21;wait=12;return;
+ }
+ if(phase==21){if(Nickname::busy||Nickname::result)return;if(!check(!NicknameUi::checked.empty(),"real server accepts nickname availability check"))return;tapName(2);phase=22;wait=12;return;}
+ if(phase==22){if(Nickname::busy||robin.nickname.empty()||AsyncSiege::busy||AsyncSiege::preparing()||AsyncSiegeUi::autoPublish)return;
+  check(AsyncSiege::registered&&QAAccountSnapshot()==assets,"naming resumes automatic defense registration without changing owned assets");trace("DONE async nickname");done=true;return;
+ }
+ if(phase==3){if(AsyncSiege::busy||AsyncSiege::preparing()||AsyncSiegeUi::autoPublish||AsyncSiegeUi::targets.empty())return;
+  if(std::string(mode)=="publish"){phase=4;return;}
+  if(std::string(mode)=="entry"){
+   if(!check(AsyncSiege::registered,"unified entry automatically publishes real owned defense"))return;
+   bool fits=true,retired=true;for(const auto& r:AsyncSiegeUi::targets){fits&=r.x>=0&&r.x+r.w<=DX&&r.top<=DY&&r.top-r.h>=0;retired&=r.command!=3&&r.command!=4&&(r.command<10||r.command>12);}
+   if(!check(fits&&retired,"unified dialog fits viewport and removes manual publish withdraw and opponent-choice controls"))return;
+   cocos2d::utils::captureScreen([](bool,const std::string&){},std::string(path)+"unified-menu.png");
+   if(tap(2)){phase=14;wait=10;}return;
+  }
+  if(std::string(mode)=="safety"){if(tap(31)){phase=11;wait=15;}return;}
+  const long long target=getenv("CS_ASYNC_SIEGE_OPPONENT")?std::atoll(getenv("CS_ASYNC_SIEGE_OPPONENT")):0;
+  if(!AsyncSiege::pendingBattle.empty()&&AsyncSiege::pendingOpponent==target){if(tap(6)){trace("PASS Core restarts the server-persisted interrupted battle against its immutable defense");phase=5;}return;}
+  check(false,"fight review requires a server-persisted interrupted match; manual target selection retired");return;
+ }
+ if(phase==7){if(tap(9)){check(AsyncSiegeUi::safetyTarget>0,"Core reports selected public nickname");phase=8;wait=15;}return;}
+ if(phase==8){if(AsyncSiege::busy)return;if(!check(AsyncSiege::result==1,"real server accepts nickname report"))return;if(tap(30)){phase=13;wait=15;}return;}
+ if(phase==9){if(AsyncSiege::busy)return;const long long id=AsyncSiegeUi::safetyTarget;bool visible=false;for(const auto& o:AsyncSiege::opponents)visible|=o.id==id;if(!check(AsyncSiege::result==1&&!visible,"blocked opponent leaves normal list"))return;if(tap(8)){phase=10;wait=10;}return;}
+ if(phase==10){if(tap(31)){phase=11;wait=15;}return;}
+ if(phase==11){if(AsyncSiege::busy)return;if(!check(AsyncSiege::blockedList&&!AsyncSiege::opponents.empty(),"Core opens server-persisted blocked-player list"))return;if(tap(20)){phase=7;wait=10;}return;}
+ if(phase==12){cocos2d::utils::captureScreen([](bool,const std::string&){},std::string(path)+"safety-blocked.png");if(tap(30)){phase=13;wait=15;}return;}
+ if(phase==13){if(AsyncSiege::busy)return;check(AsyncSiege::result==1&&AsyncSiege::opponents.empty(),"Core unblock updates blocked list without stale row");check(QAAccountSnapshot()==assets,"report block and unblock preserve every owned asset");trace("DONE async safety");done=true;return;}
+ if(phase==14){if(AsyncSiegeUi::open||AsyncSiege::busy)return;check(MergeRoulettePracticeActive(),"unavailable spin API falls back to explicit no-fee AI practice");check(AsyncSiege::battle.empty()&&QAAccountSnapshot()==assets,"fallback creates no real battle and preserves owned assets");trace("DONE async entry");done=true;return;}
+ if(phase==4){if(AsyncSiege::result==-1){trace(AsyncSiege::notice);check(false,"native defense publish rejected");return;}if(AsyncSiege::busy||AsyncSiege::result!=1||!AsyncSiege::registered)return;check(QAAccountSnapshot()==assets,"registration preserves owned assets");cocos2d::utils::captureScreen([](bool,const std::string&){},std::string(path)+"registered.png");trace("DONE async publish");done=true;return;}
+ if(phase==5){if(AsyncSiegeUi::open)return;if(MergeRouletteAsyncPlayReview(path)){phase=6;wait=40;}return;}
+ if(phase==6){if(AsyncSiege::busy||!AsyncSiege::battle.empty())return;NetSuspend();trace("DONE async battle");done=true;}
+#endif
+}

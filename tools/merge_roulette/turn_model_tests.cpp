@@ -222,7 +222,7 @@ int main() {
         std::cout<<"PASS committed chest journal survives resume without another grant\n";
         Run old=armed();std::vector<std::string> fields;std::string word;std::istringstream input(old.encode());
         while(input>>word)fields.push_back(word);
-        fields.resize(fields.size()-7);fields[1]="18";std::ostringstream encoded;
+        fields.resize(fields.size()-9);fields[1]="18";std::ostringstream encoded;
         for(const auto& value:fields)encoded<<value<<' ';
         Run v18;assert(v18.decode(encoded.str())&&v18.pendingRewards.empty()&&v18.pendingChest==-1);
         std::cout<<"PASS v18 runs migrate without inventing pending rewards\n";

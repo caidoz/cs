@@ -48,6 +48,7 @@ void RaiseHeartBet(void)
 
 void KeyCore(void)
 {
+ EarlyProgressionActivity();
 	if (is_release_finished == false && is_key_released == true && twice_released == false && systemKey != systemRelease) {
 		systemRelease = null;
 		is_release_finished = true;
@@ -122,7 +123,6 @@ void TitleKey(void)
 		return;
 	case AVK_POPUP_CLOSE:
 		ClosePopUp();
-		PlayMusic(M_BUTTON);
 		return;
 	case AVK_OPTION_BGM:
 		option.bgm = !option.bgm;
@@ -2668,6 +2668,7 @@ void ReleaseCore(bool dispatchKey)
 	if (gTutorialTouchFunc >= 0 && gTouchHitFunc != gTutorialTouchFunc)
 		dispatchKey = false;
 
+	GameUiSoundScope releaseFeedback(dispatchKey&&systemKey>0);
 	if (dispatchKey)
 	switch (keyHandle) {
 #ifdef RELEASEEXEC
@@ -2942,13 +2943,14 @@ void SetRectPoint(int rx, int ry, int width, int height, int func)
 
 void touchFunc(int func)
 {
+ GameUiSoundScope feedback(!touchDisable&&func>=0&&!IsTurnPhaseAnnouncementActive(),&systemKey);
  if(func==DeviceSettings::NotificationSettingsCommand){GameNotifications::openSettings();systemKey=0;return;}
+ if(func==DeviceSettings::AdPrivacyCommand){DeviceSettings::openAdPrivacy();systemKey=0;return;}
  if(func>=EquipmentSalvageOpenCommand&&func<=EquipmentSalvageCloseCommand){systemKey=func;return;}
  if(func==EquipmentUnequipCommand){systemKey=EquipmentUnequipCommand;return;}
  if(RailStoryCommand(func))return;
  if(GameDetailCommand(func)){systemKey=0;return;}
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}
- if(!touchDisable&&func>=0)PlayMusic(M_BUTTON);
 	if(CastleTutorialCommand(func)||MenuRenewalCommand(func)){systemKey=0;return;}
 	// Retired menu commands must not bypass per-castle upgrades or paid ownership.
 	if ((func >= TOUCH_FUNC_CASTLE_PARTUP && func < TOUCH_FUNC_CASTLE_PARTUP + 4) ||

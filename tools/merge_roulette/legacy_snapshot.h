@@ -3,6 +3,7 @@
 inline std::string legacySnapshotV13(const MergeRoulette::Run& run){
     std::istringstream input(run.encode());std::vector<std::string> fields;std::string field;
     while(input>>field)fields.push_back(field);
+    if(MergeRoulette::SaveVersion>=23){for(size_t n=0;n<run.pendingRewards.size()+2;++n)fields.pop_back();}
     if(MergeRoulette::SaveVersion>=22)fields.pop_back(); // pending paid spin turn
     if(MergeRoulette::SaveVersion>=21){fields.pop_back();fields.pop_back();fields.pop_back();} // pending physical contacts
     if(MergeRoulette::SaveVersion>=19){fields.pop_back();fields.pop_back();fields.pop_back();} // empty reward presentation journal

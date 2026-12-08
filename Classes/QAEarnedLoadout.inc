@@ -1,7 +1,7 @@
 // Equip genuinely owned upgrades for every hero slot through rendered Core targets.
 // GetEquipValue is the same comparison used by the product's stronger-gear dot.
 static bool earnedLoadoutTour(){
- static int phase=0,slot=0,index=-1,hold=0,scrolls=0,changes=0;static long long identity=0,energy=0,stamp=0;static std::string before;
+ static int phase=0,slot=0,index=-1,hold=0,scrolls=0,changes=0,entryWait=0;static long long identity=0,energy=0,stamp=0;static std::string before;
  if(stepVisibleDrag())return false;
  if(hold-->0)return false;hold=18;
  const auto check=[](bool ok,const char* pass,const char* fail){trace(ok?pass:fail);return ok;};
@@ -11,6 +11,12 @@ static bool earnedLoadoutTour(){
   return withoutEnergy()==before&&robin.heart==expected;};
  if(phase==0){
   if(resumePromptOpen){tapBox(resumeChoiceBox(0));return false;}
+  if(popUpCnt&&tap(TOUCH_FUNC_POPUP_CLOSE))return false;
+  Box entry;if(!RailStory::find(TOUCH_FUNC_COLLECTIONS,&entry)){
+   if(entryWait++==0){char line[200];snprintf(line,sizeof(line),"OBS loadout waits for real entry draw=%d menu=%d popups=%d title=%.2f departure=%.2f active=%d",drawHandle,curMenu,popUpCnt,titleLobbyClock,lobbyDepartureAge,active);trace(line);capture("qa-loadout-entry-wait");}
+   if(entryWait>180){trace("FAIL full loadout inventory entry absent after real readiness wait");capture("qa-loadout-entry-blocked");return true;}
+   return false;
+  }
   before=withoutEnergy();energy=robin.heart;stamp=robin.heartTimeStamp;
   if(!check(tap(TOUCH_FUNC_COLLECTIONS),"PASS Core opens earned full loadout inventory","FAIL full loadout inventory entry absent"))return true;
   phase=1;return false;

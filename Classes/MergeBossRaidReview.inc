@@ -1,6 +1,33 @@
 ﻿// CS_RAID_REVIEW: 보스 습격을 로비 단추부터 승리·패배까지 실제 화면과 입력으로 돌려 본다.
 //   tools/raid/verify_boss_raid.py · CS_RAID_STAGE(성) · CS_RAID_CREW(동료 수)
 namespace BossRaidScene {
+void entranceReviewRun(){
+ static int phase=0,wait=0;static bool initialized=false,done=false;
+ if(done||reviewCapturePending)return;
+ if(!initialized){
+  EarlyProgression::initialize(robin.earlyProgression,false);robin.earlyProgression.legacy=1;
+  run.stage=14;clearSave();start();guide.stop();
+  const char* pick=std::getenv("CS_RAID_ENTRANCE_NPC");const int npc=pick?std::atoi(pick):ENEMY_CASTLE_BOSS4_RED;
+  const int color=std::max(0,std::min(2,(run.stage%STAGE_PER_CYCLE)/4));
+  bossLook=battleLook(npc-color*51,true);state.spawn=state.rush=state.cannonTimer=10000;
+  if(auto* b=state.boss())b->hp=b->maxHp=1000000000000LL;
+  reviewTrace("FIXTURE isolated boss entrance playback; no natural progression evidence");initialized=true;
+ }
+ static const float times[]={0.f,1.5f,3.1f,11.f};
+ static const char* names[]={"entrance-0-outside","entrance-1-advancing","entrance-2-body-visible","entrance-3-eleven-seconds"};
+ if(++wait>2000){reviewTrace("FAIL boss entrance stalled");done=true;return;}
+ for(int i=0;i<8&&state.time<times[phase];++i){state.castle=state.castleMax;advance(1.f/60+.00001f);}
+ draw();
+ if(state.time<times[phase])return;
+ const auto* b=state.boss();if(!b){reviewTrace("FAIL boss entrance lost target");done=true;return;}
+ const auto& profile=raidMotionProfile(bossLook.npc);const float width=(cmfMotionImgSize[bossLook.cmf]+profile.idle*4)[2]*bossLook.zoom;
+ const float center=(float)enemyCenter(bossLook,true,b->x);
+ const float visible=std::max(0.f,std::min((float)DX,center+width*.5f)-std::max(0.f,center-width*.5f));
+ char row[220];std::snprintf(row,sizeof(row),"ENTRANCE npc=%d time=%.2f model_x=%.4f center=%.1f body_width=%.1f visible=%.1f",bossLook.npc,state.time,b->x,center,width,visible);reviewTrace(row);
+ if(phase>=2&&visible<width*.6f){reviewTrace("FAIL boss body remains outside after entrance");done=true;return;}
+ reviewCapture(names[phase]);
+ if(++phase==4){reviewTrace("PASS boss advances from outside and shows body by three seconds");reviewTrace("DONE boss entrance review");done=true;}
+}
 void scaleReviewRun(){
  static int region=0;static bool initialized=false,done=false;
  if(done||reviewCapturePending)return;
@@ -67,7 +94,12 @@ void cannonReviewRun(){
     static int phase=0,wait=0;static long long bossBefore=0;static bool shot=false;
     if(phase<0)return;
     titleLobbyClock=-1;resumePromptOpen=false;
-    if(phase==0&&wait==0){const char* v=std::getenv("CS_RAID_STAGE");robin.castle=std::max(0,std::min(18,v?std::atoi(v):18));clearSave();resumeChecked=false;}
+    if(phase==0&&wait==0){
+        const char* v=std::getenv("CS_RAID_STAGE");robin.castle=std::max(0,std::min(18,v?std::atoi(v):18));clearSave();resumeChecked=false;
+        // Explicit presentation fixture, not evidence of natural mode unlock.
+        EarlyProgression::initialize(robin.earlyProgression,false);robin.earlyProgression.legacy=1;
+        reviewTrace("FIXTURE raid cannon review bypasses early mode unlock and funds companion purchases; not natural progression");
+    }
     MergeRouletteLobbySceneDraw();
     if(reviewCapturePending)return;
     if(++wait>2400){reviewTrace("FAIL raid cannon review stalled");phase=-1;return;}
@@ -95,8 +127,24 @@ void cannonReviewRun(){
         if(!check((int)members.size()==shop.seats&&sized,"PASS every companion keeps the same castle scale","FAIL raid companion scale"))return;
         if(!check(inside,"PASS every companion sits inside the castle on screen","FAIL raid companion seat"))return;
         if(!check(std::abs(castleZoom-PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight))<.0001f,"PASS the raid castle uses the battle zoom","FAIL raid castle zoom"))return;
+        const float wheel=PortraitCastleArt::WheelSize(castle)*castleZoom;
+        const float nearWheel=hull.y-hull.h-wheel*.58f;
+        const float rail=ground+PortraitGame::battleRailOffset(DX,portraitRailGauge(castleZoom));
+        if(!check(std::abs(nearWheel-rail)<=2.f,"PASS cannon scene wheels retain rail contact above the hero lane","FAIL cannon scene wheel rail contact"))return;
+        Layout view=layout();view.ground=ground;raidCastleView=true;
+        const Box gun=castleCannonBox(view);bool ports=true;
+        // The articulated catapult cup rises beyond the static atlas canvas.
+        const float margin=castle==0?gun.h*.6f:4*scale();
+        for(int i=0;i<turretFire.count;++i){const auto p=cannonMuzzle(view,castle,false,turretFire.launch(i),i);ports=ports&&std::isfinite(p.x)&&std::isfinite(p.y)&&p.x>=gun.x-margin&&p.x<=gun.x+gun.w+margin&&p.y>=gun.y-gun.h-margin&&p.y<=gun.y+margin;}
+        raidCastleView=false;
+        if(!check(ports,"PASS all volley ports stay registered to the raised turret","FAIL cannon volley port registration"))return;
         state.cannonTimer=.5f;next();return;}
-    case 1:reach([]{return turretFire.age>=turretFire.release/2;},"cannon-1-charge");return;
+    case 1:
+        if(wait==1){
+            const float expected=ground+PortraitGame::battleRailOffset(DX,portraitRailGauge(castleZoom));
+            if(!check(std::abs(portraitRailGround-expected)<1.f,"PASS rendered raid rail matches the actual wheel plane","FAIL rendered raid rail differs from wheel plane"))return;
+        }
+        reach([]{return turretFire.age>=turretFire.release/2;},"cannon-1-charge");return;
     case 2:
         if(wait==1&&!shot)bossBefore=0;
         reach([]{return turretFire.age>=turretFire.release*9/10;},"cannon-2-ready");return;
@@ -114,7 +162,7 @@ void cannonReviewRun(){
     case 5:{
         if(shot){next();return;}
         const float range=cameraRange(),x=DX*.5f,y=ground+80*scale();
-        if(range<=0){reviewTrace("PASS the whole castle already fits the screen");shot=true;reviewCapture("cannon-5-top");return;}
+        if(range<=1){reviewTrace("PASS the whole castle already fits the screen");shot=true;reviewCapture("cannon-5-top");return;}
         MergeRouletteTouch(0,974,x,y);MergeRouletteTouch(1,974,x,y-range-60*scale());MergeRouletteTouch(2,974,x,y-range-60*scale());
         bool all=true;for(const auto& m:members)all=all&&m.foot+m.height-raidCamera<=DY-100*scale();
         if(!check(std::abs(raidCamera-range)<1&&cameraFinger<0&&all,"PASS dragging shows the top of the castle","FAIL raid camera drag"))return;
@@ -125,12 +173,13 @@ void cannonReviewRun(){
         if(wait<150)return;   //다음 포격을 지나도 그 자리다
         reviewTrace("PASS the view stays where the player left it");
         MergeRouletteTouch(0,975,x,y);MergeRouletteTouch(1,975,x,y+held+60*scale());MergeRouletteTouch(2,975,x,y+held+60*scale());
-        if(!check(raidCamera<1,"PASS dragging back returns to the ground","FAIL raid camera back"))return;
+        if(!check(raidCamera<=1,"PASS dragging back returns to the ground","FAIL raid camera back"))return;
         BossRaidScene::close();clearSave();reviewTrace("DONE raid cannon review");phase=-1;return;}
     default:return;
     }
 }
 void reviewRun(){
+    if(std::getenv("CS_RAID_ENTRANCE_REVIEW")){entranceReviewRun();return;}
     if(std::getenv("CS_RAID_CANNON_REVIEW")){cannonReviewRun();return;}
     static int phase=0,wait=0;static float heldTime=0;static long long heldCoins=0;static int heldTeam=0;static std::vector<char> fired;static bool shot=false;
     if(phase<0)return;

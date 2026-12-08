@@ -1,5 +1,7 @@
+#include "CelebrationAudio.h"
 // An already committed unlock is celebrated here; presentation never grants.
 namespace HeroUnlockPresentation {
+static unsigned celebrationSounds=0;
 static int hero=-1,age=0,owner=-1;static bool pressed=false,moved=false;static float downX=0,downY=0;
 constexpr int Confirm=1900000820;
 bool open(){
@@ -38,7 +40,8 @@ void draw(){
   for(int h=1;h<3;++h)if(IsGetHero(h)&&!(robin.heroUnlockSeen&(1<<h))){hero=h;age=0;owner=-1;pressed=false;PlayMusic(M_CHEER);break;}
  }
  if(!open())return;
- ++age;ResetRectPoint();const int alpha=m_lgrpAlpha;const float s=DX/640.f;
+ if(age==0)celebrationSounds=0;
+ ++age;PlayCelebrationAudio((age-12)/60.f,celebrationSounds,true);ResetRectPoint();const int alpha=m_lgrpAlpha;const float s=DX/640.f;
  MemRect(0,DY,DX,DY,0x08121E);fireworks(s);
  const auto p=RetroUi::Dialog(DX,DY);
  label("NEW HERO",DX/2,p.top-42*s,1.65f,0xFFD35A);
@@ -62,7 +65,7 @@ bool touch(int phase,int id,float x,float y){
  if(id==owner&&(std::abs(x-downX)>=8||std::abs(y-downY)>=8))moved=true;
  if(id==owner&&(phase==2||phase==3)){
   const bool confirm=phase==2&&pressed&&!moved&&age>=80&&GetTouchFunc(x,y)==Confirm;owner=-1;pressed=false;
-  if(confirm){const int acquired=hero;robin.heroUnlockSeen|=1<<acquired;hero=-1;SaveGame();NetCheckpoint();OpenAcquiredHeroMenu(acquired);PlayMusic(M_SELECT);}
+  if(confirm){const int acquired=hero;robin.heroUnlockSeen|=1<<acquired;hero=-1;SaveGame();NetCheckpoint();OpenAcquiredHeroMenu(acquired);PlayMusic(M_UI_CONFIRM);}
  }return true;
 }
 }

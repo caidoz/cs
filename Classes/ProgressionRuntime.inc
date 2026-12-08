@@ -3,6 +3,7 @@
 #include "AttendanceCalendar.h"
 #include "SeasonPass.h"
 #include "DailySupplyModel.h"
+#include "HeroFragmentPacing.h"
 #include <memory>
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 #include "platform/android/jni/JniHelper.h"
@@ -12,7 +13,7 @@ int view=-1;std::string notice;Progression::AdSession ad;
 int monthlyCatalogOffset=0;
 int catalogReturnY=0,catalogReturnLimit=0;
 constexpr int SupplyHeight=388;
-const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보복 토벌 패스"};
+const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"보스 토벌 패스"};
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
 const char* price(int product){const char* live=IapPriceText(product);return live&&live[0]?live:IapPlannedKrwPrice(product);}
 void text(const char* t,int x,int top,int w,float z=.55f,int color=0xF2EBD8){SetFontColor(color);FittedTextStrSolid(t,x,top,w,40,z,CENTER,false);}
@@ -27,7 +28,7 @@ void promotion(int who,int x,int top,int w,int h,bool starter=false){
  if(top-h>clipY+8||top<clipY2-8)return;
  productBanner(who,x+(w-ProductBannerWidth)/2,top,starter);
  text(starter?u8"초심자 보급 구성":u8"전체 단계 총보상",x+w/2,top-136,w-24,.43f,0xFFE284);
- currencyRewards(starter?Progression::Reward{0,2000,300}:Progression::Reward{30000,1500,60},x+12,top-162,w-24,80);
+ currencyRewards(starter?Progression::Reward{0,2000,300}:Progression::heroTotal(),x+12,top-162,w-24,80);
 
 }
 void refresh(){
@@ -112,7 +113,8 @@ int supply(int x,int top,int w,bool showChest=true){
  const int chestImg=ChestImageId(BOX_PAID0);if(!sprite[chestImg])LoadImg(chestImg);
  DrawImage(510,512,0,0,x+12,top-14,false,false,false,false,false,64.f/512,sprite[chestImg],chestImg);
  text(u8"매일 무료 브론즈 상자",x+(w-72)/2,top-14,w-240,.47f);
- text(HeroFragmentRewardTarget()>=0?u8"매일 1회 · 히어로 조각 2개 포함":u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
+ char fragmentCaption[160];std::snprintf(fragmentCaption,sizeof(fragmentCaption),u8"매일 1회 · 히어로 조각 %d개 포함",HeroFragmentPacing::dailyChest(HeroFragmentRewardTarget()));
+ text(HeroFragmentRewardTarget()>=0?fragmentCaption:u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
  }else top+=110;
  const int status=adStatus();
@@ -148,7 +150,8 @@ bool dailyChest(bool reveal=true){
   ITEM actual=it;if((IsEquipItemType(it.type)||it.type==ITEM_CREW)&&itemObj>=0&&itemObj<GetMaxInven()){actual=robin.inven[itemObj];actual.count=it.count;}items.push_back(actual);
  }
  if(items.empty()){robin=*backup;InventoryRestoreOverflow(overflow);return false;}
- const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,2,false)?2:0;
+ const int quantity=HeroFragmentPacing::dailyChest(fragmentHero);
+ const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,quantity,false)?quantity:0;
  robin.progression[Progression::ChestDay]=today;SaveGame();NetCheckpoint();
  if(reveal){if(fragments)SharedRewardShow(items.data(),(int)items.size(),fragmentHero,fragments);else if(!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());}PlayMusic(M_COIN);return true;
 }
@@ -183,8 +186,10 @@ void ProgressionBossWin(){
  }
  SaveGame();NetCheckpoint();
 }
-void ProgressionWaveWin(){SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
+void ProgressionWaveWin(){GrowthJourneyRecordActivity();SeasonPass::sync(robin.progression,MC_knlCurrentTimeStamp());robin.progression[Progression::Adventure]=std::min(1000000,SeasonPass::lifetime(robin.progression,0)+1);robin.progression[Progression::WaveWins]=std::min(1000000,robin.progression[Progression::WaveWins]+1);}
 bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&&view<3)||view==7;}
+int ProgressionActiveView(){return ProgressionUi::view;}
+const char* ProgressionNoticeForReview(){return ProgressionUi::notice.c_str();}
 void ProgressionOpen(int view){
  if(ProgressionUi::view<0&&view>=0){ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
  ProgressionUi::view=std::max(-1,std::min(11,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
@@ -267,10 +272,10 @@ bool ProgressionTouch(int cmd){
   if(Progression::canClaim(SeasonPass::progress(robin.progression,view,now),claims,view,tier,!paid||SeasonPass::owned(robin.progressionOwned[view],now))&&grant(Progression::reward(view,tier,paid))){claims|=1<<tier;SaveGame();NetCheckpoint();PlayMusic(M_COIN);revealExtraGrant();}return true;
  }
  if(view>=3&&view<6&&n>=90&&n<94){const int who=view-3,tier=n-90,levels[]={1,10,20,30};int& claims=robin.progression[Progression::HeroClaims+who];
-  if(robin.progressionOwned[3+who]&&heroLevel(who)>=levels[tier]&&!(claims&(1<<tier))&&grant(Progression::heroReward(tier))){claims|=1<<tier;SaveGame();PlayMusic(M_COIN);}return true;
+  if(robin.progressionOwned[3+who]&&heroLevel(who)>=levels[tier]&&!(claims&(1<<tier))&&grant(Progression::heroReward(tier))){claims|=1<<tier;SaveGame();NetCheckpoint();PlayMusic(M_COIN);revealExtraGrant();}return true;
  }
  if(view==6&&n>=100&&n<104){const int level=ProgressionGridLevel();if(n-100!=level||IsStageRealtime()||StageRunPersistentEquipment(0))return true;
-  if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;SaveGame();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
+  if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;SaveGame();NetCheckpoint();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
  }
  if(view==7&&n>=160&&n<191){
   const long long now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);const int date=n-159;
@@ -367,17 +372,23 @@ bool HeroFragmentSourcesNativeReview(){
  std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
  robin.heroFragmentVersion=1;robin.heroFragments[1]=robin.heroFragments[2]=0;
  const int day=Progression::day(MC_knlCurrentTimeStamp());robin.progression[Progression::ChestDay]=day-1;robin.gold=1000;
- bool ok=ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)+HeroFragmentCount(2)==2;
+ bool ok=ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)==6&&HeroFragmentCount(2)==0;
  ok=ok&&boxCardItemCnt[0]>=1&&boxCardItemCnt[0]<=2; // Plus one hero-fragment card.
- ok=ok&&!ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)+HeroFragmentCount(2)==2;
+ ok=ok&&!ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)==6&&HeroFragmentCount(2)==0;
  const auto r=AttendanceCalendar::reward(7,31);ok=ok&&r.heroFragments==5&&AttendanceCalendar::reward(31,31).heroFragments==10&&AttendanceCalendar::reward(6,31).heroFragments==0;
- ok=ok&&ProgressionUi::grant(r)&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
+ ok=ok&&ProgressionUi::grant(r)&&HeroFragmentCount(1)==11&&HeroFragmentCount(2)==0;
  robin.castleRepair.raidProofDay=day*4;
  for(int n=0;n<3;++n)ProgressionBossWin();
- ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
- ProgressionBossWin();ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==7;
+ ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==11;
+ ProgressionBossWin();ok=ok&&HeroFragmentCount(1)+HeroFragmentCount(2)==11;
  ok=ok&&NetCastleRepairRoundtripSelfTest();
- GrantHeroFragments(1,100,false);GrantHeroFragments(2,100,false);ok=ok&&HeroFragmentRewardTarget()==-1;
+ GrantHeroFragments(1,100,false);ok=ok&&HeroFragmentRewardTarget()==MAXX;
+ robin.progression[Progression::ChestDay]=day-1;
+ ok=ok&&ProgressionUi::dailyChest(false)&&HeroFragmentCount(MAXX)==2&&!ProgressionUi::dailyChest(false);
+ robin.earlyProgression.regionClears=0;
+ for(int n=0;n<3;++n)ok=ok&&GrantRegionClearHeroFragments()==MAXX;
+ ok=ok&&HeroFragmentCount(MAXX)==8&&GrantRegionClearHeroFragments()==-1;
+ GrantHeroFragments(2,100,false);ok=ok&&HeroFragmentRewardTarget()==-1;
  robin.progression[Progression::ChestDay]=day-1;
  ok=ok&&ProgressionUi::dailyChest(false)&&boxCardItemCnt[0]>=2&&boxCardItemCnt[0]<=3;
  robin=*saved;InventoryRestoreOverflow(overflow);ProgressionUi::extraFragmentHero=-1;ProgressionUi::extraFragments=0;ProgressionUi::extraGrantLoot.clear();SaveGame();return ok;

@@ -8,6 +8,7 @@ for height in ([args.height] if args.height else [850,1408]):
  out=root/args.output_root/str(height);out.mkdir(parents=True,exist_ok=True);trace=out/'phases.log';trace.write_text('')
  account=out/('account-'+str(time.time_ns()));account.mkdir()
  env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
+ env.update(CS_SOCIAL_REVIEW_URL='',CS_SFX_TRACE='1')
  env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_CONSTRUCTION_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
  if args.motion:env['CS_CURTAIN_MOTION_REVIEW']='1'
  startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0

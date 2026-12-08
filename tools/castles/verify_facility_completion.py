@@ -17,6 +17,8 @@ for height in ([args.height] if args.height else [850, 1408]):
     trace = out/'phases.log'
     trace.write_text('')
     env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
+    account=out/('account-'+str(time.time_ns()));account.mkdir()
+    env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_SFX_TRACE='1')
     env.update(CS_FACILITY_COMPLETION_REVIEW='1', CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(height))
     startup = subprocess.STARTUPINFO()

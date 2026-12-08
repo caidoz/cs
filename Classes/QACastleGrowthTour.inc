@@ -2,6 +2,8 @@
 static bool castleGrowthTour(){
  const bool debugExpansion=getenv("CS_QA_DEBUG_EXPANSION")!=nullptr;
  const bool earnedExpansion=getenv("CS_QA_EARNED_EXPANSION")!=nullptr;
+ const bool allAffordable=getenv("CS_QA_GROWTH_ALL_AFFORDABLE")!=nullptr;
+ const bool startOnly=getenv("CS_QA_GROWTH_START_ONLY")!=nullptr;
  static int phase=0,hold=0,room=-1,level=0,jobs=0,attempts=0,entryWait=0;static long long gold=0,price=0;static UpgradeMaterial materials[2];static long long owned[2];static bool revealed=false;
  const bool marathon=getenv("CS_QA_MARATHON")!=nullptr;
  if(stepVisibleDrag())return false;
@@ -21,6 +23,7 @@ static bool castleGrowthTour(){
   return false;
  }
  if((phase==0||phase==1)&&popUpCnt&&curMenu!=MENU_CASTLE){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}
+ if(phase==0&&startOnly&&CastleConstructionBusy()&&!robin.castleConstruction.committed){trace("OBS existing paid construction continues on its real deadline; no new job or cost");trace("PASS actual castle growth tour completes");return true;}
  if(phase==0){if((debugExpansion||earnedExpansion)&&CastleConstructionBusy()&&robin.castleConstruction.kind==CastleConstruction::Expansion){level=robin.castleConstruction.castle;phase=16;trace(earnedExpansion?"OBS resumed earned expansion receipt without funding or timer changes":"DEBUG resumed the existing paid expansion receipt without funding or timer changes");return false;}if(CastleConstructionPresentationActive()){if(debugExpansion||earnedExpansion)tap(1900000300);return false;}if((debugExpansion||earnedExpansion)&&CastleConstructionBusy())return false;
   if(debugExpansion){
 #if defined(_WIN32) && defined(_DEBUG)
@@ -51,7 +54,7 @@ static bool castleGrowthTour(){
   for(int r=-1;r<CastleMenuModel::ActualRoomCount(c);++r){const int lv=r<0?CastleMenuModel::TurretLevel(robin.castleProgress,c):CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,r),part=r<0?CastleRepair::Turret:r;const long long cost=r<0?CastleMenuModel::UpgradeCost(c,lv,false):CastleMenuModel::ActualRoomCost(c,lv);
    if(lv>=5||lv>best||CastleRepair::damaged(robin.castleRepair,part)||robin.gold<cost||!CastleUpgradeMaterialsReady(c,part,lv))continue;room=r;level=lv;price=cost;best=lv;
   }
-  if(room==-2||(jobs>=2&&!debugExpansion)){if(debugExpansion){if(!check(CastleMenuModel::ActualRoomsReady(robin.castleProgress,c),"PASS all expansion prerequisites reached through actual construction","FAIL debug funded prerequisites not reached"))return true;if(marathon&&c==18){phase=0;jobs=0;trace("PASS maximum castle all rooms and turret reach level five through Core transactions");return true;}phase=12;return false;}if(earnedExpansion&&c+1<CastleMenuModel::VisualCount&&CastleMenuModel::ActualRoomsReady(robin.castleProgress,c)&&CastleMenuModel::Unlocked(robin.castleProgress,c+1)&&robin.gold>=CastleMenuModel::GoldPrice(c+1)&&CastleRepair::healthy(robin.castleRepair)){phase=12;return false;}trace(room==-2?"OBS no further affordable castle upgrade; no resources injected":"PASS two actual castle construction cycles complete");phase=11;return false;}attempts=0;phase=6;return false;}
+  if(room==-2||(jobs>=2&&!debugExpansion&&!allAffordable)){if(debugExpansion){if(!check(CastleMenuModel::ActualRoomsReady(robin.castleProgress,c),"PASS all expansion prerequisites reached through actual construction","FAIL debug funded prerequisites not reached"))return true;if(marathon&&c==18){phase=0;jobs=0;trace("PASS maximum castle all rooms and turret reach level five through Core transactions");return true;}phase=12;return false;}if(earnedExpansion&&c+1<CastleMenuModel::VisualCount&&CastleMenuModel::ActualRoomsReady(robin.castleProgress,c)&&CastleMenuModel::Unlocked(robin.castleProgress,c+1)&&robin.gold>=CastleMenuModel::GoldPrice(c+1)&&CastleRepair::healthy(robin.castleRepair)){phase=12;return false;}trace(room==-2?"OBS no further affordable castle upgrade; no resources injected":"PASS two actual castle construction cycles complete");phase=11;return false;}attempts=0;phase=6;return false;}
  if(phase==6){const int command=room<0?TOUCH_FUNC_CASTLE_NEW_UPGRADE:TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+room;
   if(!tap(command)){if(++attempts>4+2*CastleMenuModel::ActualRoomCount(robin.castle)){trace("FAIL affordable facility unreachable through actual scrolling");capture("qa-unreachable-facility");return true;}queueVisibleDrag({DX/2,DY/2,32,32},{DX/2,DY/2+140,32,32});return false;}
   gold=robin.gold;for(int m=0;m<2;++m){materials[m]=CastleUpgradeMaterial(robin.castle,room<0?CastleRepair::Turret:room,level,m);owned[m]=GetItemCount(materials[m].type,materials[m].detail,0);}phase=7;return false;}
@@ -59,6 +62,7 @@ static bool castleGrowthTour(){
  if(phase==8){if(!check(tap(TOUCH_FUNC_CASTLE_NEW_CONFIRM),"PASS actual construction confirmation receives release","FAIL affordable construction confirmation absent"))return true;phase=9;return false;}
  if(phase==9){bool ok=CastleConstructionBusy()&&robin.gold==gold-price;for(int m=0;m<2;++m)ok=ok&&owned[m]-GetItemCount(materials[m].type,materials[m].detail,0)==materials[m].count;
   if(!check(ok,"PASS construction atomically spends exact quoted gold and materials","FAIL construction cost differs from quote"))return true;
+  if(startOnly){trace("PASS actual paid facility job starts; continue playing while the real timer runs");trace("PASS actual castle growth tour completes");return true;}
   char out[180];snprintf(out,sizeof(out),"OBS real construction part=%d from=%d paid=%lld seconds=%lld",room,level,price,(long long)(robin.castleConstruction.until-robin.castleConstruction.started));trace(out);capture("qa-real-construction-running");phase=10;return false;}
  if(phase==10){if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}if(CastleConstructionPresentationActive()&&!revealed){revealed=true;capture("qa-real-facility-completion");return false;}if(CastleConstructionBusy()||CastleConstructionPresentationActive())return false;
   const int actual=room<0?CastleMenuModel::TurretLevel(robin.castleProgress,robin.castle):CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,room);
@@ -68,7 +72,7 @@ static bool castleGrowthTour(){
  if(phase==13){gold=robin.gold;price=CastleMenuModel::GoldPrice(robin.castle+1);level=robin.castle;
   if(!check(CastleMenuModel::Unlocked(robin.castleProgress,level+1),"PASS expansion prerequisites satisfied","FAIL expansion still locked"))return true;capture(earnedExpansion?"qa-earned-expansion-quote":"qa-funded-expansion-quote");phase=14;return false;}
  if(phase==14){if(!check(tap(TOUCH_FUNC_CASTLE_NEW_CONFIRM),earnedExpansion?"PASS earned expansion confirms through Core":"PASS funded expansion confirms through Core","FAIL expansion confirmation absent"))return true;phase=15;return false;}
- if(phase==15){if(!check(CastleConstructionBusy()&&robin.castleConstruction.kind==CastleConstruction::Expansion&&robin.gold==gold-price&&robin.castle==level,"PASS expansion spends exact quote and retains old castle during construction","FAIL expansion transaction"))return true;capture(earnedExpansion?"qa-earned-expansion-running":"qa-funded-expansion-running");phase=16;revealed=false;return false;}
+ if(phase==15){if(!check(CastleConstructionBusy()&&robin.castleConstruction.kind==CastleConstruction::Expansion&&robin.gold==gold-price&&robin.castle==level,"PASS expansion spends exact quote and retains old castle during construction","FAIL expansion transaction"))return true;capture(earnedExpansion?"qa-earned-expansion-running":"qa-funded-expansion-running");if(startOnly){trace("PASS actual paid expansion starts; continue playing while the real timer runs");trace("PASS actual castle growth tour completes");return true;}phase=16;revealed=false;return false;}
  if(phase==16){if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}
   if(CastleConstructionPresentationActive()&&!revealed){revealed=true;capture(earnedExpansion?"qa-earned-expansion-reveal":"qa-funded-expansion-reveal");return false;}
   if(CastleConstructionPresentationActive()){

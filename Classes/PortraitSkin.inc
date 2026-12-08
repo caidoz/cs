@@ -50,10 +50,13 @@ void portraitCog(const Box& b,float angle,int tint=0){
  RotateImage(f.w,f.h,f.x,f.y,b.x+b.w/2,b.y-b.h/2,false,angle,0,0,z,cocos2d::Vec2(.5f,.5f),sprite[img],img);
  SetColor(previous);
 }
+bool drawPortraitCastleAmbientImage(int img,const Box& b,bool mirror,float scale);
 void portraitImage(int img,const Box& b,bool mirror=false){
  if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  const float z=std::min(b.w/size.width,b.h/size.height);
+ const Box actual={b.x+(int)((b.w-size.width*z)*.5f),b.y-(int)((b.h-size.height*z)*.5f),(int)(size.width*z),(int)(size.height*z)};
+ if(drawPortraitCastleAmbientImage(img,actual,mirror,z))return;
  DrawImage((int)size.width,(int)size.height,0,0,b.x+(int)((b.w-size.width*z)*.5f),
   b.y-(int)((b.h-size.height*z)*.5f),mirror,0,0,0,0,z,sprite[img],img);
 }
@@ -125,9 +128,12 @@ void portraitArchBridge(int top,int bottom){
  portraitBridgeTop=top;portraitBridgeBottom=bottom;
 }
 
+void portraitRailForeground(int ground,float worldZoom);
+float portraitRailGauge(float worldZoom);
 void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
  portraitBridgeTop=portraitBridgeBottom=0;
- portraitRailGround=ground;
+ const bool foregroundLane=!siegeActive;
+ portraitRailGround=ground+(foregroundLane?PortraitGame::battleRailOffset(DX,portraitRailGauge(worldZoom)):0);
  portraitRailTop=portraitRailBottom=portraitRailGround;
  const float s=DX/640.f;
  const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
@@ -149,11 +155,51 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
    const char* rail=sample?std::getenv("CS_PORTRAIT_SAMPLE_RAIL_Y"):nullptr;
    const int top=portraitRailGround+(int)((rail?std::atof(rail):sample?q.height*.70f:26.f)*rz);
    portraitRailTop=top;portraitRailBottom=top-(int)(q.height*rz);
-   if(!sample)portraitArchBridge(top-(int)(q.height*rz)+1,bridgeBottom+(!active?(int)portraitCameraY:0));
+   if(!sample)portraitArchBridge(foregroundLane?ground-(int)(14*s):top-(int)(q.height*rz)+1,bridgeBottom+(!active?(int)portraitCameraY:0));
    const int period=std::max(1,(int)(q.width*rz));
    const int offset=(int)std::fmod(castleScrollSeconds*110.f*s,(float)period);
-   for(int x=-offset;x<DX;x+=period)
+   if(sample||!foregroundLane)for(int x=-offset;x<DX;x+=period)
     DrawImage((int)q.width,(int)q.height,0,0,x,top,false,0,0,0,0,rz,sprite[road],road);
   }
+ }
+ portraitRailForeground(ground,worldZoom);
+}
+// Draw each track once, with an independent stone walking lane in front.
+void portraitRailForeground(int ground,float worldZoom){
+ const int img=PORTRAIT_RAIL_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const auto q=sprite[img]->getTexture()->getContentSizeInPixels();const float s=DX/640.f;
+ const int period=std::max(1,(int)(q.width*s));
+ const int offset=(int)std::fmod(castleScrollSeconds*110.f*s,(float)period);
+ const float gauge=portraitRailGauge(worldZoom);
+ if(siegeActive){
+  const int top=ground+(int)std::ceil(std::max(40*s,gauge+12*s)),bottom=ground-(int)(14*s);
+  for(int x=-offset;x<DX;x+=period){
+   DrawMenuBackdropCrop(sprite[img]->getTexture(),0,11,(int)q.width,2,x,top,period,top-bottom);
+   for(int side=0;side<2;++side){
+    const int contact=ground+(side?(int)gauge:0);
+    DrawMenuBackdropCrop(sprite[img]->getTexture(),0,11,(int)q.width,10,x,contact+(int)(2*s),period,(int)(10*s));
+   }
+   DrawMenuBackdropCrop(sprite[img]->getTexture(),0,25,(int)q.width,(int)q.height-25,x,ground-(int)(14*s),period,(int)((q.height-25)*s));
+  }
+  return;
+ }
+ const int trackGround=portraitRailGround;
+ const int top=ground+(int)std::ceil(std::max(40*s,gauge+12*s));
+ const int bottom=ground-(int)(14*s);
+ portraitRailTop=top;portraitRailBottom=bottom-(int)(6*s);
+ for(int x=-offset;x<DX;x+=period){
+  // Keep the authored stone texture at native scale; stretching a two-pixel
+  // slice turns its joints into tall stripes behind the heroes.
+  const int stoneHeight=std::max(1,(int)((q.height-25)*s));
+  for(int y=top;y>bottom;y-=stoneHeight){
+   const int h=std::min(stoneHeight,y-bottom);
+   DrawMenuBackdropCrop(sprite[img]->getTexture(),0,25,(int)q.width,std::max(1,(int)std::ceil(h/s)),x,y,period,h);
+  }
+  // One original rail strip per axle plane. Both retain their own sleepers.
+  for(int side=0;side<2;++side){
+   const int contact=trackGround+(side?(int)gauge:0);
+   DrawMenuBackdropCrop(sprite[img]->getTexture(),0,11,(int)q.width,10,x,contact,period,std::max(1,(int)(6*s)));
+  }
+  DrawMenuBackdropCrop(sprite[img]->getTexture(),0,25,(int)q.width,(int)q.height-25,x,bottom,period,std::max(1,(int)(6*s)));
  }
 }

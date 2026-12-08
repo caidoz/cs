@@ -1,4 +1,32 @@
 #include "QAPvpRedReel.inc"
+// Synthetic public-board calibration, never normal acquisition/balance evidence.
+if(getenv("CS_FOE_REBUILD_REVIEW")){
+ static int state=0,frames=0;static bool dragShot=false;static unsigned initialRng=0;
+ if(state==0){
+  if(Siege::phase!=0||introActive()||entering()||animation||run.attacking)return;
+  const char* account=getenv("CS_QA_ACCOUNT_PATH");if(!account||std::string(account).find("debug-siege-account")==std::string::npos){reviewTrace("FAIL rebuild fixture needs isolated account");return;}
+  Siege::startFoeTurn();run.board.clear();run.tray.clear();run.choosing=run.attacking=run.lost=false;run.setShape(BattleShape(0,0));
+  for(int g=0;g<GearCount;++g)for(int lv=1;lv<=MaxLevel;++lv)MergeBoard::SetGearShape(g,lv,1,1);
+  for(int n=0;n<16;++n){Block b;b.family=n==0?Sword:(n<=5?Armor:n<=10?Helm:Pants);b.level=n==0?1:1+(n-1)%5;b.x=n%4;b.y=n/4;run.board.push_back(b);}
+  stats.weapon=100;run.enemyHp=run.enemyMax=5000;run.enemyGuard=run.enemyGuardMax=1000000;Siege::foe.lives=5000;Siege::mind.consecutiveGrowth=0;
+  Siege::turnNo=2; // Avoid the generic art review's forced first-turn spin.
+  initialRng=run.rng;
+  const int candidate=SiegeOpponent::makeRoomForGrowth(run,stats,cannonShell(),Siege::foe.preview(Siege::foeStats));
+  if(candidate<0||!run.boardResolved()||run.freeCells()!=0){reviewTrace("FAIL guarded full-board fixture setup");state=2;return;}
+  reviewTrace("FIXTURE 16 one-cell distinct-level cards and synthetic guard; no account ownership or balance evidence");reviewCapture("opponent-rebuild-full");state=1;return;
+ }
+ if(state==1){
+  if(++frames>2400){reviewTrace("FAIL native full-board rebuild timeout");state=2;return;}
+  if(!dragShot&&Siege::step==Siege::Dragging&&Siege::dragRebuild&&Siege::dragFrame>=20){
+   dragShot=true;reviewTrace(run.battleEnergy==5&&run.rng==initialRng?"PASS individual rebuild drag spends no energy or reel RNG":"FAIL free rebuild drag changed energy or RNG");reviewCapture("opponent-rebuild-drag");return;
+  }
+  if(Siege::swapped&&Siege::actedThisTurn){
+   const bool valid=dragShot&&Siege::rebuildDiscardsThisTurn==2&&run.battleEnergy==4&&Siege::selectedAction==ChoiceSpin;
+   reviewTrace(valid?"PASS native opponent discards two individual defensive cards and spends one paid growth action":"FAIL native full-board action contract");reviewCapture("opponent-rebuild-growth");reviewTrace("DONE opponent rebuild review");state=2;
+  }
+ }
+ return;
+}
 // Reconstruct the observed long-session board, without touching an owned account.
 if(getenv("CS_FOE_OVERLAP_MERGE_REVIEW")){
  static int state=0,frames=0;static Roster fixture;

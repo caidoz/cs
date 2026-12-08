@@ -1223,42 +1223,30 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
 					// 날아가는 투사체: 1.0배율 정상 렌더링
 					dx = (partsRotation == 90 || partsRotation == 270) && dirF == RIGHT ? texH : texW;
 				}
-				else if (fixedImg == IMG_C2_82) {
-					//---- 손에 쥔 부메랑 ----
-					//
-					//검과 총은 손잡이 좌표표가 있는데 부메랑은 없다. 그래서
-					//그림 한가운데를 손에 맞춰 왔고, V 자의 한복판이 손에
-					//걸려 "가운데를 집은" 모양이 됐다.
-					//
-					//잡는 점을 그림의 오른쪽 아래로 옮긴다. 그만큼 부메랑은
-					//왼쪽 위로 간다. 값은 반쪽 크기에 대한 몫이라 35종
-					//어느 크기에서도 같은 비율로 움직인다.
-					const float kHandScale = 0.68f;
-					const float kGripX = 0.20f;	//+ 면 그림이 왼쪽으로
-					const float kGripY = 0.20f;	//+ 면 그림이 위로
-
-					magnify *= kHandScale;
-
-					float offX = 0.0f;
-					float offY = 0.0f;
-					if (partsRotation == 0 || partsRotation == 180) {
-						offX = (35.0f - halfW * kHandScale) * zoom
-							+ halfW * kHandScale * kGripX * zoom;
-						offY = -(30.0f - halfH * kHandScale) * zoom
-							- halfH * kHandScale * kGripY * zoom;
-						dx = texW * kHandScale;
-					}
-					else {
-						offX = (30.0f - halfH * kHandScale) * zoom
-							+ halfH * kHandScale * kGripX * zoom;
-						offY = -(35.0f - halfW * kHandScale) * zoom
-							- halfW * kHandScale * kGripY * zoom;
-						dx = texH * kHandScale;
-					}
-
-					imgOffsetX += (dirF == RIGHT ? -offX : offX);
-					imgOffsetY += offY;
-				}
+                else if (fixedImg == IMG_C2_82) {
+                    // Preserve full authored weapon size and pin its actual grip
+                    // to the hand, independently of texture dimensions/mirroring.
+                    static const float grips[35][2]={
+                        {.68f,.50f},{.50f,.65f},{.50f,.30f},{.78f,.50f},{.50f,.65f},{.50f,.65f},{.75f,.50f},
+                        {.50f,.50f},{.50f,.75f},{.50f,.50f},{.50f,.50f},{.50f,.65f},{.55f,.50f},{.50f,.70f},
+                        {.50f,.50f},{.72f,.50f},{.50f,.25f},{.50f,.50f},{.50f,.50f},{.50f,.30f},{.50f,.65f},
+                        {.50f,.50f},{.50f,.50f},{.50f,.35f},{.50f,.30f},{.50f,.50f},{.50f,.50f},{.50f,.50f},
+                        {.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.30f}};
+                    const int index=Max(0,Min(34,imgFile-COSTUME_WEAPON_MAXX_IMG-1));
+                    const bool quarter=partsRotation==90||partsRotation==270;
+                    const float localX=*(cPtr+1)+(quarter?30.f:35.f);
+                    const float localY=*(cPtr+2)+(quarter?35.f:30.f);
+                    const float rad=CC_DEGREES_TO_RADIANS(rotation);
+                    const float hx=(dirF==RIGHT?-1.f:1.f)*(localX+centerX)*zoom;
+                    const float hy=(localY+centerY)*zoom;
+                    const float cx=x+hx*cos(rad)-hy*sin(rad)+imgOffsetX;
+                    const float cy=y-hx*sin(rad)-hy*cos(rad)+imgOffsetY;
+                    const float ax=grips[index][0],ay=1.f-grips[index][1];
+                    RotateImage((int)texW,(int)texH,0,0,(int)cx,(int)cy,dirX,
+                        rotation+(dirX?-partsRotation:partsRotation),pxl,tempAlpha,magnify,
+                        Vec2(dirX?1.f-ax:ax,ay),sprite[imgFile],imgFile);
+                    cPtr+=4;--i;continue;
+                }
 			}
 		}
 
@@ -1277,7 +1265,9 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
 				// Both CMF weapon parts use the same hand pivot. The old horizontal
 				// path used unscaled offsets, so padding in a 32 px canvas moved the
 				// gun away from the hand as weapon sizes changed.
-				const bool neutral = motion >= PO_C1_N0 && motion <= PO_C1_N3;
+				bool neutral = motion >= PO_C1_N0 && motion <= PO_C1_N3;
+                for(int f=0;f<HEROLOOP_FRAME&&!neutral;++f)
+                    neutral=motion==GetHeroLoopMotion(DIANA,HEROLOOP_NEUTRAL,f);
 				const int q = (type & 6) >> 1;
 				const float diagonalAngles[4] = { 35.0f, 65.0f, -65.0f, -35.0f };
 				const float horizontalAngles[4] = { 65.0f, 90.0f, -90.0f, -65.0f };

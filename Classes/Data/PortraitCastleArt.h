@@ -8,6 +8,9 @@ static const Size Sizes[Count]={{256,209},{262,298},{270,308},{278,304},{286,337
 static constexpr float BattleReferenceAssemblyHeight=533.f+86.f*.58f;
 static constexpr float MaxAssemblyRatio=1.1924f;
 static const int WheelPixels[Count]={50,52,54,56,57,59,60,62,64,65,69,70,73,75,76,78,80,81,86};
+// Solid rim alpha >= 128; faint export fringes are not a wheel/rail contact.
+struct WheelCrop {int x,y,w,h;};
+static const WheelCrop WheelCrops[Count]={{0,0,50,50},{1,2,45,45},{2,1,48,47},{2,1,50,49},{1,3,50,50},{1,3,52,52},{2,2,55,55},{2,2,56,56},{2,1,60,60},{2,1,61,61},{3,4,62,61},{3,4,63,62},{1,3,64,63},{1,3,66,65},{2,3,71,70},{2,3,73,72},{8,6,70,70},{8,6,71,71},{2,3,81,81}};
 // Deck-top contact above the hull bottom; all coordinates are native pixels.
 static const int DeckPixels[Count]={33,37,27,24,27,25,27,25,25,26,28,28,29,30,30,31,32,33,34};
 inline float WheelSize(int c){return (float)WheelPixels[c];}

@@ -1,20 +1,19 @@
 #pragma once
 // The first four events open live progression views. Other event proposals remain previews.
 namespace LobbyLiveOps {
-enum Route { Expedition, Castle, Crew, Equipment, Shop };
+enum Route { Expedition, Castle, Crew, Equipment, Shop, Journey };
 struct Entry {const char *id,*name,*shortName,*cycle,*condition,*goal,*reward,*terms;int icon;Route route;};
 static const Entry Events[]={
  {"welcome","월간 출석","월간 출석","매월 1일~말일","기본 해금","오늘의 날짜 칸을 터치해 수령","골드 · 다이아 · 에너지 / 말일 다이아 300","매월 갱신 · 하루 1회 · KST 자정 초기화",11,Shop},
  {"daily",u8"모험 돌파 패스",u8"모험 패스","30일 시즌 · 20단계","기본 해금","웨이브 승리 3회마다 단계 달성","무료 다이아 500 · 유료 추가 3,000","9,900원 · 달성 단계 소급 수령",1,Shop},
  {"weekly",u8"동료 수집 패스","수집 패스","30일 시즌 · 20단계","기본 해금","동료 카드 10장마다 단계 달성","무료 다이아 500 · 유료 추가 4,000","14,900원 · 달성 단계 소급 수령",4,Shop},
  {"growth",u8"보복 토벌 패스","토벌 패스","30일 시즌 · 20단계","기본 해금","보스 습격 격퇴 1회마다 단계 달성","무료 다이아 500 · 유료 추가 5,000","19,900원 · 달성 단계 소급 수령",10,Shop},
- {"rooms","우리 성 꾸미기","방 성장","상시 · 계정 1회","첫 방 개방","각 방 첫 강화 · 포대 Lv.5 달성","방 첫 강화마다 골드 100","방 효과는 기존 강화에 정상 적용",10,Castle},
+ {"journey",u8"성장 여정",u8"성장 여정","상시 · 계정 1회",u8"성장 여정",u8"성장 여정",u8"성장 여정",u8"성장 여정",10,Journey},
  {"merge","합성 축제","합성 축제","7일 · 순환 운영","성 2 도달","동료 / 장비 합성 10·30·100회","골드 1,000 · 보석 30","기간 집계 / 보상 기능 준비 중",2,Equipment},
  {"crew","동료 도감 탐험","동료 수집","상시 · 계정 1회","동료 메뉴 개방","새 동료 5·10·20종 보유","골드 1,000 · 보석 50","보유 도감 기준 · 보상 준비 중",6,Crew},
  {"hero","세 영웅의 수련","영웅 수련","7일 · 순환 운영","영웅 2명 보유","각 영웅으로 출정 3회 완료","보석 50 · 번개 10","미보유 영웅 과제 제외 · 준비 중",1,Equipment},
  {"turret","포병 훈련 주간","포병 훈련","7일 · 순환 운영","성 3 도달","포격 30회 · 포대 강화 3회","골드 2,000 · 번개 10","전투 계수 변경 없음 · 보상 준비 중",0,Castle},
  {"boss","거대 보스 토벌","보스 토벌","주말 · 3일","성 5 도달","보스 웨이브 5·10·20회 격파","보석 100 · 골드 5,000","누적 토벌 보상 기능 준비 중",4,Expedition},
- {"siege","공성 도전장","공성 도전","7일 · 순환 운영","PVP 개방","공성 참여 3회 · 승리 1회","골드 2,000 · 보석 30","순위 보상 제외 · 준비 중",4,Expedition},
  {"defense","성벽 방어전","성벽 방어","특별 행사 · 7일","성 5 · 운영 일정 공개 후","실시간 방어 전용 웨이브 도전","첫 클리어 보석 100 · 골드 5,000","별도 DEFENSERPG · 현재 미개최",0,Expedition},
  {"return","돌아온 성주","복귀 환영","14일 미접속 후 7일","14일 미접속 · 성 2 이상","복귀 출석 7일 · 원정 10회","골드 5,000 · 보석 150 · 번개 30","30일 내 재발급 불가 · 준비 중",11,Expedition},
  {"season","성주 시즌 패스","시즌 패스","28일 · 시즌 운영","성 3 도달","일일 / 주간 과제로 30단계 진행","무료 골드 10,000 · 보석 200","유료 트랙은 별도 · 준비 중",9,Expedition},
@@ -45,4 +44,13 @@ static const Entry Packages[]={
 };
 inline int Count(int column){return column?sizeof(Packages)/sizeof(Entry):sizeof(Events)/sizeof(Entry);}
 inline const Entry& At(int column,int index){return column?Packages[index]:Events[index];}
+// Keep authored indices/atlas slots stable. Unfinished proposals stay in development.
+inline bool ActualProduct(int index){return index==0||index==5||index==12||index==13||index==14;}
+inline int DisplayCount(int column,bool production){return production?(column?7:5):Count(column);}
+inline int DisplayIndex(int column,int index,bool production){
+ if(index<0||index>=DisplayCount(column,production))return -1;
+ if(!production||!column)return index;
+ const int live[]={0,3,4,5,12,13,14}; // Preserve existing monthly-benefit inspection/claims.
+ return live[index];
+}
 }

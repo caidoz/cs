@@ -22,7 +22,9 @@ void recordHero(int h){
     hero=a.body;
     resetNativeSkillObjects();
     action=CombatAction();
-    requestHeroAction(-1,false);
+    const bool demo=demoEnabled();
+    const int demoAttack=h==ROBIN?ROBIN_SKILL_STAB:h==DIANA?DIANA_SKILL_LASER:MAXX_SKILL_MEGA;
+    requestHeroAction(-1,false,demo?CombatSkill::nativeSkill(h,demoAttack):-1);
     action.heroStart=0;action.heroPlayback=(int)action.heroMotion.size()*MOTIONDIV;
     action.contacts={action.heroHit};
     action.time.begin(action.heroPlayback,action.heroHit,0,1);
@@ -31,18 +33,22 @@ void recordHero(int h){
     allyBodyX=(int)(DX*.30f);
     enemyBodyX=allyBodyX+std::max((int)(30*scale()),(int)(state.party[h].reach*lane));
     enemyBodyY=l.ground+(int)(40*scale());
+    const bool savedRaidRecording=nativeRaidSkillRecording;nativeRaidSkillRecording=true;
     planNativeSkillContacts();
+    nativeRaidSkillRecording=savedRaidRecording;
     a.motion=action.heroMotion;a.sounds=action.heroSounds;a.caster=action.caster;
     a.frames=nativeSkillFrames;a.originX=(float)allyBodyX;a.originGround=(float)l.ground;a.unit=nativeSkillObjectScale;
     //맞는 순간: 처음 닿은 프레임. 칼처럼 소리(휘두름)보다 앞서면 소리가 나는 프레임에 맞춘다.
     int swing=0;for(int f=0;f<(int)action.heroSounds.size()&&!swing;++f)if(action.heroSounds[f]>0)swing=f*MOTIONDIV;
     const int hit=std::max(std::max(1,swing),action.contacts.empty()?action.heroHit:action.contacts.front());
     a.contacts=action.contacts;
+    if(h>0){char line[220];std::snprintf(line,sizeof(line),"BOSS RANGE hero=%d reach_px=%.1f spacing_px=%.1f native_collisions=%d",h,state.party[h].reach*lane,state.partySpacing*lane,a.frames.empty()?0:a.frames.back().collisions);reviewTrace(line);}
     const int length=std::max(action.heroPlayback,a.frames.empty()?0:a.frames.back().elapsed);
     //칼은 몸이 붙어 있어 첫 프레임에 닿은 것으로 잡힌다. 휘두르는 중간에 맞게 한다.
     const int landed_=h==0?std::max(hit,length*9/20):hit;
-    state.party[h].delay=std::max(.05f,std::min(1.f,landed_/(float)FPS));
-    state.party[h].lasts=std::max(state.party[h].delay+.1f,std::min(2.4f,length/(float)FPS));
+    state.party[h].delay=std::max(.05f,std::min(demo?12.f:1.f,(demo?hit:landed_)/(float)FPS));
+    state.party[h].lasts=std::max(state.party[h].delay+.1f,std::min(demo?12.f:2.4f,length/(float)FPS));
+    if(demo){char line[200];std::snprintf(line,sizeof(line),"BOSS DEMO hero=%d skill=%d attack=%d frames=%d contacts=%d delay=%.2f lasts=%.2f",h,action.caster.currentSkill,action.caster.attack,length,(int)a.contacts.size(),state.party[h].delay,state.party[h].lasts);reviewTrace(line);}
     action=savedAction;nativeSkill=savedReplay;nativeSkillFrames=savedFrames;
     nativeSkillPlayback=savedPlayback;nativeSkillFrame=savedFrame;hero=savedHero;
     allyBodyX=savedAlly;enemyBodyX=savedEnemyX;enemyBodyY=savedEnemyY;nativeSkillObjectScale=savedScale;

@@ -515,6 +515,7 @@ func (s *Store) resolveSocial(ctx context.Context, p Provider, uid string, owner
 	if err = tx.Commit(); err != nil {
 		return 0, err
 	}
+	s.touchActivity(ctx, user)
 	return user, nil
 }
 func (s *server) handleSocialPoll(w http.ResponseWriter, r *http.Request) {

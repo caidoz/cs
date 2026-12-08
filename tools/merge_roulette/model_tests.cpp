@@ -16,6 +16,45 @@ Roster fullRoster() {
 }
 int main(int argc,char**) {
     {
+        const Roster roster=fullRoster();
+        for(int mask:{1,3,5,7})for(unsigned seed=1;seed<=100;++seed){
+            Run r;r.roster=&roster;r.rng=seed;
+            std::vector<Block> weapons;
+            for(int h=2;h>=0;--h)if(mask&(1<<h)){
+                Block b=block(Sword,1);b.weaponHero=h;
+                if(h){b.visualW=1;b.visualH=2;}
+                weapons.push_back(b);
+            }
+            assert(r.start({0,1,2,3,Sword,Armor,Boots},nullptr,false,false,&weapons));
+            assert(r.board.size()==3&&r.tray.empty());
+            for(size_t i=0;i<weapons.size();++i)assert(r.board[i].family==Sword&&r.board[i].weaponHero==weapons[i].weaponHero);
+            if(mask==7)for(const auto& b:r.board)assert(b.family==Sword);
+            for(size_t i=1;i<weapons.size();++i)assert(!r.mergeable(r.board[0],r.board[i]));
+            Run restored;restored.roster=&roster;assert(restored.decode(r.encode())&&restored.encode()==r.encode());
+            Stats st;st.weapon=20;st.partyAttack[0]=30;st.partyAttack[1]=40;
+            const auto expected=r.preview(st);assert(r.attack(st));
+            long long sum=0;for(const auto& shot:r.shots)sum+=shot.damage;assert(sum==expected);
+            for(int h=1;h<3;++h)if(mask&(1<<h))assert(std::none_of(r.shots.begin(),r.shots.end(),[&](const Shot& shot){return shot.block.crew==-100-h;}));
+            assert(restored.decode(r.encode())&&restored.encode()==r.encode());
+        }
+        std::cout<<"PASS 1/2/3 hero opening: exactly three results, distinct weapons plus random remainder, save/replay and no duplicate support attack\n";
+    }
+    {
+        Run r;r.choosing=false;r.drafted=true;r.stage=1;r.wave=0;
+        r.pendingChest=1;r.pendingRegionClear=true;r.pendingExperience=123;
+        Run::PendingCard fragment;fragment.fragmentHero=1;fragment.count=3;r.pendingRewards.push_back(fragment);
+        Run restored;assert(restored.decode(r.encode()));assert(restored.encode()==r.encode());
+        assert(restored.pendingRegionClear&&restored.pendingRewards[0].fragmentHero==1&&restored.pendingExperience==123);
+        r.pendingRewards[0].fragmentHero=3;assert(!restored.decode(r.encode()));
+        r.pendingRewards[0].fragmentHero=1;r.wave=1;assert(!restored.decode(r.encode()));
+        Run legacy;std::string wire=legacy.encode();wire.replace(0,6,"MR3 22");wire.resize(wire.rfind(" 0 0"));
+        assert(restored.decode(wire));assert(!restored.pendingRegionClear&&restored.pendingExperience==0);
+        legacy.pendingChest=1;legacy.pendingRewards.push_back(fragment);legacy.pendingRewards[0].fragmentHero=-1;
+        wire=legacy.encode();for(int n=0;n<3;++n)wire.erase(wire.find_last_of(' '));wire.replace(4,2,"22");
+        assert(restored.decode(wire)&&restored.pendingRewards.size()==1&&restored.pendingRewards[0].count==3);
+        assert(!restored.pendingRegionClear&&restored.pendingRewards[0].fragmentHero==-1);
+    }
+    {
         Roster ladder;MergeCrewGrowth::complete(ladder,7u);
         for(int family=0;family<FamilyCount;++family){
             const int level=family==1?5:MaxLevel;
@@ -71,7 +110,7 @@ int main(int argc,char**) {
         invalid=r;invalid.lost=true;assert(!copy.decode(invalid.encode()));
         Stats st;assert(r.passTurn(st)&&!r.spinPending&&r.attacking&&r.passing);
         assert(copy.decode(r.encode())&&!copy.spinPending);
-        std::string old=r.encode();old.erase(old.find_last_of(' '));old.replace(4,2,"21");
+        std::string old=r.encode();for(int n=0;n<3;++n)old.erase(old.find_last_of(' '));old.replace(4,2,"21");
         assert(copy.decode(old)&&!copy.spinPending);
         std::cout<<"PASS paid spin turn persistence, pass commit, invalid flags and v21 migration\n";
     }
@@ -87,7 +126,7 @@ int main(int argc,char**) {
         invalid=r;invalid.contactDamage=-1;assert(!resumed.decode(invalid.encode()));
         invalid=r;invalid.counterResolved=true;assert(!resumed.decode(invalid.encode()));
         r.clearContacts();std::string legacy=r.encode();
-        for(int i=0;i<4;++i)legacy.erase(legacy.find_last_of(' '));
+        for(int i=0;i<6;++i)legacy.erase(legacy.find_last_of(' '));
         legacy.replace(4,2,"20");assert(resumed.decode(legacy)&&resumed.contactShot==-1&&resumed.contactDamage==0&&resumed.contactGuard==0);
     }
     std::cout<<"PASS partial contact budget persistence, single model commit, invalid saves and v20 migration\n";
@@ -110,7 +149,7 @@ int main(int argc,char**) {
         r.lost=false;r.attacking=true;assert(!r.finishSupplies()&&!r.lost);
         r.attacking=false;
         r.refillBattleEnergy();assert(r.battleEnergy==5);
-        std::string v15=r.encode();for(int n=0;n<9;++n)v15.erase(v15.find_last_of(' '));v15.replace(4,2,"15");Run prior;assert(prior.decode(v15)&&prior.battleEnergy==5);
+        std::string v15=r.encode();for(int n=0;n<11;++n)v15.erase(v15.find_last_of(' '));v15.replace(4,2,"15");Run prior;assert(prior.decode(v15)&&prior.battleEnergy==5);
         assert(!r.finishSupplies()&&!r.lost);
         std::string old=v15;old.erase(old.find_last_of(' '));old.replace(4,2,"14");
         Run migrated;assert(migrated.decode(old)&&migrated.battleEnergy==5);

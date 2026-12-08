@@ -216,6 +216,13 @@ bool portraitReviewLobby(){
    MergeRouletteLobbySceneDraw();
    char name[48];std::snprintf(name,sizeof(name),"motif-lobby-%02d",motifReviewStage+1);reviewCapture(name);
    const auto size=portraitHullSize(motifReviewStage);const Box body=portraitCastleBox(layout());
+   if(std::getenv("CS_WHEEL_CONTACT_REVIEW")){
+    const float rearRail=portraitRailGround+(int)portraitRailGauge(portraitCastleZoom(layout()));
+    const bool contacts=std::abs(drawnWheelContact[0]-portraitRailGround)<=1.5f&&std::abs(drawnWheelContact[1]-rearRail)<=1.5f;
+    char row[240];std::snprintf(row,sizeof(row),"CONTACT lobby stage=%d near=%.2f rail=%d far=%.2f farRail=%.2f",motifReviewStage+1,drawnWheelContact[0],portraitRailGround,drawnWheelContact[1],rearRail);reviewTrace(row);
+    reviewTrace(contacts?"PASS opaque lobby wheels contact both rail surfaces":"FAIL opaque lobby wheel contact");
+    ++motifReviewStage;active=true;drawHandle=MD_PLAY;return true;
+   }
    char zoomLine[160];std::snprintf(zoomLine,sizeof(zoomLine),"ZOOM stage=%d height=%d zoom=%.6f hull=%d,%d,%d,%d",motifReviewStage+1,DY,portraitCastleZoom(layout()),body.x,body.y,body.w,body.h);reviewTrace(zoomLine);
 
    const Box gun=castleCannonBox(layout());const float z=portraitCastleZoom(layout());
@@ -275,7 +282,16 @@ bool portraitReviewLobby(){
   if(reviewCapturePending)return true;if(done)return true;
   active=false;drawHandle=MD_LOBBY;MergeRouletteLobbySceneDraw();
   if(phase==0){
-   const int before=GameSfxPlayedCount(),music=curID;option.se=false;PlayMusic(M_BUTTON);EffectSound(M_SWORDHIT);option.se=true;
+   const int before=GameSfxPlayedCount(),music=curID;option.se=false;PlayMusic(M_BUTTON);EffectSound(M_SWORDHIT);
+   const int requested=GameSfxRequestCount();
+   {GameUiSoundScope feedback(true);PlayMusic(M_ERROR);}
+   reviewTrace(GameSfxRequestCount()==requested+1?"PASS denied command emits no extra generic click":"FAIL denied command double sound");
+   const int generic=GameSfxRequestCount();{GameUiSoundScope feedback(true);}
+   reviewTrace(GameSfxRequestCount()==generic+1?"PASS silent immediate command receives one generic click":"FAIL missing generic click");
+   int queued=1;const int deferred=GameSfxRequestCount();{GameUiSoundScope feedback(true,&queued);}
+   reviewTrace(GameSfxRequestCount()==deferred?"PASS deferred command waits for its actual outcome sound":"FAIL premature queued click");
+   reviewTrace(GameSfxPath(M_UI_CONFIRM)=="res/sfx-ui-confirm.ogg"&&GameSfxPath(M_CLOSEWINDOW)=="res/sfx-panel-close.ogg"&&GameSfxPath(M_ERROR)=="res/sfx-ui-denied.ogg"?"PASS confirm back and denied resolve to distinct shared cues":"FAIL UI cue policy");
+   option.se=true;
    reviewTrace(GameSfxPlayedCount()==before&&curID==music?"PASS both effect routes honor mute without changing BGM state":"FAIL effect mute policy");phase=1;
   }else if(phase==1&&GameSfxPath(cue).empty()){phase=++cue<TOTALMUSIC?1:3;
   }else if(phase==1){
@@ -474,6 +490,13 @@ bool portraitReviewStep(const Layout& l){
  }
  if(std::getenv("CS_MOTIF_SERIES_REVIEW")){
   char name[48];std::snprintf(name,sizeof(name),"motif-battle-%02d",run.stage+1);reviewCapture(name);
+  if(std::getenv("CS_WHEEL_CONTACT_REVIEW")){
+   const float rearRail=portraitRailGround+(int)portraitRailGauge(portraitCastleZoom(l));
+   const bool contacts=std::abs(drawnWheelContact[0]-portraitRailGround)<=1.5f&&std::abs(drawnWheelContact[1]-rearRail)<=1.5f;
+   char row[240];std::snprintf(row,sizeof(row),"CONTACT battle stage=%d near=%.2f rail=%d far=%.2f farRail=%.2f",run.stage+1,drawnWheelContact[0],portraitRailGround,drawnWheelContact[1],rearRail);reviewTrace(row);
+   reviewTrace(contacts?"PASS opaque battle wheels contact both rail surfaces":"FAIL opaque battle wheel contact");
+   if(++motifReviewStage==38)reviewTrace("DONE motif series review");return true;
+  }
   const Box hull=portraitCastleBox(l),gun=castleCannonBox(l);const auto size=portraitHullSize(run.stage);
   const bool aspect=std::abs(hull.w*size.h-hull.h*size.w)<=size.h;
   reviewTrace(aspect?"PASS motif battle preserves aspect with intentional viewport cropping":"FAIL motif battle aspect");
@@ -487,7 +510,7 @@ bool portraitReviewStep(const Layout& l){
   reviewTrace(drawnBattleViewportTop==DY?"PASS battlefield continues behind translucent wave header":"FAIL hard header clipping");
   reviewTrace(std::abs(drawnBattleEnergyBounds.x+drawnBattleEnergyBounds.w*.5f-DX*.5f)<2&&drawnEnemyHeartIcon.w==(int)(39*l.scale)&&cmfLoaded[CMF_NPC_HEART]==CMF_NPC_HEART?"PASS centered energy and large demon heart HUD icon":"FAIL revised battle HUD");
   const auto fixed=PortraitGame::battle(DX,DY,run.shape.height,run.shape.width);
-  reviewTrace(portraitRailGround==fixed.ground?"PASS battle rail follows fixed UI layout, never castle height":"FAIL battle rail depends on castle");
+  reviewTrace(portraitRailGround==fixed.ground+PortraitGame::battleRailOffset(DX,portraitRailGauge(portraitCastleZoom(l)))?"PASS battle rail follows fixed UI layout, never castle height":"FAIL battle rail depends on castle");
   if(++motifReviewStage==38)reviewTrace("DONE motif series review");
   return true;
  }

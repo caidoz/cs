@@ -13,13 +13,14 @@ parser.add_argument('--editing',action='store_true',help='Also inspect the live 
 args=parser.parse_args()
 out = root / 'output/nickname' / str(time.time_ns())
 results = []
-for height, sample in ((850, 'mixed'), (1069, 'latin'), (1408, 'thai')):
-    folder = out / str(height)
+for height, sample in ((850, 'mixed'), (1069, 'latin'), (1408, 'thai'), (850, 'max')):
+    folder = out / f'{height}-{sample}'
     folder.mkdir(parents=True)
+    account=folder/'account';account.mkdir()
     env = os.environ.copy()
     env.update(CS_CASTLE_REVIEW_PATH=folder.as_posix() + '/',
                CS_NICKNAME_REVIEW=sample, CS_WINDOW_HEIGHT=str(height),
-               CS_SOCIAL_REVIEW_URL='')
+               CS_SOCIAL_REVIEW_URL='',CS_QA_ACCOUNT_PATH=account.as_posix()+'/')
     if args.editing:env['CS_NICKNAME_REVIEW_EDITING']='1'
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
@@ -73,7 +74,7 @@ for height, sample in ((850, 'mixed'), (1069, 'latin'), (1408, 'thai')):
                     _fields_=[('height',w.LONG),('width',w.LONG),('escape',w.LONG),('orientation',w.LONG),('weight',w.LONG),('italic',w.BYTE),('underline',w.BYTE),('strike',w.BYTE),('charset',w.BYTE),('precision',w.BYTE),('clip',w.BYTE),('quality',w.BYTE),('pitch',w.BYTE),('face',w.WCHAR*32)]
                 actual=LogFont();gdi.GetObjectW.argtypes=[w.HANDLE,ctypes.c_int,w.LPVOID]
                 assert gdi.GetObjectW(font,ctypes.sizeof(actual),ctypes.byref(actual))
-                assert abs(actual.height)>=32,actual.height
+                assert abs(actual.height)==40,actual.height  # Dedicated input role in the 64px edit area.
                 shot=folder/'nickname-editing.png';ImageGrab.grab(window=parent).save(shot)
                 result.update(editing_capture=str(shot),native_font_height=actual.height)
             results.append(result)

@@ -214,6 +214,8 @@ func (s *Store) Login(ctx context.Context, guestKey string) (userID, revision in
 			return 0, 0, ierr
 		}
 
+		s.touchActivity(ctx, id)
+
 		return id, 0, nil
 
 	case err != nil:
@@ -234,6 +236,8 @@ func (s *Store) Login(ctx context.Context, guestKey string) (userID, revision in
 		`UPDATE account SET last_login_at = NOW() WHERE user_id = ?`, userID); err != nil {
 		return 0, 0, err
 	}
+
+	s.touchActivity(ctx, userID)
 
 	// 세이브가 아직 없으면 revision 은 0 이다.
 	err = s.db.QueryRowContext(ctx,

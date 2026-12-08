@@ -17803,26 +17803,6 @@
       "bytes": 813684
     },
     {
-      "source": "asset_library/production/runtime-35271f4701b1d92e7d7f46c78c3f3f7e1ca4abccd1315a6e51cdf08a6a76ee2d.webp",
-      "target": "res/lobby_nav_adventure.png",
-      "original_source": "asset_library/reference/Resources/res/lobby_nav_adventure.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "6f14f8e5c237cdd3be59491b617060e2ca4d40e1b510576331da23de5e1f514e",
-      "original_sha256": "c90df3309cda20253a9118ca708277084520dbccc3473620fb04f6e4523fd4ab",
-      "encoded_sha256": "5f199ca54289140e80e5a86d8fe37666f54743f6b50b962a455b64e769d0d57d",
-      "reason": "Navigation is generated pixel UI; these images are referenced only by boot preload and filter ranges."
-    },
-    {
-      "source": "asset_library/production/runtime-810745818182d61a30536dd5d8ba8f14364edbc50862ac42a47d42e58e8d97da.webp",
-      "target": "res/lobby_nav_castle.png",
-      "original_source": "asset_library/reference/Resources/res/lobby_nav_castle.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "21b3bc3a862aa9b9aedae3fde89a3a930b55fcc919c9ca01210e902ba4945c1f",
-      "original_sha256": "02022407763265c32cfdf7e448c715bbedb18c864223dc37a5403bd6aef3d5f7",
-      "encoded_sha256": "20b32219180ba0b4583018f31e265c69d4b791d99a5b1ffbdb3bf335d39c74a5",
-      "reason": "Navigation is generated pixel UI; these images are referenced only by boot preload and filter ranges."
-    },
-    {
       "source": "asset_library/production/runtime-e4b5b6c9b984920a788df479901d8cd8a3f62cecde2034b6cddd2ed203b4ed9a.webp",
       "target": "res/lobby_nav_dungeon.png",
       "original_source": "asset_library/reference/Resources/res/lobby_nav_dungeon.png",

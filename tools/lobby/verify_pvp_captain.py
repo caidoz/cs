@@ -6,7 +6,9 @@ root=Path(__file__).resolve().parents[2];source=a.source.resolve();assert source
 digest=hashlib.sha256((source/'serverdb.dat').read_bytes()).hexdigest()
 out=root/'output/rail-story'/f'pvp-captain-{a.hero}-{a.height}'/f'run-{time.time_ns()}'
 account=out/'debug-pvp-inspection-account';shutil.copytree(source,account)
+(account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n',encoding='utf-8') # Isolated QA consent fixture.
 env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
+env['CS_SOCIAL_REVIEW_URL']='' # Copied practice account stays local.
 env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_QA_PVP_CAPTAIN=str(a.hero),CS_RAIL_STORY_REVIEW='1',CS_TUTORIAL_REVIEW='1',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(a.height),CS_CASTLE_REVIEW_PATH=out.as_posix()+'/')
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
 with (out/'native.log').open('w') as log:

@@ -115,4 +115,22 @@ def rows():
  for percent in ['%','%%']:
   key='HP |i%d'+percent+'|b 회복!'
   values[key]=[key]+['HP |i%d'+percent+'|b '+word for word in ['restored!','回復！','恢复！','恢復！','recuperados!','recuperados!','récupérés !','wiederhergestellt!','ฟื้นฟู!','dipulihkan!','được hồi phục!']]
+ from authored_early import rows as early_rows
+ values.update(early_rows())
+ from authored_growth_journey import rows as journey_rows
+ values.update(journey_rows())
+ from authored_async_siege import rows as async_siege_rows
+ values.update(async_siege_rows())
+ from authored_store_review import rows as store_review_rows
+ values.update(store_review_rows())
+ from authored_nickname import DATA as nickname_data
+ values.update({row[0]:row for row in (line.split('|') for line in nickname_data.splitlines())})
+ # Store quantities are product names, not a new translation of the currency.
+ store_names={r[0]:r[1:] for r in (line.split('\t') for line in (Path(__file__).resolve().parents[2]/'content/locales/game.tsv').read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))}
+ for old,new in [('220','240'),('600','750'),('2,500','3,500'),('6,500','10,000'),('14,000','25,000')]:
+  source='다이아 '+old
+  values['다이아 '+new]=[text.replace(old,new).replace(old.replace(',',''),new.replace(',','')) for text in store_names.get(source,store_names.get('다이아 '+new,[]))]
+ values['다이아가 부족합니다']=['다이아가 부족합니다']+values['다이아가 부족합니다.'][1:]
+ from authored_grid_catalog import rows as grid_catalog_rows
+ values.update(grid_catalog_rows())
  return values

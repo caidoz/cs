@@ -125,6 +125,9 @@ func main() {
 	if names := st.Schema().Tables["account_nickname"]; names == nil || !names.Has("name_key") || st.Schema().Version < 13 {
 		log.Fatal("nickname schema is missing; apply migrations/013_nickname.sql before starting the server")
 	}
+	if st.Schema().Tables["player_report"] == nil || st.Schema().Tables["player_block"] == nil {
+		log.Fatal("player safety schema is missing; apply migrations/017_player_safety.sql before starting the server")
+	}
 
 	log.Printf("스키마 %d, 표 %d개를 읽었다", st.Schema().Version, len(st.Schema().Tables))
 
@@ -142,11 +145,45 @@ func main() {
 		log.Printf("탈퇴 예약 %d개를 지웠다", n)
 		return
 	}
+	// Deletion must finish even when a separate system timer was not installed.
+	// Only previously requested, expired grace periods qualify for this worker.
+	purgeCtx, purgeCancel := context.WithCancel(context.Background())
+	defer purgeCancel()
+	go func() {
+		ticker := time.NewTicker(15 * time.Minute)
+		defer ticker.Stop()
+		for {
+			job, cancelJob := context.WithTimeout(purgeCtx, 30*time.Second)
+			n, err := st.PurgeDeleted(job)
+			cancelJob()
+			if err != nil {
+				log.Printf("account purge failed: %v", err)
+			} else if n > 0 {
+				log.Printf("account purge completed: %d", n)
+			}
+			select {
+			case <-purgeCtx.Done():
+				return
+			case <-ticker.C:
+			}
+		}
+	}()
 
-	// Receipt verification is not configured; keep pending receipts retryable.
-	log.Printf("스토어 영수증 검증 미설정: 신규 결제 지급은 중단된다")
+	// 서비스 계정이 설정돼 있으면 Google Play 영수증을 검증한다. 없으면 지급을 중단하고
+	// 재시도 가능한 오류를 돌려준다(클라이언트의 대기 장부가 보존된다).
+	verifier, verifying, err := verifierFromEnv()
 
-	s := &server{store: st, verifier: verifierUnavailable{}}
+	if err != nil {
+		log.Fatalf("영수증 검증기 설정이 잘못됐다: %v", err)
+	}
+
+	if verifying {
+		log.Printf("Google Play 영수증 검증 켜짐")
+	} else {
+		log.Printf("스토어 영수증 검증 미설정: 신규 결제 지급은 중단된다")
+	}
+
+	s := &server{store: st, verifier: verifier}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/healthz", s.handleHealth)
@@ -157,8 +194,11 @@ func main() {
 	mux.HandleFunc("/v1/consent", s.handleConsent)
 	mux.HandleFunc("/v1/account", s.handleAccount)
 	mux.HandleFunc("/v1/purchase", s.handlePurchase)
+	mux.HandleFunc("/admin/kpi", s.handleKPI)
+	mux.HandleFunc("/admin/kpi.json", s.handleKPIJSON)
 	mux.HandleFunc("/v1/mail", s.handleMail)
 	mux.HandleFunc("/v1/nickname", s.handleNickname)
+	mux.HandleFunc("/v1/async-siege", s.handleAsyncSiege)
 	mux.HandleFunc("/v1/status", s.handleStatus)
 	mux.HandleFunc("/v1/auth/providers", s.handleSocialProviders)
 	mux.HandleFunc("/v1/auth/start", s.handleSocialStart)
@@ -450,6 +490,17 @@ func (s *server) handleAccount(w http.ResponseWriter, r *http.Request) {
 	}
 
 	switch r.Method {
+	case http.MethodGet:
+		when, err := s.store.PendingDelete(r.Context(), userID)
+		if err != nil {
+			writeText(w, http.StatusServiceUnavailable, "account status unavailable\n")
+			return
+		}
+		d := &Dump{Schema: s.store.Schema().Version, User: userID, Now: gameNow()}
+		if !when.IsZero() {
+			d.DeleteAt = when.Unix() - GameEpoch
+		}
+		writeText(w, http.StatusOK, d.BuildMeta())
 	case http.MethodDelete:
 		when, err := s.store.RequestDelete(r.Context(), userID)
 
@@ -629,6 +680,21 @@ func (s *server) auth(w http.ResponseWriter, r *http.Request) (int64, bool) {
 
 		if err != nil {
 			writeText(w, http.StatusUnauthorized, "토큰이 만료됐거나 아니다\n")
+			return 0, false
+		}
+		// A signature alone cannot keep a deleted or banned account alive.
+		var banned bool
+		err = s.store.db.QueryRowContext(r.Context(), `SELECT COALESCE(banned_until>NOW(),0) FROM account WHERE user_id=?`, userID).Scan(&banned)
+		if errors.Is(err, sql.ErrNoRows) {
+			writeText(w, http.StatusUnauthorized, "account no longer exists\n")
+			return 0, false
+		}
+		if err != nil {
+			writeText(w, http.StatusServiceUnavailable, "account status unavailable\n")
+			return 0, false
+		}
+		if banned {
+			writeText(w, http.StatusForbidden, "account restricted\n")
 			return 0, false
 		}
 

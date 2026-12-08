@@ -29,6 +29,7 @@ bool CastleCompletionNativeReview(const char* path){
   CastleCompletionScene::age=-1;return true;
  }
  const float t=CastleCompletionScene::age;
+ if(t>=15.1f&&scenario==0){static bool checked=false;if(!checked){checked=true;trace(CastleCompletionScene::celebrationSounds==31?"PASS expansion fireworks at reveal 12s and cheer 12.12s dispatched once":"FAIL expansion celebration sound timing");}}
  if(scenario==0&&getenv("CS_CURTAIN_MOTION_REVIEW")){
   static float next=0;static int motionShot=0;
   if(next>2.21f&&next<12)next=12;

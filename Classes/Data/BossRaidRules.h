@@ -9,7 +9,11 @@ namespace BossRaidRules {
 
 enum { PeriodDays = 3 };
 //시험: 주기와 상관없이 언제든 들어간다. 정식 운영에서는 false 로 두고 입장 기록을 저장해야 한다.
+#if defined(NDEBUG) && !defined(_DEBUG)
+constexpr bool TestAlwaysOpen = false;
+#else
 constexpr bool TestAlwaysOpen = true;
+#endif
 //epochDay = 1970-01-01 부터 센 날. 0 이면 오늘 온다.
 inline int daysLeft(long long epochDay) { return (int)((PeriodDays - epochDay % PeriodDays) % PeriodDays); }
 inline bool open(long long epochDay) { return TestAlwaysOpen || daysLeft(epochDay) == 0; }

@@ -13,7 +13,9 @@ case "${1:---device}" in
 esac
 cd "$root"
 python3 tools/ios/prepare_engine.py --write
+python3 tools/store/apply_apple_tls_fix.py
 python3 tools/ios/project_audit.py
+python3 tools/ios/webview_audit.py
 if [ "$sdk" = iphonesimulator ] && [ "$(uname -m)" = arm64 ]; then
     python3 tools/ios/library_audit.py --require-arm64-simulator
 fi

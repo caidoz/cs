@@ -1,4 +1,5 @@
-﻿// Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
+#ifdef GAMEDEBUG
+// Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
 #include "Data/InventoryCannonSprites.h"
 #include "GoldAmountFormat.h"
 #include "Config/ShopConfig.h"
@@ -32,6 +33,7 @@ static void CastleReviewClick(int command) {
 #include "RailDayReview.inc"
 bool RailStoryNativeReview(const char* path);
 bool CastleCompletionNativeReview(const char* path);
+bool GrowthJourneyNativeReview(const char* path);
 bool LobbyTimedCompletionNativeReview(const char* path);
 bool CastleFacilityCompletionNativeReview(const char* path);
 bool CastleDamageNativeReview(const char* path);
@@ -44,9 +46,13 @@ bool MergeRouletteLiveOpsReview(const char*);
 #include "GachaChestSizeReview.inc"
 static void CastleMenuReviewStep()
 {
+    if(getenv("CS_QA_CASTLE_EFFECTS"))return;
+    if(getenv("CS_QA_ACCOUNT_DELETE")||getenv("CS_QA_LIVEOPS_READONLY"))return;
+    if(getenv("CS_ASYNC_SIEGE_REVIEW"))return;
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(GrowthJourneyNativeReview(path))return;
     if(LobbyTimedCompletionNativeReview(path))return;
     if(CastleDamageNativeReview(path))return;
     if(CastleFacilityCompletionNativeReview(path))return;
@@ -2309,3 +2315,8 @@ static void CastleMenuReviewStep()
         if (log) { fprintf(log,"%s %s\n",ok?"PASS":"FAIL",file.c_str()); fclose(log); }
     },std::string(path)+shot);
 }
+
+#else
+static void CastleReviewTrace(const char*){}
+static void CastleMenuReviewStep(){}
+#endif

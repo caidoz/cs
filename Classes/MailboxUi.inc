@@ -78,8 +78,8 @@ bool touch(int phase,int id,float x,float y){
   if(command==Retry){retryStatus();return true;}
   if(maintenance())return true;
   if(command==Open){scroll=0;open();}
-  else if(command==Close&&!claimPending()){opened=false;selected=-1;}
-  else if(!working){if(command==Refresh)refresh();else if(command==Back){selected=-1;scroll=0;}else if(command==Claim)claim(selected);else if(command>=Row){read(command-Row);scroll=0;}}
+  else if(command==Close&&!claimPending()){opened=false;selected=-1;PlayMusic(M_CLOSEWINDOW);}
+  else if(!working){if(command==Refresh){refresh();PlayMusic(M_SELECT);}else if(command==Back){selected=-1;scroll=0;PlayMusic(M_CLOSEWINDOW);}else if(command==Claim)claim(selected);else if(command>=Row){read(command-Row);scroll=0;PlayMusic(M_SELECT);}}
   return true;
  }
  return isModal;

@@ -1,4 +1,5 @@
 ﻿// Equipment view uses the existing inventory IDs and detail/equip handlers.
+#include "HeroFragmentPacing.h"
 namespace EquipmentV2 {
 static int heroOffset=0;static long long storyFocusId=0;
 static int guideHero=-1;
@@ -70,13 +71,14 @@ static void HeroGuide(){
  FittedTextStrSolid((u8"히어로 조각  "+amount).c_str(),DX/2,r.top-86*s,r.w-64*s,36*s,.8f*s,CENTER);
  FittedTextStrSolid(u8"100개를 모으면 자동으로 합류합니다",DX/2,r.top-135*s,r.w-64*s,30*s,.6f*s,CENTER);
  const char* names[]={u8"매일 무료 상자",u8"월간 출석",u8"일반 지역 완주"};
- const char* details[]={u8"매일 1회 · 조각 2개",u8"7·14·21·28일 5개 / 마지막 날은 10개",u8"15전투와 마지막 보스 클리어 · 3개"};
+ char daily[160],regional[240];std::snprintf(daily,sizeof(daily),u8"매일 1회 · 조각 %d개",HeroFragmentPacing::dailyChest(guideHero));std::snprintf(regional,sizeof(regional),u8"15전투와 마지막 보스 클리어 · %d개 · 하루 3회",HeroFragmentPacing::regionClear(guideHero));
+ const char* details[]={daily,u8"7·14·21·28일 5개 / 마지막 날은 10개",regional};
  for(int i=0;i<3;++i){const int top=r.top-(200+i*104)*s;
   DrawRenewalPanel(r.x+24*s,top,r.w-48*s,88*s,0x14232D,0x53636D);
   FittedTextStrSolid(names[i],DX/2,top-12*s,r.w-80*s,28*s,.72f*s,CENTER);
   FittedTextStrSolid(details[i],DX/2,top-48*s,r.w-80*s,24*s,.51f*s,CENTER);
  }
- FittedTextStrSolid(u8"미해금 히어로 중 조각이 적은 쪽부터 지급",DX/2,r.top-r.h+88*s,r.w-64*s,30*s,.48f*s,CENTER);
+ FittedTextStrSolid(u8"거너 합류 후 부메랑헌터 조각 지급",DX/2,r.top-r.h+88*s,r.w-64*s,30*s,.48f*s,CENTER);
  UiAction::Button x;x.surface=UiAction::PopupClose;x.command=HeroGuideClose;DrawUiActionButton(close.x,close.top,close.w,close.h,x);gTouchRectLocked=true;
 }
 }

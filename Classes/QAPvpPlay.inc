@@ -4,15 +4,34 @@ static bool pvpPlayTour(){
  static int spins=0,attacks=0,cannons=0,merges=0,discards=0,foeTurns=0;static std::string assets;
  static int waitingAction=-1,spinsBefore=0;
  static long long previousOwn=-1,previousEnemy=-1;static int stagnant=0;
+ static bool forecastPending=false;static long long forecastHp=0,forecastDamage=0;
+ static int forecastKind=-1,forecastTurn=0;static std::string forecastRun,forecastStats,forecastFoeRun,forecastFoeStats;
  static bool entryProbeStarted=false,entryProbeDone=false;
  static SiegeOpponent::Mind playerMind;
  const bool tactical=getenv("CS_QA_PVP_POLICY")&&std::string(getenv("CS_QA_PVP_POLICY"))=="tactical";
+ if(forecastPending&&active&&siegeActive&&(Siege::swapped||!run.attacking)){
+  const long long actual=forecastHp-Siege::sideHp(false);
+  char line[260];snprintf(line,sizeof(line),"OBS exact PVP action match=%d turn=%d kind=%d target_before=%lld predicted=%lld actual=%lld remaining=%lld swapped=%d",match,forecastTurn,forecastKind,forecastHp,forecastDamage,actual,Siege::sideHp(false),Siege::swapped);trace(line);
+  forecastPending=false;
+  if(actual!=forecastDamage){
+   trace((std::string("OBS PVP forecast original run ")+forecastRun).c_str());
+   trace((std::string("OBS PVP forecast settled run ")+(Siege::swapped?Siege::foe:run).encode()).c_str());
+   std::ofstream profile(std::string(directory)+"forecast-public-profile.txt");
+   profile<<forecastRun<<'\n'<<forecastStats<<'\n'<<forecastFoeRun<<'\n'<<forecastFoeStats<<'\n';profile.close();
+   capture("qa-pvp-forecast-mismatch");trace("FAIL actual PVP action damage differs from its exact public-board forecast");return true;
+  }
+  trace("PASS actual PVP action HP matches the exact public-board forecast");
+ }
  static std::set<int> shown;static auto began=std::chrono::steady_clock::now();
  const auto withoutEnergy=[](){auto v=QAAccountSnapshot();size_t a=v.find(',');a=v.find(',',a+1);const auto b=v.find(',',a+1);v.replace(a+1,b-a-1,"natural-energy");return v;};
  if(stepVisibleDrag())return false;if(hold-->0)return false;hold=10;
  if(phase==0){
   const char* path=getenv("CS_QA_ACCOUNT_PATH");if(!path||std::string(path).find("debug-pvp-play-account")==std::string::npos){trace("FAIL real PVP requires isolated named account");return true;}
   if(robin.railStory!=18){trace("FAIL real PVP account must finish opening");return true;}
+  if(getenv("CS_ASYNC_SIEGE_REVIEW")&&SavedSiege::active&&siegeActive&&active){
+   playerMind.begin(1009u);assets=withoutEnergy();began=std::chrono::steady_clock::now();phase=2;
+   trace("PASS actual authenticated saved defense enters native siege; practice generator is replaced");return false;
+  }
   GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;phase=1;return false;
  }
  if(phase==1){
@@ -20,7 +39,7 @@ static bool pvpPlayTour(){
   if(CastleConstructionBusy())return false;
   if(HeroUnlockPresentation::open()){if(HeroUnlockPresentation::age>=80)tap(HeroUnlockPresentation::Confirm);return false;}
   if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}
-  if(resumePromptOpen){tapBox(resumeChoiceBox(0));return false;}
+  if(resumePromptOpen){trace("OBS PVP preparation explicitly declines the earlier normal battle through Core");tapBox(resumeChoiceBox(0));return false;}
   if(getenv("CS_QA_PVP_ENTRY_PROBE")&&!entryProbeDone){
    if(entryProbeStarted)return false;entryProbeStarted=true;
    Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
@@ -126,7 +145,7 @@ static bool pvpPlayTour(){
    if(waitingAction==0){++spins;++consecutiveGrowth;}else{if(waitingAction==2)++cannons;else ++attacks;consecutiveGrowth=0;}waitingAction=-1;
   }
   if(!shown.count(0)&&!Siege::swapped){
-   if(Siege::turnNo!=1||run.battleEnergy!=5||run.lives!=run.maxLives||run.enemyHp!=run.enemyMax||hero.type!=ROBIN||siegeHullStage!=robin.castle||siegeDrawingOwnCastle){trace("FAIL consecutive PVP entry has stale captain castle turn energy or HP");return true;}
+   if(Siege::turnNo!=1||run.battleEnergy!=5||run.lives!=run.maxLives||run.enemyHp!=run.enemyMax||hero.type!=ROBIN||siegeHullStage!=(SavedSiege::active?Siege::castle:robin.castle)||siegeDrawingOwnCastle){trace("FAIL consecutive PVP entry has stale captain castle turn energy or HP");return true;}
    trace("PASS consecutive PVP entry starts clean");
    char quote[200];snprintf(quote,sizeof(quote),"OBS PVP opening castle=%d pool=%lld cannon=%lld opponent_cannon=%lld weapon=%lld",robin.castle,Siege::sideHp(false),Siege::playerCannonDamage,Siege::foeCannonDamage,stats.weapon);trace(quote);
    if(getenv("CS_QA_PVP_LOSS_PROBE")){
@@ -136,9 +155,24 @@ static bool pvpPlayTour(){
    shown.insert(0);capture(("qa-real-pvp-start-"+std::to_string(match)).c_str());return false;
   }
   if(Siege::resultShown()){
+   if(const char* hold=getenv("CS_QA_PVP_RESULT_HOLD_SECONDS")){
+    static int heldMatch=-1,reported=-1;static std::chrono::steady_clock::time_point heldAt;static std::string heldRun;
+    const int seconds=std::max(0,std::min(600,atoi(hold)));
+    if(heldMatch!=match){heldMatch=match;reported=-1;heldAt=std::chrono::steady_clock::now();heldRun=run.encode();}
+    const int elapsed=(int)std::chrono::duration<double>(std::chrono::steady_clock::now()-heldAt).count();
+    if(run.encode()!=heldRun||withoutEnergy()!=assets){trace("FAIL idle PVP result changes settled combat or owned assets");return true;}
+    if(elapsed<seconds){if(elapsed/10!=reported){reported=elapsed/10;char line[220];snprintf(line,sizeof(line),"OBS idle PVP result seconds=%d target=%d lost=%d timer=%d game_frame=%d render_frame=%u",elapsed,seconds,run.lost,Siege::timer,frame,cocos2d::Director::getInstance()->getTotalFrames());trace(line);}return false;}
+    trace("PASS idle PVP result preserves settled combat and owned assets");
+   }
    const bool win=Siege::phase==2;
    char out[280];snprintf(out,sizeof(out),"OBS actual PVP match=%d castle=%d win=%d turns=%d player_spins=%d attacks=%d cannon=%d merges=%d discards=%d seconds=%.1f remaining_hp=%lld",match,robin.castle,win,Siege::turnNo,spins,attacks,cannons,merges,discards,std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count(),Siege::sideHp(true));trace(out);
    trace(withoutEnergy()==assets?"PASS real PVP outcome preserves owned assets without practice rewards":"FAIL real PVP changes owned assets");capture(("qa-real-pvp-result-"+std::to_string(match)).c_str());phase=3;return false;
+  }
+  if(getenv("CS_QA_PVP_CHECKPOINT_ENTRY")&&shown.count(0)&&!Siege::swapped&&Siege::phase==0&&!entering()&&!introActive()&&!spinFlying()&&!deckArriving()){
+   MergeRouletteSuspend();NetSuspend();
+   {std::ofstream expected(std::string(directory)+"pvp-suspended-account.txt");expected<<QAAccountSnapshot()<<'\n';}
+   trace("PASS practice entry calls production suspend without spending an action");
+   trace("PASS real PVP play tour");return true;
   }
   if(Siege::swapped){
    if(Siege::step==Siege::Attacking&&action.index>=0){int key=Siege::selectedAction==ChoiceCannon?3:2;if(shown.insert(key).second){capture(("qa-real-pvp-foe-"+std::to_string(key)+"-"+std::to_string(match)).c_str());return false;}}
@@ -179,14 +213,26 @@ static bool pvpPlayTour(){
    bool fits=false;for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x){auto b=run.tray[0];b.x=x;b.y=y;fits|=run.fits(b);}
    if(fits)tapBox(slotWindow(l.slot,0));else{queueVisibleDrag(slotWindow(l.slot,0),rouletteTrash(l));++discards;}return false;
   }
+  if(tactical&&playerMind.consecutiveGrowth<2){const int replace=SiegeOpponent::makeRoomForGrowth(run,stats,cannonShell(),Siege::foe.preview(Siege::foeStats));if(replace>=0){const int energy=run.battleEnergy,before=(int)run.board.size();queueVisibleDrag(visibleCell(replace,l),rouletteTrash(l),[energy,before](){if(run.battleEnergy==energy&&(int)run.board.size()==before-1){++discards;trace("PASS actual Core tactical rebuild discards one defensive card without action energy or inventory cost");}else trace("FAIL tactical rebuild discard did not preserve its free-action contract");});return false;}}
   const auto hit=SiegeOpponent::forecast(run,stats,cannonShell(),false);
   const auto shell=SiegeOpponent::forecast(run,stats,cannonShell(),true);
   bool useCannon=layout().cannon.w>0&&shell.legal&&!hit.lethal&&(shell.lethal||!hit.legal||shell.health+shell.shield/2>hit.health+hit.shield/2);
   bool grow=!hit.lethal&&!shell.lethal&&run.canSpin()&&run.freeCells()>=3&&consecutiveGrowth<2&&(run.board.size()<6||std::max(hit.health,shell.health)*5<run.enemyHp);
-  if(tactical){const auto decision=SiegeOpponent::decide(run,stats,cannonShell(),Siege::foe.preview(Siege::foeStats),playerMind);grow=decision.action==SiegeOpponent::Grow;useCannon=decision.action==SiegeOpponent::Cannon;}
+  if(tactical){const auto decision=SiegeOpponent::decide(run,stats,cannonShell(),Siege::foe.preview(Siege::foeStats),playerMind);grow=decision.action==SiegeOpponent::Grow;useCannon=decision.action==SiegeOpponent::Cannon;if(std::string(decision.reason)=="grow-past-chip-damage")trace("OBS actual tactical Core player invests past tiny HP chips instead of repeating weak attacks");}
+  if(!grow&&getenv("CS_QA_PVP_FORECAST_AUDIT")){
+   forecastHp=run.enemyHp;forecastDamage=useCannon?shell.health:hit.health;
+   forecastKind=useCannon?2:1;forecastTurn=Siege::turnNo;forecastRun=run.encode();
+   const auto values=[](const Stats& st){std::ostringstream out;out<<st.realVitals<<' '<<st.heroHealth<<' '<<st.heroArmor<<' '<<st.weapon<<' '<<st.partyAttack[0]<<' '<<st.partyAttack[1];for(const auto& row:st.armor)for(const auto value:row)out<<' '<<value;for(const auto& crew:st.crew)out<<' '<<crew.power<<' '<<(int)crew.trait<<' '<<crew.summon;return out.str();};
+   forecastStats=values(stats);forecastFoeRun=Siege::foe.encode();forecastFoeStats=values(Siege::foeStats);
+   char quote[220];snprintf(quote,sizeof(quote),"OBS PVP audit quote turn=%d down=%d party=%lld,%lld preview=%lld",forecastTurn,run.heroDown(),stats.partyAttack[0],stats.partyAttack[1],run.preview(stats));trace(quote);
+  }
   if(grow){spinsBefore=run.spins;waitingAction=0;tapBox(l.spin);}
   else if(useCannon){waitingAction=2;tapBox(l.cannon);}
   else{if(run.board.empty()){trace("FAIL real PVP player has no legal formation attack");return true;}waitingAction=1;tapBox(l.attack);}
+  if(!grow&&getenv("CS_QA_PVP_FORECAST_AUDIT")&&run.attacking){
+   forecastPending=true;
+   for(const auto& shot:run.shots){const int skill=actionSkill(shot.block);char line[220];snprintf(line,sizeof(line),"OBS PVP audit queued family=%d level=%d crew=%d damage=%lld skill=%d kind=%d",shot.block.family,shot.block.level,shot.block.crew,shot.damage,skill,skill>=0?SkillKind(skill):-1);trace(line);}
+  }
   return false;
  }
  if(phase==3){tapBox(Siege::resultButton());phase=4;return false;}

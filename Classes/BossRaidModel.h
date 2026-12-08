@@ -64,6 +64,7 @@ struct State {
     std::vector<Hero> party;
     float partyRun = .55f;             //히어로가 뛰는 속도(자리/초)
     float partyLimit = .62f;           //이보다 멀리는 나가지 않는다(증원이 나타나는 곳에 뛰어들지 않는다)
+    float partySpacing = 0;           // Runtime viewport spacing; re-derived on load, never serialized.
     float bossHalf = .18f;             //보스 자리(x)에서 앞면까지. 화면이 그림에 맞춰 알려 준다.
     float spawnGap = 0;                //0 보다 크면 정해진 3파 대신 이 간격으로 하나씩 계속 온다
     //0 보다 크면 한 판은 보스 하나 + 졸병 minionTotal 의 한 웨이브다. 모두 잡아야 이긴다.
@@ -300,7 +301,9 @@ struct State {
                 Shot s; s.id = nextShot++; s.source = CannonSource; s.target = target->id; s.damage = std::max(1LL,cannonDamage*cannonPercent/100); s.flight = cannonFlight;
                 shots.push_back(s);
                 events.push_back({ CannonFire, CannonSource, target->id, cannonDamage });
-                cannonTimer += cannonEvery;
+                // Reload starts after flight and the final impact presentation, not
+                // at launch. The next launch has no additional charge delay.
+                cannonTimer += cannonFlight + 14.f/60.f + cannonEvery;
             } else cannonTimer = 0;
         }
         for (auto& shot : shots) {
@@ -349,6 +352,10 @@ private:
         h.running = false;
         if (h.hp <= 0) { h.busy = 0; return; }
         if (h.timer > 0) h.timer -= dt;
+        const float formationLimit=index>0&&partySpacing>0?party[0].x-partySpacing*index:partyLimit;
+        if(index>0&&partySpacing>0&&h.x>formationLimit){
+            h.x=std::max(formationLimit,h.x-partyRun*dt);h.running=true;
+        }
         if (h.busy > 0) { h.busy -= dt; return; }
         const Enemy* target = nullptr; float best = 1e9f, at = 0;
         for (const auto& e : enemies) {
@@ -366,7 +373,7 @@ private:
         }
         h.facing = at >= h.x ? 1 : -1;
         //보스의 몸속으로는 들어가지 않는다. 걸어 들어온 보스에게 밀리면 물러선다.
-        float limit = partyLimit;
+        float limit = std::min(partyLimit,formationLimit);
         //멀리 치는 사람은 보스에게서 더 떨어져 선다. 앞에서부터 검사 · 부메랑 · 거너다.
         for (const auto& e : enemies) if (e.boss && e.hp > 0) limit = std::min(limit, std::max(.02f, e.x - bossHalf - std::max(.04f, h.reach * .6f)));
         if (h.x > limit + .01f) { h.x = std::max(limit, h.x - step); h.facing = 1; h.running = true; return; }

@@ -65,7 +65,7 @@ inline bool touch(float x,float y,int phase=0,int id=0){
   previousY=y;
  }else if(pointer==id&&(phase==2||phase==3)){
   pointer=-1;
-  if(phase==2&&!dragged&&buttonDown&&onButton){PlayMusic(M_BUTTON);if(ready())closeNow();else finishReveal();}
+  if(phase==2&&!dragged&&buttonDown&&onButton){PlayMusic(ready()?M_UI_CONFIRM:M_BUTTON);if(ready())closeNow();else finishReveal();}
  }
  return true;
 }

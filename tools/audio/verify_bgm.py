@@ -52,6 +52,8 @@ def main():
     trace=output/'phases.log';trace.write_text('')
     env=dict(os.environ,CS_BGM_REVIEW='1',CS_SFX_REVIEW='1',CS_CASTLE_REVIEW_PATH=output.as_posix()+'/',
              CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT='850')
+    account=output/('account-'+str(time.time_ns()));account.mkdir()
+    env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
     startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
     with (output/'native.log').open('w') as log:
         process=subprocess.Popen([str(ROOT/'proj.win32/Debug.win32'/args.exe)],cwd=ROOT/'Resources',

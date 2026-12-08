@@ -281,6 +281,34 @@ void rerollOffers(){
     if(!shop.reroll(state)){message=u8"코인이 모자랍니다.";messageTime=1.2f;PlayMusic(M_ERROR);return;}
     PlayMusic(M_ROULETTEUP);reelAge=0;writeSave();
 }
+// Only the three visible settled offers and the current party are considered.
+int autoChoice(){
+    int best=-1;double bestValue=-1;
+    for(int i=0;i<3;++i){
+        if(!landed(i)||!shop.canBuy(i))continue;
+        const auto& item=shop.offers[i];double value=0;
+        if(item.kind==BossShop::Ally){
+            const auto fighter=shop.fighter(item);value=fighter.damage/std::max(.1,(double)fighter.interval);
+            if(shop.full()){const int old=shop.weakest();if(old>=0){const auto prior=shop.fighter(shop.team[old]);value-=prior.damage/std::max(.1,(double)prior.interval);}}
+            value=std::max(.01,value)/std::max(1.,shop.heroDps());
+        }else{
+            const int part=BossShop::partOf(item.slot),who=BossShop::wearer(item.slot);
+            const bool fallen=who>=0&&who<(int)state.party.size()&&state.party[who].hp<=0;
+            const bool danger=state.castle<state.castleMax*.35;
+            const int stars=item.star-shop.gearStar(item.slot);
+            value=stars*(part==BossShop::Armor&&fallen?4.:part==BossShop::Helm||part==BossShop::Pants?(danger?1.2:.30):part==BossShop::Neck?.65:part==BossShop::Ring||part==BossShop::Boots?.50:part==BossShop::Weapon||part==BossShop::Gloves?.45:.25);
+        }
+        value/=std::max(1LL,shop.price(item));
+        if(value>bestValue){bestValue=value;best=i;}
+    }
+    return best;
+}
+bool autoShouldReroll(){
+    for(const auto& item:shop.offers)if(item.valid()&&shop.eligible(item))return false; // Save for an unaffordable upgrade.
+    long long cheapest=0;
+    for(const auto& item:shop.pool)if(shop.eligible(item)){const auto cost=shop.price(item);if(!cheapest||cost<cheapest)cheapest=cost;}
+    return cheapest>0&&shop.coins>=shop.rerollCost()+cheapest;
+}
 //전투 시간에 맞춰 톱니를 돌리고, 릴이 설 때마다 소리를 낸다.
 void advanceReels(float step){
     advanceCoins(step);

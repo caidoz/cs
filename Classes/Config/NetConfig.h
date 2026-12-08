@@ -60,7 +60,7 @@
 
 //로그인 선택 화면 확인용. 1이면 이미 약관에 동의하고 게스트 키가 있어도
 //부팅할 때 로그인 선택 화면을 매번 띄운다. 출시 전에는 0으로 되돌린다.
-#define NET_FORCE_LOGIN_CHOICE_TEST 1
+#define NET_FORCE_LOGIN_CHOICE_TEST 0
 
 //소셜 로그인은 서버의 실제 활성 설정을 조회한다. 시험용 게스트 대체는 없다.
 //NET_SERVER_URL이 비어 있을 때만 게스트가 로컬 저장 모드를 사용한다.

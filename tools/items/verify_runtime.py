@@ -19,6 +19,7 @@ def run(height, flags, folder, done, captures):
     for key in list(env):
         if key.startswith('CS_') and ('REVIEW' in key or key.endswith('_TRACE')):
             env.pop(key)
+    env['CS_SOCIAL_REVIEW_URL']='' # Set after clearing inherited review flags.
     env.update(CS_MERGE_REVIEW='1', CS_MERGE_REVIEW_HEIGHT=str(height),
                CS_MERGE_REVIEW_PATH=dest.as_posix() + '/', **flags)
     startup = subprocess.STARTUPINFO()

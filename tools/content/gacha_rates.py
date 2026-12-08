@@ -734,4 +734,9 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    # Historical readers remain for archived reports; never publish that old
+    # reward-box distribution as the current paid shop's disclosure.
+    import runpy
+    if len(sys.argv)!=2:
+        sys.exit('Use: python tools/content/gacha_rates.py output/store-review/<native-run>/odds.json')
+    runpy.run_path(os.path.join(ROOT,'tools','store','generate_current_rates.py'),run_name='__main__')

@@ -1,6 +1,7 @@
 // Enter, suspend and resume through Core callbacks; no ownership or raid grants.
 static bool raidPartyTour(){
  static int phase=0,hold=0,mask=1,fragmentsBefore[2]={};static float savedTime=0;static long long proofBefore=0;static bool rewardSeen=false;static std::string legacyOwned;
+ static int autoWait=0,autoPurchases=0,autoRerolls=0;
  if(hold>0){--hold;return false;}hold=12;
  const bool legacy=getenv("CS_QA_RAID_LEGACY")!=nullptr;
  const auto ownedSnapshot=[](){auto v=QAAccountSnapshot();size_t a=v.find(',');a=v.find(',',a+1);const auto b=v.find(',',a+1);v.replace(a+1,b-a-1,"natural-energy");return v;};
@@ -19,9 +20,9 @@ static bool raidPartyTour(){
   if(!BossRaidScene::open)return false;
   bool ok=shop.heroMask==mask&&state.party.size()==3;
   for(int h=0;h<3&&ok;++h){const auto& member=state.party[h];
-   ok=(mask&(1<<h))?(member.hp>0&&std::abs((member.home-state.party[0].home)*lane+64*h*scale())<.1f):(member.hp==0&&member.hpMax==0);
+   ok=(mask&(1<<h))?(member.hp>0&&std::abs((member.home-state.party[0].home)*lane+96*h*scale())<.1f):(member.hp==0&&member.hpMax==0);
   }
-  trace(ok?(legacy?"PASS legacy raid retains three saved battle heroes":"PASS actual raid uses owned heroes only and 64/128 logical formation"):"FAIL actual raid ownership or formation");
+  trace(ok?(legacy?"PASS legacy raid retains three saved battle heroes":"PASS actual raid uses owned heroes only and 96/192 logical formation"):"FAIL actual raid ownership or formation");
   char out[100];snprintf(out,sizeof(out),"OBS actual raid hero_mask=%d castle=%d region=%d",shop.heroMask,castle,state.waveRegion);trace(out);
   capture(mask==1?"qa-raid-starter-party":"qa-raid-unlocked-party");phase=2;return false;
  }
@@ -34,6 +35,12 @@ static bool raidPartyTour(){
  }
  if(phase==2){
   if(guide.running()){const auto& b=guide.skip;if(b[2]>0)tapBox({b[0],b[1],b[2],b[3]});return false;}
+  if(getenv("CS_QA_RAID_SPACING")){phase=26;return false;}
+  if(getenv("CS_QA_RAID_AUTO")){
+   trace(!autoMode?"PASS raid auto defaults off":"FAIL raid auto default");
+   tapBox(autoBox());trace(autoMode?"PASS Core release enables raid auto":"FAIL raid auto on input");phase=20;return false;
+  }
+  if(getenv("CS_QA_BOSS_DEMO")&&!autoMode)tapBox(autoBox());
   if(getenv("CS_QA_RAID_VICTORY")){phase=7;return false;}
   MergeRouletteSuspend();NetSuspend();
   BossRaid::State backgroundState;BossShop::Shop backgroundShop;BossShop::Meta backgroundMeta;
@@ -63,6 +70,15 @@ static bool raidPartyTour(){
    if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
   }
   if(!state.won){
+   if(getenv("CS_QA_BOSS_DEMO"))return false; // Demo uses the real ON/OFF control, never a second hidden buyer.
+   if(getenv("CS_QA_BOSS_DEMO")&&shop.purchases<3){
+    int slot=0;for(const auto& item:shop.pool){
+     if(slot>=3)break;
+     if(item.kind!=BossShop::Ally||!item.owned||!shop.eligible(item))continue;
+     bool duplicate=false;for(int j=0;j<slot;++j)duplicate=duplicate||shop.offers[j].same(item);
+     if(!duplicate)shop.offers[slot++]=item;
+    }
+   }
    int chosen=-1;for(int i=0;i<3;++i)if(landed(i)&&shop.canBuy(i)&&(chosen<0||shop.offers[i].kind==BossShop::Ally))chosen=i;
    if(chosen>=0){const int before=shop.purchases;const long long coins=shop.coins,cost=shop.price(shop.offers[chosen]);tapBox(cardBox(chosen));
     trace(shop.purchases==before+1&&shop.coins==coins-cost?"PASS actual raid shop purchase spends earned combat coins once":"FAIL actual raid shop purchase input or quote");return false;}
@@ -76,6 +92,40 @@ static bool raidPartyTour(){
   if(BossRaidScene::open)return false;
   const bool ok=GetItemCount(ITEM_ESSENCE,18,0)==proofBefore+1&&HeroFragmentCount(1)==fragmentsBefore[0]&&HeroFragmentCount(2)==fragmentsBefore[1];
   trace(ok?"PASS actual raid victory proof is revealed once without hero fragments":"FAIL actual raid result confirmation grants twice");capture("qa-raid-victory-lobby");return true;
+ }
+ if(phase==20){
+  tapBox(autoBox());autoPurchases=shop.purchases;autoRerolls=shop.rerolls;autoWait=0;
+  trace(!autoMode?"PASS Core release disables raid auto":"FAIL raid auto off input");phase=21;return false;
+ }
+ if(phase==21){
+  if(++autoWait<8)return false;
+  trace(shop.purchases==autoPurchases&&shop.rerolls==autoRerolls?"PASS disabled raid auto never buys or rerolls":"FAIL disabled auto spends");
+  tapBox(autoBox());phase=22;autoWait=0;return false;
+ }
+ if(phase==22){
+  if(shop.purchases==autoPurchases){if(++autoWait>180){trace("FAIL raid auto does not buy an affordable settled offer");return true;}return false;}
+  trace(shop.purchases==autoPurchases+1&&shop.coins>=0?"PASS raid auto buys one affordable offer through existing receipt path":"FAIL raid auto purchase budget");
+  capture("qa-raid-auto-on");phase=25;return false;
+ }
+ if(phase==25){tapBox(exitBox());autoPurchases=shop.purchases;autoRerolls=shop.rerolls;autoWait=0;phase=23;return false;}
+ if(phase==26){
+  if(state.time<10)return false;
+  bool separated=true,contacts=true;
+  for(int h=1;h<3;++h)if(mask&(1<<h)){
+   const float gap=(state.party[0].x-state.party[h].x)*lane;
+   separated=separated&&gap>=96*h*scale()-1;
+   const int physical=actors[h].frames.empty()?0:actors[h].frames.back().collisions;contacts=contacts&&physical>0;
+   char line[180];snprintf(line,sizeof(line),"OBS raid spacing hero=%d gap_px=%.1f range_px=%.1f native_contacts=%d",h,gap,state.party[h].reach*lane,physical);trace(line);
+  }
+  trace(separated&&contacts?"PASS raid ranged heroes retain spacing with physical native contacts":"FAIL raid ranged spacing or physical contacts");
+  capture("qa-raid-spaced-party");return true;
+ }
+ if(phase==23){
+  if(++autoWait<8)return false;
+  trace(confirming&&shop.purchases==autoPurchases&&shop.rerolls==autoRerolls?"PASS paused raid auto never spends":"FAIL paused auto spends");
+  tapBox(dialogButton(2,3));tapBox(autoBox());
+  trace(!confirming&&!autoMode?"PASS raid auto returns to manual after pause":"FAIL raid auto manual return");
+  trace("PASS raid auto Core toggle purchase and pause verified");return true;
  }
  return false;
 }

@@ -345,7 +345,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	static const char* replacements[]={">","<",">","<","*","*","+","-"};
 	for(int n=0;n<8;++n){size_t at=0;while((at=safe.find(symbols[n],at))!=std::string::npos){safe.replace(at,strlen(symbols[n]),replacements[n]);at+=strlen(replacements[n]);}}
 	str=safe.c_str();
-	// UI minimum matches the resume title; never squeeze glyphs below it.
+	// The readable floor is the small UI role, not the popup title size.
 	zoom = Max(zoom, UiMinimumTextZoom());
 
 	int i, len;

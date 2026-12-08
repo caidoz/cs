@@ -1,7 +1,15 @@
 #pragma once
-// TODO: enable only after the actual adapter and verifier replace their stubs.
+// Android: Play Billing adapter (PlayBilling.java) + server-side Google Play verification
+// (server/go/purchase_google.go, enabled by GOOGLE_PLAY_SA_FILE). Without the server
+// credential the server answers 503 and the pending ledger keeps the purchase.
+// Win32 uses the fake store and iOS has no adapter yet, so they stay off.
+#if defined(__ANDROID__)
+#define SHOP_STORE_CONNECTED 1
+#define SHOP_RECEIPTS_VERIFIED 1
+#else
 #define SHOP_STORE_CONNECTED 0
 #define SHOP_RECEIPTS_VERIFIED 0
+#endif
 // TODO: balance approval. Zero means unavailable, never a zero-price live reward.
 #define SHOP_DAILY_ENABLED 0
 #define SHOP_DAILY_GOLD 0LL

@@ -4,6 +4,17 @@
 #include "Func.h"
 #include "Config/IapConfig.h"
 #include "Config/ShopConfig.h"
+#include "Mailbox.h"
+#include <chrono>
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
+#include "platform/android/jni/JniHelper.h"
+#endif
+
+//스토어 안쪽 신호. IapStorePoll() 이 돌려준다. 헤더의 IAPRESULT 와 겹치지 않는다.
+enum { IAPSTORE_IDLE = 99 };
+namespace {bool verificationReady=false;std::chrono::steady_clock::time_point verificationChecked;}
+void IapSetVerificationReady(bool ready){verificationReady=ready;verificationChecked=std::chrono::steady_clock::now();}
+bool IapVerificationReady(){return verificationReady&&std::chrono::steady_clock::now()-verificationChecked<std::chrono::seconds(90);}
 
 //=============================================================================
 // 대기 장부
@@ -365,7 +376,7 @@ static bool IapStoreBuy(int product)
 }
 
 //아직이면 IAPRESULT_NONE. 끝났으면 결과와 함께 orderId/receipt 를 채운다.
-static int IapStorePoll(std::string& orderId, std::string& receipt)
+static int IapStorePoll(std::string& orderId, std::string& receipt, std::string& productId)
 {
 	char buf[64];
 
@@ -384,6 +395,7 @@ static int IapStorePoll(std::string& orderId, std::string& receipt)
 
 	orderId = buf;
 	receipt = "fake-receipt";
+	productId.clear();
 	sFakeProduct = -1;
 
 	CCLOG("Iap(가짜): 결제됐다 order=%s", orderId.c_str());
@@ -391,30 +403,187 @@ static int IapStorePoll(std::string& orderId, std::string& receipt)
 	return IAPRESULT_OK;
 }
 
-static void IapStoreDone(const std::string& orderId)
+static void IapStoreDone(const std::string& orderId, bool ok)
 {
-	CCLOG("Iap(가짜): 소비 처리 order=%s", orderId.c_str());
+	CCLOG("Iap(가짜): 소비 처리 order=%s ok=%d", orderId.c_str(), ok ? 1 : 0);
+}
+
+static void IapStoreRefresh(void)
+{
+}
+
+#elif (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
+
+//Google Play 결제. 실제 일은 PlayBilling.java 가 한다. 여기는 그 static 함수를
+//부르는 얇은 다리다. Play 는 결과를 콜백으로 주므로, 자바 쪽이 줄 단위로 쌓아
+//두고 이쪽이 매 프레임 한 줄씩 꺼낸다.
+#define IAP_BILLING_CLASS "org/cocos2dx/cpp/PlayBilling"
+
+static std::string IapJavaString(const char* name, const char* sig, const char* arg1, int mode)
+{
+	cocos2d::JniMethodInfo m;
+	std::string out;
+
+	if (!cocos2d::JniHelper::getStaticMethodInfo(m, IAP_BILLING_CLASS, name, sig))
+		return out;
+
+	jobject r = nullptr;
+
+	if (mode == 0) {
+		r = m.env->CallStaticObjectMethod(m.classID, m.methodID);
+	}
+	else {
+		jstring a = m.env->NewStringUTF(arg1 ? arg1 : "");
+		r = m.env->CallStaticObjectMethod(m.classID, m.methodID, a);
+		m.env->DeleteLocalRef(a);
+	}
+
+	if (r) {
+		out = cocos2d::JniHelper::jstring2string((jstring)r);
+		m.env->DeleteLocalRef(r);
+	}
+
+	m.env->DeleteLocalRef(m.classID);
+
+	return out;
+}
+
+static bool IapStoreBuy(int product)
+{
+	cocos2d::JniMethodInfo m;
+
+	if (!cocos2d::JniHelper::getStaticMethodInfo(m, IAP_BILLING_CLASS, "buy", "(Ljava/lang/String;)Z"))
+		return false;
+
+	jstring id = m.env->NewStringUTF(IapProductId(product));
+	const bool started = m.env->CallStaticBooleanMethod(m.classID, m.methodID, id) == JNI_TRUE;
+
+	m.env->DeleteLocalRef(id);
+	m.env->DeleteLocalRef(m.classID);
+
+	if (!started)
+		CCLOG("Iap: Play 결제를 못 열었다 (%s). 상품 정보를 아직 못 받았거나 이미 결제 중이다", IapProductId(product));
+
+	return started;
+}
+
+static int IapProductIndex(const std::string& id)
+{
+	int i;
+
+	for (i = 0; i < TOTALIAPPRODUCT; i++) {
+		if (id == sProductId[i])
+			return i;
+	}
+
+	return -1;
+}
+
+//한 줄: "OK	상품	거래ID	토큰", "CANCEL	상품", "FAIL	상품", "IDLE", 없으면 "".
+static int IapStorePoll(std::string& orderId, std::string& receipt, std::string& productId)
+{
+	const std::string line = IapJavaString("poll", "()Ljava/lang/String;", nullptr, 0);
+
+	if (line.empty())
+		return IAPRESULT_NONE;
+
+	if (line == "IDLE")
+		return IAPSTORE_IDLE;
+
+	std::string f[4];
+	size_t p = 0;
+	int i;
+
+	for (i = 0; i < 4; i++) {
+		size_t t = line.find('\t', p);
+
+		if (i == 3 || t == std::string::npos) {
+			f[i] = line.substr(p);
+			break;
+		}
+
+		f[i] = line.substr(p, t - p);
+		p = t + 1;
+	}
+
+	productId = f[1];
+
+	if (f[0] == "OK") {
+		orderId = f[2];
+		receipt = f[3];
+		return IAPRESULT_OK;
+	}
+
+	if (f[0] == "CANCEL")
+		return IAPRESULT_CANCEL;
+
+	return IAPRESULT_FAIL;
+}
+
+static void IapStoreDone(const std::string& orderId, bool ok)
+{
+	cocos2d::JniMethodInfo m;
+
+	if (!cocos2d::JniHelper::getStaticMethodInfo(m, IAP_BILLING_CLASS, "finish", "(Ljava/lang/String;Z)V"))
+		return;
+
+	jstring id = m.env->NewStringUTF(orderId.c_str());
+
+	m.env->CallStaticVoidMethod(m.classID, m.methodID, id, ok ? JNI_TRUE : JNI_FALSE);
+	m.env->DeleteLocalRef(id);
+	m.env->DeleteLocalRef(m.classID);
+}
+
+//스토어가 현지화한 이름과 가격을 받아 둔다. 이 값이 있어야 상품이 팔린다.
+static void IapStoreRefresh(void)
+{
+	const std::string text = IapJavaString("info", "()Ljava/lang/String;", nullptr, 0);
+	size_t at = 0;
+
+	while (at < text.size()) {
+		size_t end = text.find('\n', at);
+
+		if (end == std::string::npos)
+			end = text.size();
+
+		const std::string line = text.substr(at, end - at);
+		at = end + 1;
+
+		size_t a = line.find('\t');
+		size_t b = (a == std::string::npos) ? a : line.find('\t', a + 1);
+
+		if (b == std::string::npos)
+			continue;
+
+		const int product = IapProductIndex(line.substr(0, a));
+
+		if (product < 0)
+			continue;
+
+		sStoreName[product] = line.substr(a + 1, b - a - 1);
+		sStorePrice[product] = line.substr(b + 1);
+	}
 }
 
 #else
 
-//진짜 스토어. 아직 안 붙였다.
-//
-//붙일 때 여기만 채우면 위쪽은 한 줄도 안 바뀐다. iOS 는 SKPaymentQueue,
-//안드로이드는 BillingClient 다. 둘 다 콜백으로 오므로 그 결과를 받아
-//IapStorePoll() 이 읽을 수 있는 자리에 놓아 두는 식이 된다.
+//진짜 스토어. iOS 는 아직 안 붙었다 (SKPaymentQueue).
 static bool IapStoreBuy(int product)
 {
 	CCLOG("Iap: 스토어가 아직 안 붙었다");
 	return false;
 }
 
-static int IapStorePoll(std::string& orderId, std::string& receipt)
+static int IapStorePoll(std::string& orderId, std::string& receipt, std::string& productId)
 {
 	return IAPRESULT_NONE;
 }
 
-static void IapStoreDone(const std::string& orderId)
+static void IapStoreDone(const std::string& orderId, bool ok)
+{
+}
+
+static void IapStoreRefresh(void)
 {
 }
 
@@ -460,7 +629,7 @@ bool IapCanPurchase(int product)
 	if(product>=IAP_HEART_01&&product<=IAP_CASH_06)return false;
 	if(product==IAP_STARTER&&robin.progression[29])return false;
 	if(product>=IAP_ADV_PASS&&product<=IAP_BOSS_PASS&&(!SeasonPass::id(MC_knlCurrentTimeStamp())||SeasonPass::owned(robin.progressionOwned[product-IAP_ADV_PASS],MC_knlCurrentTimeStamp())))return false;
-	return SHOP_STORE_CONNECTED&&SHOP_RECEIPTS_VERIFIED&&IapPriceText(product)[0]!=0;
+	return SHOP_STORE_CONNECTED&&SHOP_RECEIPTS_VERIFIED&&IapVerificationReady()&&!Mailbox::maintenance()&&gNetUserId>0&&!NetLoginUsesLocalData()&&IapPriceText(product)[0]!=0;
 }
 
 bool IapBuy(int product)
@@ -534,36 +703,100 @@ void IapUpdate(void)
 	int i;
 
 	//---- 1. 스토어 답 ----
-	if (IapIsBusy()) {
-		int got = IapStorePoll(orderId, receipt);
+	//
+	//결제 중이면 매 프레임, 아니면 반 초에 한 번 본다. 결제 중이 아니어도 볼 것이
+	//있다 - 지난 실행에서 돈은 나갔는데 앱이 죽어 장부에 못 적은 결제를 Play 가
+	//다시 내놓는다.
+	static int sStoreWait = 0;
+	static int sInfoWait = 0;
 
-		if (got != IAPRESULT_NONE) {
+	if (sInfoWait-- <= 0) {
+		sInfoWait = 120;
+		IapStoreRefresh();
+	}
+
+	if (IapIsBusy() || sStoreWait-- <= 0) {
+		sStoreWait = 30;
+
+		std::string productId;
+		int got = IapStorePoll(orderId, receipt, productId);
+
+		if (got == IAPSTORE_IDLE) {
+			//스토어가 "결제 중인 것이 없다"고 한다. 그런데 장부에 물어보는 중인 것이
+			//남아 있으면 지난 실행에서 취소됐거나 돈이 안 나간 것이다. 치운다.
+			for (i = sPendingCnt - 1; i >= 0; i--) {
+				if (sPending[i].state == IAPSTATE_ASKING)
+					IapRemovePending(i);
+			}
+		}
+		else if (got != IAPRESULT_NONE) {
+			int at = -1;
+
 			for (i = 0; i < sPendingCnt; i++) {
 				if (sPending[i].state != IAPSTATE_ASKING)
 					continue;
 
-				if (got == IAPRESULT_OK) {
-					//----------------------------------------------------
-					// 돈이 나갔다. 이 순간부터는 반드시 줘야 한다.
-					//
-					// 장부부터 고친다. 서버에 보내는 것은 그 다음이다.
-					// 여기서 죽어도 다음 부팅이 이어서 보낸다.
-					//----------------------------------------------------
-					sPending[i].state = IAPSTATE_BOUGHT;
-					sPending[i].orderId = orderId;
-					sPending[i].receipt = receipt;
+				//어느 상품의 답인지 스토어가 말해 주면 그 상품을 기다리던 것에 붙인다.
+				if (productId.empty() || productId == IapProductId(sPending[i].product)) {
+					at = i;
+					break;
+				}
+			}
 
-					IapSaveJournal();
+			if (got == IAPRESULT_OK) {
+				//----------------------------------------------------------
+				// 돈이 나갔다. 이 순간부터는 반드시 줘야 한다.
+				//
+				// 장부부터 고친다. 서버에 보내는 것은 그 다음이다.
+				// 여기서 죽어도 다음 부팅이 이어서 보낸다.
+				//----------------------------------------------------------
+				bool dup = false;
+
+				for (i = 0; i < sPendingCnt; i++) {
+					if (i != at && !orderId.empty() && sPending[i].orderId == orderId)
+						dup = true;
+				}
+
+				if (dup) {
+					//이미 장부에 있는 결제를 스토어가 다시 알려 준 것이다.
+					if (at >= 0)
+						IapRemovePending(at);
 				}
 				else {
-					//취소나 실패다. 돈이 안 나갔으므로 장부에서 지운다.
-					sResult = got;
-					sResultProduct = sPending[i].product;
+					if (at < 0) {
+						//장부에 없는 결제다. 지난 실행이 장부에 적기 전에 죽었다.
+						int found = -1;
+						int k;
 
-					IapRemovePending(i);
+						for (k = 0; k < TOTALIAPPRODUCT; k++) {
+							if (productId == IapProductId(k)) {
+								found = k;
+								break;
+							}
+						}
+
+						if (found >= 0 && sPendingCnt < IAP_MAXPENDING) {
+							at = sPendingCnt++;
+							sPending[at].product = found;
+							sPending[at].startTime = (long)MC_knlCurrentTimeStamp();
+						}
+					}
+
+					if (at >= 0) {
+						sPending[at].state = IAPSTATE_BOUGHT;
+						sPending[at].orderId = orderId;
+						sPending[at].receipt = receipt;
+
+						IapSaveJournal();
+					}
 				}
+			}
+			else if (at >= 0) {
+				//취소나 실패다. 돈이 안 나갔으므로 장부에서 지운다.
+				sResult = got;
+				sResultProduct = sPending[at].product;
 
-				break;
+				IapRemovePending(at);
 			}
 		}
 	}
@@ -592,7 +825,7 @@ void IapUpdate(void)
 			//------------------------------------------------------------
 			bool ok = (strcmp(state, "granted") == 0);
 
-			IapStoreDone(sPending[idx].orderId);
+			IapStoreDone(sPending[idx].orderId, ok);
 
 			sResult = ok ? IAPRESULT_OK : IAPRESULT_REJECT;
 			sResultProduct = sPending[idx].product;

@@ -13,6 +13,8 @@ float TitleEntranceEase(float begin,float end);
 float LobbyTopbarDrop();
 float LobbyNavPop(int index);
 void PlayCampMusic(bool lobby=false);
+void MarkCampfireAudio();
+void MarkCastleTravelAudio();
 
 // Scoped arena presentation; UI and touch coordinates stay in screen space.
 extern float battleSceneZoom,battleSceneFocusX,battleSceneFocusY;

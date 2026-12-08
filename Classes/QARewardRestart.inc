@@ -328,8 +328,16 @@ static bool QARewardRestart(const char* path){
   if(step==70){if(!reload){check(robin.gold==gold+sale&&robin.inven[sold].type==EMPTY&&robin.inven[kept].count==1&&robin.inven[kept].locked&&robin.inven[material].count==MAXNUM-1,"overflow sale pays exact quote and preserves locked gear and capped materials");SaveGame();NetSuspend();std::ofstream f(std::string(path)+"expected.txt");f<<snapshot()<<'\n';}CastleReviewTrace(reload?"DONE reward cold restart":"DONE reward claim checkpoint");done=true;}
   return true;
  }
- const int view=kind=="supply"?10:kind=="attendance"?7:kind=="pass"?0:8;
- const int command=kind=="supply"?TOUCH_FUNC_SHOP_MONTHLY_CLAIM:TOUCH_FUNC_PROGRESSION+(kind=="attendance"?159+AttendanceCalendar::month(MC_knlCurrentTimeStamp()).date:kind=="pass"?40:120);
+ const bool paidPass=kind=="pass-paid"||kind=="collection-paid"||kind=="boss-paid",growth=kind=="hero-growth";
+ const int paidIndex=kind=="collection-paid"?1:kind=="boss-paid"?2:0;
+ const int view=paidPass?paidIndex:growth?3:kind=="supply"?10:kind=="attendance"?7:kind=="pass"?0:8;
+ const int command=kind=="supply"?TOUCH_FUNC_SHOP_MONTHLY_CLAIM:TOUCH_FUNC_PROGRESSION+(paidPass?60:growth?90:kind=="attendance"?159+AttendanceCalendar::month(MC_knlCurrentTimeStamp()).date:kind=="pass"?40:120);
+ if(step==5&&!reload){
+  // Explicit paid-entitlement fixture; not a real store payment.
+  if(paidPass){robin.progressionOwned[paidIndex]=SeasonPass::id(MC_knlCurrentTimeStamp());robin.progression[SeasonPass::baseIndex(paidIndex)]=0;
+   robin.progression[paidIndex==1?SeasonPass::CollectionCards:paidIndex==2?Progression::BossWins:Progression::WaveWins]=Progression::threshold(paidIndex,0);}
+  if(growth)robin.progressionOwned[3]=1;
+ }
  if(step==10){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
  if(step==20){
   if(reload){std::ifstream f(std::string(path)+"expected.txt");std::string expected;std::getline(f,expected);check(!expected.empty()&&snapshot()==expected,"cold restart preserves complete reward balances inventory fragments and claim marks");}
@@ -344,8 +352,8 @@ static bool QARewardRestart(const char* path){
    const auto now=MC_knlCurrentTimeStamp();bool claimed=false;
    if(kind=="supply")claimed=!ShopHasClaimableSupply()&&robin.gold==gold+300&&robin.heart==energy+5;
    else if(kind=="attendance"){const auto c=AttendanceCalendar::month(now);const auto r=AttendanceCalendar::reward(c.date,c.days);claimed=!ProgressionHasClaimable(7)&&robin.gold==gold+r.gold&&robin.coin==coin+r.gems&&robin.heart==energy+r.energy;}
-   else if(kind=="pass"){const auto r=Progression::reward(0,0,false);claimed=(robin.progression[Progression::FreeClaims]&1)&&robin.gold==gold+r.gold&&robin.coin==coin+r.gems;}
-   else claimed=!ProgressionHasClaimable(8)&&robin.progression[Progression::ChestDay]==Progression::day(now)&&robin.heroFragments[1]+robin.heroFragments[2]==2;
+   else if(kind=="pass"||paidPass||growth){const auto r=growth?Progression::heroReward(0):Progression::reward(paidIndex,0,paidPass);const int receipt=growth?Progression::HeroClaims:(paidPass?Progression::PaidClaims:Progression::FreeClaims)+paidIndex;claimed=(robin.progression[receipt]&1)&&robin.gold==gold+r.gold&&robin.coin==coin+r.gems&&robin.heart==energy+r.energy;}
+   else claimed=!ProgressionHasClaimable(8)&&robin.progression[Progression::ChestDay]==Progression::day(now)&&robin.heroFragments[1]==HeroFragmentPacing::dailyChest(DIANA)&&robin.heroFragments[2]==0;
    check(claimed,"real claim commits exact reward and corresponding receipt");SaveGame();if(!getenv("CS_QA_REWARD_CRASH"))NetSuspend();
    std::ofstream f(std::string(path)+"expected.txt");f<<snapshot()<<'\n';
   }else check(robin.gold==gold&&robin.coin==coin&&robin.heart==energy,"duplicate retry leaves all currencies unchanged");

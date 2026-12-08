@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "clock": "Distinct increasing days of the shared game clock with an actual normal encounter or challenge win. Reopening or idle time does not grant a day. Offline device-clock trust is not anti-cheat certified.",
+  "modes": [
+    {
+      "day": 3,
+      "id": 0,
+      "name": "장비만 던전",
+      "rules": "Only actually owned equipment cards, no companion pool; three waves, 48 actions."
+    },
+    {
+      "day": 5,
+      "id": 1,
+      "name": "동료만 던전",
+      "rules": "Only actually owned available companions; no equipment-card supply."
+    },
+    {
+      "day": 18,
+      "id": 2,
+      "name": "질주하는 성",
+      "rules": "Native owned castle, left/right movement, jump and automatic cannon shots, 90-second limit."
+    }
+  ],
+  "milestones": [
+    {
+      "day": 7,
+      "gems": 3000,
+      "target": "16→20칸 확장 자금"
+    },
+    {
+      "day": 14,
+      "gems": 8000,
+      "target": "20→24칸 확장 자금"
+    },
+    {
+      "day": 28,
+      "gems": 15000,
+      "target": "24→28칸 확장 자금"
+    }
+  ],
+  "hero_targets": [
+    {
+      "approximate_day": 10,
+      "hero": 1,
+      "required_fragments": 100
+    },
+    {
+      "approximate_day": 30,
+      "hero": 2,
+      "required_fragments": 100
+    }
+  ],
+  "hero_acquisition": {
+    "date_grants": false,
+    "priority": "Gunner, then Boomerang Hunter; retain all existing fragments and unlocks.",
+    "daily_free_chest": [
+      6,
+      2
+    ],
+    "region_clear": [
+      3,
+      2
+    ],
+    "region_daily_limit": 3,
+    "attendance": "5 on dates 7/14/21/28; 10 on the final date replacing its normal fragment amount.",
+    "budget": "One daily free chest, one actual 15-encounter regional clear and calendar attendance per play day. Faster/slower play changes unlock dates. Model cohorts: Gunner 9..11 days, median 10; Hunter 30..32 days, median 30. No date gates or missing-fragment top-ups."
+  },
+  "rules": [
+    "Existing mode/hero/grid access is preserved. Earlier purchases and natural fragment unlocks remain possible.",
+    "Diamonds are claimed by the player and remain spendable currency. They do not auto-purchase grid capacity.",
+    "Grid costs stay 3000/8000/15000 and final 32 cells remain 19900 KRW only.",
+    "Each mode has one first-win reward daily: gold=(mode+1)*500*(tier+1), plus tier+1 hammers for gear, iron/5 for companions, iron/0 for shooter.",
+    "A higher selectable tier opens each seven active days after mode access, capped at tier 6. Lower tiers remain playable.",
+    "JC1 state is independent of normal MR3 and raid BR7. Suspend pauses the challenge and clears held controls.",
+    "Claims, rewards and receipts checkpoint together before reveal. Repeat settlements do not grant again."
+  ],
+  "validation": "Model and native fixtures are not 30 observed days, retention metrics, physical-device certification or online matchmaking."
+}

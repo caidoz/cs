@@ -40,6 +40,18 @@ static bool tap(int command){Box box;if(!RailStory::find(command,&box))return fa
 #include "QAAttackRestart.inc"
 #include "QAEarnedExpedition.inc"
 #include "QAEarnedLoadout.inc"
+static bool frozenNormalHold(int kind,const char* setting){
+ const char* configured=getenv(setting);if(!configured)return true;
+ struct State {bool started=false,finished=false;int reported=-1,tick=0;std::string model,assets;std::chrono::steady_clock::time_point at;};
+ static State states[2];auto& state=states[kind];if(state.finished)return true;
+ const auto ownership=[](){auto value=QAAccountSnapshot();const auto first=value.find(','),second=value.find(',',first+1),third=value.find(',',second+1);value.erase(second+1,third-second-1);return value;};
+ if(!state.started){state.started=true;state.at=std::chrono::steady_clock::now();state.model=run.encode();state.assets=ownership();state.tick=ticks;}
+ if(state.model!=run.encode()||state.assets!=ownership()||ticks!=state.tick){trace("FAIL frozen normal scene changes combat or owned assets");done=true;return false;}
+ const int elapsed=(int)std::chrono::duration<double>(std::chrono::steady_clock::now()-state.at).count(),seconds=std::max(10,std::min(600,atoi(configured)));
+ if(elapsed/10!=state.reported){state.reported=elapsed/10;char line[220];snprintf(line,sizeof(line),"OBS normal frozen kind=%s seconds=%d target=%d game_frame=%d render_frame=%u",kind==0?"pause":"defeat",elapsed,seconds,frame,cocos2d::Director::getInstance()->getTotalFrames());trace(line);}
+ if(elapsed<seconds)return false;
+ trace(kind==0?"PASS normal pause hold preserves combat and owned assets":"PASS normal defeat hold preserves combat and owned assets");state.finished=true;return true;
+}
 static bool normalEncounter(){
  static bool entered=false,chest=false,finished=false,lossSeen=false;static int actions=0,spins=0,merges=0,attacks=0,shells=0,cooldown=0,cleared=0,observedWave=-1;
  static long long initialGold=0,initialEnergy=0;static auto began=std::chrono::steady_clock::now();
@@ -47,10 +59,10 @@ static bool normalEncounter(){
  static int heartbeat=0;if(entered&&++heartbeat%600==0){char line[280];snprintf(line,sizeof(line),"OBS combat heartbeat wave=%d actions=%d spins=%d merges=%d attacks=%d hp=%lld enemy=%lld energy=%d board=%d tray=%d entering=%d intro=%d spin=%d deck=%d transition=%d attacking=%d animation=%d automerge=%d",run.wave,actions,spins,merges,attacks,run.lives,run.enemyHp,run.battleEnergy,(int)run.board.size(),(int)run.tray.size(),entering(),introActive(),spinFlying(),deckArriving(),waveTransition.active(),run.attacking,animation,automaticMerge.active());trace(line);capture("qa-normal-current");return false;}
  if(cooldown>0){cooldown=std::max(0,cooldown-(getenv("CS_QA_MARATHON")?4:1));return false;}if(finished){if(getenv("CS_QA_MARATHON")){entered=chest=finished=lossSeen=false;actions=spins=merges=attacks=shells=cleared=0;observedWave=-1;}return true;}
  const int target=getenv("CS_QA_ENCOUNTERS")?std::max(1,atoi(getenv("CS_QA_ENCOUNTERS"))):1;
- if(lossSeen){if(active){tapBox(gameOverChoice(0));cooldown=90;return false;}trace(drawHandle==MD_LOBBY?"PASS defeat returns to lobby through actual button":"FAIL defeat cannot return to lobby");finished=true;return true;}
+ if(lossSeen){if(active){if(!frozenNormalHold(1,"CS_QA_NORMAL_DEFEAT_SECONDS"))return false;tapBox(gameOverChoice(0));cooldown=90;return false;}trace(drawHandle==MD_LOBBY?"PASS defeat returns to lobby through actual button":"FAIL defeat cannot return to lobby");finished=true;return true;}
  if(!entered){
   if(CastleConstructionPresentationActive())return false;
-  if(!active){if(resumePromptOpen)tapBox(resumeChoiceBox(1));else if(entryChoiceOpen)tapBox(entryChoiceBox(1));else tapBox(lobbyStart(layout()));cooldown=30;return false;}
+  if(!active){if(resumePromptOpen)tapBox(resumeChoiceBox(getenv("CS_QA_HERO_OPENING")?0:1));else if(entryChoiceOpen)tapBox(entryChoiceBox(1));else tapBox(lobbyStart(layout()));cooldown=30;return false;}
   entered=true;observedWave=run.wave;began=std::chrono::steady_clock::now();initialGold=robin.gold;initialEnergy=robin.heart;
   char line[240];std::snprintf(line,sizeof(line),"OBS normal start castle=%d wave=%d hero_hp=%lld enemy_hp=%lld weapon=%d/%d gold=%lld energy=%lld",run.stage,run.wave,run.lives,run.enemyHp,ao[PLAYER].equip[EQUIP_WEAPON].type,ao[PLAYER].equip[EQUIP_WEAPON].detail,initialGold,initialEnergy);trace(line);trace(("OBS initial run "+run.encode()).c_str());capture("qa-normal-start");return false;
  }
@@ -78,7 +90,63 @@ static bool normalEncounter(){
  }
  if(run.lost){char line[200];snprintf(line,sizeof(line),"OBS first normal encounter lost wave=%d hp=%lld/%lld energy=%d spins=%d merges=%d attacks=%d cannon=%d",run.wave,run.lives,run.maxLives,run.battleEnergy,spins,merges,attacks,shells);trace(line);capture("qa-normal-loss");lossSeen=true;return false;}
  if(entering()||introActive()||spinFlying()||deckArriving()||waveTransition.active()||run.attacking||animation||automaticMerge.active())return false;
+ if(getenv("CS_QA_HERO_OPENING")){
+  int expected=1,seen=0;for(int h=1;h<3;++h)if(IsGetHero(h))expected|=1<<h;
+  bool valid=run.board.size()==3&&run.tray.empty();
+  for(const auto& b:run.board)if(b.family==Sword)seen|=1<<b.weaponHero;
+  valid=valid&&(seen&expected)==expected;
+  if(expected==7)for(const auto& b:run.board)valid=valid&&b.family==Sword;
+  trace(valid?"PASS actual opening has each acquired hero weapon and exactly three total results":"FAIL actual opening weapon identities or result count");
+  bool ordered=valid;int weaponIndex=0;
+  for(int h=2;h>=0;--h)if(expected&(1<<h)){
+   ordered=ordered&&weaponIndex<(int)run.board.size()&&run.board[weaponIndex].weaponHero==h&&reelSymbols[weaponIndex].weaponHero==h;
+   if(weaponIndex>0)ordered=ordered&&run.board[weaponIndex-1].x<run.board[weaponIndex].x;
+   ++weaponIndex;
+  }
+  trace(ordered?"PASS opening reels and grid follow hunter gunner captain left to right":"FAIL opening reel or grid hero order");
+  bool spaced=drawnPartyVisible[0];
+  for(int h=1;h<3;++h)if(expected&(1<<h)){
+   const float gap=drawnPartyX[0]-drawnPartyX[h];
+   spaced=spaced&&drawnPartyVisible[h]&&std::abs(gap-MergeCombat::HeroRearSpacing*h*DX/640.f)<1.f;
+   char line[160];snprintf(line,sizeof(line),"OBS idle hero=%d rear_gap=%.1f captain_x=%.1f hero_x=%.1f",h,gap,drawnPartyX[0],drawnPartyX[h]);trace(line);
+  }
+  trace(spaced?"PASS actual idle rear heroes stand 96 and 192 logical pixels behind unchanged captain":"FAIL actual idle party spacing");
+  const int wheel=PORTRAIT_WHEEL_FIRST_IMG+run.stage;
+  if(sprite[wheel]){
+   const float z=portraitCastleZoom(layout()),diameter=sprite[wheel]->getTexture()->getContentSizeInPixels().height*z;
+   const float nearContact=drawnPortraitWheelBaseline-(int)(diameter*.08f)-diameter*.5f;
+   const float farContact=nearContact+(int)(StarterCastleRig::FarWheelDy*(PortraitCastleArt::Sizes[run.stage].w/256.f)*z);
+   const float nearRail=(float)layout().ground+PortraitGame::battleRailOffset(DX,portraitRailGauge(z)),farRail=nearRail+(int)portraitRailGauge(z);
+   char line[180];snprintf(line,sizeof(line),"OBS wheel/rail contact near=%.1f/%.1f far=%.1f/%.1f",nearContact,nearRail,farContact,farRail);trace(line);
+   trace(std::abs(nearContact-nearRail)<=2.f&&std::abs(farContact-farRail)<=2.f?"PASS both drawn wheel planes meet their separate rails":"FAIL wheel rail contact planes");
+  }
+  Run restored;restored.roster=&roster;
+  trace(restored.decode(run.encode())&&restored.encode()==run.encode()?"PASS hero opening weapons survive MR3 roundtrip":"FAIL hero opening save");
+  capture("qa-hero-weapons-ready");return true;
+ }
+ // A final manual merge can finish before the deferred post-spin counter
+ // begins. The real controls remain disabled until endSpinTurn settles it.
+ // Keep arranging unresolved cards, but never issue a paid action in this gap.
+ if(pendingPass&&run.tray.empty()&&run.boardResolved()){
+  trace("OBS QA waits for actual post-spin turn handoff before another paid command");
+  return false;
+ }
+ if(getenv("CS_QA_NORMAL_PAUSE_SECONDS")){
+  static int pausePhase=0;
+  if(pausePhase==0){tapBox(layout().exit);if(!quitPromptOpen){trace("FAIL actual normal pause input");return true;}pausePhase=1;return false;}
+  if(pausePhase==1){if(!quitPromptOpen){trace("FAIL normal pause closed without input");return true;}if(!frozenNormalHold(0,"CS_QA_NORMAL_PAUSE_SECONDS"))return false;tapBox(resumeChoiceBox(1));if(quitPromptOpen||!active){trace("FAIL actual normal pause cancel input");return true;}trace("PASS actual pause cancel resumes the same normal battle");pausePhase=2;return false;}
+ }
  if(actions==0){trace(("OBS ready run "+run.encode()).c_str());
+  if(getenv("CS_QA_DIFFICULTY_AUDIT")){
+   long long ownedPower=std::max(1LL,stats.weapon*Run::HeroGearPct/100);int ownedCrew=0;
+   for(int n=0;n<GetMaxInven();++n){const auto& it=robin.inven[n];if(it.type==ITEM_CREW&&it.count>0&&it.lv>0&&it.detail>=0&&it.detail<64&&MergeTrees::OwnerHero(it.detail)==hero.type){++ownedCrew;ownedPower=std::max(ownedPower,stats.crew[it.detail].power);}}
+   const auto expected=MergeWave::waveHp(run.stage,run.wave,ownedPower);
+   char audit[240];snprintf(audit,sizeof(audit),"OBS owned difficulty crew=%d owned_power=%lld reachable_power=%lld expected_hp=%lld actual_max=%lld",ownedCrew,ownedPower,HeroPartyBalance::difficultyPower(stats,roster,hero.type),expected,run.enemyMax);trace(audit);
+   // Passive/held-gear synchronization may change the captain after spawning;
+   // saved encounters also retain their original HP. Audit the actual quote in
+   // waveHp instead of retroactively requiring the current stat quote here.
+   trace("OBS current passive stats do not retroactively rescale an already spawned enemy");
+  }
   if(getenv("CS_QA_MARATHON")){
    bool positions=drawnPartyVisible[0];for(int h=1;h<3;++h)if(IsGetHero(h))positions=positions&&drawnPartyVisible[h]&&std::abs((drawnPartyX[0]-drawnPartyX[h])/(DX/640.f)-64*h)<1.f&&std::abs(drawnPartyY[0]-drawnPartyY[h])<1.f;
    if(!positions){trace("FAIL unlocked party does not stand at actual 64/128 logical offsets on the same ground");return true;}
@@ -135,7 +203,7 @@ static bool normalEncounter(){
   const bool needsGrowth=!cannon.lethal&&cannon.remaining>cannon.damage*cannon.energy&&run.canSpin()&&spins<2&&run.battleEnergy>2;
   if(!needsGrowth&&QACannonTactics::preferCannon(attack,cannon)){
    char out[240];snprintf(out,sizeof(out),"OBS tactical cannon wave=%d attack_damage=%lld cannon_damage=%lld attack_supply_after=%d cannon_supply_after=%d lethal=%d",run.wave,attack.damage,cannon.damage,attack.energy,cannon.energy,cannon.lethal);trace(out);
-   const int energy=run.battleEnergy;tapBox(l.cannon);if(!run.attacking||run.battleEnergy!=energy-1){trace("FAIL tactical cannon Core input or energy debit");return true;}++shells;cooldown=30;return false;
+   const int energy=run.battleEnergy;tapBox(l.cannon);if(!run.attacking||run.battleEnergy!=energy-1){char diagnostic[512];snprintf(diagnostic,sizeof(diagnostic),"OBS cannon rejection energy=%d->%d attacking=%d pending=%d finger=%d picked=%d camera_finger=%d animation=%d auto_merge=%d resolved=%d at=%d,%d message=%s",energy,run.battleEnergy,run.attacking,pendingPass,finger,picked,portraitCameraFinger,animation,automaticMerge.active(),run.boardResolved(),l.cannon.x+l.cannon.w/2,l.cannon.y-l.cannon.h/2,message.c_str());trace(diagnostic);trace(("OBS cannon rejected run "+run.encode()).c_str());trace("FAIL tactical cannon Core input or energy debit");return true;}++shells;cooldown=30;return false;
   }
  }
  // QA must budget actual remaining actions rather than spin until a one-hit kill.
@@ -148,6 +216,7 @@ static bool normalEncounter(){
  cooldown=30;return false;
 }
 #include "QAMarathon.inc"
+#include "QAPvpFallenReplay.inc"
 #include "QAHeroAcquisition.inc"
 #include "QAHeroGrid.inc"
 #include "QAPvpCaptain.inc"
@@ -160,18 +229,36 @@ static bool normalEncounter(){
 #include "QAPvpCannon.inc"
 #include "QASettings.inc"
 #include "QALocalizationTour.inc"
+#include "QAGridCatalog.inc"
+#include "QAScrollProbe.inc"
+#include "QAEarlyClock.inc"
 }
 bool RailStoryNativeReview(const char* directory){
  if(!getenv("CS_RAIL_STORY_REVIEW"))return false;
  using namespace RailStoryReview;RailStoryReview::directory=directory;
  if(done||pending)return true;
+ if(started&&getenv("CS_QA_CASTLE_SMOKE_DEMO")){
+  static int frame=0;++frame;
+  if(frame==1){const char* account=getenv("CS_QA_ACCOUNT_PATH");
+   if(!account||std::string(account).find("debug-smoke-account")==std::string::npos){trace("FAIL smoke demo requires isolated account");done=true;return true;}
+   trace("OBS smoke visual fixture: temporary room damage only; no currency or ownership grants");
+  }
+  if(frame==60)capture("qa-healthy-chimney-smoke");
+  if(frame==120){CastleRepairUpdate();robin.castleRepair.damage[6]=75;robin.castleRepair.damage[8]=75;robin.castleRepair.until[6]=robin.castleRepair.until[8]=0;trace("OBS smoke fixture damaged steam control and magic laboratory");}
+  if(frame==180)capture("qa-damaged-room-smoke-a");
+  if(frame==300){capture("qa-damaged-room-smoke-b");trace("DONE smoke visual demo");done=true;}
+  return true;
+ }
  if(getenv("CS_QA_SETTINGS")){if(settingsTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_LOCALIZATION")){if(localizationTour()){trace("DONE rail story review");done=true;}return true;}
+ if(getenv("CS_QA_GRID_CATALOG")){if(gridCatalogTour()){trace("DONE rail story review");done=true;}return true;}
+ if(getenv("CS_QA_SCROLL_PROBE")){if(scrollProbeTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_MODE_HANDOFF")){if(modeHandoffTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_PVP_CANNON")){if(pvpCannonTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_PVP_GUIDE_EARLY")){if(pvpGuideStartTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_PVP_PARTY")){if(pvpPartyTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_PVP_MELEE")){if(pvpMeleeTour()){trace("DONE rail story review");done=true;}return true;}
+ if(getenv("CS_QA_PVP_FALLEN_PROFILE")||getenv("CS_QA_PVP_FORECAST_PROFILE")){if(pvpFallenReplayTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_PVP_PLAY")){if(pvpPlayTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_ECONOMY_OBSERVE")){if(economyObservationTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_PVP_CAPTAIN")){if(pvpCaptainTour()){trace("DONE rail story review");done=true;}return true;}
@@ -183,6 +270,7 @@ bool RailStoryNativeReview(const char* directory){
  }
  if(started&&getenv("CS_QA_RAID_PARTY")){if(raidPartyTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_ATTACK_RESTART")){if(attackRestartTour()){trace("DONE rail story review");done=true;}return true;}
+ if(started&&getenv("CS_QA_EARLY_CLOCK")&&robin.railStory>=18){if(earlyClockTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_EARNED_EXPEDITION")){if(earnedExpeditionTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_EARNED_LOADOUT")){if(earnedLoadoutTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_FREE_CLAIMS")){if(freeClaimsTour()){trace("DONE rail story review");done=true;}return true;}
@@ -192,6 +280,15 @@ bool RailStoryNativeReview(const char* directory){
  if(started&&getenv("CS_QA_CHEST_ECONOMY")){if(chestEconomyTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_SALVAGE")){if(salvageTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_GROWTH")){if(castleGrowthTour()){trace("DONE rail story review");done=true;}return true;}
+ if(started&&getenv("CS_QA_DECLINE_PENDING_REGION")){
+  static int phase=0,attempts=0,level=0;static long long experience=0;static std::string assets;
+  if(++attempts>600){trace("FAIL pending regional decline input timed out");done=true;return true;}
+  if(phase==0){Run saved;if(!saved.decode(robin.mergeRouletteRun)||!saved.pendingRegionClear){trace("FAIL decline fixture lacks a paid regional presentation");done=true;return true;}assets=QAAccountSnapshot();level=robin.lv;experience=robin.exps;tapBox(lobbyStart(layout()));phase=1;return true;}
+  if(phase==1){if(entryChoiceOpen){tapBox(entryChoiceBox(1));return true;}if(!resumePromptOpen)return true;tapBox(resumeChoiceBox(0));phase=2;return true;}
+  if(active||resumePromptOpen||robin.mergeRouletteRun[0]||QAAccountSnapshot()!=assets||robin.lv!=level||robin.exps!=experience){trace("FAIL pending regional decline changes owned assets or retains the run");done=true;return true;}
+  NetSuspend();{std::ofstream expected(std::string(directory)+"declined-account.txt");expected<<QAAccountSnapshot()<<'\n';}
+  trace("PASS decline paid regional presentation preserves all owned assets and clears only the run");trace("DONE rail story review");done=true;return true;
+ }
  if(started&&getenv("CS_QA_INSPECT")){if(++wait==30){char line[220];snprintf(line,sizeof(line),"OBS saved account gold=%lld castle=%d unlocked_stage=%d story=%d saved_run=%d",robin.gold,robin.castle,robin.mergeStageCleared,robin.railStory,robin.mergeRouletteRun[0]!=0);trace(line);capture("qa-account-reloaded");}if(wait==570){trace(CastleTutorialLive()?"FAIL completed tutorial still gates lobby":"PASS completed tutorial releases normal lobby gates");trace(CastleConstructionBusy()?"OBS construction receipt remains pending":"OBS construction receipt acknowledged");capture("qa-lobby-settled");}if(wait>=600&&!CastleConstructionPresentationActive()){trace("PASS actual account inspection without reward input");trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_STARTUP_CHECKPOINT")){if(++wait>=180){trace(starterOnly()?"PASS startup inventory remains one identified club with zero companions":"FAIL startup ownership changed without reward");trace("DONE startup checkpoint");done=true;}return true;}
  if(started&&getenv("CS_QA_MENUS")){if(equipmentTour()){trace("DONE rail story review");done=true;}return true;}

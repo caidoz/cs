@@ -5,6 +5,7 @@
 #include "cocos2d.h"
 
 #include "MergeRouletteModel.h"
+#include "ProgressionEconomy.h"
 #include "SocialAuth.h"
 #include <thread>
 #include <atomic>
@@ -276,7 +277,7 @@ static void NetBuildDump(std::string& out)
 	//---- player ----
 	TableBegin("player",
 		"user_id\trevision\tnickname\tlv\texps\tgold\theart\tmedal\tstar\thammer\tcoin"
-		"\theart_pass_ts\tgrowth_pass_ts\tshield"
+		"\theart_pass_ts\tgrowth_pass_ts\town_adventure\town_collection\town_boss\town_robin\town_diana\town_maxx\town_grid32\tshield"
 		"\tcastle\tstage\troom\tboss_room\tmax_inven\tmax_status_cnt\tplaytime\tevent_cnt"
 		"\tcurrent_day\tlife_remaining\tcrew_miss_cnt\tequip_miss_cnt"
 		"\tstart_ts\theart_ts\tfree_reward_ts\tcalendar_ts\tcalendar_month_day");
@@ -293,6 +294,9 @@ static void NetBuildDump(std::string& out)
 	PutNum(robin.coin);
 	PutNum(robin.heartPassTs);
 	PutNum(robin.growthPassTs);
+	// Preserve acknowledged purchase access in suspend/offline caches. The remote
+	// SaveDump ignores all own_* inputs; only its verified receipt grants own them.
+	for(int owned:robin.progressionOwned)PutNum(owned);
 	PutNum(robin.shield);
 	PutNum(robin.castle);
 	PutNum(robin.stage);
@@ -331,6 +335,11 @@ static void NetBuildDump(std::string& out)
 	//---- player_flag ----
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
+ EarlyProgressionEnsure();
+ GrowthJourney::initialize(robin.growthJourney);
+ for(int n=0;n<(int)sizeof(robin.growthJourney);++n){PutNum(gNetUserId);PutNum(21);PutNum(n);PutNum(((const unsigned char*)&robin.growthJourney)[n]);RowEnd();}
+ for(int n=0;n<GrowthJourney::JournalSize-1&&robin.journeyChallenge[n];++n){PutNum(gNetUserId);PutNum(22);PutNum(n);PutNum((unsigned char)robin.journeyChallenge[n]);RowEnd();}
+ {const int values[]={robin.earlyProgression.version,robin.earlyProgression.seconds,robin.earlyProgression.legacy,robin.earlyProgression.regionClears,robin.earlyProgression.lastEntryCost};for(int n=0;n<20;++n){PutNum(gNetUserId);PutNum(20);PutNum(n);PutNum(((unsigned int)values[n/4]>>(8*(n%4)))&255);RowEnd();}}
  // Keep gold production independent of the material clock (kind 13).
  for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(18);PutNum(b);PutNum(((unsigned long long)Max(0L,robin.castleIncomeTs)>>(8*b))&255);RowEnd();}
  for(int b=0;b<8;++b){PutNum(gNetUserId);PutNum(18);PutNum(8+b);PutNum(((unsigned long long)Max(0LL,robin.castleGoldCarry)>>(8*b))&255);RowEnd();}
@@ -916,6 +925,8 @@ static void NetApplyDump(NetTableMap& tables)
 	if(!UsingServer()) {auto local=tables.find("local_mail");if(local!=tables.end())for(const auto& row:local->second.rows)sLocalMailReceipts[RowStr(row,ColIdx(local->second,"key"))]=(int)RowNum(row,ColIdx(local->second,"state"),0);}
 	for(int n=0;n<3;++n)robin.dailySupplyClaimDay[n]=0;
 	memset(robin.progression,0,sizeof(robin.progression));memset(robin.progressionOwned,0,sizeof(robin.progressionOwned));
+ robin.earlyProgression=EarlyProgression::State();
+ robin.growthJourney=GrowthJourney::State();memset(robin.journeyChallenge,0,sizeof(robin.journeyChallenge));
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
@@ -986,6 +997,8 @@ static void NetApplyDump(NetTableMap& tables)
 		int cK = ColIdx(t, "flag_kind"), cI = ColIdx(t, "flag_idx"), cV = ColIdx(t, "value");
 		int tutorial[3] = { 1, -1, 0 };   //kind 8: 형식 번호 · 단계 · 힌트. 줄 차례에 기대지 않고 모아서 읽는다
 		unsigned long long incomeClock=0,incomeCarry=0;unsigned incomeClockBytes=0,incomeCarryBytes=0;
+ unsigned earlyBytes=0;int earlyValues[5]={};
+ GrowthJourney::State journey;unsigned long long journeyBytes=0;
 
 		for (r = 0; r < t.rows.size(); r++) {
 			int kind = (int)RowNum(t.rows[r], cK, -1);
@@ -996,6 +1009,9 @@ static void NetApplyDump(NetTableMap& tables)
 				continue;
 
 			switch (kind) {
+            case 21: if(idx<(int)sizeof(journey)&&val>=0&&val<=255){((unsigned char*)&journey)[idx]=(unsigned char)val;journeyBytes|=1ULL<<idx;}break;
+            case 22: if(idx<GrowthJourney::JournalSize-1&&val>0&&val<=127)robin.journeyChallenge[idx]=(char)val;break;
+            case 20: if(idx<20&&val>=0&&val<=255){earlyValues[idx/4]|=(unsigned int)val<<(8*(idx%4));earlyBytes|=1u<<idx;}break;
 			case 18: if(idx<16&&val>=0&&val<=255){if(idx<8){incomeClock|=(unsigned long long)val<<(8*idx);incomeClockBytes|=1u<<idx;}else{incomeCarry|=(unsigned long long)val<<(8*(idx-8));incomeCarryBytes|=1u<<(idx-8);}}break;
 			case 17: if(idx<TOTALCHAR*TOTALEQUIP*8&&val>=0&&val<=255){auto& id=robin.charData[idx/(TOTALEQUIP*8)].equip[(idx/8)%TOTALEQUIP].id;id=(long long)((unsigned long long)id|((unsigned long long)val<<(8*(idx%8))));}break;
 			case 16: if(idx>=0&&idx<(int)sizeof(robin.castleConstruction)&&val>=0&&val<=255)((unsigned char*)&robin.castleConstruction)[idx]=(unsigned char)val;break;
@@ -1020,6 +1036,10 @@ static void NetApplyDump(NetTableMap& tables)
 			case 3: if (idx < ITEM_GEM_START) robin.equipGet[idx] = (val != 0); break;
 			}
 		}
+        if(journeyBytes==((1ULL<<sizeof(journey))-1)&&GrowthJourney::valid(journey))robin.growthJourney=journey;
+        if(earlyBytes==((1u<<20)-1)&&earlyValues[0]==EarlyProgression::Version&&earlyValues[1]>=0&&earlyValues[1]<=EarlyProgression::FreeSeconds&&earlyValues[2]>=0&&earlyValues[2]<=1&&earlyValues[3]>=0&&(earlyValues[4]==0||earlyValues[4]==5)){
+         auto& early=robin.earlyProgression;early.version=earlyValues[0];early.seconds=earlyValues[1];early.legacy=earlyValues[2];early.regionClears=earlyValues[3];early.lastEntryCost=earlyValues[4];
+        }
 		CastleTutorialLoadSaved(tutorial[0], tutorial[1], tutorial[2]);
 		if(incomeClockBytes==255&&incomeClock<=(unsigned long long)LONG_MAX)robin.castleIncomeTs=(long)incomeClock;
 		if(incomeCarryBytes==255&&incomeCarry<=(unsigned long long)GOLD_MAX)robin.castleGoldCarry=(long long)incomeCarry;
@@ -1503,6 +1523,24 @@ bool NetCastleRepairRoundtripSelfTest(){
  if(!NetParseDump(dump,tables,&user,&rev))return false;
  NetApplyDump(tables);return memcmp(&construction,&robin.castleConstruction,sizeof(construction))==0&&memcmp(&expected,&robin.castleRepair,sizeof(expected))==0&&gold==robin.gold&&fragmentVersion==robin.heroFragmentVersion&&unlockSeen==robin.heroUnlockSeen&&memcmp(fragments,robin.heroFragments,sizeof(fragments))==0;
 }
+bool NetEarlyProgressionRoundtripSelfTest(){
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ auto restore=[&]{robin=*saved;InventoryRestoreOverflow(overflow);};
+ EarlyProgression::initialize(robin.earlyProgression,false);
+ robin.earlyProgression.seconds=14399;robin.earlyProgression.legacy=0;robin.earlyProgression.regionClears=Progression::day(MC_knlCurrentTimeStamp())*4+3;robin.earlyProgression.lastEntryCost=0;
+ const auto expected=robin.earlyProgression;const auto gold=robin.gold,energy=robin.heart;
+ std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,rev=0;
+ if(!NetParseDump(dump,tables,&user,&rev)){restore();return false;}
+ robin.earlyProgression=EarlyProgression::State();NetApplyDump(tables);
+ const auto& actual=robin.earlyProgression;
+ bool ok=actual.version==expected.version&&actual.seconds==expected.seconds&&actual.legacy==expected.legacy&&actual.regionClears==expected.regionClears&&actual.lastEntryCost==expected.lastEntryCost&&robin.gold==gold&&robin.heart==energy;
+ auto& flags=tables["player_flag"];const int k=ColIdx(flags,"flag_kind"),idx=ColIdx(flags,"flag_idx");
+ // Incomplete state is ignored as a unit, never a partly decoded free timer.
+ flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==20&&RowNum(row,idx,0)==19;}),flags.rows.end());
+ NetApplyDump(tables);ok=ok&&robin.earlyProgression.version==0;
+ EarlyProgressionEnsure();ok=ok&&robin.earlyProgression.version==EarlyProgression::Version;
+ restore();return ok;
+}
 bool NetCastleProtocolSelfTest(void)
 {
     MergeRoulette::Run merge;
@@ -1950,6 +1988,11 @@ static int ServerSave(const std::string& body)
 	//한쪽만 고치면 이 파일을 DB에 넣었을 때 player.revision이 헤더와 어긋난다.
 	long long newRev = serverRev + 1;
 	std::string text = body;
+ // The local backend shares its authority file with the suspend cache. An
+ // older queued request must never briefly replace a newer checkpoint before
+ // acknowledgement handling repairs it: termination can occur in that window.
+ // Remote server authority does not use this local-only publication path.
+ if(sCacheUnsent)NetBuildDump(text);
 	char buf[64];
 
 	at = text.find("#revision\t");
@@ -2850,8 +2893,32 @@ bool NetCheckpoint(void)
 	return saved;
 }
 
+bool NetJourneyCheckpointWindowReview(const std::string& staleJournal)
+{
+#ifndef GAMEDEBUG
+ return false;
+#else
+ const char* account=getenv("CS_QA_ACCOUNT_PATH");
+ if(UsingServer()||NetIsBusy()||!account||std::string(account).find("/output/growth-journey/")==std::string::npos)return false;
+ const std::string current(robin.journeyChallenge);if(current.empty()||staleJournal==current||staleJournal.size()>=sizeof(robin.journeyChallenge))return false;
+ std::snprintf(robin.journeyChallenge,sizeof(robin.journeyChallenge),"%s",staleJournal.c_str());
+ std::string oldRequest;NetBuildDump(oldRequest);
+ std::snprintf(robin.journeyChallenge,sizeof(robin.journeyChallenge),"%s",current.c_str());
+ NetMarkDirty();if(!NetCheckpoint()||ServerSave(oldRequest)!=NETRESULT_OK)return false;
+ // Inspect the file before NetUpdate acknowledgement repair can run.
+ std::string saved;NetTableMap tables;long long user=0,revision=0;
+ if(!ServerReadFile(SERVERDBFILE,saved)||!NetParseDump(saved,tables,&user,&revision))return false;
+ auto found=tables.find("player_flag");if(found==tables.end())return false;
+ const auto& flags=found->second;const int kind=ColIdx(flags,"flag_kind"),index=ColIdx(flags,"flag_idx"),value=ColIdx(flags,"value");
+ std::string journal(current.size(),'\0');
+ for(const auto& row:flags.rows)if(RowNum(row,kind,-1)==22){const int n=(int)RowNum(row,index,-1);if(n<0||n>=(int)journal.size())return false;journal[n]=(char)RowNum(row,value,0);}
+ return journal==current;
+#endif
+}
+
 void NetSuspend(void)
 {
+ EarlyProgressionFlush(); // Persist partial minutes without sending a save every second.
 	if(!sDirty)return;
 	if (NetCheckpoint())
 		CCLOG("NetSuspend: 못 보낸 판을 캐시에 남겼다");
@@ -3398,3 +3465,5 @@ void NetApplyHeroEffects(void)
 #include "MailboxProtocol.inc"
 #include "SocialAuthProtocol.inc"
 #include "NicknameProtocol.inc"
+
+#include "AsyncSiegeProtocol.inc"

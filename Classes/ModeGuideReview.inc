@@ -10,7 +10,7 @@ void raid(){
     static int phase=0,wait=0,shot=-1;
     if(phase<0)return;
     titleLobbyClock=-1;resumePromptOpen=false;
-    if(phase==0&&wait==0){CastleModeGuideForget(CastleTutorial::HintRaid|CastleTutorial::HintSiege);clearSave();resumeChecked=false;}
+    if(phase==0&&wait==0){robin.railStory=18;EarlyProgressionEnsure();robin.earlyProgression.legacy=1;CastleModeGuideForget(CastleTutorial::HintRaid|CastleTutorial::HintSiege);clearSave();resumeChecked=false;}
     MergeRouletteLobbySceneDraw();
     if(reviewCapturePending)return;
     if(++wait>1500){reviewTrace("FAIL raid tutorial review stalled");phase=-1;return;}
@@ -74,7 +74,10 @@ void siege(){
     case 0:
         if(wait<30)return;
         CastleModeGuideForget(CastleTutorial::HintRaid|CastleTutorial::HintSiege);
-        MergeRouletteBeginSiege();phase=1;wait=0;return;
+        // Explicit unlocked presentation fixture; review mode never saves it.
+        robin.railStory=18;EarlyProgressionEnsure();robin.earlyProgression.legacy=1;
+        active=false;siegeActive=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;
+        AsyncSiegeOpen();if(!check(phase,AsyncSiegeIsOpen(),"PASS first siege guide enters through unified menu","FAIL first guide unified menu entry"))return;phase=1;wait=0;return;
     case 1:
         if(!guide.running())return;
         phase=2;wait=0;return;
@@ -92,7 +95,7 @@ void siege(){
     case 3:
         if(wait<30)return;
         if(!check(phase,CastleTutorialHintSeen(CastleTutorial::HintSiege)&&!CastleTutorialHintSeen(CastleTutorial::HintRaid),"PASS the siege tutorial is remembered on its own","FAIL siege remember"))return;
-        MergeRouletteBeginSiege();phase=4;wait=0;return;
+        active=false;siegeActive=false;drawHandle=MD_LOBBY;AsyncSiegeOpen();phase=4;wait=0;return;
     case 4:
         if(!SiegeGuide::ready())return;
         {static int settled=0;if(++settled<20)return;}

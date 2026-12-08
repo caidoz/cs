@@ -27,6 +27,22 @@
       "target": "fonts/neodgm.ttf"
     },
     {
+      "source": "Resources/fonts/unifont-16.0.01.otf",
+      "target": "fonts/unifont-16.0.01.otf"
+    },
+    {
+      "source": "Resources/fonts/unifont-LICENSE.txt",
+      "target": "fonts/unifont-LICENSE.txt"
+    },
+    {
+      "source": "content/locales/game.tsv",
+      "target": "locales/game.tsv"
+    },
+    {
+      "source": "content/locales/ui.tsv",
+      "target": "locales/ui.tsv"
+    },
+    {
       "source": "asset_library/production/runtime-aa67fbdcf553c85a7926397a46f0774b742e316b6cd2cd9925f100aabcbed6db.webp",
       "target": "res/a0_0.png",
       "original_source": "asset_library/reference/Resources/res/a0_0.png",
@@ -9621,6 +9637,18 @@
       "target": "res/ios-lobby-embers-at-rest.m4a"
     },
     {
+      "source": "asset_library/production/ios-sfx-ambient-castle-steam.wav",
+      "target": "res/ios-sfx-ambient-castle-steam.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-ambient-distant-birds.wav",
+      "target": "res/ios-sfx-ambient-distant-birds.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-ambient-wood-fire.wav",
+      "target": "res/ios-sfx-ambient-wood-fire.wav"
+    },
+    {
       "source": "asset_library/production/ios-sfx-blade-heavy.wav",
       "target": "res/ios-sfx-blade-heavy.wav"
     },
@@ -9669,12 +9697,20 @@
       "target": "res/ios-sfx-coin-drop.wav"
     },
     {
+      "source": "asset_library/production/ios-sfx-crowd-cheer.wav",
+      "target": "res/ios-sfx-crowd-cheer.wav"
+    },
+    {
       "source": "asset_library/production/ios-sfx-door-open.wav",
       "target": "res/ios-sfx-door-open.wav"
     },
     {
       "source": "asset_library/production/ios-sfx-explosion.wav",
       "target": "res/ios-sfx-explosion.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-fireworks.wav",
+      "target": "res/ios-sfx-fireworks.wav"
     },
     {
       "source": "asset_library/production/ios-sfx-ground-impact.wav",
@@ -9751,6 +9787,10 @@
     {
       "source": "asset_library/production/ios-sfx-ui-click.wav",
       "target": "res/ios-sfx-ui-click.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-ui-confirm.wav",
+      "target": "res/ios-sfx-ui-confirm.wav"
     },
     {
       "source": "asset_library/production/ios-sfx-ui-denied.wav",
@@ -11194,166 +11234,76 @@
       "encoded_sha256": "ab083df8d67acd181d2cd3fd247c4f80f81819a42c01d9aa662ab988c7e23ce9"
     },
     {
-      "source": "asset_library/production/runtime-e37110288bb2f3aff9640d258cf3c859daa095210c45550a840bb6591ba41837.webp",
-      "target": "res/portrait-wheel-02.png",
-      "original_source": "asset_library/production/portrait-wheel-02.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "8e86ed43ae5fac774fcf2407b47d716c477ac7a75fd54c934fabb1f4342c7a0d",
-      "original_sha256": "cf3ef725653883cee6b5d6c4f96940be6ffd001a9a20087bb74c7309c8a1dd20",
-      "encoded_sha256": "1115b436099ba26770a2a3119a12bea39c2e81a0b08c4763b4daf00e15732b57"
+      "source": "asset_library/production/portrait-wheel-02.png",
+      "target": "res/portrait-wheel-02.png"
     },
     {
-      "source": "asset_library/production/runtime-385648af58ffc2448c151a7cc3bc70f5c900139468ef0623fa687c8dd32e5964.webp",
-      "target": "res/portrait-wheel-03.png",
-      "original_source": "asset_library/production/portrait-wheel-03.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "15847a7cbd89c4e60d9edefd06448ae4bb536c0de9cad806fb42c2206d8feb75",
-      "original_sha256": "0b2e024fe06561269892f5fbcaab88aee90cbd8934a0f0f71f341e8d101f6e39",
-      "encoded_sha256": "7af73527270221b8e1ff589fbcaa68088b3edf58b9bf3225c94d753344b71c66"
+      "source": "asset_library/production/portrait-wheel-03.png",
+      "target": "res/portrait-wheel-03.png"
     },
     {
-      "source": "asset_library/production/runtime-24c83d32597d1b7f7a1c3e31abe9bdf9ab843f378c50da537352ee855686a92c.webp",
-      "target": "res/portrait-wheel-04.png",
-      "original_source": "asset_library/production/portrait-wheel-04.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "b0a0315f5cfb872bf1bc1dea4391dc2d975bc22947b2083ed1cf82a1c1ae7154",
-      "original_sha256": "a0a78e59e0eb6b8d85be1b36083117dcc5a4ad57b21e0b54a32f4d855061bb59",
-      "encoded_sha256": "d3e9cc8c6f389dc034d89f5bd14331ef0c91c761a9b112254cb6a6d47cc0da8f"
+      "source": "asset_library/production/portrait-wheel-04.png",
+      "target": "res/portrait-wheel-04.png"
     },
     {
-      "source": "asset_library/production/runtime-7ee8d3b7d65363e98b833fa545e62fb6f5bb377314c7937093e8b2168b49173b.webp",
-      "target": "res/portrait-wheel-05.png",
-      "original_source": "asset_library/production/portrait-wheel-05.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "eb5385d21c2e19bfcd2e9ae13ffe51551bc48b576bc7d0d64382f445fec55a6a",
-      "original_sha256": "eebcf56a72b26ae154805a18d51dd11695ef95d343dac1c9f5139f4e83d9542d",
-      "encoded_sha256": "cb121f2e5e966791d8aef5043f53664d02828d3fae6534408a91a13a7e5608ce"
+      "source": "asset_library/production/portrait-wheel-05.png",
+      "target": "res/portrait-wheel-05.png"
     },
     {
-      "source": "asset_library/production/runtime-27efdf2f12820901f8d57542d665f1bd8f0ff93377d2cffbeca0cd0e7c293c54.webp",
-      "target": "res/portrait-wheel-06.png",
-      "original_source": "asset_library/production/portrait-wheel-06.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "d0aca1a000709871579e7fe8192374d1b7742efdc67b99c50b0a5648dce87594",
-      "original_sha256": "a4ec0f28a2c733e621a4dd13c61384e80423101a06e22714f74018eeedc4bfe4",
-      "encoded_sha256": "12bb1a3e1d7e57bfca7d9f69f5971d364137dc9dbc3c22fb56aa8d38e49e709c"
+      "source": "asset_library/production/portrait-wheel-06.png",
+      "target": "res/portrait-wheel-06.png"
     },
     {
-      "source": "asset_library/production/runtime-e85be1f5037f75431e28366ee96c1d25d7cfdce84e386bd8e6a7b32ad411c374.webp",
-      "target": "res/portrait-wheel-07.png",
-      "original_source": "asset_library/production/portrait-wheel-07.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "334dd1e03a425de70ac7e8ec3f5bf94f966db4ce1e45cfce868820f66b6627df",
-      "original_sha256": "34ec73fb1aeaba199278a76c917e0e07660da0a793e3f883ee2d8d92bf53dc46",
-      "encoded_sha256": "d34f2f8d1d8dca5a1be9c1eaab83e0ae8da2f34424519dd5d1da4aef661a15a3"
+      "source": "asset_library/production/portrait-wheel-07.png",
+      "target": "res/portrait-wheel-07.png"
     },
     {
-      "source": "asset_library/production/runtime-5acbd60090b3321a7e47e69a99ae39005a91ba32f7eedae1ba72133aad898a5d.webp",
-      "target": "res/portrait-wheel-08.png",
-      "original_source": "asset_library/production/portrait-wheel-08.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "e6f21a51aac74dbc81d31b2b18cdb051d2b3ac5cc1344ed2fe524ec2ddc956eb",
-      "original_sha256": "3f37db2bb53f29b548678c69ce190f051e0d2865c0936a89605c0dd97af944c3",
-      "encoded_sha256": "5a0c639b73cb5d5bf5c7b1371b5d5b907695614628e158679e369aba49303ce7"
+      "source": "asset_library/production/portrait-wheel-08.png",
+      "target": "res/portrait-wheel-08.png"
     },
     {
-      "source": "asset_library/production/runtime-01ac09293ccf2256930cc46d3b12f8806efbd5e02878bed07258203ad9eea7ea.webp",
-      "target": "res/portrait-wheel-09.png",
-      "original_source": "asset_library/production/portrait-wheel-09.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "dc2828e44d06cdc4b634d1270b9e656feeb26ca52e87b0e3ab366216ba7053fc",
-      "original_sha256": "77da6b8cf8a86546c2ef391cd8ba09317db627effa314dc95b5a71d6781ad5ef",
-      "encoded_sha256": "9b1e0f864096a873178d0750cb776d69620cdace164915beb5f8170b7d9aaa79"
+      "source": "asset_library/production/portrait-wheel-09.png",
+      "target": "res/portrait-wheel-09.png"
     },
     {
-      "source": "asset_library/production/runtime-f11ea8d4a2003636e9abb4e1743c9fcea4e71685d019b6f299f403beaea5f850.webp",
-      "target": "res/portrait-wheel-10.png",
-      "original_source": "asset_library/production/portrait-wheel-10.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "f008438b5913730ee19aaa4cc99c16dcd6f1c49ae3957a2e79d14e9cbae93abb",
-      "original_sha256": "e572fa9e566d1f4f045350a7dc824caafc7e8d14afab6ad92157dc79a36e073a",
-      "encoded_sha256": "295852b75da017834340f75da7fe9ecfdc5cc8c540cf3c940d39cfe56b386f1e"
+      "source": "asset_library/production/portrait-wheel-10.png",
+      "target": "res/portrait-wheel-10.png"
     },
     {
-      "source": "asset_library/production/runtime-adcdd1eb5b2c3ccd8c88a48e28aaeb916b0497565f68f789b2f12a819282e8b6.webp",
-      "target": "res/portrait-wheel-11.png",
-      "original_source": "asset_library/production/portrait-wheel-11.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "4321b3bc59ea5e6b18bda1cb29f62f62f35eef8a1fa9f8eb29a52411148e4243",
-      "original_sha256": "3c2a2bee1056a45c77aff93349b5f4256caed7ab86c3f67848e62bfab11c7f0c",
-      "encoded_sha256": "665796f5b42c6bdb71099f2b36b0e833562a5bab0f9383cd7073af6728c25d36"
+      "source": "asset_library/production/portrait-wheel-11.png",
+      "target": "res/portrait-wheel-11.png"
     },
     {
-      "source": "asset_library/production/runtime-8abc5375d9d38a332a761797f62e08cab000f8024278282c7f936a3996f976ac.webp",
-      "target": "res/portrait-wheel-12.png",
-      "original_source": "asset_library/production/portrait-wheel-12.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "4225fd255de0d1a481b9507e07ed9269882c34d08d0081dac91fdbf2ab912c68",
-      "original_sha256": "89321bdc7328f828f28603c59f01cadb7e64723d367cbea472c5ef9359def60b",
-      "encoded_sha256": "0801fc129f9fd034a962cacc8f0ef7bc2bf361bfff648fc5f7d6024050215bb4"
+      "source": "asset_library/production/portrait-wheel-12.png",
+      "target": "res/portrait-wheel-12.png"
     },
     {
-      "source": "asset_library/production/runtime-3225c0acad250f320365d06983f0465ba46ece3cb5cba50ca828588cdf2b50ae.webp",
-      "target": "res/portrait-wheel-13.png",
-      "original_source": "asset_library/production/portrait-wheel-13.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "bdef830b103a8077d1e3e5b2b7d4fa411ad6b0da930b3e9ec3f386bc6d165bc4",
-      "original_sha256": "315b99152b5c1c4abcfcb6a658b70afa326d20ecb3223547801aba7f4d769496",
-      "encoded_sha256": "fcab5e9d3f13b22392edbef85bf669c64729096fbff681e6dabec04e50f930a3"
+      "source": "asset_library/production/portrait-wheel-13.png",
+      "target": "res/portrait-wheel-13.png"
     },
     {
-      "source": "asset_library/production/runtime-b31bbdc8a1a09dd5fedc338f1da8e703c73c42676f5e037045672763ad8b24f0.webp",
-      "target": "res/portrait-wheel-14.png",
-      "original_source": "asset_library/production/portrait-wheel-14.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "ec410041e38310b8e2f8d0196477470db7918bcbf974e8c3a64619f74b499e3c",
-      "original_sha256": "b96592678e1e15e7c83d5ab1025f6753e682de06021089eff6189fb6af7b2544",
-      "encoded_sha256": "d34653878dea2d9d035c82f0b5c4cbaba8be59dbd0119983c0157cabae520504"
+      "source": "asset_library/production/portrait-wheel-14.png",
+      "target": "res/portrait-wheel-14.png"
     },
     {
-      "source": "asset_library/production/runtime-ad11e9d8f7f698b86434fc3c599c1af5fdb4446d637023cf3c38158c8618be52.webp",
-      "target": "res/portrait-wheel-15.png",
-      "original_source": "asset_library/production/portrait-wheel-15.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "ba3df1b88056c29eb74f502fd2724b6071cec998b2338c9d4319a934184111d8",
-      "original_sha256": "88d49844f9be6f32e859f921f7398d234bfbb42faf87cfb9dd67de94af27537e",
-      "encoded_sha256": "a3aed681ad0ab575b32fbf61757be864b063a2c829c642b270fac1bb144601a0"
+      "source": "asset_library/production/portrait-wheel-15.png",
+      "target": "res/portrait-wheel-15.png"
     },
     {
-      "source": "asset_library/production/runtime-20b4a800d045a0e0eee856c6d0e51395496f2e5881ec7dafd350142c16176933.webp",
-      "target": "res/portrait-wheel-16.png",
-      "original_source": "asset_library/production/portrait-wheel-16.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "f5b07815041516daf258d461002022bf629d281938c6b53790c39545c04e570a",
-      "original_sha256": "6aca57bbf88d183bb194013bf8c308ada04dcc9fe22bc234a406b0702adf870e",
-      "encoded_sha256": "94842c70019a39ca1039c223e56109f4761dae1c03bfeecfab39f389c8b0415e"
+      "source": "asset_library/production/portrait-wheel-16.png",
+      "target": "res/portrait-wheel-16.png"
     },
     {
-      "source": "asset_library/production/runtime-6733edf1a4cb537c937ec260fb7d9bbca5fd8b851ae0273ca197765f9f6a2312.webp",
-      "target": "res/portrait-wheel-17.png",
-      "original_source": "asset_library/production/portrait-wheel-17.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "5b19428a4ae7c40465e77bc35364aa1c40abb34031b980b42fa6686f85d921bb",
-      "original_sha256": "1da60d4086358b17b22eb65cf0c3a9c6004c9dcb59e328e10a939712ae93662b",
-      "encoded_sha256": "2902dfb76d285e01532efc638b9ba9a1ae25d48e3acc0575ed49658754a5b231"
+      "source": "asset_library/production/portrait-wheel-17.png",
+      "target": "res/portrait-wheel-17.png"
     },
     {
-      "source": "asset_library/production/runtime-ec977cfeb2ed2631aa0a361c74dafa05b633f334406aacfb199c64c9ad4893dd.webp",
-      "target": "res/portrait-wheel-18.png",
-      "original_source": "asset_library/production/portrait-wheel-18.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "b4ebb2ea0c3551fddefff65f8ed8cd6582be1b0823332c5c12f42812b33bd793",
-      "original_sha256": "eaafae659806f791d7bc09876c01732b649fd7e0063b18f45aeee9abddf3ca39",
-      "encoded_sha256": "7d9a35646a3c5ac930ac81894a1bb294163fcb23c78acb83b691196190f73416"
+      "source": "asset_library/production/portrait-wheel-18.png",
+      "target": "res/portrait-wheel-18.png"
     },
     {
-      "source": "asset_library/production/runtime-9ff6d74fc85ae21b7e6ef94b8f1f28e9951f1078d8f883f8e8a795ed35d76a02.webp",
-      "target": "res/portrait-wheel-19.png",
-      "original_source": "asset_library/production/portrait-wheel-19.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "b8529553e7edaadcf1d69f75f6652ceaa4b2b9f8819ce5a497c048d9d46f93e9",
-      "original_sha256": "3aec3d256ad4ef041689502549fd931926f46bec0acf79eec05ab587b0ff84d2",
-      "encoded_sha256": "c5fd5369a24dbbcf7458458f5772e55efbd878c38bd70428d7d85fe79b32e8ea"
+      "source": "asset_library/production/portrait-wheel-19.png",
+      "target": "res/portrait-wheel-19.png"
     },
     {
       "source": "asset_library/production/runtime-2ec430f9395a2a970c75f212a93194891c2c3bffb83633d82840b46f09511122.webp",
@@ -11626,6 +11576,18 @@
       "encoded_sha256": "90797ab412ffdcd6e4db08a7dfc85a9ef598add9c335761621d926da96e5efb2"
     },
     {
+      "source": "asset_library/production/sfx-ambient-castle-steam.ogg",
+      "target": "res/sfx-ambient-castle-steam.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-ambient-distant-birds.ogg",
+      "target": "res/sfx-ambient-distant-birds.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-ambient-wood-fire.ogg",
+      "target": "res/sfx-ambient-wood-fire.ogg"
+    },
+    {
       "source": "asset_library/production/sfx-blade-heavy.ogg",
       "target": "res/sfx-blade-heavy.ogg"
     },
@@ -11674,12 +11636,20 @@
       "target": "res/sfx-coin-drop.ogg"
     },
     {
+      "source": "asset_library/production/sfx-crowd-cheer.ogg",
+      "target": "res/sfx-crowd-cheer.ogg"
+    },
+    {
       "source": "asset_library/production/sfx-door-open.ogg",
       "target": "res/sfx-door-open.ogg"
     },
     {
       "source": "asset_library/production/sfx-explosion.ogg",
       "target": "res/sfx-explosion.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-fireworks.ogg",
+      "target": "res/sfx-fireworks.ogg"
     },
     {
       "source": "asset_library/production/sfx-ground-impact.ogg",
@@ -11756,6 +11726,10 @@
     {
       "source": "asset_library/production/sfx-ui-click.ogg",
       "target": "res/sfx-ui-click.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-ui-confirm.ogg",
+      "target": "res/sfx-ui-confirm.ogg"
     },
     {
       "source": "asset_library/production/sfx-ui-denied.ogg",
@@ -12325,22 +12299,6 @@
       "rgba_sha256": "864ceaa1784d345a0402d66d9aaadd1e733125d4d151654ed51dd71ec148bcab",
       "original_sha256": "fca1555618d6728430230a572b99c5e98858bef9089fdc0219925a90abfde05b",
       "encoded_sha256": "6d30ce9947bb135d5038d2de56dd837b86502289dfcfab99369a28897844b7db"
-    },
-    {
-      "source": "content/locales/ui.tsv",
-      "target": "locales/ui.tsv"
-    },
-    {
-      "source": "content/locales/game.tsv",
-      "target": "locales/game.tsv"
-    },
-    {
-      "source": "Resources/fonts/unifont-16.0.01.otf",
-      "target": "fonts/unifont-16.0.01.otf"
-    },
-    {
-      "source": "Resources/fonts/unifont-LICENSE.txt",
-      "target": "fonts/unifont-LICENSE.txt"
     }
   ],
   "max_image_bytes": 209715200

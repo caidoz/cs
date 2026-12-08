@@ -1,0 +1,765 @@
+{
+  "grid_costs": [
+    3000,
+    8000,
+    15000
+  ],
+  "grid_cells": [
+    16,
+    20,
+    24,
+    28,
+    32
+  ],
+  "cash_final_won": 19900,
+  "region_fragment_amount": 3,
+  "region_fragment_daily_limit": 3,
+  "intro_free_seconds": 14400,
+  "passes": [
+    [
+      {
+        "goal": 30,
+        "gems": 25
+      },
+      {
+        "goal": 60,
+        "gems": 25
+      },
+      {
+        "goal": 90,
+        "gems": 25
+      },
+      {
+        "goal": 120,
+        "gems": 25
+      },
+      {
+        "goal": 150,
+        "gems": 25
+      },
+      {
+        "goal": 180,
+        "gems": 25
+      },
+      {
+        "goal": 210,
+        "gems": 25
+      },
+      {
+        "goal": 240,
+        "gems": 25
+      },
+      {
+        "goal": 270,
+        "gems": 25
+      },
+      {
+        "goal": 300,
+        "gems": 25
+      },
+      {
+        "goal": 330,
+        "gems": 25
+      },
+      {
+        "goal": 360,
+        "gems": 25
+      },
+      {
+        "goal": 390,
+        "gems": 25
+      },
+      {
+        "goal": 420,
+        "gems": 25
+      },
+      {
+        "goal": 450,
+        "gems": 25
+      },
+      {
+        "goal": 480,
+        "gems": 25
+      },
+      {
+        "goal": 510,
+        "gems": 25
+      },
+      {
+        "goal": 540,
+        "gems": 25
+      },
+      {
+        "goal": 570,
+        "gems": 25
+      },
+      {
+        "goal": 600,
+        "gems": 25
+      }
+    ],
+    [
+      {
+        "goal": 50,
+        "gems": 25
+      },
+      {
+        "goal": 100,
+        "gems": 25
+      },
+      {
+        "goal": 150,
+        "gems": 25
+      },
+      {
+        "goal": 200,
+        "gems": 25
+      },
+      {
+        "goal": 250,
+        "gems": 25
+      },
+      {
+        "goal": 300,
+        "gems": 25
+      },
+      {
+        "goal": 350,
+        "gems": 25
+      },
+      {
+        "goal": 400,
+        "gems": 25
+      },
+      {
+        "goal": 450,
+        "gems": 25
+      },
+      {
+        "goal": 500,
+        "gems": 25
+      },
+      {
+        "goal": 550,
+        "gems": 25
+      },
+      {
+        "goal": 600,
+        "gems": 25
+      },
+      {
+        "goal": 650,
+        "gems": 25
+      },
+      {
+        "goal": 700,
+        "gems": 25
+      },
+      {
+        "goal": 750,
+        "gems": 25
+      },
+      {
+        "goal": 800,
+        "gems": 25
+      },
+      {
+        "goal": 850,
+        "gems": 25
+      },
+      {
+        "goal": 900,
+        "gems": 25
+      },
+      {
+        "goal": 950,
+        "gems": 25
+      },
+      {
+        "goal": 1000,
+        "gems": 25
+      }
+    ],
+    [
+      {
+        "goal": 1,
+        "gems": 25
+      },
+      {
+        "goal": 2,
+        "gems": 25
+      },
+      {
+        "goal": 3,
+        "gems": 25
+      },
+      {
+        "goal": 4,
+        "gems": 25
+      },
+      {
+        "goal": 5,
+        "gems": 25
+      },
+      {
+        "goal": 6,
+        "gems": 25
+      },
+      {
+        "goal": 7,
+        "gems": 25
+      },
+      {
+        "goal": 8,
+        "gems": 25
+      },
+      {
+        "goal": 9,
+        "gems": 25
+      },
+      {
+        "goal": 10,
+        "gems": 25
+      },
+      {
+        "goal": 11,
+        "gems": 25
+      },
+      {
+        "goal": 12,
+        "gems": 25
+      },
+      {
+        "goal": 13,
+        "gems": 25
+      },
+      {
+        "goal": 14,
+        "gems": 25
+      },
+      {
+        "goal": 15,
+        "gems": 25
+      },
+      {
+        "goal": 16,
+        "gems": 25
+      },
+      {
+        "goal": 17,
+        "gems": 25
+      },
+      {
+        "goal": 18,
+        "gems": 25
+      },
+      {
+        "goal": 19,
+        "gems": 25
+      },
+      {
+        "goal": 20,
+        "gems": 25
+      }
+    ]
+  ],
+  "attendance": {
+    "28": [
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 300,
+        "fragments": 10
+      }
+    ],
+    "29": [
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 300,
+        "fragments": 10
+      }
+    ],
+    "30": [
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 300,
+        "fragments": 10
+      }
+    ],
+    "31": [
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 25,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 50,
+        "fragments": 0
+      },
+      {
+        "gems": 100,
+        "fragments": 5
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 0,
+        "fragments": 0
+      },
+      {
+        "gems": 300,
+        "fragments": 10
+      }
+    ]
+  },
+  "supply": {
+    "free_gems": 0,
+    "paid_growth_gems": 300
+  },
+  "material_two_collections": [
+    192,
+    96,
+    96,
+    192
+  ],
+  "raid_period_days": 3,
+  "raid_test_always_open": true,
+  "current_mode_minutes": [
+    20,
+    45,
+    90
+  ]
+}

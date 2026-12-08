@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-07",
+  "status": "Four-hour entry protection and early mode gates are retained. Long-term active-day milestones are implemented separately in GrowthJourney; native QA status is recorded in output/growth-journey.",
+  "clock": "Cumulative active foreground seconds; excludes title, background/resume gaps, and more than 120 seconds without input except an ongoing automatic raid. Does not use animation frames, device date, economic timers, or session duration.",
+  "energy": {
+    "free_normal_entry_seconds": 14400,
+    "normal_cost_after": 5,
+    "paid_clear_refund": 2,
+    "free_clear_refund": 0,
+    "expedition_cost": 10,
+    "rule": "Lock the quoted cost when confirming departure. Free entry remains free if the 4-hour threshold passes during departure or combat. Entry cost, not time at victory, determines the refund. No wallet refill or cap change. Preserve reward overflow. Existing established accounts retain access and regular costs."
+  },
+  "milestones": [
+    {
+      "minutes": 0,
+      "label": "검사와 첫 원정",
+      "goal": "시놉시스 → 실제 첫 전투 → 상자 개봉 → 지급된 장비 장착",
+      "kind": "existing",
+      "proof": "실제 Core 입력과 저장된 튜토리얼 진행"
+    },
+    {
+      "minutes": 10,
+      "label": "성장 루프 익히기",
+      "goal": "첫 성 공사 3초, 일일 무료 상자, 장비 합성·포격 비교",
+      "kind": "target",
+      "proof": "첫 공사 완료 영수증·실제 보상·합성 비용"
+    },
+    {
+      "minutes": 20,
+      "label": "원정",
+      "goal": "기본 안내 완료 + 20분 이용 또는 일반 전투 15승. 원정은 에너지 10 유지",
+      "kind": "patch",
+      "proof": "상점 상품이나 무료 무한 보상으로 표시하지 않음"
+    },
+    {
+      "minutes": 45,
+      "label": "보스 레이드",
+      "goal": "기본 안내 완료 + 45분 이용 또는 일반 전투 30승. 기존 운영 일정·보상 제한 유지",
+      "kind": "patch",
+      "proof": "잠금 해제와 당일 개방 여부를 별도로 검사"
+    },
+    {
+      "minutes": 90,
+      "label": "공성전 연습",
+      "goal": "기본 안내 완료 + 90분 이용 또는 일반 전투 45승",
+      "kind": "patch",
+      "proof": "실제 온라인 대전이 아닌 AI 연습 상대임을 유지"
+    },
+    {
+      "minutes": 240,
+      "label": "일반 에너지 경제로 전환",
+      "goal": "다음 일반 전투부터 입장 5, 유료 입장 완주 시 2 반환. 시작한 전투는 추가 청구하지 않음",
+      "kind": "patch",
+      "proof": "4시간 경계·이탈·재시작·중복 터치 검증"
+    }
+  ],
+  "hero_options": [
+    {
+      "id": "ten_thirty_fragment_targets",
+      "implemented": true,
+      "target": "거너 약 10일 / 부메랑헌터 약 30일",
+      "rule": "Approximate fragment acquisition targets. Unlock only at 100 collected fragments, regardless of date. No milestone top-ups; existing fragments and unlocks are preserved."
+    }
+  ],
+  "guardrails": [
+    "첫 4시간 보호는 일반 전투의 계정 입장 에너지만 대상. 판 안의 5칸 행동 에너지·턴 수는 유지한다.",
+    "모드 잠금은 기본 안내 완료 후 시간 또는 승리 수 중 먼저 달성한 조건으로 해제한다. 정상 기존 계정은 재잠금하지 않는다.",
+    "기존 캐릭터 소유권·조각·유료 진형 확장·장비·건설 영수증·월간 시즌 진행은 보존한다.",
+    "모드 해금이 보스 운영일, 실제 보상 일일 한도, 장비·캐릭터 보유 조건을 우회하지 않는다.",
+    "마왕성 외 최상위 사자왕의 성은 장기 성장 목표다. 초반 4시간에 최상위 성을 지급하지 않는다.",
+    "시간대는 설계 목표이며 실제 4시간 연속 플레이 관측이 아니다. 모델 검증과 실제 플레이 QA를 구분한다."
+  ],
+  "long_term_reference": "content/onboarding/growth-journey.json"
+}

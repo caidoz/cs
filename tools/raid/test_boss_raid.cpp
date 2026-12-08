@@ -28,6 +28,39 @@ static Result play(State& s) {
 }
 
 int main() {
+    { // Cooldown is preparation after impact; flight contains no second charge.
+        State s;s.begin({},100,1000000,0);s.spawn=s.rush=1000000;s.bossSpeed=0;
+        s.boss()->x=.55f;s.boss()->hp=s.boss()->maxHp=1000000000;s.boss()->attack=0;
+        s.cannonEvery=2.f;s.cannonTimer=1.f;s.cannonFlight=.5f;s.cannonDamage=1;
+        std::vector<float> launches,impacts;
+        for(int tick=0;tick<60*10;++tick){
+            s.step(1.f/60);
+            for(const auto& ev:s.events){
+                if(ev.type==CannonFire)launches.push_back(s.time);
+                if(ev.type==Hit&&ev.source==CannonSource)impacts.push_back(s.time);
+            }
+        }
+        CHECK(launches.size()>=3&&impacts.size()==launches.size());
+        CHECK(std::abs(launches.front()-1.f)<.04f);
+        for(size_t i=0;i<impacts.size();++i){
+            CHECK(std::abs(impacts[i]-launches[i]-.5f)<.04f);
+            if(i+1<launches.size())CHECK(std::abs(launches[i+1]-impacts[i]-14.f/60.f-2.f)<.05f);
+        }
+        std::printf("PASS cannon preparation spans cooldown after impact; immediate release, three cycles\n");
+    }
+    {
+        State s;s.begin({},100,1000000,0);s.spawn=s.rush=1000000;s.bossSpeed=0;
+        s.boss()->x=.55f;s.boss()->hp=s.boss()->maxHp=1000000000;s.boss()->attack=0;
+        s.partySpacing=.30f;s.party.resize(3);
+        for(int h=0;h<3;++h){auto& one=s.party[h];one.home=one.x=-.30f*h;one.reach=.09f+(h?.30f*h+.075f:0);one.damage=10;one.hp=one.hpMax=1000000;one.delay=.1f;one.lasts=.2f;}
+        int hits[3]={};
+        for(int tick=0;tick<900;++tick){s.step(1.f/60);
+            for(int h=1;h<3;++h)CHECK(s.party[0].x-s.party[h].x>=s.partySpacing*h-.002f);
+            for(const auto& e:s.events)if(e.type==Hit&&e.source<=HeroSourceBase)++hits[heroOf(e.source)];
+        }
+        CHECK(hits[0]>0&&hits[1]>0&&hits[2]>0);
+        std::printf("PASS spaced raid party keeps rear distances and all three deal actual hits %d/%d/%d\n",hits[0],hits[1],hits[2]);
+    }
     namespace R = BossRaidRules;
     CHECK(R::open(0) && R::daysLeft(0) == 0 && R::daysLeft(1) == 2 && R::daysLeft(2) == 1 && R::daysLeft(3) == 0);
     { State s;s.begin({},10,10000,0);s.spawn=s.rush=100000;

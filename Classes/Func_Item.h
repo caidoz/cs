@@ -75,6 +75,7 @@ int HeroFragmentCount(int hero);
 int HeroFragmentRequired(int hero);
 int HeroFragmentRewardTarget();
 bool GrantHeroFragments(int hero,int count,bool persist=true);
+int GrantRegionClearHeroFragments(); // Caller checkpoints reward and receipt together.
 bool HeroFragmentsNativeReview();
 int GetItemName(int, int, int);
 int GetItemIcon(int, int, int);

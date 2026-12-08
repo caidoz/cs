@@ -6,7 +6,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3812
+          "line": 3813
         }
       ]
     },
@@ -24,7 +24,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1128
+          "line": 1153
         }
       ]
     },
@@ -69,7 +69,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 647
+          "line": 648
         }
       ]
     },
@@ -78,11 +78,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 647
+          "line": 648
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 648
+          "line": 649
         }
       ]
     },
@@ -91,7 +91,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 824
+          "line": 849
         }
       ]
     },
@@ -100,11 +100,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 829
+          "line": 854
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 830
+          "line": 855
         }
       ]
     },
@@ -113,7 +113,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 71
+          "line": 72
         }
       ]
     },
@@ -179,7 +179,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 414
+          "line": 415
         }
       ]
     },
@@ -188,7 +188,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 684
+          "line": 685
         }
       ]
     },
@@ -278,7 +278,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 87
+          "line": 98
         }
       ]
     },
@@ -323,7 +323,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6821
+          "line": 6820
         }
       ]
     },
@@ -332,11 +332,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6814
+          "line": 6813
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6911
+          "line": 6910
         }
       ]
     },
@@ -346,6 +346,15 @@
         {
           "path": "Classes/AttendanceCalendarView.inc",
           "line": 8
+        }
+      ]
+    },
+    {
+      "source": "%d단계",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 154
         }
       ]
     },
@@ -363,7 +372,16 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3282
+          "line": 3283
+        }
+      ]
+    },
+    {
+      "source": "%d일 · %s",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 158
         }
       ]
     },
@@ -381,7 +399,7 @@
       "locations": [
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 534
+          "line": 549
         }
       ]
     },
@@ -390,7 +408,7 @@
       "locations": [
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 534
+          "line": 549
         }
       ]
     },
@@ -452,7 +470,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5676
+          "line": 5677
         }
       ]
     },
@@ -489,6 +507,24 @@
         {
           "path": "Classes/MergeBossRaidShop.inc",
           "line": 218
+        }
+      ]
+    },
+    {
+      "source": "%s · %d단계",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 95
+        }
+      ]
+    },
+    {
+      "source": "%s · %d일차",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 153
         }
       ]
     },
@@ -596,7 +632,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 648
+          "line": 649
         }
       ]
     },
@@ -632,7 +668,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 835
+          "line": 860
         }
       ]
     },
@@ -641,7 +677,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 823
+          "line": 848
         }
       ]
     },
@@ -749,7 +785,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 69
+          "line": 71
         }
       ]
     },
@@ -785,11 +821,11 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 209
+          "line": 213
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 192
+          "line": 201
         }
       ]
     },
@@ -906,7 +942,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1834
+          "line": 1872
         }
       ]
     },
@@ -1008,7 +1044,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 62
+          "line": 64
         }
       ]
     },
@@ -1017,7 +1053,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 27
+          "line": 26
         }
       ]
     },
@@ -1108,7 +1144,11 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 71
+          "line": 72
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 161
         }
       ]
     },
@@ -1254,7 +1294,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },
@@ -1272,7 +1312,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -1281,7 +1321,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -1290,7 +1330,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -1299,7 +1339,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         }
       ]
     },
@@ -1322,11 +1362,29 @@
       ]
     },
     {
-      "source": "15전투와 마지막 보스 클리어 · 3개",
+      "source": "15전투와 마지막 보스 클리어 · %d개 · 하루 3회",
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 73
+          "line": 74
+        }
+      ]
+    },
+    {
+      "source": "15전투와 마지막 보스 클리어 · 3개",
+      "locations": [
+        {
+          "path": "tools/settings/extract_game_text.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "15전투와 마지막 보스 클리어 · 3개 · 하루 3회",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -1401,7 +1459,25 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
+        }
+      ]
+    },
+    {
+      "source": "2~12자 · 숫자/밑줄(_) 가능 · 공백 불가",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "source": "2~12자 · 숫자와 밑줄(_) 사용 가능",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -1462,7 +1538,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         }
       ]
     },
@@ -1471,11 +1547,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         }
       ]
     },
@@ -1484,7 +1560,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -1505,7 +1581,7 @@
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -1514,7 +1590,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 177
+          "line": 186
         }
       ]
     },
@@ -1657,7 +1733,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
         }
       ]
     },
@@ -1701,7 +1777,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 73
+          "line": 75
         }
       ]
     },
@@ -1719,10 +1795,6 @@
         {
           "path": "Classes/Data/LobbyLiveOps.h",
           "line": 15
-        },
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
         }
       ]
     },
@@ -1798,7 +1870,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 108
+          "line": 119
         },
         {
           "path": "Classes/Text.h",
@@ -1987,7 +2059,7 @@
       "locations": [
         {
           "path": "Classes/UiButtonControls.inc",
-          "line": 43
+          "line": 45
         }
       ]
     },
@@ -1995,8 +2067,8 @@
       "source": "Apple 계정",
       "locations": [
         {
-          "path": "Classes/MenuRenewalOptions.inc",
-          "line": 31
+          "path": "tools/settings/extract_game_text.py",
+          "line": 1
         }
       ]
     },
@@ -2005,7 +2077,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 19
+          "line": 33
         }
       ]
     },
@@ -2014,7 +2086,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 19
+          "line": 33
         }
       ]
     },
@@ -2032,7 +2104,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 19
+          "line": 33
         }
       ]
     },
@@ -2112,7 +2184,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 107
+          "line": 118
         },
         {
           "path": "Classes/Text.h",
@@ -2714,7 +2786,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1278
+          "line": 1308
         }
       ]
     },
@@ -2732,7 +2804,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1276
+          "line": 1306
         }
       ]
     },
@@ -3525,7 +3597,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2703
+          "line": 2744
         },
         {
           "path": "Classes/Text.h",
@@ -3794,8 +3866,8 @@
       "source": "Google 계정",
       "locations": [
         {
-          "path": "Classes/MenuRenewalOptions.inc",
-          "line": 31
+          "path": "tools/settings/extract_game_text.py",
+          "line": 1
         }
       ]
     },
@@ -3804,7 +3876,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 18
+          "line": 32
         }
       ]
     },
@@ -3813,7 +3885,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 18
+          "line": 32
         }
       ]
     },
@@ -3831,7 +3903,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 18
+          "line": 32
         }
       ]
     },
@@ -3871,7 +3943,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3042
+          "line": 3043
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
@@ -4346,7 +4418,7 @@
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 362
+          "line": 373
         }
       ]
     },
@@ -4355,7 +4427,7 @@
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 389
+          "line": 401
         }
       ]
     },
@@ -4363,49 +4435,13 @@
       "source": "Iap(가짜): 소비 처리 order=%s",
       "locations": [
         {
-          "path": "Classes/Func_Iap.cpp",
-          "line": 396
+          "path": "tools/settings/extract_game_text.py",
+          "line": 1
         }
       ]
     },
     {
-      "source": "Iap: 결제가 꺼져 있다 (IapConfig.h 의 IAP_ENABLED)",
-      "locations": [
-        {
-          "path": "Classes/Func_Iap.cpp",
-          "line": 470
-        }
-      ]
-    },
-    {
-      "source": "Iap: 대기가 %d건이라 더 못 받는다",
-      "locations": [
-        {
-          "path": "Classes/Func_Iap.cpp",
-          "line": 481
-        }
-      ]
-    },
-    {
-      "source": "Iap: 모르는 상품이 장부에 있다 (%d). 버린다",
-      "locations": [
-        {
-          "path": "Classes/Func_Iap.cpp",
-          "line": 308
-        }
-      ]
-    },
-    {
-      "source": "Iap: 서버에 못 보냈다. %d초 뒤에 다시 한다",
-      "locations": [
-        {
-          "path": "Classes/Func_Iap.cpp",
-          "line": 612
-        }
-      ]
-    },
-    {
-      "source": "Iap: 스토어가 아직 안 붙었다",
+      "source": "Iap(가짜): 소비 처리 order=%s ok=%d",
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
@@ -4414,11 +4450,65 @@
       ]
     },
     {
+      "source": "Iap: Play 결제를 못 열었다 (%s). 상품 정보를 아직 못 받았거나 이미 결제 중이다",
+      "locations": [
+        {
+          "path": "Classes/Func_Iap.cpp",
+          "line": 465
+        }
+      ]
+    },
+    {
+      "source": "Iap: 결제가 꺼져 있다 (IapConfig.h 의 IAP_ENABLED)",
+      "locations": [
+        {
+          "path": "Classes/Func_Iap.cpp",
+          "line": 639
+        }
+      ]
+    },
+    {
+      "source": "Iap: 대기가 %d건이라 더 못 받는다",
+      "locations": [
+        {
+          "path": "Classes/Func_Iap.cpp",
+          "line": 650
+        }
+      ]
+    },
+    {
+      "source": "Iap: 모르는 상품이 장부에 있다 (%d). 버린다",
+      "locations": [
+        {
+          "path": "Classes/Func_Iap.cpp",
+          "line": 319
+        }
+      ]
+    },
+    {
+      "source": "Iap: 서버에 못 보냈다. %d초 뒤에 다시 한다",
+      "locations": [
+        {
+          "path": "Classes/Func_Iap.cpp",
+          "line": 845
+        }
+      ]
+    },
+    {
+      "source": "Iap: 스토어가 아직 안 붙었다",
+      "locations": [
+        {
+          "path": "Classes/Func_Iap.cpp",
+          "line": 573
+        }
+      ]
+    },
+    {
       "source": "Iap: 아직 못 받은 결제가 %d건 있다",
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 318
+          "line": 329
         }
       ]
     },
@@ -4427,7 +4517,7 @@
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 240
+          "line": 251
         }
       ]
     },
@@ -4436,7 +4526,7 @@
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 209
+          "line": 220
         }
       ]
     },
@@ -4445,7 +4535,7 @@
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 202
+          "line": 213
         }
       ]
     },
@@ -4454,7 +4544,7 @@
       "locations": [
         {
           "path": "Classes/Func_Iap.cpp",
-          "line": 504
+          "line": 673
         }
       ]
     },
@@ -4534,7 +4624,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 104
+          "line": 115
         }
       ]
     },
@@ -4676,7 +4766,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1777
+          "line": 1815
         }
       ]
     },
@@ -4747,7 +4837,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 219
+          "line": 223
         }
       ]
     },
@@ -4760,7 +4850,7 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3291
+          "line": 3292
         },
         {
           "path": "Classes/MenuRenewalEquipment.inc",
@@ -4777,7 +4867,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3377
+          "line": 3378
         }
       ]
     },
@@ -4795,7 +4885,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 223
+          "line": 227
         }
       ]
     },
@@ -5206,7 +5296,7 @@
       "locations": [
         {
           "path": "Classes/HeroUnlockPresentation.inc",
-          "line": 44
+          "line": 47
         }
       ]
     },
@@ -5304,7 +5394,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6512
+          "line": 6573
         }
       ]
     },
@@ -5362,7 +5452,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2511
+          "line": 2554
         }
       ]
     },
@@ -5371,7 +5461,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2521
+          "line": 2564
         }
       ]
     },
@@ -5380,7 +5470,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2532
+          "line": 2575
         }
       ]
     },
@@ -5389,7 +5479,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2226
+          "line": 2269
         }
       ]
     },
@@ -5398,7 +5488,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2460
+          "line": 2503
         }
       ]
     },
@@ -5407,7 +5497,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2487
+          "line": 2530
         }
       ]
     },
@@ -5416,7 +5506,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2560
+          "line": 2603
         }
       ]
     },
@@ -5425,7 +5515,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2470
+          "line": 2513
         }
       ]
     },
@@ -5434,7 +5524,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3254
+          "line": 3321
         }
       ]
     },
@@ -5443,7 +5533,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2699
+          "line": 2742
         }
       ]
     },
@@ -5452,7 +5542,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1205
+          "line": 1231
         }
       ]
     },
@@ -5461,7 +5551,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2676
+          "line": 2719
         }
       ]
     },
@@ -5470,7 +5560,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3200
+          "line": 3267
         }
       ]
     },
@@ -5479,7 +5569,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2088
+          "line": 2131
         }
       ]
     },
@@ -5488,7 +5578,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2090
+          "line": 2133
         }
       ]
     },
@@ -5497,7 +5587,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 831
+          "line": 840
         }
       ]
     },
@@ -5506,7 +5596,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 865
+          "line": 874
         }
       ]
     },
@@ -5515,7 +5605,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 896
+          "line": 905
         }
       ]
     },
@@ -5524,7 +5614,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 874
+          "line": 883
         }
       ]
     },
@@ -5533,7 +5623,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 884
+          "line": 893
         }
       ]
     },
@@ -5542,7 +5632,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 90
+          "line": 91
         }
       ]
     },
@@ -5551,7 +5641,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 92
+          "line": 93
         }
       ]
     },
@@ -5560,7 +5650,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2857
+          "line": 2924
         }
       ]
     },
@@ -5569,7 +5659,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2859
+          "line": 2926
         }
       ]
     },
@@ -5578,7 +5668,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1833
+          "line": 1871
         }
       ]
     },
@@ -5587,7 +5677,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1814
+          "line": 1852
         }
       ]
     },
@@ -5596,7 +5686,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3000
+          "line": 3067
         }
       ]
     },
@@ -5605,7 +5695,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3012
+          "line": 3079
         }
       ]
     },
@@ -5614,7 +5704,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3024
+          "line": 3091
         }
       ]
     },
@@ -5623,7 +5713,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3037
+          "line": 3104
         }
       ]
     },
@@ -5632,7 +5722,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2976
+          "line": 3043
         }
       ]
     },
@@ -5641,7 +5731,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2974
+          "line": 3041
         }
       ]
     },
@@ -5650,7 +5740,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2911
+          "line": 2978
         }
       ]
     },
@@ -5659,7 +5749,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 2929
+          "line": 2996
         }
       ]
     },
@@ -5705,12 +5795,16 @@
           "line": 965
         },
         {
-          "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6512
+          "path": "Classes/Func_Iap.cpp",
+          "line": 511
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6562
+          "line": 6573
+        },
+        {
+          "path": "Classes/Func_MergeRoulette.cpp",
+          "line": 6623
         },
         {
           "path": "Classes/Text.h",
@@ -6024,15 +6118,6 @@
         {
           "path": "Classes/Data/AlphaTextData.inc",
           "line": 371
-        }
-      ]
-    },
-    {
-      "source": "PVP 개방",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
         }
       ]
     },
@@ -6480,7 +6565,7 @@
         },
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3368
+          "line": 3435
         }
       ]
     },
@@ -6985,7 +7070,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1964
+          "line": 2007
         }
       ]
     },
@@ -6994,7 +7079,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1943
+          "line": 1981
         }
       ]
     },
@@ -7003,7 +7088,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1622
+          "line": 1660
         }
       ]
     },
@@ -7012,7 +7097,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1607
+          "line": 1645
         }
       ]
     },
@@ -7021,7 +7106,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 1600
+          "line": 1638
         }
       ]
     },
@@ -7592,7 +7677,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1644
+          "line": 1676
         }
       ]
     },
@@ -10797,7 +10882,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 78
+          "line": 89
         }
       ]
     },
@@ -11058,6 +11143,15 @@
       ]
     },
     {
+      "source": "가상 상대와 싸웁니다. 출정비와 보상이 없습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 73
+        }
+      ]
+    },
+    {
       "source": "가속",
       "locations": [
         {
@@ -11292,15 +11386,6 @@
       ]
     },
     {
-      "source": "각 방 첫 강화 · 포대 Lv.5 달성",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 11
-        }
-      ]
-    },
-    {
       "source": "각 영웅으로 출정 3회 완료",
       "locations": [
         {
@@ -11496,7 +11581,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5486
+          "line": 5487
         },
         {
           "path": "Classes/Text.h",
@@ -11773,7 +11858,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 806
+          "line": 831
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -11845,7 +11930,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5914
+          "line": 5915
         }
       ]
     },
@@ -12124,7 +12209,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6254
+          "line": 6315
         }
       ]
     },
@@ -12169,7 +12254,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 838
+          "line": 863
         }
       ]
     },
@@ -12178,7 +12263,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6253
+          "line": 6314
         }
       ]
     },
@@ -12205,7 +12290,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3812
+          "line": 3813
         }
       ]
     },
@@ -12214,7 +12299,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 124
+          "line": 125
         }
       ]
     },
@@ -12223,7 +12308,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6980
+          "line": 6979
         }
       ]
     },
@@ -12233,6 +12318,15 @@
         {
           "path": "Classes/Text.h",
           "line": 7317
+        }
+      ]
+    },
+    {
+      "source": "개인정보",
+      "locations": [
+        {
+          "path": "Classes/MenuRenewalOptions.inc",
+          "line": 58
         }
       ]
     },
@@ -12250,7 +12344,7 @@
       "locations": [
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 48
+          "line": 53
         }
       ]
     },
@@ -12268,7 +12362,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3173
+          "line": 3174
         }
       ]
     },
@@ -12295,7 +12389,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5713
+          "line": 5772
         }
       ]
     },
@@ -12304,7 +12398,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5713
+          "line": 5772
         }
       ]
     },
@@ -12378,6 +12472,24 @@
       ]
     },
     {
+      "source": "거너 합류",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 23
+        }
+      ]
+    },
+    {
+      "source": "거너 합류 후 부메랑헌터 조각 지급",
+      "locations": [
+        {
+          "path": "Classes/EquipmentMenuV2.inc",
+          "line": 81
+        }
+      ]
+    },
+    {
       "source": "거너가 알마와 승부를 겨루고 싶어하지만 알마가 있는 곳을 모른다. | o마을 아이들 | b에게 물어서 | o알마 | b의 행방을 알아보자.",
       "locations": [
         {
@@ -12404,7 +12516,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 743
+          "line": 744
         }
       ]
     },
@@ -12778,7 +12890,7 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5487
+          "line": 5488
         }
       ]
     },
@@ -12787,7 +12899,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5484
+          "line": 5485
         }
       ]
     },
@@ -12866,7 +12978,7 @@
       "locations": [
         {
           "path": "Classes/HeroUnlockPresentation.inc",
-          "line": 55
+          "line": 58
         }
       ]
     },
@@ -12875,7 +12987,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3521
+          "line": 3522
         }
       ]
     },
@@ -12955,8 +13067,8 @@
       "source": "게스트 계정",
       "locations": [
         {
-          "path": "Classes/MenuRenewalOptions.inc",
-          "line": 31
+          "path": "tools/settings/extract_game_text.py",
+          "line": 1
         }
       ]
     },
@@ -13001,7 +13113,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 9
+          "line": 23
         }
       ]
     },
@@ -13010,7 +13122,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 96
+          "line": 99
         }
       ]
     },
@@ -13019,7 +13131,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2860
+          "line": 2861
         }
       ]
     },
@@ -13046,7 +13158,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2854
+          "line": 2855
         }
       ]
     },
@@ -13158,6 +13270,15 @@
       ]
     },
     {
+      "source": "격파",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 96
+        }
+      ]
+    },
+    {
       "source": "격파 %d / 적 %d / 대포 %.0f초",
       "locations": [
         {
@@ -13198,7 +13319,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1381
+          "line": 1410
         }
       ]
     },
@@ -13495,7 +13616,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2783
+          "line": 2825
         },
         {
           "path": "Classes/RailStoryRuntime.inc",
@@ -13507,8 +13628,12 @@
       "source": "계속하기",
       "locations": [
         {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 105
+        },
+        {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 669
+          "line": 670
         }
       ]
     },
@@ -13535,11 +13660,15 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 26
+        },
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
           "line": 27
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 32
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
@@ -13548,10 +13677,15 @@
         {
           "path": "Classes/Data/LobbyLiveOps.h",
           "line": 34
-        },
+        }
+      ]
+    },
+    {
+      "source": "계정 관리는 온라인 로그인 후 이용할 수 있습니다.",
+      "locations": [
         {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "path": "Classes/SocialAuthProtocol.inc",
+          "line": 111
         }
       ]
     },
@@ -13560,7 +13694,7 @@
       "locations": [
         {
           "path": "Classes/Func_Net.cpp",
-          "line": 3065
+          "line": 3132
         }
       ]
     },
@@ -13574,11 +13708,20 @@
       ]
     },
     {
+      "source": "계정 및 게임 데이터 삭제",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 10
+        }
+      ]
+    },
+    {
       "source": "계정 상태를 확인했습니다. 우편의 수령 상태를 확인해 주세요.",
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 110
+          "line": 111
         }
       ]
     },
@@ -13596,7 +13739,25 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 77
+          "line": 80
+        }
+      ]
+    },
+    {
+      "source": "계정 요청에 실패했습니다. 연결을 확인하고 다시 시도해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthProtocol.inc",
+          "line": 120
+        }
+      ]
+    },
+    {
+      "source": "계정 탈퇴",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 38
         }
       ]
     },
@@ -13605,7 +13766,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 239
+          "line": 243
         }
       ]
     },
@@ -13614,7 +13775,11 @@
       "locations": [
         {
           "path": "Classes/GridExpansionView.inc",
-          "line": 35
+          "line": 14
+        },
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 25
         }
       ]
     },
@@ -13632,15 +13797,15 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2876
+          "line": 2877
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3173
+          "line": 3174
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 48
+          "line": 53
         }
       ]
     },
@@ -13649,7 +13814,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2922
+          "line": 2923
         }
       ]
     },
@@ -14384,7 +14549,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 806
+          "line": 831
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -14520,11 +14685,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6855
+          "line": 6854
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 109
+          "line": 120
         }
       ]
     },
@@ -14542,7 +14707,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 158
+          "line": 169
         }
       ]
     },
@@ -14551,7 +14716,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 71
+          "line": 72
         }
       ]
     },
@@ -14560,7 +14725,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         }
       ]
     },
@@ -14569,7 +14734,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         }
       ]
     },
@@ -14596,7 +14761,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         }
       ]
     },
@@ -14605,7 +14770,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -14614,7 +14779,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 27
         }
       ]
     },
@@ -14628,20 +14793,11 @@
       ]
     },
     {
-      "source": "골드 2,000 · 보석 30",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
-        }
-      ]
-    },
-    {
       "source": "골드 5,000 · 보석 150 · 번개 30",
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -14650,7 +14806,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3347
+          "line": 3348
         }
       ]
     },
@@ -14668,7 +14824,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 207
+          "line": 218
         }
       ]
     },
@@ -14677,7 +14833,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 268
+          "line": 285
         }
       ]
     },
@@ -14686,7 +14842,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         }
       ]
     },
@@ -14695,11 +14851,20 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 56
+          "line": 57
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 145
+          "line": 147
+        }
+      ]
+    },
+    {
+      "source": "골드 보유 한도를 확인해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 40
         }
       ]
     },
@@ -14712,7 +14877,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 905
+          "line": 931
         }
       ]
     },
@@ -14721,7 +14886,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 269
+          "line": 286
         }
       ]
     },
@@ -14730,11 +14895,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6825
+          "line": 6824
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 308
+          "line": 336
         }
       ]
     },
@@ -14867,7 +15032,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 307
+          "line": 335
         }
       ]
     },
@@ -15249,17 +15414,12 @@
       ]
     },
     {
-      "source": "공간 확장",
-      "locations": [
-        {
-          "path": "Classes/GridExpansionView.inc",
-          "line": 39
-        }
-      ]
-    },
-    {
       "source": "공격",
       "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 75
+        },
         {
           "path": "Classes/CastleCompactFacilityMenu.inc",
           "line": 58
@@ -15296,7 +15456,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 210
+          "line": 212
         }
       ]
     },
@@ -15323,7 +15483,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 833
+          "line": 858
         }
       ]
     },
@@ -15368,7 +15528,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2694
+          "line": 2735
         }
       ]
     },
@@ -15474,7 +15634,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 832
+          "line": 857
         }
       ]
     },
@@ -15519,6 +15679,15 @@
       ]
     },
     {
+      "source": "공격을 누르면 서버에 상대를 요청합니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 73
+        }
+      ]
+    },
+    {
       "source": "공격할 세입자를 선택하세요!",
       "locations": [
         {
@@ -15541,7 +15710,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2838
+          "line": 2839
         }
       ]
     },
@@ -15555,24 +15724,6 @@
       ]
     },
     {
-      "source": "공성 도전",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
-        }
-      ]
-    },
-    {
-      "source": "공성 도전장",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
-        }
-      ]
-    },
-    {
       "source": "공성 중포",
       "locations": [
         {
@@ -15582,17 +15733,12 @@
       ]
     },
     {
-      "source": "공성 참여 3회 · 승리 1회",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
-        }
-      ]
-    },
-    {
       "source": "공성전",
       "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 46
+        },
         {
           "path": "Classes/MergeSiegeGuide.inc",
           "line": 32
@@ -15675,7 +15821,7 @@
       "locations": [
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 536
+          "line": 551
         }
       ]
     },
@@ -15720,7 +15866,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1650
+          "line": 1680
         }
       ]
     },
@@ -15787,7 +15933,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7150
+          "line": 7149
         }
       ]
     },
@@ -16017,6 +16163,15 @@
       ]
     },
     {
+      "source": "광고 개인정보 선택",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "광고 닫음",
       "locations": [
         {
@@ -16026,11 +16181,20 @@
       ]
     },
     {
+      "source": "광고 선택",
+      "locations": [
+        {
+          "path": "Classes/MenuRenewalOptions.inc",
+          "line": 58
+        }
+      ]
+    },
+    {
       "source": "광고 시청",
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 128
+          "line": 130
         }
       ]
     },
@@ -16039,7 +16203,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 115
+          "line": 117
         }
       ]
     },
@@ -16048,7 +16212,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 128
+          "line": 130
         }
       ]
     },
@@ -16057,7 +16221,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 128
+          "line": 130
         }
       ]
     },
@@ -16075,7 +16239,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 90
+          "line": 91
         }
       ]
     },
@@ -16084,7 +16248,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 79
+          "line": 80
         }
       ]
     },
@@ -16268,7 +16432,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 228
+          "line": 232
         }
       ]
     },
@@ -16277,7 +16441,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 241
+          "line": 245
         }
       ]
     },
@@ -16295,7 +16459,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 240
+          "line": 244
         }
       ]
     },
@@ -16304,7 +16468,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 238
+          "line": 242
         }
       ]
     },
@@ -16313,7 +16477,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 221
+          "line": 225
         }
       ]
     },
@@ -16322,7 +16486,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 230
+          "line": 234
         }
       ]
     },
@@ -16340,7 +16504,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6943
+          "line": 6942
         }
       ]
     },
@@ -16421,7 +16585,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3472
+          "line": 3473
         }
       ]
     },
@@ -16678,7 +16842,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6258
+          "line": 6319
         }
       ]
     },
@@ -16926,7 +17090,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1380
+          "line": 1411
         }
       ]
     },
@@ -16935,7 +17099,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5489
+          "line": 5490
         }
       ]
     },
@@ -16971,7 +17135,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1386
+          "line": 1417
         }
       ]
     },
@@ -17007,7 +17171,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1533
+          "line": 1562
         }
       ]
     },
@@ -17016,7 +17180,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1536
+          "line": 1565
         }
       ]
     },
@@ -17025,7 +17189,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1536
+          "line": 1565
         }
       ]
     },
@@ -17509,6 +17673,15 @@
       ]
     },
     {
+      "source": "기간 안에는 여기에서 탈퇴를 취소할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 12
+        }
+      ]
+    },
+    {
       "source": "기간 집계 / 보상 기능 준비 중",
       "locations": [
         {
@@ -17625,7 +17798,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2848
+          "line": 2849
         }
       ]
     },
@@ -17643,7 +17816,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2846
+          "line": 2847
         }
       ]
     },
@@ -17661,7 +17834,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -17670,7 +17843,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -17679,7 +17852,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -17818,7 +17991,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         }
       ]
     },
@@ -17827,7 +18000,34 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
+        }
+      ]
+    },
+    {
+      "source": "기본 안내 완료 후 20분 플레이 또는 15전투 승리",
+      "locations": [
+        {
+          "path": "Classes/Func_System.cpp",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "source": "기본 안내 완료 후 45분 플레이 또는 30전투 승리",
+      "locations": [
+        {
+          "path": "Classes/Func_System.cpp",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "source": "기본 안내 완료 후 90분 플레이 또는 45전투 승리",
+      "locations": [
+        {
+          "path": "Classes/Func_System.cpp",
+          "line": 34
         }
       ]
     },
@@ -17893,7 +18093,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3220
+          "line": 3221
         }
       ]
     },
@@ -17929,7 +18129,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 931
+          "line": 957
         }
       ]
     },
@@ -17938,7 +18138,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1630
+          "line": 1660
         }
       ]
     },
@@ -17947,7 +18147,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1681
+          "line": 1711
         }
       ]
     },
@@ -18037,7 +18237,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 11
+          "line": 25
         }
       ]
     },
@@ -18055,7 +18255,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         }
       ]
     },
@@ -18064,7 +18264,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         }
       ]
     },
@@ -18082,11 +18282,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3128
+          "line": 3129
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 42
+          "line": 47
         }
       ]
     },
@@ -18323,11 +18523,11 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1132
+          "line": 1157
         },
         {
           "path": "Classes/Core.cpp",
-          "line": 1132
+          "line": 1157
         }
       ]
     },
@@ -18702,7 +18902,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 669
+          "line": 670
+        },
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 85
         },
         {
           "path": "Classes/RailStoryRuntime.inc",
@@ -18844,7 +19048,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6292
+          "line": 6353
         }
       ]
     },
@@ -18981,7 +19185,25 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3503
+          "line": 3504
+        }
+      ]
+    },
+    {
+      "source": "내 진형 갱신",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "내 진형 등록",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -18999,7 +19221,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3512
+          "line": 3513
         }
       ]
     },
@@ -19008,7 +19230,16 @@
       "locations": [
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 446
+          "line": 458
+        }
+      ]
+    },
+    {
+      "source": "내구도 %d · %s %d",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 96
         }
       ]
     },
@@ -19309,7 +19540,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3223
+          "line": 3224
         }
       ]
     },
@@ -19895,7 +20126,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5949
+          "line": 5950
         },
         {
           "path": "Classes/MenuRenewalEquipment.inc",
@@ -20064,7 +20295,34 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3518
+          "line": 3519
+        }
+      ]
+    },
+    {
+      "source": "닉네임 신고",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "source": "닉네임 신고를 접수했습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 79
+        }
+      ]
+    },
+    {
+      "source": "닉네임은 2~12자로 입력해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 44
         }
       ]
     },
@@ -20160,7 +20418,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 71
+          "line": 74
         }
       ]
     },
@@ -20169,7 +20427,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 12
+          "line": 26
         }
       ]
     },
@@ -20178,7 +20436,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 305
+          "line": 333
         }
       ]
     },
@@ -20196,7 +20454,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 81
+          "line": 82
         }
       ]
     },
@@ -20382,7 +20640,16 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2710
+          "line": 2751
+        }
+      ]
+    },
+    {
+      "source": "다시 도전해 보세요",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 98
         }
       ]
     },
@@ -20404,7 +20671,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 9
+          "line": 23
         }
       ]
     },
@@ -20413,7 +20680,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 78
+          "line": 81
         }
       ]
     },
@@ -20467,6 +20734,15 @@
       ]
     },
     {
+      "source": "다음",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "다음 Lv.%d",
       "locations": [
         {
@@ -20498,7 +20774,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6257
+          "line": 6318
         }
       ]
     },
@@ -20526,6 +20802,24 @@
         {
           "path": "Classes/Text.h",
           "line": 9157
+        }
+      ]
+    },
+    {
+      "source": "다음 목표",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 165
+        }
+      ]
+    },
+    {
+      "source": "다음 상대",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 76
         }
       ]
     },
@@ -20583,7 +20877,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5722
+          "line": 5781
         }
       ]
     },
@@ -20601,15 +20895,33 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 109
+          "line": 120
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 201
+          "line": 212
         },
         {
           "path": "Classes/Text.h",
           "line": 7497
+        }
+      ]
+    },
+    {
+      "source": "다이아 %d",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "다이아 10,000",
+      "locations": [
+        {
+          "path": "Classes/Config/IapConfig.h",
+          "line": 100
         }
       ]
     },
@@ -20619,75 +20931,51 @@
         {
           "path": "Classes/Config/IapConfig.h",
           "line": 96
-        },
-        {
-          "path": "Classes/Func_Menu.cpp",
-          "line": 6740
         }
       ]
     },
     {
-      "source": "다이아 14,000",
-      "locations": [
-        {
-          "path": "Classes/Config/IapConfig.h",
-          "line": 101
-        },
-        {
-          "path": "Classes/Func_Menu.cpp",
-          "line": 6740
-        }
-      ]
-    },
-    {
-      "source": "다이아 2,500",
-      "locations": [
-        {
-          "path": "Classes/Config/IapConfig.h",
-          "line": 99
-        },
-        {
-          "path": "Classes/Func_Menu.cpp",
-          "line": 6740
-        }
-      ]
-    },
-    {
-      "source": "다이아 220",
+      "source": "다이아 240",
       "locations": [
         {
           "path": "Classes/Config/IapConfig.h",
           "line": 97
-        },
-        {
-          "path": "Classes/Func_Menu.cpp",
-          "line": 6740
         }
       ]
     },
     {
-      "source": "다이아 6,500",
+      "source": "다이아 25,000",
       "locations": [
         {
           "path": "Classes/Config/IapConfig.h",
-          "line": 100
-        },
-        {
-          "path": "Classes/Func_Menu.cpp",
-          "line": 6740
+          "line": 101
         }
       ]
     },
     {
-      "source": "다이아 600",
+      "source": "다이아 3,500",
+      "locations": [
+        {
+          "path": "Classes/Config/IapConfig.h",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "source": "다이아 750",
       "locations": [
         {
           "path": "Classes/Config/IapConfig.h",
           "line": 98
-        },
+        }
+      ]
+    },
+    {
+      "source": "다이아가 부족합니다",
+      "locations": [
         {
-          "path": "Classes/Func_Menu.cpp",
-          "line": 6740
+          "path": "Classes/ShopRuntime.inc",
+          "line": 297
         }
       ]
     },
@@ -20995,6 +21283,10 @@
       "source": "닫기",
       "locations": [
         {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 46
+        },
+        {
           "path": "Classes/Func_Draw.cpp",
           "line": 3896
         },
@@ -21008,11 +21300,15 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5837
+          "line": 5838
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 150
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 73
+          "line": 84
         }
       ]
     },
@@ -21105,7 +21401,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -21332,7 +21628,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1672
+          "line": 1702
         }
       ]
     },
@@ -21428,11 +21724,65 @@
       ]
     },
     {
+      "source": "대전",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "대전 결과 저장에 실패했습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 111
+        }
+      ]
+    },
+    {
+      "source": "대전 목록",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "대전 재시작",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "source": "대전 포기",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 61
+        }
+      ]
+    },
+    {
       "source": "대전당",
       "locations": [
         {
           "path": "Classes/Data/CastlePartData.h",
           "line": 141
+        }
+      ]
+    },
+    {
+      "source": "대전할 성주를 선택해 주세요.",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -21551,7 +21901,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6255
+          "line": 6316
         }
       ]
     },
@@ -21872,7 +22222,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5949
+          "line": 5950
         },
         {
           "path": "Classes/MenuRenewalEquipment.inc",
@@ -21885,7 +22235,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5719
+          "line": 5720
         }
       ]
     },
@@ -22002,6 +22352,60 @@
         {
           "path": "Classes/Text.h",
           "line": 4137
+        }
+      ]
+    },
+    {
+      "source": "도전 성공",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "source": "도전 시작",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "source": "도전 이어하기",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 155
+        }
+      ]
+    },
+    {
+      "source": "도전 일시정지",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "source": "도전 종료",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 105
+        }
+      ]
+    },
+    {
+      "source": "도전 포기",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 164
         }
       ]
     },
@@ -22193,11 +22597,28 @@
       ]
     },
     {
+      "source": "돌아가기",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 52
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 78
+        },
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 19
+        }
+      ]
+    },
+    {
       "source": "돌아온 성주",
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -22314,7 +22735,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         }
       ]
     },
@@ -22323,7 +22744,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         }
       ]
     },
@@ -22383,15 +22804,15 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 4992
+          "line": 4993
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5949
+          "line": 5950
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6906
+          "line": 6905
         },
         {
           "path": "Classes/MenuRenewalEquipment.inc",
@@ -22421,7 +22842,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6900
+          "line": 6899
         }
       ]
     },
@@ -22439,7 +22860,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6806
+          "line": 6805
         }
       ]
     },
@@ -22448,7 +22869,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5710
+          "line": 5769
         }
       ]
     },
@@ -22457,7 +22878,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5710
+          "line": 5769
         }
       ]
     },
@@ -22466,7 +22887,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5711
+          "line": 5770
         }
       ]
     },
@@ -22515,7 +22936,7 @@
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -22555,7 +22976,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -22581,7 +23002,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 15
+          "line": 16
         }
       ]
     },
@@ -22590,7 +23011,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -22599,7 +23020,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -22689,7 +23110,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5677
+          "line": 5736
         }
       ]
     },
@@ -22721,6 +23142,15 @@
       ]
     },
     {
+      "source": "동료만 던전",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 22
+        }
+      ]
+    },
+    {
       "source": "동료와 인접해야 방벽 유지",
       "locations": [
         {
@@ -22735,15 +23165,6 @@
         {
           "path": "Classes/Data/AllyBalanceData.h",
           "line": 51
-        }
-      ]
-    },
-    {
-      "source": "동료와 장비를 함께 배치하는 공간",
-      "locations": [
-        {
-          "path": "Classes/GridExpansionView.inc",
-          "line": 9
         }
       ]
     },
@@ -22912,6 +23333,15 @@
         {
           "path": "Classes/Text.h",
           "line": 4990
+        }
+      ]
+    },
+    {
+      "source": "두 번째 진형 확장 자금",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 23
         }
       ]
     },
@@ -23626,11 +24056,29 @@
       ]
     },
     {
+      "source": "등록 해제",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "등록되지 않은 사용자입니다.",
       "locations": [
         {
           "path": "Classes/Text.h",
           "line": 21
+        }
+      ]
+    },
+    {
+      "source": "등록된 상대가 없습니다. 내 진형을 등록해 주세요.",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -24360,7 +24808,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },
@@ -24369,7 +24817,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 176
+          "line": 180
         }
       ]
     },
@@ -24378,7 +24826,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 167
+          "line": 171
         }
       ]
     },
@@ -24526,7 +24974,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -24535,7 +24983,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -24613,11 +25061,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6784
+          "line": 6783
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6852
+          "line": 6851
         },
         {
           "path": "Classes/Text.h",
@@ -24729,7 +25177,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 52
+          "line": 55
         }
       ]
     },
@@ -24738,7 +25186,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 93
+          "line": 96
         }
       ]
     },
@@ -24747,7 +25195,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 100
+          "line": 103
         }
       ]
     },
@@ -24836,6 +25284,15 @@
       ]
     },
     {
+      "source": "로비에서 장비를 확인한 후 다시 등록해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 45
+        }
+      ]
+    },
+    {
       "source": "로비와 사운드를 준비하고 있습니다",
       "locations": [
         {
@@ -24867,11 +25324,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6784
+          "line": 6783
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6852
+          "line": 6851
         },
         {
           "path": "Classes/Text.h",
@@ -25223,7 +25680,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3409
+          "line": 3410
         },
         {
           "path": "Classes/Text.h",
@@ -25790,7 +26247,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5677
+          "line": 5736
         }
       ]
     },
@@ -25869,7 +26326,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3220
+          "line": 3221
         }
       ]
     },
@@ -26204,7 +26661,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 677
+          "line": 678
         }
       ]
     },
@@ -28093,25 +28550,25 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 131
+          "line": 142
         }
       ]
     },
     {
-      "source": "매일 1회 · 조각 2개",
+      "source": "매일 1회 · 조각 %d개",
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 73
+          "line": 74
         }
       ]
     },
     {
-      "source": "매일 1회 · 히어로 조각 2개 포함",
+      "source": "매일 1회 · 히어로 조각 %d개 포함",
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 115
+          "line": 116
         }
       ]
     },
@@ -28120,11 +28577,11 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 245
+          "line": 249
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 130
+          "line": 141
         }
       ]
     },
@@ -28133,7 +28590,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 114
+          "line": 115
         }
       ]
     },
@@ -28142,7 +28599,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 72
+          "line": 73
         }
       ]
     },
@@ -28151,7 +28608,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 106
+          "line": 117
         }
       ]
     },
@@ -28160,7 +28617,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
         }
       ]
     },
@@ -28169,7 +28626,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         }
       ]
     },
@@ -28178,11 +28635,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         }
       ]
     },
@@ -28191,7 +28648,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 102
+          "line": 113
         }
       ]
     },
@@ -28200,7 +28657,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         }
       ]
     },
@@ -28451,7 +28908,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 983
         }
       ]
     },
@@ -28629,6 +29086,41 @@
       ]
     },
     {
+      "source": "먼저 성주의 이름을 등록해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 66
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 35
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "source": "먼저 장비를 획득해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "source": "먼저 전투 동료를 획득해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 75
+        }
+      ]
+    },
+    {
       "source": "멀미",
       "locations": [
         {
@@ -28642,11 +29134,11 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1132
+          "line": 1157
         },
         {
           "path": "Classes/Core.cpp",
-          "line": 1132
+          "line": 1157
         }
       ]
     },
@@ -29223,7 +29715,7 @@
       "locations": [
         {
           "path": "Classes/CastleCompletionScene.inc",
-          "line": 96
+          "line": 99
         }
       ]
     },
@@ -29232,7 +29724,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3338
+          "line": 3339
         }
       ]
     },
@@ -29330,7 +29822,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 187
+          "line": 191
         }
       ]
     },
@@ -29392,7 +29884,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7150
+          "line": 7149
         }
       ]
     },
@@ -29410,7 +29902,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5485
+          "line": 5486
         },
         {
           "path": "Classes/Text.h",
@@ -29445,7 +29937,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2867
+          "line": 2827
         }
       ]
     },
@@ -29454,7 +29946,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -29480,7 +29972,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 15
+          "line": 16
         }
       ]
     },
@@ -29534,7 +30026,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5490
+          "line": 5491
         },
         {
           "path": "Classes/Text.h",
@@ -29551,7 +30043,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 205
+          "line": 209
         }
       ]
     },
@@ -29582,7 +30074,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2882
+          "line": 2926
         }
       ]
     },
@@ -29596,11 +30088,29 @@
       ]
     },
     {
+      "source": "목표 %d · 남은 시간 %d초",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 109
+        }
+      ]
+    },
+    {
+      "source": "목표 약 %d일 · %s",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 158
+        }
+      ]
+    },
+    {
       "source": "몬스터 등장",
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5722
+          "line": 5781
         }
       ]
     },
@@ -29688,7 +30198,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 983
         }
       ]
     },
@@ -29795,11 +30305,11 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5431
+          "line": 5432
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 983
         }
       ]
     },
@@ -29975,7 +30485,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7082
+          "line": 7081
+        },
+        {
+          "path": "Classes/Func_MergeRoulette.cpp",
+          "line": 1707
         },
         {
           "path": "Classes/Text.h",
@@ -29988,7 +30502,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -29997,7 +30511,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
         }
       ]
     },
@@ -30051,7 +30565,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 292
+          "line": 320
         }
       ]
     },
@@ -30065,15 +30579,24 @@
       ]
     },
     {
+      "source": "무료 상자 · 출석 · 지역 완주",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 161
+        }
+      ]
+    },
+    {
       "source": "무료 수령",
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 137
+          "line": 148
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 161
+          "line": 172
         }
       ]
     },
@@ -30082,7 +30605,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 116
+          "line": 118
         }
       ]
     },
@@ -30091,7 +30614,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -30100,7 +30623,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 247
+          "line": 251
         }
       ]
     },
@@ -30356,7 +30879,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2860
+          "line": 2861
         }
       ]
     },
@@ -30365,7 +30888,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2953
+          "line": 2954
         }
       ]
     },
@@ -30728,7 +31251,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 213
+          "line": 230
         }
       ]
     },
@@ -30742,15 +31265,6 @@
       ]
     },
     {
-      "source": "미해금 히어로 중 조각이 적은 쪽부터 지급",
-      "locations": [
-        {
-          "path": "Classes/EquipmentMenuV2.inc",
-          "line": 79
-        }
-      ]
-    },
-    {
       "source": "미획득",
       "locations": [
         {
@@ -30759,7 +31273,7 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5743
+          "line": 5744
         },
         {
           "path": "Classes/MergeBossRaidShop.inc",
@@ -31136,7 +31650,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5488
+          "line": 5489
         },
         {
           "path": "Classes/Text.h",
@@ -31827,7 +32341,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5490
+          "line": 5491
         },
         {
           "path": "Classes/Text.h",
@@ -31916,11 +32430,15 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3350
+          "line": 3351
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 162
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 221
+          "line": 225
         },
         {
           "path": "Classes/Text.h",
@@ -32012,7 +32530,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3335
+          "line": 3336
         }
       ]
     },
@@ -32021,7 +32539,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3522
+          "line": 3523
         }
       ]
     },
@@ -32030,7 +32548,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3350
+          "line": 3351
         }
       ]
     },
@@ -32047,7 +32565,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 983
         }
       ]
     },
@@ -32282,34 +32800,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 166
-        }
-      ]
-    },
-    {
-      "source": "방 성장",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 11
-        }
-      ]
-    },
-    {
-      "source": "방 첫 강화마다 골드 100",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 11
-        }
-      ]
-    },
-    {
-      "source": "방 효과는 기존 강화에 정상 적용",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 11
+          "line": 170
         }
       ]
     },
@@ -32362,7 +32853,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3465
+          "line": 3466
         }
       ]
     },
@@ -32379,7 +32870,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 797
+          "line": 822
         }
       ]
     },
@@ -32460,6 +32951,24 @@
       ]
     },
     {
+      "source": "방어 진형 등록을 해제했습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 102
+        }
+      ]
+    },
+    {
+      "source": "방어 진형을 자동으로 등록합니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 72
+        }
+      ]
+    },
+    {
       "source": "방어 타워",
       "locations": [
         {
@@ -32477,7 +32986,7 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5431
+          "line": 5432
         }
       ]
     },
@@ -32556,7 +33065,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 830
+          "line": 855
         }
       ]
     },
@@ -32574,7 +33083,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 829
+          "line": 854
         }
       ]
     },
@@ -32735,7 +33244,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3393
+          "line": 3394
         }
       ]
     },
@@ -32961,7 +33470,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1370
+          "line": 1399
         }
       ]
     },
@@ -32988,11 +33497,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3159
+          "line": 3160
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 46
+          "line": 51
         }
       ]
     },
@@ -33072,7 +33581,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -33159,7 +33668,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 902
+          "line": 928
         }
       ]
     },
@@ -33168,7 +33677,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6110
+          "line": 6169
         }
       ]
     },
@@ -33177,7 +33686,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5130
+          "line": 5188
         }
       ]
     },
@@ -33186,7 +33695,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2704
+          "line": 2745
         }
       ]
     },
@@ -33195,7 +33704,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6279
+          "line": 6340
         }
       ]
     },
@@ -33684,7 +34193,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6807
+          "line": 6806
         }
       ]
     },
@@ -33693,7 +34202,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         }
       ]
     },
@@ -33720,7 +34229,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3223
+          "line": 3224
         }
       ]
     },
@@ -33783,11 +34292,11 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 61
+          "line": 62
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 147
+          "line": 149
         }
       ]
     },
@@ -33854,7 +34363,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1639
+          "line": 1669
         }
       ]
     },
@@ -33881,7 +34390,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3522
+          "line": 3523
         }
       ]
     },
@@ -33959,15 +34468,15 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 146
+          "line": 157
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 168
+          "line": 179
         },
         {
           "path": "Classes/Text.h",
@@ -33980,7 +34489,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 340
+          "line": 368
         }
       ]
     },
@@ -33989,7 +34498,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 314
+          "line": 342
         }
       ]
     },
@@ -34025,11 +34534,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 672
+          "line": 673
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 700
+          "line": 701
         },
         {
           "path": "Classes/MergeBossRaidGuide.inc",
@@ -34061,10 +34570,6 @@
         {
           "path": "Classes/Data/LobbyLiveOps.h",
           "line": 10
-        },
-        {
-          "path": "Classes/ProgressionRuntime.inc",
-          "line": 15
         }
       ]
     },
@@ -34073,7 +34578,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 687
+          "line": 688
         }
       ]
     },
@@ -34082,7 +34587,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 677
+          "line": 678
         }
       ]
     },
@@ -34108,7 +34613,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 67
+          "line": 69
         }
       ]
     },
@@ -34126,7 +34631,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 183
+          "line": 192
         }
       ]
     },
@@ -34136,6 +34641,15 @@
         {
           "path": "Classes/MailboxUi.inc",
           "line": 62
+        }
+      ]
+    },
+    {
+      "source": "보상 확인",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 104
         }
       ]
     },
@@ -34293,15 +34807,24 @@
       ]
     },
     {
+      "source": "보상을 받을 공간이 부족합니다.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 44
+        }
+      ]
+    },
+    {
       "source": "보상을 수령했습니다.",
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 78
+          "line": 79
         },
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 101
+          "line": 102
         }
       ]
     },
@@ -34319,7 +34842,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 93
+          "line": 94
         }
       ]
     },
@@ -34337,7 +34860,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6855
+          "line": 6854
         },
         {
           "path": "Classes/Text.h",
@@ -34350,7 +34873,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6925
+          "line": 6924
         }
       ]
     },
@@ -34359,7 +34882,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -34377,7 +34900,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 27
+          "line": 26
         }
       ]
     },
@@ -34386,7 +34909,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 61
+          "line": 63
         }
       ]
     },
@@ -34395,7 +34918,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -34404,7 +34927,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         }
       ]
     },
@@ -34413,7 +34936,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -34431,7 +34954,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         }
       ]
     },
@@ -34440,7 +34963,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -34449,7 +34972,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         }
       ]
     },
@@ -34476,7 +34999,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         }
       ]
     },
@@ -34494,11 +35017,11 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 269
+          "line": 286
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 307
+          "line": 335
         }
       ]
     },
@@ -34547,7 +35070,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 390
+          "line": 391
         }
       ]
     },
@@ -34565,7 +35088,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5722
+          "line": 5781
         }
       ]
     },
@@ -34606,6 +35129,10 @@
         {
           "path": "Classes/Config/IapConfig.h",
           "line": 120
+        },
+        {
+          "path": "Classes/ProgressionRuntime.inc",
+          "line": 16
         }
       ]
     },
@@ -34623,7 +35150,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 448
+          "line": 449
         }
       ]
     },
@@ -34650,7 +35177,16 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 836
+          "line": 861
+        }
+      ]
+    },
+    {
+      "source": "보유 골드 %lld",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 58
         }
       ]
     },
@@ -34704,7 +35240,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 243
+          "line": 245
         }
       ]
     },
@@ -34713,7 +35249,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 98
+          "line": 99
         }
       ]
     },
@@ -34722,7 +35258,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 83
+          "line": 84
         }
       ]
     },
@@ -34830,7 +35366,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -34839,7 +35375,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -34848,7 +35384,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -34857,7 +35393,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -34866,7 +35402,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -34875,7 +35411,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 19
+          "line": 18
         }
       ]
     },
@@ -35024,7 +35560,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5484
+          "line": 5485
         },
         {
           "path": "Classes/Text.h",
@@ -35100,6 +35636,15 @@
         {
           "path": "Classes/Text.h",
           "line": 5045
+        }
+      ]
+    },
+    {
+      "source": "부메랑헌터 합류",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 23
         }
       ]
     },
@@ -35234,6 +35779,15 @@
       ]
     },
     {
+      "source": "부적절한 닉네임은 신고하고 상대를 차단할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 49
+        }
+      ]
+    },
+    {
       "source": "부정을 저질러 파면당하여 아델라인 성을 쫓겨난 기사.지금도 그들은 뭔가를 꾸미고 있다는데...",
       "locations": [
         {
@@ -35289,7 +35843,16 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5993
+          "line": 6051
+        }
+      ]
+    },
+    {
+      "source": "부족한 조각을 채워 100개 달성",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -35298,7 +35861,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5489
+          "line": 5490
         },
         {
           "path": "Classes/Text.h",
@@ -35633,7 +36196,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 128
+          "line": 130
         }
       ]
     },
@@ -35774,7 +36337,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 69
+          "line": 72
         }
       ]
     },
@@ -35783,7 +36346,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 65
+          "line": 68
         }
       ]
     },
@@ -35810,11 +36373,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6784
+          "line": 6783
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6851
+          "line": 6850
         },
         {
           "path": "Classes/Text.h",
@@ -36013,6 +36576,24 @@
         {
           "path": "Classes/Text.h",
           "line": 1555
+        }
+      ]
+    },
+    {
+      "source": "비동기",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "비동기 공성전",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -36235,7 +36816,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 806
+          "line": 831
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -36452,7 +37033,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3223
+          "line": 3224
         }
       ]
     },
@@ -36895,7 +37476,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2860
+          "line": 2861
         }
       ]
     },
@@ -36913,7 +37494,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2860
+          "line": 2861
         }
       ]
     },
@@ -36963,15 +37544,33 @@
       ]
     },
     {
+      "source": "사용할 수 없는 이름입니다.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "source": "사용할 수 있는 이름입니다.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 54
+        }
+      ]
+    },
+    {
       "source": "사운드",
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3076
+          "line": 3077
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 34
+          "line": 35
         }
       ]
     },
@@ -37399,6 +37998,33 @@
       ]
     },
     {
+      "source": "삭제 예약을 확인하고 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 47
+        }
+      ]
+    },
+    {
+      "source": "삭제 예정: %lld일 %02lld시간 후",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 15
+        }
+      ]
+    },
+    {
+      "source": "삭제 후에는 진행 정보와 구매한 재화를 복구할 수 없습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 13
+        }
+      ]
+    },
+    {
       "source": "산책용 보닛",
       "locations": [
         {
@@ -37554,7 +38180,7 @@
       "locations": [
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 446
+          "line": 458
         }
       ]
     },
@@ -37564,6 +38190,24 @@
         {
           "path": "Classes/GameDetailSheet.inc",
           "line": 89
+        }
+      ]
+    },
+    {
+      "source": "상대 진형을 불러오지 못했습니다. 새로고침해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "source": "상대 차단",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 51
         }
       ]
     },
@@ -37635,7 +38279,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6954
+          "line": 6953
         }
       ]
     },
@@ -37644,7 +38288,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6916
+          "line": 6915
         }
       ]
     },
@@ -37654,6 +38298,15 @@
         {
           "path": "Classes/Text.h",
           "line": 7646
+        }
+      ]
+    },
+    {
+      "source": "상시",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -37675,11 +38328,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         }
       ]
     },
@@ -37762,7 +38415,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         }
       ]
     },
@@ -37789,7 +38442,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         }
       ]
     },
@@ -37842,7 +38495,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         }
       ]
     },
@@ -37977,7 +38630,7 @@
       "locations": [
         {
           "path": "Classes/CastleCompletionScene.inc",
-          "line": 97
+          "line": 100
         }
       ]
     },
@@ -38100,7 +38753,7 @@
       "locations": [
         {
           "path": "Classes/HeroUnlockPresentation.inc",
-          "line": 45
+          "line": 48
         }
       ]
     },
@@ -38490,7 +39143,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 20
+          "line": 34
         }
       ]
     },
@@ -38499,7 +39152,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 123
+          "line": 124
         }
       ]
     },
@@ -38517,7 +39170,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 85
+          "line": 88
         }
       ]
     },
@@ -38527,6 +39180,50 @@
         {
           "path": "Classes/TitleLoginFlow.inc",
           "line": 17
+        }
+      ]
+    },
+    {
+      "source": "서버에 연결하지 못했습니다. 다시 시도해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 57
+        }
+      ]
+    },
+    {
+      "source": "서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "source": "서버에 연결할 수 없어 연습 대전을 이용합니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 38
+        },
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 57
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "source": "서버와 연결 중입니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 79
         }
       ]
     },
@@ -38593,7 +39290,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3353
+          "line": 3354
         }
       ]
     },
@@ -38602,7 +39299,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3329
+          "line": 3330
         },
         {
           "path": "Classes/Text.h",
@@ -38615,7 +39312,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3443
+          "line": 3444
         }
       ]
     },
@@ -38682,6 +39379,24 @@
         {
           "path": "Classes/Data/MonsterPartsData.h",
           "line": 161
+        }
+      ]
+    },
+    {
+      "source": "선택",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 126
+        }
+      ]
+    },
+    {
+      "source": "선택됨",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 126
         }
       ]
     },
@@ -38774,7 +39489,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "line": 34
         }
       ]
     },
@@ -38783,7 +39498,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "line": 34
         }
       ]
     },
@@ -38792,7 +39507,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 33
+          "line": 32
         }
       ]
     },
@@ -38801,7 +39516,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 33
+          "line": 32
         }
       ]
     },
@@ -38814,7 +39529,7 @@
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 27
         }
       ]
     },
@@ -38827,11 +39542,11 @@
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         }
       ]
     },
@@ -38840,11 +39555,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -38857,7 +39572,7 @@
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -38866,7 +39581,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         }
       ]
     },
@@ -38875,7 +39590,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 34
+          "line": 33
         }
       ]
     },
@@ -38884,7 +39599,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 34
+          "line": 33
         }
       ]
     },
@@ -39028,7 +39743,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3385
+          "line": 3386
         }
       ]
     },
@@ -39163,7 +39878,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 198
+          "line": 202
         }
       ]
     },
@@ -39395,7 +40110,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2879
+          "line": 2923
         }
       ]
     },
@@ -39413,7 +40128,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         }
       ]
     },
@@ -39422,7 +40137,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         }
       ]
     },
@@ -39491,7 +40206,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3223
+          "line": 3224
         }
       ]
     },
@@ -39518,7 +40233,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5677
+          "line": 5736
         }
       ]
     },
@@ -39554,7 +40269,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2704
+          "line": 2745
         }
       ]
     },
@@ -39590,7 +40305,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 679
+          "line": 680
         }
       ]
     },
@@ -39622,6 +40337,15 @@
       ]
     },
     {
+      "source": "성장 기록을 저장한 뒤 다시 등록해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 64
+        }
+      ]
+    },
+    {
       "source": "성장 단계 미리보기",
       "locations": [
         {
@@ -39635,7 +40359,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         }
       ]
     },
@@ -39649,11 +40373,44 @@
       ]
     },
     {
+      "source": "성장 여정",
+      "locations": [
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 11
+        },
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 11
+        },
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 11
+        },
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 11
+        },
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 11
+        },
+        {
+          "path": "Classes/Data/LobbyLiveOps.h",
+          "line": 11
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 149
+        }
+      ]
+    },
+    {
       "source": "성장 월정액",
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
         }
       ]
     },
@@ -39662,11 +40419,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 30
+          "line": 29
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 97
+          "line": 108
         }
       ]
     },
@@ -39684,7 +40441,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 225
+          "line": 229
         }
       ]
     },
@@ -39693,11 +40450,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 33
+          "line": 32
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 33
+          "line": 32
         }
       ]
     },
@@ -39706,11 +40463,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 34
+          "line": 33
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 34
+          "line": 33
         }
       ]
     },
@@ -39719,11 +40476,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "line": 34
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "line": 34
         }
       ]
     },
@@ -39733,6 +40490,15 @@
         {
           "path": "Classes/MenuRenewalDungeon.inc",
           "line": 29
+        }
+      ]
+    },
+    {
+      "source": "성장의 기록을 저장하고 진형을 등록합니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 106
         }
       ]
     },
@@ -39759,7 +40525,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
         }
       ]
     },
@@ -39768,7 +40534,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2868
+          "line": 2828
         }
       ]
     },
@@ -39827,6 +40593,15 @@
       ]
     },
     {
+      "source": "성주님의 이름",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 63
+        }
+      ]
+    },
+    {
       "source": "성주와의 일기토",
       "locations": [
         {
@@ -39858,7 +40633,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3220
+          "line": 3221
         }
       ]
     },
@@ -39885,7 +40660,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -39922,6 +40697,15 @@
         {
           "path": "Classes/Data/AllyBalanceData.h",
           "line": 57
+        }
+      ]
+    },
+    {
+      "source": "세 번째 진형 확장 자금",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 23
         }
       ]
     },
@@ -40011,6 +40795,15 @@
         {
           "path": "Classes/Text.h",
           "line": 8265
+        }
+      ]
+    },
+    {
+      "source": "세바스찬: 어떻게 불러 드리면 되겠습니까?",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 64
         }
       ]
     },
@@ -40205,7 +40998,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -40254,7 +41047,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3424
+          "line": 3425
         }
       ]
     },
@@ -40463,7 +41256,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 983
         }
       ]
     },
@@ -40579,7 +41372,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3539
+          "line": 3540
         }
       ]
     },
@@ -40610,7 +41403,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 84
+          "line": 85
         }
       ]
     },
@@ -40619,7 +41412,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 82
+          "line": 83
         }
       ]
     },
@@ -40627,20 +41420,24 @@
       "source": "수령 완료",
       "locations": [
         {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 162
+        },
+        {
           "path": "Classes/MailboxUi.inc",
           "line": 62
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 116
+          "line": 118
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 137
+          "line": 148
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 161
+          "line": 172
         }
       ]
     },
@@ -40676,7 +41473,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 95
+          "line": 96
         }
       ]
     },
@@ -41101,15 +41898,6 @@
       ]
     },
     {
-      "source": "순위 보상 제외 · 준비 중",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 17
-        }
-      ]
-    },
-    {
       "source": "순환된",
       "locations": [
         {
@@ -41203,7 +41991,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3220
+          "line": 3221
         }
       ]
     },
@@ -41256,7 +42044,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5489
+          "line": 5490
         }
       ]
     },
@@ -41439,7 +42227,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5488
+          "line": 5489
         }
       ]
     },
@@ -41488,7 +42276,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5942
+          "line": 6000
         }
       ]
     },
@@ -41497,7 +42285,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5942
+          "line": 6000
         }
       ]
     },
@@ -41636,7 +42424,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2705
+          "line": 2746
         }
       ]
     },
@@ -41663,7 +42451,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 72
+          "line": 73
         }
       ]
     },
@@ -42546,7 +43334,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3033
+          "line": 3034
         }
       ]
     },
@@ -42582,11 +43370,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 32
+          "line": 31
         }
       ]
     },
@@ -42604,7 +43392,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 85
+          "line": 86
         }
       ]
     },
@@ -42613,7 +43401,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 77
+          "line": 78
         }
       ]
     },
@@ -42622,7 +43410,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 79
+          "line": 80
         }
       ]
     },
@@ -42640,7 +43428,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 681
+          "line": 682
         }
       ]
     },
@@ -42742,6 +43530,15 @@
       ]
     },
     {
+      "source": "신고·차단",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "신과 인간을 의미하는 고귀한 보라색을 띠는 보석",
       "locations": [
         {
@@ -42773,7 +43570,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 70
+          "line": 72
         }
       ]
     },
@@ -43145,11 +43942,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6784
+          "line": 6783
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6851
+          "line": 6850
         },
         {
           "path": "Classes/Text.h",
@@ -43167,11 +43964,29 @@
       ]
     },
     {
+      "source": "실시간 대전 아님",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "source": "실시간 대전 아님 · 비랭킹 · 보상 없음",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "실시간 방어 전용 웨이브 도전",
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         }
       ]
     },
@@ -43398,7 +44213,7 @@
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 632
+          "line": 633
         },
         {
           "path": "Classes/MergeFieldBattle.inc",
@@ -43415,7 +44230,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5711
+          "line": 5770
         }
       ]
     },
@@ -44226,7 +45041,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2855
+          "line": 2856
         }
       ]
     },
@@ -45010,11 +45825,20 @@
       ]
     },
     {
+      "source": "아직 공성전이 열리지 않았습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 65
+        }
+      ]
+    },
+    {
       "source": "아직 못 얻었다",
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5680
+          "line": 5681
         }
       ]
     },
@@ -45023,7 +45847,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 821
+          "line": 822
         }
       ]
     },
@@ -45032,7 +45856,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 293
+          "line": 321
         }
       ]
     },
@@ -45068,7 +45892,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6123
+          "line": 6184
         }
       ]
     },
@@ -45131,11 +45955,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6784
+          "line": 6783
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6852
+          "line": 6851
         },
         {
           "path": "Classes/Text.h",
@@ -45454,7 +46278,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 67
+          "line": 69
         }
       ]
     },
@@ -45566,15 +46390,15 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3093
+          "line": 3094
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3819
+          "line": 3820
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 38
+          "line": 43
         }
       ]
     },
@@ -45583,11 +46407,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2835
+          "line": 2836
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3117
+          "line": 3118
         }
       ]
     },
@@ -45596,7 +46420,7 @@
       "locations": [
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 40
+          "line": 45
         }
       ]
     },
@@ -45605,7 +46429,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2846
+          "line": 2847
         }
       ]
     },
@@ -45711,7 +46535,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5487
+          "line": 5488
         }
       ]
     },
@@ -46699,7 +47523,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5680
+          "line": 5681
         }
       ]
     },
@@ -47069,7 +47893,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5993
+          "line": 6051
         }
       ]
     },
@@ -47109,7 +47933,34 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 109
+          "line": 120
+        }
+      ]
+    },
+    {
+      "source": "에너지 %d",
+      "locations": [
+        {
+          "path": "Classes/ShopRuntime.inc",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "source": "에너지 · 다이아로 충전",
+      "locations": [
+        {
+          "path": "Classes/ShopRuntime.inc",
+          "line": 223
+        }
+      ]
+    },
+    {
+      "source": "에너지 상한을 넘어 충전할 수 없습니다",
+      "locations": [
+        {
+          "path": "Classes/ShopRuntime.inc",
+          "line": 297
         }
       ]
     },
@@ -47118,7 +47969,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         }
       ]
     },
@@ -47127,11 +47978,20 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 31
+          "line": 30
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 97
+          "line": 108
+        }
+      ]
+    },
+    {
+      "source": "에너지 충전 완료",
+      "locations": [
+        {
+          "path": "Classes/ShopRuntime.inc",
+          "line": 296
         }
       ]
     },
@@ -48521,7 +49381,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 14
+          "line": 28
         }
       ]
     },
@@ -48654,8 +49514,21 @@
       "source": "연습 대전",
       "locations": [
         {
-          "path": "tools/settings/authored_game.py",
-          "line": 1
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "source": "연습 대전 · 보상 없음",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 76
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 72
         }
       ]
     },
@@ -48664,7 +49537,7 @@
       "locations": [
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 536
+          "line": 551
         }
       ]
     },
@@ -48784,7 +49657,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 806
+          "line": 831
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -48887,11 +49760,20 @@
       ]
     },
     {
+      "source": "영구 성장",
+      "locations": [
+        {
+          "path": "Classes/ShopRuntime.inc",
+          "line": 204
+        }
+      ]
+    },
+    {
       "source": "영구 지급 · 실제 데이터 후보 목록",
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 77
+          "line": 88
         }
       ]
     },
@@ -49265,6 +50147,15 @@
       ]
     },
     {
+      "source": "예정",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "옛날 어느 왕국에는 모두가 행복하게 살아가고 있었답니다.",
       "locations": [
         {
@@ -49300,7 +50191,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 126
+          "line": 128
         }
       ]
     },
@@ -49318,7 +50209,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 121
+          "line": 132
         }
       ]
     },
@@ -49327,7 +50218,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 121
+          "line": 132
         }
       ]
     },
@@ -49336,7 +50227,16 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 128
+          "line": 130
+        }
+      ]
+    },
+    {
+      "source": "오늘 첫 승리 보상 · 골드 %lld",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 100
         }
       ]
     },
@@ -49381,7 +50281,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 159
+          "line": 170
         }
       ]
     },
@@ -49390,7 +50290,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 246
+          "line": 263
         }
       ]
     },
@@ -49400,6 +50300,19 @@
         {
           "path": "Classes/AttendanceCalendarView.inc",
           "line": 9
+        }
+      ]
+    },
+    {
+      "source": "오늘의 보상은 이미 받았습니다.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 38
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 103
         }
       ]
     },
@@ -49421,7 +50334,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 279
+          "line": 283
         }
       ]
     },
@@ -49458,6 +50371,15 @@
         {
           "path": "Classes/Data/MonsterPartsData.h",
           "line": 72
+        }
+      ]
+    },
+    {
+      "source": "오른쪽",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 117
         }
       ]
     },
@@ -49546,7 +50468,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2816
+          "line": 2861
         }
       ]
     },
@@ -49614,6 +50536,15 @@
       ]
     },
     {
+      "source": "온라인 계정으로 접속하면 이용할 수 있습니다.",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "올가미 선원",
       "locations": [
         {
@@ -49636,7 +50567,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 65
+          "line": 68
         }
       ]
     },
@@ -49702,7 +50633,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 221
+          "line": 225
         }
       ]
     },
@@ -49832,7 +50763,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 39
+          "line": 38
         }
       ]
     },
@@ -49841,7 +50772,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -50106,6 +51037,15 @@
       ]
     },
     {
+      "source": "왼쪽",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 117
+        }
+      ]
+    },
+    {
       "source": "왼팔 가지",
       "locations": [
         {
@@ -50164,31 +51104,27 @@
       "locations": [
         {
           "path": "Classes/CastleCompletionScene.inc",
-          "line": 100
+          "line": 103
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2709
+          "line": 2750
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2783
+          "line": 2825
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2861
-        },
-        {
-          "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5942
+          "line": 6000
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 674
+          "line": 675
         },
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 533
+          "line": 548
         }
       ]
     },
@@ -50263,7 +51199,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3539
+          "line": 3540
         }
       ]
     },
@@ -50272,7 +51208,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 61
+          "line": 62
         }
       ]
     },
@@ -50323,7 +51259,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3220
+          "line": 3221
         }
       ]
     },
@@ -50372,7 +51308,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3223
+          "line": 3224
         }
       ]
     },
@@ -50394,7 +51330,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 419
+          "line": 420
         }
       ]
     },
@@ -50956,15 +51892,6 @@
       ]
     },
     {
-      "source": "우리 성 꾸미기",
-      "locations": [
-        {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 11
-        }
-      ]
-    },
-    {
       "source": "우물",
       "locations": [
         {
@@ -51306,7 +52233,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 73
+          "line": 74
         }
       ]
     },
@@ -51333,7 +52260,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 67
+          "line": 69
         }
       ]
     },
@@ -51342,7 +52269,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 23
+          "line": 22
         }
       ]
     },
@@ -51351,7 +52278,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2981
+          "line": 2982
         }
       ]
     },
@@ -51427,7 +52354,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 40
+          "line": 39
         }
       ]
     },
@@ -51494,7 +52421,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -51503,7 +52430,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -51512,7 +52439,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -51533,7 +52460,7 @@
         },
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 72
+          "line": 73
         }
       ]
     },
@@ -51565,11 +52492,20 @@
       ]
     },
     {
+      "source": "웨이브",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 96
+        }
+      ]
+    },
+    {
       "source": "웨이브 %02d / %02d",
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1721
+          "line": 1761
         }
       ]
     },
@@ -52018,7 +52954,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -52124,7 +53060,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
         }
       ]
     },
@@ -52383,7 +53319,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3399
+          "line": 3400
         }
       ]
     },
@@ -52411,6 +53347,15 @@
         {
           "path": "Classes/Data/CastlePartData.h",
           "line": 130
+        }
+      ]
+    },
+    {
+      "source": "이 이름으로 시작",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 85
         }
       ]
     },
@@ -52554,11 +53499,33 @@
       ]
     },
     {
+      "source": "이름 설정",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 74
+        },
+        {
+          "path": "Classes/MenuRenewalOptions.inc",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "source": "이름 추천",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 85
+        }
+      ]
+    },
+    {
       "source": "이메일 문의",
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2937
+          "line": 2938
         }
       ]
     },
@@ -52567,7 +53534,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 60
+          "line": 63
         }
       ]
     },
@@ -52577,6 +53544,19 @@
         {
           "path": "Classes/Text.h",
           "line": 7464
+        }
+      ]
+    },
+    {
+      "source": "이미 사용 중인 이름입니다. 다른 이름을 골라 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 57
+        },
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 136
         }
       ]
     },
@@ -52594,7 +53574,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 96
+          "line": 97
         }
       ]
     },
@@ -52603,7 +53583,16 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2707
+          "line": 2748
+        }
+      ]
+    },
+    {
+      "source": "이미 합류했습니다.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 161
         }
       ]
     },
@@ -52612,7 +53601,7 @@
       "locations": [
         {
           "path": "Classes/GridExpansionView.inc",
-          "line": 33
+          "line": 23
         }
       ]
     },
@@ -52630,7 +53619,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5949
+          "line": 6007
         }
       ]
     },
@@ -52639,7 +53628,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2708
+          "line": 2749
         }
       ]
     },
@@ -52674,7 +53663,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 27
+          "line": 28
         }
       ]
     },
@@ -52683,7 +53672,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 66
+          "line": 68
         }
       ]
     },
@@ -52752,7 +53741,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -52761,11 +53750,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1526
+          "line": 1555
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 693
+          "line": 694
         },
         {
           "path": "Classes/MergeTutorialRuntime.inc",
@@ -52791,7 +53780,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 101
+          "line": 112
         }
       ]
     },
@@ -52800,11 +53789,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3173
+          "line": 3174
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 48
+          "line": 53
         }
       ]
     },
@@ -52813,7 +53802,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 86
+          "line": 89
         }
       ]
     },
@@ -52857,7 +53846,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6284
+          "line": 6345
         }
       ]
     },
@@ -52875,7 +53864,20 @@
       "locations": [
         {
           "path": "Classes/GridExpansionView.inc",
-          "line": 41
+          "line": 42
+        }
+      ]
+    },
+    {
+      "source": "이전 대전 결과를 먼저 전송하고 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 39
+        },
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 109
         }
       ]
     },
@@ -52897,7 +53899,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 181
+          "line": 185
         }
       ]
     },
@@ -52906,7 +53908,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1528
+          "line": 1557
         }
       ]
     },
@@ -53272,7 +54274,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6295
+          "line": 6356
         }
       ]
     },
@@ -53326,7 +54328,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         }
       ]
     },
@@ -53362,7 +54364,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 60
+          "line": 63
         }
       ]
     },
@@ -53371,7 +54373,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 40
+          "line": 43
         }
       ]
     },
@@ -53380,7 +54382,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 60
+          "line": 63
         }
       ]
     },
@@ -53389,11 +54391,11 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 60
+          "line": 63
         },
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 102
+          "line": 105
         }
       ]
     },
@@ -53402,7 +54404,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 73
+          "line": 76
         }
       ]
     },
@@ -53411,7 +54413,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 91
+          "line": 94
         }
       ]
     },
@@ -53420,7 +54422,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 23
+          "line": 37
         }
       ]
     },
@@ -53429,7 +54431,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 88
+          "line": 91
         }
       ]
     },
@@ -53438,7 +54440,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 71
+          "line": 74
         }
       ]
     },
@@ -53510,7 +54512,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 214
+          "line": 216
         }
       ]
     },
@@ -53559,7 +54561,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 72
+          "line": 73
         }
       ]
     },
@@ -53577,7 +54579,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6004
+          "line": 6005
         }
       ]
     },
@@ -53587,6 +54589,15 @@
         {
           "path": "Classes/Text.h",
           "line": 5005
+        }
+      ]
+    },
+    {
+      "source": "일시정지",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 131
         }
       ]
     },
@@ -53637,7 +54648,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 20
+          "line": 19
         }
       ]
     },
@@ -53646,7 +54657,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -53664,7 +54675,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -53704,7 +54715,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 27
+          "line": 26
         }
       ]
     },
@@ -53948,7 +54959,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1672
+          "line": 1702
         }
       ]
     },
@@ -54290,8 +55301,12 @@
       "source": "잠김",
       "locations": [
         {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 155
+        },
+        {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 221
+          "line": 225
         }
       ]
     },
@@ -54300,7 +55315,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 672
+          "line": 673
         }
       ]
     },
@@ -54349,7 +55364,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5487
+          "line": 5488
         },
         {
           "path": "Classes/Text.h",
@@ -54379,7 +55394,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -54388,19 +55403,19 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 169
+          "line": 171
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5523
+          "line": 5524
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5949
+          "line": 5950
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6906
+          "line": 6905
         },
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
@@ -54417,7 +55432,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3812
+          "line": 3813
         }
       ]
     },
@@ -54604,11 +55619,20 @@
       ]
     },
     {
+      "source": "장비·보유 동료를 자동 편성해 방어 진형으로 저장",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 55
+        }
+      ]
+    },
+    {
       "source": "장비가 겹쳐 있습니다.\n빈 칸으로 옮겨 주세요.",
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2772
+          "line": 2813
         }
       ]
     },
@@ -54671,7 +55695,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 79
+          "line": 90
         }
       ]
     },
@@ -54699,6 +55723,15 @@
         {
           "path": "Classes/Text.h",
           "line": 7645
+        }
+      ]
+    },
+    {
+      "source": "장비만 던전",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 22
         }
       ]
     },
@@ -54792,7 +55825,7 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5431
+          "line": 5432
         }
       ]
     },
@@ -54939,7 +55972,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 925
+          "line": 951
         }
       ]
     },
@@ -55027,7 +56060,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 128
+          "line": 130
         }
       ]
     },
@@ -55054,7 +56087,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -55063,7 +56096,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 146
+          "line": 157
         }
       ]
     },
@@ -55072,7 +56105,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 46
+          "line": 47
         }
       ]
     },
@@ -55131,11 +56164,20 @@
       ]
     },
     {
+      "source": "저장 진형 대전 · 비랭킹 · 보상 없음",
+      "locations": [
+        {
+          "path": "Classes/MergeSiege.inc",
+          "line": 551
+        }
+      ]
+    },
+    {
       "source": "저장 충돌 해결 후 다시 시도해주세요.",
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 191
+          "line": 195
         }
       ]
     },
@@ -55158,11 +56200,60 @@
       ]
     },
     {
+      "source": "저장된 도전을 읽지 못했습니다.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 62
+        }
+      ]
+    },
+    {
+      "source": "저장된 도전을 종료했습니다.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "source": "저장된 보유 장비와 진형이 다릅니다. 다시 접속해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "source": "저장에 실패했습니다. 다시 시도해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 106
+        }
+      ]
+    },
+    {
+      "source": "저장에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 47
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 55
+        }
+      ]
+    },
+    {
       "source": "저장하지 못했습니다. 보상은 수령되지 않았습니다.",
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 102
+          "line": 103
         }
       ]
     },
@@ -55171,7 +56262,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 206
+          "line": 207
         }
       ]
     },
@@ -55322,6 +56413,15 @@
       ]
     },
     {
+      "source": "적 HP %d · 공격력 %d · 행동 %d/48",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 122
+        }
+      ]
+    },
+    {
       "source": "적 공격",
       "locations": [
         {
@@ -55353,7 +56453,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -55712,7 +56812,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -55784,19 +56884,15 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2783
+          "line": 2825
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2861
+          "line": 4800
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4756
-        },
-        {
-          "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4763
+          "line": 4807
         }
       ]
     },
@@ -55805,7 +56901,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 919
+          "line": 945
         }
       ]
     },
@@ -56082,7 +57178,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -56131,11 +57227,11 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3472
+          "line": 3473
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5431
+          "line": 5432
         }
       ]
     },
@@ -56153,7 +57249,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 29
+          "line": 30
         }
       ]
     },
@@ -56162,7 +57258,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 225
+          "line": 229
         }
       ]
     },
@@ -56171,7 +57267,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2838
+          "line": 2839
         }
       ]
     },
@@ -56253,7 +57349,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2848
+          "line": 2899
         }
       ]
     },
@@ -56270,7 +57366,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1682
+          "line": 1712
         },
         {
           "path": "Classes/MergeBossRaidGuide.inc",
@@ -56296,7 +57392,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1526
+          "line": 1555
         }
       ]
     },
@@ -56305,7 +57401,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1630
+          "line": 1660
         }
       ]
     },
@@ -56313,8 +57409,16 @@
       "source": "전투 진형 확장",
       "locations": [
         {
-          "path": "tools/settings/authored_game.py",
-          "line": 1
+          "path": "Classes/GridExpansionView.inc",
+          "line": 11
+        },
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 20
+        },
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 40
         }
       ]
     },
@@ -56332,7 +57436,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3173
+          "line": 3174
         }
       ]
     },
@@ -56363,7 +57467,7 @@
         },
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 206
+          "line": 208
         },
         {
           "path": "Classes/LobbyReferenceUi.inc",
@@ -56380,7 +57484,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1637
+          "line": 1667
         }
       ]
     },
@@ -56398,7 +57502,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1535
+          "line": 1564
         }
       ]
     },
@@ -56507,6 +57611,10 @@
         {
           "path": "Classes/Func_Graphics.cpp",
           "line": 5632
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 117
         }
       ]
     },
@@ -56551,7 +57659,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         }
       ]
     },
@@ -56632,7 +57740,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3445
+          "line": 3446
         }
       ]
     },
@@ -56956,7 +58064,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3493
+          "line": 3494
         }
       ]
     },
@@ -57124,7 +58232,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -57133,7 +58241,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 34
+          "line": 33
         }
       ]
     },
@@ -57142,7 +58250,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "line": 34
         }
       ]
     },
@@ -57151,7 +58259,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 38
+          "line": 37
         }
       ]
     },
@@ -57160,7 +58268,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -57169,11 +58277,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 27
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 43
+          "line": 42
         }
       ]
     },
@@ -57182,7 +58290,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 33
+          "line": 32
         }
       ]
     },
@@ -57191,15 +58299,15 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -57312,6 +58420,15 @@
       ]
     },
     {
+      "source": "조각 %d / 100",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 161
+        }
+      ]
+    },
+    {
       "source": "조각난 영혼",
       "locations": [
         {
@@ -57334,7 +58451,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5486
+          "line": 5487
         },
         {
           "path": "Classes/Text.h",
@@ -57483,7 +58600,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1529
+          "line": 1558
         }
       ]
     },
@@ -57493,6 +58610,15 @@
         {
           "path": "Classes/Text.h",
           "line": 1476
+        }
+      ]
+    },
+    {
+      "source": "좌우로 이동하고 점프로 적을 피하세요. 포탄은 자동 발사됩니다.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 105
         }
       ]
     },
@@ -57510,11 +58636,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 42
+          "line": 41
         }
       ]
     },
@@ -57523,7 +58649,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         }
       ]
     },
@@ -57532,7 +58658,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         }
       ]
     },
@@ -57541,7 +58667,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 37
+          "line": 36
         }
       ]
     },
@@ -57568,7 +58694,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2982
+          "line": 2983
         }
       ]
     },
@@ -57577,7 +58703,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         }
       ]
     },
@@ -57586,7 +58712,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         }
       ]
     },
@@ -58151,11 +59277,29 @@
       ]
     },
     {
+      "source": "중단된 대전은 같은 상대 진형으로 처음부터 재시작",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "source": "중단된 대전을 재시작하거나 포기해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 67
+        }
+      ]
+    },
+    {
       "source": "중단한 전투가 있습니다.\n%d분 %02d초 · 동료 %d명\n이어서 싸울까요?",
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 698
+          "line": 699
         }
       ]
     },
@@ -58164,7 +59308,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 243
+          "line": 244
         }
       ]
     },
@@ -58217,11 +59361,29 @@
       ]
     },
     {
+      "source": "중복 확인",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 85
+        }
+      ]
+    },
+    {
+      "source": "중복 확인을 먼저 눌러 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 45
+        }
+      ]
+    },
+    {
       "source": "중자기파 · 발사",
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -58230,7 +59392,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -58358,7 +59520,7 @@
       "locations": [
         {
           "path": "Classes/CastleCompletionScene.inc",
-          "line": 98
+          "line": 101
         }
       ]
     },
@@ -58409,7 +59571,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 335
+          "line": 363
         }
       ]
     },
@@ -58572,7 +59734,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 806
+          "line": 831
         }
       ]
     },
@@ -58717,6 +59879,24 @@
         {
           "path": "Classes/CastleRoomGrowth.h",
           "line": 9
+        }
+      ]
+    },
+    {
+      "source": "지원하는 문자로 2~12자를 입력해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 104
+        }
+      ]
+    },
+    {
+      "source": "지원하는 문자와 숫자, 밑줄만 사용할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 44
         }
       ]
     },
@@ -59063,7 +60243,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 940
+          "line": 966
         }
       ]
     },
@@ -59072,7 +60252,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 67
+          "line": 69
         }
       ]
     },
@@ -59090,7 +60270,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 87
+          "line": 90
         }
       ]
     },
@@ -59099,7 +60279,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 114
+          "line": 115
         }
       ]
     },
@@ -59108,7 +60288,7 @@
       "locations": [
         {
           "path": "Classes/MailboxProtocol.inc",
-          "line": 55
+          "line": 56
         }
       ]
     },
@@ -59117,7 +60297,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1528
+          "line": 1557
         }
       ]
     },
@@ -59149,11 +60329,69 @@
       ]
     },
     {
+      "source": "진형 %d칸",
+      "locations": [
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "source": "진형 %d칸 · 등록 %d회",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 67
+        }
+      ]
+    },
+    {
+      "source": "진형 %d칸 → %d칸",
+      "locations": [
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 12
+        },
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 22
+        }
+      ]
+    },
+    {
       "source": "진형 공격",
       "locations": [
         {
-          "path": "tools/settings/authored_game.py",
-          "line": 1
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "source": "진형 다음 단계",
+      "locations": [
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "source": "진형 단계 완료",
+      "locations": [
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "source": "진형 예정 단계",
+      "locations": [
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 34
         }
       ]
     },
@@ -59223,6 +60461,15 @@
         {
           "path": "Classes/Text.h",
           "line": 6351
+        }
+      ]
+    },
+    {
+      "source": "질주하는 성",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 22
         }
       ]
     },
@@ -59489,6 +60736,50 @@
       ]
     },
     {
+      "source": "차단 목록",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 101
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 78
+        }
+      ]
+    },
+    {
+      "source": "차단 해제",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 51
+        },
+        {
+          "path": "Classes/AsyncSiegeUi.inc",
+          "line": 68
+        }
+      ]
+    },
+    {
+      "source": "차단을 해제했습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 79
+        }
+      ]
+    },
+    {
+      "source": "차단한 상대는 대전 목록에 표시되지 않습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 79
+        }
+      ]
+    },
+    {
       "source": "차대/바퀴",
       "locations": [
         {
@@ -59628,7 +60919,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3804
+          "line": 3805
         }
       ]
     },
@@ -59915,7 +61206,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1127
+          "line": 1152
         }
       ]
     },
@@ -59942,7 +61233,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2881
+          "line": 2925
         }
       ]
     },
@@ -59951,7 +61242,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5722
+          "line": 5781
         }
       ]
     },
@@ -59960,7 +61251,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2816
+          "line": 2861
         }
       ]
     },
@@ -60361,11 +61652,20 @@
       ]
     },
     {
-      "source": "첫 방 개방",
+      "source": "첫 승리 보상은 모드마다 하루 1회 · 이후에는 연습",
       "locations": [
         {
-          "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 11
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 157
+        }
+      ]
+    },
+    {
+      "source": "첫 진형 확장 자금",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 23
         }
       ]
     },
@@ -60374,7 +61674,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 27
+          "line": 26
         }
       ]
     },
@@ -60392,11 +61692,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2784
-        },
-        {
-          "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2869
+          "line": 2830
         }
       ]
     },
@@ -60405,15 +61701,15 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 27
+          "line": 26
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -60431,7 +61727,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         }
       ]
     },
@@ -60609,7 +61905,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 683
+          "line": 684
         }
       ]
     },
@@ -60645,7 +61941,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3409
+          "line": 3410
         }
       ]
     },
@@ -60663,7 +61959,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 27
         }
       ]
     },
@@ -60672,7 +61968,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 27
         }
       ]
     },
@@ -60681,7 +61977,16 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 28
+          "line": 27
+        }
+      ]
+    },
+    {
+      "source": "초보 원정 지원 · 입장 무료 %d분 남음",
+      "locations": [
+        {
+          "path": "Classes/Func_MergeRoulette.cpp",
+          "line": 1713
         }
       ]
     },
@@ -60708,7 +62013,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 29
+          "line": 30
         }
       ]
     },
@@ -60721,15 +62026,15 @@
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 27
+          "line": 26
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 236
+          "line": 240
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 188
+          "line": 197
         }
       ]
     },
@@ -60853,7 +62158,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5484
+          "line": 5485
         }
       ]
     },
@@ -60862,7 +62167,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },
@@ -60871,7 +62176,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 33
+          "line": 32
         }
       ]
     },
@@ -60880,7 +62185,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 34
+          "line": 33
         }
       ]
     },
@@ -60889,7 +62194,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 35
+          "line": 34
         }
       ]
     },
@@ -60925,7 +62230,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3389
+          "line": 3390
         }
       ]
     },
@@ -61028,7 +62333,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 839
+          "line": 864
         }
       ]
     },
@@ -61191,7 +62496,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 195
+          "line": 199
         }
       ]
     },
@@ -61403,7 +62708,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 118
+          "line": 129
         }
       ]
     },
@@ -61412,7 +62717,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 118
+          "line": 129
         }
       ]
     },
@@ -61585,7 +62890,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3522
+          "line": 3523
         }
       ]
     },
@@ -61594,11 +62899,11 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         },
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -61607,7 +62912,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         }
       ]
     },
@@ -61616,7 +62921,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         }
       ]
     },
@@ -61625,7 +62930,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -61634,7 +62939,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -61661,7 +62966,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6297
+          "line": 6358
         }
       ]
     },
@@ -61688,7 +62993,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7127
+          "line": 7126
         }
       ]
     },
@@ -61840,19 +63145,19 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3539
+          "line": 3540
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3815
+          "line": 3816
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7150
+          "line": 7149
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1533
+          "line": 1562
         },
         {
           "path": "Classes/Text.h",
@@ -61940,7 +63245,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 212
+          "line": 214
         }
       ]
     },
@@ -61989,11 +63294,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3409
+          "line": 3410
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3472
+          "line": 3473
         },
         {
           "path": "Classes/Text.h",
@@ -62006,11 +63311,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3440
+          "line": 3441
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3510
+          "line": 3511
         }
       ]
     },
@@ -62028,7 +63333,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3448
+          "line": 3449
         }
       ]
     },
@@ -62037,7 +63342,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3424
+          "line": 3425
         }
       ]
     },
@@ -62046,7 +63351,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3329
+          "line": 3330
         }
       ]
     },
@@ -62055,7 +63360,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3361
+          "line": 3362
         }
       ]
     },
@@ -62550,7 +63855,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6816
+          "line": 6815
         }
       ]
     },
@@ -62559,7 +63864,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6961
+          "line": 6960
         }
       ]
     },
@@ -62569,6 +63874,15 @@
         {
           "path": "Classes/MergeBossRaidGuide.inc",
           "line": 30
+        }
+      ]
+    },
+    {
+      "source": "카드를 선택한 뒤 칸을 누르세요. 같은 카드를 겹치면 강화됩니다. 진형 공격으로 3웨이브를 돌파하세요.",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 105
         }
       ]
     },
@@ -62750,14 +64064,6 @@
           "line": 143
         },
         {
-          "path": "Classes/GridExpansionView.inc",
-          "line": 16
-        },
-        {
-          "path": "Classes/GridExpansionView.inc",
-          "line": 32
-        },
-        {
           "path": "Classes/Text.h",
           "line": 7371
         }
@@ -62769,15 +64075,6 @@
         {
           "path": "Classes/GameDetailSheet.inc",
           "line": 53
-        }
-      ]
-    },
-    {
-      "source": "칸 → ",
-      "locations": [
-        {
-          "path": "Classes/GridExpansionView.inc",
-          "line": 32
         }
       ]
     },
@@ -62953,7 +64250,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5485
+          "line": 5486
         },
         {
           "path": "Classes/Text.h",
@@ -63135,7 +64432,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5486
+          "line": 5487
         },
         {
           "path": "Classes/Text.h",
@@ -63278,11 +64575,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6784
+          "line": 6783
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 6851
+          "line": 6850
         },
         {
           "path": "Classes/Text.h",
@@ -63549,7 +64846,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5488
+          "line": 5489
         }
       ]
     },
@@ -63813,6 +65110,51 @@
         {
           "path": "Classes/Text.h",
           "line": 4234
+        }
+      ]
+    },
+    {
+      "source": "탈퇴 신청",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "source": "탈퇴 예약을 취소했습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthProtocol.inc",
+          "line": 123
+        }
+      ]
+    },
+    {
+      "source": "탈퇴 취소",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 17
+        }
+      ]
+    },
+    {
+      "source": "탈퇴가 예약되었습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthProtocol.inc",
+          "line": 123
+        }
+      ]
+    },
+    {
+      "source": "탈퇴하면 7일 뒤 계정과 게임 데이터가 삭제됩니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 11
         }
       ]
     },
@@ -64189,7 +65531,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -64198,7 +65540,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -64207,11 +65549,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2881
+          "line": 2925
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2882
+          "line": 2926
         }
       ]
     },
@@ -64265,7 +65607,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -64485,7 +65827,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 22
+          "line": 21
         }
       ]
     },
@@ -64817,7 +66159,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1174
+          "line": 1200
         }
       ]
     },
@@ -64873,7 +66215,7 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5485
+          "line": 5486
         },
         {
           "path": "Classes/Text.h",
@@ -65300,7 +66642,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -65425,7 +66767,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -65434,7 +66776,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 18
+          "line": 17
         }
       ]
     },
@@ -65913,7 +67255,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6251
+          "line": 6312
         }
       ]
     },
@@ -65940,7 +67282,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 215
+          "line": 217
         },
         {
           "path": "Classes/Func_Draw.cpp",
@@ -65953,7 +67295,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 122
+          "line": 133
         }
       ]
     },
@@ -66015,7 +67357,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 64
+          "line": 66
         }
       ]
     },
@@ -66024,7 +67366,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3815
+          "line": 3816
         }
       ]
     },
@@ -66046,7 +67388,7 @@
       "locations": [
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 306
+          "line": 334
         }
       ]
     },
@@ -66064,7 +67406,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6252
+          "line": 6313
         }
       ]
     },
@@ -66208,11 +67550,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 687
+          "line": 688
         },
         {
           "path": "Classes/MergeSiege.inc",
-          "line": 536
+          "line": 551
         }
       ]
     },
@@ -66239,7 +67581,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7126
+          "line": 7125
         }
       ]
     },
@@ -66257,11 +67599,11 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 27
+          "line": 28
         },
         {
           "path": "Classes/ShopRuntime.inc",
-          "line": 146
+          "line": 157
         }
       ]
     },
@@ -66270,7 +67612,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 63
+          "line": 65
         }
       ]
     },
@@ -66360,19 +67702,6 @@
         {
           "path": "Classes/Text.h",
           "line": 1161
-        }
-      ]
-    },
-    {
-      "source": "편성 공간",
-      "locations": [
-        {
-          "path": "Classes/GridExpansionView.inc",
-          "line": 30
-        },
-        {
-          "path": "Classes/ShopRuntime.inc",
-          "line": 172
         }
       ]
     },
@@ -66571,7 +67900,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5709
+          "line": 5768
         }
       ]
     },
@@ -66625,7 +67954,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6302
+          "line": 6363
         }
       ]
     },
@@ -66661,11 +67990,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 669
+          "line": 670
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 693
+          "line": 694
         }
       ]
     },
@@ -66803,7 +68132,7 @@
       "locations": [
         {
           "path": "Classes/CastleMenuRuntime.inc",
-          "line": 175
+          "line": 179
         }
       ]
     },
@@ -66961,7 +68290,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 806
+          "line": 831
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -66978,7 +68307,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1648
+          "line": 1678
         }
       ]
     },
@@ -67041,11 +68370,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3100
+          "line": 3101
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 39
+          "line": 44
         }
       ]
     },
@@ -67081,7 +68410,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1146
+          "line": 1171
         }
       ]
     },
@@ -67328,6 +68657,15 @@
       ]
     },
     {
+      "source": "플레이 %d일 · 일반전/도전 승리로 하루 인정",
+      "locations": [
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 151
+        }
+      ]
+    },
+    {
       "source": "플레이어 킬 : | c % d | b번",
       "locations": [
         {
@@ -67548,7 +68886,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 834
+          "line": 859
         }
       ]
     },
@@ -68139,7 +69477,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 36
+          "line": 35
         }
       ]
     },
@@ -68257,7 +69595,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 983
         }
       ]
     },
@@ -68291,7 +69629,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3347
+          "line": 3348
         }
       ]
     },
@@ -68309,7 +69647,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2838
+          "line": 2839
         }
       ]
     },
@@ -68399,7 +69737,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 824
+          "line": 849
         }
       ]
     },
@@ -68431,6 +69769,15 @@
         {
           "path": "Classes/Text.h",
           "line": 4100
+        }
+      ]
+    },
+    {
+      "source": "한글·영문·일본어·한자 등을 섞어 쓸 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 65
         }
       ]
     },
@@ -68676,7 +70023,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5989
+          "line": 5990
         }
       ]
     },
@@ -68730,7 +70077,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 5991
+          "line": 5992
         }
       ]
     },
@@ -68806,7 +70153,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6256
+          "line": 6317
         }
       ]
     },
@@ -68869,7 +70216,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 67
+          "line": 69
         }
       ]
     },
@@ -68878,7 +70225,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6122
+          "line": 6183
         }
       ]
     },
@@ -68887,7 +70234,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 29
+          "line": 28
         }
       ]
     },
@@ -68923,7 +70270,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },
@@ -69274,7 +70621,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -69283,7 +70630,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 21
+          "line": 20
         }
       ]
     },
@@ -69292,7 +70639,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -69301,7 +70648,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 44
+          "line": 43
         }
       ]
     },
@@ -69615,7 +70962,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
-          "line": 75
+          "line": 78
         }
       ]
     },
@@ -69660,7 +71007,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 11
+          "line": 25
         }
       ]
     },
@@ -69687,7 +71034,7 @@
       "locations": [
         {
           "path": "Classes/SocialAuthUi.inc",
-          "line": 21
+          "line": 35
         }
       ]
     },
@@ -69737,6 +71084,15 @@
       ]
     },
     {
+      "source": "현재 상품은 자동 갱신되지 않습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialAuthUi.inc",
+          "line": 14
+        }
+      ]
+    },
+    {
       "source": "현재 선택 히어로",
       "locations": [
         {
@@ -69764,11 +71120,33 @@
       ]
     },
     {
+      "source": "현재 에너지 %lld / %d",
+      "locations": [
+        {
+          "path": "Classes/ShopRuntime.inc",
+          "line": 224
+        }
+      ]
+    },
+    {
       "source": "현재 위치에서 저장할 수 없습니다.",
       "locations": [
         {
           "path": "Classes/Text.h",
           "line": 58
+        }
+      ]
+    },
+    {
+      "source": "현재 장비와 동료의 방어 진형을 등록했습니다.",
+      "locations": [
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 101
+        },
+        {
+          "path": "Classes/AsyncSiegeProtocol.inc",
+          "line": 102
         }
       ]
     },
@@ -69844,7 +71222,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 24
+          "line": 23
         }
       ]
     },
@@ -70325,7 +71703,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5679
+          "line": 5738
         }
       ]
     },
@@ -70585,11 +71963,11 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3173
+          "line": 3174
         },
         {
           "path": "Classes/MenuRenewalOptions.inc",
-          "line": 48
+          "line": 53
         }
       ]
     },
@@ -70602,35 +71980,39 @@
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7150
+          "line": 7149
         },
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 7150
+          "line": 7149
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 931
+          "line": 957
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4756
+          "line": 4800
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4763
+          "line": 4807
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4768
+          "line": 4812
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6553
+          "line": 6614
         },
         {
           "path": "Classes/GameDetailSheet.inc",
           "line": 214
+        },
+        {
+          "path": "Classes/GrowthJourneyRuntime.inc",
+          "line": 104
         },
         {
           "path": "Classes/MailboxUi.inc",
@@ -70647,11 +72029,20 @@
       ]
     },
     {
+      "source": "확인 중…",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 85
+        }
+      ]
+    },
+    {
       "source": "확인 후 순차적으로 답변드리겠습니다.",
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 2856
+          "line": 2857
         }
       ]
     },
@@ -70665,15 +72056,24 @@
       ]
     },
     {
+      "source": "확장 보기",
+      "locations": [
+        {
+          "path": "Classes/GridExpansionView.inc",
+          "line": 15
+        }
+      ]
+    },
+    {
       "source": "확장 완료",
       "locations": [
         {
           "path": "Classes/GridExpansionView.inc",
-          "line": 20
+          "line": 13
         },
         {
           "path": "Classes/GridExpansionView.inc",
-          "line": 40
+          "line": 41
         }
       ]
     },
@@ -70700,7 +72100,7 @@
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
-          "line": 3033
+          "line": 3034
         }
       ]
     },
@@ -71281,7 +72681,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 796
+          "line": 821
         },
         {
           "path": "Classes/StageAllyBalanceRuntime.inc",
@@ -71490,7 +72890,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6553
+          "line": 6614
         }
       ]
     },
@@ -72059,7 +73459,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },
@@ -72068,7 +73468,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },
@@ -72108,7 +73508,7 @@
       "locations": [
         {
           "path": "Classes/EquipmentMenuV2.inc",
-          "line": 70
+          "line": 71
         }
       ]
     },
@@ -72188,7 +73588,7 @@
       "locations": [
         {
           "path": "Classes/HeroUnlockPresentation.inc",
-          "line": 56
+          "line": 59
         }
       ]
     },
@@ -72197,7 +73597,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2880
+          "line": 2924
         }
       ]
     },
@@ -72224,7 +73624,7 @@
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
-          "line": 41
+          "line": 40
         }
       ]
     },

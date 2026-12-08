@@ -22,6 +22,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  const float times[]={.35f,1.6f,4.6f};
  if(shot<3&&t>=times[shot]){
   if(shot==1){
+   trace(CastleCompletionScene::celebrationSounds==3?"PASS facility firework at 1.00s and cheer at 1.12s dispatched once":"FAIL facility celebration sound timing");
    const auto& b=CastleCompletionScene::facilityAnchor;const float z=CastleCompletionScene::facilityZoom,dx=CastleCompletionScene::facilityDx,dy=CastleCompletionScene::facilityDy,s=DX/640.f;
    const float wantedY=(DY-std::min((float)DY,850*s))*.5f+480*s;
    bool ok=z>1.3f&&std::abs((b.x+b.w*.5f)*z+dx-DX*.5f)<1&&std::abs((b.y-b.h*.5f)*z+dy-wantedY)<1&&robin.gold==gold;

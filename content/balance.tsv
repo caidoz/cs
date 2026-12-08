@@ -34,3 +34,4 @@ CASTLE_ROOM_CREW_PER_ROOM	7	한 방에 설 수 있는 최대 인원
 CASTLE_ROOM_CREW_RANKS	2	앞줄 뒷줄 몇 줄까지
 STAGE_LOADOUT_HEADROOM	10	출정 준비 위로 성을 더 띄우는 몫(_2X 배)
 PVP_GRID_CREW_MAX	3	가방에 올릴 수 있는 동료 수
+CASTLE_STARTER_MATERIAL_PCT	40	시작 성의 방/포탑 자재 계수(%). 3~4시간 초반 성장용이며 골드·공사 시간·이후 성 비용은 유지

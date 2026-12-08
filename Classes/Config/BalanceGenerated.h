@@ -10,108 +10,111 @@
 #define _CONFIG_BALANCE_GENERATED_H_
 
 //초기 투석기 무기 계수(%). 검 한 장 300%보다 강하고 검 두 장·합성보다 약한 초반 포격 선택지
-#define MERGE_STARTER_CANNON_PCT   350
+#define MERGE_STARTER_CANNON_PCT    350
 
 //장비 별1 판매 골드. 구 상점 평가액과 분리
-#define EQUIPMENT_SALE_BASE_GOLD   5
+#define EQUIPMENT_SALE_BASE_GOLD    5
 
 //별 하나 상승 시 판매 단가 배수. 상자 환금 반복 수익 방지
-#define EQUIPMENT_SALE_STAR_FACTOR 3
+#define EQUIPMENT_SALE_STAR_FACTOR  3
 
 //첫 몬스터의 체력. 보통 공격 열 대
-#define WAVE_HP_BASE               330
+#define WAVE_HP_BASE                330
 
 //계단 하나마다 체력 배수(100 분). 35자루로 얻는 배수 270의 35제곱근
-#define WAVE_HP_TIER_MUL           117
+#define WAVE_HP_TIER_MUL            117
 
 //계단 상한. 넘으면 long long 이 넘친다
-#define WAVE_HP_MAX_TIER           120
+#define WAVE_HP_MAX_TIER            120
 
 //소보스 체력 배수
-#define WAVE_HP_SUBBOSS_MUL        5
+#define WAVE_HP_SUBBOSS_MUL         5
 
 //중보스 체력 배수
-#define WAVE_HP_MIDBOSS_MUL        10
+#define WAVE_HP_MIDBOSS_MUL         10
 
 //대보스 체력 배수
-#define WAVE_HP_BIGBOSS_MUL        100
+#define WAVE_HP_BIGBOSS_MUL         100
 
 //합성 전투 적 체력 배율(%). 룰렛 후 반격과 기본 방어막을 포함한 100개 시드 측정 기준의 1차 조정. 2026-12-03
-#define MERGE_WAVE_HP_PCT          175
+#define MERGE_WAVE_HP_PCT           175
 
 //합성 전투 전력 기준(★1 검 블록 = 공격 27 × 300%). 로스터 최강 블록값 ÷ 이 값의 제곱근만큼 적 체력이 는다(★4 동료 400 → ×2.2, ★6 1400 → ×4.2)
-#define MERGE_POWER_BASE           81
+#define MERGE_POWER_BASE            81
 
 //소보스 크기(%). 체력 배수와 짝이다
-#define WAVE_SIZE_SUBBOSS_PCT      120
+#define WAVE_SIZE_SUBBOSS_PCT       120
 
 //중보스 크기(%)
-#define WAVE_SIZE_MIDBOSS_PCT      145
+#define WAVE_SIZE_MIDBOSS_PCT       145
 
 //대보스 크기(%). 넘으면 머리가 화면 밖으로 나간다
-#define WAVE_SIZE_BIGBOSS_PCT      180
+#define WAVE_SIZE_BIGBOSS_PCT       180
 
 //처치 기본 골드
-#define STAGE_KILL_GOLD            20
+#define STAGE_KILL_GOLD             20
 
 //체력 몇 점이 금화 하나인가. 올리면 전체 보상이 내려간다
-#define STAGE_KILL_GOLD_HP_DIV     25
+#define STAGE_KILL_GOLD_HP_DIV      25
 
 //출정 점수의 바닥값. 한 점이 한 칸이다
-#define LOADOUT_BASE               10
+#define LOADOUT_BASE                10
 
 //성 한 단계가 더 주는 점수
-#define LOADOUT_PER_CASTLE         2
+#define LOADOUT_PER_CASTLE          2
 
 //창고 장비 크기값의 첫 품목
-#define GEAR_UNIT_BASE             4
+#define GEAR_UNIT_BASE              4
 
 //부위 안 번호 하나당
-#define GEAR_UNIT_STEP             2
+#define GEAR_UNIT_STEP              2
 
 //크기값 상한
-#define GEAR_UNIT_MAX              40
+#define GEAR_UNIT_MAX               40
 
 //적 방어막 바닥값
-#define STAGE_FOE_ARMOR_BASE       60
+#define STAGE_FOE_ARMOR_BASE        60
 
 //적 방어 스탯 1 당 방어막
-#define STAGE_FOE_ARMOR_PER        3
+#define STAGE_FOE_ARMOR_PER         3
 
 //방어구가 이만큼 쌓이면 피해가 절반
-#define STAGE_ARMOR_SOFT           400
+#define STAGE_ARMOR_SOFT            400
 
 //에너지 상한의 바닥
-#define HEART_MAX_BASE             35
+#define HEART_MAX_BASE              35
 
 //성 한 단계마다 에너지 상한
-#define HEART_MAX_PER_CASTLE       5
+#define HEART_MAX_PER_CASTLE        5
 
 //주기마다 차는 에너지
-#define HEART_REGEN_BASE           1
+#define HEART_REGEN_BASE            1
 
 //디버그 빌드의 에너지 상한
-#define HEART_TEST_MAX             0
+#define HEART_TEST_MAX              0
 
 //방 안 사람의 화면 키(640 기준 픽셀)
-#define CASTLE_ROOM_CREW_SCREEN_H  35.0f
+#define CASTLE_ROOM_CREW_SCREEN_H   35.0f
 
 //방 높이 중 사람 키(%)
-#define CASTLE_ROOM_CREW_FILL_H    0.82f
+#define CASTLE_ROOM_CREW_FILL_H     0.82f
 
 //방 폭 중 사람들이 쓰는 몫(%)
-#define CASTLE_ROOM_CREW_FILL_W    0.86f
+#define CASTLE_ROOM_CREW_FILL_W     0.86f
 
 //한 방에 설 수 있는 최대 인원
-#define CASTLE_ROOM_CREW_PER_ROOM  7
+#define CASTLE_ROOM_CREW_PER_ROOM   7
 
 //앞줄 뒷줄 몇 줄까지
-#define CASTLE_ROOM_CREW_RANKS     2
+#define CASTLE_ROOM_CREW_RANKS      2
 
 //출정 준비 위로 성을 더 띄우는 몫(_2X 배)
-#define STAGE_LOADOUT_HEADROOM     10
+#define STAGE_LOADOUT_HEADROOM      10
 
 //가방에 올릴 수 있는 동료 수
-#define PVP_GRID_CREW_MAX          3
+#define PVP_GRID_CREW_MAX           3
+
+//시작 성의 방/포탑 자재 계수(%). 3~4시간 초반 성장용이며 골드·공사 시간·이후 성 비용은 유지
+#define CASTLE_STARTER_MATERIAL_PCT 40
 
 #endif

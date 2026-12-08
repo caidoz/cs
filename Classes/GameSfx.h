@@ -2,7 +2,7 @@
 #include <string>
 // Stable legacy IDs are preserved. nullptr = retired cue (no caller in the current game): it stays silent.
 inline std::string GameSfxPath(int id){
- static const char* names[49]={
+ static const char* names[52]={
   "sfx-roulette-spin.ogg",
   nullptr,
   nullptr,
@@ -52,8 +52,11 @@ inline std::string GameSfxPath(int id){
   nullptr,
   "sfx-ui-drag.ogg",
   "sfx-ui-shake.ogg",
+  "sfx-fireworks.ogg",
+  "sfx-crowd-cheer.ogg",
+  "sfx-ui-confirm.ogg",
  };
- const char* name=id>=23&&id<72?names[id-23]:nullptr;
+ const char* name=id>=23&&id<75?names[id-23]:nullptr;
  return name?std::string("res/")+name:std::string();
 }
 bool DispatchGameSfx(int id);
@@ -61,3 +64,11 @@ int GameSfxPlayedCount();
 int GameSfxSuppressedCount();
 int GameSfxActiveCount();
 void StopGameSfx();
+int GameSfxRequestCount();
+// A command's explicit success/back/error sound replaces its generic click.
+class GameUiSoundScope {
+ int before;bool enabled;const int* pending;
+public:
+ GameUiSoundScope(bool active,const int* queued=nullptr):before(GameSfxRequestCount()),enabled(active),pending(queued){}
+ ~GameUiSoundScope();
+};
