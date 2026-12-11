@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 //---- 보스 습격의 3칸 룰렛 상점 (엔진을 모른다) ----
 //
 //히어로 혼자 시작한다. 맞힐 때마다 코인이 쌓이고, 3칸에 나온 동료·장비 가운데
@@ -82,7 +82,7 @@ struct Shop {
         const double enemyDamage=s.waveRegion>=0?BalancePacing::raidWeapon(s.waveRegion)*BossRaidRules::HeroDamagePct/100.0:baseDamage;
         s.minionHp = std::max(1LL, (long long)(enemyDamage * (double)C::MinionHpHits * crowd));
         if (BossRaid::Enemy* boss = s.boss())
-            boss->hp = boss->maxHp = std::max(1LL, (long long)(enemyDamage / BossRaidRules::HeroEvery * C::BossHpSeconds));
+            boss->hp = boss->maxHp = std::max(1LL, (long long)(enemyDamage / BossRaidRules::HeroEvery * C::BossHpSeconds*(s.waveRegion>=0?BattleStrategy::boss(s.strategyKind()).health:100)/100));
         //히어로 셋이 함께 선다.
         s.party.clear();
         for (int h = 0; h < Heroes; ++h) {
@@ -106,13 +106,24 @@ struct Shop {
     int partSum(int part, const int (&table)[6]) const { int n = 0; for (int h = 0; h < Heroes; ++h) n += gearPct(slotOf(h, part), table); return n; }
     BossRaid::Fighter fighter(const Item& item) const {
         namespace C = BossRaidShopRules;
-        BossRaid::Fighter f;
+        BossRaid::Fighter f;f.crew=item.id;f.star=item.star;
         f.interval = std::max(100, item.intervalMs) / 1000.f;
         const double dps = heroDps() * C::AllyUnitPct / 100.0 * C::StarPowerPct[starIndex(item.star)] / 100.0
             * std::max(1, item.percent) / 100.0 * (100 + C::AllyLevelPct * std::max(0, item.level - 1)) / 100.0
             * (100 + gearPct(NeckSlot, C::NeckPct)) / 100.0;
         f.damage = std::max(1LL, (long long)(dps * (std::max(100, item.intervalMs) / 1000.0)));
         return f;
+    }
+    double tacticalValue(const Item& item,const BossRaid::State& s) const {
+        const auto f=fighter(item);const bool utility=BattleStrategy::healer(item.id)||BattleStrategy::shielder(item.id)||BattleStrategy::engineer(item.id);
+        double value=f.damage/std::max(.1f,f.interval)*(utility?STRAT_UTILITY_HIT_PCT/100.0:1.0);
+        const double missing=1.0-s.castle/(double)std::max(1LL,s.castleMax);
+        if(BattleStrategy::healer(item.id))value+=heroDps()*(.15+missing*1.5);
+        if(BattleStrategy::shielder(item.id))value+=heroDps()*(.12+missing);
+        if(BattleStrategy::engineer(item.id))value+=s.cannonDamage/std::max(1.f,s.cannonEvery+s.cannonFlight)*std::max(0,BattleStrategy::engineeringPct(item.star)-s.engineering())/100.0;
+        if(BattleStrategy::areaCrew(item.id))value*=1.0+.35*std::min(3,s.minions());
+        if(s.waveRegion>=0&&s.strategyKind()==BattleStrategy::Armored&&item.id>=0&&item.id<64&&AllyBalance::Profiles[item.id].action==AllyBalance::Action::Expose)value*=1.3;
+        return value;
     }
     void apply(BossRaid::State& s) const {
         namespace C = BossRaidShopRules;
@@ -134,12 +145,13 @@ struct Shop {
         for (int h = 0; h < Heroes; ++h) { const int star = gearStar(slotOf(h, Helm)); if (star) repair += C::HelmRepairPct[starIndex(star)] / Heroes; }
         s.repair = repair;
         for (int i = 0; i < (int)team.size() && i < (int)s.fighters.size(); ++i)
-            s.fighters[i].damage = fighter(team[i]).damage;
+            {const auto derived=fighter(team[i]);s.fighters[i].damage=derived.damage;s.fighters[i].crew=derived.crew;s.fighters[i].star=derived.star;}
     }
 
     //---- 코인 ----
     //사건 하나가 벌어 주는 코인(화면의 동전도 이 몫을 들고 난다).
     double value(const BossRaid::Event& ev) const {
+        if(ev.type==BossRaid::Hit&&ev.source==BossRaid::PeriodicSource)return 0;
         namespace C = BossRaidShopRules;
         double gain = 0;
         if (ev.type == BossRaid::Hit)
@@ -442,6 +454,7 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
         s.cannonDamage = std::max(1LL, (long long)(s.heroDamage / (double)BossRaidRules::HeroEvery * C::CannonSeconds));
     }
     p.pool = shop.pool;
+    for(size_t i=0;i<p.team.size();++i){s.fighters[i].crew=p.team[i].id;s.fighters[i].star=p.team[i].star;}
     state = s; shop = p; meta = m;
     return true;
 }

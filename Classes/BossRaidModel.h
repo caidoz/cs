@@ -10,14 +10,16 @@
 #include <cmath>
 #include <vector>
 #include "BalancePacing.h"
+#include "BattleStrategy.h"
 #include "Data/BossRaidRules.h"
 #include "Data/BossRaidWaves.h"
 
 namespace BossRaid {
 
-struct Fighter { long long damage = 1; float interval = 3.f, timer = 0.f; };
-enum EventType { Fire, Hit, Death, Spawn, Windup, CastleHit, HeroHit, HeroDown, Won, Lost, HeartFire, CannonFire };
+struct Fighter { long long damage = 1; float interval = 3.f, timer = 0.f; int crew=-1,star=1; };
+enum EventType { Fire, Hit, Death, Spawn, Windup, CastleHit, HeroHit, HeroDown, Won, Lost, HeartFire, CannonFire, Restored };
 constexpr int HeartSource=-2;
+constexpr int PeriodicSource=-4; // Scheduled status ticks share the existing saved shot journal.
 constexpr int CannonSource=-3;   //성의 대포
 //source: 동료 번호(0..) 또는 히어로(-1). 적의 행동이면 적 번호.
 struct Event { int type = 0, source = 0, target = 0; long long amount = 0; };
@@ -160,11 +162,30 @@ struct State {
         for (const auto& e : enemies) if (!e.boss && e.hp > 0) ++n;
         return n;
     }
+    bool strategyActive() const {return waveRegion>=0&&minionTotal>0;}
+    int strategyKind() const {return BattleStrategy::kind(waveRegion);}
+    int strategyTurn() const {return (int)(time/12.f);}
+    int engineering() const {int best=0;for(const auto& f:fighters)if(BattleStrategy::engineer(f.crew))best=std::max(best,BattleStrategy::engineeringPct(f.star));return best;}
+    int crewGuard() const {int n=0;for(const auto& f:fighters)if(BattleStrategy::shielder(f.crew))n+=2+f.star;return std::min(STRAT_RAID_GUARD_CAP_PCT,n);}
+    int crewChill() const {int n=0;for(const auto& f:fighters)if(f.crew>=0&&f.crew<64&&AllyBalance::Profiles[f.crew].action==AllyBalance::Action::Chill)n+=1+f.star;return std::min(STRAT_RAID_CHILL_CAP_PCT,n);}
+    void restoreCrew(const Fighter& f){
+        // Shared cap on healing throughput: at most 0.5% max HP per second.
+        double rate=0;for(const auto& one:fighters)if(BattleStrategy::healer(one.crew))rate+=(1+one.star)/std::max(.1f,one.interval);
+        const double pct=(1+f.star)*std::min(1.0,(STRAT_RAID_HEAL_RATE_PCT/.2)/std::max(0.01,rate))*.2;
+        const long long old=castle;castle=std::min(castleMax,castle+std::max(1LL,(long long)(castleMax*pct/100)));
+        long long amount=castle-old;
+        for(auto& h:party)if(h.hp>0){const long long before=h.hp;h.hp=std::min(h.hpMax,h.hp+std::max(1LL,(long long)(h.hpMax*pct/100)));amount+=h.hp-before;}
+        sumParty();if(amount>0)events.push_back({Restored,f.crew,0,amount});
+    }
     void step(float dt) {
         namespace R = BossRaidRules;
         events.clear();
         if (over() || dt <= 0) return;
-        time += dt;
+        const int beforePulse=(int)(time/12.f);time += dt;
+        if(strategyActive()&&(int)(time/12.f)>beforePulse){
+            if(strategyKind()==BattleStrategy::Attrition)hitCastle(0,std::max(1LL,castleMax*35/10000));
+            if(strategyKind()==BattleStrategy::Summoner&&((int)(time/12.f)%3)==0&&bossAlive())summonBug(.9f,std::max(1LL,minionHp/2));
+        }
         if(repair>0&&castle>0&&castle<castleMax){
             repairStore+=castleMax*(double)repair*dt/100;
             if(repairStore>=1){const long long add=(long long)repairStore;repairStore-=add;castle=std::min(castleMax,castle+add);}
@@ -219,7 +240,8 @@ struct State {
                     if (e.windup <= 0) {
                         e.windup = 0; e.attack = bossEvery;
                         ++e.attacks;
-                        const long long damage=std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0));
+                        const long long damage=std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0
+                            *(strategyActive()?BattleStrategy::attackPct(strategyKind(),strategyTurn()):100)/100.0*(100-crewGuard())/100.0*(100-crewChill())/100.0));
                         if(waveRegion==13){
                             Shot bolt;bolt.id=nextShot++;bolt.source=HeartSource;bolt.target=e.id;bolt.damage=damage;bolt.flight=.65f;shots.push_back(bolt);
                             events.push_back({HeartFire,e.id,0,damage});
@@ -288,7 +310,13 @@ struct State {
             if (!target) { Enemy* b = boss(); if (b && b->x - (minionTotal > 0 ? bossHalf : 0) <= 1.f) target = b; }
             if (!target) target = nearestMinion(R::SpawnX);
             if (!target) { f.timer = 0; continue; }
-            shoot(i, target->id, f.damage, R::ShotFlight);
+            if(waveRegion>=0&&BattleStrategy::healer(f.crew))restoreCrew(f);
+            const bool support=BattleStrategy::healer(f.crew)||BattleStrategy::shielder(f.crew)||BattleStrategy::engineer(f.crew);
+            const long long amount=f.damage*(support?STRAT_UTILITY_HIT_PCT:100)/100;
+            if(strategyActive()&&BattleStrategy::dotCrew(f.crew)){
+                shoot(i,target->id,amount*70/100,R::ShotFlight);
+                if(amount>=10)for(int tick=1;tick<=3;++tick)shoot(PeriodicSource,target->id,amount*10/100,R::ShotFlight+tick);
+            }else shoot(i, target->id, amount, R::ShotFlight);
             f.timer += f.interval;
         }
         if (cannonEvery > 0 && (cannonTimer -= dt) <= 0) {
@@ -298,7 +326,7 @@ struct State {
             if (!target) target = nearestMinion(R::SpawnX - .02f);
             if (!target) { Enemy* b = boss(); if (b && onScreen(*b)) target = b; }
             if (target) {
-                Shot s; s.id = nextShot++; s.source = CannonSource; s.target = target->id; s.damage = std::max(1LL,cannonDamage*cannonPercent/100); s.flight = cannonFlight;
+                Shot s; s.id = nextShot++; s.source = CannonSource; s.target = target->id; s.damage = std::max(1LL,cannonDamage*cannonPercent/100*(100+engineering())/100); s.flight = cannonFlight;
                 shots.push_back(s);
                 events.push_back({ CannonFire, CannonSource, target->id, cannonDamage });
                 // Reload starts after flight and the final impact presentation, not
@@ -310,11 +338,13 @@ struct State {
             shot.age += dt;
             if (shot.age < shot.flight || won) continue;
             if(shot.source==HeartSource){hitCastle(shot.target,shot.damage);continue;}
-            if (shot.source == CannonSource && cannonArea) {
-                for (auto& e : enemies) if (onScreen(e)) strike(shot.source, e, shot.damage);
+            const bool volley=shot.source>=0&&shot.source<(int)fighters.size()&&fighters[shot.source].crew>=0&&fighters[shot.source].crew<64&&BattleStrategy::areaCrew(fighters[shot.source].crew);
+            if ((shot.source == CannonSource && cannonArea)||volley) {
+                for (auto& e : enemies) if (onScreen(e)) strike(shot.source, e, volley?shot.damage*STRAT_RAID_AREA_PCT/100:shot.damage);
                 continue;
             }
             Enemy* target = find(shot.target);
+            if(shot.source==PeriodicSource&&!target)continue;
             //날아가는 동안 쓰러졌으면 성에 가장 가까운 졸병, 없으면 보스가 받는다.
             if (!target) target = nearestMinion(R::SpawnX);
             if (!target) target = boss();
@@ -336,6 +366,15 @@ struct State {
     }
 private:
     void strike(int source, Enemy& target, long long damage) {
+        if(strategyActive()&&target.boss){
+            bool dot=source==PeriodicSource;int expose=0;
+            if(source>=0&&source<(int)fighters.size()){
+                for(int i=0;i<source;++i){const int c=fighters[i].crew;if(c>=0&&c<64&&AllyBalance::Profiles[c].action==AllyBalance::Action::Expose)expose+=4+fighters[i].star;}
+            }
+            damage=damage*BattleStrategy::incomingPct(strategyKind(),strategyTurn(),source==CannonSource,dot,expose)/100;
+            if(strategyKind()==BattleStrategy::Carapace)damage=std::min(damage,std::max(1LL,target.maxHp/20));
+
+        }
         const long long dealt = std::min(target.hp, damage);
         if (dealt <= 0) return;
         target.hp -= dealt;

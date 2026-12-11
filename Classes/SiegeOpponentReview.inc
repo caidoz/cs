@@ -1,4 +1,5 @@
 #include "QAPvpRedReel.inc"
+#include "QASiegeBudget.inc"
 // Synthetic public-board calibration, never normal acquisition/balance evidence.
 if(getenv("CS_FOE_REBUILD_REVIEW")){
  static int state=0,frames=0;static bool dragShot=false;static unsigned initialRng=0;

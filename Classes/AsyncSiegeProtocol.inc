@@ -5,7 +5,7 @@ bool busy=false,registered=false;
 bool blockedList=false;
 bool practiceAvailable=false;
 int result=0;
-std::string notice,battle,snapshot,opponentName,pendingBattle;
+std::string notice,battle,snapshot,opponentName,opponentPicture,pendingBattle;
 long long pendingOpponent=0;
 std::vector<Opponent> opponents;
 static bool publishing=false;
@@ -84,7 +84,7 @@ bool request(const char* operation,long long opponent){
   }
   if(action=="start"){
    if(!d.HasMember("opponent")||!d["opponent"].IsObject()||!d["opponent"].HasMember("snapshot")){result=-1;return;}
-   battle=field(d,"battle");opponentName=field(d["opponent"],"name");
+   battle=field(d,"battle");opponentName=field(d["opponent"],"name");opponentPicture=field(d["opponent"],"picture");
    rapidjson::StringBuffer b;rapidjson::Writer<rapidjson::StringBuffer>w(b);d["opponent"]["snapshot"].Accept(w);snapshot=b.GetString();
    if(battle.size()!=32||snapshot.size()>65536){result=-1;return;}
    pendingBattle=battle;pendingOpponent=number(d["opponent"],"id");

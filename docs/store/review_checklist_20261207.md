@@ -1,6 +1,6 @@
-# 세 스토어 심사 QA — 2026-12-07 시작, 12-08 검증
+# 세 스토어 심사 QA — 2026-12-07 시작, 12-10 검증
 
-자동 확인 47개 통과 / 0개 실패 / 외부 확인 23개 미완료. **제출 승인 상태가 아니다.**
+자동 확인 51개 통과 / 0개 실패 / 외부 확인 21개 미완료. **제출 승인 상태가 아니다.**
 
 | ID | 대상 | 항목 | 상태 | 근거·검증 범위 |
 |---|---|---|---|---|
@@ -43,10 +43,30 @@
 | SR-037 | 공통 | 판매 전 게임 안 개별 확률표 접근 | PASS | Func_Menu.cpp; UI native 별도 |
 | SR-038 | 공통 | 원본 저작권 명칭을 공식 모바일판으로 사칭하지 않음 | PASS | 공개 홈페이지 문구 정적 검사; 전체 아트 권리 증빙 별도 |
 | SR-039 | 애플 | Apple 1024 아이콘 크기·불투명 | PASS | proj.ios_mac\ios\Images.xcassets\AppIcon.appiconset\AppIcon-1024.png |
-| SR-040 | 구글·원스토어 | AAB ELF 및 APK 내 네이티브 16KB 정렬 | PASS | proj.android\app\build\outputs\bundle\release\cs-release.aab; proj.android\app\build\outputs\apk\release\cs-release.apk |
-| SR-041 | 구글 | 배포 AAB 64비트 전용 및 서명 포함 | PASS | proj.android\app\build\outputs\bundle\release\cs-release.aab |
+| SR-040 | 구글·원스토어 | AAB ELF 및 APK 내 네이티브 16KB 정렬 | PASS | output\qa10h-20261210\version104-build\android\_cs\outputs\bundle\release\cs-release.aab; output\qa10h-20261210\version104-build\android\_cs\outputs\apk\release\cs-release.apk |
+| SR-041 | 구글 | 배포 AAB 64비트 전용 및 서명 포함 | PASS | output\qa10h-20261210\version104-build\android\_cs\outputs\bundle\release\cs-release.aab |
 | SR-042 | 구글 | 최종 Release 게임 분류·비디버그·백업 차단 | PASS | proj.android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml |
-| SR-043 | 공통 | 공개 약관·개인정보·확률표·삭제 페이지의 최신 배포 | PENDING | public-links.json; 저장소 수정만으로 공개 사이트가 바뀌지 않음 |
+| SR-043 | 공통 | 공개 약관·개인정보·확률표·삭제 페이지의 최신 배포 | PASS | Live HTTPS comparison: output/store-review/public-links.json; cdn.bigpixel.kr/index.html 200 current=True
+cdn.bigpixel.kr/terms.html 200 current=True
+cdn.bigpixel.kr/privacy.html 200 current=True
+cdn.bigpixel.kr/rates.html 200 current=True
+cdn.bigpixel.kr/account-deletion.html 200 current=True
+cdn.bigpixel.kr/terms.tsv 200 current=True
+bigpixel.kr/index.html 200 current=True
+bigpixel.kr/terms.html 200 current=True
+bigpixel.kr/privacy.html 200 current=True
+bigpixel.kr/rates.html 200 current=True
+bigpixel.kr/account-deletion.html 200 current=True
+bigpixel.kr/terms.tsv 200 current=True
+bigpixel.kr/ 200 current=True
+www.bigpixel.kr/index.html 200 current=True
+www.bigpixel.kr/terms.html 200 current=True
+www.bigpixel.kr/privacy.html 200 current=True
+www.bigpixel.kr/rates.html 200 current=True
+www.bigpixel.kr/account-deletion.html 200 current=True
+www.bigpixel.kr/terms.tsv 200 current=True
+www.bigpixel.kr/ 200 current=True
+health 200 current=n/a |
 | SR-044 | 공통 | 스토어별 실제 상품·가격·종류·상태와 등록표 일치 | PENDING | 각 콘솔·테스트 계정 필요. Apple 패스 유형은 별도 설정 |
 | SR-045 | 공통 | 실기기 결제 성공·취소·지연·재시작·복구·환불 | PENDING | 단위 테스트의 성공 검증기는 실제 스토어 결제가 아님 |
 | SR-046 | 애플 | Apple StoreKit 결제·구매 복원·서버 영수증 검증 | PENDING | 현재 iOS 어댑터 없음. 출시 차단 |
@@ -67,13 +87,15 @@
 | SR-061 | 공통 | 오프라인·서버 장애·점검·계정 충돌 실기기 QA | PENDING | 기존 QA 기록과 최신 Release 앱에서 재확인 |
 | SR-062 | 애플 | Apple IPv6 DNS64/NAT64·TLS 실행 | PENDING | 소스 수정은 완료했지만 Mac/iPhone의 거부 인증서·호스트·IPv6 검증 필요 |
 | SR-063 | 공통 | Release 패키지 설치와 핵심 게임 1회 완주 | PENDING | 서명된 산출물 설치부터 첫 보상·패스·대전·삭제까지 기기 검사 |
-| SR-064 | 공통 | 운영 서버 신규 코드·017 마이그레이션 적용 | PENDING | 격리 DB 테스트 통과만으로 운영 적용 완료로 표시하지 않음 |
-| SR-065 | Apple·Google | 게임 표시 버전과 Android/iOS 빌드 메타데이터 일치 | PASS | tools/store/verify_display_version.py; {"ui": "1.0.3", "android": "1.0.3", "ios": "1.0.3", "matches": true}; AAB native display literal present=True |
+| SR-064 | 공통 | 운영 서버 신규 코드·017 마이그레이션 적용 | PASS | reports\qa10h-owned-account-cleanup.json; reports/production-social-deployment.json; output/social-current-release/manifest.json |
+| SR-065 | Apple·Google | 게임 표시 버전과 Android/iOS 빌드 메타데이터 일치 | PASS | tools/store/verify_display_version.py; {"ui": "1.0.4", "android": "1.0.4", "ios": "1.0.4", "matches": true}; AAB native display literal present=True |
 | SR-066 | 공통 | 출시 로비의 미구현 행사·제안 상품 노출 차단 | PASS | tools/store/verify_release_catalog.py; {"passed": true, "live_events": 5, "live_product_groups": 7, "development_events": 17, "development_product_groups": 18, "source_sha256": "11ca0fca7684c605a9cf0e1ed1defa281e591682b9844da93fe2daff56fb1452", "scope": "Compiled mapping, release guard and native UI integration; preserves legacy benefit inspection. Physical Release-device review remains separate."} |
 | SR-067 | 애플 | iOS 앱 프로젝트 최소 OS 13 이상 | PASS | project.pbxproj; configured targets=15.0,15.0,15.0,15.0 |
 | SR-068 | 구글 | Release 병합 매니페스트의 실제 대상 API 36 이상 | PASS | proj.android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml; targetSdkVersion=36 |
 | SR-069 | 애플 | iOS 금지 웹뷰 API 제거 및 실제 앱 타깃 WebKit 연결 | PASS | tools/ios/webview_audit.py; {"passed": true, "static_source_passed": true, "source": "cocos2d\\cocos\\ui\\UIWebViewImpl-ios.mm", "webkit_linked": true, "binary_checked": false, "binary_count": 0, "archive_verified": false, "errors": [], "scope": "UIKit class/type/selector scan and parsed actual iOS app build graph. A supplied app scans all Mach-O files including embedded frameworks. This cannot certify Apple SDK compilation, code signing, navigation or device behavior."} |
 | SR-070 | 애플 | iOS 실제 바이너리의 옛 웹뷰 심볼·WKWebView 실행 | PENDING | Mac에서 webview_audit.py --bundle 실제cs.app(내장 프레임워크 포함); HTTPS·로컬 HTML·JS 콜백·뒤로/닫기·화면 복귀를 실기기/시뮬레이터에서 확인 |
+| SR-071 | 구글·원스토어 | Android 구버전 시작 배경의 실제 래스터 리소스 | PASS | tools/store/check_launch_drawables.py; {"checked": ["@drawable/ic_launcher_foreground"], "errors": []} |
+| SR-072 | 공통 | Release 개발용 초기화 단추·실행 차단 | PASS | TitleLoginFlow.inc; release-title-guard-proof.json; actual API36 ARM64 Release UI |
 
 ## 사용 서비스와 공식 기준
 

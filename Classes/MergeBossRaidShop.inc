@@ -1,4 +1,4 @@
-// 보스 습격의 3칸 룰렛 상점 화면, 성의 자리, 중간 저장. 규칙은 BossRaidShop.h.
+﻿// 보스 습격의 3칸 룰렛 상점 화면, 성의 자리, 중간 저장. 규칙은 BossRaidShop.h.
 // Included inside namespace BossRaidScene (MergeBossRaid.inc).
 //
 //전투는 멈추지 않는다. 아래 3칸에 동료·장비가 서고, 하나를 사면 곧바로 다시 돈다.
@@ -216,6 +216,11 @@ std::string itemEffect(const BossShop::Item& item){
     char text[64];const int i=BossShop::starIndex(item.star);
     if(item.kind==BossShop::Ally){
         std::snprintf(text,sizeof(text),u8"%s · %.1f초",MergeTrees::RoleName[std::max(0,std::min(3,MergeTrees::Role(item.id)))],item.intervalMs/1000.f);
+        if(BattleStrategy::healer(item.id))std::snprintf(text,sizeof(text),u8"성/영웅 회복 · %.1f초",item.intervalMs/1000.f);
+        else if(BattleStrategy::shielder(item.id))std::snprintf(text,sizeof(text),u8"성 피해 경감 +%d%%",2+item.star);
+        else if(BattleStrategy::engineer(item.id))std::snprintf(text,sizeof(text),u8"대포 +%d%% · 최고 하나",BattleStrategy::engineeringPct(item.star));
+        else if(BattleStrategy::dotCrew(item.id))std::snprintf(text,sizeof(text),u8"직격 70%% + 지속 3회");
+        else if(BattleStrategy::areaCrew(item.id))std::snprintf(text,sizeof(text),u8"화면 내 적 전체 %d%%",STRAT_RAID_AREA_PCT);
         return text;
     }
     const int part=BossShop::partOf(item.slot),who=BossShop::wearer(item.slot);
@@ -288,8 +293,8 @@ int autoChoice(){
         if(!landed(i)||!shop.canBuy(i))continue;
         const auto& item=shop.offers[i];double value=0;
         if(item.kind==BossShop::Ally){
-            const auto fighter=shop.fighter(item);value=fighter.damage/std::max(.1,(double)fighter.interval);
-            if(shop.full()){const int old=shop.weakest();if(old>=0){const auto prior=shop.fighter(shop.team[old]);value-=prior.damage/std::max(.1,(double)prior.interval);}}
+            value=shop.tacticalValue(item,state);
+            if(shop.full()){const int old=shop.weakest();if(old>=0){value-=shop.tacticalValue(shop.team[old],state);}}
             value=std::max(.01,value)/std::max(1.,shop.heroDps());
         }else{
             const int part=BossShop::partOf(item.slot),who=BossShop::wearer(item.slot);

@@ -1,4 +1,5 @@
 #include "../../Classes/QACannonTactics.h"
+#include "runtime_profiles.h"
 #include "../../Classes/Data/CastleTurretProgression.h"
 #include <cassert>
 #include <cstdio>
@@ -10,7 +11,7 @@ static Run board(int swords,bool supply=false){
  if(supply){Block b;b.family=Boots;b.level=1;b.x=3;b.y=0;r.board.push_back(b);}return r;
 }
 int main(){
- for(int g=0;g<GearCount;++g)for(int lv=1;lv<=MaxLevel;++lv)MergeBoard::SetGearShape(g,lv,1,1);
+ BalanceQA::configureCaptainShapes();
  Stats st;st.weapon=100;st.realVitals=true;
  const long long oldShell=200,newShell=CastleTurrets::Percent(0,0);
  assert(newShell==350&&CastleTurrets::Percent(0,5)==850&&CastleTurrets::Percent(18,5)==4815);

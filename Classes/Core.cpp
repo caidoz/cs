@@ -1,4 +1,4 @@
-void RetroUiReviewDraw();
+﻿void RetroUiReviewDraw();
 /*----------------------------------------------------------------------------
 **			PRE-DEFINITIONS FOR MODULE
 **--------------------------------------------------------------------------*/
@@ -94,9 +94,11 @@ using namespace rapidjson;
 #include "HeroFragmentPacing.h"
 #include "GrowthJourneyRuntime.inc"
 #include "AsyncSiegeUi.inc"
+#include "SocialHubUi.inc"
 #include "QAAccountSnapshot.h"
 #include "GrowthJourneyReview.inc"
 #include "AsyncSiegeReview.inc"
+#include "SocialHubReview.inc"
 #include "LiveOpsReadonlyReview.inc"
 
 Scene* Core::createScene()
@@ -131,6 +133,7 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 	if(Mailbox::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if(NicknameUi::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
  if(AsyncSiegeTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
+ if(SocialHubTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
  if(GrowthJourneyTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (RailStoryTouch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if (MergeRouletteTouch(0, touch->getID(), touchPoint.x, touchPoint.y)) return true;
@@ -202,7 +205,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 	{auto p=touch->getLocation();if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(Mailbox::touch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(NicknameUi::touch(1,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(AsyncSiegeTouch(1,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(1,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(SocialHubTouch(1,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(1,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(1,touch->getID(),p.x,p.y))return;}
 	int i;
 	rapidSwipe = false;
 
@@ -473,7 +476,7 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 	{auto p=touch->getLocation();if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(NicknameUi::touch(3,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(AsyncSiegeTouch(3,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(3,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(SocialHubTouch(3,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(3,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(3,touch->getID(),p.x,p.y))return;}
 	auto touchPoint = touch->getLocation();
 	if (RailStoryTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
@@ -574,7 +577,7 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 	{auto p=touch->getLocation();if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(NicknameUi::touch(2,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(AsyncSiegeTouch(2,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(2,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(SocialHubTouch(2,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(2,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(RailStoryTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=touch->getLocation();if(EquipmentSalvageTouch(2,touch->getID(),p.x,p.y)||GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
@@ -1178,6 +1181,7 @@ void Core::Run(float delta) {
 	if (netBootStarted)
 		NetUpdate();
         AsyncSiege::tick();
+        SocialHub::tick();
 	SocialAuth::tick();
 	if(drawHandle==MD_TITLE&&SocialAuth::busy())netBooted=false;
 	Mailbox::tick();
@@ -1251,7 +1255,7 @@ void Core::Run(float delta) {
  }
  if(getenv("CS_QA_NET_POINTER_BOOT")&&drawHandle==MD_TITLE&&NetLoginChoicePending()&&!TitleLoginBusy()){
   const char* account=getenv("CS_QA_ACCOUNT_PATH");
-  if(account&&(std::string(account).find("/output/reward-restart/")!=std::string::npos||std::string(account).find("/output/rail-story/")!=std::string::npos||std::string(account).find("/output/growth-journey/")!=std::string::npos||std::string(account).find("/output/async-siege/")!=std::string::npos||std::string(account).find("/output/store-review/")!=std::string::npos)){
+  if(account&&(std::string(account).find("/output/reward-restart/")!=std::string::npos||std::string(account).find("/output/rail-story/")!=std::string::npos||std::string(account).find("/output/growth-journey/")!=std::string::npos||std::string(account).find("/output/async-siege/")!=std::string::npos||std::string(account).find("/output/store-review/")!=std::string::npos||std::string(account).find("/output/social-hub/")!=std::string::npos)){
    for(int target=touchIndex-1;target>=0;--target)if(touchRect[target][4]==TOUCH_FUNC_TITLE_LOGIN_GUEST){
     static int attempts=0;if(attempts++<3)CCLOG("QA guest Core input disabled=%d key=%d target=%d",touchDisable,keyHandle,touchRect[target][4]);
     cocos2d::Touch pointer;pointer.setTouchInfo(981,touchRect[target][0]+touchRect[target][2]/2,DY-touchRect[target][1]+touchRect[target][3]/2);
@@ -1262,17 +1266,18 @@ void Core::Run(float delta) {
 #endif
 	TitleLoginStep(netBooted);
     UpdateGameBgm();
-	if(netBooted){CastleTutorialUpdate();RailStoryUpdate();CastleConstructionUpdate();}
+	if(netBooted&&!SocialHubIsOpen()){CastleTutorialUpdate();RailStoryUpdate();CastleConstructionUpdate();}
 	// Opt-in QA drives real release dispatch and checks the deferred popup stack.
 	if(netBooted)NicknameUi::qaStep(this);
  if(netBooted)AsyncSiegeReviewStep();
+ if(netBooted)SocialHubReviewStep();
  if(netBooted)LiveOpsReadonlyReviewStep(this);
 	//결제를 한 칸 굴린다. 스토어 답을 받고, 못 보낸 영수증을 다시 보낸다.
 	//
 	//부팅 뒤에 둔다. 그 전에는 토큰이 없어서 보내봐야 거절당하고, 무엇보다
 	//robin 이 아직 안 채워져 있다. 서버가 준 판으로 덮는 것이 결제의 마무리라
 	//그 전에 도착하면 빈 판을 덮게 된다.
-	if (netBooted)
+	if (netBooted&&!SocialHub::holding())
 		IapUpdate();
 	if (!getenv("CS_SOCIAL_REVIEW") && !getenv("CS_MAILBOX_REVIEW") && (netBooted||(getenv("CS_CASTLE_INTERIOR_PARTS_REVIEW")&&drawHandle!=MD_LOGO)) && !getenv("CS_QUIET_CARD_REVIEW") && !getenv("CS_CURRENT_CANNON_ICON_REVIEW") && !getenv("CS_COMPACT_EQUIPMENT_REVIEW") && !getenv("CS_HERO_ALLIES_AUDIT")) CastleMenuReviewStep();
 
@@ -1362,10 +1367,10 @@ void Core::Run(float delta) {
 		//밀린 뗌은 다음 누름 때 KeyCore() 첫 줄이 그냥 버려버린다(is_key_released = false).
 		//그래서 연타하면 탭이 통째로 사라져 대사가 안 넘어가고 튜토리얼이 멈춰 보였다.
 		//뗌과 누름은 서로 다른 사건이므로 한 프레임에 둘 다 처리해도 된다.
-		if (!Mailbox::modal() && !SocialAuth::modal() && is_release_finished == false && is_key_released == true && scDir == SCROLL_NOTHING)
+		if (!SocialHubIsOpen() && !Mailbox::modal() && !SocialAuth::modal() && is_release_finished == false && is_key_released == true && scDir == SCROLL_NOTHING)
 			ReleaseCore();
 
-		if (!Mailbox::modal() && !SocialAuth::modal() && (isTouchKey == TOUCH_DRAG || (is_press_finished == false && is_key_pressed == true))) {
+		if (!SocialHubIsOpen() && !Mailbox::modal() && !SocialAuth::modal() && (isTouchKey == TOUCH_DRAG || (is_press_finished == false && is_key_pressed == true))) {
 
 			KeyCore();
 
@@ -1377,7 +1382,7 @@ void Core::Run(float delta) {
 			}
 		}
 
-		if(!Mailbox::modal()&&!SocialAuth::modal()){
+		if(!SocialHubIsOpen()&&!Mailbox::modal()&&!SocialAuth::modal()){
 		RefreshQuestTime();
         EarlyProgressionUpdate(delta);
         CastleRepairUpdate();
@@ -1714,6 +1719,7 @@ void PaintClet(int x, int y, int w, int h)
 	if(SocialAuth::modal()&&drawHandle!=MD_LOGO){SocialAuth::draw();return;}
 	if(Mailbox::modal()&&drawHandle!=MD_LOGO){Mailbox::draw();return;}
 	if(NicknameUi::active()){NicknameUi::draw();return;}
+ if(SocialHubDraw())return;
  if(AsyncSiegeDraw()){
 #ifdef GAMEDEBUG
   // Existing battle regressions now enter through the real menu and its

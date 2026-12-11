@@ -9,6 +9,8 @@ from pathlib import Path
 import ctranslate2,sentencepiece
 from opencc import OpenCC
 from authored_game import rows as authored_rows
+from authored_social import ENGLISH as SOCIAL_ENGLISH
+from authored_onboarding import numeric_source
 ROOT=Path(__file__).resolve().parents[2];LOCALES=['ko','en','ja','zh-Hans','zh-Hant','es','pt','fr','de','th','id','vi']
 CONTROL=re.compile(r"%[-+ #0']*(?:[0-9]+|\*)?(?:\.(?:[0-9]*|\*))?(?:hh|ll|[hljztL])?[diuoxXfFeEgGaAcsp%]|\|\s*[A-Za-z0-9]|[@\n\r\t★☆→←×÷≤≥✓⚡❤♦◇◆()%]")
 NUMBER=re.compile(r'\d+(?:[.,]\d+)*')
@@ -53,10 +55,12 @@ def join(result,marker,following,language):
   if following and following[0].isalpha():following=' '+following
  return result+marker+following
 def main():
- p=argparse.ArgumentParser();p.add_argument('--stage',choices=['english','targets','catalog','review'],required=True);p.add_argument('--batch',type=int,default=32);p.add_argument('--limit',type=int,default=0);a=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--stage',choices=['english','targets','catalog','review'],required=True);p.add_argument('--batch',type=int,default=32);p.add_argument('--limit',type=int,default=0);p.add_argument('--threads',type=int,default=8);a=p.parse_args()
+ assert 1 <= a.threads <= 16
  cache_dir=ROOT/'content/locales/generated';cache_dir.mkdir(parents=True,exist_ok=True)
  work=ROOT/'output/localization-tools';work.mkdir(parents=True,exist_ok=True)
  glossary=json.loads((ROOT/'content/locales/english-glossary.json').read_text(encoding='utf-8'))
+ glossary.update(SOCIAL_ENGLISH)
  pattern=re.compile('|'.join(re.escape(k) for k in sorted((k for k in glossary if len(k)>=2),key=len,reverse=True)))
  def inject(s):return re.sub(' +',' ',pattern.sub(lambda m:' '+glossary[m.group()]+' ',s)).strip()
  rows=json.loads((ROOT/'content/locales/game-source.json').read_text(encoding='utf-8'))['entries'];sources=[x['source'] for x in rows]
@@ -77,7 +81,7 @@ def main():
   pending=[s for s in spans if s not in cache or not numbers_kept(s,cache[s])]
   if a.limit:pending=pending[:a.limit]
   directory=work/'madlad400';sp=sentencepiece.SentencePieceProcessor(model_file=str(directory/'spiece.model'))
-  model=ctranslate2.Translator(str(directory),device='cpu',compute_type='int8',intra_threads=8,inter_threads=1)
+  model=ctranslate2.Translator(str(directory),device='cpu',compute_type='int8',intra_threads=a.threads,inter_threads=1)
   failures=[]
   for start in range(0,len(pending),a.batch):
    batch=pending[start:start+a.batch];masked=[mask_numbers(inject(s)) for s in batch];encoded=[s for s,_ in masked];todo=[i for i,s in enumerate(encoded) if HANGUL.search(s)]
@@ -138,7 +142,7 @@ def main():
   return
  if a.stage=='targets':
   directory=work/'m2m100';sp=sentencepiece.SentencePieceProcessor(model_file=str(directory/'sentencepiece.bpe.model'))
-  model=ctranslate2.Translator(str(directory),device='cpu',compute_type='int8',intra_threads=8,inter_threads=1)
+  model=ctranslate2.Translator(str(directory),device='cpu',compute_type='int8',intra_threads=a.threads,inter_threads=1)
   spans=sorted({s.strip() for text in pivots.values() for part in split(text)[0] for s in authored_spans(part) if s.strip() and re.search('[A-Za-z]',s)},key=lambda s:(len(s),s))
   failures=[]
   for language in ['ja','zh-Hans','es','pt','fr','de','th','id','vi','ko']:
@@ -206,7 +210,7 @@ def main():
    # original numeric literal still has to occur in its original order.
    normalize=lambda s:re.sub('[.,]','',s)
    numbers=iter(normalize(m.group()) for part in split(value)[0] for m in NUMBER.finditer(part))
-   if not all(any(found==normalize(m.group()) for found in numbers) for part in split(source)[0] for m in NUMBER.finditer(part)):issues.append(dict(source=source,language=lang,value=value,issue='Original numeric literal lost'))
+   if not all(any(found==normalize(m.group()) for found in numbers) for part in split(numeric_source(source))[0] for m in NUMBER.finditer(part)):issues.append(dict(source=source,language=lang,value=value,issue='Original numeric literal lost'))
   lines.append('\t'.join(escaped(v) for v in [source]+values))
  (work/'translation-issues.json').write_text(json.dumps(issues,ensure_ascii=False,indent=2),encoding='utf-8')
  if issues:raise ValueError(str(len(issues))+' translation issues; review output/localization-tools/translation-issues.json')

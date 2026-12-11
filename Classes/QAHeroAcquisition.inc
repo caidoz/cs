@@ -1,4 +1,4 @@
-// Isolated threshold fixture; the final two fragments come from a Core chest claim.
+// Isolated threshold fixture; configured fragments come from a Core chest claim.
 static bool heroAcquisitionTour(){
  static int phase=0,hold=0,hero=1;static std::string settled;
  if(hold-->0)return false;hold=12;
@@ -24,7 +24,7 @@ static bool heroAcquisitionTour(){
  if(phase==5){if(tap(TOUCH_FUNC_SHOP))phase=6;return false;}
  if(phase==6){if(tap(TOUCH_FUNC_SHOP_MAIN_TAB))phase=7;return false;}
  if(phase==7){if(!check(tap(TOUCH_FUNC_PROGRESSION+120),"Core claims actual daily free chest","daily free chest target absent"))return true;phase=8;return false;}
- if(phase==8){if(!check(IsGetHero(hero)&&HeroFragmentCount(hero)==101&&!ProgressionHasClaimable(8),"daily chest grants exactly two fragments and automatically unlocks hero","fragment source or automatic unlock mismatch"))return true;settled=QAAccountSnapshot();phase=9;return false;}
+ if(phase==8){const int grant=HeroFragmentPacing::dailyChest(hero);if(!check(IsGetHero(hero)&&HeroFragmentCount(hero)==99+grant&&!ProgressionHasClaimable(8),"daily chest grants configured fragments and automatically unlocks hero","fragment source or automatic unlock mismatch"))return true;char observation[160];snprintf(observation,sizeof(observation),"OBS hero acquisition hero=%d before=99 grant=%d after=%d",hero,grant,HeroFragmentCount(hero));trace(observation);settled=QAAccountSnapshot();phase=9;return false;}
  if(phase==9){
   if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
   if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}phase=10;return false;
@@ -36,6 +36,6 @@ static bool heroAcquisitionTour(){
   capture("acquired-hero-menu");std::ofstream f(std::string(directory)+"hero-account.txt");f<<settled;phase=14;return false;}
  if(phase==14){tap(TOUCH_FUNC_POPUP_CLOSE);phase=13;hold=120;return false;}
  if(phase==13){check(!HeroUnlockPresentation::open()&&QAAccountSnapshot()==settled,"returning to lobby never replays acknowledged hero or duplicates fragments");trace("PASS complete hero acquisition flow");return true;}
- if(phase==20){check(!HeroUnlockPresentation::open()&&robin.heroUnlockSeen==6&&HeroFragmentCount(hero)==101&&QAAccountSnapshot()==settled&&!ProgressionHasClaimable(8),"cold restart preserves fragments acknowledgement and consumed daily chest");trace("PASS cold hero acquisition flow");return true;}
+ if(phase==20){check(!HeroUnlockPresentation::open()&&robin.heroUnlockSeen==6&&HeroFragmentCount(hero)==99+HeroFragmentPacing::dailyChest(hero)&&QAAccountSnapshot()==settled&&!ProgressionHasClaimable(8),"cold restart preserves fragments acknowledgement and consumed daily chest");trace("PASS cold hero acquisition flow");return true;}
  return false;
 }

@@ -1,4 +1,4 @@
-namespace SocialAuth {
+﻿namespace SocialAuth {
 bool reviewAccount(){
 #ifdef GAMEDEBUG
  const char* root=getenv("CS_CASTLE_REVIEW_PATH"),*account=getenv("CS_QA_ACCOUNT_PATH");
@@ -43,7 +43,7 @@ bool review(int){
   if(step==55){check(available(LOGIN_GOOGLE)&&available(LOGIN_APPLE),"title enables configured providers");check(tap(TOUCH_FUNC_TITLE_LOGIN_GOOGLE),"actual Core pointer selects Google login");}
   if(step==75)check(busy()&&gNetUserId==111&&robin.gold==wallet,"login waits for browser proof without replacing local progress");
   if(step==300){char debug[240];std::snprintf(debug,sizeof(debug),"signin state session=%d user=%lld gold=%lld busy=%d request=%d result=%d boot=%d message=%s",session,gNetUserId,robin.gold,busy(),NetLastRequest(),NetLastResult(),NetBootstrapPoll(),message.c_str());trace(debug);check(session&&gNetUserId==222&&robin.gold!=wallet,"verified social login creates fresh account without migrating another guest save");}
-  if(step==900){check(session&&gNetUserId==222&&!TitleLoginBusy(),"title completes using authenticated social account");trace("DONE social signin review");done=true;}
+  if(step==900){check(session&&gNetUserId==222&&!TitleLoginBusy(),"title completes using authenticated social account");if(const char* mode=getenv("CS_PROFILE_PHOTO_REVIEW")){const std::string expected=mode;check(expected=="default"?profilePicture.empty():SocialProfilePhotoState(profilePicture)==(expected=="valid"?1:-1),"profile photo loads or uses the authored default on missing/failed image");}trace("DONE social signin review");done=true;}
   const char* shot=step==50?"signin-title.png":step==85?"signin-browser-wait.png":step==850?"signin-complete.png":nullptr;
   if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;std::ofstream f(std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"phases.log",std::ios::app);f<<(ok?"PASS social capture":"FAIL social capture")<<'\n';},std::string(path)+shot);}
   return true;

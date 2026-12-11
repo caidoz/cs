@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 // 합성 전투의 적 체력·공격 곡선. 게임(Func_MergeRoulette.cpp)과 측정기(tools/merge_roulette/balance_sim.cpp)가
 // 같은 식을 쓴다. 상수는 content/balance.tsv → Config/BalanceGenerated.h 에서 난다.
 //
@@ -16,6 +16,8 @@
 #include <cmath>
 #include "Config/BalanceGenerated.h"
 #include "BalancePacing.h"
+#include "BattleStrategy.h"
+#include "RaidRegionScenery.h"
 namespace MergeWave {
 enum { WavesPerStage=15 };
 inline int bossTier(int wave){return wave==4?1:wave==9?2:wave==14?3:0;}
@@ -30,7 +32,7 @@ inline double powerFactor(long long powerIndex){
 inline long long waveHp(int stage,int wave,long long powerIndex){
     const int w=std::max(0,std::min(WavesPerStage-1,wave)),boss=bossTier(w);
     const long long base=hpFor(stage)*MERGE_WAVE_HP_PCT/100,pct=50+10*w,mul=boss==3?300:boss==2?250:boss==1?200:100;
-    const double hp=(double)std::max(1LL,base*pct/100*mul/100)*powerFactor(powerIndex);
+    const double hp=(double)std::max(1LL,base*pct/100*mul/100)*powerFactor(powerIndex)*(w==14?BattleStrategy::boss(BattleStrategy::kind(RaidRegionScenery::regionForStage(stage))).health:100)/100;
     return (long long)std::max(1.0,std::min(hp,1000000000000000.0));
 }
 inline long long waveAttack(int stage,int wave){

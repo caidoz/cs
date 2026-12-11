@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿#include <string>
+#pragma once
 
 #ifndef _FUNC_UTILITY_H_
 #define _FUNC_UTILITY_H_
@@ -24,3 +25,9 @@ void EffectDraw(int, float zoom);
 void DrawTouchPoint(void);
 long long GetCurrentTimeMs();
 #endif
+
+void SocialProfilePhotoDraw(const std::string& url,int x,int top,int size);
+// Account identity: photo and raw nickname always render together. Coordinates are native pixels.
+void DrawUserProfile(const std::string& picture,const std::string& nickname,int x,int top,int size,int nameX,int nameTop,int nameWidth,int nameHeight,float textZoom);
+
+int SocialProfilePhotoState(const std::string& url);

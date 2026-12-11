@@ -13,11 +13,15 @@ int main(int argc,char** argv){
  HANDLE process=OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ,FALSE,pid);
  if(!process||!QueryFullProcessImageNameA(process,0,image,&imageSize)){std::printf("FAIL process access %lu\n",GetLastError());return 3;}
  const char* leaf=strrchr(image,'\\');
- if(!leaf||(_stricmp(leaf+1,"cs.qa5h.asan.exe")&&_stricmp(leaf+1,"cs.qa5h.asan-final.exe")&&_stricmp(leaf+1,"cs.qa5h.asan-fallen.exe")&&_stricmp(leaf+1,"cs.qa10h.asan.exe")&&_stricmp(leaf+1,"cs.qa10h.asan-final.exe")&&_stricmp(leaf+1,"cs.qa10h.asan-scroll.exe")&&_stricmp(leaf+1,"cs.qa10h.asan-party.exe")&&_stricmp(leaf+1,"cs.qa10h.asan-ui.exe")&&_stricmp(leaf+1,"cs.qa10h.seed-audit.exe"))){CloseHandle(process);std::puts("FAIL only this session's named QA executable is allowed");return 4;}
+ const char* allowed[]={"cs.qa5h.asan.exe","cs.qa5h.asan-final.exe","cs.qa5h.asan-fallen.exe","cs.qa10h.asan.exe","cs.qa10h.asan-final.exe","cs.qa10h.asan-scroll.exe","cs.qa10h.asan-party.exe","cs.qa10h.asan-ui.exe","cs.qa10h.seed-audit.exe","cs.qa10h.current.asan.frozen.exe","cs.qa10h.current.frozen.exe","cs.qa10h.ready.frozen.exe","cs.qa10h.ready2.frozen.exe","cs.qa10h.ready2.asan.frozen.exe","cs.qa10h.ready.asan.frozen.exe","cs.qa8h.exe","cs.qa8h.asan.exe","cs.qa8h.asan-current.exe","cs.qa8h.asan-current.frozen.exe","cs.qa10h.verified.frozen.exe","cs.qa10h.verified.asan.frozen.exe"};
+ bool named=false;if(leaf)for(const char* candidate:allowed)if(!_stricmp(leaf+1,candidate)){named=true;break;}
+ if(!named){CloseHandle(process);std::puts("FAIL only this session's named QA executable is allowed");return 4;}
  char folder[MAX_PATH]={};GetFullPathNameA(argv[2],MAX_PATH,folder,nullptr);
  const std::string expected="C:\\Users\\polyp\\Desktop\\CP\\cs\\output\\qa-autonomous-5h-20261207\\";
  const std::string expected10="C:\\Users\\polyp\\Desktop\\CP\\cs\\output\\qa10h-20261208\\";
- if(std::string(folder).compare(0,expected.size(),expected)&&std::string(folder).compare(0,expected10.size(),expected10)){CloseHandle(process);std::puts("FAIL dump output escapes the isolated QA directory");return 5;}
+ const std::string expectedNew="C:\\Users\\polyp\\Desktop\\CP\\cs\\output\\qa10h-20261210\\";
+ const std::string expected8="C:\\Users\\polyp\\Desktop\\CP\\cs\\output\\qa8h-20261209\\";
+ if(std::string(folder).compare(0,expectedNew.size(),expectedNew)&&std::string(folder).compare(0,expected.size(),expected)&&std::string(folder).compare(0,expected10.size(),expected10)&&std::string(folder).compare(0,expected8.size(),expected8)){CloseHandle(process);std::puts("FAIL dump output escapes the isolated QA directory");return 5;}
  CreateDirectoryA(folder,nullptr);
  if(!DebugActiveProcess(pid)){std::printf("FAIL debugger attach %lu\n",GetLastError());CloseHandle(process);return 6;}
  if(!DebugSetProcessKillOnExit(FALSE)){DebugActiveProcessStop(pid);CloseHandle(process);return 7;}

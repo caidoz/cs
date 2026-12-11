@@ -1,4 +1,4 @@
-static void RenewalOptionsDraw(){
+﻿static void RenewalOptionsDraw(){
  ResetRectPoint();const float s=DX/640.f;const int top=DY-(int)(70*s);
  //상단 자원 띠(아랫변 64) 아래를 먼저 통째로 칠한다. 판의 둥근 가장자리 틈으로 뒤의 화면이 비치지 않게.
  SetAlpha(ALPHA_MAX);MemRect(0,DY-(int)(64*s),DX,DY-(int)(64*s),0x0C1C2C);
@@ -25,11 +25,10 @@ static void RenewalOptionsDraw(){
  if(drawHandle!=MD_TITLE){
   section("계정");
   DrawRenewalPanel(left,y,width,row,0x152D37,0x65827F);
-  const int face=row-12*s;SocialProfileImageDraw(profileImg[0],left+8*s,y-6*s,face);
-  const std::string accountName=SocialAuth::profileLabel(18);const bool social=!accountName.empty();
-  SetFontColor(COLOR_WHITE);DrawTextStrSystem(social?accountName.c_str():"Guest",left+8*s+face+12*s,y-row/2+10*s,.8f,LEFT,false);
-  if(robin.nickname.empty()){UiAction::Button name;name.surface=UiAction::Secondary;name.text=u8"이름 설정";name.command=TOUCH_FUNC_OPTION_NICKNAME;DrawUiActionButton(left+width-152*s,y-4*s,144*s,40*s,name);}
-  else {GameLocalization::RawScope rawName;SetFontColor(COLOR_WHITE);FittedTextStrSolid(robin.nickname.c_str(),left+width-12*s,y-row/2+10*s,224*s,40*s,.7f*s,RIGHT);}
+  const int face=row-12*s;
+  DrawUserProfile(SocialAuth::profilePicture,robin.nickname,left+8*s,y-6*s,face,
+      left+8*s+face+12*s,y,width-face-184*s,row,UiTextSizeZoom(PixelTextStyle::Small));
+  if(robin.nickname.empty()){UiAction::Button name;name.surface=UiAction::Secondary;name.text=u8"\uc774\ub984 \uc124\uc815";name.command=TOUCH_FUNC_OPTION_NICKNAME;DrawUiActionButton(left+width-152*s,y-4*s,144*s,40*s,name);}
   y-=row+gap;
  }
  section("사운드");

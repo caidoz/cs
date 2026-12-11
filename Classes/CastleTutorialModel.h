@@ -33,6 +33,6 @@ inline int UpgradeStep(int version,int step,int hints=0){
 }
 inline int UpgradeHints(int version,int step,int hints){
  if(version<2)step=FromVersion1(step);
- return (hints|(version<5&&step>=Done?HintSebastianRecap:0))&255;
+ return (hints|(version<5&&step>=Done?HintSebastianRecap:0))&524287;
 }
 }

@@ -1,4 +1,4 @@
-#include "RailStoryModel.h"
+﻿#include "RailStoryModel.h"
 namespace RailStory {
 using namespace RailStoryModel;
 static int shown=-1,finger=-1,held=0;static bool passing=false;
@@ -12,7 +12,7 @@ static constexpr bool ShowOpeningControls=false;
 static Box nextBox={0,0,0,0},skipBox={0,0,0,0};
 static bool enabled(){return getenv("CS_RAIL_STORY_REVIEW")||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_TUTORIAL_REVIEW"));}
 static bool live(){return enabled()&&RailStoryModel::active(robin.railStory);}
-static bool overlay(){return live()&&robin.railStory!=Battle&&drawHandle==MD_LOBBY&&lobbyDepartureAge<0;}
+static bool overlay(){return live()&&robin.railStory!=Battle&&drawHandle==MD_LOBBY&&!titleCampOnly&&lobbyDepartureAge<0;}
 static int gear(){for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&&robin.inven[i].id==robin.railStoryGear)return i;return -1;}
 static bool worn(){if(!robin.railStoryGear)return false;for(int s=0;s<TOTALEQUIP;++s)if(ao[PLAYER].equip[s].id==robin.railStoryGear)return true;return false;}
 static void set(int step){
@@ -49,7 +49,7 @@ static void words(const char** title,const char** text){
  case Camp:*title=u8"세바스찬";*text=u8"성주님, 앞쪽에 보급대가 있습니다.\n잠시 쉬었다가 털고 가시지요.";break;
  case CampReply:*title=u8"모닥불 곁에서";*text=u8"마왕군의 창고는 가득하답니다.\n저희 요새에 조금 옮겨 담으시지요.";break;
  case Warning:*title=u8"오늘 밤의 표적";*text=u8"보급대를 지키는 경비병입니다.\n상자부터 확보하시지요, 성주님.";break;
- case AfterBattle:*title=u8"첫 출정의 수확";*text=u8"제법 챙기셨습니다, 성주님.\n전리품으로 요새를 손보시지요.";break;
+ case AfterBattle:*title=u8"함께 싸울 동료들";*text=u8"세 동료가 합류했습니다.\n다음 전투에서 역할을 익혀 보십시오.";break;
  case Equipment:case EquipmentCard:*title=u8"장비 확인";*text=u8"장비 메뉴에서 새 장갑을\n선택해 주십시오.";break;
  case Equip:*title=u8"직접 장착";*text=u8"「장착하기」를 눌러 주십시오.\n장비 능력이 전투에 반영됩니다.";break;
  case Castle:case CastlePart:*title=u8"달리는 성";*text=u8"성 메뉴의 첫 방을 강화하십시오.\n빼앗은 골드와 재료를 쓰십시오.";break;
@@ -174,7 +174,7 @@ bool RailStoryActive(){return RailStory::live();}
 bool RailStoryOverlayActive(){return RailStory::overlay();}
 bool RailStoryCampActive(){return RailStory::live()&&RailStoryModel::camp(robin.railStory);}
 bool RailStoryConversationActive(){return RailStory::overlay()&&RailStoryModel::dialogue(robin.railStory)&&!RailStoryModel::intro(robin.railStory);}
-bool RailStoryConversationReturning(){return RailConversationCamera::visible();}
+bool RailStoryConversationReturning(){return drawHandle==MD_LOBBY&&!titleCampOnly&&RailConversationCamera::visible();}
 bool RailStoryOpeningCast(){return RailStory::live()&&robin.railStory>=RailStoryModel::Ruins&&robin.railStory<=RailStoryModel::Battle;}
 bool RailStoryIntroDraw(){return RailStory::introDraw();}
 void RailStoryUpdate(){RailStory::update();}

@@ -1,8 +1,11 @@
 """Evidence-based local submission gates. Never claims console/device approval."""
 from pathlib import Path
-import argparse,collections,hashlib,json,plistlib,re,struct,subprocess,sys,zipfile,xml.etree.ElementTree as ET
+import argparse,collections,datetime,hashlib,json,plistlib,re,struct,subprocess,sys,zipfile,xml.etree.ElementTree as ET
 from PIL import Image
-p=argparse.ArgumentParser();p.add_argument('--aab',type=Path);p.add_argument('--apk',type=Path);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--aab',type=Path);p.add_argument('--apk',type=Path)
+p.add_argument('--live-public-docs',action='store_true',help='Check all current public document bytes over HTTPS during this audit')
+p.add_argument('--production-evidence',type=Path,help='Fresh read-only SSH verification of deployed service, binary and schema; never inferred from local SQL tests')
+a=p.parse_args()
 root=Path(__file__).resolve().parents[2];out=root/'output/store-review';out.mkdir(parents=True,exist_ok=True);rows=[]
 def read(path):return (root/path).read_text(encoding='utf-8-sig')
 def check(id,title,ok,evidence,stores='공통',scope='정적 검사'):
@@ -112,7 +115,23 @@ external=[
  ('SR-062','Apple IPv6 DNS64/NAT64·TLS 실행','소스 수정은 완료했지만 Mac/iPhone의 거부 인증서·호스트·IPv6 검증 필요','애플'),
  ('SR-063','Release 패키지 설치와 핵심 게임 1회 완주','서명된 산출물 설치부터 첫 보상·패스·대전·삭제까지 기기 검사','공통'),
  ('SR-064','운영 서버 신규 코드·017 마이그레이션 적용','격리 DB 테스트 통과만으로 운영 적용 완료로 표시하지 않음','공통')]
-for item in external:pending(*item)
+for item in external:
+ if item[0]=='SR-043' and a.live_public_docs:
+  run=subprocess.run([sys.executable,str(root/'tools/store/check_public_links.py')],capture_output=True,text=True,encoding='utf-8')
+  check(item[0],item[1],run.returncode==0,'Live HTTPS comparison: output/store-review/public-links.json; '+run.stdout.strip(),item[3],'실제 공개 문서 21개 응답·현재 원본 비교')
+ elif item[0]=='SR-064' and a.production_evidence:
+  try:
+   evidence=json.loads(a.production_evidence.read_text(encoding='utf-8-sig'))
+   deployed=json.loads(read('reports/production-social-deployment.json'))
+   release=json.loads(read('output/social-current-release/manifest.json'))
+   age=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(evidence['verified_utc'])).total_seconds()
+   ok=(0<=age<=86400 and evidence['server_active']=='active' and
+       evidence['server_schema']==release['schema_version']==deployed['schema_after'] and
+       evidence['server_binary_sha256']==release['binary_sha256']==deployed['binary_sha256'] and
+       deployed['production_deployed'] is True and release['deployed'] is True)
+  except (OSError,ValueError,KeyError,TypeError):ok=False
+  check(item[0],item[1],ok,str(a.production_evidence)+'; reports/production-social-deployment.json; output/social-current-release/manifest.json',item[3],'운영 SSH 읽기 검증 및 실제 배포 기록; 24시간 이내 증거')
+ else:pending(*item)
 versionRun=subprocess.run([sys.executable,str(root/'tools/store/verify_display_version.py')],capture_output=True,text=True,encoding='utf-8')
 versionOk=versionRun.returncode==0
 versionEvidence='tools/store/verify_display_version.py; '+versionRun.stdout.strip()
@@ -135,9 +154,17 @@ else:pending('SR-068','Release 병합 대상 API','Release 빌드 필요','구�
 webviewRun=subprocess.run([sys.executable,str(root/'tools/ios/webview_audit.py')],capture_output=True,text=True,encoding='utf8')
 check('SR-069','iOS 금지 웹뷰 API 제거 및 실제 앱 타깃 WebKit 연결',webviewRun.returncode==0,'tools/ios/webview_audit.py; '+webviewRun.stdout.strip(),'애플','소스·빌드 그래프 검사; 실제 Apple SDK 및 실행 인증 아님')
 pending('SR-070','iOS 실제 바이너리의 옛 웹뷰 심볼·WKWebView 실행','Mac에서 webview_audit.py --bundle 실제cs.app(내장 프레임워크 포함); HTTPS·로컬 HTML·JS 콜백·뒤로/닫기·화면 복귀를 실기기/시뮬레이터에서 확인','애플')
-counts=dict(collections.Counter(v['status'] for v in rows));report=dict(date='2026-12-08',started='2026-12-07',store_submission_ready=False,counts=counts,checks=rows)
+launchRun=subprocess.run([sys.executable,str(root/'tools/store/check_launch_drawables.py')],capture_output=True,text=True,encoding='utf8')
+check('SR-071','Android 구버전 시작 배경의 실제 래스터 리소스','errors' in launchRun.stdout and launchRun.returncode==0,'tools/store/check_launch_drawables.py; '+launchRun.stdout.strip(),'구글·원스토어','정적 사전 검사와 별도로 에뮬레이터/기기 시작 검증 필요')
+title_flow=read('Classes/TitleLoginFlow.inc')
+reset_body=title_flow.split('void TitleLoginReset(){',1)[1].split('void TitleLoginStart(',1)[0]
+check('SR-072','Release 개발용 초기화 단추·실행 차단',
+      '#if defined(GAMEDEBUG) && !CS_STORE_RELEASE' in reset_body and
+      '#if defined(GAMEDEBUG) && !CS_STORE_RELEASE && !defined(CS_STEAM_PC)' in title_flow,
+      'TitleLoginFlow.inc; release-title-guard-proof.json; actual API36 ARM64 Release UI')
+counts=dict(collections.Counter(v['status'] for v in rows));report=dict(date='2026-12-10',started='2026-12-07',store_submission_ready=False,counts=counts,checks=rows)
 (out/'submission-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-doc=['# 세 스토어 심사 QA — 2026-12-07 시작, 12-08 검증','',f"자동 확인 {counts.get('PASS',0)}개 통과 / {counts.get('FAIL',0)}개 실패 / 외부 확인 {counts.get('PENDING',0)}개 미완료. **제출 승인 상태가 아니다.**",'', '| ID | 대상 | 항목 | 상태 | 근거·검증 범위 |','|---|---|---|---|---|']
+doc=['# 세 스토어 심사 QA — 2026-12-07 시작, 12-10 검증','',f"자동 확인 {counts.get('PASS',0)}개 통과 / {counts.get('FAIL',0)}개 실패 / 외부 확인 {counts.get('PENDING',0)}개 미완료. **제출 승인 상태가 아니다.**",'', '| ID | 대상 | 항목 | 상태 | 근거·검증 범위 |','|---|---|---|---|---|']
 for row in rows:doc.append('| '+' | '.join(str(row[k]).replace('|','/') for k in ['id','stores','title','status','evidence'])+' |')
 doc+=['','## 사용 서비스와 공식 기준','', '- Apple: [심사 지침](https://developer.apple.com/app-store/review/guidelines/), [계정 삭제](https://developer.apple.com/help/app-review/guideline-reference/5-1-1-account-deletion), [필수 이유 API](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), [SDK 제출 요구](https://developer.apple.com/support/upcoming-requirements/).','- Google Play: [사용자 데이터](https://support.google.com/googleplay/android-developer/answer/10144311), [계정 삭제](https://support.google.com/googleplay/android-developer/answer/13327111), [API 대상](https://support.google.com/googleplay/android-developer/answer/11926878), [16KB](https://developer.android.com/guide/practices/page-sizes).','- 광고: [AdMob UMP 동의와 개인정보 선택](https://developers.google.com/admob/android/privacy).','- 원스토어: [검증 기준](https://onestore-dev.gitbook.io/dev/docs/review/one-store-review-guideline), [검증 요청](https://onestore-dev.gitbook.io/dev/docs/apps/request-for-review), [결제 SDK V21](https://onestore-dev.gitbook.io/dev/tools/billing/v21).','', '서비스 범위: 게스트·Google·Apple 계정, 저장·삭제, 결제·복원, AdMob·UMP, 알림, 확률형 상자, 닉네임·비동기 대전, CDN·공개 문서. 실시간 채팅·구독 자동 갱신·현금 환전·위치/연락처/카메라/마이크 서비스는 현재 구현에 없으며 해당 기능을 추가하면 재검토한다.','', '금칙어 필터는 초기 방어이며 모든 언어의 유해 표현을 판정하는 인증이 아니다. 신고 확인은 player_report의 open 큐에서 원문·대상·처리 상태를 확인하고 필요 시 nickname·account 차단 정책으로 처리한다. 게임 화면과 개인정보 안내도 변경 시 함께 갱신한다.','']
 doc+=['','## 2026-12-08 제출 최소 버전 재확인','',

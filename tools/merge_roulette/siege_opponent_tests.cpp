@@ -5,13 +5,14 @@
 using namespace MergeRoulette;
 static Run board(){Run r;r.choosing=false;r.setBattleShape(0,0);r.setVitals(2000,0);r.enemyHp=r.enemyMax=5000;r.enemyAttack=0;Block b;b.family=Sword;b.level=1;b.x=b.y=0;r.board.push_back(b);return r;}
 int main(){
- for(long long hit:{20LL,100LL,10000LL,100000000LL})for(long long shell:{70LL,500LL,500000LL,1000000000LL})for(int defense:{0,30,200}){
-  const auto q=SiegeVitals::mirrored(hit,shell,defense);
-  assert(q.total()>=shell*BalancePacing::SiegeCannonHitBudget&&q.hero>0&&q.castle>0);
-  assert(q.guard==hit/BalancePacing::SiegeGuardDivisor);
+ for(long long health:{95LL,781LL,10000LL,1000000LL})for(int stage:{0,9,18})for(int defense:{0,30,200}){
+  const auto q=SiegeVitals::profile(health,health/3,stage,defense);
+  const auto grown=SiegeVitals::profile(health*2,health,stage,defense);
+  assert(q.hero>0&&q.castle>0&&grown.total()>q.total()&&grown.guard>q.guard);
+  assert(SiegeVitals::protection(health*2)>SiegeVitals::protection(health));
+  assert(SiegeVitals::artillery(health*2,stage)>SiegeVitals::artillery(health,stage));
  }
- const auto starter=SiegeVitals::mirrored(100,70,0);assert(starter.hero==1000&&starter.castle==1000&&starter.guard==20);
- std::puts("PASS starter siege unchanged; upgraded mirrored pool requires at least six unguarded base cannon volleys");
+ std::puts("PASS independent owned health/armor/castle growth and unclipped artillery/protection coefficients");
  for(int g=0;g<GearCount;++g)for(int l=1;l<=MaxLevel;++l)MergeBoard::SetGearShape(g,l,1,1);
  Stats st;st.weapon=100;st.realVitals=true;
  {
@@ -33,7 +34,7 @@ int main(){
  }
  {
   auto live=board();live.baseArmor=12;Block armor;armor.family=Armor;armor.level=1;armor.x=1;armor.y=0;live.board.push_back(armor);st.armor[Armor-Sword][0]=25;
-  assert(SiegeOpponent::equipmentGuard(live,st)==37);const auto frozen=live.encode();live.resting=true;
+  assert(SiegeOpponent::equipmentGuard(live,st)==SiegeVitals::protection(37));const auto frozen=live.encode();live.resting=true;
   assert(SiegeOpponent::equipmentGuard(live,st)==0&&live.encode()==frozen);
   auto target=live;target.enemyGuard=target.enemyGuardMax=SiegeOpponent::equipmentGuard(live,st);
   const auto hit=SiegeOpponent::forecast(target,st,70,true);assert(hit.legal&&hit.health==70&&hit.shield==0);

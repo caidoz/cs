@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 소셜(구글) 로그인 서버 반영 절차. 운영 서버(ubuntu)에서 사람이 직접 실행한다.
+# 소셜 로그인과 친구/성단 서버 반영 절차. 운영 서버(ubuntu)에서 실행한다.
 #
 #   사용: 이 파일과 server/ 폴더를 서버에 올린 뒤
 #         bash tools/deploy_social.sh              # 점검만(아무것도 바꾸지 않음)
@@ -18,7 +18,12 @@ say() { printf '\n== %s ==\n' "$*"; }
 
 say "현재 상태"
 CUR="$(sudo mysql "$DB" -N -e 'select max(version) from schema_version')"
-echo "schema_version = $CUR  (이 저장소 최신 = 11)"
+LATEST=0
+for f in "$ROOT"/migrations/*.sql; do
+  n=$((10#$(basename "$f" | cut -c1-3)))
+  [ "$n" -le "$LATEST" ] || LATEST="$n"
+done
+echo "schema_version = $CUR  (이 저장소 최신 = $LATEST)"
 systemctl is-active insamd || true
 sudo sed 's/=.*/=<숨김>/' /etc/insam/insamd.env
 echo "nginx 에서 /oauth/ 경로:"
@@ -52,6 +57,12 @@ sudo systemctl restart insamd
 sleep 2
 curl -fsS http://127.0.0.1:8080/healthz && echo
 curl -s -o /dev/null -w "auth/providers -> %{http_code}\n" http://127.0.0.1:8080/v1/auth/providers
+SOCIAL_STATUS="$(curl -sS -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' --data '{"action":"status"}' http://127.0.0.1:8080/v1/social)"
+echo "social (unauthenticated) -> $SOCIAL_STATUS (expected 401)"
+if [ "$SOCIAL_STATUS" != 401 ]; then
+  echo "소셜 API 확인 실패: 404는 이전 바이너리/라우팅, 200은 인증 검사를 확인해야 합니다." >&2
+  exit 1
+fi
 
 cat <<'EOF'
 
@@ -65,6 +76,8 @@ B. /etc/nginx/sites-available/insam 의 server 블록에 /v1/ 과 같은 방식�
      location /oauth/ { proxy_pass http://127.0.0.1:8080; }
    sudo nginx -t && sudo systemctl reload nginx
 C. 확인: curl https://api.bigpixel.kr/v1/auth/providers  -> google 이 보여야 한다.
+D. /v1/social 에 인증 없이 {"action":"status"}를 POST하면 401이어야 한다.
+   외부 주소만 404라면 /v1/ 프록시와 실제 서비스 바이너리를 확인한다.
 되돌리기: sudo install -m 755 /opt/insam/insamd.prev-<시각> /opt/insam/insamd && sudo systemctl restart insamd
-         (마이그레이션은 표 추가뿐이라 되돌리지 않아도 이전 바이너리가 동작한다)
+         (DB는 별도 백업에서 판단한다. 적용한 마이그레이션을 자동으로 되돌리지 않는다.)
 EOF

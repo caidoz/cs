@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #pragma pack(push, 8)
 // TURNRPG run state. No engine globals, persistent equipment or ACTIONRPG data.
 //
@@ -15,11 +15,13 @@
 #include "BoardModel.h"
 #include "MonsterPartsModel.h"
 #include "FieldBattleModel.h"
+#include "BattleStrategy.h"
+#include "RaidRegionScenery.h"
 #include "Def/EnemyDef.h"
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=24 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=25 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -65,8 +67,10 @@ inline int Tall(const Block& b) { const int w=b.ownedId?b.ownedW:b.visualW?b.vis
 // 동료마다 한 방의 세기와 특성. 레벨(=★)은 블록이 들고 있으므로 여기엔 없다.
 struct CrewStats {
     long long power=20;
+    int cannonSupportPct=0; // Derived from owned crew; never saved or granted.
     Trait trait=Strike;
     bool summon=false;     // SKILL3 가 소환 계열이면 ★5·6 블록이 소환수를 남긴다
+    bool heroSkill=false;  // Read-only native action metadata for strategic onboarding; not serialized.
 };
 struct Stats {
     CrewStats crew[64];
@@ -90,6 +94,7 @@ struct Roster {
 };
 struct Shot { Block block; long long damage=0; int summonTurns=0; long long dot=0; int dotTurns=0; };   //dot: 눈금 전투에서 맞은 적에게 남는 지속 피해
 struct Effects {
+    long long healing=0; // Consumed once before the counter; checkpointed in v25.
     int expose=0, inspire=1, skip=0;
     long long protect=0;   //이번 턴 판 위 방어구 블록 값의 합(표시·옛 목숨 모드용)
     long long charge=0;    //그 방어구들이 한 턴에 방어막을 채우는 양(= 블록 값 그대로)
@@ -220,7 +225,20 @@ struct Run {
     // result over time. Persist only the still-undelivered HP/guard budget.
     int contactShot=-1;
     long long contactDamage=0,contactGuard=0;
-    void clearContacts(){contactShot=-1;contactDamage=contactGuard=0;}
+    bool planningContact=false; // Temporary probe, never serialized.
+    std::vector<long long> contactTargets; // per add, then boss; remaining physical-contact budgets
+    void clearContacts(){contactShot=-1;contactDamage=contactGuard=0;contactTargets.clear();
+        monsterObjects.erase(std::remove_if(monsterObjects.begin(),monsterObjects.end(),[](const DurableEnemy& e){return e.hp<=0;}),monsterObjects.end());}
+    void deliverContact(long long damage,long long shield) {
+        const long long delivered=damage;
+        if(contactTargets.empty())hurtMonster(damage);
+        else {for(size_t i=0;i<contactTargets.size()&&damage>0;++i){
+            const long long hit=std::min(damage,contactTargets[i]);contactTargets[i]-=hit;damage-=hit;
+            if(i<monsterObjects.size())monsterObjects[i].hp=std::max(0LL,monsterObjects[i].hp-hit);
+            else enemyHp=std::max(0LL,enemyHp-hit);
+        }}
+        enemyGuard=std::max(0LL,enemyGuard-shield);contactDamage=std::max(0LL,contactDamage-delivered);contactGuard=std::max(0LL,contactGuard-shield);
+    }
     bool spinPending=false; // Paid reel results still owe their one turn/counter.
     long long enemyHp=330, enemyMax=330, dot=0, reward=0, damageDone=0;
     int monsterNpc=-1,monsterActionTurn=0,monsterStage=-1,monsterWave=-1;
@@ -229,7 +247,7 @@ struct Run {
     long long monsterHealth() const {long long total=enemyHp;for(const auto& e:monsterObjects)total+=e.hp;return total;}
     void hurtMonster(long long damage){
         for(auto& e:monsterObjects){const long long hit=std::min(std::max(0LL,damage),e.hp);e.hp-=hit;damage-=hit;}
-        monsterObjects.erase(std::remove_if(monsterObjects.begin(),monsterObjects.end(),[](const DurableEnemy& e){return e.hp<=0;}),monsterObjects.end());
+        if(!planningContact)monsterObjects.erase(std::remove_if(monsterObjects.begin(),monsterObjects.end(),[](const DurableEnemy& e){return e.hp<=0;}),monsterObjects.end());
         enemyHp=std::max(0LL,enemyHp-std::max(0LL,damage));
     }
     void configureMonster(int npc) {
@@ -239,20 +257,55 @@ struct Run {
     }
     MonsterParts::Loadout monsterLoadout() const {return MonsterParts::loadout(monsterNpc,wave);}
     const MonsterParts::ActionDef& monsterAction() const {return MonsterParts::action(monsterNpc,0);}
+    bool strategyBoss() const {return !field.active&&monsterNpc>=0&&wave==14;}
+    int strategyKind() const {return BattleStrategy::kind(RaidRegionScenery::regionForStage(stage));}
+    int strategyAttackPct() const {return strategyBoss()?BattleStrategy::attackPct(strategyKind(),monsterActionTurn)*std::min(160,100+std::max(0,monsterActionTurn-14)*4)/100:100;}
     long long monsterHealing() const {return MonsterParts::healing(enemyHp,enemyMax,monsterLoadout(),monsterActionTurn);}
+    void gatherSupport(Effects& e) const {
+        if(monsterNpc<0||field.active||!realVitals)return;
+        int heal=0,shield=0;
+        for(const auto& b:board)if(b.family>=0&&b.family<Roles&&b.placed()){
+            if(BattleStrategy::healer(b.crew))heal+=BattleStrategy::healPct(b.level);
+            if(BattleStrategy::shielder(b.crew))shield+=BattleStrategy::healPct(b.level);
+        }
+        if(lives>0&&!heroDown())e.healing=maxLives*std::min(STRAT_HEAL_CAP_PCT,heal)/100;
+        const long long ward=maxLives*std::min(STRAT_SHIELD_CAP_PCT,shield)/100;e.charge+=ward;e.protect+=ward;
+    }
+    void settleHealing(){if(lives>0&&realVitals)lives=std::min(maxLives,lives+effects.healing);effects.healing=0;}
+    int buildType(const Stats& st) const {
+        int score[10]={};
+        for(const auto& b:board){
+            // A merge preserves its two source cards' investment. Linear
+            // level sums would shrink 3+3 into 4 and mislabel the same build.
+            const int weight=1<<(std::max(1,std::min((int)MaxLevel,b.level))-1);
+            if(DefensiveGear(b.family))score[0]+=weight;
+            if(b.family==Sword)score[2]+=weight;
+            if(b.family>=0&&b.family<Roles&&b.crew>=0&&b.crew<64){
+                if(BattleStrategy::healer(b.crew))score[1]+=weight*2;
+                if(st.crew[b.crew].trait==Expose)score[3]+=weight*2;
+                if(st.crew[b.crew].trait==Volley)score[4]+=weight*2;
+                if(st.crew[b.crew].trait==Chill)score[5]+=weight*2;
+                if(st.crew[b.crew].trait==Burn)score[6]+=weight*2;
+                if(st.crew[b.crew].cannonSupportPct)score[7]+=weight*3;
+                score[8]+=weight;
+            }
+        }
+        int best=9,top=0,second=0;for(int i=0;i<9;++i)if(score[i]>top){second=top;top=score[i];best=i;}else second=std::max(second,score[i]);
+        return top==0||second*4>=top*3?9:best;
+    }
     long long monsterWeaponDamage(int weapon) const {
         const auto l=monsterLoadout();const long long base=enemyAttack*(BossTier(wave)?2:1);
-        const long long value=MonsterParts::weaponDamage(base,l,weapon);
+        const long long value=MonsterParts::weaponDamage(base,l,weapon)*strategyAttackPct()/100;
         if(!effects.half)return value;
-        long long rounded=0;for(int i=0;i<l.weaponCount;++i)rounded+=MonsterParts::weaponDamage(base,l,i)/2;
-        return value/2+(weapon==0?(MonsterParts::attackDamage(base,l)+1)/2-rounded:0);
+        long long rounded=0;for(int i=0;i<l.weaponCount;++i)rounded+=(MonsterParts::weaponDamage(base,l,i)*strategyAttackPct()/100)/2;
+        return value/2+(weapon==0?(MonsterParts::attackDamage(base,l)*strategyAttackPct()/100+1)/2-rounded:0);
     }
     long long monsterAbsorption() const {
         const long long budget=counterHit();if(budget<=0)return 0;
         if(monsterNpc<0)return std::min(guard,budget);
         const auto l=monsterLoadout();long long available=guard,total=0;
         for(int i=0;i<l.weaponCount;++i){const long long hit=monsterWeaponDamage(i);
-            const long long amount=std::min(available,hit-hit*MonsterParts::piercePct(l,MonsterParts::action(monsterNpc,i))/100);
+            const long long amount=std::min(available,hit-hit*std::min(50,MonsterParts::piercePct(l,MonsterParts::action(monsterNpc,i))+(strategyBoss()&&strategyKind()==BattleStrategy::Attrition?15:0))/100);
             available-=amount;total+=amount;
         }return std::min(budget,total);
     }
@@ -702,6 +755,13 @@ struct Run {
         source.erase(source.begin()+index);return true;
     }
     bool canSpin() const { return !choosing && !attacking && !lost && spins>0 && tray.empty() && boardResolved(); }
+    int bootSupply(int level) const {
+        // Normal combat spends a five-point supply pool. Higher boots keep
+        // level 3's useful recovery instead of trading it for an unreachable
+        // increase to the already-ten-spin limit. Practice/field rules stay.
+        if(monsterNpc>=0&&!field.active&&level>=4&&level<=MaxLevel)return 3;
+        return MergeBoard::NeckHearts(level);
+    }
     bool spin() {
         if(!canSpin()) return false;
         --spins;
@@ -767,17 +827,22 @@ struct Run {
         if(DefensiveGear(b.family)) {
             const long long value=armorOf(b,st);
             if(heroDown())return s;   //쓰러진 히어로의 장비는 아무것도 하지 않는다
-            e.protect+=value;if(!field.active)e.skip+=MergeBoard::ArmorSkipTurns(lv);   //눈금 전투의 지연은 대포의 밀기뿐이다
+            e.protect+=value;if(!field.active&&!strategyBoss())e.skip+=MergeBoard::ArmorSkipTurns(lv);   //눈금 전투의 지연은 대포의 밀기뿐이다
             if(st.realVitals)e.charge+=value;   //블록 값이 곧 턴당 회복량. 옛 목숨 모드는 통이 없다(세이브 검사와 맞춘다)
-            if(lv==2)e.half=true;
+            // Final bosses suppress armor's skipped counters. Keep the existing
+            // level-2 mitigation after a merge so a stronger defensive block
+            // cannot expose more HP damage than its lower-level source.
+            if(lv==2||(strategyBoss()&&lv>2))e.half=true;
             return s;
         }
         long long raw;Trait trait=Strike;bool summon=false;
         if(b.family<Roles) {
             const CrewStats& c=st.crew[b.crew<0||b.crew>=64?0:b.crew];
             raw=c.power*MergeBoard::CrewMul(lv);trait=c.trait;summon=c.summon;
+            if(monsterNpc>=0&&!field.active&&(BattleStrategy::healer(b.crew)||BattleStrategy::shielder(b.crew)||BattleStrategy::engineer(b.crew)))raw=raw*STRAT_UTILITY_HIT_PCT/100;
             if(trait==Chill) {
                 if(field.active)raw+=raw*FieldRules::ChillBonusPct(lv)/100;   //눈금 전투: 늦추지 않고 더 아프게
+                else if(strategyBoss()){e.half=true;}
                 else {e.skip+=MergeBoard::ChillSkipTurns(lv);if(lv<=2)e.half=true;}
             }
             if(trait==Strike)raw+=raw*MergeBoard::StrikePct(lv)/100;
@@ -822,6 +887,7 @@ struct Run {
     Effects forecast(const Stats& st) const {
         Effects e;
         for(const Block& b:ordered()) evaluate(b,st,e);
+        gatherSupport(e);
         return e;
     }
     bool hasPartyWeapon(int h) const {for(const auto& b:board)if(b.family==Sword&&b.weaponHero==h)return true;return false;}
@@ -847,6 +913,7 @@ struct Run {
         summons.erase(std::remove_if(summons.begin(),summons.end(),[](const Shot& s){return s.summonTurns<=0;}),summons.end());
         for(const Block& b:ordered())if(b.family!=Gloves)shots.push_back(evaluate(b,st,effects));
         for(int h=0;h<2;++h)if(!heroDown()&&!hasPartyWeapon(h+1)&&st.partyAttack[h]>0){Shot s;s.block.family=Sword;s.block.level=1;s.block.crew=-101-h;s.block.x=s.block.y=-1;s.damage=st.partyAttack[h];shots.push_back(s);}
+        gatherSupport(effects);
         attacking=true; settleGuard(); return true;
     }
     //---- 성의 대포 ----
@@ -861,11 +928,30 @@ struct Run {
         field.killMark=field.kills;
         attacking=true; settleGuard(); return true;
     }
+    // Engineers must occupy board space. Only the strongest workshop applies;
+    // merging improves it without making duplicate low-star cards optimal.
+    int cannonSupport(const Stats& st) const {
+        int best=0;
+        for(const auto& b:board)if(b.placed()&&b.family>=0&&b.family<Roles&&b.crew>=0&&b.crew<64)
+            best=std::max(best,std::min(STRAT_CANNON_CAP_PCT,std::max(0,st.crew[b.crew].cannonSupportPct)*std::max(1,std::min((int)MaxLevel,b.level))));
+        return best;
+    }
+    long long cannonQuote(const Stats& st,long long base) const {
+        return std::max(0LL,base)+std::max(0LL,base)/100*cannonSupport(st)
+            +(std::max(0LL,base)%100)*cannonSupport(st)/100;
+    }
     //판의 갑옷·투구·바지가 주는 보호를 effects 에 모은다. 공격 때는 evaluate 가 차례로
     //모으지만, 대포만 쏘거나 돌리기로 턴을 넘길 때도 반격은 오므로 따로 모아야 한다.
     void gatherDefense(const Stats& st) {
         effects=Effects();
         for(const Block& b:ordered()) if(DefensiveGear(b.family)) evaluate(b,st,effects);
+        gatherSupport(effects);
+    }
+    long long nextCounterQuote(const Stats& st) const {
+        // Idle HUD quotes use the current board, not the previous action's
+        // effects. Preserve the already queued counter during an action.
+        if(attacking||lost||!strategyBoss())return counterHit();
+        Run quote=*this;quote.gatherDefense(st);return quote.counterHit();
     }
     bool fireCannon(const Stats& st,long long damage) {
         if(!fireCannon(damage)) return false;
@@ -907,14 +993,33 @@ struct Run {
         }
         long long dmg=s.damage;
         if(monsterNpc>=0)dmg=MonsterParts::incomingDamage(dmg,monsterLoadout());
+        if(strategyBoss()){
+            dmg=dmg*BattleStrategy::incomingPct(strategyKind(),monsterActionTurn,s.block.family<0,false,effects.expose)/100;
+            if(strategyKind()==BattleStrategy::Carapace)dmg=std::min(dmg,std::max(1LL,enemyMax/8));
+        }
+        const bool area=monsterNpc>=0&&(s.block.family<0||(s.block.family>=0&&s.block.family<Roles&&s.block.crew>=0&&s.block.crew<64&&BattleStrategy::areaCrew(s.block.crew)));
+        if(area&&!monsterObjects.empty()){
+            // Each visible reinforcement receives 55% splash; boss keeps the main hit.
+            for(auto& e:monsterObjects)e.hp=std::max(0LL,e.hp-dmg*STRAT_SPLASH_PCT/100);
+            if(!planningContact)monsterObjects.erase(std::remove_if(monsterObjects.begin(),monsterObjects.end(),[](const DurableEnemy& e){return e.hp<=0;}),monsterObjects.end());
+        }
         if(s.block.family<0) {   //대포: 방어막은 두 배로 깎고, 남은 몫만 체력으로
             const long long guardHit=std::min(enemyGuard,dmg*2);
             enemyGuard-=guardHit; dmg-=guardHit/2;
         }
         const long long absorbed=std::min(enemyGuard,dmg);
-        enemyGuard-=absorbed; hurtMonster(dmg-absorbed);
+        enemyGuard-=absorbed; if(area)enemyHp=std::max(0LL,enemyHp-(dmg-absorbed));else hurtMonster(dmg-absorbed);
         if(s.summonTurns>0) summons.push_back(s);
         return true;
+    }
+    bool planContact(int index) {
+        const auto before=monsterObjects;const long long hp=enemyHp,shield=enemyGuard;
+        planningContact=true;const bool ok=step();planningContact=false;if(!ok)return false;
+        contactTargets.clear();for(size_t i=0;i<before.size();++i)contactTargets.push_back(before[i].hp-monsterObjects[i].hp);
+        contactTargets.push_back(hp-enemyHp);
+        contactDamage=0;for(auto n:contactTargets)contactDamage+=n;
+        contactGuard=shield-enemyGuard;contactShot=index;
+        enemyHp=hp;enemyGuard=shield;monsterObjects=before;return true;
     }
     //눈금 전투의 적 차례: 아군의 행동이 다 끝난 뒤 한 번. 반격 대신 전진·성문 공격·고정형 능력이 돈다.
     bool fieldTurnPending() const {return field.active&&attacking&&nextShot>=(int)shots.size()&&enemyHp>0&&!counterResolved;}
@@ -935,7 +1040,7 @@ struct Run {
     long long counterHit() const {
         if(field.active||enemyHp<=0||skipTurns+effects.skip>0)return 0;
         long long hit=enemyAttack*(BossTier(wave)?2:1);
-        if(monsterNpc>=0)hit=MonsterParts::attackDamage(hit,monsterLoadout());
+        if(monsterNpc>=0){const auto l=monsterLoadout();const long long base=hit;hit=0;for(int i=0;i<l.weaponCount;++i)hit+=MonsterParts::weaponDamage(base,l,i)*strategyAttackPct()/100;}
         if(effects.half)hit=(hit+1)/2;
         return hit;
     }
@@ -946,12 +1051,13 @@ struct Run {
     }
     //반격을 실제로 받는다: 통을 깎고 남은 것이 체력을 깎는다.
     void takeCounter() {
+        settleHealing();
         const long long hit=counterHit();
         if(realVitals){const long long absorbed=monsterAbsorption();guard-=absorbed;lives=std::max(0LL,lives-std::max(0LL,hit-absorbed));}
         else lives=std::max(0LL,lives-counterDamage());
         if(monsterNpc>=0){enemyHp+=monsterHealing();++monsterActionTurn;
             for(auto& e:monsterObjects)e.steps=std::min(3,e.steps+1);
-            if(3+(monsterNpc-3)%51==ENEMY_CASTLE_BOSS3&&monsterActionTurn%2==0&&monsterObjects.size()<3){DurableEnemy e;e.hp=e.maxHp=std::max(1LL,enemyMax/7);monsterObjects.push_back(e);}
+            if(((strategyBoss()&&strategyKind()==BattleStrategy::Summoner&&monsterActionTurn%3==0)||(!strategyBoss()&&3+(monsterNpc-3)%51==ENEMY_CASTLE_BOSS3&&monsterActionTurn%2==0))&&monsterObjects.size()<3){DurableEnemy e;e.hp=e.maxHp=std::max(1LL,enemyMax/(strategyBoss()?20:7));monsterObjects.push_back(e);}
         }
     }
     bool counterattack() {
@@ -965,7 +1071,7 @@ struct Run {
         const bool onlyPass=passing&&enemyHp>0;
         int hearts=0, extraSpins=0;
         if(!onlyPass&&!heroDown()) for(const Shot& s:shots) if(s.block.family==Boots) {
-            hearts+=MergeBoard::NeckHearts(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
+            hearts+=bootSupply(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
         }
         if(fieldFed()) {refillBattleEnergy();field.killMark=field.kills;}
         if(enemyHp>0) {if(!heroDown())chargeGuard();}
@@ -983,6 +1089,7 @@ struct Run {
     int finish() {
         if(field.active)return finishField();
         if(!attacking || (enemyHp>0 && nextShot<(int)shots.size())) return 0;
+        settleHealing();
         if(passing && enemyHp>0) {
             //턴만 넘긴 것: 반격만 정산한다. 돌리기 횟수·보상·지속 피해는 그대로.
             if(enemyHp>0) {
@@ -996,7 +1103,7 @@ struct Run {
         // Resolve equipment effects only once, after the presentation completes.
         int hearts=0, extraSpins=0;
         for(const Shot& s:shots) if(s.block.family==Boots) {
-            hearts+=MergeBoard::NeckHearts(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
+            hearts+=bootSupply(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
         }
         if(effects.dot>0) {dot=effects.dot;dotTurns=std::max(dotTurns,effects.dotTurns);}
         skipTurns=std::min(100,skipTurns+effects.skip);
@@ -1019,7 +1126,8 @@ struct Run {
     // v6: 계열 = 역할 4 + 장비 3, 블록마다 동료 번호. 그 전 판은 읽지 않는다(새 런).
     std::string encode() const {
         std::ostringstream o;
-        int version=23;for(const auto* list:{&board,&tray})for(const auto& b:*list)if(b.weaponHero)version=SaveVersion;
+        int version=23;for(const auto* list:{&board,&tray})for(const auto& b:*list)if(b.weaponHero)version=24;
+        if(effects.healing||!contactTargets.empty())version=SaveVersion;
         o<<"MR3 "<<version<<' '<<rng<<' '<<selected<<' '<<spins<<' '<<lives<<' '<<maxLives<<' '
          <<wave<<' '<<stage<<' '<<enemyHp<<' '<<enemyMax<<' '<<dot<<' '<<dotTurns<<' '
          <<skipTurns<<' '<<choosing<<' '<<lost<<' '<<drafted;
@@ -1049,6 +1157,7 @@ struct Run {
         o<<' '<<spinPending;
         o<<' '<<pendingRegionClear<<' '<<pendingExperience;
         for(const auto& e:pendingRewards)o<<' '<<e.fragmentHero;
+        if(version>=25){o<<' '<<effects.healing<<' '<<contactTargets.size();for(auto n:contactTargets)o<<' '<<n;}
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -1057,7 +1166,7 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=23&&version!=22&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=24&&version!=23&&version!=22&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
@@ -1162,7 +1271,7 @@ struct Run {
             if(!r.field.decode(in,version>=18)||(version==17&&!r.field.active))return false;
             if(r.field.active)for(Shot& s:r.shots)if(!(in>>s.dot>>s.dotTurns)||s.dot<0||s.dot>1000000000000000LL||s.dotTurns<0||s.dotTurns>100)return false;
         }
-        if(version>=18){int n;if(!(in>>n)||n<0||n>3)return false;for(int i=0;i<n;++i){DurableEnemy e;if(!(in>>e.hp>>e.maxHp>>e.steps)||e.hp<1||e.hp>e.maxHp||e.maxHp>1000000000000000LL||e.steps<0||e.steps>3)return false;r.monsterObjects.push_back(e);}}
+        if(version>=18){int n;if(!(in>>n)||n<0||n>3)return false;for(int i=0;i<n;++i){DurableEnemy e;if(!(in>>e.hp>>e.maxHp>>e.steps)||e.hp<(version>=25?0:1)||e.maxHp<1||e.hp>e.maxHp||e.maxHp>1000000000000000LL||e.steps<0||e.steps>3)return false;r.monsterObjects.push_back(e);}}
         if(version>=19){int n;if(!(in>>r.pendingChest>>r.pendingTutorial>>n)||n<0||n>64||r.pendingChest< -1||r.pendingChest>1024||(n==0)!=(r.pendingChest==-1))return false;
             for(int i=0;i<n;++i){PendingCard e;if(!(in>>e.type>>e.detail>>e.grade>>e.lv>>e.count)||e.type<0||e.type>255||e.detail<0||e.detail>1000000||e.grade<0||e.grade>255||e.lv<0||e.lv>100000||e.count<1||e.count>1000000000000000LL)return false;r.pendingRewards.push_back(e);}}
         if(version>=21){
@@ -1176,6 +1285,11 @@ struct Run {
             for(auto& e:r.pendingRewards)if(!(in>>e.fragmentHero)||e.fragmentHero< -1||e.fragmentHero>2)return false;
             if(r.pendingRegionClear&&(r.pendingRewards.empty()||r.pendingTutorial||r.attacking||r.wave!=0))return false;
             if(!r.pendingRegionClear&&r.pendingExperience)return false;
+        }
+        if(version>=25){
+            int targets=0;if(!(in>>r.effects.healing>>targets)||r.effects.healing<0||r.effects.healing>r.maxLives||targets<0||targets>4)return false;
+            long long sum=0;for(int i=0;i<targets;++i){long long n;if(!(in>>n)||n<0||n>1000000000000000LL)return false;r.contactTargets.push_back(n);sum+=n;}
+            if(targets&&((size_t)targets!=r.monsterObjects.size()+1||r.contactShot<0||sum!=r.contactDamage))return false;
         }
         if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.enemyHp<=0)))return false;
         in>>std::ws;if(!in.eof()) return false;

@@ -1385,6 +1385,7 @@ inline bool RuntimeImageApproved(const std::string& name) {
   "res/shop_gems_v1-tier-06.png",
   "res/shop_pass_art.png",
   "res/slot.png",
+  "res/social-friends.png",
   "res/stage_mist_v3-region-01-rail.png",
   "res/stage_mist_v3-region-02-rail.png",
   "res/stage_mist_v3-region-03-rail.png",

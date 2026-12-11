@@ -12,7 +12,11 @@ static bool earnedExpeditionTour(){
   return withoutEnergy()==settled&&robin.heart==expected;
  };
  if(phase==0){
-  if(CastleConstructionPresentationActive()||CastleConstructionBusy())return false;
+  if(CastleConstructionPresentationActive()){
+   if(CastleCompletionScene::age>=19&&tap(1900000300))trace("OBS earned expedition acknowledged actual elapsed construction through Core input");
+   return false;
+  }
+  if(CastleConstructionBusy())return false;
   if(resumePromptOpen){tapBox(resumeChoiceBox(0));return false;}
   if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}
   if(!MergeExpedition::affordable(robin.heart)){trace("OBS actual expedition energy below ten; no energy injected");trace("PASS actual earned expedition unavailable without spending");return true;}

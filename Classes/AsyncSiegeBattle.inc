@@ -41,7 +41,7 @@ std::string MergeRouletteAsyncDefenseProfile(){
  w.Key("pool");w.StartArray();for(auto f:pool)w.Int(f);w.EndArray();w.Key("board");w.StartArray();for(const auto& card:formation.board){w.StartObject();asyncNumber(w,"family",card.family);asyncNumber(w,"level",card.level);asyncNumber(w,"crew",card.crew);asyncNumber(w,"x",card.x);asyncNumber(w,"y",card.y);w.Key("rot");w.Bool(card.rot);asyncNumber(w,"w",Wide(card));asyncNumber(w,"h",Tall(card));asyncNumber(w,"detail",card.ownedDetail);asyncNumber(w,"grade",card.ownedGrade);asyncNumber(w,"power",card.ownedPower);w.EndObject();}w.EndArray();w.EndObject();
  curHero=oldHero;ao[PLAYER]=actor;extraArmor=oldArmor;configure();ao[PLAYER]=actor;extraArmor=oldArmor;return b.GetString();
 }
-bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name){
+bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name,const std::string& picture){
  if(active||raw.size()>65536||!EarlyModeUnlocked(EarlyProgression::Siege))return false;
  rapidjson::Document d;if(d.Parse(raw.c_str()).HasParseError()||!d.IsObject()||asyncRead(d,"version")!=1)return false;
  const int castle=(int)asyncRead(d,"castle"),grid=(int)asyncRead(d,"grid"),mask=(int)asyncRead(d,"heroes");
@@ -67,7 +67,7 @@ bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name
  }
  const auto board=opponent.board;
  lobbySkipDeparture=true;Siege::begin();lobbySkipDeparture=false;if(!active)return false;
- SavedSiege::active=true;SavedSiege::reported=false;SavedSiege::name=name;SavedSiege::mask=mask;SavedSiege::roster=roster;std::memcpy(SavedSiege::equipment,equipment,sizeof(equipment));
+ SavedSiege::active=true;SavedSiege::reported=false;SavedSiege::name=name;SavedSiege::picture=picture;SavedSiege::mask=mask;SavedSiege::roster=roster;std::memcpy(SavedSiege::equipment,equipment,sizeof(equipment));
  Siege::castle=castle;siegeHullStage=castle;Siege::region=RaidRegionScenery::regionForStage(castle);Siege::foeStats=remote;Siege::foeCannonDamage=cannon;
  for(int g=0;g<GearCount;++g){ITEM base=equipment[0][costumeSlots[g]];if(base.type==EMPTY){base=ITEM();base.type=ownedGearTypes[g];base.lv=1;for(auto& pair:base.option)pair[0]=EMPTYINT;for(auto& socket:base.socket)socket=EMPTYINT;}
   for(int l=0;l<MaxLevel;++l){auto& item=Siege::foeEquipment[g][l];item=base;item.detail=MergeTrees::GearDetail(Sword+g,base.detail,l+1);item.value=MakeItemValue(item.type,item.detail,item.grade,item.lv);MergeBoardGearShape(&item,&SavedSiege::shapes[g][l][0],&SavedSiege::shapes[g][l][1]);}
@@ -80,10 +80,11 @@ bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name
  asyncFormation(run);run.tray.clear();introElapsed=-1;hasReelSymbols=false;
  Siege::parkedReelKnown[0]=Siege::parkedReelKnown[1]=false;
  Siege::refRows=std::max(run.shape.height,Siege::foe.shape.height);Siege::phase=0;Siege::showTurn(true);updateHeroCostume(false);
- const long long hit=std::max(std::max(1LL,(long long)stats.weapon*Run::HeroGearPct/100),std::max((long long)run.preview(stats),(long long)Siege::foe.preview(remote)));
- const auto vitals=SiegeVitals::mirrored(hit,std::max(Siege::playerCannonDamage,cannon),std::max(CastleTeamBonus(2),bonus));Siege::heroMax=vitals.hero;Siege::castleMax=vitals.castle;
- stats.heroHealth=Siege::foeStats.heroHealth=vitals.total();stats.heroArmor=Siege::foeStats.heroArmor=vitals.guard;
- for(Run* r:{&run,&Siege::foe}){r->setVitals(vitals.total(),vitals.guard);r->lives=r->maxLives;r->enemyHp=r->enemyMax=vitals.total();r->enemyAttack=0;}
+ const auto mine=SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2));
+ const auto theirs=SiegeVitals::profile(remote.heroHealth,remote.heroArmor,castle,bonus);
+ Siege::heroMax=mine.hero;Siege::castleMax=mine.castle;Siege::foeHeroMax=theirs.hero;Siege::foeCastleMax=theirs.castle;
+ run.setVitals(mine.total(),mine.guard);run.lives=run.maxLives;run.enemyHp=run.enemyMax=theirs.total();run.enemyAttack=0;
+ Siege::foe.setVitals(theirs.total(),theirs.guard);Siege::foe.lives=Siege::foe.maxLives;Siege::foe.enemyHp=Siege::foe.enemyMax=mine.total();Siege::foe.enemyAttack=0;
  run.enemyGuard=run.enemyGuardMax=Siege::guardOf(Siege::foe,Siege::foeStats);Siege::foe.enemyGuard=Siege::foe.enemyGuardMax=Siege::guardOf(run,stats);
  return true;
 }

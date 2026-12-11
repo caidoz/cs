@@ -160,7 +160,7 @@ func authorizeURL(p Provider, c browserProvider, f socialFlow) string {
 		q.Set("code_challenge", base64.RawURLEncoding.EncodeToString(h[:]))
 		q.Set("code_challenge_method", "S256")
 		q.Set("prompt", "select_account")
-		// profile 은 표시 이름(name)만 받으려는 것이다. email 은 요청하지 않는다.
+		// profile requests optional display name/picture, without email scope.
 		q.Set("scope", "openid profile")
 	} else {
 		q.Del("scope")
@@ -205,9 +205,33 @@ func exchangeBrowserCode(ctx context.Context, p Provider, c browserProvider, f s
 
 // exchangeBrowserProfile 은 exchangeBrowserCode 와 같되 표시 이름도 돌려준다.
 func exchangeBrowserProfile(ctx context.Context, p Provider, c browserProvider, f socialFlow, code string) (string, string, error) {
+	uid, name, _, err := exchangeBrowserIdentity(ctx, p, c, f, code)
+	return uid, name, err
+}
+
+// Only the verified Google identity token can supply a public CDN picture.
+func cleanProfilePicture(raw string) string {
+	if len(raw) > 2048 {
+		return ""
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "https" || u.User != nil || u.Fragment != "" || (u.Port() != "" && u.Port() != "443") {
+		return ""
+	}
+	host := strings.ToLower(u.Hostname())
+	if host != "googleusercontent.com" && !strings.HasSuffix(host, ".googleusercontent.com") {
+		return ""
+	}
+	normalized := u.String()
+	if len(normalized) > 2048 {
+		return ""
+	}
+	return normalized
+}
+func exchangeBrowserIdentity(ctx context.Context, p Provider, c browserProvider, f socialFlow, code string) (string, string, string, error) {
 	secret, err := c.clientSecret(time.Now())
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	q := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "client_id": {c.ID}, "client_secret": {secret}, "redirect_uri": {c.Redirect}}
 	if p == ProviderGoogle {
@@ -215,47 +239,54 @@ func exchangeBrowserProfile(ctx context.Context, p Provider, c browserProvider, 
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Token, strings.NewReader(q.Encode()))
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	response, err := socialHTTP.Do(req)
 	if err != nil {
-		return "", "", errors.New("identity provider unavailable")
+		return "", "", "", errors.New("identity provider unavailable")
 	}
 	defer response.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(response.Body, 64*1024))
 	if err != nil || response.StatusCode != 200 {
-		return "", "", errors.New("identity exchange rejected")
+		return "", "", "", errors.New("identity exchange rejected")
 	}
 	var token struct {
 		IDToken string `json:"id_token"`
 	}
 	if json.Unmarshal(raw, &token) != nil || token.IDToken == "" {
-		return "", "", ErrBadIDToken
+		return "", "", "", ErrBadIDToken
 	}
 	uid, err := VerifyIDToken(p, token.IDToken, time.Now())
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	parts := strings.Split(token.IDToken, ".")
 	body, err := decodeSeg(parts[1])
 	if err != nil {
-		return "", "", err
+		return "", "", "", err
 	}
 	var claims struct {
-		Nonce string          `json:"nonce"`
-		Aud   json.RawMessage `json:"aud"`
-		Name  string          `json:"name"`
+		Nonce   string          `json:"nonce"`
+		Aud     json.RawMessage `json:"aud"`
+		Name    string          `json:"name"`
+		Picture json.RawMessage `json:"picture"`
 	}
 	if json.Unmarshal(body, &claims) != nil || subtle.ConstantTimeCompare([]byte(claims.Nonce), []byte(f.Nonce)) != 1 {
-		return "", "", ErrBadIDToken
+		return "", "", "", ErrBadIDToken
 	}
 	auds, err := readAud(claims.Aud)
 	if err != nil || !oneOfConst(auds, c.ID) {
-		return "", "", ErrBadIDToken
+		return "", "", "", ErrBadIDToken
 	}
-	// 서명·nonce·aud 를 모두 통과한 신분증의 name 만 쓴다. 없으면 빈 문자열이다.
-	return uid, cleanProfileName(claims.Name), nil
+	// Only fully verified claims supply the optional name and picture.
+	picture := ""
+	if p == ProviderGoogle {
+		var rawPicture string
+		_ = json.Unmarshal(claims.Picture, &rawPicture)
+		picture = cleanProfilePicture(rawPicture)
+	}
+	return uid, cleanProfileName(claims.Name), picture, nil
 }
 func (s *server) handleSocialProviders(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" {
@@ -278,8 +309,9 @@ func (s *server) handleSocialProviders(w http.ResponseWriter, r *http.Request) {
 				}
 				out["linked"] = names
 			}
-			if name, pr, err := s.store.ProfileName(r.Context(), user); err == nil && name != "" {
-				out["profile"] = map[string]string{"provider": pr.Name(), "name": name}
+			if name, pr, err := s.store.ProfileName(r.Context(), user); err == nil {
+				picture, _ := s.store.ProfilePicture(r.Context(), user)
+				out["profile"] = map[string]string{"provider": pr.Name(), "name": name, "picture": picture}
 			}
 		}
 	}
@@ -444,7 +476,7 @@ func (s *server) handleSocialCallback(w http.ResponseWriter, r *http.Request) {
 		fail("not_configured")
 		return
 	}
-	uid, profile, err := exchangeBrowserProfile(r.Context(), f.Provider, c, f, code)
+	uid, profile, picture, err := exchangeBrowserIdentity(r.Context(), f.Provider, c, f, code)
 	if err != nil {
 		fail("identity_rejected")
 		return
@@ -454,7 +486,7 @@ func (s *server) handleSocialCallback(w http.ResponseWriter, r *http.Request) {
 		fail("unavailable")
 		return
 	}
-	if _, err = s.store.db.ExecContext(r.Context(), `UPDATE social_auth_flow SET status='verified',provider_uid=?,ticket_hash=?,profile_name=? WHERE flow_id=? AND status='exchanging'`, uid, proofHash(ticket), profile, id); err != nil {
+	if _, err = s.store.db.ExecContext(r.Context(), `UPDATE social_auth_flow SET status='verified',provider_uid=?,ticket_hash=?,profile_name=?,profile_picture=? WHERE flow_id=? AND status='exchanging'`, uid, proofHash(ticket), profile, picture, id); err != nil {
 		w.WriteHeader(503)
 		return
 	}
@@ -601,11 +633,17 @@ func (s *server) handleSocialPoll(w http.ResponseWriter, r *http.Request) {
 			f.Result = user
 			f.Status = "ready"
 			// 표시 이름은 로그인할 때마다 최신으로 덮는다. 이름이 없으면 기존 값을 지우지 않는다.
-			var profileName string
-			if tx.QueryRowContext(r.Context(), `SELECT profile_name FROM social_auth_flow WHERE flow_id=?`, f.ID).Scan(&profileName) == nil && profileName != "" {
-				tx.ExecContext(r.Context(), `INSERT INTO account_profile(user_id,provider,display_name) VALUES(?,?,?) ON DUPLICATE KEY UPDATE display_name=VALUES(display_name)`, user, int(f.Provider), profileName)
+			var profileName, profilePicture string
+			if err = tx.QueryRowContext(r.Context(), `SELECT profile_name,profile_picture FROM social_auth_flow WHERE flow_id=?`, f.ID).Scan(&profileName, &profilePicture); err != nil {
+				w.WriteHeader(503)
+				return
 			}
-			if _, err = tx.ExecContext(r.Context(), `UPDATE social_auth_flow SET status='ready',result_id=?,provider_uid='',verifier='',profile_name='' WHERE flow_id=?`, user, f.ID); err != nil {
+			if err = storeVerifiedProfile(r.Context(), tx, user, f.Provider, profileName, profilePicture); err != nil {
+				w.WriteHeader(503)
+				return
+			}
+
+			if _, err = tx.ExecContext(r.Context(), `UPDATE social_auth_flow SET status='ready',result_id=?,provider_uid='',verifier='',profile_name='',profile_picture='' WHERE flow_id=?`, user, f.ID); err != nil {
 				w.WriteHeader(503)
 				return
 			}
@@ -641,4 +679,21 @@ func (s *Store) ProfileName(ctx context.Context, userID int64) (string, Provider
 		return "", ProviderGuest, nil
 	}
 	return name, Provider(p), err
+}
+
+func storeVerifiedProfile(ctx context.Context, tx *sql.Tx, user int64, provider Provider, name, picture string) error {
+	if provider != ProviderGoogle {
+		picture = ""
+	}
+	picture = cleanProfilePicture(picture)
+	_, err := tx.ExecContext(ctx, `INSERT INTO account_profile(user_id,provider,display_name,picture_url) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE display_name=IF(VALUES(display_name)='',display_name,VALUES(display_name)),picture_url=VALUES(picture_url)`, user, int(provider), cleanProfileName(name), picture)
+	return err
+}
+func (s *Store) ProfilePicture(ctx context.Context, user int64) (string, error) {
+	var picture string
+	err := s.db.QueryRowContext(ctx, `SELECT picture_url FROM account_profile WHERE user_id=? AND provider=?`, user, int(ProviderGoogle)).Scan(&picture)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return cleanProfilePicture(picture), err
 }

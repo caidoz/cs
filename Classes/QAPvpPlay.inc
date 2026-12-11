@@ -67,6 +67,13 @@ static bool pvpPlayTour(){
   trace("FAIL actual PVP lobby entry remains unavailable after deferred Core dispatch");return true;
  }
  if(phase==2){
+  static int energyMatch=-1,lastMine=5,lastFoe=5;
+  if(energyMatch!=match){energyMatch=match;lastMine=lastFoe=5;}
+  const int mineEnergy=Siege::swapped?Siege::foe.battleEnergy:run.battleEnergy;
+  const int foeEnergy=Siege::swapped?run.battleEnergy:Siege::foe.battleEnergy;
+  if(mineEnergy>lastMine||foeEnergy>lastFoe||mineEnergy<0||foeEnergy<0){trace("FAIL PVP action budget refilled or underflowed");return true;}
+  lastMine=mineEnergy;lastFoe=foeEnergy;
+  if(CrewStrategyGuide::visible){tapBox(CrewStrategyGuide::shown.ready?CrewStrategyGuide::confirm:CrewStrategyGuide::later);return false;}
   // Exercise quit/cancel on both sides through the rendered Core controls.
   // No battle state, inventory, target HP or RNG is injected by this probe.
   if(getenv("CS_QA_PVP_REENTRY")){
@@ -146,6 +153,8 @@ static bool pvpPlayTour(){
   }
   if(!shown.count(0)&&!Siege::swapped){
    if(Siege::turnNo!=1||run.battleEnergy!=5||run.lives!=run.maxLives||run.enemyHp!=run.enemyMax||hero.type!=ROBIN||siegeHullStage!=(SavedSiege::active?Siege::castle:robin.castle)||siegeDrawingOwnCastle){trace("FAIL consecutive PVP entry has stale captain castle turn energy or HP");return true;}
+   const auto ownQuote=SiegeVitals::profile(hero.ps[PS_HP],wornGuard(),(int)robin.castle,CastleTeamBonus(2));
+   trace(run.maxLives==ownQuote.total()?"PASS own duel health depends only on actual owned armor/castle, not enemy power or reels":"FAIL duel health does not match owned progression");
    trace("PASS consecutive PVP entry starts clean");
    char quote[200];snprintf(quote,sizeof(quote),"OBS PVP opening castle=%d pool=%lld cannon=%lld opponent_cannon=%lld weapon=%lld",robin.castle,Siege::sideHp(false),Siege::playerCannonDamage,Siege::foeCannonDamage,stats.weapon);trace(quote);
    if(getenv("CS_QA_PVP_LOSS_PROBE")){
@@ -164,7 +173,9 @@ static bool pvpPlayTour(){
     if(elapsed<seconds){if(elapsed/10!=reported){reported=elapsed/10;char line[220];snprintf(line,sizeof(line),"OBS idle PVP result seconds=%d target=%d lost=%d timer=%d game_frame=%d render_frame=%u",elapsed,seconds,run.lost,Siege::timer,frame,cocos2d::Director::getInstance()->getTotalFrames());trace(line);}return false;}
     trace("PASS idle PVP result preserves settled combat and owned assets");
    }
-   const bool win=Siege::phase==2;
+   const bool win=Siege::phase==2&&!run.lost;
+   if(spins+attacks+cannons>5||spins+attacks+cannons+mineEnergy!=5){trace("FAIL real Core actions exceed the five-point duel budget");return true;}
+   trace("PASS real Core duel uses at most five paid actions per side without turn, boots or kill refills");
    char out[280];snprintf(out,sizeof(out),"OBS actual PVP match=%d castle=%d win=%d turns=%d player_spins=%d attacks=%d cannon=%d merges=%d discards=%d seconds=%.1f remaining_hp=%lld",match,robin.castle,win,Siege::turnNo,spins,attacks,cannons,merges,discards,std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count(),Siege::sideHp(true));trace(out);
    trace(withoutEnergy()==assets?"PASS real PVP outcome preserves owned assets without practice rewards":"FAIL real PVP changes owned assets");capture(("qa-real-pvp-result-"+std::to_string(match)).c_str());phase=3;return false;
   }
@@ -217,7 +228,7 @@ static bool pvpPlayTour(){
   const auto hit=SiegeOpponent::forecast(run,stats,cannonShell(),false);
   const auto shell=SiegeOpponent::forecast(run,stats,cannonShell(),true);
   bool useCannon=layout().cannon.w>0&&shell.legal&&!hit.lethal&&(shell.lethal||!hit.legal||shell.health+shell.shield/2>hit.health+hit.shield/2);
-  bool grow=!hit.lethal&&!shell.lethal&&run.canSpin()&&run.freeCells()>=3&&consecutiveGrowth<2&&(run.board.size()<6||std::max(hit.health,shell.health)*5<run.enemyHp);
+  bool grow=!hit.lethal&&!shell.lethal&&run.battleEnergy>1&&run.canSpin()&&run.freeCells()>=3&&consecutiveGrowth<2&&(run.board.size()<6||std::max(hit.health,shell.health)*5<run.enemyHp);
   if(tactical){const auto decision=SiegeOpponent::decide(run,stats,cannonShell(),Siege::foe.preview(Siege::foeStats),playerMind);grow=decision.action==SiegeOpponent::Grow;useCannon=decision.action==SiegeOpponent::Cannon;if(std::string(decision.reason)=="grow-past-chip-damage")trace("OBS actual tactical Core player invests past tiny HP chips instead of repeating weak attacks");}
   if(!grow&&getenv("CS_QA_PVP_FORECAST_AUDIT")){
    forecastHp=run.enemyHp;forecastDamage=useCannon?shell.health:hit.health;

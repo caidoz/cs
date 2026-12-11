@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "MergeRouletteModel.h"
 // Read-only QA policy. Execute copies of the real turn model, including guard,
 // automatic heroes, counterattack and attack-only supply recovery.
@@ -20,6 +20,9 @@ inline bool preferCannon(const Outcome& attack,const Outcome& cannon){
  if(attack.lethal)return false; // Keep attack's supply recovery when either kills.
  if(cannon.lethal)return true;
  if(cannon.damage<=attack.damage)return false;
+ // Reserve one attack action when the board actually restores supply. This
+ // permits cannon -> attack -> cannon cycles without assuming free energy.
+ if(cannon.energy>=1&&attack.energy>cannon.energy)return true;
  const long long best=std::max(attack.damage,cannon.damage);
  const long long turns=best>0?1+(cannon.remaining-1)/best:1000000;
  return cannon.energy>=turns||attack.energy<=cannon.energy;

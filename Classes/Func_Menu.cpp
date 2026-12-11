@@ -3038,14 +3038,8 @@ void OptionDraw(int x, int y, float zoom)
 		const float profileSize = 50.0f * zoom;
 		const float profileX = x + 30.0f * s;
 		const float profileY = y - 20.0f * s;
-		SocialProfileImageDraw(profileImg[0], (int)profileX, (int)profileY, profileSize);
-		SetFontColor(COLOR_WHITE);
-		const std::string displayedNickname=robin.nickname.empty()?GameLocalization::render("Guest"):robin.nickname;
-		{GameLocalization::RawScope rawNickname;
-		DrawTextStrSystem(displayedNickname.c_str(),
-			profileX + profileSize + 10.0f * zoom,
-			profileY - profileSize / 2 + (float)FONT_HEIGHT * 0.72f / 2,
-			0.72f, LEFT, true);}
+        DrawUserProfile(SocialAuth::profilePicture,robin.nickname,(int)profileX,(int)profileY,(int)profileSize,
+            (int)(profileX+profileSize+10*zoom),(int)profileY,(int)(180*zoom),(int)profileSize,UiTextSizeZoom(PixelTextStyle::Small));
 	}
 
 	//닫기 버튼. 창 그림에는 X 가 없어서 직접 얹는다.

@@ -4,7 +4,9 @@ struct CrewMatrixCase{int crew,band,request,direct;};
 std::vector<CrewMatrixCase> crewMatrixCases;
 int crewMatrixCaseIndex=0,crewMatrixHero=0;
 bool crewMatrixReady=false;
+#include "HeroSkillStrengthReview.inc"
 void crewSkillMatrixReview(const Layout& l){
+ if(getenv("CS_HERO_SKILL_STRENGTH_AUDIT")){heroSkillStrengthReview(l);return;}
  static int phase=0,frames=0;static bool captured=false,motionOk=false,actorOk=false,boundsOk=false;
  static long long hpBefore=0,expectedDamage=0;static int expectedActor=0,actualActor=-1,actualSkill=-1,attackType=0,motionCount=0;
  static int passed=0,motionOnly=0,unsupported=0,issues=0;

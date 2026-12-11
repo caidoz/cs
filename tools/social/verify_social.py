@@ -23,13 +23,15 @@ p.add_argument('--exe', default='cs.social-review.exe')
 p.add_argument('--signin', action='store_true')
 p.add_argument('--early-clock',action='store_true',help='Check the freshly authenticated missing-save account emits a new kind-20 clock; identity service remains a loopback double')
 p.add_argument('--label',default='')
+p.add_argument('--photo',choices=['default','valid','broken','invalid'])
 args = p.parse_args()
+assert not args.photo or args.signin
 assert not args.label or args.label.replace('-','').isalnum()
 assert not args.early_clock or args.signin
 root = Path(__file__).resolve().parents[2]
 
 for height in ([args.height] if args.height else [850, 1408]):
-    state = dict(flows={}, requests=[], errors=[], saves=[])
+    state = dict(flows={}, requests=[], errors=[], saves=[], photo_requests=0)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, *args):
@@ -45,7 +47,19 @@ for height in ([args.height] if args.height else [850, 1408]):
 
         def do_GET(self):
             if self.path == '/v1/auth/providers':
-                self.reply(200, dict(providers=['google', 'apple']))
+                data=dict(providers=['google','apple'])
+                if args.photo:
+                    picture='' if args.photo=='default' else f'http://127.0.0.1:{server.server_port}/qa-avatar'+('-missing' if args.photo=='broken' else '-invalid' if args.photo=='invalid' else '')+'.png'
+                    data['profile']=dict(provider='google',name='QA profile',picture=picture)
+                self.reply(200,data)
+            elif self.path.startswith('/qa-avatar'):
+                state['photo_requests']+=1
+                if self.headers.get('Authorization'):state['errors'].append('game bearer leaked to photo request')
+                if self.path=='/qa-avatar-invalid.png':
+                    raw=b'not an image';self.send_response(200);self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw);return
+                if self.path!='/qa-avatar.png':self.reply(404,{});return
+                raw=(root/'Resources/res/dialogue-face0.png').read_bytes()
+                self.send_response(200);self.send_header('Content-Type','image/png');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
             elif self.path == '/v1/status':
                 self.reply(200, dict(now=int(time.time()), maintenance=dict(enabled=False)))
             else:
@@ -122,6 +136,7 @@ for height in ([args.height] if args.height else [850, 1408]):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     out = root/('output/social-signin' if args.signin else 'output/social')
     if args.label:out=out/args.label
+    if args.photo:out=out/('photo-'+args.photo)
     out=out/str(height)
     out.mkdir(parents=True, exist_ok=True)
     account = out/('account-'+str(time.time_ns()))
@@ -133,6 +148,7 @@ for height in ([args.height] if args.height else [850, 1408]):
                CS_SOCIAL_ACCOUNT_PATH=account.as_posix()+'/',
                CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(height))
+    if args.photo:env['CS_PROFILE_PHOTO_REVIEW']=args.photo
     if args.signin:
         env['CS_SOCIAL_SIGNIN_REVIEW']='1'
     startup = subprocess.STARTUPINFO()
@@ -152,6 +168,7 @@ for height in ([args.height] if args.height else [850, 1408]):
                     assert len(state['flows']) == (1 if args.signin else 4), state
                     assert '/v1/login' not in state['requests'], 'OAuth fell back to guest login'
                     assert state['saves'], 'account never saved after authentication'
+                    if args.photo in ('valid','broken','invalid'):assert state['photo_requests']>0,'photo was never requested'
                     if args.early_clock:
                         packet=out/'fresh-auth-save.tsv';packet.write_bytes(state['saves'][-1].encode('utf8'))
                         sys.path.insert(0,str(root/'server/tools'));from split_dump import parse

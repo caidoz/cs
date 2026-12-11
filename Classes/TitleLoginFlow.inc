@@ -97,7 +97,7 @@ static void Draw(){
  Button(x,guestY+(h+gap)*row++,w,h,"Apple 로그인",TOUCH_FUNC_TITLE_LOGIN_APPLE,NetLoginProviderAvailable(LOGIN_APPLE));
  Button(x,guestY,w,h,"게스트 로그인",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
  if(!SocialAuth::message.empty()){SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY-54,DX-48,40,.48f,CENTER);}
-#if !defined(CS_STEAM_PC)
+#if defined(GAMEDEBUG) && !CS_STORE_RELEASE && !defined(CS_STEAM_PC)
  Button(DX-110,DY-14,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
 #endif
  if(titleEntranceClock<1.95f&&titleLobbyClock<0)ResetRectPoint();
@@ -105,9 +105,11 @@ static void Draw(){
 }
 bool TitleLoginBusy(){return drawHandle==MD_TITLE&&(TitleLogin::requested||TitleLogin::resetPending);}
 void TitleLoginReset(){
+#if defined(GAMEDEBUG) && !CS_STORE_RELEASE
  if(drawHandle!=MD_TITLE||TitleLoginBusy())return;
  if(NetBootstrapPoll()==NETRESULT_NONE)NetChooseLogin(LOGIN_GUEST);
  TitleLogin::resetPending=true;TitleLogin::ticks=0;touchDisable=false;
+#endif
 }
 void TitleLoginStart(int provider){
  if(drawHandle!=MD_TITLE||TitleLoginBusy()||!NetLoginProviderAvailable(provider))return;

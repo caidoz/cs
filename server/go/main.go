@@ -199,6 +199,7 @@ func main() {
 	mux.HandleFunc("/v1/mail", s.handleMail)
 	mux.HandleFunc("/v1/nickname", s.handleNickname)
 	mux.HandleFunc("/v1/async-siege", s.handleAsyncSiege)
+	mux.HandleFunc("/v1/social", s.handleSocial)
 	mux.HandleFunc("/v1/status", s.handleStatus)
 	mux.HandleFunc("/v1/auth/providers", s.handleSocialProviders)
 	mux.HandleFunc("/v1/auth/start", s.handleSocialStart)

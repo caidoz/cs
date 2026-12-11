@@ -1,8 +1,9 @@
 """Drive the opening story and all real onboarding actions in the native game."""
-import argparse, os, subprocess, time, sys, json, shutil, hashlib, re
+import argparse, os, subprocess, time, sys, json, shutil, hashlib, re, copy, struct
 import urllib.parse
 from pathlib import Path
 from PIL import Image
+from qa_active_clock import now as active_time,wait_active
 
 p = argparse.ArgumentParser()
 p.add_argument('--exe', default='cs.opening-cast.exe')
@@ -10,11 +11,13 @@ p.add_argument('--height', type=int, default=850)
 p.add_argument('--legacy', action='store_true')
 p.add_argument('--opening-only', action='store_true')
 p.add_argument('--normal', action='store_true')
+p.add_argument('--inspect-paid-turret-completion',action='store_true',help='Only with inspect/resume: validate one real elapsed paid turret receipt and permit only its exact level delta; all other ownership remains strict')
 p.add_argument('--difficulty-audit',action='store_true',help='Compare actual enemy HP to physical captain-owned crew, excluding merge-only future tiers')
 p.add_argument('--region-fragment-audit',action='store_true',help='Record naturally earned regional fragment receipt and actual grant at the real clear boundary')
 p.add_argument('--server-url',help='Actual QA Go/MariaDB server bound to loopback; keeps authenticated bootstrap intact')
-p.add_argument('--play-policy',choices=('budget','growth','attack-only'),default='budget',help='QA input strategy: budget/growth compare cannon and attack with real supply recovery; attack-only is a comparison control')
+p.add_argument('--play-policy',choices=('budget','growth','planned-growth','attack-only'),default='budget',help='QA inputs; planned-growth requires its QA overlay. Legacy attack-only skips tactical cannon comparison but retains ordinary supply spins, visible merges and empty-board cannon fallback; it is not literal only-attack.')
 p.add_argument('--combat-seed',type=int,help='Repeatable combat RNG for named isolated cannon-comparison forks only; never changes rewards or owned inventory')
+p.add_argument('--merge-power-audit',action='store_true',help='Trace-only mergeprobe overlay on an isolated replay; not an approved balance candidate')
 p.add_argument('--marathon',action='store_true',help='Isolated endpoint fixture; funded gear/materials and shortened paid construction receipts, never normal pacing evidence')
 p.add_argument('--replay-current',action='store_true',help='Replay this castle once through real inputs when resuming an endpoint route after a content fix')
 p.add_argument('--party-probe',action='store_true',help='Isolated dummy target: verify actual native projectile contacts and exact damage, never real boss/balance evidence')
@@ -79,6 +82,7 @@ p.add_argument('--suspend-checkpoint',action='store_true',help='Exercise product
 p.add_argument('--resume-reward',type=Path)
 p.add_argument('--expect-combat',type=Path)
 p.add_argument('--resume-opening',type=Path)
+p.add_argument('--fork-account',action='store_true',help='Run an offline normal-combat check on a copy and require the supplied QA profile to remain unchanged')
 args = p.parse_args()
 assert args.grid_language is None or args.grid_catalog
 assert not args.growth_all_affordable or (args.growth and not args.debug_expansion)
@@ -103,6 +107,17 @@ if args.resume_account or args.resume_opening:
 else:
     account=out/('account-'+str(time.time_ns()))
     account.mkdir()
+normal_fork_source=None
+normal_fork_digest=None
+if args.fork_account:
+    assert args.normal and args.resume_account and not args.server_url
+    assert not any((args.party_probe,args.raid_party,args.free_claims,args.attack_restart,args.marathon,args.debug_expansion))
+    normal_fork_source=account
+    normal_fork_digest=hashlib.sha256((account/'serverdb.dat').read_bytes()).hexdigest()
+    account=out/('debug-normal-account-'+str(time.time_ns()))
+    shutil.copytree(normal_fork_source,account)
+    (out/'normal-fork-source.json').write_text(json.dumps(dict(source=str(normal_fork_source),source_sha256=normal_fork_digest,copy=str(account)),indent=2),encoding='utf8')
+    print('NORMAL TEST isolated fork: '+str(account),flush=True)
 trace = out / 'phases.log'
 if args.qa_consent:
     assert account.is_relative_to(root/'output')
@@ -211,7 +226,34 @@ if args.resume_reward:
 if args.inspect:
     (out/'save-before.dat').write_bytes((account/'serverdb.dat').read_bytes())
     (out/'ownership-before.json').write_text(json.dumps(before_inspection,indent=2),encoding='utf-8')
+inspection_expected=copy.deepcopy(before_inspection) if args.inspect else None
+inspection_completed_receipt=None
+if args.inspect_paid_turret_completion:
+    assert args.inspect and args.resume_account
+    from split_dump import parse
+    saved_flags={int(d['flag_idx']):int(d['value']) for name,cols,rows in parse(account/'serverdb.dat')[1] if name=='player_flag' for raw in rows for d in [dict(zip(cols,raw.split('\t')))] if int(d['flag_kind'])==16}
+    job=struct.unpack('<6i2qi',bytes(saved_flags.get(i,0) for i in range(44)))
+    # Kind 2 is Turret. Legacy castle parts use flag4/castle*5+3;
+    # later inherited castle layouts require their own explicit validator.
+    assert job[0]==1 and job[1]==2 and 0<=job[2]<10 and 0<=job[4]<5 and job[5]>0 and job[7]>job[6] and job[8]==0
+    assert time.time()-(account/'serverdb.dat').stat().st_mtime>=job[7]-job[6], 'Wait for the actual receipt; never shorten a clock'
+    index=job[2]*5+3
+    expected_flags=inspection_expected['player_flag']
+    prior={int(s.split('\t')[1]):int(s.split('\t')[2]) for s in expected_flags if s.split('\t')[0]=='4'}
+    assert prior.get(index,0)==job[4]
+    expected_flags=[s for s in expected_flags if not (s.split('\t')[0]=='4' and int(s.split('\t')[1])==index)]
+    expected_flags.append('4\t'+str(index)+'\t'+str(job[4]+1))
+    inspection_expected['player_flag']=sorted(expected_flags)
+    inspection_completed_receipt=job
+    (out/'ownership-expected-after.json').write_text(json.dumps(inspection_expected,indent=2),encoding='utf8')
 env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
+if args.merge_power_audit:
+    historical_probe=args.exe in ('cs.balance11.mergeprobe.frozen.exe','cs.balance11.mergeprobe-fixed.frozen.exe','cs.balance11.power-regression.frozen.exe','cs.balance11.power-regression-v2.frozen.exe','cs.balance11.power-regression-v3.frozen.exe','cs.balance11.power-regression-v4.frozen.exe','cs.balance11.fallback-before.frozen.exe','cs.balance11.fallback-after.frozen.exe')
+    current_probe=args.exe.startswith('cs.balance11.attackfloor-') and args.exe.endswith('.frozen.exe')
+    assert (historical_probe or current_probe) and args.normal and args.resume_account and not args.server_url
+    env['CS_QA_MERGE_POWER_AUDIT']='1'
+    if current_probe or args.exe.startswith('cs.balance11.power-regression'):env['CS_QA_MERGE_POWER_REGRESSION']='1'
+    if current_probe or args.exe.startswith('cs.balance11.fallback-'):env['CS_QA_GEAR_FALLBACK_REGRESSION']='1'
 for setting in ('CS_QA_NORMAL_PAUSE_SECONDS','CS_QA_NORMAL_DEFEAT_SECONDS'):
     if os.environ.get(setting):
         assert args.normal and args.lose,'Frozen-scene checks require the deliberate normal-loss driver'
@@ -239,6 +281,8 @@ if args.nickname_later:
 if args.legacy:
     env['CS_RAIL_STORY_LEGACY'] = '1'
 if args.normal:
+    if args.play_policy=='planned-growth':
+        assert args.exe.startswith('cs.balance11.strategyqa') and args.exe.endswith('.frozen.exe') and not args.server_url
     env['CS_QA_NORMAL_ENCOUNTER']='1'
     env['CS_QA_PLAY_POLICY']=args.play_policy
 if args.difficulty_audit:
@@ -381,8 +425,8 @@ with (out / 'stdout.log').open('w') as log:
                             cwd=root/'Resources', env=env, startupinfo=startup,
                             stdout=log, stderr=log)
     try:
-        end = time.monotonic()+args.timeout
-        while time.monotonic() < end:
+        end = active_time()+args.timeout
+        while active_time() < end:
             result = trace.read_text()
             if args.nickname_flow:
                 nickname_trace=out/'nickname-flow.log'
@@ -517,9 +561,12 @@ with (out / 'stdout.log').open('w') as log:
         if proc.poll() is None:
             if not args.crash_checkpoint and not args.raid_crash_reward and not args.equipment_crash and not args.checkpoint_construction:time.sleep(3)
             proc.terminate()
-        try:proc.wait(timeout=5)
+        try:wait_active(proc,5)
         except subprocess.TimeoutExpired:
-            proc.kill();proc.wait(timeout=10)
+            proc.kill();wait_active(proc,10)
+        if normal_fork_source is not None:
+            assert hashlib.sha256((normal_fork_source/'serverdb.dat').read_bytes()).hexdigest()==normal_fork_digest,'Normal QA changed the supplied source profile'
+            print('PASS normal combat fork preserves supplied source bytes',flush=True)
 if args.debug_expansion:
     assert hashlib.sha256((source_account/'serverdb.dat').read_bytes()).hexdigest()==source_digest, 'Debug QA modified the source account'
     print('PASS debug funding leaves the original QA account byte-for-byte unchanged',flush=True)
@@ -545,9 +592,14 @@ if args.inspect:
     after_inspection=ownership_snapshot()
     (out/'save-after.dat').write_bytes((account/'serverdb.dat').read_bytes())
     (out/'ownership-after.json').write_text(json.dumps(after_inspection,indent=2),encoding='utf-8')
-    changed=[key for key in before_inspection if before_inspection[key]!=after_inspection.get(key)]
+    changed=[key for key in inspection_expected if inspection_expected[key]!=after_inspection.get(key)]
     assert not changed, 'Reopening changed persisted assets: '+', '.join(changed)
-    print('PASS real process restart preserves persisted currency, inventory, worn identities and progression',flush=True)
+    if inspection_completed_receipt:
+        from split_dump import parse
+        flags={int(d['flag_idx']):int(d['value']) for name,cols,rows in parse(account/'serverdb.dat')[1] if name=='player_flag' for raw in rows for d in [dict(zip(cols,raw.split('\t')))] if int(d['flag_kind'])==16}
+        assert struct.unpack('<6i2qi',bytes(flags.get(i,0) for i in range(44)))[0]==0, 'Completed paid receipt must be cleared'
+        print('PASS actual paid turret completes with only its exact expected level flag; every other captured asset remains unchanged',flush=True)
+    print('PASS real process restart preserves currency, inventory and worn identities with the validated paid turret completion' if inspection_completed_receipt else 'PASS real process restart preserves persisted currency, inventory, worn identities and progression',flush=True)
 if args.settings or args.localization or args.grid_catalog:
     settings_after=ownership_snapshot()
     assert settings_before==settings_after,'Settings controls changed account assets or progression'

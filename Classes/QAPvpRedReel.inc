@@ -43,6 +43,19 @@ if(getenv("CS_PVP_RED_REEL_REVIEW")){
  }
  const auto p=Siege::panelPlan();const auto stage=Siege::presentation.stage;
  if(Siege::swapped&&Siege::phase==1){
+  if(stage==SiegeTurnPresentation::Planning){
+   const Box target=Siege::actionBox(Siege::selectedAction);
+   if(target.y-target.h<l.slot.y+8*l.scale||target.y>DY-48*l.scale){reviewTrace("FAIL opponent action row overlaps reel or pause");finished=true;return;}
+   if(Siege::step==Siege::Reaching&&Siege::timer>=4&&Siege::timer<12&&captureOnce("red-reel-09-reaching"))return;
+   if((Siege::step==Siege::Pulling||Siege::step==Siege::Pressing)&&Siege::timer>=Siege::pressFrames/2){
+    if(!target.has(Siege::handX,Siege::handY)){reviewTrace("FAIL opponent hand misses own action button");finished=true;return;}
+    const char* name=Siege::selectedAction==ChoiceSpin?"red-reel-10-press-spin":Siege::selectedAction==ChoiceCannon?"red-reel-11-press-cannon":"red-reel-11-press-attack";
+    if(captureOnce(name)){
+     char out[192];snprintf(out,sizeof(out),"OBS opponent press name=%s box=%d,%d,%d,%d",name,target.x,target.y,target.w,target.h);reviewTrace(out);
+     reviewTrace("PASS opponent hand reaches and presses its own upper action row");return;
+    }
+   }
+  }
   if(stage==SiegeTurnPresentation::Entering&&Siege::presentation.age>.10f&&captureOnce("red-reel-01-enter"))return;
   if(stage==SiegeTurnPresentation::Planning&&captureOnce("red-reel-02-planning"))return;
   if(animation>REEL_SPIN_FRAMES/3&&Siege::step==Siege::Spinning){spun=true;if(captureOnce("red-reel-03-spin"))return;}
@@ -51,14 +64,17 @@ if(getenv("CS_PVP_RED_REEL_REVIEW")){
    if(!correct){reviewTrace("FAIL opponent flight source is not above its board");finished=true;return;}
    flew=true;if(captureOnce("red-reel-04-flight"))return;
   }
-  if(stage==SiegeTurnPresentation::Clearing&&Siege::presentation.age>.32f&&captureOnce("red-reel-05-lower"))return;
+  if(spinFlying()&&spinFlightFrame>=32&&spinFlightFrame<36&&captureOnce("red-reel-12-landing-spring")){
+   reviewTrace("PASS opponent reel cards use shared launch and landing spring");return;
+  }
+  if(stage==SiegeTurnPresentation::Clearing&&Siege::presentation.age>.32f&&captureOnce("red-reel-05-launch"))return;
   if(pausePhase==0&&((p.compact&&stage==SiegeTurnPresentation::Clearing&&Siege::presentation.age>.32f)||(!p.compact&&Siege::step==Siege::Attacking&&run.attacking&&action.index>=0))){
    coreTap(l.exit);if(!quitPromptOpen){reviewTrace("FAIL opponent panel quit prompt unavailable");finished=true;return;}
    pausedAge=Siege::presentation.age;pausedStage=(int)Siege::presentation.stage;pausedRun=run.encode();pausedFoe=Siege::foe.encode();pauseFrames=0;pausePhase=1;return;
   }
   if(Siege::step==Siege::Attacking&&run.attacking&&action.index>=0){
-   if(p.compact&&(l.slot.y-l.slot.h<DY||std::abs(l.board.y-p.bottom.y)>1||Siege::presentation.stage!=SiegeTurnPresentation::Fighting)){
-    reviewTrace("FAIL combat begins before reel clears and board reaches lower position");finished=true;return;
+   if(p.compact&&(l.slot.y-l.slot.h<DY||l.board.y-l.board.h<DY||Siege::presentation.stage!=SiegeTurnPresentation::Fighting)){
+    reviewTrace("FAIL combat begins before enemy panels launch above viewport");finished=true;return;
    }
    attacked=true;if(captureOnce("red-reel-06-attack"))return;
   }

@@ -369,7 +369,9 @@ static void NetBuildDump(std::string& out)
 	if(gCastleTutorialStep>=0){
 		PutNum(gNetUserId);PutNum(8);PutNum(0);PutNum(CastleTutorial::Version);RowEnd();
 		PutNum(gNetUserId);PutNum(8);PutNum(1);PutNum(gCastleTutorialStep);RowEnd();
-		PutNum(gNetUserId);PutNum(8);PutNum(2);PutNum(gCastleTutorialHints);RowEnd();   //로비 힌트 비트(값 칸은 0..255)
+		PutNum(gNetUserId);PutNum(8);PutNum(2);PutNum(gCastleTutorialHints&255);RowEnd();
+		PutNum(gNetUserId);PutNum(8);PutNum(3);PutNum((gCastleTutorialHints>>8)&255);RowEnd();
+		PutNum(gNetUserId);PutNum(8);PutNum(4);PutNum((gCastleTutorialHints>>16)&7);RowEnd(); // All tactical lessons, byte-safe.
 	}
 	CastleProgressEnsure();
 	PutNum(gNetUserId); PutNum(7); PutNum(0); PutNum(robin.castleProgress.version); RowEnd();
@@ -995,7 +997,7 @@ static void NetApplyDump(NetTableMap& tables)
 	if ((it = tables.find("player_flag")) != tables.end()) {
 		NetTableIn& t = it->second;
 		int cK = ColIdx(t, "flag_kind"), cI = ColIdx(t, "flag_idx"), cV = ColIdx(t, "value");
-		int tutorial[3] = { 1, -1, 0 };   //kind 8: 형식 번호 · 단계 · 힌트. 줄 차례에 기대지 않고 모아서 읽는다
+		int tutorial[5] = { 1, -1, 0, 0, 0 }; // kind 8: version, step, original hints, crew lessons.
 		unsigned long long incomeClock=0,incomeCarry=0;unsigned incomeClockBytes=0,incomeCarryBytes=0;
  unsigned earlyBytes=0;int earlyValues[5]={};
  GrowthJourney::State journey;unsigned long long journeyBytes=0;
@@ -1025,7 +1027,7 @@ static void NetApplyDump(NetTableMap& tables)
 				else if(idx<(int)sizeof(robin.mergeRouletteRun)-1&&val>0&&val<=127)robin.mergeRouletteRun[idx]=(char)val;
 				break;
 			case 10: if(idx==0)robin.mergeStageCleared=(unsigned char)Max(0,Min((int)CastleMenuModel::VisualCount,val));break;
-			case 8: if(idx<3)tutorial[idx]=val;break;
+			case 8: if(idx>=0&&idx<5)tutorial[idx]=val;break;
 			case 4: if(idx<50) robin.castleProgress.parts[idx/5][idx%5]=(unsigned char)Max(0,Min(5,val)); break;
 			case 5: if(idx<50) robin.castleProgress.rooms[idx/5][idx%5]=(unsigned char)Max(0,Min(5,val)); break;
 			case 6: if(idx>=0&&idx<CastleMenuModel::VisualCount&&val) robin.castleProgress.owned|=1u<<idx; break;
@@ -1040,7 +1042,7 @@ static void NetApplyDump(NetTableMap& tables)
         if(earlyBytes==((1u<<20)-1)&&earlyValues[0]==EarlyProgression::Version&&earlyValues[1]>=0&&earlyValues[1]<=EarlyProgression::FreeSeconds&&earlyValues[2]>=0&&earlyValues[2]<=1&&earlyValues[3]>=0&&(earlyValues[4]==0||earlyValues[4]==5)){
          auto& early=robin.earlyProgression;early.version=earlyValues[0];early.seconds=earlyValues[1];early.legacy=earlyValues[2];early.regionClears=earlyValues[3];early.lastEntryCost=earlyValues[4];
         }
-		CastleTutorialLoadSaved(tutorial[0], tutorial[1], tutorial[2]);
+		CastleTutorialLoadSaved(tutorial[0], tutorial[1], (tutorial[2]&255)|((tutorial[3]&255)<<8)|((tutorial[4]&7)<<16));
 		if(incomeClockBytes==255&&incomeClock<=(unsigned long long)LONG_MAX)robin.castleIncomeTs=(long)incomeClock;
 		if(incomeCarryBytes==255&&incomeCarry<=(unsigned long long)GOLD_MAX)robin.castleGoldCarry=(long long)incomeCarry;
 	}
@@ -1459,6 +1461,8 @@ static void NetApplyDump(NetTableMap& tables)
 			gHeroEffectLoaded = true;
 		}
 	}
+ // Only a complete account dump may enable subsequent background saves.
+ if(tables.find("player")!=tables.end()&&!tables["player"].rows.empty())GameSetAccountReady(true);
 }
 
 //=============================================================================
@@ -1771,6 +1775,7 @@ static bool NetSaveNonce(const NetTableMap& tables,std::array<unsigned char,16>&
 
 static bool NetWriteUnsentCache(const std::string& body)
 {
+ if(!GameSaveAllowed())return false;
 	char buf[64];
 	std::string text = body;
 	size_t at;
@@ -2042,6 +2047,8 @@ static bool UsingServer(void)
 }
 const char* NetServerUrl(){
 #ifdef GAMEDEBUG
+ // Visual Studio's isolated starter profile must never load a remote account.
+ if(getenv("CS_DEBUG_LOCAL_SAVE"))return "";
  if(const char* url=getenv("CS_SOCIAL_REVIEW_URL"))return url;
 #endif
  return NET_SERVER_URL;
@@ -3365,7 +3372,7 @@ bool NetChooseLogin(int provider)
  if(!NetLoginProviderAvailable(provider))return false;
  if(provider!=LOGIN_GUEST)return SocialAuth::start(provider);
  SocialAuth::message.clear();
- SocialAuth::session=false;SocialAuth::profileName.clear();SocialAuth::profileProvider.clear();
+ SocialAuth::session=false;SocialAuth::profileName.clear();SocialAuth::profileProvider.clear();SocialAuth::profilePicture.clear();
  if(!UsingServer()){
   profileImg[0]=Random(16);sLoginChoiceWaiting=false;sTermsWaiting=false;
   sLocalLogin=true;sLocalBootPending=1;sBootResult=NETRESULT_NONE;sBootStep=NETBOOT_LOGIN;return true;
@@ -3467,3 +3474,4 @@ void NetApplyHeroEffects(void)
 #include "NicknameProtocol.inc"
 
 #include "AsyncSiegeProtocol.inc"
+#include "SocialHubProtocol.inc"

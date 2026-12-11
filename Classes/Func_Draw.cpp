@@ -1291,93 +1291,64 @@ namespace
 	bool titleTermsMarketing = false;
 	bool titleTermsNight = false;
 
-	void DrawTitleTermsCheck(int x, int y, bool checked, const char* label, int touchFunc)
+	int DrawTitleTermsCheck(int x, int y, int width, bool checked, const char* label, int touchFunc)
 	{
-		const int box = 30 * _2X;
-		DrawSd3dPanel(x,y,box,box,checked?2:1);
-		if (checked) {
-			SetFontColor(COLOR_WHITE);
-			CenterTextStr("V", x + box / 2, y - box / 2 + 7 * _2X, 1.5f);
-		}
-		SetFontColor(0xD7E9EC);
-		//체크박스와 별개로 문구도 왼쪽 8px, 위쪽 4px 이동한다.
-		DrawTextStrSystem(label, x + box + 2 * _2X, y - 7 * _2X,
-			1.20f, LEFT, false);
-		SetRectPoint(x, y, DX - (x - xOffset) * 2, box + 8 * _2X, touchFunc);
+		const float s = DX / 640.f;
+		const int box = (int)(32 * s), gap = (int)(12 * s);
+		const float textZoom = UiTextSizeZoom(PixelTextStyle::Small);
+		const int textW = width - box - gap;
+		const int textH = UiWrappedTextHeight(label, textW, textZoom);
+		const int height = Max((int)(48 * s), textH + (int)(12 * s));
+		const int boxY = y - (height - box) / 2;
+		DrawUiPanel(x, boxY, box, box, 0x111821, 0xA7AFB8);
+		if (checked)
+			DrawUiTextBox("V", x, boxY, box, box, COLOR_WHITE, UiTextSizeZoom(PixelTextStyle::Large));
+		DrawUiTextBox(label, x + box + gap, y, textW, height, COLOR_WHITE, textZoom);
+		SetRectPoint(x, y, width, height, touchFunc);
+		return height;
 	}
 
 	void DrawTitleTermsGate(void)
 	{
-		//처음 시안의 창 크기는 유지하고 내용만 읽기 쉽게 만든다.
-		const int panelW = Min(DX - 32 * _2X, 430 * _2X);
-		const int panelH = 330 * _2X;
-		const int x = xOffset + DX / 2 - panelW / 2;
-		const int y = DY / 2 + panelH / 2;
-		const int rowX = x + 12 * _2X;
-
-		//뒤 타이틀의 테스트 버튼이 눌리지 않도록 약관 터치 영역만 다시 쌓는다.
+		const float s = DX / 640.f;
+		int x, y, panelW, panelH;
+		UiDialogRect(&x, &y, &panelW, &panelH);
+		x += xOffset;
+		const int pad = (int)(24 * s), rowX = x + pad, contentW = panelW - 2 * pad;
 		ResetRectPoint();
 		SetAlpha(22);
 		MemRect(0, DY, DX, DY, COLOR_BLACK);
 		SetAlpha(32);
-		DrawSd3dPanel(x,y,panelW,panelH,0);
-
-		SetFontColor(COLOR_WHITE);
-		CenterTextStr("게임 이용 동의", xOffset + DX / 2, y - 24 * _2X, 1.86f);
-		SetFontColor(COLOR_DARKGREY);
-		SetFontColor(0xD7E9EC);
-		DrawTextStrSystem("처음 한 번만 확인합니다.", xOffset + DX / 2,
-			y - 59 * _2X, 1.10f, CENTER, false);
-
-		DrawTitleTermsCheck(rowX, y - 88 * _2X, titleTermsRequired,
-			"[필수] 이용약관 및 개인정보 처리방침 동의", TOUCH_FUNC_TITLE_TERMS_REQUIRED);
-		DrawTitleTermsCheck(rowX, y - 137 * _2X, titleTermsMarketing,
-			"[선택] 이벤트 및 마케팅 정보 수신", TOUCH_FUNC_TITLE_TERMS_MARKETING);
-		DrawTitleTermsCheck(rowX, y - 186 * _2X, titleTermsNight,
+		DrawUiPanel(x, y, panelW, panelH, 0x111821, 0xA7AFB8);
+		DrawUiTextBox("게임 이용 동의", rowX, y - (int)(20 * s), contentW, (int)(40 * s),
+			COLOR_WHITE, UiTextSizeZoom(PixelTextStyle::Large));
+		DrawUiTextBox("처음 한 번만 확인합니다.", rowX, y - (int)(64 * s), contentW, (int)(32 * s),
+			COLOR_WHITE, UiTextSizeZoom(PixelTextStyle::Small));
+		int rowTop = y - (int)(112 * s);
+		rowTop -= DrawTitleTermsCheck(rowX, rowTop, contentW, titleTermsRequired,
+			"[필수] 만 14세 이상이며 이용약관과 개인정보 처리방침에 동의합니다.", TOUCH_FUNC_TITLE_TERMS_REQUIRED) + (int)(12 * s);
+		rowTop -= DrawTitleTermsCheck(rowX, rowTop, contentW, titleTermsMarketing,
+			"[선택] 이벤트 및 마케팅 정보 수신", TOUCH_FUNC_TITLE_TERMS_MARKETING) + (int)(12 * s);
+		rowTop -= DrawTitleTermsCheck(rowX, rowTop, contentW, titleTermsNight,
 			"[선택] 야간 알림 수신", TOUCH_FUNC_TITLE_TERMS_NIGHT);
-
-		const char* serviceText = "이용약관 보기";
-		const char* privacyText = "개인정보 처리방침 보기";
-		const int linkCenter1 = x + panelW / 4 - 32 * _2X;
-		const int linkCenter2 = x + panelW * 3 / 4;
-		const float linkZoom = 1.155f;
-		const int linkY = y - 226 * _2X;
-		const int linkTextY = linkY - 4 * _2X;
-		SetFontColor(0xD7E9EC);
-		DrawTextStrSystem(serviceText, linkCenter1, linkTextY, linkZoom, CENTER, false);
-		DrawTextStrSystem(privacyText, linkCenter2, linkTextY, linkZoom, CENTER, false);
-		const int serviceW = (int)StringWidthTTF(serviceText, linkZoom);
-		const int privacyW = (int)StringWidthTTF(privacyText, linkZoom);
-		MemRect(linkCenter1 - serviceW / 2, linkY - 22 * _2X, serviceW, 2 * _2X, COLOR_NAVY);
-		MemRect(linkCenter2 - privacyW / 2, linkY - 22 * _2X, privacyW, 2 * _2X, COLOR_NAVY);
-		SetRectPoint(linkCenter1 - serviceW / 2 - 8 * _2X, linkY + 6 * _2X,
-			serviceW + 16 * _2X, 34 * _2X, TOUCH_FUNC_TITLE_TERMS_SERVICE);
-		SetRectPoint(linkCenter2 - privacyW / 2 - 8 * _2X, linkY + 6 * _2X,
-			privacyW + 16 * _2X, 34 * _2X, TOUCH_FUNC_TITLE_TERMS_PRIVACY);
-
-		const int baseButtonW = (int)((panelW - 84 * _2X) * 0.8f);
-		const int baseButtonH = (int)(66 * _2X * 0.8f);
-		const int baseButtonX = x + panelW / 2 - baseButtonW / 2;
-		const int baseButtonY = y - 264 * _2X;
-		int buttonX = baseButtonX;
-		int buttonY = baseButtonY;
-		int buttonW = baseButtonW;
-		int buttonH = baseButtonH;
-		const float press = GetButtonPressScale(buttonX, buttonY, buttonW, buttonH);
-		if (press != 1.0f) {
-			buttonX -= (int)((float)buttonW * (press - 1.0f) / 2);
-			buttonY += (int)((float)buttonH * (press - 1.0f) / 2);
-			buttonW = (int)((float)buttonW * press);
-			buttonH = (int)((float)buttonH * press);
-		}
-		DrawFrame(buttonX, buttonY, buttonW, buttonH,
-			titleTermsRequired ? FRAME_GREEN : FRAME_GREY);
-		SetFontColor(COLOR_WHITE);
-		CenterTextStr("동의하고 시작", buttonX + buttonW / 2,
-			buttonY - buttonH / 2 + 11 * _2X, 2.0f * press);
-		//눌림 연출로 바뀐 좌표가 아니라 원래 버튼 전체를 터치 영역으로 쓴다.
-		SetRectPoint(baseButtonX, baseButtonY, baseButtonW, baseButtonH,
-			TOUCH_FUNC_TITLE_TERMS_ACCEPT);
+		DrawUiTextBox("선택 항목에 동의하지 않아도 이용할 수 있습니다.", rowX, rowTop - (int)(16 * s),
+			contentW, (int)(64 * s), COLOR_WHITE, UiTextSizeZoom(PixelTextStyle::Small));
+		UiAction::Button link;
+		link.surface = UiAction::Secondary;
+		link.sizeRole = UiAction::StandardSize;
+		link.text = "이용약관 보기";
+		link.command = TOUCH_FUNC_TITLE_TERMS_SERVICE;
+		DrawUiActionButton(rowX, y - panelH + (int)(216 * s), contentW, (int)(48 * s), link);
+		link.text = "개인정보 처리방침 보기";
+		link.command = TOUCH_FUNC_TITLE_TERMS_PRIVACY;
+		DrawUiActionButton(rowX, y - panelH + (int)(160 * s), contentW, (int)(48 * s), link);
+		UiAction::Button accept;
+		accept.sizeRole = UiAction::PrimarySize;
+		accept.text = "동의하고 시작";
+		accept.command = TOUCH_FUNC_TITLE_TERMS_ACCEPT;
+		accept.fill = 0x66B62A;
+		accept.enabled = titleTermsRequired;
+		DrawUiActionButton(rowX, y - panelH + (int)(88 * s), contentW, (int)(64 * s), accept);
 		SetFontColor(COLOR_WHITE);
 	}
 

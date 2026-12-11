@@ -62,6 +62,7 @@ void ChangeTile(int, int, int, int, int);
 // Save & Load
 void SaveGame(void);
 bool GameSaveAllowed(void);
+void GameSetAccountReady(bool ready);
 void LoadRoulette(void);
 void LoadGame(void);
 //서버가 robin을 채운 뒤의 마무리(LoadGame에서 파일 읽기만 뺀 것)

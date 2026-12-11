@@ -1,6 +1,17 @@
 import org.gradle.internal.os.OperatingSystem
 
 apply plugin: 'com.android.application'
+
+// A bitmap may compile with an adaptive-icon reference yet crash before the
+// first Activity on API 23-30. Resolve all resource variants before packaging.
+def launchRepo = rootProject.projectDir.parentFile
+def launchWindowsPython = new File(System.getenv('LOCALAPPDATA') ?: '', 'Python/bin/python.exe')
+def launchPython = project.findProperty('assetPython') ?: (launchWindowsPython.exists() ? launchWindowsPython.absolutePath : 'python3')
+def verifyLaunchDrawables = tasks.register('verifyLaunchDrawables', Exec) {
+    workingDir launchRepo
+    commandLine launchPython, new File(launchRepo, 'tools/store/check_launch_drawables.py').absolutePath
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn verifyLaunchDrawables }
 // The current adapter and receipt verifier are Google Play only. Do not silently
 // label a Play Billing binary as a ONE store submission.
 def distributionStore = project.findProperty('CS_DISTRIBUTION_STORE') ?: 'google'
@@ -47,8 +58,8 @@ android {
 
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
-        versionCode 4
-        versionName "1.0.3"
+        versionCode 5
+        versionName "1.0.4"
 
         externalNativeBuild {
             if (PROP_BUILD_TYPE == 'ndk-build') {

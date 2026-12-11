@@ -1,6 +1,18 @@
 ﻿#include "Core.h"
 #include "Data.h"
 #include "Func.h"
+#include "network/HttpClient.h"
+#include <map>
+#include <chrono>
+#include "ProfilePicturePolicy.h"
+#include "GameLocalization.h"
+
+void DrawUserProfile(const std::string& picture,const std::string& nickname,int x,int top,int size,int nameX,int nameTop,int nameWidth,int nameHeight,float textZoom){
+ SocialProfilePhotoDraw(picture,x,top,size);
+ const std::string name=nickname.empty()?GameLocalization::render("Guest"):nickname;
+ GameLocalization::RawScope raw;
+ DrawUiTextBox(name.c_str(),nameX,nameTop,nameWidth,nameHeight,0xFFFFFF,textZoom);
+}
 
 //소스가 UTF-8로 통일되면서 문자열 리터럴이 이미 UTF-8이다.
 //예전에는 CP949를 UTF-8로 바꿔 Label에 넘겼지만 이제 변환할 것이 없다.
@@ -237,6 +249,7 @@ void EnemyUserProfileDraw(HOUSE* housePtr, int x, int y, float zoom)
 
 void SocialProfileImageDraw(int profileIdx, int x, int y, float size)
 {
+	if(!sprite[PROFILE_IMG])LoadImg(PROFILE_IMG);
 	//profile.png: 1024x1024, 256x256 프로필 4열 x 4행.
 	profileIdx %= 16;
 	if (profileIdx < 0)
@@ -831,3 +844,42 @@ long long GetCurrentTimeMs()
 		system_clock::now().time_since_epoch()
 	).count();
 }
+
+namespace ProfilePhotos {
+struct Entry {cocos2d::Texture2D* texture=nullptr;std::string key;double used=0,retry=0;bool pending=false;};
+static std::map<std::string,Entry> cache;
+static bool pending=false;static unsigned generation=0,serial=0;static long long owner=-1;
+static double now(){return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();}
+static void release(Entry& e){if(e.texture){cocos2d::Director::getInstance()->getTextureCache()->removeTextureForKey(e.key);e.texture->release();e.texture=nullptr;}}
+static void resetOwner(){if(owner==gNetUserId)return;owner=gNetUserId;++generation;pending=false;for(auto& item:cache)release(item.second);cache.clear();}
+}
+void SocialProfilePhotoDraw(const std::string& url,int x,int top,int size){
+ using namespace ProfilePhotos;resetOwner();
+ SocialProfileImageDraw(0,x,top,(float)size);
+ bool qa=false;
+#ifdef GAMEDEBUG
+ if(getenv("CS_PROFILE_PHOTO_REVIEW")&&getenv("CS_SOCIAL_REVIEW")){const char* configured=getenv("CS_SOCIAL_REVIEW_URL");const std::string base=configured?configured:"";qa=base.find("http://127.0.0.1:")==0&&url.find(base+"/qa-avatar")==0;}
+#endif
+ if(!ProfilePicturePolicy::allowed(url)&&!qa)return;
+ auto found=cache.find(url);
+ if(found!=cache.end()&&found->second.texture){
+  found->second.used=now();auto* tex=found->second.texture;const auto d=tex->getContentSizeInPixels();const int edge=(int)std::min(d.width,d.height);
+  DrawMenuBackdropCrop(tex,((int)d.width-edge)/2,((int)d.height-edge)/2,edge,edge,x,top,size,size);return;
+ }
+ if(pending||(found!=cache.end()&&found->second.retry>now()))return;
+ if(found==cache.end()&&cache.size()>=24){auto oldest=cache.end();for(auto i=cache.begin();i!=cache.end();++i)if(!i->second.pending&&(oldest==cache.end()||i->second.used<oldest->second.used))oldest=i;if(oldest==cache.end())return;release(oldest->second);cache.erase(oldest);}
+ auto* request=new(std::nothrow)cocos2d::network::HttpRequest();if(!request)return;
+ auto& entry=cache[url];entry.used=now();entry.pending=true;pending=true;const unsigned gen=generation;
+ request->setUrl(url);request->setRequestType(cocos2d::network::HttpRequest::Type::GET);
+ // Public CDN image request: deliberately no game bearer/session headers.
+ request->setResponseCallback([url,gen](cocos2d::network::HttpClient*,cocos2d::network::HttpResponse* reply){
+  if(gen!=generation)return;pending=false;auto at=cache.find(url);if(at==cache.end())return;auto& e=at->second;e.pending=false;e.retry=now()+300;mustRefresh=true;
+  const auto* bytes=reply?reply->getResponseData():nullptr;
+  if(!reply||reply->getResponseCode()!=200||!bytes||bytes->empty()||bytes->size()>2*1024*1024)return;
+  cocos2d::Image image;if(!image.initWithImageData((const unsigned char*)bytes->data(),bytes->size())||image.getWidth()<1||image.getHeight()<1||image.getWidth()>512||image.getHeight()>512)return;
+  e.key="social-profile-photo-"+std::to_string(++serial);e.texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(&image,e.key);if(e.texture)e.texture->retain();
+ });
+ cocos2d::network::HttpClient::getInstance()->sendImmediate(request);request->release();
+}
+
+int SocialProfilePhotoState(const std::string& url){auto i=ProfilePhotos::cache.find(url);if(i==ProfilePhotos::cache.end())return 0;return i->second.texture?1:i->second.pending?0:-1;}

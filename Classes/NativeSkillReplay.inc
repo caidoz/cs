@@ -63,7 +63,8 @@ void nativeSkillAnchors(){
  const int partyHero=action.caster.type!=hero.type&&action.caster.type>=DIANA&&action.caster.type<=MAXX&&combatHeroAvailable(action.caster.type)?action.caster.type:-1;
  const int direction=siegeActive&&Siege::swapped?-1:1;
  const int home=combatHeroHomeX(layout());
- const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(MergeCombat::HeroRearSpacing*partyHero*s):allyBodyX;
+ const bool partySkill=partyHero>=1&&action.caster.attack>=ATTACK_SKILL&&!action.visual.utility();
+ const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partySkill?MergeCombat::partySkillX(home,enemyBodyX,partyHero,action.time.elapsed,action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(MergeCombat::HeroRearSpacing*partyHero*s):allyBodyX;
  owner.x=attackX/unit;owner.y=nativeSkillObjectFloor;
  owner.motion=action.heroMotion[std::max(0,std::min(nativeSkill.cursor,(int)action.heroMotion.size()-1))];
  InitMotion(&owner);

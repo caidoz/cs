@@ -61,7 +61,10 @@ static bool normalEncounter(){
  const int target=getenv("CS_QA_ENCOUNTERS")?std::max(1,atoi(getenv("CS_QA_ENCOUNTERS"))):1;
  if(lossSeen){if(active){if(!frozenNormalHold(1,"CS_QA_NORMAL_DEFEAT_SECONDS"))return false;tapBox(gameOverChoice(0));cooldown=90;return false;}trace(drawHandle==MD_LOBBY?"PASS defeat returns to lobby through actual button":"FAIL defeat cannot return to lobby");finished=true;return true;}
  if(!entered){
-  if(CastleConstructionPresentationActive())return false;
+  if(CastleConstructionPresentationActive()){
+   if(CastleCompletionScene::age>=19&&tap(1900000300))trace("OBS normal play acknowledged actual elapsed construction through Core input");
+   return false;
+  }
   if(!active){if(resumePromptOpen)tapBox(resumeChoiceBox(getenv("CS_QA_HERO_OPENING")?0:1));else if(entryChoiceOpen)tapBox(entryChoiceBox(1));else tapBox(lobbyStart(layout()));cooldown=30;return false;}
   entered=true;observedWave=run.wave;began=std::chrono::steady_clock::now();initialGold=robin.gold;initialEnergy=robin.heart;
   char line[240];std::snprintf(line,sizeof(line),"OBS normal start castle=%d wave=%d hero_hp=%lld enemy_hp=%lld weapon=%d/%d gold=%lld energy=%lld",run.stage,run.wave,run.lives,run.enemyHp,ao[PLAYER].equip[EQUIP_WEAPON].type,ao[PLAYER].equip[EQUIP_WEAPON].detail,initialGold,initialEnergy);trace(line);trace(("OBS initial run "+run.encode()).c_str());capture("qa-normal-start");return false;
@@ -371,6 +374,15 @@ bool RailStoryNativeReview(const char* directory){
   ok=ok&&robin.railStory==RailStoryModel::Complete&&robin.railStoryGear==id&&robin.railStoryRoomLevel==target;
   RailStoryUpdate();ok=ok&&robin.railStory==RailStoryModel::Complete;
   trace(ok?"PASS real equip room upgrade free chest and story persistence":"FAIL story completion state");
+  bool recruited=true;for(int crew:{CREW_UNCLE,CREW_GRANDFA,CREW_ADELKNIGHT}){
+   bool owned=false;for(int i=0;i<GetMaxInven();++i){const auto& item=robin.inven[i];if(item.type==ITEM_CREW&&item.detail==crew&&item.count>0&&item.lv>0)owned=true;}
+   recruited=recruited&&owned;
+  }
+  trace(recruited?"PASS first victory recruits attack hero-skill and defense companions":"FAIL starter role recruitment");
+  trace(detailCrewStats(CREW_GRANDFA,1,20,ROBIN).heroSkill&&MergeTrees::Star(CREW_GRANDFA)==1?"PASS starter hero caller uses actual one-star native skill":"FAIL starter hero caller metadata");
+  const auto assets=QAAccountSnapshot();std::vector<RewardPopup::Entry> repeated;
+  const bool once=RailStoryGrantSupplies(repeated)&&repeated.empty()&&QAAccountSnapshot()==assets;
+  trace(once?"PASS completed starter receipt cannot recruit twice":"FAIL repeated starter grant");
   const Box siege=lobbyPvp(layout()),boss=BossRaidScene::lobbyBox();trace(boss.x==siege.x&&boss.y<siege.y-siege.h?"PASS boss badge below siege with aligned hitbox":"FAIL boss badge layout");
   completionChecked=true;}
   if(getenv("CS_QA_NORMAL_ENCOUNTER")&&!normalEncounter())return true;

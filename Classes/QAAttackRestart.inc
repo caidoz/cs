@@ -38,12 +38,14 @@ static bool spinOverlapRestartTour(){
    }
    trace("FAIL actual overlap has no draggable visible card");return true;
   }
-  if(++age<180&&run.monsterActionTurn<=turnBefore)return false;
+  // Native crew arrivals can outlast a fixed number of QA update frames.
+  // Compare actual completed paid turns, never a still-pending counter.
+  if(run.monsterActionTurn<=turnBefore||pendingPass)return false;
+  if(run.monsterActionTurn!=turnBefore+1){trace("FAIL paid spin counter must complete exactly once");return true;}
   if(phase==4){
    if(run.monsterActionTurn!=turnBefore+1){trace("FAIL paid preparation spin did not counter once");return true;}
    phase=1;age=0;return false;
   }
-  if(run.monsterActionTurn<=turnBefore)trace("OBS resumed overlap resolution omitted its paid spin counter");
   if(lastEnergy){
    if(!run.lost||run.battleEnergy!=0||run.monsterActionTurn!=turnBefore+1){trace("FAIL final paid spin must counter once then lose on empty supply");return true;}
    trace("PASS last paid spin counters exactly once before empty-supply defeat");
@@ -74,8 +76,8 @@ static bool spinRestartTour(){
   suspendCheckpoint();trace(("OBS interrupted attack "+run.encode()).c_str());capture("qa-spin-interrupted");return true;
  }
  const bool idle=!entering()&&!introActive()&&!run.attacking&&!animation&&!spinFlying()&&!deckArriving()&&!automaticMerge.active();
- if(idle&&((run.monsterActionTurn>turnBefore&&run.tray.empty())||age>=240)){
-  if(run.monsterActionTurn<=turnBefore)trace("OBS cold spin did not finish its paid turn before bounded native wait");
+ if(idle&&run.monsterActionTurn>turnBefore&&run.tray.empty()&&!pendingPass){
+  if(run.monsterActionTurn!=turnBefore+1){trace("FAIL paid spin counter must complete exactly once");return true;}
   tapBox(layout().exit);suspendCheckpoint();trace(("OBS settled attack "+run.encode()).c_str());
   trace(quitPromptOpen?"PASS actual spin restart boundary paused through Core":"FAIL settled spin pause");capture("qa-spin-settled");return true;
  }

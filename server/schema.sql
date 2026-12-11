@@ -712,16 +712,18 @@ CREATE TABLE IF NOT EXISTS social_auth_flow (
  error_code VARCHAR(32) NOT NULL DEFAULT '',
  expires_at BIGINT NOT NULL,
  profile_name VARCHAR(100) NOT NULL DEFAULT '',
+ profile_picture VARCHAR(2048) NOT NULL DEFAULT '',
  KEY idx_social_expiry(expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT IGNORE INTO schema_version(version) VALUES(10);
 INSERT IGNORE INTO schema_version(version) VALUES(11);
 -- 소셜 프로필의 표시 이름(012). 서버만 쓰는 표라 유저 덤프에 넣지 않는다.
--- 이메일·사진 주소는 저장하지 않는다.
+-- 표시 이름과 검증된 사진 URL(020)을 저장한다. 이메일은 저장하지 않는다.
 CREATE TABLE IF NOT EXISTS account_profile (
  user_id BIGINT UNSIGNED NOT NULL,
  provider TINYINT UNSIGNED NOT NULL,
  display_name VARCHAR(100) NOT NULL DEFAULT '',
+ picture_url VARCHAR(2048) NOT NULL DEFAULT '',
  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
  PRIMARY KEY(user_id,provider),
  CONSTRAINT fk_profile_account FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
@@ -798,3 +800,63 @@ CREATE TABLE IF NOT EXISTS player_report (
  FOREIGN KEY(target_id) REFERENCES account(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT IGNORE INTO schema_version(version) VALUES(17);
+
+-- Social relationships are server-owned and never accepted from a save dump.
+CREATE TABLE IF NOT EXISTS social_friend (
+ a BIGINT UNSIGNED NOT NULL, b BIGINT UNSIGNED NOT NULL,
+ requested_by BIGINT UNSIGNED NOT NULL, accepted TINYINT NOT NULL DEFAULT 0,
+ created_at BIGINT NOT NULL, PRIMARY KEY(a,b), KEY friend_b(b,accepted),
+ FOREIGN KEY(a) REFERENCES account(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(b) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS social_guild (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(64) NOT NULL, name_key VARBINARY(192) NOT NULL UNIQUE,
+ leader_id BIGINT UNSIGNED NULL, created_at BIGINT NOT NULL,
+ FOREIGN KEY(leader_id) REFERENCES account(user_id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS social_guild_member (
+ user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY, guild_id BIGINT UNSIGNED NOT NULL,
+ joined_at BIGINT NOT NULL, KEY guild_roster(guild_id,joined_at,user_id),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(guild_id) REFERENCES social_guild(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS social_help_request (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL, guild_id BIGINT UNSIGNED NOT NULL,
+ created_at BIGINT NOT NULL, expires_at BIGINT NOT NULL,
+ KEY help_user(user_id,created_at), KEY help_guild(guild_id,expires_at),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(guild_id) REFERENCES social_guild(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS social_gift (
+ id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+ receipt VARCHAR(96) CHARACTER SET ascii NOT NULL UNIQUE,
+ sender BIGINT UNSIGNED NOT NULL, receiver BIGINT UNSIGNED NOT NULL,
+ request_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ gold INT UNSIGNED NOT NULL, energy INT UNSIGNED NOT NULL,
+ created_at BIGINT NOT NULL, expires_at BIGINT NOT NULL, claimed_at BIGINT NOT NULL DEFAULT 0,
+ KEY gift_inbox(receiver,claimed_at,id), KEY gift_request(request_id),
+ FOREIGN KEY(sender) REFERENCES account(user_id) ON DELETE CASCADE,
+ FOREIGN KEY(receiver) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS social_daily (
+ user_id BIGINT UNSIGNED NOT NULL, day INT NOT NULL,
+ sent INT NOT NULL DEFAULT 0, received INT NOT NULL DEFAULT 0,
+ requests_sent INT NOT NULL DEFAULT 0, PRIMARY KEY(user_id,day),
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO schema_version(version) VALUES(18);
+
+-- Account-owned request cooldown survives guild deletion.
+CREATE TABLE IF NOT EXISTS social_help_clock (
+ user_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+ last_at BIGINT NOT NULL DEFAULT 0,
+ FOREIGN KEY(user_id) REFERENCES account(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT INTO social_help_clock(user_id,last_at)
+ SELECT user_id,MAX(created_at) FROM social_help_request GROUP BY user_id
+ ON DUPLICATE KEY UPDATE last_at=GREATEST(social_help_clock.last_at,VALUES(last_at));
+INSERT IGNORE INTO schema_version(version) VALUES(19);
+
+INSERT IGNORE INTO schema_version(version) VALUES(20);

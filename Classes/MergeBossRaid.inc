@@ -1,4 +1,4 @@
-// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
+﻿// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
 // Included inside Func_MergeRoulette.cpp's private presentation namespace.
 //
 //로비 오른쪽의 우주 회오리·보스 배지로 들어간다. 성은 실내가 열린 채 서고, 보유 동료는 방에 멈춰 서서 저마다의
@@ -251,6 +251,11 @@ void start(bool resume=false){
         const unsigned seed=review?12345u:(unsigned)std::time(nullptr)^(unsigned)(ticks*2654435761u);
         int heroMask=1;for(int h=1;h<3;++h)if(IsGetHero(h))heroMask|=1<<h;
         shop.begin(state,pool,(int)seats.size(),seed,heroMask);
+        // Snapshot the same owned turret/room quote used by normal combat.
+        const long long gunBase=stats.weapon*100/(100+CastleTeamBonus(0));
+        const int gunLevel=std::max(0,std::min(5,CastleVisualPartLevel(castle,3)));
+        const int room=CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage);
+        state.cannonDamage=std::max(1LL,gunBase*CastleMenuModel::CannonTurnPercent(castle,gunLevel)/100*(100+room)/100);
         for(int h=0;h<(int)state.party.size();++h)state.party[h].home=state.party[h].x=-96*h*s/std::max(1.f,lane);
     }
     syncMembers();
@@ -263,7 +268,7 @@ void start(bool resume=false){
     }
     setupHeroes();
     bossLook=battleLook(kRegionRoster[region].boss[2],true);
-    bugLook=bossLook;bugLook.zoom=actorZoom()*.75f;bugLook.bug=true;
+    bugLook=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook:battleLook(ENEMY_CASTLE_BOSS3,false);bugLook.zoom=actorZoom()*.75f;bugLook.bug=true;
     state.summonerNpc=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook.npc:-1;
     for(int i=0;i<4;++i)minionLook[i]=battleLook(raidMinionType(region,i),false);
     if(raidBossStands(bossLook.npc))state.holdBoss();
@@ -453,6 +458,7 @@ void handle(const BossRaid::Event& ev){
         if(x>0)dropCoins(std::min(x,DX-20*s),y,shop.value(ev),ev.source<0&&ev.source!=BossRaid::CannonSource?2:1);
         if(soundClock<=0){PlayMusic(M_SWORDHIT);soundClock=9;}
         break;}
+    case BossRaid::Restored:{damageNumber(ev.amount,DX*.25f,ground+60*s,0x8EF4B6);break;}
     case BossRaid::Death:{
         const auto seen=enemySeen.find(ev.target);
         const auto fx=enemyFx.find(ev.target);
@@ -672,6 +678,7 @@ void drawShots(){
     const float s=scale();
     if(!sprite[CREWBULLET_IMG])LoadImg(CREWBULLET_IMG);
     for(const auto& shot:state.shots){
+        if(shot.source==BossRaid::PeriodicSource)continue;
         if(shot.source==BossRaid::HeartSource){
             float tx=0,ty=0;castlePoint(tx,ty);
             const float t=std::max(0.f,std::min(1.f,shot.age/shot.flight));
@@ -726,6 +733,10 @@ void drawBars(){
     //큰 성은 제목과 보스 막대 뒤까지 올라온다. 글자가 읽히도록 어둡게 깐다.
     {const int saved=m_lgrpAlpha;SetAlpha(22);mergeRect(0,DY,DX,(int)(116*s),0x0A0F16);SetAlpha(saved);}
     boxLabel(title,(DX-(int)(60*s))/2,DY-(int)(14*s),DX-(int)(110*s),angry?0xFF8A72:0xFFE9B3);
+    if(state.waveRegion>=0){const auto& b=BattleStrategy::boss(state.strategyKind());char cue[160];
+        std::snprintf(cue,sizeof(cue),u8"%s · %s",b.name,(ticks/180)%2?BattleStrategy::raidHint(state.strategyKind()):u8"공병: 대포 강화 · 치유: 생존 · 연타: 광역");
+        label(cue,DX/2,DY-(int)(112*s),.55f,0xFFF3D9);
+    }
     portraitStat({(int)(30*s),DY-(int)(62*s),DX-(int)(54*s),(int)(48*s)},2,bossHp,boss?bossMax:keptMax,true);
     const Box out=exitBox();
     DrawUiButton(out.x,out.y,out.w,out.h,"II",0);

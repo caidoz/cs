@@ -1,4 +1,4 @@
-// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
+﻿// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
 void portraitShortAmount(char* out,size_t size,long long value){
  if(value<1000){std::snprintf(out,size,"%lld",value);return;}
  static const char units[4]={'K','M','B','T'};double n=value/1000.;int unit=0;
@@ -99,7 +99,7 @@ void drawPortraitEnemyHealth(const Layout& l){
  const float s=l.scale;const Box right={DX/2+(int)(8*s),l.arenaBottom,DX/2-(int)(32*s),l.plateH};
  if(siegeActive){
   const auto& foe=Siege::swapped?run:Siege::foe;const auto& power=Siege::swapped?stats:Siege::foeStats;
-  portraitStatTrio(right,foe.preview(power),Siege::swapped?Siege::guardOf(run,stats):run.enemyGuard,Siege::heroHp(false),Siege::heroMax,true);
+  portraitStatTrio(right,foe.preview(power),Siege::swapped?Siege::guardOf(run,stats):run.enemyGuard,Siege::heroHp(false),Siege::foeHeroMax,true);
  }else portraitStat(right,2,std::max(0LL,(long long)run.enemyHp),run.enemyMax,true);
 }
 void drawPortraitEnergy(const Layout& l){
@@ -137,6 +137,10 @@ void drawPortraitLobby(const Layout& l){
  UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"공성전";siege.textZoom=.65f;siege.iconSize=64;
  siege.primary.paint=[](int x,int top,int n,int){const int alpha=m_lgrpAlpha,p=std::max(1,n/32);SetAlpha(alpha*22/32);for(int k=0;k<10;++k){const float a=k*.6283185f+ticks*.018f;const int r=(int)(n*.46f);MemRect(x+n/2+(int)(std::cos(a)*r)-p,top-n/2+(int)(std::sin(a)*r)+p,2*p,2*p,k%3?0x58B7D9:0xC6F4FF);}SetAlpha(alpha);const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
  DrawUiActionButton(pvp.x,pvp.y,pvp.w,pvp.h,siege);
+ const Box social=lobbySocial(l);UiAction::Button friends;friends.content=UiAction::IconText;friends.surface=UiAction::Shortcut;friends.text=u8"소셜";friends.iconSize=64;friends.textZoom=.65f;
+ friends.primary.paint=[](int x,int top,int n,int){auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage("res/social-friends.png");if(texture){const auto d=texture->getContentSizeInPixels();DrawMenuBackdropCrop(texture,0,0,(int)d.width,(int)d.height,x,top,n,n);}};
+ DrawUiActionButton(social.x,social.y,social.w,social.h,friends);
+ if(SocialHub::unread()){const int p=std::max(2,(int)(6*s));MemRect(social.x+social.w-p*2,social.y,p*2,p*2,0xED6250);}
  if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}
  uiSceneMotionY=0;
  // MergeRouletteTouch owns the PVP hit box.
@@ -145,16 +149,9 @@ void drawPortraitLobby(const Layout& l){
 void drawPortraitTopbar(){
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
  portraitSkin(4,{(int)(12*s),top,(int)(496*s),h});
- // No social-photo payload is supplied by the current guest login adapter.
- MemRect((int)(20*s),top-(int)(6*s),(int)(44*s),(int)(44*s),0x293A48);
- UiAction::Icon profile;profile.paint=[](int x,int y,int n,int){
-  const int c=baseColor?baseColor:0xD5DEE3;
-  MemRect(x+n*3/8,y-n/8,n/4,n/4,c);MemRect(x+n*5/16,y-n*3/16,n*3/8,n/8,c);
-  MemRect(x+n/4,y-n*9/16,n/2,n/4,c);MemRect(x+n*3/16,y-n*11/16,n*5/8,n/8,c);
- };
- DrawUiOutlinedIcon(profile,(int)(20*s),top-(int)(6*s),(int)(44*s));
+ DrawUserProfile(SocialAuth::profilePicture,robin.nickname,(int)(20*s),top-(int)(6*s),(int)(44*s),(int)(70*s),top,(int)(104*s),(int)(30*s),UiTextSizeZoom(PixelTextStyle::Small));
  char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);
- DrawUiOutlinedText(n,(int)(70*s),top,(int)(70*s),h,22);
+ DrawUiOutlinedText(n,(int)(70*s),top-(int)(30*s),(int)(104*s),(int)(24*s),22);
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
  settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
  DrawUiActionButton((int)(572*s),top,(int)(56*s),h,settings);

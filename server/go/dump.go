@@ -64,6 +64,9 @@ var TableOrder = []string{
 
 // 서버가 저 혼자 쓰는 표. 유저 덤프에 넣지 않는다.
 var serverOnlyTables = map[string]bool{
+	"social_friend": true, "social_guild": true, "social_guild_member": true,
+	"social_help_request": true, "social_gift": true, "social_daily": true,
+	"social_help_clock":   true,
 	"player_block":        true,
 	"player_report":       true,
 	"async_siege_defense": true,

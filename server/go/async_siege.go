@@ -65,6 +65,7 @@ type asyncProfile struct {
 type asyncOpponent struct {
 	ID       int64           `json:"id"`
 	Name     string          `json:"name"`
+	Picture  string          `json:"picture,omitempty"`
 	Version  int             `json:"version"`
 	Castle   int             `json:"castle"`
 	Grid     int             `json:"grid"`
@@ -608,6 +609,9 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 			fail(err)
 			return
 		}
+		identity := []socialPerson{{ID: opponent.ID}}
+		s.store.socialPictures(r.Context(), identity)
+		opponent.Picture = identity[0].Picture
 		opponent.Snapshot = json.RawMessage(raw)
 		jsonReply(w, 200, map[string]interface{}{"battle": id, "opponent": opponent, "ranked": false, "result_authority": "client-reported"})
 

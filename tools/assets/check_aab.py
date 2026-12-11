@@ -1,6 +1,7 @@
 """Verify that an AAB contains exactly the approved runtime asset files."""
 import argparse
 import json
+import hashlib
 import zipfile
 import sys
 from collections import defaultdict
@@ -19,6 +20,9 @@ with zipfile.ZipFile(args.aab) as archive:
     actual = {i.filename[len(prefix):] for i in archive.infolist()
               if i.filename.startswith(prefix) and not i.is_dir()}
     assert actual == expected, {'missing': sorted(expected-actual)[:20], 'extra': sorted(actual-expected)[:20]}
+    for asset in catalog['assets']:
+        expected_digest = hashlib.sha256((root / asset['source']).read_bytes()).digest()
+        assert hashlib.sha256(archive.read(prefix + asset['target'])).digest() == expected_digest, f'Stale approved asset bytes: {asset["target"]}'
     manifest = archive.read(prefix + 'manifest.tsv').decode('utf-8').splitlines()
     assert manifest == (root/'Resources/manifest.tsv').read_text(encoding='utf-8').splitlines(), 'Bundled updater manifest differs from staged resources'
     manifest_entries = 0

@@ -37,5 +37,5 @@ def rows():
     energy=['에너지','Energy','エネルギー','能量','能量','Energía','Energia','Énergie','Energie','พลังงาน','Energi','Năng lượng']
     for source,suffix in [('에너지 %d',' %d'),('현재 에너지 %lld / %d',' %lld / %d')]:result[source]=[source]+[x+suffix for x in energy[1:]]
     # Diagnostics are not product UI; retain their printf signature in all locales.
-    for source,english in [('Iap(가짜): 소비 처리 order=%s ok=%d','IAP test consume order=%s ok=%d'),('Iap: Play 결제를 못 열었다 (%s). 상품 정보를 아직 못 받았거나 이미 결제 중이다','IAP: Cannot open Play purchase (%s): product unavailable or purchase busy')]:result[source]=[source]+[english]*11
+    for source,english in [('Iap(가짜): 소비 처리 order=%s ok=%d','IAP(test): consume order=%s ok=%d'),('Iap: Play 결제를 못 열었다 (%s). 상품 정보를 아직 못 받았거나 이미 결제 중이다','IAP: Cannot open Play purchase (%s): product unavailable or purchase busy')]:result[source]=[source]+[english]*11
     return result

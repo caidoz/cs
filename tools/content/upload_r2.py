@@ -33,6 +33,7 @@ VERSIONFILE = 'version.txt'
 
 CACHE_FOREVER = 'public, max-age=31536000, immutable'
 CACHE_SHORT = 'public, max-age=60'
+PUBLIC_WEB_FILES = ('index.html', 'terms.html', 'privacy.html', 'rates.html', 'account-deletion.html')
 
 TYPES = {
     '.png': 'image/png',
@@ -239,6 +240,8 @@ def main():
         keep = set(k for k, _l, _d in items)
         keep.add(MANIFEST)
         keep.add(VERSIONFILE)
+        keep.add('terms.tsv')
+        keep.update(PUBLIC_WEB_FILES)
 
         junk = [k for k in have if k not in keep]
 
@@ -277,7 +280,7 @@ def main():
     #
     #짧게 캐시한다. 약관은 고치는 일이 드물지만, 고쳤는데 엣지가 옛것을
     #들고 있으면 동의를 받아놓고 다른 글을 보여주는 꼴이 된다.
-    for name in ('terms.html', 'privacy.html', 'rates.html'):
+    for name in PUBLIC_WEB_FILES:
         path = os.path.join(ROOT, 'server', 'web', name)
 
         if not os.path.isfile(path):

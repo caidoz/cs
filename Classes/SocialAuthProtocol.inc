@@ -1,8 +1,8 @@
-namespace SocialAuth {
+﻿namespace SocialAuth {
 std::string message;
 bool session=false,linkView=false;
 bool linkedGoogle=false,linkedApple=false;
-std::string profileName,profileProvider;
+std::string profileName,profileProvider,profilePicture;
 static bool google=false,apple=false,fetching=false,inProgress=false,linking=false,reauth=false;
 static bool accountBusy=false;
 bool accountDeleteView=false,accountDeleteKnown=false;
@@ -59,7 +59,7 @@ void request(int kind){ // 0 capability, 1 start, 2 poll/finish
  req->setResponseCallback([kind,own](network::HttpClient*,network::HttpResponse* res){
   if(own!=generation)return;fetching=false;const int code=res?(int)res->getResponseCode():0;std::string raw;if(res&&res->getResponseData())raw.assign(res->getResponseData()->begin(),res->getResponseData()->end());rapidjson::Document d;d.Parse<0>(raw.c_str());const bool object=!d.HasParseError()&&d.IsObject();
   if(code==503)Mailbox::acceptStatus(raw);
-  if(kind==0){if(code==200&&object&&d.HasMember("providers")&&d["providers"].IsArray()){google=apple=false;for(const auto& p:d["providers"].GetArray())if(p.IsString()){google|=std::string(p.GetString())=="google";apple|=std::string(p.GetString())=="apple";}}else nextProviders=clock()+5;if(code==200&&object&&d.HasMember("linked")&&d["linked"].IsArray()){linkedGoogle=linkedApple=false;for(const auto& p:d["linked"].GetArray())if(p.IsString()){linkedGoogle|=std::string(p.GetString())=="google";linkedApple|=std::string(p.GetString())=="apple";}}if(code==200&&object){profileName.clear();profileProvider.clear();if(d.HasMember("profile")&&d["profile"].IsObject()){profileName=field(d["profile"],"name");profileProvider=field(d["profile"],"provider");}}return;}
+  if(kind==0){if(code==200&&object&&d.HasMember("providers")&&d["providers"].IsArray()){google=apple=false;for(const auto& p:d["providers"].GetArray())if(p.IsString()){google|=std::string(p.GetString())=="google";apple|=std::string(p.GetString())=="apple";}}else nextProviders=clock()+5;if(code==200&&object&&d.HasMember("linked")&&d["linked"].IsArray()){linkedGoogle=linkedApple=false;for(const auto& p:d["linked"].GetArray())if(p.IsString()){linkedGoogle|=std::string(p.GetString())=="google";linkedApple|=std::string(p.GetString())=="apple";}}if(code==200&&object){mustRefresh=true;profileName.clear();profileProvider.clear();profilePicture.clear();if(d.HasMember("profile")&&d["profile"].IsObject()){profileName=field(d["profile"],"name");profileProvider=field(d["profile"],"provider");profilePicture=field(d["profile"],"picture");}}return;}
   if(code!=200||!object){if(code==409&&object&&field(d,"error")=="link_taken")failed(u8"이미 다른 게임 계정에 연결된 소셜 계정입니다. 진행 상황은 유지됩니다.");else if(code==410)failed(u8"인증 시간이 만료되었습니다. 다시 시도해 주세요.");else if(kind==2&&code==0&&clock()<expires){message=u8"인증 결과를 다시 확인하고 있습니다.";nextPoll=clock()+3;}else failed(u8"인증 서버에 연결하지 못했습니다. 다시 시도해 주세요.");return;}
   if(kind==1){flow=field(d,"flow");secret=field(d,"poll_secret");const auto browser=field(d,"url");bool validURL=browser.find("https://accounts.google.com/")==0||browser.find("https://appleid.apple.com/")==0;
 #ifdef GAMEDEBUG
@@ -78,8 +78,8 @@ void request(int kind){ // 0 capability, 1 start, 2 poll/finish
   if(user<=0||token.empty()||((linking||reauth)&&user!=expectedUser)){failed(u8"현재 게임 계정과 다른 계정입니다. 기존 계정으로 인증해 주세요.");return;}
   sToken=token;sLocalLogin=false;sNeedRelogin=false;sSaveWait=0;inProgress=false;++loopGeneration;flow.clear();secret.clear();ticket.clear();
   if(linking){if(selectedProvider==LOGIN_GOOGLE)linkedGoogle=true;else linkedApple=true;nextProviders=-1;message=u8"계정 연결이 완료되었습니다.\n현재 진행 상황이 보존됩니다.";return;}
-  if(reauth){message=u8"다시 로그인했습니다.";linkView=false;return;}
-  session=true;linkedGoogle=linkedApple=false;nextProviders=-1;message.clear();gNetUserId=user;gNetRevision=revision;sLoginChoiceWaiting=false;sBootResult=NETRESULT_NONE;sBootStep=NETBOOT_LOAD;sDirty=false;sNeedReload=false;NetRequest(NETREQ_LOAD);
+  if(reauth){nextProviders=-1;message=u8"다시 로그인했습니다.";linkView=false;return;}
+  GameSetAccountReady(false);session=true;profileName.clear();profileProvider.clear();profilePicture.clear();linkedGoogle=linkedApple=false;nextProviders=-1;message.clear();gNetUserId=user;gNetRevision=revision;sLoginChoiceWaiting=false;sBootResult=NETRESULT_NONE;sBootStep=NETBOOT_LOAD;sDirty=false;sNeedReload=false;NetRequest(NETREQ_LOAD);
   ServerWriteFile("login-resume.dat",selectedProvider==LOGIN_GOOGLE?"social-google":"social-apple");rememberedGuestLogin=0;
  });network::HttpClient::getInstance()->send(req);req->release();
 }

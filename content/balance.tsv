@@ -1,4 +1,11 @@
 name	value	note
+SIEGE_HERO_HEALTH_PCT	100	PVP 영웅 체력: 자기 실제 장비 체력의 100%. 상대 공격/뽑기로 역산하지 않음
+SIEGE_CASTLE_HEALTH_BASE	80	PVP 성 기본 내구도. 성 단계별 고유 성장
+SIEGE_CASTLE_HEALTH_GROWTH_PCT	116	PVP 성 단계당 기본 내구도 성장률
+SIEGE_CASTLE_GEAR_HEALTH_PCT	25	PVP 성 내구도에 자기 체력 장비의 25% 반영
+SIEGE_PROTECTION_PCT	35	PVP 착용/배치 방어구 보호막 효율. 상한 없이 장비 성장 반영
+SIEGE_CANNON_ENTRY_PCT	225	PVP 초기 포탑 무기 계수. 원본 포탑/시설 강화 배율은 유지
+SIEGE_CANNON_STAGE_PCT	1	PVP 포탑 기본 계수의 성 단계별 성장. 장비/시설 배율과 합성되며 상대 체력과 독립
 MERGE_STARTER_CANNON_PCT	350	초기 투석기 무기 계수(%). 검 한 장 300%보다 강하고 검 두 장·합성보다 약한 초반 포격 선택지
 EQUIPMENT_SALE_BASE_GOLD	5	장비 별1 판매 골드. 구 상점 평가액과 분리
 EQUIPMENT_SALE_STAR_FACTOR	3	별 하나 상승 시 판매 단가 배수. 상자 환금 반복 수익 방지
@@ -35,3 +42,14 @@ CASTLE_ROOM_CREW_RANKS	2	앞줄 뒷줄 몇 줄까지
 STAGE_LOADOUT_HEADROOM	10	출정 준비 위로 성을 더 띄우는 몫(_2X 배)
 PVP_GRID_CREW_MAX	3	가방에 올릴 수 있는 동료 수
 CASTLE_STARTER_MATERIAL_PCT	40	시작 성의 방/포탑 자재 계수(%). 3~4시간 초반 성장용이며 골드·공사 시간·이후 성 비용은 유지
+
+STRAT_CANNON_STAR_PCT	8	공병 별당 포격 증가율
+STRAT_CANNON_CAP_PCT	50	가장 강한 공병 하나의 최대 포격 증가율
+STRAT_HEAL_CAP_PCT	12	일반 전투 행동당 치유 합산 상한
+STRAT_SHIELD_CAP_PCT	18	일반 전투 지원 방어막 회복 합산 상한
+STRAT_UTILITY_HIT_PCT	55	치유 방어 공병 동료 직접 공격 비율
+STRAT_SPLASH_PCT	55	일반 전투 광역의 증원별 추가 피해 비율
+STRAT_RAID_AREA_PCT	65	레이드 광역의 대상별 피해 비율
+STRAT_RAID_HEAL_RATE_PCT	.5	레이드 치유 동료 전체 초당 최대 체력 회복률
+STRAT_RAID_GUARD_CAP_PCT	20	레이드 방어 동료 피해 감소 상한
+STRAT_RAID_CHILL_CAP_PCT	15	레이드 빙결 동료 피해 감소 상한

@@ -31,6 +31,22 @@ int main(int argc,char**) {
             if(mask==7)for(const auto& b:r.board)assert(b.family==Sword);
             for(size_t i=1;i<weapons.size();++i)assert(!r.mergeable(r.board[0],r.board[i]));
             Run restored;restored.roster=&roster;assert(restored.decode(r.encode())&&restored.encode()==r.encode());
+            // Three opening hero weapons must not replace the selected crew
+            // lineages used by future paid draws. Keep both gear and eligible
+            // companions from the configured fixture roster available after
+            // every supported opening hero mask.
+            Run future=r;
+            assert(std::any_of(future.families,future.families+3,[](int f){return f<Roles;}));
+            assert(future.spin()&&future.tray.size()==3);
+            bool drewGear=false,drewCrew=false;
+            for(const auto& b:future.tray){
+                drewGear=drewGear||b.family>=Roles;drewCrew=drewCrew||b.family<Roles;
+                if(b.family<Roles){
+                    assert(b.crew>=0&&b.crew<64&&MergeTrees::Role(b.crew)==b.family);
+                    assert(std::find(future.families,future.families+3,b.family)!=future.families+3);
+                }
+            }
+            assert(drewGear&&drewCrew);
             Stats st;st.weapon=20;st.partyAttack[0]=30;st.partyAttack[1]=40;
             const auto expected=r.preview(st);assert(r.attack(st));
             long long sum=0;for(const auto& shot:r.shots)sum+=shot.damage;assert(sum==expected);
@@ -38,6 +54,7 @@ int main(int argc,char**) {
             assert(restored.decode(r.encode())&&restored.encode()==r.encode());
         }
         std::cout<<"PASS 1/2/3 hero opening: exactly three results, distinct weapons plus random remainder, save/replay and no duplicate support attack\n";
+        std::cout<<"PASS 400 hero-mask/seed fixtures retain configured crew lineages and mixed future gear/crew draws\n";
     }
     {
         Run r;r.choosing=false;r.drafted=true;r.stage=1;r.wave=0;

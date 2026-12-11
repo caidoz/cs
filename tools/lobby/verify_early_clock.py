@@ -9,6 +9,7 @@ p.add_argument('--idle',action='store_true')
 p.add_argument('--cold-probe',action='store_true',help='Stop after observing the genuine saved initial time on a new native boot')
 p.add_argument('--height',type=int,default=850)
 p.add_argument('--timeout',type=int,default=15500)
+p.add_argument('--output',type=Path,default=Path('output/qa-autonomous-5h-20261207'))
 a=p.parse_args();root=Path(__file__).resolve().parents[2];source=a.source.resolve()
 import sys,re
 sys.path.insert(0,str(root/'server/tools'))
@@ -23,7 +24,8 @@ assert set(clock_bytes)==set(range(20)),'Source lacks a complete naturally earne
 saved_seconds=int.from_bytes(bytes(clock_bytes[i] for i in range(4,8)),'little')
 assert source.is_relative_to(root/'output') and (source/'serverdb.dat').is_file()
 digest=hashlib.sha256((source/'serverdb.dat').read_bytes()).hexdigest()
-out=root/'output/qa-autonomous-5h-20261207'/('clock-idle' if a.idle else 'clock-four-hours')/str(time.time_ns())
+base=(root/a.output).resolve();assert base.is_relative_to(root/'output')
+out=base/('clock-idle' if a.idle else 'clock-four-hours')/str(time.time_ns())
 account=out/'account';shutil.copytree(source,account)
 (out/'source.json').write_text(json.dumps(dict(path=str(source),sha256=digest),indent=2))
 env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}

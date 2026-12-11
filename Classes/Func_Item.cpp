@@ -12,6 +12,7 @@
 #include "Data/MergeTreeData.h"
 #include "NativeGearIcons.h"
 #include "NativeSkillObjects.h"
+#include "BoundedUtf8.h"
 #include <deque>
 #include <memory>
 #include <fstream>
@@ -685,20 +686,20 @@ void MakeItem(ITEM* it, int type, int lv, int grade, int detail, int set)
 				if (name_idx1 >= 0) {
 					memset(pr, 0, 100);
 					t = TEXT_OPTION_PREFIX + it->option[name_idx1][0] * 3 + optionGrade[name_idx1];
-					sprintf(pr, "%s", TEXTPTR(t));
+					BoundedUtf8::format(pr, "%s", TEXTPTR(t));
 				}
 
 				if (name_idx2 >= 0) {
 					memset(su, 0, 100);
 					t = TEXT_OPTION_PREFIX + it->option[name_idx2][0] * 3 + optionGrade[name_idx2];
-					sprintf(su, "%s", TEXTPTR(t));
+					BoundedUtf8::format(su, "%s", TEXTPTR(t));
 				}
 			}
 			else if (grade == GRADE_SET) {
 				memset(pr, 0, 100);
 				name_idx1 = TEXT_SETNAME_START + (it->set % 100);
-				//sprintf(pr, "|q%s:", TEXTPTR(name_idx1));
-				sprintf(pr, "|r%s:", TEXTPTR(name_idx1));
+				//BoundedUtf8::format(pr, "|q%s:", TEXTPTR(name_idx1));
+				BoundedUtf8::format(pr, "|r%s:", TEXTPTR(name_idx1));
 
 				if (caveMap == 0) {
 					it->option[prefix + suffix][0] = SUFFIX_REQUIRE;
@@ -761,7 +762,7 @@ void MakeItem(ITEM* it, int type, int lv, int grade, int detail, int set)
 		//레시피류
 		memset(pr, 0, 100);
 		name_idx1 = TEXT_ITEMNAME_START + GetItemName(it->detail >> 3, it->detail & 0x07, it->grade + 1);
-		sprintf(pr, "%s", TEXTPTR(name_idx1));
+		BoundedUtf8::format(pr, "%s", TEXTPTR(name_idx1));
 
 		//세트 정하기
 		if (it->grade == GRADE_RARE) {
@@ -803,29 +804,29 @@ void MakeItem(ITEM* it, int type, int lv, int grade, int detail, int set)
 		t = TEXT_ITEMNAME_START + GetItemName(type, detail, grade);
 
 	caveItemGrade = false;
-	sprintf(name, "%s", TEXTPTR(t));
+	BoundedUtf8::format(name, "%s", TEXTPTR(t));
 
 	if (name_idx2 >= 0) {
 		if (name_idx1 >= 0)
-			sprintf(it->name, "%s%s %s %s", gr, pr, su, name);
+			BoundedUtf8::format(it->name, "%s%s %s %s", gr, pr, su, name);
 		else
-			sprintf(it->name, "%s%s %s", gr, su, name);
+			BoundedUtf8::format(it->name, "%s%s %s", gr, su, name);
 	}
 	else if (name_idx1 >= 0) {
 		if (type == ITEM_RECIPE) {
-			sprintf(it->name, "|b%s%s %s", pr, gr, name);
+			BoundedUtf8::format(it->name, "|b%s%s %s", pr, gr, name);
 			it->name[1] = itemColorText[grade + 1];
 		}
 		else {
 
 			if (grade == GRADE_SET)
-				sprintf(it->name, "%s%s%s", pr, gr, name);
+				BoundedUtf8::format(it->name, "%s%s%s", pr, gr, name);
 			else
-				sprintf(it->name, "%s%s %s", gr, pr, name);
+				BoundedUtf8::format(it->name, "%s%s %s", gr, pr, name);
 		}
 	}
 	else
-		sprintf(it->name, "%s%s", gr, name);
+		BoundedUtf8::format(it->name, "%s%s", gr, name);
 
 
 	if (caveMap && (it->type == ITEM_RING || it->type == ITEM_NECK) && it->grade == GRADE_SET) {

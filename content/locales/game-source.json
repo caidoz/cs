@@ -24,7 +24,25 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1153
+          "line": 1144
+        }
+      ]
+    },
+    {
+      "source": " / 50명 · 성단장: ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 136
+        }
+      ]
+    },
+    {
+      "source": " / 50명 · 성장 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 84
         }
       ]
     },
@@ -69,7 +87,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 648
+          "line": 723
         }
       ]
     },
@@ -78,11 +96,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 648
+          "line": 723
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 649
+          "line": 724
         }
       ]
     },
@@ -91,7 +109,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 849
+          "line": 859
         }
       ]
     },
@@ -100,11 +118,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 854
+          "line": 864
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 855
+          "line": 865
         }
       ]
     },
@@ -114,6 +132,15 @@
         {
           "path": "Classes/ProgressionRuntime.inc",
           "line": 72
+        }
+      ]
+    },
+    {
+      "source": " · 성단장",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 76
         }
       ]
     },
@@ -179,7 +206,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 415
+          "line": 490
         }
       ]
     },
@@ -188,7 +215,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 685
+          "line": 765
         }
       ]
     },
@@ -288,6 +315,24 @@
         {
           "path": "Classes/Func_Draw.cpp",
           "line": 3833
+        }
+      ]
+    },
+    {
+      "source": "%d / 50명 · 성단장: %s",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "%d / 50명 · 성장 %d",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -439,7 +484,7 @@
         },
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 68
+          "line": 60
         }
       ]
     },
@@ -452,7 +497,7 @@
         },
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 68
+          "line": 60
         }
       ]
     },
@@ -632,7 +677,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 649
+          "line": 724
         }
       ]
     },
@@ -668,7 +713,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 860
+          "line": 870
         }
       ]
     },
@@ -677,7 +722,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 848
+          "line": 858
         }
       ]
     },
@@ -785,7 +830,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 71
+          "line": 83
         }
       ]
     },
@@ -821,7 +866,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 213
+          "line": 214
         },
         {
           "path": "Classes/ShopRuntime.inc",
@@ -1019,6 +1064,15 @@
       ]
     },
     {
+      "source": "/10 · 받음 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 154
+        }
+      ]
+    },
+    {
       "source": "1,100원",
       "locations": [
         {
@@ -1044,7 +1098,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 64
+          "line": 76
         }
       ]
     },
@@ -2786,7 +2840,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1308
+          "line": 1301
         }
       ]
     },
@@ -2804,7 +2858,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1306
+          "line": 1299
         }
       ]
     },
@@ -3134,7 +3188,7 @@
       "locations": [
         {
           "path": "Classes/Func_Object.cpp",
-          "line": 1872
+          "line": 1862
         }
       ]
     },
@@ -3143,7 +3197,7 @@
       "locations": [
         {
           "path": "Classes/Func_Object.cpp",
-          "line": 1861
+          "line": 1851
         }
       ]
     },
@@ -3152,7 +3206,7 @@
       "locations": [
         {
           "path": "Classes/Func_Object.cpp",
-          "line": 1842
+          "line": 1832
         }
       ]
     },
@@ -3161,7 +3215,7 @@
       "locations": [
         {
           "path": "Classes/Func_Object.cpp",
-          "line": 1854
+          "line": 1844
         }
       ]
     },
@@ -3170,7 +3224,7 @@
       "locations": [
         {
           "path": "Classes/Func_Object.cpp",
-          "line": 1834
+          "line": 1824
         }
       ]
     },
@@ -3597,7 +3651,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2744
+          "line": 2759
         },
         {
           "path": "Classes/Text.h",
@@ -4837,7 +4891,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 223
+          "line": 224
         }
       ]
     },
@@ -4858,7 +4912,7 @@
         },
         {
           "path": "Classes/PortraitGameUi.inc",
-          "line": 156
+          "line": 160
         }
       ]
     },
@@ -4960,7 +5014,7 @@
         },
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 5741
+          "line": 5743
         },
         {
           "path": "Classes/Text.h",
@@ -5394,7 +5448,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6573
+          "line": 6604
         }
       ]
     },
@@ -5542,7 +5596,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1231
+          "line": 1223
         }
       ]
     },
@@ -5792,7 +5846,7 @@
         },
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 965
+          "line": 966
         },
         {
           "path": "Classes/Func_Iap.cpp",
@@ -5800,11 +5854,11 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6573
+          "line": 6604
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6623
+          "line": 6654
         },
         {
           "path": "Classes/Text.h",
@@ -7677,7 +7731,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1676
+          "line": 1669
         }
       ]
     },
@@ -11278,6 +11332,15 @@
       ]
     },
     {
+      "source": "가입",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 85
+        }
+      ]
+    },
+    {
       "source": "가장무도회",
       "locations": [
         {
@@ -11858,7 +11921,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 831
+          "line": 841
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -12209,7 +12272,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6315
+          "line": 6346
         }
       ]
     },
@@ -12254,7 +12317,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 863
+          "line": 873
         }
       ]
     },
@@ -12263,7 +12326,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6314
+          "line": 6345
         }
       ]
     },
@@ -12389,7 +12452,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5772
+          "line": 5803
         }
       ]
     },
@@ -12398,7 +12461,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5772
+          "line": 5803
         }
       ]
     },
@@ -12516,7 +12579,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 744
+          "line": 824
         }
       ]
     },
@@ -12877,7 +12940,7 @@
         },
         {
           "path": "Classes/RailStoryRuntime.inc",
-          "line": 151
+          "line": 152
         }
       ]
     },
@@ -13319,7 +13382,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1410
+          "line": 1421
         }
       ]
     },
@@ -13616,11 +13679,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2825
+          "line": 2840
         },
         {
           "path": "Classes/RailStoryRuntime.inc",
-          "line": 150
+          "line": 151
         }
       ]
     },
@@ -13633,7 +13696,7 @@
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 670
+          "line": 750
         }
       ]
     },
@@ -13766,7 +13829,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 243
+          "line": 244
         }
       ]
     },
@@ -13789,6 +13852,15 @@
         {
           "path": "Classes/TitleLoginFlow.inc",
           "line": 17
+        }
+      ]
+    },
+    {
+      "source": "계정의 수령 상태를 확인했습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 83
         }
       ]
     },
@@ -14549,7 +14621,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 831
+          "line": 841
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -14860,6 +14932,15 @@
       ]
     },
     {
+      "source": "골드 보유 한도를 확인한 뒤 다시 받아 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 42
+        }
+      ]
+    },
+    {
       "source": "골드 보유 한도를 확인해 주세요.",
       "locations": [
         {
@@ -14877,7 +14958,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 931
+          "line": 941
         }
       ]
     },
@@ -15483,7 +15564,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 858
+          "line": 868
         }
       ]
     },
@@ -15528,7 +15609,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2735
+          "line": 2750
         }
       ]
     },
@@ -15634,7 +15715,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 857
+          "line": 867
         }
       ]
     },
@@ -15702,6 +15783,15 @@
         {
           "path": "Classes/Text.h",
           "line": 1848
+        }
+      ]
+    },
+    {
+      "source": "공방",
+      "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 22
         }
       ]
     },
@@ -15866,7 +15956,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1680
+          "line": 1692
         }
       ]
     },
@@ -16432,7 +16522,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 232
+          "line": 233
         }
       ]
     },
@@ -16441,7 +16531,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 245
+          "line": 246
         }
       ]
     },
@@ -16459,7 +16549,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 244
+          "line": 245
         }
       ]
     },
@@ -16468,7 +16558,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 242
+          "line": 243
         }
       ]
     },
@@ -16477,7 +16567,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 225
+          "line": 226
         }
       ]
     },
@@ -16486,7 +16576,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 234
+          "line": 235
         }
       ]
     },
@@ -16842,7 +16932,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6319
+          "line": 6350
         }
       ]
     },
@@ -17090,7 +17180,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1411
+          "line": 1404
         }
       ]
     },
@@ -17135,7 +17225,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1417
+          "line": 1410
         }
       ]
     },
@@ -17171,7 +17261,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1562
+          "line": 1574
         }
       ]
     },
@@ -17180,7 +17270,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1565
+          "line": 1577
         }
       ]
     },
@@ -17189,7 +17279,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1565
+          "line": 1577
         }
       ]
     },
@@ -18129,7 +18219,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 967
         }
       ]
     },
@@ -18138,7 +18228,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1660
+          "line": 1672
         }
       ]
     },
@@ -18147,7 +18237,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1711
+          "line": 1723
         }
       ]
     },
@@ -18246,7 +18336,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 14
+          "line": 26
         }
       ]
     },
@@ -18523,11 +18613,11 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1157
+          "line": 1148
         },
         {
           "path": "Classes/Core.cpp",
-          "line": 1157
+          "line": 1148
         }
       ]
     },
@@ -18705,6 +18795,14 @@
     {
       "source": "나",
       "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 77
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 136
+        },
         {
           "path": "Classes/Text.h",
           "line": 7542
@@ -18902,7 +19000,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 670
+          "line": 750
         },
         {
           "path": "Classes/NicknameUi.inc",
@@ -18910,7 +19008,7 @@
         },
         {
           "path": "Classes/RailStoryRuntime.inc",
-          "line": 151
+          "line": 152
         }
       ]
     },
@@ -19048,7 +19146,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6353
+          "line": 6384
         }
       ]
     },
@@ -19070,7 +19168,7 @@
         },
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 83
+          "line": 75
         }
       ]
     },
@@ -19181,11 +19279,29 @@
       ]
     },
     {
+      "source": "내 성단",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 85
+        }
+      ]
+    },
+    {
       "source": "내 순위 17위",
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3504
+        }
+      ]
+    },
+    {
+      "source": "내 요청",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 140
         }
       ]
     },
@@ -20291,6 +20407,15 @@
       ]
     },
     {
+      "source": "닉네임 / 친구 코드",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 129
+        }
+      ]
+    },
+    {
       "source": "닉네임 또는 친구 코드",
       "locations": [
         {
@@ -20323,6 +20448,15 @@
         {
           "path": "Classes/NicknameUi.inc",
           "line": 44
+        }
+      ]
+    },
+    {
+      "source": "닉네임이나 친구 코드를 입력해 찾아보세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 72
         }
       ]
     },
@@ -20517,7 +20651,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 86
+          "line": 78
         }
       ]
     },
@@ -20640,7 +20774,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2751
+          "line": 2766
         }
       ]
     },
@@ -20662,7 +20796,7 @@
         },
         {
           "path": "Classes/MergeBossRaidShop.inc",
-          "line": 738
+          "line": 766
         }
       ]
     },
@@ -20716,6 +20850,15 @@
       ]
     },
     {
+      "source": "다시 연결 확인",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 121
+        }
+      ]
+    },
+    {
       "source": "다연장 로켓포",
       "locations": [
         {
@@ -20737,8 +20880,8 @@
       "source": "다음",
       "locations": [
         {
-          "path": "tools/settings/authored_game.py",
-          "line": 1
+          "path": "Classes/SocialHubUi.inc",
+          "line": 153
         }
       ]
     },
@@ -20774,7 +20917,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6318
+          "line": 6349
         }
       ]
     },
@@ -20877,7 +21020,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5781
+          "line": 5812
         }
       ]
     },
@@ -21226,6 +21369,15 @@
       ]
     },
     {
+      "source": "단계 · Lv.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 90
+        }
+      ]
+    },
+    {
       "source": "단단한",
       "locations": [
         {
@@ -21240,6 +21392,42 @@
         {
           "path": "Classes/Text.h",
           "line": 1021
+        }
+      ]
+    },
+    {
+      "source": "단원",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 137
+        }
+      ]
+    },
+    {
+      "source": "단원 목록 표시",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 136
+        }
+      ]
+    },
+    {
+      "source": "단원 추방",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 97
+        }
+      ]
+    },
+    {
+      "source": "단원들의 성 단계·레벨을 합친 성장 점수",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 133
         }
       ]
     },
@@ -21296,7 +21484,7 @@
         },
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 253
+          "line": 254
         },
         {
           "path": "Classes/Func_Menu.cpp",
@@ -21628,13 +21816,17 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1702
+          "line": 1714
         }
       ]
     },
     {
       "source": "대장간",
       "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 22
+        },
         {
           "path": "Classes/CastleModularDebug.h",
           "line": 105
@@ -21901,7 +22093,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6316
+          "line": 6347
         }
       ]
     },
@@ -22311,11 +22503,92 @@
       ]
     },
     {
+      "source": "도와주기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 140
+        }
+      ]
+    },
+    {
+      "source": "도움 보내기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "source": "도움 완료",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 140
+        }
+      ]
+    },
+    {
+      "source": "도움 요청",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 137
+        }
+      ]
+    },
+    {
+      "source": "도움 요청이 없습니다. 8시간마다 번개 도움을 요청할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "source": "도움 요청하기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 137
+        }
+      ]
+    },
+    {
       "source": "도움말 및 지원",
       "locations": [
         {
           "path": "Classes/Text.h",
           "line": 4092
+        }
+      ]
+    },
+    {
+      "source": "도움을 받았습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "source": "도움의 유효 시간이 지났습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 45
+        }
+      ]
+    },
+    {
+      "source": "도움함",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 114
         }
       ]
     },
@@ -22767,6 +23040,15 @@
       ]
     },
     {
+      "source": "동력",
+      "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 22
+        }
+      ]
+    },
+    {
       "source": "동력실",
       "locations": [
         {
@@ -22820,7 +23102,7 @@
         },
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 339
+          "line": 365
         },
         {
           "path": "Classes/Text.h",
@@ -22833,7 +23115,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaidShop.inc",
-          "line": 730
+          "line": 758
         }
       ]
     },
@@ -22869,7 +23151,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5769
+          "line": 5800
         }
       ]
     },
@@ -22878,7 +23160,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5769
+          "line": 5800
         }
       ]
     },
@@ -22887,7 +23169,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5770
+          "line": 5801
         }
       ]
     },
@@ -22923,7 +23205,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 14
+          "line": 26
         }
       ]
     },
@@ -23029,7 +23311,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 258
+          "line": 259
         }
       ]
     },
@@ -23038,7 +23320,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 258
+          "line": 259
         }
       ]
     },
@@ -23110,7 +23392,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5736
+          "line": 5767
         }
       ]
     },
@@ -24087,7 +24369,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 253
+          "line": 254
         }
       ]
     },
@@ -24974,7 +25256,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -24983,7 +25265,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -25683,6 +25965,10 @@
           "line": 3410
         },
         {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 114
+        },
+        {
           "path": "Classes/Text.h",
           "line": 7552
         }
@@ -26247,7 +26533,16 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5736
+          "line": 5767
+        }
+      ]
+    },
+    {
+      "source": "마법",
+      "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 25
         }
       ]
     },
@@ -26661,7 +26956,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 678
+          "line": 758
         }
       ]
     },
@@ -28555,6 +28850,15 @@
       ]
     },
     {
+      "source": "매일 0시 초기화 · 보낸 사람의 재화는 줄지 않습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 144
+        }
+      ]
+    },
+    {
       "source": "매일 1회 · 조각 %d개",
       "locations": [
         {
@@ -28577,7 +28881,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 249
+          "line": 250
         },
         {
           "path": "Classes/ShopRuntime.inc",
@@ -28693,7 +28997,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaidShop.inc",
-          "line": 361
+          "line": 389
         }
       ]
     },
@@ -28908,7 +29212,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 983
+          "line": 993
         }
       ]
     },
@@ -29099,6 +29403,10 @@
         {
           "path": "Classes/AsyncSiegeUi.inc",
           "line": 72
+        },
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 31
         }
       ]
     },
@@ -29134,11 +29442,11 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1157
+          "line": 1148
         },
         {
           "path": "Classes/Core.cpp",
-          "line": 1157
+          "line": 1148
         }
       ]
     },
@@ -29553,6 +29861,15 @@
       ]
     },
     {
+      "source": "명 · 내 코드 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 129
+        }
+      ]
+    },
+    {
       "source": "명계 망자들의 원혼을 응축해 탄환으로 날리는 사신의 마포",
       "locations": [
         {
@@ -29924,7 +30241,7 @@
       "locations": [
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 339
+          "line": 365
         },
         {
           "path": "Classes/Text.h",
@@ -29937,7 +30254,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2827
+          "line": 2842
         }
       ]
     },
@@ -30043,7 +30360,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 209
+          "line": 210
         }
       ]
     },
@@ -30053,6 +30370,33 @@
         {
           "path": "Classes/Text.h",
           "line": 8624
+        }
+      ]
+    },
+    {
+      "source": "목록으로",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 99
+        }
+      ]
+    },
+    {
+      "source": "목록을 확인했습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 72
+        }
+      ]
+    },
+    {
+      "source": "목록이 변경되었습니다. 새로고침해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 46
         }
       ]
     },
@@ -30074,7 +30418,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2926
+          "line": 2941
         }
       ]
     },
@@ -30110,7 +30454,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5781
+          "line": 5812
         }
       ]
     },
@@ -30198,7 +30542,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 983
+          "line": 993
         }
       ]
     },
@@ -30309,7 +30653,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 983
+          "line": 993
         }
       ]
     },
@@ -30489,7 +30833,11 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1707
+          "line": 1719
+        },
+        {
+          "path": "Classes/MergeCastleLobbyRebuild.inc",
+          "line": 350
         },
         {
           "path": "Classes/Text.h",
@@ -30619,11 +30967,20 @@
       ]
     },
     {
+      "source": "무료로 성단 만들기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 135
+        }
+      ]
+    },
+    {
       "source": "무료상자와 선택형 광고 보상은 서로 별개입니다",
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 251
+          "line": 252
         }
       ]
     },
@@ -31277,7 +31634,7 @@
         },
         {
           "path": "Classes/MergeBossRaidShop.inc",
-          "line": 354
+          "line": 382
         },
         {
           "path": "Classes/Text.h",
@@ -32438,7 +32795,11 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 225
+          "line": 226
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 149
         },
         {
           "path": "Classes/Text.h",
@@ -32544,6 +32905,15 @@
       ]
     },
     {
+      "source": "받은요청",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 128
+        }
+      ]
+    },
+    {
       "source": "받음",
       "locations": [
         {
@@ -32565,7 +32935,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 983
+          "line": 993
         }
       ]
     },
@@ -32870,7 +33240,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 822
+          "line": 832
         }
       ]
     },
@@ -33065,7 +33435,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 855
+          "line": 865
         }
       ]
     },
@@ -33083,7 +33453,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 854
+          "line": 864
         }
       ]
     },
@@ -33190,7 +33560,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 277
+          "line": 278
         }
       ]
     },
@@ -33199,7 +33569,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 275
+          "line": 276
         }
       ]
     },
@@ -33470,7 +33840,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1399
+          "line": 1410
         }
       ]
     },
@@ -33604,6 +33974,15 @@
       ]
     },
     {
+      "source": "번개 도움 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 140
+        }
+      ]
+    },
+    {
       "source": "번개 에너지를 방출하며 공격해오는 번개의 정령.검은 구름같은 형상을 하고 있다.",
       "locations": [
         {
@@ -33668,7 +34047,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 928
+          "line": 938
         }
       ]
     },
@@ -33677,7 +34056,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6169
+          "line": 6200
         }
       ]
     },
@@ -33686,7 +34065,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5188
+          "line": 5219
         }
       ]
     },
@@ -33695,7 +34074,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2745
+          "line": 2760
         }
       ]
     },
@@ -33704,7 +34083,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6340
+          "line": 6371
         }
       ]
     },
@@ -34345,7 +34724,7 @@
       "locations": [
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 329
+          "line": 355
         }
       ]
     },
@@ -34363,7 +34742,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1669
+          "line": 1681
         }
       ]
     },
@@ -34386,11 +34765,29 @@
       ]
     },
     {
+      "source": "보기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 77
+        }
+      ]
+    },
+    {
       "source": "보낸 요청 2",
       "locations": [
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3523
+        }
+      ]
+    },
+    {
+      "source": "보낸요청",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 128
         }
       ]
     },
@@ -34534,11 +34931,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 673
+          "line": 753
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 701
+          "line": 781
         },
         {
           "path": "Classes/MergeBossRaidGuide.inc",
@@ -34551,7 +34948,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 65
+          "line": 74
         }
       ]
     },
@@ -34560,7 +34957,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 64
+          "line": 73
         }
       ]
     },
@@ -34578,7 +34975,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 688
+          "line": 768
         }
       ]
     },
@@ -34587,7 +34984,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 678
+          "line": 758
         }
       ]
     },
@@ -34613,7 +35010,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 69
+          "line": 81
         }
       ]
     },
@@ -34909,7 +35306,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 63
+          "line": 75
         }
       ]
     },
@@ -35070,7 +35467,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 391
+          "line": 466
         }
       ]
     },
@@ -35088,7 +35485,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5781
+          "line": 5812
         }
       ]
     },
@@ -35150,7 +35547,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 449
+          "line": 524
         }
       ]
     },
@@ -35177,7 +35574,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 861
+          "line": 871
         }
       ]
     },
@@ -35195,7 +35592,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 100
+          "line": 92
         }
       ]
     },
@@ -35843,7 +36240,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6051
+          "line": 6082
         }
       ]
     },
@@ -36816,7 +37213,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 831
+          "line": 841
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -38482,7 +38879,7 @@
         },
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 339
+          "line": 365
         },
         {
           "path": "Classes/Text.h",
@@ -38513,7 +38910,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 99
+          "line": 91
         }
       ]
     },
@@ -38649,6 +39046,10 @@
         {
           "path": "Classes/MailboxUi.inc",
           "line": 52
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 153
         }
       ]
     },
@@ -39166,6 +39567,15 @@
       ]
     },
     {
+      "source": "서버에 연결 중입니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 126
+        }
+      ]
+    },
+    {
       "source": "서버에 연결된 게임 계정에서 연결할 수 있습니다.",
       "locations": [
         {
@@ -39198,6 +39608,10 @@
         {
           "path": "Classes/AsyncSiegeProtocol.inc",
           "line": 59
+        },
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 47
         }
       ]
     },
@@ -39224,6 +39638,15 @@
         {
           "path": "Classes/AsyncSiegeUi.inc",
           "line": 79
+        }
+      ]
+    },
+    {
+      "source": "서버와 확인 중입니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 155
         }
       ]
     },
@@ -39410,6 +39833,33 @@
       ]
     },
     {
+      "source": "선택한 단원에게 성단장 권한을 넘깁니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 63
+        }
+      ]
+    },
+    {
+      "source": "선택한 단원을 성단에서 내보냅니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "source": "선택한 성단에 가입합니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 54
+        }
+      ]
+    },
+    {
       "source": "설정",
       "locations": [
         {
@@ -39453,7 +39903,16 @@
       "locations": [
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 339
+          "line": 365
+        }
+      ]
+    },
+    {
+      "source": "성 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 90
         }
       ]
     },
@@ -39463,6 +39922,24 @@
         {
           "path": "Classes/LobbyCastleDebug.inc",
           "line": 144
+        }
+      ]
+    },
+    {
+      "source": "성 %d단계 · Lv.%d",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "성 %d단계 · Lv.%d%s",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 76
         }
       ]
     },
@@ -39739,6 +40216,15 @@
       ]
     },
     {
+      "source": "성 단계 → 레벨 → 경험치 순위 · 보상 없음",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 133
+        }
+      ]
+    },
+    {
       "source": "성 레벨  %d",
       "locations": [
         {
@@ -39761,7 +40247,7 @@
       "locations": [
         {
           "path": "Classes/PortraitGameUi.inc",
-          "line": 140
+          "line": 144
         }
       ]
     },
@@ -39788,7 +40274,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaidShop.inc",
-          "line": 732
+          "line": 760
         }
       ]
     },
@@ -39797,7 +40283,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaidShop.inc",
-          "line": 733
+          "line": 761
         }
       ]
     },
@@ -39833,7 +40319,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 14
+          "line": 26
         }
       ]
     },
@@ -40057,6 +40543,96 @@
       ]
     },
     {
+      "source": "성단",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 114
+        }
+      ]
+    },
+    {
+      "source": "성단 도움은 8시간마다 요청할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 38
+        }
+      ]
+    },
+    {
+      "source": "성단 순위",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 132
+        }
+      ]
+    },
+    {
+      "source": "성단 이름 · 2~12자",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 135
+        }
+      ]
+    },
+    {
+      "source": "성단 이름은 닉네임과 같은 규칙으로 2~12자를 입력해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 37
+        }
+      ]
+    },
+    {
+      "source": "성단 정원 50명이 찼습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 34
+        }
+      ]
+    },
+    {
+      "source": "성단에서 나갑니다. 성단장은 남은 단원에게 자동으로 승계되고, 마지막 단원이면 성단이 해산됩니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 50
+        }
+      ]
+    },
+    {
+      "source": "성단을 찾거나 새로 만들어 보세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 81
+        }
+      ]
+    },
+    {
+      "source": "성단장 위임",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 97
+        }
+      ]
+    },
+    {
+      "source": "성단장만 사용할 수 있는 기능입니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 41
+        }
+      ]
+    },
+    {
       "source": "성령비",
       "locations": [
         {
@@ -40110,7 +40686,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2923
+          "line": 2938
         }
       ]
     },
@@ -40233,7 +40809,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5736
+          "line": 5767
         }
       ]
     },
@@ -40269,7 +40845,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2745
+          "line": 2760
         }
       ]
     },
@@ -40305,7 +40881,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 680
+          "line": 760
         }
       ]
     },
@@ -40441,7 +41017,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 229
+          "line": 230
         }
       ]
     },
@@ -40534,7 +41110,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2828
+          "line": 2843
         }
       ]
     },
@@ -41048,6 +41624,14 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3425
+        },
+        {
+          "path": "Classes/PortraitGameUi.inc",
+          "line": 140
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 113
         }
       ]
     },
@@ -41256,7 +41840,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 983
+          "line": 993
         }
       ]
     },
@@ -41274,7 +41858,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 80
+          "line": 72
         }
       ]
     },
@@ -41408,6 +41992,24 @@
       ]
     },
     {
+      "source": "수령 결과를 서버에서 확인하고 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 69
+        }
+      ]
+    },
+    {
+      "source": "수령 결과를 확인한 뒤 닫을 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 38
+        }
+      ]
+    },
+    {
       "source": "수령 기한이 지났습니다.",
       "locations": [
         {
@@ -41490,7 +42092,7 @@
         },
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 63
+          "line": 55
         },
         {
           "path": "Classes/StageAllyBalanceRuntime.inc",
@@ -41507,7 +42109,7 @@
         },
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 83
+          "line": 75
         }
       ]
     },
@@ -41547,7 +42149,7 @@
         },
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 89
+          "line": 81
         }
       ]
     },
@@ -41556,7 +42158,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 90
+          "line": 82
         }
       ]
     },
@@ -41565,7 +42167,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 79
+          "line": 71
         }
       ]
     },
@@ -41583,7 +42185,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 90
+          "line": 82
         }
       ]
     },
@@ -41767,6 +42369,10 @@
     {
       "source": "수족관",
       "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 24
+        },
         {
           "path": "Classes/Data/CastleInteriorParts.h",
           "line": 141
@@ -42276,7 +42882,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6000
+          "line": 6031
         }
       ]
     },
@@ -42285,7 +42891,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6000
+          "line": 6031
         }
       ]
     },
@@ -42424,7 +43030,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2746
+          "line": 2761
         }
       ]
     },
@@ -43316,7 +43922,7 @@
       "locations": [
         {
           "path": "Classes/LobbyCastleDamage.inc",
-          "line": 75
+          "line": 67
         }
       ]
     },
@@ -43428,7 +44034,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 682
+          "line": 762
         }
       ]
     },
@@ -43570,7 +44176,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 72
+          "line": 84
         }
       ]
     },
@@ -44213,7 +44819,7 @@
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 633
+          "line": 708
         },
         {
           "path": "Classes/MergeFieldBattle.inc",
@@ -44230,7 +44836,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5770
+          "line": 5801
         }
       ]
     },
@@ -45843,11 +46449,20 @@
       ]
     },
     {
+      "source": "아직 받은 도움이 없습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 145
+        }
+      ]
+    },
+    {
       "source": "아직 보스가 오지 않았습니다.",
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 822
+          "line": 906
         }
       ]
     },
@@ -45888,11 +46503,20 @@
       ]
     },
     {
+      "source": "아직 표시할 성주가 없습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 72
+        }
+      ]
+    },
+    {
       "source": "아직 해금되지 않은 히어로입니다.",
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6184
+          "line": 6215
         }
       ]
     },
@@ -46278,7 +46902,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 69
+          "line": 81
         }
       ]
     },
@@ -47893,7 +48517,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6051
+          "line": 6082
         }
       ]
     },
@@ -49404,6 +50028,15 @@
       ]
     },
     {
+      "source": "연금",
+      "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 25
+        }
+      ]
+    },
+    {
       "source": "연금 실험실",
       "locations": [
         {
@@ -49657,7 +50290,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 831
+          "line": 841
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -49840,7 +50473,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 14
+          "line": 26
         }
       ]
     },
@@ -50214,6 +50847,33 @@
       ]
     },
     {
+      "source": "오늘 보냄",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "source": "오늘 보냄 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 154
+        }
+      ]
+    },
+    {
+      "source": "오늘 보냄 %d/10 · 받음 %d/10",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "오늘 수령 완료",
       "locations": [
         {
@@ -50250,11 +50910,29 @@
       ]
     },
     {
+      "source": "오늘은 도움을 10회 받았습니다. 내일 다시 받아 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 33
+        }
+      ]
+    },
+    {
       "source": "오늘의 날짜 칸을 터치해 수령",
       "locations": [
         {
           "path": "Classes/Data/LobbyLiveOps.h",
           "line": 7
+        }
+      ]
+    },
+    {
+      "source": "오늘의 도움 보내기 10회를 모두 사용했습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 32
         }
       ]
     },
@@ -50334,7 +51012,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 283
+          "line": 284
         }
       ]
     },
@@ -50468,7 +51146,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2861
+          "line": 2876
         }
       ]
     },
@@ -50527,6 +51205,24 @@
       ]
     },
     {
+      "source": "오토 OFF",
+      "locations": [
+        {
+          "path": "Classes/MergeBossRaid.inc",
+          "line": 734
+        }
+      ]
+    },
+    {
+      "source": "오토 ON",
+      "locations": [
+        {
+          "path": "Classes/MergeBossRaid.inc",
+          "line": 734
+        }
+      ]
+    },
+    {
       "source": "오픈",
       "locations": [
         {
@@ -50541,6 +51237,24 @@
         {
           "path": "tools/settings/authored_game.py",
           "line": 1
+        }
+      ]
+    },
+    {
+      "source": "온라인 연결 후 친구와 성단을 이용할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 52
+        }
+      ]
+    },
+    {
+      "source": "온라인 연결이 필요합니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 121
         }
       ]
     },
@@ -50633,7 +51347,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 225
+          "line": 226
         }
       ]
     },
@@ -51108,19 +51822,19 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2750
+          "line": 2765
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2825
+          "line": 2840
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6000
+          "line": 6031
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 675
+          "line": 755
         },
         {
           "path": "Classes/MergeSiege.inc",
@@ -51200,6 +51914,33 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3540
+        }
+      ]
+    },
+    {
+      "source": "요청 거절",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "source": "요청 대기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 137
+        }
+      ]
+    },
+    {
+      "source": "요청 확인",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 77
         }
       ]
     },
@@ -51330,7 +52071,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 420
+          "line": 495
         }
       ]
     },
@@ -52260,7 +53001,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 69
+          "line": 81
         }
       ]
     },
@@ -52363,7 +53104,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 14
+          "line": 26
         }
       ]
     },
@@ -52505,7 +53246,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1761
+          "line": 1773
         }
       ]
     },
@@ -52524,6 +53265,15 @@
         {
           "path": "Classes/Data/LobbyLiveOps.h",
           "line": 8
+        }
+      ]
+    },
+    {
+      "source": "위",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 77
         }
       ]
     },
@@ -52954,7 +53704,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -53351,6 +54101,33 @@
       ]
     },
     {
+      "source": "이 성주를 차단하고 친구 목록에서 삭제합니다. 친구 요청과 도움 교류도 차단됩니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "source": "이 성주의 차단을 해제합니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 61
+        }
+      ]
+    },
+    {
+      "source": "이 이름으로 성단을 만듭니다. 생성은 무료이며 내가 성단장이 됩니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 48
+        }
+      ]
+    },
+    {
       "source": "이 이름으로 시작",
       "locations": [
         {
@@ -53499,6 +54276,15 @@
       ]
     },
     {
+      "source": "이름 등록",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 124
+        }
+      ]
+    },
+    {
       "source": "이름 설정",
       "locations": [
         {
@@ -53508,6 +54294,15 @@
         {
           "path": "Classes/MenuRenewalOptions.inc",
           "line": 31
+        }
+      ]
+    },
+    {
+      "source": "이름 신고",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 98
         }
       ]
     },
@@ -53539,11 +54334,38 @@
       ]
     },
     {
+      "source": "이미 다른 성단에 가입되어 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 35
+        }
+      ]
+    },
+    {
+      "source": "이미 다섯 명이 도와준 요청입니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 39
+        }
+      ]
+    },
+    {
       "source": "이미 보석이 장착되어 있는 소켓입니다. 새로운 보석을 장착하려면 아래 버튼으로 보석을 먼저 제거하세요.",
       "locations": [
         {
           "path": "Classes/Text.h",
           "line": 7464
+        }
+      ]
+    },
+    {
+      "source": "이미 사용 중인 성단 이름입니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 36
         }
       ]
     },
@@ -53583,7 +54405,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2748
+          "line": 2763
         }
       ]
     },
@@ -53619,7 +54441,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6007
+          "line": 6038
         }
       ]
     },
@@ -53628,7 +54450,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2749
+          "line": 2764
         }
       ]
     },
@@ -53663,7 +54485,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 28
+          "line": 40
         }
       ]
     },
@@ -53672,7 +54494,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 68
+          "line": 80
         }
       ]
     },
@@ -53750,11 +54572,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1555
+          "line": 1567
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 694
+          "line": 774
         },
         {
           "path": "Classes/MergeTutorialRuntime.inc",
@@ -53842,11 +54664,20 @@
       ]
     },
     {
+      "source": "이전",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 153
+        }
+      ]
+    },
+    {
       "source": "이전 결과를 배치하거나 쓰레기통에 버려주세요.",
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6345
+          "line": 6376
         }
       ]
     },
@@ -53908,7 +54739,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1557
+          "line": 1569
         }
       ]
     },
@@ -54274,7 +55105,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6356
+          "line": 6387
         }
       ]
     },
@@ -54959,7 +55790,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1702
+          "line": 1714
         }
       ]
     },
@@ -55306,7 +56137,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 225
+          "line": 226
         }
       ]
     },
@@ -55315,7 +56146,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 673
+          "line": 753
         }
       ]
     },
@@ -55419,7 +56250,7 @@
         },
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 339
+          "line": 365
         },
         {
           "path": "Classes/Text.h",
@@ -55632,7 +56463,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2813
+          "line": 2828
         }
       ]
     },
@@ -55972,7 +56803,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 951
+          "line": 961
         }
       ]
     },
@@ -56164,6 +56995,15 @@
       ]
     },
     {
+      "source": "저장 연결 후 다시 받아 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 84
+        }
+      ]
+    },
+    {
       "source": "저장 진형 대전 · 비랭킹 · 보상 없음",
       "locations": [
         {
@@ -56262,7 +57102,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 207
+          "line": 228
         }
       ]
     },
@@ -56426,7 +57266,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 262
+          "line": 263
         }
       ]
     },
@@ -56453,7 +57293,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -56812,7 +57652,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -56884,15 +57724,15 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2825
+          "line": 2840
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4800
+          "line": 4815
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4807
+          "line": 4822
         }
       ]
     },
@@ -56901,7 +57741,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 945
+          "line": 955
         }
       ]
     },
@@ -57232,6 +58072,10 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 5432
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 132
         }
       ]
     },
@@ -57258,7 +58102,7 @@
       "locations": [
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 229
+          "line": 230
         }
       ]
     },
@@ -57349,7 +58193,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2899
+          "line": 2914
         }
       ]
     },
@@ -57366,7 +58210,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1712
+          "line": 1724
         },
         {
           "path": "Classes/MergeBossRaidGuide.inc",
@@ -57374,7 +58218,7 @@
         },
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
-          "line": 325
+          "line": 351
         }
       ]
     },
@@ -57392,7 +58236,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1555
+          "line": 1567
         }
       ]
     },
@@ -57401,7 +58245,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1660
+          "line": 1672
         }
       ]
     },
@@ -57484,7 +58328,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1667
+          "line": 1679
         }
       ]
     },
@@ -57502,7 +58346,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1564
+          "line": 1576
         }
       ]
     },
@@ -57610,7 +58454,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 5632
+          "line": 5634
         },
         {
           "path": "Classes/GrowthJourneyRuntime.inc",
@@ -58600,7 +59444,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1558
+          "line": 1570
         }
       ]
     },
@@ -58769,6 +59613,10 @@
     {
       "source": "주방",
       "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 22
+        },
         {
           "path": "Classes/Data/CastleInteriorParts.h",
           "line": 8
@@ -59299,7 +60147,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 699
+          "line": 779
         }
       ]
     },
@@ -59308,7 +60156,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 244
+          "line": 273
         }
       ]
     },
@@ -59383,7 +60231,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -59392,7 +60240,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -59429,6 +60277,15 @@
         {
           "path": "Classes/GameDetailSheet.inc",
           "line": 127
+        }
+      ]
+    },
+    {
+      "source": "증기",
+      "locations": [
+        {
+          "path": "Classes/CastleAmbientFx.inc",
+          "line": 22
         }
       ]
     },
@@ -59734,7 +60591,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 831
+          "line": 841
         }
       ]
     },
@@ -60243,7 +61100,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 966
+          "line": 976
         }
       ]
     },
@@ -60252,7 +61109,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 69
+          "line": 81
         }
       ]
     },
@@ -60266,11 +61123,29 @@
       ]
     },
     {
+      "source": "진행 상황을 저장하고 도움을 받습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 78
+        }
+      ]
+    },
+    {
       "source": "진행 상황을 저장하고 있습니다. 잠시 후 다시 시도해 주세요.",
       "locations": [
         {
           "path": "Classes/SocialAuthProtocol.inc",
           "line": 90
+        }
+      ]
+    },
+    {
+      "source": "진행 상황을 저장하지 못했습니다. 다시 시도해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 77
         }
       ]
     },
@@ -60297,7 +61172,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1557
+          "line": 1569
         }
       ]
     },
@@ -60736,6 +61611,19 @@
       ]
     },
     {
+      "source": "차단",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 98
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 128
+        }
+      ]
+    },
+    {
       "source": "차단 목록",
       "locations": [
         {
@@ -60758,6 +61646,10 @@
         {
           "path": "Classes/AsyncSiegeUi.inc",
           "line": 68
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 98
         }
       ]
     },
@@ -60776,6 +61668,15 @@
         {
           "path": "Classes/AsyncSiegeProtocol.inc",
           "line": 79
+        }
+      ]
+    },
+    {
+      "source": "차단한 상대와는 교류할 수 없습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 40
         }
       ]
     },
@@ -61142,6 +62043,23 @@
       ]
     },
     {
+      "source": "찾기",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 128
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 129
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 135
+        }
+      ]
+    },
+    {
       "source": "채찍질, 평원의 도적",
       "locations": [
         {
@@ -61206,7 +62124,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1152
+          "line": 1143
         }
       ]
     },
@@ -61233,7 +62151,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2925
+          "line": 2940
         }
       ]
     },
@@ -61242,7 +62160,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5781
+          "line": 5812
         }
       ]
     },
@@ -61251,7 +62169,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2861
+          "line": 2876
         }
       ]
     },
@@ -61692,7 +62610,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2830
+          "line": 2845
         }
       ]
     },
@@ -61905,7 +62823,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 684
+          "line": 764
         }
       ]
     },
@@ -61986,7 +62904,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1713
+          "line": 1725
         }
       ]
     },
@@ -62030,7 +62948,7 @@
         },
         {
           "path": "Classes/ProgressionRuntime.inc",
-          "line": 240
+          "line": 241
         },
         {
           "path": "Classes/ShopRuntime.inc",
@@ -62333,7 +63251,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 864
+          "line": 874
         }
       ]
     },
@@ -62478,7 +63396,7 @@
       "locations": [
         {
           "path": "Classes/Func_Graphics.cpp",
-          "line": 261
+          "line": 262
         }
       ]
     },
@@ -62966,7 +63884,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6358
+          "line": 6389
         }
       ]
     },
@@ -62984,7 +63902,7 @@
       "locations": [
         {
           "path": "Classes/RailStoryRuntime.inc",
-          "line": 150
+          "line": 151
         }
       ]
     },
@@ -63028,7 +63946,7 @@
       "locations": [
         {
           "path": "Classes/RailStoryRuntime.inc",
-          "line": 150
+          "line": 151
         }
       ]
     },
@@ -63157,7 +64075,11 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1562
+          "line": 1574
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 118
         },
         {
           "path": "Classes/Text.h",
@@ -63301,8 +64223,38 @@
           "line": 3473
         },
         {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 114
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 128
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 132
+        },
+        {
           "path": "Classes/Text.h",
           "line": 7547
+        }
+      ]
+    },
+    {
+      "source": "친구 ",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 129
+        }
+      ]
+    },
+    {
+      "source": "친구 %d명 · 내 코드 %s",
+      "locations": [
+        {
+          "path": "tools/settings/authored_game.py",
+          "line": 1
         }
       ]
     },
@@ -63316,6 +64268,69 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3511
+        }
+      ]
+    },
+    {
+      "source": "친구 도움: 골드 50 + 번개 1 · 무료",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 95
+        }
+      ]
+    },
+    {
+      "source": "친구 목록에서 삭제합니다. 다시 친구가 되려면 요청을 보내야 합니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 59
+        }
+      ]
+    },
+    {
+      "source": "친구 삭제",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 91
+        }
+      ]
+    },
+    {
+      "source": "친구 수락",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 92
+        }
+      ]
+    },
+    {
+      "source": "친구 요청",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 94
+        }
+      ]
+    },
+    {
+      "source": "친구 요청 취소",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "source": "친구 요청이 많습니다. 나중에 다시 보내 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 43
         }
       ]
     },
@@ -63334,6 +64349,42 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3449
+        }
+      ]
+    },
+    {
+      "source": "친구·성단 도움은 하루 총 10회까지 받습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 144
+        }
+      ]
+    },
+    {
+      "source": "친구가 된 뒤 도움을 보낼 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubProtocol.inc",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "source": "친구에게 보여줄 성주의 이름을 먼저 등록해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 124
+        }
+      ]
+    },
+    {
+      "source": "친구와 성단은 서버에서 함께 관리됩니다. 연결 후 다시 확인해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 121
         }
       ]
     },
@@ -65114,6 +66165,15 @@
       ]
     },
     {
+      "source": "탈퇴",
+      "locations": [
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 136
+        }
+      ]
+    },
+    {
       "source": "탈퇴 신청",
       "locations": [
         {
@@ -65531,7 +66591,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -65540,7 +66600,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -65549,11 +66609,11 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2925
+          "line": 2940
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2926
+          "line": 2941
         }
       ]
     },
@@ -66159,7 +67219,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1200
+          "line": 1192
         }
       ]
     },
@@ -66642,7 +67702,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -67255,7 +68315,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6312
+          "line": 6343
         }
       ]
     },
@@ -67357,7 +68417,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 66
+          "line": 78
         }
       ]
     },
@@ -67406,7 +68466,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6313
+          "line": 6344
         }
       ]
     },
@@ -67550,7 +68610,7 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 688
+          "line": 768
         },
         {
           "path": "Classes/MergeSiege.inc",
@@ -67599,7 +68659,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 28
+          "line": 40
         },
         {
           "path": "Classes/ShopRuntime.inc",
@@ -67612,7 +68672,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 65
+          "line": 77
         }
       ]
     },
@@ -67900,7 +68960,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5768
+          "line": 5799
         }
       ]
     },
@@ -67954,7 +69014,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6363
+          "line": 6394
         }
       ]
     },
@@ -67990,11 +69050,11 @@
       "locations": [
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 670
+          "line": 750
         },
         {
           "path": "Classes/MergeBossRaid.inc",
-          "line": 694
+          "line": 774
         }
       ]
     },
@@ -68290,7 +69350,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 831
+          "line": 841
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -68307,7 +69367,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 1678
+          "line": 1690
         }
       ]
     },
@@ -68410,7 +69470,7 @@
       "locations": [
         {
           "path": "Classes/Core.cpp",
-          "line": 1171
+          "line": 1162
         }
       ]
     },
@@ -68886,7 +69946,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 859
+          "line": 869
         }
       ]
     },
@@ -69595,7 +70655,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 983
+          "line": 993
         }
       ]
     },
@@ -69737,7 +70797,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 849
+          "line": 859
         }
       ]
     },
@@ -70153,7 +71213,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6317
+          "line": 6348
         }
       ]
     },
@@ -70216,7 +71276,7 @@
       "locations": [
         {
           "path": "Classes/LobbyLiveOps.inc",
-          "line": 69
+          "line": 81
         }
       ]
     },
@@ -70225,7 +71285,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6183
+          "line": 6214
         }
       ]
     },
@@ -71703,7 +72763,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 5738
+          "line": 5769
         }
       ]
     },
@@ -71988,23 +73048,23 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 957
+          "line": 967
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4800
+          "line": 4815
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4807
+          "line": 4822
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 4812
+          "line": 4827
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6614
+          "line": 6645
         },
         {
           "path": "Classes/GameDetailSheet.inc",
@@ -72021,6 +73081,14 @@
         {
           "path": "Classes/RewardPopup.inc",
           "line": 42
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 117
+        },
+        {
+          "path": "Classes/SocialHubUi.inc",
+          "line": 118
         },
         {
           "path": "Classes/Text.h",
@@ -72681,7 +73749,7 @@
         },
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 821
+          "line": 831
         },
         {
           "path": "Classes/StageAllyBalanceRuntime.inc",
@@ -72890,7 +73958,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 6614
+          "line": 6645
         }
       ]
     },
@@ -73597,7 +74665,7 @@
       "locations": [
         {
           "path": "Classes/Func_MergeRoulette.cpp",
-          "line": 2924
+          "line": 2939
         }
       ]
     },

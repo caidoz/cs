@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import argparse,json,os,re,subprocess,time
 from PIL import Image
 
-p=argparse.ArgumentParser();p.add_argument('--exe',default='cs.pvp-white-reels.exe');p.add_argument('--height',type=int,nargs='+');p.add_argument('--cells',type=int,nargs='+',choices=(16,20,24,28,32),default=[16,32]);p.add_argument('--workers',type=int,default=2);p.add_argument('--keep-own-reel',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--exe',default='cs.pvp-white-reels.exe');p.add_argument('--height',type=int,nargs='+');p.add_argument('--cells',type=int,nargs='+',choices=(16,20,24,28,32),default=[16,32]);p.add_argument('--workers',type=int,default=2);p.add_argument('--keep-own-reel',action='store_true');p.add_argument('--opponent-actions',action='store_true');a=p.parse_args()
 root=Path(__file__).resolve().parents[2];catalog=json.loads((root/'content/pvp-phone-viewports.json').read_text(encoding='utf-8'))
 cases=catalog['baseline']+catalog['stress']+[dict(name=d['name'],height=round(640*d['height']/d['width']),source=d['source']) for d in catalog['phones']]
 if a.height:cases=[dict(name='selected-'+str(h),height=h) for h in a.height]
@@ -29,7 +29,17 @@ def run(case,cells):
                     measurement=re.search(r'OBS red reel height=(\d+) cells=(\d+) coverage=([\d.]+) compact=(\d)',text);assert measurement,text
                     measured_height,measured_cells,coverage,compact=measurement.groups();assert int(measured_height)==height and int(measured_cells)==cells
                     names={f.stem for f in dest.glob('*.png')};required={'red-reel-00-player','red-reel-02-planning','red-reel-03-spin','red-reel-04-flight','red-reel-06-attack','red-reel-08-return'}
-                    if compact=='1':required|={'red-reel-01-enter','red-reel-05-lower','red-reel-07-exit'}
+                    if compact=='1':required|={'red-reel-01-enter','red-reel-05-launch','red-reel-07-exit'}
+                    if a.opponent_actions:
+                        required|={'red-reel-09-reaching','red-reel-10-press-spin','red-reel-12-landing-spring'}
+                        assert 'PASS opponent hand reaches and presses its own upper action row' in text,text
+                        assert 'PASS opponent reel cards use shared launch and landing spring' in text,text
+                        assert any(name in names for name in ('red-reel-11-press-cannon','red-reel-11-press-attack')),names
+                        reached=re.findall(r'OBS opponent button reached action=(\d+) target=(-?\d+),(-?\d+),(\d+),(\d+) hand=([\d.-]+),([\d.-]+)',text)
+                        assert len(reached)>=2,text
+                        for _,x,y,w,h,hx,hy in reached:
+                            x,y,w,h=map(int,(x,y,w,h));hx,hy=map(float,(hx,hy))
+                            assert x<=hx<=x+w and y-h<=hy<=y and y<=height-48,(x,y,w,h,hx,hy)
                     # captureScreen writes asynchronously; DONE can precede the
                     # final PNG callback. Never read or terminate a partial PNG.
                     completed={Path(line.removeprefix('PASS capture ')).stem for line in text.splitlines() if line.startswith('PASS capture ')}
@@ -39,6 +49,15 @@ def run(case,cells):
                     assert required<=names,(required-names,dest)
                     for f in dest.glob('*.png'):
                         with Image.open(f) as im:assert im.size==(640,height);im.verify()
+                    if a.opponent_actions:
+                        presses=re.findall(r'OBS opponent press name=([\w-]+) box=(\d+),(\d+),(\d+),(\d+)',text)
+                        assert len(presses)>=2,text
+                        for name,x,y,w,h in presses:
+                            x,y,w,h=map(int,(x,y,w,h))
+                            with Image.open(dest/(name+'.png')) as im:
+                                pixels=list(im.convert('RGB').crop((x+5,height-y+6,x+w-5,height-y+h-4)).get_flattened_data())
+                                chromatic=sum(max(rgb)-min(rgb)>24 for rgb in pixels)
+                                assert chromatic/len(pixels)>.20,('enemy pressed button still looks disabled',name,chromatic,len(pixels))
                     # During opponent planning/movement these are disabled
                     # player controls, including the inter-action exit frames.
                     for name in ('red-reel-02-planning','red-reel-05-lower','red-reel-06-attack','red-reel-07-exit'):

@@ -1,0 +1,184 @@
+namespace CrewStrategyGuide {
+using CrewStrategyTutorial::Plan;
+static Plan shown;
+static bool deferred=false,visible=false;
+static int held=-1,pressed=0;
+static long long owner=-1;
+static std::chrono::steady_clock::time_point appeared;
+static std::chrono::steady_clock::time_point plannedAt;
+static Plan cached;
+static Box card={0,0,0,0},confirm={0,0,0,0},later={0,0,0,0};
+static void qa();
+void reset(){shown=cached=Plan();plannedAt=std::chrono::steady_clock::time_point();deferred=visible=false;held=-1;pressed=0;owner=gNetUserId;}
+static bool available(){
+ const bool ownPreparation=!siegeActive||(!Siege::swapped&&Siege::phase==0&&Siege::bannerAge>=Siege::BannerEnd);
+ return active&&ownPreparation&&!defenseOn()&&!run.field.active&&gCastleTutorialStep>=CastleTutorial::Done&&
+  !run.lost&&!run.attacking&&!run.choosing&&!entering()&&!introActive()&&!startEventActive()&&
+  !spinFlying()&&!deckArriving()&&!automaticMerge.active()&&!waveTransition.active()&&!pendingPass&&animation==0&&
+  !quitPromptOpen&&!RewardPopup::open()&&popUpCnt==0&&!isDemo&&
+  (!review||getenv("CS_CREW_STRATEGY_REVIEW"));
+}
+static void rect(int out[4],const Box& b){out[0]=b.x;out[1]=b.y;out[2]=b.w;out[3]=b.h;}
+void draw(){
+ if(review&&getenv("CS_CREW_STRATEGY_REVIEW"))qa();
+ if(owner!=gNetUserId)reset();
+ visible=false;
+ if(deferred||!available())return;
+ // Wait until the player's release is committed before choosing or completing a lesson.
+ if(finger>=0||picked>=0)return;
+ const auto now=std::chrono::steady_clock::now();
+ if(std::chrono::duration<float>(now-plannedAt).count()>=.15f){
+  cached=CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints);plannedAt=now;
+ }
+ const Plan next=cached;
+ if(next.lesson<0)return;
+ if(next.source<0||next.source>=(int)run.board.size()){plannedAt=std::chrono::steady_clock::time_point();return;}
+ if(shown.lesson>=0&&next.lesson!=shown.lesson)return; // One concept per sortie.
+ if(shown.lesson<0){shown=next;appeared=std::chrono::steady_clock::now();}
+ else shown=next;
+ const float age=std::chrono::duration<float>(std::chrono::steady_clock::now()-appeared).count();
+ if(age<.65f)return;
+ const auto l=layout();const float s=l.scale;
+ const int x=(int)(24*s),w=DX-2*x,h=(int)(206*s);
+ card={x,DY-(int)(112*s),w,h};
+ confirm={x+(int)(12*s),card.y-h+(int)(56*s),(w-(int)(36*s))/2,(int)(44*s)};
+ later={confirm.x+confirm.w+(int)(12*s),confirm.y,confirm.w,confirm.h};
+ int holes[2][4]={},count=1;
+ rect(holes[0],blockBox(run.board[shown.source],l));
+ if(!shown.ready){
+  Block target=run.board[shown.source];target.x=shown.x;target.y=shown.y;
+  rect(holes[1],blockBox(target,l));count=2;
+ }else if((shown.lesson==CrewStrategyTutorial::InspireLesson||shown.lesson==CrewStrategyTutorial::ExposeLesson)&&shown.recipient>=0){
+  rect(holes[1],blockBox(run.board[shown.recipient],l));count=2;
+ }
+ DrawCrewStrategySpotlight(holes,count,age-.65f,!shown.ready);
+ DrawRenewalPanel(card.x,card.y,card.w,card.h,0x172C37,0xD8BB73);
+ const char* title=CrewStrategyTutorial::title(shown.lesson);
+ const int npc=shown.actor>=0?crewData[shown.actor*CREWDATASIZE+CREWDATA_TYPE]:-1;
+ const std::string actor=npc>=0?textId[TEXT_MONSTERNAME_START+npc]:"";
+ std::string text=actor+"\n";
+ if(!shown.ready){
+  text+=run.board[shown.source].family==Sword?
+   u8"\ubb34\uae30\ub97c \ube5b\ub098\ub294 \uc790\ub9ac\ub85c \uc62e\uaca8 \ubcf4\uc138\uc694.\n\uc9c0\uc6d0 \ub3d9\ub8cc \ub4a4\uc5d0 \uacf5\uaca9\ud558\uba74 \uac15\ud654\ub429\ub2c8\ub2e4.":
+   u8"\ub3d9\ub8cc\ub97c \ube5b\ub098\ub294 \uc790\ub9ac\ub85c \uc62e\uaca8 \ubcf4\uc138\uc694.\n\uc624\ub978\ucabd\ubd80\ud130 \ud589\ub3d9\ud574 \ub4a4\uc758 \uacf5\uaca9\uc744 \ub3d5\uc2b5\ub2c8\ub2e4.";
+ }else text+=CrewStrategyTutorial::description(shown.lesson);
+ DrawUiTextBox(title,card.x+(int)(12*s),card.y-(int)(8*s),card.w-(int)(24*s),(int)(34*s),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Large));
+ DrawUiTextBox(text.c_str(),card.x+(int)(12*s),card.y-(int)(46*s),card.w-(int)(24*s),(int)(98*s),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
+ UiAction::Button ok;ok.surface=UiAction::Raised;ok.fill=0x6DBD3C;ok.text=u8"알겠어요";ok.enabled=shown.ready;
+ DrawUiActionButton(confirm.x,confirm.y,confirm.w,confirm.h,ok);
+ UiAction::Button skip;skip.surface=UiAction::Secondary;skip.text=u8"나중에";
+ DrawUiActionButton(later.x,later.y,later.w,later.h,skip);
+ visible=true;
+}
+bool touch(int phase,int id,float x,float y){
+ if(phase==0||phase==2||phase==3)plannedAt=std::chrono::steady_clock::time_point();
+ if(held>=0){
+  if(id!=held)return true;
+  if(phase==2||phase==3){
+   const auto fresh=CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints);
+   const bool accept=phase==2&&pressed==1&&confirm.has(x,y)&&shown.ready&&fresh.lesson==shown.lesson&&fresh.ready;
+   const bool postpone=phase==2&&pressed==2&&later.has(x,y);
+   held=-1;pressed=0;
+   if(accept){
+    if(review)gCastleTutorialHints|=CrewStrategyTutorial::bit(shown.lesson);
+    else {CastleTutorialHintMark(CrewStrategyTutorial::bit(shown.lesson));NetCheckpoint();}
+    deferred=true;visible=false;
+   }else if(postpone){deferred=true;visible=false;}
+  }
+  return true;
+ }
+ if(!visible||!available()||phase!=0||!card.has(x,y))return false;
+ held=id;pressed=shown.ready&&confirm.has(x,y)?1:later.has(x,y)?2:0;return true;
+}
+static void qa(){
+ static int phase=0,frames=0,rowFrames=0,expectedRow=-1;static std::string inventory;static float beforeX=0,beforeY=0;static bool movedActor=false;
+ if(reviewCapturePending||phase==9)return;
+ const std::string mode=getenv("CS_CREW_STRATEGY_REVIEW");
+ int lesson=-1;
+ for(int i=0;i<CrewStrategyTutorial::Count;++i)if(mode==CrewStrategyTutorial::key(i))lesson=i;
+ if(lesson<0){reviewTrace("FAIL unknown crew strategy lesson");phase=9;return;}
+ if(phase==0){
+  reset();gCastleTutorialStep=CastleTutorial::Done;
+  gCastleTutorialHints=(gCastleTutorialHints&255)|(CrewStrategyTutorial::SaveMask&~255&~CrewStrategyTutorial::bit(lesson));
+  inventory=QAAccountSnapshot();
+  crewSkillSampleReset(1);
+  run.setVitals(1000,100);stats.realVitals=true;run.lives=500;run.guard=0;
+  run.configureMonster(ENEMY_SNAIL);
+  bool found=false;
+  for(int c=0;c<64;++c){
+   stats.crew[c]=detailCrewStats(c,1,20,ROBIN);
+   Block b;b.crew=c;b.family=MergeTrees::Role(c);b.level=MergeTrees::Star(c);b.x=b.y=0;
+   Block sword;sword.family=Sword;sword.level=1;sword.x=2;sword.y=0;
+   run.board={b,sword};
+   if(!run.boardResolved())continue;
+   if(CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints).lesson==lesson){found=true;break;}
+  }
+  if(!found){reviewTrace("FAIL no authored representative for actual strategic action");phase=9;return;}
+  char line[160];snprintf(line,sizeof(line),"OBS isolated %s fixture crew=%d; actual action metadata; directly placed cards, no acquisition evidence",mode.c_str(),run.board.front().crew);reviewTrace(line);
+  phase=1;return;
+ }
+ if(++frames>900){reviewTrace("FAIL crew strategy tutorial timeout");phase=9;return;}
+ if(!visible&&phase!=5)return;
+ Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
+ if(!core)return;
+ const auto pointer=[&](int event,float x,float y){cocos2d::Touch t;t.setTouchInfo(976,x,DY-y);if(event==0)core->onTouchBegan(&t,nullptr);else if(event==1)core->onTouchMoved(&t,nullptr);else core->onTouchEnded(&t,nullptr);};
+ if(phase==1){
+  if(std::chrono::duration<float>(std::chrono::steady_clock::now()-appeared).count()<1.f)return;
+  reviewCapture("crew-lesson-first");phase=2;return;
+ }
+ if(phase==2){
+  if(shown.lesson!=lesson){reviewTrace("FAIL representative lesson selection");phase=9;return;}
+  if(!shown.ready){
+   movedActor=run.board[shown.source].family<Roles;beforeX=deckSeatX[0];beforeY=deckSeatY[0];
+   const auto l=layout();const auto& b=run.board[shown.source];
+   const float x=l.board.x+(b.x+.5f)*l.cell,y=l.board.y-(b.y+.5f)*l.cellH;
+   const float tx=l.board.x+(shown.x+.5f)*l.cell,ty=l.board.y-(shown.y+.5f)*l.cellH;
+   pointer(0,x,y);pointer(1,(x+tx)*.5f,(y+ty)*.5f);pointer(1,tx,ty);pointer(2,tx,ty);
+   phase=3;return;
+  }
+  phase=3;
+ }
+ if(phase==3){
+  if(!shown.ready)return;
+  if(lesson==CrewStrategyTutorial::InspireLesson||lesson==CrewStrategyTutorial::ExposeLesson){
+   reviewTrace(CrewStrategyTutorial::boostsWeapon(run,stats,shown.actor)?"PASS actual Core drag establishes real next-weapon buff":"FAIL Core drag did not establish buff");
+   if(movedActor)reviewTrace(std::abs(deckSeatX[0]-beforeX)+std::abs(deckSeatY[0]-beforeY)>1?"PASS column move changes the actual companion world position":"FAIL companion world position did not follow its grid block");
+  }else reviewTrace("PASS representative lesson uses actual combat eligibility");
+  const auto l=layout();int actorIndex=-1;
+  for(int i=0;i<(int)run.board.size();++i)if(run.board[i].family<Roles&&run.board[i].crew==shown.actor){actorIndex=i;break;}
+  if(actorIndex<0){reviewTrace("FAIL representative disappeared after movement");phase=9;return;}
+  const Block b=run.board[actorIndex];
+  for(int row=0;row<run.shape.height;++row){
+   if(row==b.y)continue;Run trial=run;trial.board[actorIndex].y=row;
+   if(!trial.boardResolved())continue;
+   if((lesson==CrewStrategyTutorial::InspireLesson||lesson==CrewStrategyTutorial::ExposeLesson)&&!CrewStrategyTutorial::boostsWeapon(trial,stats,shown.actor))continue;
+   beforeX=deckSeatX[0];beforeY=deckSeatY[0];
+   const float x=l.board.x+(b.x+.5f)*l.cell,y=l.board.y-(b.y+.5f)*l.cellH,ty=l.board.y-(row+.5f)*l.cellH;
+   pointer(0,x,y);pointer(1,x,(y+ty)*.5f);pointer(1,x,ty);pointer(2,x,ty);rowFrames=0;expectedRow=row;phase=31;return;
+  }
+  reviewTrace("FAIL no legal row movement in isolated representative fixture");phase=9;return;
+ }
+ if(phase==31){
+  if(++rowFrames<5)return; // Core commits queued pointer releases on the next main-loop update.
+  if(!shown.ready)return;
+  int actualRow=-1;for(const auto& b:run.board)if(b.family<Roles&&b.crew==shown.actor){actualRow=b.y;break;}
+  char rowTrace[160];snprintf(rowTrace,sizeof(rowTrace),"OBS row move expected=%d actual=%d world_before=%.2f world_after=%.2f",expectedRow,actualRow,beforeY,deckSeatY[0]);reviewTrace(rowTrace);
+  reviewTrace(actualRow==expectedRow?"PASS Core release commits actual grid row":"FAIL actual grid row did not move");
+  reviewTrace(std::abs(deckSeatY[0]-beforeY)>1?"PASS Core row drag changes actual companion lane":"FAIL world lane did not follow grid row");
+  reviewCapture("crew-lesson-ready");phase=4;return;
+ }
+ if(phase==4){
+  const float x=confirm.x+confirm.w*.5f,y=confirm.y-confirm.h*.5f;
+  pointer(0,x,y);pointer(2,x,y);phase=5;return;
+ }
+ if(phase==5){
+  const int hints=gCastleTutorialHints;
+  CastleTutorialLoadSaved(CastleTutorial::Version,CastleTutorial::Done,(hints&255)|(((hints>>8)&CrewStrategyTutorial::LessonMask)<<8));
+  reviewTrace(gCastleTutorialHints&CrewStrategyTutorial::bit(lesson)?"PASS Core release acknowledges lesson and survives byte reconstruction":"FAIL lesson acknowledgement");
+  reset();
+  reviewTrace(CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints).lesson<0?"PASS acknowledged lesson does not repeat on restart":"FAIL lesson repeats");
+  reviewTrace(QAAccountSnapshot()==inventory&&run.battleEnergy==5?"PASS guide preserves owned inventory, wallets and action energy":"FAIL guide changed ownership or energy");
+  reviewTrace("DONE crew strategy tutorial");phase=9;deferred=true;visible=false;
+ }
+}
+}

@@ -16,14 +16,26 @@ p.add_argument('--all-boundaries',action='store_true')
 p.add_argument('--boundary',choices=('first','gunner','boomerang','counter','cannon','spin','spin-overlap','spin-last'),default='gunner')
 p.add_argument('--repeat-suspend',action='store_true',help='Suspend again during the resumed physical attack, then cold restart a second time')
 p.add_argument('--audit-existing',action='store_true',help='Validate and summarize already-completed native captures without replaying them')
+p.add_argument('--legacy-evidence-layout',action='store_true',help='Only with --audit-existing: read the older shared-label evidence folders')
 args=p.parse_args()
+assert not args.legacy_evidence_layout or args.audit_existing
+case_label=args.label if args.legacy_evidence_layout else args.label+('-all-boundaries' if args.all_boundaries else '-'+args.boundary)+('-repeat-suspend' if args.repeat_suspend else '')
 assert not args.repeat_suspend or (not args.all_boundaries and args.boundary in ('gunner','boomerang','cannon'))
 assert not args.all_boundaries or args.boundary not in ('cannon','spin','spin-overlap','spin-last')
+if args.boundary in ('gunner','boomerang'):
+    sys.path.insert(0,str(root/'server/tools'))
+    from split_dump import parse
+    flags={int(row['flag_idx']):int(row['value']) for table,cols,rows in parse(args.account/'serverdb.dat')[1] if table=='player_flag' for raw in rows for row in [dict(zip(cols,raw.split('\t')))] if int(row['flag_kind'])==15}
+    hero=1 if args.boundary=='gunner' else 2
+    fragments=sum((flags.get(1+hero*4+i,0)&255)<<(i*8) for i in range(4))
+    if flags.get(0)==1 and fragments<100:
+        raise SystemExit('INCONCLUSIVE FIXTURE: requested automatic-hero checkpoint requires that hero already acquired in the selected account')
 results={}
 original_digest=hashlib.sha256((args.account/'serverdb.dat').read_bytes()).hexdigest()
+results['_evidence']=dict(exe=args.exe,exe_sha256=hashlib.sha256((root/'proj.win32/Debug.win32'/args.exe).read_bytes()).hexdigest(),source_sha256=original_digest,case_label=case_label,height=args.height,boundary=args.boundary)
 def run(mode,source,boundary=None):
     key=mode+('-'+boundary if boundary else '')
-    label=args.label+'-'+key
+    label=case_label+'-'+key
     command=[sys.executable,str(root/'tools/lobby/verify_rail_story.py'),'--exe',args.exe,'--resume-account',str(source),'--attack-restart',mode,'--height',str(args.height),'--label',label,'--timeout','300']
     if boundary:command+=['--attack-boundary',boundary]
     out=root/'output/rail-story'/f'{label}-{args.height}'
@@ -63,7 +75,7 @@ def run(mode,source,boundary=None):
 
 prepared,_=run('prepare',args.account)
 _,baseline=run('baseline',prepared,args.boundary if args.boundary in ('cannon','spin','spin-overlap','spin-last') else None)
-destination=root/'output/rail-story'/f'{args.label}-{args.height}-summary.json'
+destination=root/'output/rail-story'/f'{case_label}-{args.height}-summary.json'
 for boundary in (('first','gunner','boomerang','counter') if args.all_boundaries else (args.boundary,)):
     interrupted,checkpoint=run('checkpoint',prepared,boundary)
     if args.repeat_suspend:interrupted,_=run('recheckpoint',interrupted,boundary)

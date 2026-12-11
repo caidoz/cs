@@ -16,9 +16,12 @@
 - 세션이 만료되면 같은 계정으로 재인증한다. 미저장 진행 상황을 유지하며,
   다른 소셜 ID로 현재 계정을 바꾸거나 게스트 키로 재로그인하지 않는다.
 
-현재 기본 `NET_SERVER_URL`은 비어 있다. 이 상태는 기존 로컬 플레이를 유지하며
-소셜 버튼은 비활성이다. 개발자 앱 등록 정보는 나중에 설정하도록 요청받았으므로
-실제 계정이나 운영 서버에 접속하거나 앱 등록 정보를 새로 만들지는 않았다.
+현재 클라이언트 서버 주소는 `Classes/Config/NetConfig.h`를 기준으로 한다.
+2026-12-09 확인 시 주소가 설정되어 있으며, 공개 제공자 조회는 Google만 반환했다.
+Apple은 운영 제공자 조회에서 활성화되지 않았다. 실제 Google/Apple 계정의 브라우저
+인증 완료와 앱 등록 정보 생성은 이번 QA에 포함하지 않는다. 로컬 인증 서비스 대역을
+사용한 네이티브 로그인/연결 검사와 실제 서명 검증 서버 검사를 별도로 수행한다.
+`NET_SERVER_URL`을 비우면 기존 로컬 플레이를 유지하고 소셜 버튼은 비활성이다.
 
 ## 서버와 등록 정보 설정
 
@@ -118,3 +121,17 @@ Windows에서 iOS 빌드/실기기 인증 검증은 수행할 수 없다.
 [Google 웹 서버 인증](https://developers.google.com/identity/protocols/oauth2/web-server),
 [Apple authorization 요청](https://developer.apple.com/documentation/signinwithapplerestapi/request-an-authorization-to-the-sign-in-with-apple-server.),
 [Apple 사용자 검증](https://developer.apple.com/documentation/signinwithapple/verifying-a-user).
+
+## 프로필 사진 (2026-12-09)
+
+기존 구현은 검증된 토큰에서 표시 이름만 받았고 사진 주소는 수집하지 않았다. 이제 Google의 서명·nonce·대상 검증을 통과한 ID 토큰의 선택적 `picture`를 함께 처리한다. 추가 이메일 권한은 요청하지 않는다. 사진 필드가 없거나 형식이 잘못돼도 로그인은 유지하고 기본 아바타를 사용한다. [Google OpenID Connect 문서](https://developers.google.com/identity/openid-connect/openid-connect?hl=en)도 `picture` 제공을 보장하지 않는다.
+
+- `020_social_profile_picture.sql`이 `account_profile.picture_url`과 임시 인증 흐름의 `profile_picture`를 추가한다. 이름/사진 저장은 계정 연결 트랜잭션에 포함하고, 완료된 흐름에서는 사진 주소를 비운다. 기존 계정·아이템·지갑은 변경하지 않는다.
+- 사진 주소는 Google HTTPS CDN만 허용한다. 서버는 사진을 대신 다운로드하지 않는다. 일반 저장 덤프는 서버 소유 프로필을 수정하거나 포함하지 못한다. 친구/성단/순위의 허용된 조회 결과에만 사진 주소를 함께 전달하며, 여러 사람의 사진 메타데이터는 한 번에 조회한다.
+- 클라이언트는 로비·설정·친구 목록/상세에서 같은 사진 렌더러를 사용한다. 주소 없음, 사진 다운로드 중, 404/네트워크 실패, 잘못된 이미지에는 기존 `res/profile.png` 첫 아바타를 즉시 표시한다. 임시 실루엣과 매번 달라지는 임의 기본 선택은 사용하지 않는다.
+- 사진 요청에 게임 인증 헤더를 보내지 않는다. 게임 서버의 요청 큐와 별도로 가져오며 이미지 크기·메모리 캐시 수·실패 재시도 간격을 제한한다. 계정이 바뀌면 캐시와 이전 요청 결과를 분리한다. 사진은 메모리에서만 보관한다.
+- 이전에 이름만 저장한 계정은 다음 소셜 로그인/재인증 때 사진 정보가 갱신된다. 사진을 받지 못하는 제공자나 게스트도 기본 아바타를 표시한다. 운영 적용에는 새 서버와 마이그레이션 020이 필요하다. 이번 작업에서 운영 배포는 하지 않았다.
+
+검증: 검증된/잘못된 토큰, 사진 필드 없음·잘못된 타입, CDN URL 정책, DB 보존·공개 친구 전달·사진 제거·저장 덤프 제외를 확인했다. 실제 클라이언트에서는 정상 PNG/사진 없음/404/이미지가 아닌 200 응답을 640×850와 640×1408에서 각각 확인했다(8회). 사진 테스트는 명시적인 로컬 제공자 대역과 기존 이미지 fixture이며 실제 개인 Google 계정 사진 인증은 아니다. 전체 소셜 SQL 26개와 기존 실제 Core 수령/재시작 4회도 통과했다.
+
+결과: `reports/profile-photo-native-build.log`, `reports/profile-photo-{valid,default,broken,invalid}.log`, `reports/profile-photo-sql-native.log`, `reports/profile-photo-final-metadata.log`. 사진 상태별 실제 화면은 `output/social-signin/profile-photo-*`에 있다.

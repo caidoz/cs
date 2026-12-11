@@ -256,6 +256,14 @@ try:
                     if a.cold and not reload and (out/'fault-response-ended.txt').exists():
                         assert (out/'live-reward-account.txt').exists()
                         (out/'claim-checks.log').write_text(checks,encoding='utf-8')
+                        # End the process at the uncertain-response boundary
+                        # before examining its cache. A live Windows writer can
+                        # hold serverdb.dat exclusively; reading first races the
+                        # checkpoint and can fail with a harness PermissionError.
+                        if proc.poll() is None:
+                            proc.terminate()
+                        try:proc.wait(timeout=5)
+                        except subprocess.TimeoutExpired:proc.kill();proc.wait(timeout=15)
                         cache=(account/'serverdb.dat').read_bytes()
                         (out/'killed-cache.dat').write_bytes(cache)
                         assert b'#unsent\t1\n' in cache

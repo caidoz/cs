@@ -16,7 +16,7 @@ static bool ProductionCatalog(){
 static int CatalogCount(int c){return LobbyLiveOps::DisplayCount(c,ProductionCatalog());}
 static int CatalogIndex(int c,int index){return LobbyLiveOps::DisplayIndex(c,index,ProductionCatalog());}
 static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
-static int Slots(){return std::max(1,std::min(9,(int)((DY/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-144)/108)));}
+static int Slots(){return std::max(1,std::min(9,(int)((DY/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-256)/108)));}
 static Box Rail(int c){const float s=DX/640.f;return {(int)((c?552:8)*s),DY-(int)(132*s),(int)(80*s),(int)((24+std::min(Slots(),CatalogCount(c))*108)*s)};}
 static Box Tile(int c,int n){Box b=Rail(c);const float s=DX/640.f;b.y-=(int)((24+n*108)*s);b.h=(int)(100*s);return b;}
 static Box Modal(){const auto r=RetroUi::Dialog(DX,DY);return {r.x,r.top,r.w,r.h};}

@@ -2,6 +2,7 @@
 from pathlib import Path
 import json,re,hashlib
 from fontTools.ttLib import TTFont
+from authored_onboarding import rows as onboarding_rows,numeric_source
 ROOT=Path(__file__).resolve().parents[2]
 FORMAT=re.compile(r"%[-+ #0']*(?:\d+|\*)?(?:\.(?:\d*|\*))?(?:hh|ll|[hljztL])?[diuoxXfFeEgGaAcsp%]")
 NUMBER=re.compile(r'\d+(?:[.,]\d+)*')
@@ -30,8 +31,11 @@ def main():
   assert values[0] not in ui;ui[values[0]]=values
   missing.update(ord(c) for value in values for c in value if ord(c)>31 and ord(c) not in glyphs)
  for source,values in rows.items():
+  # A reviewed correction can retain its old runtime lookup key. Match all
+  # twelve exact authored values before using the corrected numeric contract.
+  if source in onboarding_rows():assert values==onboarding_rows()[source],(source,'reviewed display correction changed')
   expected=FORMAT.findall(source)
-  numbers=[re.sub('[.,]','',n) for n in NUMBER.findall(FORMAT.sub('',source))]
+  numbers=[re.sub('[.,]','',n) for n in NUMBER.findall(FORMAT.sub('',numeric_source(source)))]
   for language,value in enumerate(values):
    assert FORMAT.findall(value)==expected,(source,language,'format conversion changed',value)
    actual=iter(re.sub('[.,]','',n) for n in NUMBER.findall(FORMAT.sub('',value)))

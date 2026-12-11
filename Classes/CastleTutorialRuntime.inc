@@ -140,6 +140,21 @@ static void Holes(const int rects[2][4],int count,float lit[2][4]){
 //---- 모드 안내(공성전 · 보스 습격) ----
 //
 //첫 튜토리얼과 같은 마스크·카드·손가락을 쓴다. 무엇을 언제 보일지는 부르는 쪽(ModeGuide.inc)이 정한다.
+void DrawCrewStrategySpotlight(const int rects[2][4],int count,float age,bool drag){
+ using namespace CastleGuide;
+ const int savedAlpha=m_lgrpAlpha;
+ float holes[2][4]={};Holes(rects,count,holes);
+ Spotlight(holes,count,Min(1.f,age/.25f));
+ SetAlpha(32);
+ if(count>0){
+  const float phase=std::fmod(age,2.f),t=drag?Max(0.f,Min(1.f,(phase-.25f)/1.1f)):0;
+  const float eased=t*t*(3-2*t);
+  const float x=holes[0][0]+(drag&&count>1?(holes[1][0]-holes[0][0])*eased:0);
+  const float y=holes[0][1]+(drag&&count>1?(holes[1][1]-holes[0][1])*eased:0);
+  Hand(x,y,HandFrame(age),DX/640.f);
+ }
+ SetAlpha(savedAlpha);
+}
 bool CastleModeGuideAllowed(){return getenv("CS_MODE_TUTORIAL_REVIEW")||!CastleGuide::DisabledReview();}
 //본 것으로 남긴다. 검증 실행은 계정에 저장하지 않는다.
 void CastleModeGuideDone(int bit){if(getenv("CS_MODE_TUTORIAL_REVIEW"))gCastleTutorialHints|=bit;else CastleTutorialHintMark(bit);}

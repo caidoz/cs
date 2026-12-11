@@ -133,4 +133,8 @@ def rows():
  values['다이아가 부족합니다']=['다이아가 부족합니다']+values['다이아가 부족합니다.'][1:]
  from authored_grid_catalog import rows as grid_catalog_rows
  values.update(grid_catalog_rows())
+ from authored_social import rows as social_rows
+ values.update(social_rows())
+ from authored_onboarding import rows as onboarding_rows
+ values.update(onboarding_rows())
  return values

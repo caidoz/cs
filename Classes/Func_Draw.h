@@ -30,6 +30,7 @@ void CastleTutorialNewGame(void);
 void CastleTutorialLoad(int step);
 void CastleTutorialUpdate(void);
 void CastleTutorialDraw(void);
+void DrawCrewStrategySpotlight(const int rects[2][4],int count,float age,bool drag);
 bool CastleTutorialCommand(int command);
 void CastleTutorialEvent(int event);
 void CastleTutorialLoadSaved(int version,int step,int hints);   //서버가 준 값(형식 1 은 옮겨 읽는다)

@@ -1,4 +1,4 @@
-#ifdef GAMEDEBUG
+﻿#ifdef GAMEDEBUG
 // Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
 #include "Data/InventoryCannonSprites.h"
 #include "GoldAmountFormat.h"
@@ -48,7 +48,7 @@ static void CastleMenuReviewStep()
 {
     if(getenv("CS_QA_CASTLE_EFFECTS"))return;
     if(getenv("CS_QA_ACCOUNT_DELETE")||getenv("CS_QA_LIVEOPS_READONLY"))return;
-    if(getenv("CS_ASYNC_SIEGE_REVIEW"))return;
+    if(getenv("CS_ASYNC_SIEGE_REVIEW")||getenv("CS_SOCIAL_HUB_REVIEW"))return;
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;

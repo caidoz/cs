@@ -41,7 +41,7 @@ bool AsyncSiegeDraw(){
  using namespace AsyncSiegeUi;if(!open)return false;
  if(autoPublish&&!AsyncSiege::busy&&!robin.nickname.empty()){autoPublish=false;AsyncSiege::publish();}
  if(AsyncSiege::result==3){AsyncSiege::result=0;act(50);if(!open)return false;}
- if(AsyncSiege::result==2){AsyncSiege::result=0;if(MergeRouletteBeginAsyncSiege(AsyncSiege::snapshot,AsyncSiege::opponentName)){open=false;return false;}AsyncSiege::finish("abandon");AsyncSiege::notice=u8"상대 진형을 불러오지 못했습니다. 새로고침해 주세요.";}
+ if(AsyncSiege::result==2){AsyncSiege::result=0;if(MergeRouletteBeginAsyncSiege(AsyncSiege::snapshot,AsyncSiege::opponentName,AsyncSiege::opponentPicture)){open=false;return false;}AsyncSiege::finish("abandon");AsyncSiege::notice=u8"상대 진형을 불러오지 못했습니다. 새로고침해 주세요.";}
  targets.clear();ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101820);const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
  text(u8"공성전",24*s,r.top-12*s,410*s,42*s,PixelTextStyle::Large);button(1,u8"닫기",464*s,r.top-12*s,136*s,42*s);
  if(safetyTarget>0){

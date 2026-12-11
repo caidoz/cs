@@ -8,13 +8,14 @@ void crewSkillSampleMeasure(){
  Effects effects;crewSampleBase=crewSampleBoosted=0;crewSampleMultiplier=1;
  for(const auto& b:run.ordered()){
   const Shot current=run.evaluate(b,stats,effects);
-  if((crewSampleMode==1&&b.family==Sword)||(crewSampleMode!=1&&b.crew==61)){
+  if((crewSampleMode==1&&b.family==Sword)||(crewSampleMode!=1&&b.crew==crewSampleRecipient)){
    Effects plain;crewSampleBase=run.evaluate(b,stats,plain).damage;crewSampleBoosted=current.damage;
    crewSampleMultiplier=crewSampleBase>0?(int)(crewSampleBoosted/crewSampleBase):1;
   }
  }
 }
 void crewSkillSampleReset(int mode){
+ crewSampleRecipient=std::getenv("CS_CREW_SKILL_SAMPLE_STARTER")?CREW_GRANDFA:61;
  crewSampleMode=mode;crewSampleBuffer=mode==0?-1:mode==1?3:63;
  run=Run();run.roster=&roster;run.choosing=false;run.stage=0;run.setBattleShape(0);
  run.setVitals(9999,0);run.guard=0;run.enemyHp=run.enemyMax=1000000;run.enemyAttack=1;run.battleEnergy=5;
@@ -22,7 +23,7 @@ void crewSkillSampleReset(int mode){
  auto place=[&](int crew,int x){Block b;b.crew=crew;b.family=MergeTrees::Role(crew);b.level=MergeTrees::Star(crew);b.x=x;b.y=0;if(run.fits(b))run.board.push_back(b);};
  if(crewSampleBuffer>=0)place(crewSampleBuffer,3);
  if(mode==1){Block sword;sword.family=Sword;sword.level=1;sword.x=2;sword.y=0;if(run.fits(sword))run.board.push_back(sword);}
- else place(61,2);
+ else place(crewSampleRecipient,2);
  if(std::getenv("CS_CREW_SKILL_SAMPLE_REVERSE")&&crewSampleBuffer>=0)run.board.front().x=0;
  crewSkillSampleMeasure();
  action=CombatAction();enemyTurn=EnemyTurn();animation=0;introElapsed=-1;entryElapsed=MergeCastleTransition::Duration;startEventElapsed=-1;
@@ -33,7 +34,7 @@ void crewSkillSampleReset(int mode){
  guardDisplay=MergeCombat::AnimatedValue();guardDisplay.set(run.guard);guardDisplay.advance(1);
  for(const auto& b:run.board)if(b.crew>=0)deckReveal[b.crew].age=MergeCombat::ResidentReveal::Duration;
  updateHeroCostume(false);resetCastleSorties(true);rememberReelSymbols();crewSampleReady=true;
- char detail[240];std::snprintf(detail,sizeof(detail),"SAMPLE mode=%d buffer=%d recipient=%d cells=%d multiplier=%d baseline=%lld boosted=%lld",mode,crewSampleBuffer,mode==1?-1:61,(int)run.board.size(),crewSampleMultiplier,crewSampleBase,crewSampleBoosted);reviewTrace(detail);
+ char detail[240];std::snprintf(detail,sizeof(detail),"SAMPLE mode=%d buffer=%d recipient=%d cells=%d multiplier=%d baseline=%lld boosted=%lld",mode,crewSampleBuffer,mode==1?-1:crewSampleRecipient,(int)run.board.size(),crewSampleMultiplier,crewSampleBase,crewSampleBoosted);reviewTrace(detail);
 }
 void crewSkillSampleInitialize(){
  if(!crewSkillSampleEnabled()||crewSampleReady)return;
@@ -54,7 +55,7 @@ void drawCrewSkillSample(){
  const char* modes[]={u8"\ud788\uc5b4\ub85c \uc2a4\ud0ac",u8"\ubc84\ud504",u8"\uc870\ud569",u8"\ub2e4\uc2dc \ubc30\uce58"};
  label(u8"NPC \uc2a4\ud0ac \uc0d8\ud50c \u00b7 \uacf5\uaca9 \ubc84\ud2bc\uc73c\ub85c \ubc1c\ub3d9",DX/2,DY-(int)(84*s),.55f,0xFFE2A2);
  for(int i=0;i<4;++i){const Box b=crewSampleButton(i);panel(b,i==crewSampleMode?0x395A59:0x182735,0xB99850);label(modes[i],b.x+b.w/2,b.y-(int)(6*s),.48f,0xFFE8C5);}
- char info[192];std::snprintf(info,sizeof(info),u8"%s \u00b7 \ub2e4\uc74c \uacf5\uaca9 x%d \u00b7 %lld -> %lld",crewSampleMode==0?u8"\uc5d0\ubc18 *6":crewSampleMode==1?u8"\ucd08\ubcf4 \ucd1d\uc7a5 *1 -> \uac80":u8"\ud669\uae08\uc655 *6 -> \uc5d0\ubc18 *6",crewSampleMultiplier,crewSampleBase,crewSampleBoosted);
+ char info[192];std::snprintf(info,sizeof(info),u8"%s \u00b7 \ub2e4\uc74c \uacf5\uaca9 x%d \u00b7 %lld -> %lld",crewSampleMode==0?(crewSampleRecipient==CREW_GRANDFA?u8"히어로 호출 동료 *1":u8"\uc5d0\ubc18 *6"):crewSampleMode==1?u8"\ucd08\ubcf4 \ucd1d\uc7a5 *1 -> \uac80":u8"\ud669\uae08\uc655 *6 -> \uc5d0\ubc18 *6",crewSampleMultiplier,crewSampleBase,crewSampleBoosted);
  label(info,DX/2,DY-(int)(148*s),.46f,0xBEE6D5);
 }
 void crewSkillMatrixReview(const Layout& l);

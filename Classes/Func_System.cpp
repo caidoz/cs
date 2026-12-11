@@ -2051,6 +2051,7 @@ int GetSlotCrewCnt(void)
 
 void NewGame(void)
 {
+ GameSetAccountReady(false);
 	InventoryClearOverflow();
 	int i, j, k;
 
@@ -2468,6 +2469,7 @@ void NewGame(void)
 	//			GetItem(ITEM_CLOTH, 0, i, GRADE_NORMAL, 300, 0);
 	//		break;
 	//}
+ GameSetAccountReady(true);
 	SaveGame();
 
 #ifdef DEBUG
@@ -4107,9 +4109,13 @@ void ChangeTile(int x, int y, int width, int height, int type)
 }
 
 // Save & Load
+// Background callbacks can run on the consent/login screen before any account
+// has loaded. Never turn that zero-initialized world into the first cloud save.
+namespace { bool accountStateReady=false; }
+void GameSetAccountReady(bool ready){accountStateReady=ready;}
 bool GameSaveAllowed(void)
 {
-    return !nativeSkillObjectReplay && !getenv("CS_MERGE_REVIEW") && !getenv("CS_PROGRESSION_REVIEW")
+    return accountStateReady && !nativeSkillObjectReplay && !getenv("CS_MERGE_REVIEW") && !getenv("CS_PROGRESSION_REVIEW")
         && !getenv("CS_STAGE_COMBAT_REVIEW") && !getenv("CS_MAX_WEAPON_REVIEW")
         && !getenv("CS_ALLY_LINK_REVIEW") && !getenv("CS_ALLIES_BALANCE_REVIEW");
 }
@@ -4204,6 +4210,7 @@ void LoadGame(void)
 	//for (i = 0; i < GetMaxInven(); i++)
 	//	memcpy(&robin.inven[i], saveMem + i * sizeof(ITEM), sizeof(ITEM));
 	memcpy((char*)&robin, saveMem, sizeof(ROBINDATA));
+ GameSetAccountReady(true);
 	// The castle cap limits natural recovery, not already granted mail/shop energy.
 	// Loading must preserve banked rewards above that recovery cap.
 	robin.heart=Max(0LL,robin.heart);

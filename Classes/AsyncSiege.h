@@ -8,7 +8,7 @@ extern bool blockedList;
 extern bool practiceAvailable;
 bool preparing();
 extern int result;
-extern std::string notice,battle,snapshot,opponentName,pendingBattle;
+extern std::string notice,battle,snapshot,opponentName,opponentPicture,pendingBattle;
 extern long long pendingOpponent;
 extern std::vector<Opponent> opponents;
 bool request(const char* action,long long opponent=0);
@@ -18,7 +18,7 @@ void tick();
 void cancelStart();
 }
 std::string MergeRouletteAsyncDefenseProfile();
-bool MergeRouletteBeginAsyncSiege(const std::string& snapshot,const std::string& name);
+bool MergeRouletteBeginAsyncSiege(const std::string& snapshot,const std::string& name,const std::string& picture="");
 void AsyncSiegeOpen();
 bool AsyncSiegeDraw();
 bool AsyncSiegeTouch(int phase,int id,float x,float y);

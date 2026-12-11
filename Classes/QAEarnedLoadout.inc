@@ -10,6 +10,10 @@ static bool earnedLoadoutTour(){
   const long long expected=energy<GetInitHeart()?Min((long long)GetInitHeart(),energy+GetHeartAmount()*ticks):energy;
   return withoutEnergy()==before&&robin.heart==expected;};
  if(phase==0){
+  if(CastleConstructionPresentationActive()){
+   if(CastleCompletionScene::age>=19&&tap(1900000300))trace("OBS earned loadout acknowledged actual elapsed construction through Core input");
+   return false;
+  }
   if(resumePromptOpen){tapBox(resumeChoiceBox(0));return false;}
   if(popUpCnt&&tap(TOUCH_FUNC_POPUP_CLOSE))return false;
   Box entry;if(!RailStory::find(TOUCH_FUNC_COLLECTIONS,&entry)){

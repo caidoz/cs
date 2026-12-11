@@ -1413,7 +1413,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = YES;
                 ARCHS = "$(ARCHS_STANDARD)";
-                MARKETING_VERSION = 1.0.3;
+                MARKETING_VERSION = 1.0.4;
                 ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";
@@ -1459,7 +1459,7 @@
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = YES;
                 ARCHS = "$(ARCHS_STANDARD)";
-                MARKETING_VERSION = 1.0.3;
+                MARKETING_VERSION = 1.0.4;
                 ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "Apple Development";

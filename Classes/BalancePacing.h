@@ -9,8 +9,9 @@ constexpr int DailyMinutes=30,TargetDays=180;
 constexpr int IntroFreeSeconds=4*60*60;
 constexpr int IntroExpeditionMinutes=20,IntroRaidMinutes=45,IntroSiegeMinutes=90;
 constexpr int StageClearEnergy=2;
-constexpr int SiegeHeroHitBudget=10,SiegeGuardDivisor=5;
-constexpr int SiegeCannonHitBudget=6;
+constexpr int SiegeHeroHealthPct=SIEGE_HERO_HEALTH_PCT,SiegeCastleBase=SIEGE_CASTLE_HEALTH_BASE;
+constexpr int SiegeCastleGrowth=SIEGE_CASTLE_HEALTH_GROWTH_PCT,SiegeCastleGearPct=SIEGE_CASTLE_GEAR_HEALTH_PCT;
+constexpr int SiegeProtectionPct=SIEGE_PROTECTION_PCT,SiegeCannonEntryPct=SIEGE_CANNON_ENTRY_PCT,SiegeCannonStagePct=SIEGE_CANNON_STAGE_PCT;
 inline int equipmentSaleGold(int star){int gold=EQUIPMENT_SALE_BASE_GOLD;for(int n=1;n<std::max(1,std::min(6,star));++n)gold*=EQUIPMENT_SALE_STAR_FACTOR;return gold;}
 inline int castle(int c){return std::max(0,std::min(18,c));}
 inline long long incomeHour(int c,int crew){return 1000LL+100*castle(c)+10*std::max(0,std::min(64,crew));}

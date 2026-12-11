@@ -1,4 +1,4 @@
-// Resolve the queued model once. Hero skills commit at a native collision or
+﻿// Resolve the queued model once. Hero skills commit at a native collision or
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
 void prepareCombatPresentation(){
@@ -60,6 +60,7 @@ long long applySkillHealing(long long amount){
 void applySkillUtility(){
  const int id=action.caster.currentSkill;const int value=id>=0?skillData[id*SKILLDATASIZE+SKILLDATA_VALUE]:25;
  const auto kind=action.visual.kind;
+ if(kind==CombatSkill::Heal&&run.monsterNpc>=0&&!run.field.active&&action.index>=0&&BattleStrategy::healer(run.shots[action.index].block.crew)){cuteBurst(allyBodyX,allyBodyY,0x80F0B0,1.f,true);return;}
  if(kind==CombatSkill::Heal)applySkillHealing(CombatSkill::healing(run.lives,run.maxLives,value>0?value:25));
  else{
   const int buff=GetPersistentBuffBySkill(id);
@@ -100,16 +101,14 @@ void advanceCombatContacts(int before){
   if(!action.planned){
    if(fieldCombat())fieldPlan();
    else{
-    const long long hp=run.enemyHp,total=run.monsterHealth(),guard=run.enemyGuard;const auto objects=run.monsterObjects;run.step();++skillModelCommits;
-    action.plannedDamage=total-run.monsterHealth();action.plannedGuard=guard-run.enemyGuard;
-    run.enemyHp=hp;run.enemyGuard=guard;run.monsterObjects=objects;
-    run.contactShot=action.index;run.contactDamage=action.plannedDamage;run.contactGuard=action.plannedGuard;
+    run.planContact(action.index);++skillModelCommits;
+    action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
    }
    action.planned=true;action.time.applied=true;action.time.impact=action.time.elapsed;
   }
   const int n=(int)action.contacts.size();
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
-  if(!fieldCombat()){run.hurtMonster(damage);run.enemyGuard=std::max(0LL,run.enemyGuard-guard);run.contactDamage=std::max(0LL,run.contactDamage-damage);run.contactGuard=std::max(0LL,run.contactGuard-guard);}
+  if(!fieldCombat()){run.deliverContact(damage,guard);}
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
   }

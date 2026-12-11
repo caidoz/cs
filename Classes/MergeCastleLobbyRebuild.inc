@@ -226,6 +226,7 @@ Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int 
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
 Box lobbyModeBox(const Layout& l,int mode){return mode?lobbyUtilityBox(l,1):lobbyStart(l);}
 Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground+(int)(125*s),UiAction::Sizing::px(UiAction::Sizing::MinWidth,s),UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,s)};}
+Box lobbySocial(const Layout& l){Box b=lobbyPvp(l);b.y+=UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,l.scale)+(int)(16*l.scale);return b;}
 struct CastleMap {
  float sx[4],sy[4],dx[4],dy[4];
  float x(float p) const {int k=p<sx[1]?0:p<sx[2]?1:2;return dx[k]+(p-sx[k])*(dx[k+1]-dx[k])/(sx[k+1]-sx[k]);}
@@ -346,8 +347,8 @@ void classicLobbyNavIcon(int index,const Box& b){
   {b.x+(int)((b.w-r[2]*z)*.5f),b.y-(int)((b.h-r[3]*z)*.5f),(int)(r[2]*z),(int)(r[3]*z)});
 }
 void drawLobbyStartButton(const Box& b){
- char cost[16];std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::BattleCost);
- auto ui=sortieButton(u8"전투 시작",ICON_EVENT_2SWORD,MergeExpedition::BattleCost,RaisedButton::Green);ui.text=cost;
+ const int quote=EarlyBattleEntryCost();char cost[16];if(quote)std::snprintf(cost,sizeof(cost),"%d",quote);else std::snprintf(cost,sizeof(cost),u8"무료");
+ auto ui=sortieButton(u8"전투 시작",ICON_EVENT_2SWORD,quote,RaisedButton::Green);ui.text=cost;
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
