@@ -4,6 +4,7 @@
 // never interpret user text as localization keys or renderer markup.
 namespace NicknamePolicy {
 enum Error { Valid, Length, Character, Encoding };
+enum { MinCharacters=2,MaxCharacters=15,MaxScalars=24 };
 inline bool letter(unsigned c){
  return (c>='A'&&c<='Z')||(c>='a'&&c<='z')||
   (c>=0xC0&&c<=0x2AF&&c!=0xD7&&c!=0xF7)||
@@ -25,7 +26,7 @@ inline Error validate(const std::string& text,int* visible=nullptr){
   else if(c>=0x80)return Encoding;
   for(int j=0;j<n;++j){if(i>=text.size())return Encoding;unsigned b=(unsigned char)text[i++];if((b&0xC0)!=0x80)return Encoding;c=(c<<6)|(b&63);}
   if(c<minimum||c>0x10FFFF||(c>=0xD800&&c<=0xDFFF))return Encoding;
-  if(++scalars>24)return Length; // Existing server VARCHAR(24), without truncation.
+  if(++scalars>MaxScalars)return Length; // Existing server VARCHAR(24), without truncation.
   const bool accent=c>=0x300&&c<=0x36F&&c!=0x34F;
   const bool kanaMark=c==0x3099||c==0x309A;
   const bool thaiMark=c==0xE31||(c>=0xE34&&c<=0xE3A)||(c>=0xE47&&c<=0xE4E);
@@ -35,11 +36,11 @@ inline Error validate(const std::string& text,int* visible=nullptr){
    if(kanaMark&&!(base>=0x3041&&base<=0x30FA))return Character;
    if(thaiMark&&!(base>=0xE01&&base<=0xE46))return Character;
   }else{
-   if(!letter(c)&&!(c>='0'&&c<='9')&&c!='_')return Character;
+   if(!letter(c)&&!(c>='0'&&c<='9')&&c!='_'&&c!='.'&&c!='-')return Character;
    base=letter(c)?c:0;marks=0;++count;
   }
  }
  if(visible)*visible=count;
- return count>=2&&count<=12?Valid:Length;
+ return count>=MinCharacters&&count<=MaxCharacters?Valid:Length;
 }
 }

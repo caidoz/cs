@@ -19,10 +19,11 @@ print('PASS ten distinct native pixel backgrounds without newly generated artwor
 for height in (850,1408):
     out=root/f'output/menu-scenes-{height}'
     out.mkdir(parents=True,exist_ok=True)
+    account=out/'account';account.mkdir(exist_ok=True)
     trace=out/'phases.log'
     trace.write_text('')
     env=dict(os.environ,CS_MENU_SCENES_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
-             CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
+             CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height),CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_DEBUG_LOCAL_SAVE='1')
     startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
     with (out/'stdout.log').open('w') as log:
         process=subprocess.Popen([str(root/'proj.win32/Debug.win32'/args.exe)],cwd=root/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)

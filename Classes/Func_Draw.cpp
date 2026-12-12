@@ -8234,6 +8234,7 @@ static int allyLinkBarDraws[3]={};
 bool StageAlliesBalanceReviewFixture(int id,int hero)
 {
  if(!getenv("CS_ALLIES_BALANCE_REVIEW")) return false;
+ option.gameMode=ACTIONRPG;drawHandle=MD_PLAY;robin.bossRoom=0;bossRaidMode=false;
  SetPlayerHero(hero);StageRtBegin();LoadoutClear();
  const int neighbor=id==0?1:0;
  for(int i=0;i<3;++i) {
@@ -8246,14 +8247,20 @@ bool StageAlliesBalanceReviewFixture(int id,int hero)
  GridTestResetStage();GridPlaceGear();
  const auto& p=AllyBalance::Profiles[id];
  const int sourceCol=p.condition==AllyBalance::Condition::Front?8:2;
+ int sourceWidth=p.cols,weaponWidth=1;
+ for(int i=0;i<GRIDTEST_MAXITEM;++i)if(gGridItem[i].used){
+  if(gGridItem[i].equip==1)sourceWidth=gGridItem[i].part.w;
+  if(gGridItem[i].equip==0)weaponWidth=gGridItem[i].part.w;
+ }
  for(int i=0;i<GRIDTEST_MAXITEM;++i) if(gGridItem[i].used) {
   auto& slot=gGridItem[i];slot.row=0;
-  if(slot.equip==0) slot.col=sourceCol-1;
+  if(slot.equip==0) slot.col=sourceCol-weaponWidth;
   else if(slot.equip==1) slot.col=sourceCol;
-  else slot.col=p.condition==AllyBalance::Condition::Alone?8:sourceCol+p.cols;
+  else slot.col=p.condition==AllyBalance::Condition::Alone?8:sourceCol+sourceWidth;
  }
  for(int i=0;i<MAXCREW;++i) if(StageRtCrewType(i)>0) {
-  auto& c=ao[CREW+i];c.active=true;c.dead=false;c.moveHandler=0;c.drawHandler=CREWDRAW;
+  auto& c=ao[CREW+i];c.type=StageRtCrewType(i);SetNpc(&c);
+  c.active=true;c.dead=false;c.moveHandler=0;c.drawHandler=CREWDRAW;
  }
  for(int i=BULLET;i<ENEMYUSEROBJ;++i) memset(&ao[i],0,sizeof(OBJECT));
  return StageRtHasCrew(p.npc);

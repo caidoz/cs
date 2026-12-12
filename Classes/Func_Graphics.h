@@ -176,6 +176,7 @@ float UiMinimumTextZoom();
 float UiTextSizeZoom(PixelTextStyle::Size size);
 float UiTextLineHeight(float zoom);
 void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zoom=1.f);
+std::string UiNameDisplay(const std::string& name,int width,float zoom);
 int UiWrappedTextHeight(const char* text,int width,float zoom);
 // Shared input, popup panels and dialogs. UiButtonControls.inc.
 void UiButtonPointer(int phase,int id,float x,float y);
@@ -189,6 +190,7 @@ void DrawUiPopupClose(int x,int top,int size);
 void UiDialogRect(int* x,int* top,int* w,int* h);
 void UiDialogButtonRect(int index,int count,int* x,int* top,int* w,int* h);
 void DrawUiDialog(const char* title,const char* message,const char* note,int buttonCount,const char* const* labels,const int* funcs,const int* fills,const bool* enabled);
+void DrawUiNetworkError(bool connecting,int retryCommand);
 void DrawUiButton(int x, int y, int w, int h, const char* text, int func,
 	bool on = false, bool enabled = true);
 void DrawUiButton(int x,int y,int w,int h,const char* text,int func,bool on,bool enabled,const UiButtonStyle& style);

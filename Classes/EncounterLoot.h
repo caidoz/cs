@@ -11,6 +11,8 @@ static const Rule Rules[19]={
 inline int stage(int c){return std::max(0,std::min(18,c));}
 inline int star(int c,int roll){roll=std::max(0,std::min(99,roll));for(int i=0;i<4;++i){roll-=Rules[stage(c)].stars[i];if(roll<0)return i+1;}return 4;}
 inline int cards(int wave){return (wave+1)%5==0?2:1;}
+// Deterministic chest appearance by encounter position, never a second rarity
+// lottery. Item stars come from the castle row above, independently of skin.
 inline int skin(int wave){return wave>=14?2:(wave+1)%5==0?1:0;}
 // Gear / companion / existing material, in that order.
 inline int category(int roll){return roll<65?0:roll<90?1:2;}

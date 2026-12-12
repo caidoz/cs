@@ -58,6 +58,14 @@ TRAIT = ['연타', '연타', '고무', '고무', '연타', '강타', '강타', '
 #   → 로빈 18 · 디아나 23 · 맥스 23. 한 역할 안에서는 ★ 사다리가 끊기지 않게 ★마다 갈라 준다.
 HERO = [2,1,2,0,1,2,0,1,2,1,0,0,1,1,2,2,2,0,1,0,1,1,0,1,1,2,1,2,1,2,2,2,0,0,2,2,2,0,1,0,2,2,0,2,1,1,1,2,0,2,0,1,2,1,2,1,2,1,0,0,1,0,1,0]
 HERO_NAME = ['로빈', '디아나', '맥스']
+# Export the currently authored identities, never restore the historical quota table.
+if OUT_TSV.exists():
+    with OUT_TSV.open(encoding='utf-8-sig') as source:
+        authored=list(csv.DictReader((s for s in source if s.strip() and not s.startswith('#')),delimiter='\t'))
+    assert len(authored)==64
+    for row in authored:
+        i=int(row['crew']);ROLE[i]=int(row['role']);STAR[i]=int(row['star'])
+        ACTION[i]=row['action'];TITLE[i]=row['title'];TRAIT[i]=row['trait'];HERO[i]=int(row['hero'])
 assert len(ROLE) == 64 and len(STAR) == 64 and len(ACTION) == 64 and len(TITLE) == 64 and len(HERO) == 64 and len(TRAIT) == 64
 
 def ladder(role):
@@ -283,7 +291,7 @@ with open(OUT_TSV, 'w', encoding='utf-8', newline='\n') as f:
         f.write(f'{i}\t{ROLE[i]}\t{ROLE_NAME[ROLE[i]]}\t{STAR[i]}\t{TITLE[i]}\t{ACTION[i]}\t{TRAIT[i]}\t{HERO[i]}\t{HERO_NAME[HERO[i]]}\n')
 
 # 무결성: 역할 × ★ 분배가 CLAUDE.md 표와 같은가
-expected = {0: [2, 3, 4, 5, 2, 1], 1: [2, 3, 4, 4, 2, 0], 2: [2, 3, 4, 5, 2, 1], 3: [2, 3, 3, 4, 2, 1]}
+expected = {0: [2, 3, 4, 5, 2, 1], 1: [2, 3, 4, 4, 2, 0], 2: [2, 3, 4, 5, 2, 1], 3: [2, 3, 3, 3, 2, 2]}
 for role, counts in expected.items():
     lad = ladder(role)
     assert [len(lad[s]) for s in range(1, 7)] == counts, (role, [len(lad[s]) for s in range(1, 7)])

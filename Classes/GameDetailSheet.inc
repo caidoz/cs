@@ -2,6 +2,9 @@
 #include "Data/BossRaidRules.h"
 #include "Data/FieldRules.h"
 #include "Data/CastleTurretProgression.h"
+#include "Data/CrewHeroCallTiers.h"
+#include "BattleStrategy.h"
+#include "BossRaidShop.h"
 #include <sstream>
 namespace DetailSheet {
 enum { Command=1900000100, Close=Command, Mode=Command+1, Page=Command+4, Open=Command+6 };
@@ -14,26 +17,47 @@ static bool visible=false;
 template<class T> std::string number(T n){std::ostringstream s;s<<+n;return s.str();}
 static std::string pct(int n){return "+"+number(n)+"%";}
 static void add(std::vector<Row>& out,const char* label,const std::string& value,int color=0xE6E1D2){out.push_back({label,value,color});}
-static long long crewPower(int c,int level){
- return MergeRouletteDetailCrewPower(c,level);
-}
 static long long crewHit(int c,int level,int selectedMode){
  const int star=MergeTrees::Star(c);
- long long value=crewPower(c,level)*MergeBoard::CrewMul(star);
- if(selectedMode==2){const auto* p=AllyBalance::Get(c);return Max(1LL,value*(p?p->attackPercent:100)/100);}
+ if(selectedMode==2){
+  ITEM weapon=curHero==ROBIN&&ao[PLAYER].type==ROBIN?ao[PLAYER].equip[EQUIP_WEAPON]:robin.charData[ROBIN].equip[EQUIP_WEAPON];
+  const long long power=Max(20LL,Min(GetEquipPower(&weapon,weapon.lv),100000000LL));
+  BossShop::Shop quote;quote.baseDamage=Max(1LL,power*BossRaidRules::HeroDamagePct/100);
+  BossShop::Item item;item.kind=BossShop::Ally;item.id=c;item.star=star;item.level=Max(1,level);
+  if(const auto* p=AllyBalance::Get(c)){item.percent=p->attackPercent;item.intervalMs=p->attackMs;}
+  const auto fighter=quote.fighter(item);
+  const bool utility=BattleStrategy::healer(c)||BattleStrategy::shielder(c)||BattleStrategy::engineer(c);
+  return fighter.damage*(utility?STRAT_UTILITY_HIT_PCT:100)/100;
+ }
  return MergeRouletteDetailCrewDamage(c,level,selectedMode==0);
 }
-static const char* traitName(int c){static const char* n[]={u8"표식",u8"고무",u8"강타",u8"연타",u8"빙결",u8"지속 피해"};return n[MergeTrees::Trait(c)];}
+static const char* traitName(int c){
+ const int trait=MergeTrees::Trait(c);const auto* p=AllyBalance::Get(c);
+ if(trait==4)return c==12?u8"행동 지연":c==51?u8"냉기":u8"둔화";
+ if(trait==5)return p&&p->action==AllyBalance::Action::Poison?u8"독":p&&p->action==AllyBalance::Action::Bleed?u8"출혈":u8"화상";
+ static const char* n[]={u8"표식",u8"고무",u8"강타",u8"연타"};return trait>=0&&trait<4?n[trait]:u8"지원";
+}
 static std::string traitText(int c){
  const int star=MergeTrees::Star(c);
  switch(MergeTrees::Trait(c)){
  case 0:return u8"이후 공격 피해 "+pct(MergeBoard::ExposePct(star));
  case 1:return u8"다음 공격 피해 ×"+number(MergeBoard::InspireMul(star));
- case 2:return u8"자기 피해 "+pct(MergeBoard::StrikePct(star))+u8" · 표시 피해에 포함";
+ case 2:return CrewHeroCallTiers::contains(c)?u8"호출 기술의 1회 총 직접 피해":u8"자기 피해 "+pct(MergeBoard::StrikePct(star))+u8" · 표시 피해에 포함";
  case 3:return u8"여러 타격의 합산 피해 · 표시 피해에 포함";
- case 4:return mode==0?u8"추가 피해 "+pct(FieldRules::ChillBonusPct(star)):star<=2?u8"다음 적 공격 피해 절반":u8"적 공격 "+number(MergeBoard::ChillSkipTurns(star))+u8"회 건너뛰기";
+ case 4:return mode==0?u8"반격 지연 · 보스 반격 피해 절반":u8"반격 "+number(MergeBoard::ChillSkipTurns(star))+u8"회 지연"+(star<=2?u8" · 피해 절반":"");
  default:return u8"공격 피해의 "+number(MergeBoard::BurnPct(star))+u8"% · "+number(MergeBoard::BurnTurns(star))+u8"턴 지속";
  }
+}
+static std::string raidEffect(int c){
+ const int star=MergeTrees::Star(c);const auto* p=AllyBalance::Get(c);
+ if(BattleStrategy::healer(c))return u8"공격 시 성·영웅 회복";
+ if(BattleStrategy::shielder(c))return u8"보스 피해 -"+number(2+star)+u8"% · 합산 상한";
+ if(BattleStrategy::engineer(c))return u8"대포 +"+number(BattleStrategy::engineeringPct(star))+u8"% · 최고 효과 하나";
+ if(BattleStrategy::dotCrew(c))return std::string(traitName(c))+u8" · 직격 70% + 지속 3회";
+ if(p&&p->action==AllyBalance::Action::Chill)return u8"보스 공격 -"+number(1+star)+u8"% · 합산 상한";
+ if(BattleStrategy::areaCrew(c))return u8"화면 내 적 전체 "+number(STRAT_RAID_AREA_PCT)+u8"% 피해";
+ if(p&&p->action==AllyBalance::Action::Expose)return u8"후속 동료 공격의 보스 장갑 완화";
+ return u8"현재 대상에게 기본 공격";
 }
 static std::vector<Row> rows(int k,ITEM* it,int who){
  std::vector<Row> out;OBJECT* hero=&ao[PLAYER];
@@ -76,7 +100,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
    add(out,u8"성장 구분",u8"영구 강화는 유지 · 전투 중 합성은 해당 전투만 적용");return out;
   }
   add(out,mode==2?u8"1회 기본 공격 피해":u8"턴 기본 공격 피해",number(crewHit(c,it->lv,mode)),0xF1CE75);
-  add(out,u8"피해 기준",u8"현재 강화·고유 등급 · 표식·고무·적 방어 제외");
+  add(out,u8"피해 기준",u8"대장 무기·동료 강화 · 표식·고무·적 방어 제외");
   if(mode==2){
    const int ms=p?p->attackMs:3500;char time[48];snprintf(time,sizeof(time),u8"%.1f초",ms/1000.f);
    add(out,u8"공격 주기",time);add(out,u8"기본 DPS",number(crewHit(c,it->lv,mode)*1000/Max(100,ms)));
@@ -86,7 +110,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
    add(out,traitName(c),traitText(c));
    add(out,u8"공격 순서",u8"오른쪽 열부터 · 같은 열은 위에서 아래");
    add(out,u8"합성",u8"같은 역할·단계 2개 → 다음 단계 동료");
-   add(out,u8"대상별 차이",mode==0?u8"빙결은 추가 피해 · 적의 개별 방어 적용":u8"상대 진영 대상 · PVP 전용 생존 규칙 적용");
+   add(out,u8"공격 범위",mode==0?(BattleStrategy::areaCrew(c)?u8"주 대상 + 다른 적 55% 피해":u8"맨 앞의 적 한 마리"):u8"상대 진영 대상 · 공성전 생존 규칙 적용");
   }
   return out;
  }
@@ -109,12 +133,12 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
    add(out,u8"PVP 체력·기본 방어",u8"양측 시작 화력으로 입장 시 산정",0xF1CE75);
    add(out,u8"피해 순서",u8"히어로 체력 → 성 체력 · 성 파괴 시 패배");
    add(out,u8"쓰러짐",u8"장비 블록 중단 · 동료·포는 계속 공격");
-   add(out,u8"규칙 상태",u8"현재 시험용 보정 · 일반 체력과 다름",0xA3ADB6);
+   add(out,u8"대전 구분",u8"실제 유저 공성전과 AI 연습 별도",0xA3ADB6);
   }else{
    add(out,u8"방어막 최대치",number(MergeRouletteHeroShield(hero)));
    add(out,u8"착용 장비 방어막 회복",number(MergeRouletteHeroShieldRecovery(hero))+u8" / 턴");
    add(out,u8"공격 블록",u8"공격력 × 300% × 단계 배율");
-   add(out,u8"쓰러짐",u8"장비 중단 · 성문 파괴 전까지 전투 계속");
+   add(out,u8"일반 전투 패배",u8"전투 체력이 0이 되면 패배");
   }
   return out;
  }
@@ -123,28 +147,28 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   add(out,u8"포탑 강화",u8"Lv."+number(lv)+" / 5");
   if(lv<5){add(out,u8"다음 포탑 배율",number(CastleTurrets::Percent(c,lv))+"% > "+number(CastleTurrets::Percent(c,lv+1))+"%",0x82D6B4);add(out,u8"포탑 강화 비용",number(CastleMenuModel::UpgradeCost(c,lv,false))+u8" 골드");}
   if(c+1<CastleMenuModel::VisualCount){
-   add(out,u8"다음 성 해금",u8"현재 성의 모든 방·포탑 Lv.5 달성");
-   add(out,u8"증축 시간",u8"즉시 완료");
+   add(out,u8"다음 성 해금",u8"현재 시설·포탑 Lv.5 · 파손 수리 완료");
+   const int seconds=CastleMenuModel::ExpansionSeconds(c+1);
+   add(out,u8"증축 시간",seconds>=3600?number(seconds/3600)+u8"시간 "+number(seconds/60%60)+u8"분":number(seconds/60)+u8"분");
    add(out,u8"다음 성 비용",number(CastleMenuModel::GoldPrice(c+1))+u8" 골드");
   }
   add(out,u8"시설 계승",u8"완료한 성의 방 효과를 누적 계승");
   add(out,u8"골드 생산",number(CastleIncomePerHour())+u8" / 시간 · 현재 사용 성 기준");
   add(out,u8"수령 가능 골드",number(CastleIncomeNow()));return out;
  }
- const int cells=16+Min(20,c),cols=4+(Min(20,c)+3)/4;
+ const int cells=16+4*Max(0,Min(4,ProgressionGridLevel())),cols=cells/4;
  if(mode==2){
-  const long long hp=Max(1LL,hero->ps[PS_HP]);
-  add(out,u8"현재 사용 성 · 레이드 체력",number(Max(100LL,hp*BossRaidRules::CastleHealthMul*(100+Max(0,CastleTeamBonus(2)))/100)),0xF1CE75);
-  add(out,u8"체력 계산",u8"히어로 체력 × 10 × 성 방어 보너스");
-  add(out,u8"포탑",u8"현재 레이드에는 독립 공격 미적용",0xA3ADB6);
+  add(out,u8"레이드 성 체력",u8"대장 체력·성 방어로 입장 시 산정",0xF1CE75);
+  add(out,u8"체력 계산",u8"대장 체력 × 10 × 성 방어 보너스");
+  add(out,u8"포탑",u8"자동 포격 · 재장전 후 다시 발사",0xA3ADB6);
   add(out,u8"패배 조건",u8"성 체력 0 · 히어로가 쓰러져도 계속 전투");
   add(out,u8"보스 공격",u8"성을 직접 공격 · 졸병은 히어로 우선");
  }else{
-  add(out,u8"배치판",number(cols)+u8"열 × 4행 · "+number(cells)+u8"칸");
+  add(out,u8"보유 공용 진형",number(cols)+u8"열 × 4행 · "+number(cells)+u8"칸");
   add(out,cannon.name,u8"포탑 기본 배율 "+number(CastleTurrets::Percent(c,lv))+"%",0xF1CE75);
   add(out,u8"포격 계산",u8"성 공격 보너스 전 화력 × 배율 × 포탑 방 효과");
   add(out,u8"포격 타격 수",number(cannon.shots)+u8"회 · 배율은 합산 피해 기준");
-  if(mode==0){add(out,u8"현재 사용 성 · 성문 체력",number(FieldRules::CastleBaseHp*(100+Max(0,Min(1000,CastleTeamBonus(2))))/100));add(out,u8"성문 공격",u8"히어로가 쓰러진 뒤 전진 적에게 피격");}
+  if(mode==0){add(out,u8"일반 전투",u8"적 최대 3마리 · 전원 처치 후 진행");add(out,u8"진형 확장",u8"상점에서 별도 확장 · 성 단계와 무관");}
   else {add(out,u8"PVP 성 체력",u8"시작 화력과 성 방어 보너스로 산정");add(out,u8"배치판 기준",u8"상대 성에 진입해도 내 성의 판 사용");}
  }
  add(out,u8"현재 사용 성 시설 합계",u8"공격 "+pct(CastleTeamBonus(0))+u8" / 체력 "+pct(CastleTeamBonus(1))+u8" / 방어 "+pct(CastleTeamBonus(2)));
@@ -179,7 +203,7 @@ void GameDetailDraw(int k,ITEM* it,int who){
   sub=number(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 Lv."+number(it->lv);
  }else if(k==DetailHero){
   DrawPlayer(&ao[PLAYER],0,x+px(62),banner-px(94),RIGHT,1.1f*s,false,false,true);
-  name=HeroDisplayName(curHero);meta=u8"현재 선택 히어로";sub=u8"전투력 "+number(GetCombatPower(&ao[PLAYER]));
+  name=HeroDisplayName(curHero);meta=u8"장비 확인 · 전투 대장은 검사";sub=u8"전투력 "+number(GetCombatPower(&ao[PLAYER]));
  }else{
   MergeRouletteOriginalPreview(who,x+px(4),banner-px(4),px(136),px(94));
   name=PortraitCastleArt::Names[Max(0,Min(18,who))];meta=u8"성 성장 "+number(who+1)+" / 19";sub=who==robin.castle?u8"현재 사용 성":u8"성장 단계 미리보기";
@@ -262,8 +286,8 @@ void GameDetailReviewDraw(int view){
  }
  ScreenDarken(SCREENDARKEN);menuDepth=1;curMenu=k==DetailCrew?MENU_CREW:MENU_COLLECTIONS;
  if(k==DetailCrew&&last!=view){
-  menuItem=100;item->detail=0;item->lv=1;
-  if(p){for(int c=0;c<MergeTrees::CrewCount;++c){const int star=MergeTrees::Star(c),skill=crewData[c*CREWDATASIZE+CREWDATA_SKILL1+(star<=2?0:star<=4?1:2)];if(SkillKind(skill)==HEROSKILL||SkillKind(skill)==SUMMONHERO){item->detail=c;break;}}}
+  static const int samples[3][2]={{15,3},{25,4},{54,63}};
+  menuItem=100;item->detail=samples[m][p];item->lv=1;
   if(m==2)item->lv=GetCrewMaxLevel();
   item->count=m==1?GetCrewUpgradeCost(item,0):0;robin.gold=100000000;
  }
@@ -275,6 +299,8 @@ void GameDetailReviewDraw(int view){
    last=view;bool tabs=false;for(int n=0;n<touchIndex;++n)tabs=tabs||(touchRect[n][4]>=Mode&&touchRect[n][4]<Page+2);
    DetailReviewTrace(!tabs&&!visible?"PASS companion single screen has no tab or scroll interception":"FAIL companion tabs");
    DetailReviewTrace(!memcmp(&renderedBefore,item,sizeof(ITEM))&&motionBefore==skillMotion&&startBefore==skillStartFrame&&endBefore==skillClosingFrame?"PASS companion animation preserves inventory and combat scripts":"FAIL companion preview mutation");
+   const int star=MergeTrees::Star(item->detail),skill=crewData[item->detail*CREWDATASIZE+CREWDATA_SKILL1+(star<=2?0:star<=4?1:2)];
+   if(SkillKind(skill)==HEROSKILL||SkillKind(skill)==SUMMONHERO)DetailReviewTrace(CompanionDetail::previewActor==SkillSummonHeroType(skill)?"PASS menu preview uses the real called hero":"FAIL wrong menu called hero");
    const int oldLevel=item->lv,need=GetCrewUpgradeCost(item,0),gold=GetCrewUpgradeCost(item,1);const auto oldGold=robin.gold;const int oldCount=item->count;
    const bool can=CanCrewLevelUp(item);systemKey=AVK_CREW_LEVELUP;PlayKey(PLAYER);systemKey=0;
    DetailReviewTrace(can?(item->lv==oldLevel+1&&item->count==oldCount-need&&robin.gold==oldGold-gold?"PASS companion upgrade consumes exact cards and gold":"FAIL companion upgrade cost"):(item->lv==oldLevel&&item->count==oldCount&&robin.gold==oldGold?"PASS companion insufficient or maximum upgrade is blocked":"FAIL companion upgrade guard"));

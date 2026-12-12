@@ -3,6 +3,7 @@
 #include "GameSfx.h"
 #include "PlatformAudioPath.h"
 #include "CelebrationAudio.h"
+#include "TurretAudioPlan.h"
 #include <chrono>
 #include <vector>
 #include <algorithm>
@@ -10,6 +11,7 @@
 #include <cstdlib>
 
 #include "NaturalAmbience.inc"
+namespace TurretSfx {void expire();}
 
 namespace BgmPlayback {
 int current=-1,outgoing=-1,scene=-1,reviewScene=-1,starts=0;
@@ -51,6 +53,7 @@ int GameBgmCurrentScene(){
 }
 void UpdateGameBgm(){
  NaturalAmbience::update();
+ TurretSfx::expire();
  using namespace BgmPlayback;
  ensure(GameBgmCurrentScene());if(!option.bgm)return;
  age+=std::max(0.f,std::min(.1f,cocos2d::Director::getInstance()->getDeltaTime()));
@@ -85,8 +88,9 @@ void PlayCelebrationAudio(float seconds,unsigned& delivered,bool large){
 }
 int GameSfxSuppressedCount(){return NewSfx::suppressed;}
 int GameSfxActiveCount(){NewSfx::prune();return (int)NewSfx::voices.size();}
-void StopGameSfx(){for(const auto& v:NewSfx::voices)AudioEngine::stop(v.audio);NewSfx::voices.clear();}
-bool DispatchGameSfx(int cue){
+void StopGameSfx(){for(const auto& v:NewSfx::voices)AudioEngine::stop(v.audio);NewSfx::voices.clear();StopTurretSfx();}
+bool DispatchGameSfx(int cue){return DispatchGameSfxGain(cue,1.f);}
+bool DispatchGameSfxGain(int cue,float multiplier){
  if(cue<M_ROULETTEUP)return false;if(cue>=TOTALMUSIC)return true;
  static_assert(TOTALMUSIC-M_ROULETTEUP==52,"Update the complete SFX bank when adding IDs");
  using namespace NewSfx;
@@ -102,10 +106,12 @@ bool DispatchGameSfx(int cue){
  int same=0;for(const auto& v:voices)if(v.cue==cue)++same;
  if(same>=3){auto old=std::find_if(voices.begin(),voices.end(),[&](const Voice& v){return v.cue==cue;});AudioEngine::stop(old->audio);voices.erase(old);}
  const float gain=cue==M_COIN?.52f:cue==M_BUTTON?.58f:cue==M_CROWD_CHEER?.52f:cue==M_FIREWORKS?.60f:.76f;
- const int id=AudioEngine::play2d(PlatformAudioPath(path),false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain,nullptr);
+ const int id=AudioEngine::play2d(PlatformAudioPath(path),false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain*std::max(0.f,std::min(1.f,multiplier)),nullptr);
  if(id>=0){audioID[cue]=id;voices.push_back({id,cue,rank});last[slot]=now;++played;if(std::getenv("CS_SFX_TRACE")){std::printf("SFX PLAY %d %s\n",cue,path.c_str());std::fflush(stdout);}}
  return true;
 }
+
+#include "TurretAudioRuntime.inc"
 
 // Sound 관련
 void PlayMusic(int idx){
@@ -132,3 +138,4 @@ void Vibration(void)
 }
 
 #include "GameBgmReview.inc"
+#include "TurretAudioReview.inc"

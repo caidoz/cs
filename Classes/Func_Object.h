@@ -2,6 +2,10 @@
 
 #ifndef _FUNC_OBJECT_H_
 #define _FUNC_OBJECT_H_
+#include "BattleStatusView.h"
+BattleStatusView::List ObjectBattleStatuses(const OBJECT& object);
+float BattleStatusHeadOffset(const OBJECT&,int motion,float zoom);
+void DrawBattleStatusHud(const BattleStatusView::List& statuses,float x,float head,float scale,int clock);
 
 // Object 그리기 관련
 void GetMotionPtr(OBJECT* pObj);

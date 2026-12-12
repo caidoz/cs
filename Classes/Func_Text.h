@@ -34,6 +34,14 @@ float CenterTextStr(const char*, int, int, float zoom);
 float CenterTextStrSolid(const char*, int, int, float zoom);
 float CenterPixelTextStrSolid(const char*, int, int, float zoom);
 float FittedTextStrSolid(const char*,int,int,int,int,float,int,bool pixel=false);
+// Explicit tutorial-only exception; ordinary text rendering remains unchanged.
+class TutorialTextOutlineScope {
+public:
+ TutorialTextOutlineScope(int color,int width);
+ ~TutorialTextOutlineScope();
+private:
+ int previousColor,previousWidth;
+};
 void FrameText(const char* str, int x, int y, int dx, int line, int page, float zoom);
 int ParseText(char);
 int LineText(int, int, int, int, float zoom);

@@ -21,7 +21,8 @@ def main():
   assert 1000<max(abs(x) for x in samples)<32767
   assert abs(samples[0])<500 and abs(samples[-1])<500
  ambience={'res/sfx-ambient-'+n+'.ogg' for n in ('wood-fire','castle-steam','distant-birds')}
- assert {x for x in assets if x.startswith('res/sfx-')}=={'res/'+n for n in names}|ambience,'Catalog carries a retired or unknown effect'
+ turret={'res/sfx-turret-'+n+'-loop.ogg' for n in ('winch','charge','beam')}
+ assert {x for x in assets if x.startswith('res/sfx-')}=={'res/'+n for n in names}|ambience|turret,'Catalog carries a retired or unknown effect'
  print('PASS 41 unique effect masters and OGG runtime cues',flush=True)
  if args.native:
   env=os.environ.copy();env['CS_SFX_REVIEW']='1';env['CS_SOCIAL_REVIEW_URL']=''

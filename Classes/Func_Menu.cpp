@@ -1160,6 +1160,7 @@ static void DrawEquipPreview(float px, float py, float pw, float ph)
 
 void EquipDetailDraw(ITEM* it)
 {
+ Funnel::Mark(Funnel::GearDetail);
 	if(drawHandle==MD_LOBBY && !IsTutorialPlaying()){DrawLobbyEquipmentDetail(it);return;}
 	int itemType = it->type;
 	int itemDetail = it->detail;
@@ -4958,7 +4959,7 @@ int GetCrewInventoryIdx(int type)
 // 최종 그리기 함수
 static void DrawOwnedCardBar(int,int,int,int,long long,long long,int);
 static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
- const int width=(int)(124*zoom),height=(int)(180*zoom),star=GetItemStar(it->type,it->detail,it->grade);
+ const int width=(int)(124*zoom),height=(int)(180*zoom),star=MergeTrees::Star(it->detail);
  DrawIllustratedCardFrame(x,top,width,height,star,false,ITEM_CREW,crewData[it->detail*CREWDATASIZE+CREWDATA_CARDBG]);
  DrawStar(ICON_STAR,x+width/2,top-18*zoom,star,star,star,CENTER,false,.6f*zoom);
  const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[type*ENEMYDATASIZE+ENEMYDATA_CMF];
@@ -4993,6 +4994,10 @@ void CrewMenuDraw(int x, int y, float zoom)
  }
  const int sceneHeight=(int)Min(224*zoom,Max(136*zoom,WINY*.26f));
  DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
+ // The lobby shortcut and the equipment tab explain the same shared board.
+ DrawRenewalPanel(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),(int)(30*zoom),0x14212B,0x536571);
+ char formation[120];snprintf(formation,sizeof(formation),u8"공용 진형 %d칸 · 전투 중 동료 배치",16+4*Max(0,Min(4,ProgressionGridLevel())));
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(formation,x+(int)WINX/2,y-(int)(72*zoom),(int)WINX-(int)(40*zoom),(int)(24*zoom),UiTextSizeZoom(PixelTextStyle::Small)*zoom,CENTER,false);
  const float listOffset=80+sceneHeight/zoom;
  SetSectionClip(0,y-listOffset*zoom,DX,WINY-(listOffset+20)*zoom,false);
 
@@ -5208,7 +5213,7 @@ void DrawItemCard(
 	}
 
 	if (empty == false)
-		itemStar = GetItemStar(itemType, itemDetail, itemGrade);
+		itemStar = itemType==ITEM_CREW?MergeTrees::Star(itemDetail):GetItemStar(itemType, itemDetail, itemGrade);
 	if(!empty&&itemType>=ITEM_GEM&&itemType<ITEM_CREW){
 		DrawRewardIconCard(itemType,itemDetail,itemGrade,itemCnt,x,y,(int)(240*zoom),(int)(332*zoom),true);return;
 	}
@@ -6754,6 +6759,7 @@ static void DrawTreasurePrice(int detail,int cx,int top,int width){
  DrawIcon(gems?ITEM_PREMIUM_DIAMOND_ICON:ICON_GOLD,left,top-3,24.f/ITEMICONSIZE,0,false,false,true);
  SetFontColor(0xE0D9C9);DrawTextStrSystem(number,left+30,top-4,z,LEFT,false);
 }
+#include "CastleConstructionFx.h"
 namespace ShopRatesScroll {
  bool active=false;
  int shopY=0,shopLimit=0;

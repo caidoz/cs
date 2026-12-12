@@ -1,4 +1,4 @@
-namespace LobbyCastleDamage {
+﻿namespace LobbyCastleDamage {
 struct Target {int part;Box bounds;};
 std::vector<Target> targets;
 int selected=-1,selectedCastle=-1,quotedDamage=0,quotedLevel=0,quotedPrice=0;
@@ -21,6 +21,8 @@ Box partBox(int c,int part,const Box& hull){
  return {(int)(hull.x+p.x*k),(int)(hull.y-p.y*k),(int)(p.w*k),(int)(p.h*k)};
 }
 void drawDamage(int c,const Box& hull){
+ const auto& job=robin.castleConstruction;
+ if(drawHandle==MD_LOBBY&&!titleCampOnly&&job.version&&!job.committed&&job.castle==c&&job.kind!=CastleConstruction::Expansion){const Box b=partBox(c,job.part,hull);DrawCastleConstructionWork(b.x,b.y,b.w,b.h);}
  if(!visible()||c!=robin.castle||robin.castleRepair.castle!=c)return;
  static const auto born=std::chrono::steady_clock::now();
  const float clock=std::chrono::duration<float>(std::chrono::steady_clock::now()-born).count(),s=DX/640.f;

@@ -11,7 +11,8 @@ void DrawUserProfile(const std::string& picture,const std::string& nickname,int 
  SocialProfilePhotoDraw(picture,x,top,size);
  const std::string name=nickname.empty()?GameLocalization::render("Guest"):nickname;
  GameLocalization::RawScope raw;
- DrawUiTextBox(name.c_str(),nameX,nameTop,nameWidth,nameHeight,0xFFFFFF,textZoom);
+ const auto display=UiNameDisplay(name,nameWidth,textZoom);
+ DrawUiTextBox(display.c_str(),nameX,nameTop,nameWidth,nameHeight,0xFFFFFF,textZoom);
 }
 
 //소스가 UTF-8로 통일되면서 문자열 리터럴이 이미 UTF-8이다.

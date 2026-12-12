@@ -1,17 +1,17 @@
 #pragma once
 // 합성 룰렛 전투판 튜토리얼의 순수 상태기(docs/기획_튜토리얼_합성.md).
-// First kill: depart, spin, observe, merge, attack, open chest, confirm rewards.
+// Formation kill + chest, then energy refill + a real cannon kill and chest.
 // 옛 사건 이름(Entered·Placed·Setup·ShopOpened·Bought·Next)은 호출하는 자리가 남아 있어 값만 둔다 - 어디로도 가지 않는다.
 namespace CastleTutorial {
 enum Step { Welcome, Depart, Spin, Counter, Merge, Attack, Energy, Cannon, Goal, Done };
 enum Event { Next, Entered, Placed, Setup, Started, ShopOpened, Bought, Spun, Merged, Attacked, Observed, CannonFired, RewardClaimed };
-enum { Version=6, StepCount=6 }; // First real kill ends in the chest/reward scene.
+enum { Version=7, StepCount=8 };
 inline int Clamp(int step){return step<0?-1:step>Done?Done:step;}
 inline bool Observing(int step,bool recap=false){(void)recap;return step==Counter||step==Energy;}
 inline bool Skippable(int step,bool repeat=false){return step>=(repeat?Spin:Attack)&&step<Done;}
 inline int Advance(int step,Event event,bool recap=false){
  (void)recap; // Completion history never substitutes reading for an action.
- if(step==Attack&&event==Attacked)return Goal;
+ if(step==Attack&&event==Attacked)return Energy;
  if(step==Goal&&event==RewardClaimed)return Done;
  if((step==Welcome&&event==Next)||(step==Depart&&event==Started)||
     (step==Spin&&event==Spun)||(step==Counter&&event==Observed)||
@@ -28,7 +28,9 @@ inline int UpgradeStep(int version,int step,int hints=0){
  if(version<2)step=FromVersion1(step);
  if(version<5&&(hints&HintSebastianRecap)&&step>Depart)return Depart;
  if(version<5&&step>=Done)return Depart;
- if(version<Version&&step>=Energy&&step<Done)return Attack;
+ if(version<6&&step>=Energy&&step<Done)return Attack;
+ // Version 6 Goal may own an already committed terminal chest. Honor it;
+ // completed lessons and existing reward receipts never restart or regrant.
  return Clamp(step);
 }
 inline int UpgradeHints(int version,int step,int hints){

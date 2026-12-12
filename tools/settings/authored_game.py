@@ -125,6 +125,8 @@ def rows():
  values.update(store_review_rows())
  from authored_nickname import DATA as nickname_data
  values.update({row[0]:row for row in (line.split('|') for line in nickname_data.splitlines())})
+ from authored_nickname import RULE_ROWS
+ values.update({row[0]:row for row in RULE_ROWS})
  # Store quantities are product names, not a new translation of the currency.
  store_names={r[0]:r[1:] for r in (line.split('\t') for line in (Path(__file__).resolve().parents[2]/'content/locales/game.tsv').read_text(encoding='utf-8').splitlines() if line and not line.startswith('#'))}
  for old,new in [('220','240'),('600','750'),('2,500','3,500'),('6,500','10,000'),('14,000','25,000')]:

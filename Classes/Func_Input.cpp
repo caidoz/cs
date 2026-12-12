@@ -26,6 +26,7 @@ static void EquipInvenItem(OBJECT* pObj, int type, int detail, int grade)
 		return;
 
 	EquipItem(pObj, &robin.inven[idx]);
+ if(!menuResult&&pObj==&ao[PLAYER])Funnel::Mark(Funnel::GearEquipped);
 }
 
 //하트 베팅을 한 칸 올린다. 하트가 모자라면 처음으로 돌아간다.
@@ -772,6 +773,7 @@ void PlayKey(int obj)
 	}
 	else if (systemKey >= AVK_INVENTORY_SELECTITEM && systemKey < AVK_INVENTORY_SELECTITEM + itemStartCnt[ITEM_GEM]) {
 		EquipItem(&ao[PLAYER], &robin.inven[systemKey - AVK_INVENTORY_SELECTITEM]);
+ if(!menuResult)Funnel::Mark(Funnel::GearEquipped);
 		winAniFrame = 1;
 	}
 	else if (systemKey >= AVK_CREW_DETAIL && systemKey < AVK_CREW_DETAIL + CAP_CREW) {
@@ -900,6 +902,7 @@ void PlayKey(int obj)
 			{
 				const auto selectedId=robin.inven[systemKey-AVK_EQUIP_INVENTORY].id;
 				EquipItem(&ao[PLAYER], &robin.inven[systemKey-AVK_EQUIP_INVENTORY]);
+ if(!menuResult)Funnel::Mark(Funnel::GearEquipped);
 				SetPlayerHero(curHero);
 				// Equipping compacts/sorts inventory. Keep this exact instance open.
 				if(menuDepth==1)for(int i=0;i<GetMaxInven();++i)
@@ -2247,6 +2250,7 @@ void DemoKey(void)
 		GetItem(newItemRewardType, 0, newItemRewardDetail, newItemRewardGrade, newItemRewardCnt, false);
 
 		EquipItem(&ao[PLAYER], &robin.inven[GetInvenIdx(newItemRewardType, newItemRewardDetail, newItemRewardGrade)]);
+ if(!menuResult)Funnel::Mark(Funnel::GearEquipped);
 		break;
 	case AVK_DEMOSKIP:
 		AfterDemo();

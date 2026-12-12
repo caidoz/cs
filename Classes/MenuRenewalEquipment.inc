@@ -27,7 +27,11 @@ static void RenewalCrewDraw(){
  //발밑은 옅은 그림자. 테두리 있는 판은 빈 게이지 칸처럼 보였다.
  {const int alpha=m_lgrpAlpha;SetAlpha(11);MemRect(50,foot+16,96,8,0x000000);MemRect(62,foot+19,72,14,0x000000);SetAlpha(alpha);}
  DrawPlayer(&ao[PLAYER],frame/8%4,98,foot+12,RIGHT,2.0f,false,false,true);
- int stars=0;
+ std::vector<int> items(GetMaxInven());int count=0,ownedKinds=0;bool seen[64]={};
+ for(int i=0;i<GetMaxInven();++i){const auto& it=robin.inven[i];
+  if(it.type!=ITEM_CREW||it.lv<=0||it.detail<0||it.detail>=64)continue;
+  items[count++]=i;if(!seen[it.detail]){seen[it.detail]=true;++ownedKinds;}
+ }
  const int pitch=(DX-184)/3,slotH=Max(54,Min(88,(preview-166)/2));
  for(int i=0;i<MAXCREW;++i){
   const int x=168+(i%3)*pitch,y=body-12-(i/3)*(slotH+8);
@@ -35,17 +39,14 @@ static void RenewalCrewDraw(){
   const int inv=robin.slotCrew[i]>=0?GetCrewInventoryIdx(robin.slotCrew[i]):-1;
   if(inv>=0&&inv<GetMaxInven()){
    CrewPortrait(robin.inven[inv].detail,x+(pitch-8)/2,y-slotH+12,50);
-   stars+=GetItemStar(ITEM_CREW,robin.inven[inv].detail,robin.inven[inv].grade);
   }else{SetFontColor(0xA6BAB1);CenterTextStrSolid("+",x+(pitch-8)/2,y-18,.85f);}
   if(menuDepth==0)SetRectPoint(x,y,pitch-8,slotH,TOUCH_FUNC_MENUX_1+i);
  }
  DrawPixelPanel(32,top-preview+4,DX-64,80,0x123D43,0xF2C17D);
- char text[100];SetFontColor(0xF2E7CB);sprintf(text,"편성 보급력 %d / %d",stars,castleStarLimit[robin.castle]);
+ char text[100];SetFontColor(0xF2E7CB);sprintf(text,"보유 동료 %d종 · 공용 진형 %d칸",ownedKinds,16+4*Max(0,Min(4,ProgressionGridLevel())));
  CenterTextStrSolid(text,DX/2,top-preview-12,1.f);
- SetFontColor(0xAEC4B9);CenterTextStrSolid("슬롯을 고르고 동료를 선택하세요",DX/2,top-preview-46,.62f);
+ SetFontColor(0xAEC4B9);CenterTextStrSolid("동료는 전투 중 뽑아 진형에 배치합니다",DX/2,top-preview-46,.62f);
  Tabs(top-preview-86);
- std::vector<int> items(GetMaxInven());int count=0;
- for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type==ITEM_CREW)items[count++]=i;
  const int cols=4,pitchX=(DX-32)/cols,cell=pitchX-28,rowH=128,height=Max(1,listTop-EquipmentV2::Bottom());
  scT[MENU_CREW]=Max(0,((count+cols-1)/cols)*rowH-height);scY[MENU_CREW]=Min(scT[MENU_CREW],Max(0,scY[MENU_CREW]));
  SetSectionClip(16,listTop,DX-32,height,false);
@@ -53,13 +54,13 @@ static void RenewalCrewDraw(){
   const int x=26+(i%cols)*pitchX,y=listTop-(i/cols)*rowH+scY[MENU_CREW];if(y<EquipmentV2::Bottom()||y-rowH>listTop)continue;
   const auto& it=robin.inven[items[i]];
   bool equipped=false;for(int n=0;n<MAXCREW;++n)equipped|=robin.slotCrew[n]>=0&&GetCrewInventoryIdx(robin.slotCrew[n])==items[i];
-  DrawQuietCardFrame(x,y,cell,rowH-8,GetItemStar(it.type,it.detail,it.grade),equipped,it.type);
+  DrawQuietCardFrame(x,y,cell,rowH-8,MergeTrees::Star(it.detail),equipped,it.type);
   CrewPortrait(it.detail,x+cell/2,y-70,62);
   sprintf(text,"Lv.%d",it.lv);SetFontColor(0xF2E7CB);DrawTextStrSystem(text,x+cell-8,y-14,.6f,RIGHT,false);
   const int crewType=crewData[it.detail*CREWDATASIZE+CREWDATA_TYPE];
   const char* name=textId[TEXT_MONSTERNAME_START+crewType];
   FittedTextStrSolid(name,x+cell/2,y-72,cell-10,24,1.f,CENTER,false);   //긴 이름은 칸 폭에 맞춰 줄인다
-  DrawOwnedCardBar(x+6,y-94,cell-12,20,it.count,GetCrewUpgradeCost(&robin.inven[items[i]],0),GetItemStar(it.type,it.detail,it.grade));
+  DrawOwnedCardBar(x+6,y-94,cell-12,20,it.count,GetCrewUpgradeCost(&robin.inven[items[i]],0),MergeTrees::Star(it.detail));
   if(equipped){SetFontColor(0xA7E5AC);DrawTextStrSystem("✓",x+6,y-4,.65f,LEFT,false);}
   if(menuDepth==0)SetRectPoint(x,y,cell,rowH-8,TOUCH_FUNC_ITEMDETAIL+items[i]);
  }

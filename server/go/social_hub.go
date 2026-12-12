@@ -398,7 +398,7 @@ func (s *Store) socialMutate(ctx context.Context, user int64, r socialOperation,
 		}
 		_, err = tx.ExecContext(ctx, `UPDATE social_daily SET received=received+1 WHERE user_id=? AND day=?`, user, day)
 	case "guild_create":
-		if !validNickname(r.Text) {
+		if !validGuildName(r.Text) {
 			return socialError("invalid_name")
 		}
 		member, e := socialMember(ctx, tx, user)

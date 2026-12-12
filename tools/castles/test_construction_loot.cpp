@@ -15,7 +15,12 @@ int main(){
   int sum=0,observed[4]={};for(int n:EncounterLoot::Rules[c].stars)sum+=n;assert(sum==100);
   for(int r=0;r<100;++r)++observed[EncounterLoot::star(c,r)-1];
   for(int r=0;r<4;++r)assert(observed[r]==EncounterLoot::Rules[c].stars[r]);
-  for(int wave=0;wave<15;++wave){assert(EncounterLoot::cards(wave)==((wave+1)%5==0?2:1));assert(EncounterLoot::skin(wave)>=0&&EncounterLoot::skin(wave)<=2);}
+  for(int wave=0;wave<15;++wave){
+   assert(EncounterLoot::cards(wave)==((wave+1)%5==0?2:1));
+   assert(EncounterLoot::skin(wave)==(wave==14?2:(wave+1)%5==0?1:0));
+   // One separately paid gold entry makes ordinary chest totals 2 or 3.
+   assert(EncounterLoot::cards(wave)+1==((wave+1)%5==0?3:2));
+  }
   for(int kind=1;kind<=3;++kind)for(int lv=0;lv<5;++lv){
    if(kind==Expansion&&c==18)continue;
    State s;assert(!busy(s));assert(start(s,kind,c,kind==Turret?24:0,lv,500,100000));

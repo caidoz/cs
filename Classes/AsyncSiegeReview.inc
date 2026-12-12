@@ -19,20 +19,14 @@ static void AsyncSiegeReviewStep(){
   if(std::string(mode)=="export"){check(QAAccountSnapshot()==assets,"public snapshot generation preserves all owned assets");trace("DONE async export");done=true;return;}
   phase=2;
  }
- if(phase==2){if(std::string(mode)=="nickname"&&NicknameUi::active()){if(!NicknameUi::editor||Nickname::busy)return;tapName(3);wait=10;return;}float x,y;if(!MergeRouletteAsyncEntryRect(false,&x,&y)){wait=8;return;}tapAt(x,y);if(!check(AsyncSiegeUi::open,"Core release opens unified lobby siege menu"))return;phase=3;return;}
- if(phase==3&&std::string(mode)=="nickname"){
-  if(NicknameUi::active()){if(!NicknameUi::editor||Nickname::busy)return;tapName(3);wait=10;return;}
-  if(AsyncSiegeUi::targets.empty())return;
-  if(!check(robin.nickname.empty()&&!AsyncSiege::registered,"Later preserves unnamed account without publishing a fictional defense"))return;
-  if(!check(tap(40),"unified menu can reopen naming after Later without closing the menu"))return;
-  phase=20;wait=10;return;
- }
- if(phase==20){if(!NicknameUi::editor||Nickname::busy)return;if(!check(NicknameUi::active(),"Core nickname shortcut reopens the actual native edit box"))return;
-  const std::string name=u8"시련"+std::to_string(gNetUserId); // QA_LITERAL: isolated account name, never translated.
+ if(phase==2){if(std::string(mode)=="nickname"&&NicknameUi::active()){if(!NicknameUi::editor||Nickname::busy)return;phase=20;wait=10;return;}float x,y;if(!MergeRouletteAsyncEntryRect(false,&x,&y)){wait=8;return;}tapAt(x,y);if(!check(AsyncSiegeUi::open,"Core release opens unified lobby siege menu"))return;phase=3;return;}
+ if(phase==20){if(!NicknameUi::editor||Nickname::busy)return;if(!check(NicknameUi::active()&&robin.nickname.empty(),"unnamed account stays at mandatory native naming gate"))return;
+  const std::string name="Rail-Lord.12345"; // QA_LITERAL: isolated 15-character punctuation fixture.
   NicknameUi::editor->setText(name.c_str());tapName(0);phase=21;wait=12;return;
  }
  if(phase==21){if(Nickname::busy||Nickname::result)return;if(!check(!NicknameUi::checked.empty(),"real server accepts nickname availability check"))return;tapName(2);phase=22;wait=12;return;}
  if(phase==22){if(Nickname::busy||robin.nickname.empty()||AsyncSiege::busy||AsyncSiege::preparing()||AsyncSiegeUi::autoPublish)return;
+  if(!AsyncSiegeUi::open){float x,y;if(MergeRouletteAsyncEntryRect(false,&x,&y)){tapAt(x,y);wait=12;}return;}
   check(AsyncSiege::registered&&QAAccountSnapshot()==assets,"naming resumes automatic defense registration without changing owned assets");trace("DONE async nickname");done=true;return;
  }
  if(phase==3){if(AsyncSiege::busy||AsyncSiege::preparing()||AsyncSiegeUi::autoPublish||AsyncSiegeUi::targets.empty())return;

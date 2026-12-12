@@ -18,7 +18,7 @@ static void act(int command){
  if(command==30&&safetyTarget>0){AsyncSiege::request(AsyncSiege::blockedList?"unblock":"block",safetyTarget);return;}
  if(command==31){AsyncSiege::request(AsyncSiege::blockedList?"list":"blocked");return;}
  if(command>=20&&command<23){const int index=page*3+command-20;if(index<(int)AsyncSiege::opponents.size()){safetyTarget=AsyncSiege::opponents[index].id;safetyName=AsyncSiege::opponents[index].name;}return;}
- if(command==50&&AsyncSiege::practiceAvailable){open=false;autoPublish=false;AsyncSiege::cancelStart();MergeRouletteBeginSiege();return;}
+ if(command==50&&AsyncSiege::practiceAvailable){open=false;autoPublish=false;AsyncSiege::cancelStart();Funnel::Mark(Funnel::SiegePractice);MergeRouletteBeginSiege();return;}
  if(command==2){if(AsyncSiege::practiceAvailable){act(50);return;}if(!AsyncSiege::preparing())AsyncSiege::request("spin");}
  else if(command==5)page=(page+1)%std::max(1,((int)AsyncSiege::opponents.size()+2)/3);
  else if(command==6&&AsyncSiege::pendingOpponent>0)AsyncSiege::request("start",AsyncSiege::pendingOpponent);
@@ -26,6 +26,7 @@ static void act(int command){
 }
 }
 void AsyncSiegeOpen(){
+ Funnel::Mark(Funnel::SiegeOpen);
  if(robin.railStory<18||!EarlyModeUnlocked(EarlyProgression::Siege))return;
  AsyncSiegeUi::open=true;AsyncSiegeUi::page=0;AsyncSiegeUi::pointer=AsyncSiegeUi::pressed=-1;AsyncSiegeUi::targets.clear();AsyncSiegeUi::safetyTarget=0;
  AsyncSiege::cancelStart();AsyncSiege::result=0;AsyncSiege::registered=false;AsyncSiege::blockedList=false;AsyncSiege::opponents.clear();AsyncSiege::notice.clear();
@@ -41,7 +42,7 @@ bool AsyncSiegeDraw(){
  using namespace AsyncSiegeUi;if(!open)return false;
  if(autoPublish&&!AsyncSiege::busy&&!robin.nickname.empty()){autoPublish=false;AsyncSiege::publish();}
  if(AsyncSiege::result==3){AsyncSiege::result=0;act(50);if(!open)return false;}
- if(AsyncSiege::result==2){AsyncSiege::result=0;if(MergeRouletteBeginAsyncSiege(AsyncSiege::snapshot,AsyncSiege::opponentName,AsyncSiege::opponentPicture)){open=false;return false;}AsyncSiege::finish("abandon");AsyncSiege::notice=u8"상대 진형을 불러오지 못했습니다. 새로고침해 주세요.";}
+ if(AsyncSiege::result==2){AsyncSiege::result=0;if(MergeRouletteBeginAsyncSiege(AsyncSiege::snapshot,AsyncSiege::opponentName,AsyncSiege::opponentPicture)){Funnel::Mark(Funnel::SiegeOnline);open=false;return false;}AsyncSiege::finish("abandon");AsyncSiege::notice=u8"상대 진형을 불러오지 못했습니다. 새로고침해 주세요.";}
  targets.clear();ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101820);const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
  text(u8"공성전",24*s,r.top-12*s,410*s,42*s,PixelTextStyle::Large);button(1,u8"닫기",464*s,r.top-12*s,136*s,42*s);
  if(safetyTarget>0){

@@ -1,4 +1,4 @@
-// Read-only previews use the same cost, timer and completion data as gameplay.
+﻿// Read-only previews use the same cost, timer and completion data as gameplay.
 namespace CastleFinal {
 static std::string Duration(long long seconds){
  char out[64];seconds=Max(0LL,seconds);
@@ -40,6 +40,7 @@ static void FacilityRow(int c,int room,int x,int top,int w){
  DrawRenewalPanel(x,top,w,142,0x14222C,0x536570);
  if(!castleModal&&c==robin.castle&&!working)SetRectPoint(x,top,w,142,command);
  PartArt(c,room,lv,x+10,top-25,112,86);
+ if(working)DrawCastleConstructionWork(x+10,top-25,112,86);
  char label[160];snprintf(label,sizeof(label),u8"%s · Lv.%d",Name(c,room),lv);Text(label,x+136,top-12,w-264,.72f);
  SmallIcon(EffectIcon(c,room),x+136,top-42,24);
  char values[100];const int current=room<0?CastleMenuModel::CannonTurnPercent(c,lv):CastleRoomGrowth::Value(c,room,lv),next=room<0?CastleMenuModel::CannonTurnPercent(c,Min(5,lv+1)):CastleRoomGrowth::Value(c,room,Min(5,lv+1));

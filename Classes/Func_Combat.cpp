@@ -3,6 +3,7 @@
 #include "Func.h"
 #include "Data.h"
 #include "AccountLevelModel.h"
+#include "EnemyStatusIdentity.h"
 static bool ReadyHotKeySlot(const OBJECT& object,int slot){return slot>=0&&slot<MAXHOTKEY&&object.hotKey[slot].frame==0;}
 
 /*===========================================================================
@@ -1751,41 +1752,41 @@ void AttackRobin(int obj, int dest)
 			usPtr = &enemyAttr[53 * ENEMYATTRDATASIZE + 6];
 		else
 			//usPtr = &enemyAttr[(ao[ao[obj].mom].type - TOTALPLAYER) * ENEMYATTRDATASIZE + 6];
-			usPtr = &enemyAttr[(ao[ENEMY].type - TOTALPLAYER) * ENEMYATTRDATASIZE + 6];
+			usPtr = &enemyAttr[((EnemyStatusIdentity::species(ao[obj].type)>=0?ao[obj].type:ao[ENEMY].type) - TOTALPLAYER) * ENEMYATTRDATASIZE + 6];
 
-		ad = 0;
-
-		i = 3;
-
-		do {
-			if (*usPtr == 0 || ao[dest].type >= NPC_CAPTAIN)
-				break;
-
-			ad += *usPtr % ATTRWORD;
-			if (ProcHit(obj, PROC_DEBUF, ad, 100) && (ao[obj].motion == *(usPtr + 1) || ao[obj].motion == *(usPtr + 2) || ao[obj].motion == *(usPtr + 3) || ao[obj].motion == *(usPtr + 4) || ao[obj].motion == *(usPtr + 5)) && !ao[obj].debuf[CURSE]) {
-				gap = *usPtr / ATTRWORD;
+		// A row has ONE packed status followed by five attack poses. Never read
+		// those pose IDs as additional packed status/chance records.
+		gap=EnemyStatusIdentity::status(ao[obj].type,*usPtr / ATTRWORD);
+		ad=EnemyStatusIdentity::chance(ao[obj].type,*usPtr % ATTRWORD);
+		if(*usPtr!=0 && ao[dest].type<NPC_CAPTAIN && gap>=0 && gap<TOTALDEBUF
+			&& EnemyStatusIdentity::attackPose(ao[obj].motion,usPtr+1) && !ao[obj].debuf[CURSE]) {
+			if (ProcHit(obj,PROC_DEBUF,ad,100)) {
 
 				//원래는 0..span-1 을 굴려 thr 이상이면 걸렸다. 걸릴 확률이
 				//(span - thr) / span 이므로 그대로 눈금으로 옮긴다.
 				int span = 100 - *(attackerPs + PS_DEBUFREGIST);
-				int thr = UpDiv(*(attackerPs + debufToAttr[gap] + PS_FIRE - 1) * 3, 4);
+				const int resistance=EnemyStatusIdentity::get(ao[obj].type).maxMs>0?THUNDER:debufToAttr[gap];
+				int thr = UpDiv(*(attackerPs + resistance + PS_FIRE - 1) * 3, 4);
 
-				if (ao[dest].buff[INC_MAGIC_ARENA] == 0
+				if (ao[dest].buff[INC_MAGIC_ARENA] == 0 && !ao[dest].immune[gap]
 					&& ProcHit(dest, PROC_DEBUFREGIST, span - thr, span)) {
-					ao[dest].debuf[gap] = debufStartFrame[gap] * (100 - *(attackerPs + PS_DEBUF)) / 100;
-					ao[dest].debufOwner[gap] = obj;
-					SetBit(&game.monsterDebuf[ao[ao[obj].mom].type], gap);
+					const int duration=EnemyStatusIdentity::frames(ao[obj].type,debufStartFrame[gap] * (100 - *(attackerPs + PS_DEBUF)) / 100,FPS);
+					// Brief electrical interruption cannot stack into a long hard lock.
+					if(EnemyStatusIdentity::get(ao[obj].type).maxMs==0||ao[dest].debuf[gap]<=0){
+						const bool already=ao[dest].debuf[gap]>0;
+						const auto remaining=ao[dest].debufRemainTurn[gap];
+						ActivateDebuf(&ao[dest],gap,duration,obj);
+						if(already)ao[dest].debufRemainTurn[gap]=remaining;
+					}
+					SetBit(&game.monsterDebuf[ao[obj].type], gap);
 
 				}
 				else
 					if ((effectOnlyPlayer == true && (dest == raidPlayer || ao[dest].soldier == true)) || effectOnlyPlayer == false)
 						SetImgText(dest, EFFECT_TEXT_REGIST, IMGTEXTZOOM);
 
-				break;
 			}
-			usPtr++;
-			i--;
-		} while (i > 0);
+		}
 
 		//리플렉터
 		if ((dest >= PLAYER && dest < PLAYERALL) && ao[dest].buff[REFLECTION] && ao[obj].maxhp > 0 && (ao[obj].type < NPC_CAPTAIN || ao[obj].type == NPC_ELKEIN || ao[obj].type == NPC_LABETH))

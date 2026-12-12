@@ -2194,7 +2194,8 @@ bool GrantHeroFragments(int hero,int count,bool persist){
  if(hero<=ROBIN||hero>=3||count<=0)return false;
  HeroFragmentsEnsure();
  if(count>1000000000-robin.heroFragments[hero])return false;
- robin.heroFragments[hero]+=count;UiAttentionInvalidate();
+ const bool wasUnlocked=IsGetHero(hero);robin.heroFragments[hero]+=count;UiAttentionInvalidate();
+ if(!wasUnlocked&&IsGetHero(hero))Funnel::Mark(hero==DIANA?Funnel::GunnerUnlock:Funnel::HunterUnlock);
  if(persist)SaveGame();
  return true;
 }

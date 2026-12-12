@@ -347,15 +347,16 @@ int main(int argc,char**) {
         // 특성: 히어로마다 준비(표식·고무)·타격(강타·연타)·교환(빙결·지속)이 섞인다. 한쪽으로 몰린 히어로가 없다.
         int kind[3][3]={};
         for(int c=0;c<64;++c){const int t=MergeTrees::Trait(c);assert(t>=0&&t<6);++kind[MergeTrees::OwnerHero(c)][t/2];}
-        for(int h=0;h<3;++h)for(int k=0;k<3;++k)assert(kind[h][k]>=4);
-        assert(kind[0][1]==8&&kind[1][0]==8&&kind[2][2]==9);
-        assert(MergeTrees::Trait(0)==Volley&&MergeTrees::Trait(63)==Inspire&&MergeTrees::Trait(61)==Strike&&MergeTrees::Trait(54)==Chill);
+        // Visual identity takes precedence over forcing four crowd-control users per hero.
+        for(int h=0;h<3;++h)for(int k=0;k<3;++k)assert(kind[h][k]>0);
+        assert(MergeTrees::Trait(0)==Volley&&MergeTrees::Trait(63)==Inspire&&MergeTrees::Trait(61)==Strike&&MergeTrees::Trait(54)==Burn);
         // 연타는 적이 하나인 이 전투에서 탄 수가 배수가 된다: ★3 까지 강타 아래, ★4 같고, ★5 부터 위.
         assert(MergeBoard::VolleyPct(1)<MergeBoard::StrikePct(1)&&MergeBoard::VolleyPct(4)==MergeBoard::StrikePct(4)&&MergeBoard::VolleyPct(5)>MergeBoard::StrikePct(5));
         {
             Run v;v.roster=&roster;v.choosing=false;Stats vs;
-            vs.crew[0].power=100;vs.crew[0].trait=Volley;vs.crew[6].power=100;vs.crew[6].trait=Strike;
-            Effects e;Block a=block(1,1,0,0,0),b=block(3,1,1,0,6);
+            // Ordinary crews keep trait damage; hero callers carry a complete tier budget.
+            vs.crew[5].power=100;vs.crew[5].trait=Volley;vs.crew[6].power=100;vs.crew[6].trait=Strike;
+            Effects e;Block a=block(3,1,0,0,5),b=block(3,1,1,0,6);
             assert(v.evaluate(a,vs,e).damage==100&&v.evaluate(b,vs,e).damage==130);
             a.level=b.level=5;assert(v.evaluate(a,vs,e).damage==100*16*250/100&&v.evaluate(b,vs,e).damage==100*16*225/100);
         }

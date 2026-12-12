@@ -402,6 +402,7 @@ void fieldCancelAim(){fieldAiming=false;fieldAimFinger=-1;}
 void fieldFire(int row){
     if(!run.field.frontOfRow(row)){message=u8"그 줄에는 적이 없습니다.";messageTime=2;PlayMusic(M_ERROR);return;}
     if(!run.fireCannon(stats,cannonShell(),row,fieldCannonArea()))return;
+    Funnel::Mark(Funnel::Cannon);
     run.spendBattleEnergy();spentHeart=run.battleEnergy;heartBlink=.36f;
     action=CombatAction();enemyTurn=EnemyTurn();animation=0;fieldCancelAim();message="";save();
 }

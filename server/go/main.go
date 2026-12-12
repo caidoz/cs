@@ -155,6 +155,10 @@ func main() {
 		for {
 			job, cancelJob := context.WithTimeout(purgeCtx, 30*time.Second)
 			n, err := st.PurgeDeleted(job)
+			if st.funnelReady() {
+				// Bounded work per 15-minute tick; no retention job on a gameplay request.
+				_, _ = st.pruneFunnel(job, time.Now())
+			}
 			cancelJob()
 			if err != nil {
 				log.Printf("account purge failed: %v", err)
@@ -195,7 +199,12 @@ func main() {
 	mux.HandleFunc("/v1/account", s.handleAccount)
 	mux.HandleFunc("/v1/purchase", s.handlePurchase)
 	mux.HandleFunc("/admin/kpi", s.handleKPI)
+	mux.HandleFunc("/admin", s.handleAdmin)
+	mux.HandleFunc("/admin/", s.handleAdmin)
+	mux.HandleFunc("/admin/status.json", s.handleAdminStatus)
 	mux.HandleFunc("/admin/kpi.json", s.handleKPIJSON)
+	mux.HandleFunc("/v1/funnel", s.handleFunnel)
+	mux.HandleFunc("/admin/funnel.json", s.handleFunnelReport)
 	mux.HandleFunc("/v1/mail", s.handleMail)
 	mux.HandleFunc("/v1/nickname", s.handleNickname)
 	mux.HandleFunc("/v1/async-siege", s.handleAsyncSiege)

@@ -20,6 +20,8 @@ for height in ([args.height] if args.height else [850, 1408]):
     out.mkdir(parents=True, exist_ok=True)
     account = out / ('account-' + str(time.time_ns()))
     account.mkdir()
+    # Explicit local consent fixture; this review does not exercise consent UI.
+    (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n')
     fixture = out / 'fixture.json'
     now = int(time.time())
     mail = [dict(key='maintenance-test', title='정기 점검 보상',
@@ -45,6 +47,7 @@ for height in ([args.height] if args.height else [850, 1408]):
     trace.write_text('')
     env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
     env.update(CS_MAILBOX_REVIEW='1', CS_MAILBOX_DEV_PATH=str(fixture),
+               CS_SOCIAL_REVIEW_URL='',
                CS_QA_ACCOUNT_PATH=account.as_posix()+'/',
                CS_MAILBOX_ACCOUNT_PATH=account.as_posix()+'/',
                CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',

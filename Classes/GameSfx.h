@@ -60,6 +60,12 @@ inline std::string GameSfxPath(int id){
  return name?std::string("res/")+name:std::string();
 }
 bool DispatchGameSfx(int id);
+bool DispatchGameSfxGain(int id,float gain);
+namespace TurretAttack {struct Sequence;}
+void BeginTurretSfx(const TurretAttack::Sequence&);
+void AdvanceTurretSfx(const TurretAttack::Sequence&);
+void StopTurretSfx();
+int TurretSfxLoopCount();
 int GameSfxPlayedCount();
 int GameSfxSuppressedCount();
 int GameSfxActiveCount();

@@ -1,6 +1,7 @@
 #include "../../Classes/CrewStrategyTutorial.h"
 #include "../../Classes/CastleTutorialModel.h"
 #include "../../Classes/MergeCombatPresentation.h"
+#include "../../Classes/HeroCallBalance.h"
 #include <cassert>
 #include <cstdio>
 using namespace MergeRoulette;
@@ -8,6 +9,26 @@ using namespace CrewStrategyTutorial;
 static Block crew(int id,int x,int y=0){Block b;b.family=MergeTrees::Role(id);b.crew=id;b.level=MergeTrees::Star(id);b.x=x;b.y=y;return b;}
 static Run battle(){Run r;r.choosing=false;r.setBattleShape(0);r.setVitals(1000,100);r.monsterNpc=3;return r;}
 int main(){
+ // Retained MR3 residents keep their old levels after the two promotions.
+ {
+  Run old;old.choosing=false;old.setBattleShape(0);old.families[0]=MergeTrees::Role(49);
+  Block a=crew(49,0),b=crew(54,1);a.level=4;b.level=5;old.board={a,b};
+  Run resumed;assert(resumed.decode(old.encode()));
+  assert(resumed.board[0].level==4&&resumed.board[1].level==5);
+  assert(MergeTrees::SavedStar(49,4)&&MergeTrees::SavedStar(54,5));
+  assert(!MergeTrees::SavedStar(49,3)&&!MergeTrees::SavedStar(54,4));
+  assert(MergeTrees::Star(49)==5&&MergeTrees::Star(54)==6);
+ }
+ // One direct-damage tier per call: no extra Strike/Volley or healer penalty.
+ for(int c=0;c<64;++c)if(CrewHeroCallTiers::contains(c)){
+  const int rank=CrewHeroCallTiers::Rank[c],star=MergeTrees::Star(c);
+  const int pct=(int)std::floor(100*std::pow(2.5,rank-1)+.5);
+  Stats st;st.crew[c].power=HeroCallBalance::power(100,pct,star);st.crew[c].trait=(Trait)MergeTrees::Trait(c);
+  for(int npc:{-1,3}){Run r;r.monsterNpc=npc;Effects e;const auto hit=r.evaluate(crew(c,0),st,e);
+   const long long expected=100*pct/100;
+   assert(std::abs(hit.damage-expected)<=MergeBoard::CrewMul(star)/2);
+  }
+ }
  // Called party heroes step from their actual rear seat, cast, then return.
  // Native collision anchors and drawing both call this same mirrored pose.
  for(int member:{1,2})for(int frame:{0,12,24,80,116,128}){

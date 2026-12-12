@@ -273,7 +273,7 @@ void start(bool resume=false){
     for(int i=0;i<4;++i)minionLook[i]=battleLook(raidMinionType(region,i),false);
     if(raidBossStands(bossLook.npc))state.holdBoss();
     armCannon();resetCannon();raidCamera=0;cameraFinger=-1;
-    open=true;reelAge=0;
+    open=true;reelAge=0;Funnel::Mark(Funnel::RaidStart);
     guideCardFinger=-1;guide.stop();guide.begin(CastleTutorial::HintRaid,GuidePages);
     if(resume){message=u8"중단한 전투를 이어 갑니다.";messageTime=2;}
     writeSave();
@@ -349,7 +349,7 @@ void armCannon(){
     state.cannonFlight=(q.impact()-q.release)/(float)FPS;
     state.cannonArea=q.type!=TurretAttack::Stone&&q.type!=TurretAttack::Shell&&q.type!=TurretAttack::Rapid;
 }
-void resetCannon(){turretFire.age=-1;action=CombatAction();cannonShot=cannonTarget=-1;}
+void resetCannon(){StopTurretSfx();turretFire.age=-1;action=CombatAction();cannonShot=cannonTarget=-1;}
 void advanceCannon(){
     const BossRaid::Shot* shot=nullptr;
     for(const auto& one:state.shots)if(one.source==BossRaid::CannonSource)shot=&one;
@@ -359,8 +359,9 @@ void advanceCannon(){
         turretFire.age=std::max(0,std::min(turretFire.release-1,
             turretFire.release-(int)(state.cannonTimer*FPS+.5f)));
         if(before<0||before>=turretFire.release){
-            if(turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic||turretFire.type==TurretAttack::Composite)PlayMusic(M_LASER2);
+            BeginTurretSfx(turretFire);
         }
+        AdvanceTurretSfx(turretFire);
     };
     if(!shot&&!state.over()&&(before<0||before<turretFire.release)){
         if(state.cannonEvery>0)prepare();
@@ -380,9 +381,7 @@ void advanceCannon(){
         turretFire.age=turretFire.release+std::max(0,(int)(shot->age*FPS+.5f));
     }else if(turretFire.age>=0)++turretFire.age;
     if(turretFire.age<0)return;
-    for(int i=0;i<(turretFire.type==TurretAttack::Laser?1:turretFire.count);++i)
-        if(before<turretFire.launch(i)&&turretFire.age>=turretFire.launch(i))
-            PlayMusic(turretFire.projectile(i)==TurretAttack::Stone?M_SWORDSTRONG:turretFire.projectile(i)==TurretAttack::Laser||turretFire.projectile(i)==TurretAttack::Magnetic?M_LASER:turretFire.type==TurretAttack::Rapid?M_GUN:M_GUNSTRONG);
+    if(state.over())StopTurretSfx();else AdvanceTurretSfx(turretFire);
     float x=0,y=0;if(targetPoint(cannonTarget,x,y)){
         if(const auto* enemy=state.find(cannonTarget)){
             const auto& look=lookOf(*enemy);
@@ -392,7 +391,7 @@ void advanceCannon(){
         }
         cannonX=x;cannonY=y;
     }
-    if(!turretFire.running())turretFire.age=-1;
+    if(!turretFire.running()){StopTurretSfx();turretFire.age=-1;}
     // The same preparation pose spans the actual cooldown. Once the old
     // impact has finished there is no idle gap and no second charge on fire.
     if(!shot&&turretFire.age<0&&!state.over()&&state.cannonEvery>0){
@@ -495,7 +494,7 @@ void handle(const BossRaid::Event& ev){
     case BossRaid::HeroDown:
         message=std::string(HeroDisplayName(std::max(0,std::min(BossShop::Heroes-1,ev.target))))+u8" 쓰러짐! 그 히어로의 갑옷을 사면 일어섭니다.";
         messageTime=2.5f;PlayMusic(M_KUNG);break;
-    case BossRaid::Won:{
+    case BossRaid::Won:{Funnel::Mark(Funnel::RaidWin);
         const int before=GetItemCount(ITEM_ESSENCE,18,0);ProgressionBossWin();const bool proof=GetItemCount(ITEM_ESSENCE,18,0)>before;
         if(proof){ITEM reward={};reward.type=ITEM_ESSENCE;reward.detail=18;reward.lv=1;reward.count=1;SharedRewardShow(&reward,1);}
         message=proof?u8"용맹의 증표 +1 · 일일 최대 3개":"";messageTime=proof?3.5f:0;
@@ -504,9 +503,10 @@ void handle(const BossRaid::Event& ev){
     }
 }
 void advance(float dt){
-    if(confirming)return;
+    if(confirming){StopTurretSfx();return;}
     raidPaused=guide.running();
     if(raidPaused){   //첫 안내: 전투는 멈추고 룰렛과 카드만 움직인다.
+        StopTurretSfx();
         accumulator+=dt;
         while(accumulator>=1.f/60){accumulator-=1.f/60;advanceReels(1.f/60);messageTime=std::max(0.f,messageTime-1.f/60);cuteAdvance();}
         return;
@@ -612,6 +612,7 @@ void drawEnemies(){
             mergeRect(center-w/2-1,top+1,w+2,(int)(5*s)+2,0x160C12);
             mergeRect(center-w/2,top,std::max(1,(int)(w*(e->hp/(double)e->maxHp))),(int)(5*s),0xED6D81);
         }
+        DrawBattleStatusHud(state.statuses(e->id),center,ground+enemyLaneLift(*e)+enemyHeight(v)+(int)pose.lift,s,(int)(state.time*60));
     }
 }
 void drawCastle(const Layout& l){

@@ -47,6 +47,7 @@ bool crewSkillSampleTouch(int phase,int id,float x,float y){
  if(id==pressed){if(phase==2||phase==3)pressed=-1;return true;}return false;
 }
 void drawCrewSkillSample(){
+ if(getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW"))return;
  if(!crewSkillSampleEnabled())return;crewSkillSampleMeasure();const float s=DX/640.f;
  if(std::getenv("CS_CREW_SKILL_MATRIX")){
   char title[160];std::snprintf(title,sizeof(title),"ALL SKILLS / hero %d / request %d / direct %d",curHero,crewMatrixRequest,crewMatrixDirect);

@@ -59,6 +59,19 @@ proj.win32/*.log
 # 도구가 뱉는 산출물(컨셉 아트 등). 저장소가 아니라 로컬에만 둔다
 output/
 
+# Local QA/build exports and private signing/SSH material are not handoff sources.
+/output-*
+/reports/*.log
+/proj.win32/Debug.*/
+/proj.win32/qa-*/
+/proj.android/.idea/caches/
+/proj.ios_mac/build/
+/tmp_gameax_review/
+*.pem
+*.ppk
+*.p12
+*.mobileprovision
+
 # 편집하다 떼어 둔 소스 조각. 어느 파일의 어디인지가 이름에 없어
 # 다시 붙일 수 없고, 원본은 Classes 안에 그대로 있다
 _region.txt

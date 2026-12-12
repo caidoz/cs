@@ -1,4 +1,4 @@
-// Real pointer/command actions drive the complete fresh-account sequence.
+﻿// Real pointer/command actions drive the complete fresh-account sequence.
 #include "QACannonTactics.h"
 namespace RailStoryReview {
 static const char* directory=nullptr;static bool pending=false,started=false,done=false;
@@ -332,6 +332,7 @@ bool RailStoryNativeReview(const char* directory){
  if(step==RailStoryModel::Battle){
   if(step==RailStoryModel::Battle&&!captured.count(101)){
    if(RewardPopup::open()){
+    trace(RewardPopup::entries.size()==3?"PASS first monster chest contains exactly three entries including gold and glove":"FAIL first monster chest exceeds three entries");
     captured.insert(101);bool noEntryEnergy=true,gold=false;
     for(const auto& e:RewardPopup::entries){if(e.type==ITEM_HEART)noEntryEnergy=false;if(e.type==ITEM_GOLD&&e.count==BalancePacing::encounterGold(robin.castle)+10*(robin.castle+1))gold=true;}
     trace(noEntryEnergy&&gold?"PASS encounter uses paced gold without legacy entry-energy refill":"FAIL encounter economy");
@@ -340,8 +341,11 @@ bool RailStoryNativeReview(const char* directory){
   MergeTutorialReviewDrive(trace,capture,-1);return true;
  }
  if(RewardPopup::open()){
+  if(RewardPopup::collection&&wait==90){char state[160];snprintf(state,sizeof(state),"OBS guided collection age=%d end=%d ready=%d box=%d,%d,%d,%d draw=%d",RewardPopup::age,RewardPopup::endFrame(),RewardPopup::ready(),RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh,drawHandle);trace(state);capture("guided-support-input-state");return true;}
+  if(RewardPopup::collection&&RewardPopup::age>20){const int shot=step==RailStoryModel::CastlePart?114:113;
+   if(!captured.count(shot)){captured.insert(shot);capture(shot==114?"separate-construction-support":"separate-recruitment");trace("PASS tutorial support is an explicit collection separate from the monster chest");return true;}}
   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
-  else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
+  else if(RewardPopup::ready()){const bool guided=RewardPopup::collection;tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});if(guided)trace(!RewardPopup::open()?"PASS guided support confirmation owns Core release during camera return":"FAIL guided support confirmation swallowed");}
   return true;
  }
  const bool dialogue=RailStoryModel::dialogue(step);
@@ -349,13 +353,12 @@ bool RailStoryNativeReview(const char* directory){
   captured.insert(99);capture("opening-parked");return true;
  }
  if(step==RailStoryModel::Evening&&!captured.count(100)&&std::chrono::duration<float>(std::chrono::steady_clock::now()-RailStory::openingEntered).count()>=16.5f){
-  captured.insert(100);capture("opening-disembark");trace("PASS disembark precedes camp dialogue");return true;
+  captured.insert(100);capture("opening-disembark");trace(campStoryNpc==-1?"PASS only captain disembarks before gameplay guide":"FAIL opening still spawns guide NPC");return true;
  }
  if(wait==18&&!captured.count(step)){captured.insert(step);char name[64];snprintf(name,sizeof(name),"story-%02d",step);capture(name);
   const char *title="",*text="";RailStory::words(&title,&text);const float scale=DX/640.f,zoom=(RailStoryModel::intro(step)?1.2f:1.35f)*scale;
   trace(UiWrappedTextHeight(text,DX-(int)(64*scale),zoom)<=2*UiTextLineHeight(zoom)+1?"PASS story caption fits two lines":"FAIL story caption wraps past two lines");
-  if(RailStoryModel::camp(step))trace(campStoryNpc==NPC_SEBASTIAN&&campStoryHero&&campDrawnCrewCount==0&&campResidentIds().empty()?"PASS opening camp has only hero and minister NPC":"FAIL opening camp cast");
-  if(RailStoryModel::dialogue(step)&&!RailStoryModel::intro(step))trace(RailConversationCamera::zoom>1.1f&&campStoryNpc==NPC_SEBASTIAN?"PASS conversation camera follows visible speaker without spotlight":"FAIL conversation camera target");
+  if(step==RailStoryModel::Warning||RailStoryModel::notice(step))trace(campStoryNpc==-1&&RailConversationCamera::zoom==1.f&&!RailStoryConversationActive()?"PASS gameplay guide keeps normal camera without NPC":"FAIL guide still stages a conversation");
   if(RailStoryModel::intro(step)){
    Box box;
    trace(!RailStory::find(TOUCH_FUNC_GOTOBATTLE,&box)?"PASS synopsis precedes lobby controls":"FAIL lobby shown behind synopsis");
@@ -367,7 +370,7 @@ bool RailStoryNativeReview(const char* directory){
  if(step==RailStoryModel::Complete){
   if(RailConversationCamera::visible())return true;
   if(!completionChecked){
-  trace(campStoryNpc==-1&&RailConversationCamera::zoom==1.f?"PASS conversation camera returns and temporary speaker leaves":"FAIL conversation camera restoration");
+  trace(campStoryNpc==-1&&RailConversationCamera::zoom==1.f?"PASS gameplay guide finishes without conversation camera or NPC":"FAIL guide changed camera or cast");
   const auto id=robin.railStoryGear;const int day=robin.progression[Progression::ChestDay];
   bool ok=RailStory::worn()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>0&&day==Progression::day(MC_knlCurrentTimeStamp());
   const int target=robin.railStoryRoomLevel;ok=ok&&target==(getenv("CS_RAIL_STORY_LEGACY")?2:1)&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)==target;
@@ -389,8 +392,25 @@ bool RailStoryNativeReview(const char* directory){
   trace("DONE rail story review");done=true;return true;
  }
  if(RailStoryModel::intro(step))return true; // Hidden opening controls advance by narration time.
- if(dialogue){if(!tap(1900000600))trace("FAIL dialogue next input");wait=0;return true;}
- if(step==RailStoryModel::CastleConfirm&&CastleConstructionBusy())return true;
+ if(RailStoryModel::notice(step)){if(!tap(1900000600))trace("FAIL gameplay notice confirm input");wait=0;return true;}
+ if(step==RailStoryModel::Warning){
+  tapBox({0,DY,2,2});trace(robin.railStory==step?"PASS first guide ignores unrelated touches":"FAIL first guide advances without action");
+  tapBox(lobbyStart(layout()));trace(robin.railStory==RailStoryModel::Battle&&entryChoiceOpen?"PASS first guide starts real preparation through Core pointer":"FAIL first guide did not open actual preparation");wait=0;return true;
+ }
+ if(step==RailStoryModel::Equip&&RailStory::worn()&&RailStory::reaction==1){
+  if(RailStory::reactionAge()>.6f&&!captured.count(110)){captured.insert(110);capture("equipment-stat-reaction");}
+  if(RailStory::reactionAge()<2.6f)return true;
+  trace(popUpCnt>0?"PASS equipment reaction retains menu until explicit back":"FAIL equipment reaction closed menu");
+  tapBox(RailStory::nextBox);wait=0;return true;
+ }
+ if(step==RailStoryModel::Castle&&popUpCnt>0&&RailStory::reaction==0){tapBox(RailStory::nextBox);wait=0;return true;}
+ if(step==RailStoryModel::CastleConfirm&&CastleConstructionBusy()&&!RailStory::completeRoom()){
+  if(!captured.count(111)){captured.insert(111);capture("first-room-construction");trace("PASS tutorial waits for real paid construction timer");}return true;
+ }
+ if(step==RailStoryModel::CastleConfirm&&popUpCnt==0){
+  if(CastleCompletionScene::age>1.5f&&!captured.count(112)){captured.insert(112);capture("tutorial-room-completion-focus");trace("PASS tutorial shows actual completed room zoom and effects before shop");}
+  wait=0;return true;
+ }
  const int command=RailStory::target();Box box;if(!command||!RailStory::find(command,&box)){
   if(wait>240){trace("FAIL story target absent");done=true;}return true;}
  const int before=robin.railStory;const auto gold=robin.gold;

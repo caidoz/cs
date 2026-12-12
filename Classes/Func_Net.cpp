@@ -353,6 +353,7 @@ static void NetBuildDump(std::string& out)
  PutNum(gNetUserId);PutNum(14);PutNum(0);PutNum(robin.railStory);RowEnd();
  for(int n=0;n<8;++n){PutNum(gNetUserId);PutNum(14);PutNum(n+1);PutNum(((unsigned long long)robin.railStoryGear>>(n*8))&255);RowEnd();}
  PutNum(gNetUserId);PutNum(14);PutNum(9);PutNum(robin.railStoryRoomLevel);RowEnd();
+ PutNum(gNetUserId);PutNum(14);PutNum(10);PutNum(robin.railStoryDeferredSupplies?1:0);RowEnd();
  for(int n=0;n<(int)sizeof(robin.castleRepair);++n){PutNum(gNetUserId);PutNum(13);PutNum(n);PutNum(((const unsigned char*)&robin.castleRepair)[n]);RowEnd();}
 	for(int n=0;n<128;++n){PutNum(gNetUserId);PutNum(12);PutNum(n);PutNum(((unsigned int)robin.progression[n/4]>>(8*(n%4)))&255);RowEnd();}
 	// kind 11: three claim-day integers encoded as bytes for the existing flag schema.
@@ -933,7 +934,7 @@ static void NetApplyDump(NetTableMap& tables)
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
 	robin.castleProgress=CastleMenuModel::Progress();
- robin.castleConstruction=CastleConstruction::State();robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;memset(robin.heroFragments,0,sizeof(robin.heroFragments));robin.heroFragmentVersion=0;robin.heroUnlockSeen=0;robin.castleGoldCarry=0;
+ robin.castleConstruction=CastleConstruction::State();robin.castleRepair=CastleRepair::State();robin.railStory=0;robin.railStoryGear=0;robin.railStoryRoomLevel=0;robin.railStoryDeferredSupplies=false;memset(robin.heroFragments,0,sizeof(robin.heroFragments));robin.heroFragmentVersion=0;robin.heroUnlockSeen=0;robin.castleGoldCarry=0;
 	NetTableMap::iterator it;
 	size_t r;
 	int i, j;
@@ -1018,7 +1019,7 @@ static void NetApplyDump(NetTableMap& tables)
 			case 17: if(idx<TOTALCHAR*TOTALEQUIP*8&&val>=0&&val<=255){auto& id=robin.charData[idx/(TOTALEQUIP*8)].equip[(idx/8)%TOTALEQUIP].id;id=(long long)((unsigned long long)id|((unsigned long long)val<<(8*(idx%8))));}break;
 			case 16: if(idx>=0&&idx<(int)sizeof(robin.castleConstruction)&&val>=0&&val<=255)((unsigned char*)&robin.castleConstruction)[idx]=(unsigned char)val;break;
             case 15: if(idx==0&&val==1)robin.heroFragmentVersion=1;else if(idx==13&&val>=0&&val<=6)robin.heroUnlockSeen=val&6;else if(idx>=1&&idx<=12&&val>=0&&val<=255)robin.heroFragments[(idx-1)/4]|=(unsigned int)val<<(8*((idx-1)%4));break;
-            case 14: if(idx==9&&val>=0&&val<=5)robin.railStoryRoomLevel=val;else if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
+            case 14: if(idx==10&&val>=0&&val<=1)robin.railStoryDeferredSupplies=val!=0;else if(idx==9&&val>=0&&val<=5)robin.railStoryRoomLevel=val;else if(idx==0&&val>=0&&val<=18)robin.railStory=val;else if(idx>=1&&idx<=8&&val>=0&&val<=255)robin.railStoryGear|=(unsigned long long)val<<((idx-1)*8);break;
 			case 13: if(idx<(int)sizeof(robin.castleRepair)&&val>=0&&val<=255)((unsigned char*)&robin.castleRepair)[idx]=(unsigned char)val;break;
 			case 12: if(idx<128&&val>=0&&val<=255)robin.progression[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
 			case 11: if(idx<12&&val>=0&&val<=255)robin.dailySupplyClaimDay[idx/4]|=(unsigned int)val<<(8*(idx%4));break;
@@ -2840,6 +2841,7 @@ int NetLastResult(void)
 //요청 하나를 띄운다. 답은 NETDELAY_MIN~MAX 프레임 뒤에 온다.
 bool NetRequest(int reqType)
 {
+ if(reqType==NETREQ_LOGIN)Funnel::Mark(Funnel::LoginBegin);
  if(reqType==NETREQ_SAVE&&!GameSaveAllowed())return false;
 	if(Mailbox::claimInFlight()&&(reqType==NETREQ_SAVE||reqType==NETREQ_PURCHASE))return false;
 	if (sReq != NETREQ_NONE)
@@ -2925,6 +2927,7 @@ bool NetJourneyCheckpointWindowReview(const std::string& staleJournal)
 
 void NetSuspend(void)
 {
+ Funnel::Flush();
  EarlyProgressionFlush(); // Persist partial minutes without sending a save every second.
 	if(!sDirty)return;
 	if (NetCheckpoint())
@@ -2944,6 +2947,7 @@ void NetFlush(void)
 
 void NetUpdate(void)
 {
+ Funnel::Tick();
  // Allow a rendered status frame between account and local save I/O.
  if(sLocalBootPending){
   if(sLocalBootPending==1){sBootResult=ServerLogin();sLocalBootPending=2;sBootStep=NETBOOT_LOAD;}
@@ -3328,6 +3332,7 @@ void NetAgreeTerms(bool ageOk, bool marketing, bool marketingNight)
 		CCLOG("NetAgreeTerms: 동의를 못 남겼다. 다음에 다시 묻게 된다");
 
 	sTermsWaiting = false;
+ Funnel::Mark(Funnel::TermsAccepted);
 
 	if (sBootStep == NETBOOT_TERMS) {
 		//계정을 만들기 전에 어떤 로그인 방식을 쓸지 타이틀 화면에서 고른다.
@@ -3472,6 +3477,7 @@ void NetApplyHeroEffects(void)
 #include "MailboxProtocol.inc"
 #include "SocialAuthProtocol.inc"
 #include "NicknameProtocol.inc"
+#include "FunnelProtocol.inc"
 
 #include "AsyncSiegeProtocol.inc"
 #include "SocialHubProtocol.inc"

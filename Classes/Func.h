@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "HeroNames.h"
+#include "Funnel.h"
 #ifndef _FUNC_H_
 #define _FUNC_H_
 

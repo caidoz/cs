@@ -486,10 +486,13 @@ void drawFoe(const Layout& l,int ex,int ey){
         }
     }
     if(!fallen){
+        const int oldGray=grayScale;if(foeHero.debuf[SLOW]>0)grayScale=24;
         DrawPlayer(&foeHero,motion,ex,ey,direction,z,0,false,true);
+        grayScale=oldGray;
         defenderPartyVisible[ROBIN]=true;
         const auto body=heroTorsoPoint(foeHero,motion,ex,ey,direction,z);
         enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;
+        enemyStatusHeadX=ex;enemyStatusHeadY=ey+BattleStatusHeadOffset(foeHero,motion,z);
     }else{
         drawFallen(ex,ey);
         //영웅이 쓰러진 뒤의 공격은 성을 친다. 내 성은 화면 밖이라 쓰러진 자리로 받는다.

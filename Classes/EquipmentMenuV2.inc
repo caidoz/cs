@@ -85,7 +85,7 @@ static void HeroGuide(){
 
 #include "EquipmentMergeModal.inc"
 void EquipmentMenuFocusItem(long long id){EquipmentV2::storyFocusId=id;}
-void EquipmentMenuHeroGuideOpen(int hero){if(hero>=1&&hero<=2&&!IsGetHero(hero))EquipmentV2::guideHero=hero;}
+void EquipmentMenuHeroGuideOpen(int hero){if(hero>=1&&hero<=2&&!IsGetHero(hero)){EquipmentV2::guideHero=hero;Funnel::Mark(Funnel::HeroSource);Funnel::Mark(hero==DIANA?Funnel::GunnerSource:Funnel::HunterSource);}}
 int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
 bool EquipmentMenuV2MergeCommand(int cmd){
  using namespace EquipmentV2;
@@ -302,3 +302,18 @@ bool EquipmentMenuV2ReviewEquipping()
 }
 
 #include "EquipmentMergeReview.inc"
+
+// Presentation only: interpolate the already equipped captain's real totals.
+void EquipmentTutorialReaction(float age,long long damage,long long power){
+ const float s=DX/640.f,t=Max(0.f,Min(1.f,age/1.25f));
+ const auto value=[&](long long from,long long to){return from+(long long)((to-from)*(t*t*(3-2*t)));};
+ const int old=m_lgrpAlpha;
+ if(age<.35f){SetAlpha((int)(10*(1-age/.35f)));MemRect(0,DY,DX,DY,0xFFF3C4);SetAlpha(old);}
+ const int top=EquipmentV2::HeroY(),h=76;
+ MemRectFrame(22,top+2,DX-44,h+4,std::sin(age*16)>0?0xFFF0A0:0xCDA44B);
+ for(int i=0;i<8;++i){const float a=i*6.2831853f/8+age;const int x=DX/2+std::cos(a)*(90+age*24)*s,y=top-h/2+std::sin(a)*40*s;MemRect(x,y,3*s,3*s,0xFFE399);}
+ char line[200];std::snprintf(line,sizeof(line),u8"공격력 %lld  ·  전투력 %lld",value(damage,ao[PLAYER].ps[PS_DMG]),value(power,GetCombatPower(&ao[PLAYER])));
+ DrawRenewalPanel(24,top-88,DX-48,48,0x10222D,0xE8CE85);
+ DrawUiTextBox(line,30,top-92,DX-60,40,0xFFFFFF,.85f*s);
+ SetAlpha(old);
+}

@@ -1,6 +1,6 @@
-"""Resolve reviewed hero calls to existing IDs and authored native hit budgets.
+"""Resolve ordered hero calls to existing IDs and 2.5x total-damage tiers.
 
-The hit budget weights the TOTAL payload; actual contact count only divides it.
+The tier budget weights the TOTAL payload; actual contact count only divides it.
 No enemy HP, desired kill count, wallet or entitlement enters this calculation.
 """
 import argparse
@@ -28,20 +28,24 @@ def main():
     skills = {row['enum_name']: row for row in skill_file[3]}
     trees = {int(row['crew']): row for row in read('merge_tree.tsv')[3]}
     calls = read('crew_skill_loadout.tsv')[3]
+    for hero, count in ((0,7),(1,6),(2,6)):
+        assert sorted(int(c['rank']) for c in calls if int(c['hero'])==hero)==list(range(1,count+1))
+    assert [int(c['crew']) for c in calls if c['native_skill']=='SKILL_ROBIN12']==[61]
     seen = set()
     generated = ['#pragma once', '// Generated from content/crew_skill_loadout.tsv.',
                  'namespace CrewHeroCalls {',
-                 'struct Call {int crew,hero,star,request,native;};',
+                 'struct Call {int crew,hero,star,rank,request,native;};',
                  'static const Call Calls[]={']
     for call in calls:
-        c, hero, star = (int(call[key]) for key in ('crew', 'hero', 'star'))
+        c, hero, star, rank = (int(call[key]) for key in ('crew', 'hero', 'star', 'rank'))
+        assert 1 <= rank <= 7
         assert c not in seen
         seen.add(c)
         assert int(trees[c]['hero']) == hero and int(trees[c]['star']) == star
-        native, reference = skills[call['native_skill']], skills[call['reference_skill']]
-        assert native['kind'] == reference['kind'] == 'ACTIVE'
+        native = skills[call['native_skill']]
+        assert native['kind'] == 'ACTIVE'
         # ACTIVE ownership comes from immutable ID bands, not spelling aliases.
-        for skill in (native, reference):
+        for skill in (native,):
             identifier = int(skill['id'])
             assert (0 if identifier < 30 else 1 if identifier < 60 else 2) == hero
         slot = 1 if star <= 2 else 2 if star <= 4 else 3
@@ -52,10 +56,9 @@ def main():
                        hero_type=('ROBIN', 'DIANA', 'MAXX')[hero], hero_skill=call['native_skill'],
                        attack_type=native['attack_type'], bullet_obj='0',
                        icon=native['icon'], icon_kind='ICONKIND_SKILL')
-        hits, base = int(native['hit_max']), int(reference['hit_max'])
-        assert hits > 0 and base > 0
-        wrapper['dmg_pct'] = str((100*hits+base//2)//base)
-        generated.append(' {'+','.join((str(c),str(hero),str(star),wrapper_name,call['native_skill']))+'},')
+        denominator = 2**(rank-1)
+        wrapper['dmg_pct'] = str((100*5**(rank-1)+denominator//2)//denominator)
+        generated.append(' {'+','.join((str(c),str(hero),str(star),str(rank),wrapper_name,call['native_skill']))+'},')
     changed = []
     for path, comments, fields, rows in (crew_file, skill_file):
         text = '\n'.join(comments+['\t'.join(fields)]+['\t'.join(row[key] for key in fields) for row in rows])+'\n'
@@ -70,9 +73,19 @@ def main():
         changed.append(header.name)
         if args.write:
             header.write_text(text, encoding='utf-8')
+    ranks = {int(call['crew']):int(call['rank']) for call in calls}
+    tiers = ROOT/'Classes/Data/CrewHeroCallTiers.h'
+    text = ('#pragma once\n// Generated from content/crew_skill_loadout.tsv.\n'
+            'namespace CrewHeroCallTiers {\nstatic const unsigned char Rank[64]={'
+            +','.join(str(ranks.get(c,0)) for c in range(64))+'};\n'
+            'inline bool contains(int c){return c>=0&&c<64&&Rank[c]>0;}\n}\n')
+    if not tiers.exists() or tiers.read_text(encoding='utf-8') != text:
+        changed.append(tiers.name)
+        if args.write:
+            tiers.write_text(text, encoding='utf-8')
     if changed and not args.write:
         raise SystemExit('Stale hero-call tables: '+', '.join(changed))
-    print(f'PASS {len(calls)} reviewed hero callers; existing IDs; native total-hit budgets; '+('updated '+', '.join(changed) if changed else 'tables current'))
+    print(f'PASS {len(calls)} reviewed hero callers; existing IDs; 2.5x total-damage tiers; '+('updated '+', '.join(changed) if changed else 'tables current'))
 
 
 if __name__ == '__main__':

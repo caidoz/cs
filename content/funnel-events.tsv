@@ -1,0 +1,58 @@
+# Stable IDs: append only; no free-text properties or rewards. All reports are client-reported reach.
+id	symbol	key	label
+0	LoginReady	login_ready	계정 로드 완료
+1	NameOpen	name_open	이름 입력 진입
+2	NameChecked	name_checked	이름 중복 확인 성공
+3	NameRegistered	name_registered	이름 등록 완료
+4	PrologueBegin	prologue_begin	프롤로그 시작
+5	PrologueEnd	prologue_end	프롤로그 완료
+6	SortieBegin	sortie_begin	일반 출정 시작
+7	Roulette	roulette	룰렛 사용
+8	Merge	merge	블록 합성 성공
+9	FormationAttack	formation_attack	진형 공격 사용
+10	Cannon	cannon	대포 사용
+11	EncounterWin	encounter_win	일반 조우 승리
+12	EncounterLoss	encounter_loss	일반 조우 패배
+13	ChestReveal	chest_reveal	상자 보상 표시
+14	GearDetail	gear_detail	장비 상세 확인
+15	GearEquipped	gear_equipped	장비 장착
+16	CastleOpen	castle_open	성 관리 진입
+17	ConstructionQuote	construction_quote	증축 상세 확인
+18	ConstructionStart	construction_start	공사 시작
+19	ConstructionComplete	construction_complete	공사 완료
+20	FreeChest	free_chest	일일 무료 상자 수령
+21	OnboardingComplete	onboarding_complete	시작 안내 완료
+22	RegionClear	region_clear	15조우 지역 완료
+23	ShopOpen	shop_open	상점 진입
+24	ProductDetail	product_detail	상품 상세 확인
+25	PurchaseStart	purchase_start	스토어 구매 요청
+26	PurchaseCancel	purchase_cancel	스토어 구매 취소
+27	PurchaseError	purchase_error	스토어 구매 오류
+28	HeroSource	hero_source	히어로 조각 안내 확인
+29	GunnerUnlock	gunner_unlock	거너 실제 해금
+30	HunterUnlock	hunter_unlock	부메랑헌터 실제 해금
+31	HeroAcknowledged	hero_ack	신규 히어로 확인
+32	GridDetail	grid_detail	진형 확장 상세 확인
+33	GridUpgrade	grid_upgrade	다이아 진형 확장 구매 완료
+34	RaidOpen	raid_open	보스 레이드 메뉴 진입
+35	RaidStart	raid_start	보스 레이드 시작
+36	RaidWin	raid_win	보스 레이드 승리
+37	SiegeOpen	siege_open	공성전 메뉴 진입
+38	SiegePractice	siege_practice	연습 공성전 시작
+39	SiegeOnline	siege_online	실제 상대 공성전 시작
+40	NetworkError	network_error	이름 등록 연결 실패
+41	NetworkRecovered	network_recovered	이름 등록 연결 복구
+42	TutorialSkip	tutorial_skip	전투 안내 건너뛰기
+43	EnergyShortage	energy_shortage	출정 에너지 부족
+44	SupplyEmpty	supply_empty	전투 행동 에너지 소진
+45	LoginBegin	login_begin	로그인 시도
+46	TermsAccepted	terms_accepted	약관 동의 완료
+47	Adventure3	adventure_3	모험 3구간 완료
+48	Adventure5	adventure_5	모험 5구간 완료
+49	Adventure10	adventure_10	모험 10구간 완료
+50	Adventure15	adventure_15	모험 15구간 완료
+51	CastleExpanded	castle_expanded	성 전체 확장 완료
+52	GunnerSource	gunner_source	거너 조각 안내 확인
+53	HunterSource	hunter_source	부메랑헌터 조각 안내 확인
+54	GunnerAcknowledged	gunner_ack	신규 거너 확인
+55	HunterAcknowledged	hunter_ack	신규 부메랑헌터 확인

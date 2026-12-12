@@ -16,7 +16,7 @@ bool CastleConstructionStart(int kind,int c,int part,int level,int price){
  if(!CastleConstruction::start(robin.castleConstruction,kind,c,part,level,price,MC_knlCurrentTimeStamp(),duration))return false;
  robin.gold-=price;
  if(kind!=CastleConstruction::Expansion)CastleSpendUpgradeMaterials(c,part,level);
- CastleSaveChanges();NetCheckpoint();return true;
+ CastleSaveChanges();NetCheckpoint();Funnel::Mark(Funnel::ConstructionStart);return true;
 }
 }
 void CastleConstructionUpdate(){
@@ -43,7 +43,7 @@ bool CastleConstructionCommit(){
  if(!valid||wallet!=0)return false;
  robin.castleProgress=copy;job.committed=1;robin.castle=CastleMenuModel::Current(copy);
  castleBrowse=robin.castle;gMobileCastleVisual=robin.castle;
- CastleProductionRebase(oldIncome,oldEnergy,oldCap);CastleSaveChanges();return true;
+ CastleProductionRebase(oldIncome,oldEnergy,oldCap);CastleSaveChanges();Funnel::Mark(Funnel::ConstructionComplete);if(job.kind==CastleConstruction::Expansion)Funnel::Mark(Funnel::CastleExpanded);return true;
 }
 void CastleConstructionAcknowledge(){
  if(!CastleConstructionBusy()||!robin.castleConstruction.committed)return;

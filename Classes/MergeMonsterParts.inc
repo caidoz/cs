@@ -44,7 +44,9 @@ void build(int stage,int wave,int npc){
 }
 void ensure(){
     if(siegeActive)return;
-    const int npc=combatEnemyNpc();run.configureMonster(npc);
+    const int npc=combatEnemyNpc();
+    const bool groups=!defenseOn()&&!MergeTutorialLive()&&!CastleTutorialLive()&&(!review||getenv("CS_GROUP_ENCOUNTER_REVIEW"));
+    run.configureGroup(npc,groups?NormalEncounterGroups::count(run.stage,run.wave):1);
     if(builtStage!=run.stage||builtWave!=run.wave||builtNpc!=npc)build(run.stage,run.wave,npc);
 }
 int hitCount(){ensure();return run.monsterLoadout().weaponCount;}

@@ -7,7 +7,7 @@ int MergeRouletteMusicScene();
 bool MergeRouletteMusicRoutingReview();
 void MergeRouletteCloseCastleInterior();
 long long MergeRouletteDetailCrewPower(int crew,int level);
-long long MergeRouletteDetailCrewDamage(int crew,int level,bool field);
+long long MergeRouletteDetailCrewDamage(int crew,int level,bool normalEnemy);
 //디버그의 "동료 전원"(로비 성 실내에 64명을 모두 세워 본다).
 void MergeRouletteDebugToggleAllCrew();
 bool MergeRouletteDebugAllCrew();

@@ -1,8 +1,8 @@
 {
-  "original_bytes": 286294865,
-  "optimized_bytes": 206139115,
-  "saved_bytes": 80155750,
-  "converted_files": 1325,
+  "original_bytes": 287201135,
+  "optimized_bytes": 206805260,
+  "saved_bytes": 80395875,
+  "converted_files": 1326,
   "all_rgba_exact": true,
   "images": [
     {
@@ -11942,15 +11942,31 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "79b48ab599a30384941d9d214c965a856876d54c63e2a030e5bbfa72535d29fe",
-      "encoded_sha256": "b0a8d97b96b98d15eb1f482b15b0902aa41fc58ffcb410610896de72b9413bc3",
-      "rgba_sha256": "f66f9a1cdb62c7871fd6756aecb6d9ba8f7e816b250bf6444dd6099ff7a9137c",
+      "source_sha256": "600c6b9d341acbf1115373533ffc7112c9af26f62f3b5072baa9350c0e42885a",
+      "encoded_sha256": "a37b6b5c0a5776120729b96bdbcccdfcbb5e5d2594aa76bc8e4b59ac3babba7c",
+      "rgba_sha256": "5374ec4d71580ceec215d74f1766689a59d716b998f47aaee4807f858f831b41",
+      "size": [
+        1254,
+        1254
+      ],
+      "source_bytes": 691316,
+      "encoded_bytes": 473488,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/construction-tools-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "e16bbba01fc991940566c5ebc5ce72424ecab65037778f39e594b48f3d6456ae",
+      "encoded_sha256": "c64f4e9e85d97b159146489edc579ce562087509b09d078407066022c6535706",
+      "rgba_sha256": "967500cbfba484befd9cf96ae1310710adbd42fd0aad6e68fcb8b4565156ec4a",
       "size": [
         1024,
         1024
       ],
-      "source_bytes": 1002328,
-      "encoded_bytes": 838840,
+      "source_bytes": 1035811,
+      "encoded_bytes": 850026,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,

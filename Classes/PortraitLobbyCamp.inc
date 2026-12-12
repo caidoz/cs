@@ -279,12 +279,6 @@ void drawPortraitLobbyCamp(const Layout& l){
   if(b.gate)throughGate();
   SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,88*s*b.size,b.ground,b.dir,b.ground);SetAlpha(32);restore();
  }else{campHeroInside=true;++campBoardedCount;}
- if((RailStoryOpeningCast()||RailStoryConversationActive()||RailStoryConversationReturning())&&fireVisibility>0){
-  const int cmf=CMF_NPC_SEBASTIAN,motion=SEBASTIAN_NEUTRAL;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
-  if(cmf_m_cnt[cmf]>motion){const auto* bounds=cmfMotionImgSize[cmf]+motion*4;const float zoom=63*s/std::max(1,(int)bounds[3]);
-   SetAlpha((int)(32*fireVisibility));DrawCmfDetailShadow(cmf,motion,(int)(fireX+64*s),(int)foot,LEFT,zoom);SetAlpha(32);campStoryNpc=NPC_SEBASTIAN;
-  }
- }
  for(int i=0;i<(int)selected.size();++i){
   const int id=selected[i].id;const bool resident=i<indoor;const float at=resident?1.f:BaseCamp::boarding(lobbyDepartureAge,i+1);
   if(departing&&!resident&&at>=1.f){++campBoardedCount;continue;}   //성 안으로 들어갔다

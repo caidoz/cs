@@ -18,12 +18,15 @@ try:
     for hero in range(3):
         folder = DEST/f'hero-{hero}'
         folder.mkdir(parents=True, exist_ok=True)
+        account = folder/'account'
+        account.mkdir(exist_ok=True)
         (folder/'checks.log').unlink(missing_ok=True)
         env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
         env.update(CS_MERGE_REVIEW='1', CS_MERGE_REVIEW_HEIGHT='850',
                    CS_MERGE_REVIEW_PATH=folder.as_posix()+'/',
                    CS_CREW_SKILL_MATRIX='1', CS_CREW_SKILL_MATRIX_HERO=str(hero),
                    CS_HERO_SKILL_STRENGTH_AUDIT='1', CS_DEBUG_LOCAL_SAVE='1')
+        env['CS_QA_ACCOUNT_PATH'] = account.as_posix()+'/'
         if args.loadout:
             env['CS_HERO_SKILL_LOADOUT_AUDIT'] = '1'
         if args.captain:
@@ -57,11 +60,21 @@ try:
     for folder, _, _ in children:
         rows += [{k: int(v) for k, v in row.items()}
                  for row in csv.DictReader((folder/'strength.tsv').open(), delimiter='\t')]
-    assert len(rows) == (18 if args.loadout else 35), len(rows)
+    plan = list(csv.DictReader((ROOT/'content/crew_skill_loadout.tsv').open(encoding='utf-8-sig'), delimiter='\t'))
+    assert len(rows) == (len(plan) if args.loadout else 35), len(rows)
     assert all(r['energy'] == 4 for r in rows), rows
     if args.loadout:
         assert all(r['contacts'] > 0 and r['damage'] == r['single_quote'] > 0 for r in rows), rows
         assert all(r['four_target_quote'] >= r['single_quote'] for r in rows), rows
+        actual = {r['crew']:r['damage'] for r in rows}
+        ratios = []
+        for hero in range(3):
+            ordered = sorted((c for c in plan if int(c['hero']) == hero), key=lambda c:int(c['rank']))
+            for previous, current in zip(ordered, ordered[1:]):
+                ratio = actual[int(current['crew'])]/actual[int(previous['crew'])]
+                assert 2.42 <= ratio <= 2.58, (hero, previous, current, ratio)
+                ratios.append(dict(hero=hero, rank=int(current['rank']), ratio=ratio))
+        (DEST/'tier-ratios.json').write_text(json.dumps(ratios, indent=2), encoding='utf-8')
     (DEST/'results.json').write_text(json.dumps(rows, indent=2), encoding='utf-8')
     print(f'PASS {len(rows)} matched native skills; measurements in {DEST}', flush=True)
 finally:

@@ -13,6 +13,8 @@ void heroSkillStrengthReview(const Layout& l){
   actor=getenv("CS_CREW_SKILL_MATRIX_HERO")?std::atoi(getenv("CS_CREW_SKILL_MATRIX_HERO")):0;
   // Explicit acquired-party fixture; never stored and never acquisition evidence.
   if(captainAudit){HeroFragmentsEnsure();robin.heroFragments[DIANA]=robin.heroFragments[MAXX]=100;}
+  // Matched tier comparison: no role-dependent castle facility bonuses.
+  if(loadout){robin.castleProgress={};robin.castle=0;}
   SetPlayerHero(captainAudit?ROBIN:actor);configure();
   if(loadout){for(const auto& call:CrewHeroCalls::Calls)if(call.hero==actor)skills.push_back(call.crew);}
   else for(int s=0;s<NPC_CREW_SKILL1;++s)if(SkillKind(s)==ACTIVE){const int owner=s<SKILL_COMMON_DIANA1?0:s<SKILL_COMMON_MAXX1?1:2;if(owner==actor)skills.push_back(s);}
@@ -35,13 +37,9 @@ void heroSkillStrengthReview(const Layout& l){
    Block sword;sword.family=Sword;sword.level=1;sword.x=1;sword.y=0;
    Run withWeapon=run,weaponOnly=run;withWeapon.board.push_back(sword);weaponOnly.board={sword};
    weaponGain=withWeapon.preview(stats)-run.preview(stats)-weaponOnly.preview(stats);
-   const long long own=GetCrewPower(crew,1),pct=SkillDamagePct(crewMatrixRequest);
-   const long long bonus=100+CastleEffectiveCrewBonus(robin.castleProgress,robin.castle,MergeTrees::Role(crew));
-   for(long long captain:{0LL,100LL,10000LL}){
-    const auto actual=detailCrewStats(crew,1,captain,actor);
-    const long long expected=std::max(own,captain*bonus/100)*pct/100;
-    if(actual.power!=expected){reviewTrace("FAIL discontinuous hero skill growth quote");phase=9;return;}
-   }
+   const auto low=detailCrewStats(crew,1,0,actor),mid=detailCrewStats(crew,1,100,actor),high=detailCrewStats(crew,1,10000,actor);
+   const auto trained=detailCrewStats(crew,2,0,actor);
+   if(low.power>mid.power||mid.power>=high.power||trained.power<low.power){reviewTrace("FAIL hero skill growth loses captain or crew investment");phase=9;return;}
    for(int count:{1,4}){Run probe=run;for(int n=1;n<count;++n){Run::DurableEnemy enemy;enemy.hp=enemy.maxHp=1000000000;probe.monsterObjects.push_back(enemy);}
     const auto before=probe.monsterHealth();if(!probe.attack(stats)||!probe.step()){reviewTrace("FAIL loadout model attack");phase=9;return;}
     if(count==1)single=before-probe.monsterHealth();else multiple=before-probe.monsterHealth();

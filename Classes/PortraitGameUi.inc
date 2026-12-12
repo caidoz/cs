@@ -100,7 +100,7 @@ void drawPortraitEnemyHealth(const Layout& l){
  if(siegeActive){
   const auto& foe=Siege::swapped?run:Siege::foe;const auto& power=Siege::swapped?stats:Siege::foeStats;
   portraitStatTrio(right,foe.preview(power),Siege::swapped?Siege::guardOf(run,stats):run.enemyGuard,Siege::heroHp(false),Siege::foeHeroMax,true);
- }else portraitStat(right,2,std::max(0LL,(long long)run.enemyHp),run.enemyMax,true);
+ }else portraitStat(right,2,std::max(0LL,run.monsterHealth()),run.monsterMaxHealth(),true);
 }
 void drawPortraitEnergy(const Layout& l){
  const float s=l.scale;const Box b=l.heart;

@@ -65,7 +65,7 @@ bool touch(int phase,int id,float x,float y){
  if(id==owner&&(std::abs(x-downX)>=8||std::abs(y-downY)>=8))moved=true;
  if(id==owner&&(phase==2||phase==3)){
   const bool confirm=phase==2&&pressed&&!moved&&age>=80&&GetTouchFunc(x,y)==Confirm;owner=-1;pressed=false;
-  if(confirm){const int acquired=hero;robin.heroUnlockSeen|=1<<acquired;hero=-1;SaveGame();NetCheckpoint();OpenAcquiredHeroMenu(acquired);PlayMusic(M_UI_CONFIRM);}
+  if(confirm){Funnel::Mark(Funnel::HeroAcknowledged);Funnel::Mark(hero==DIANA?Funnel::GunnerAcknowledged:Funnel::HunterAcknowledged);const int acquired=hero;robin.heroUnlockSeen|=1<<acquired;hero=-1;SaveGame();NetCheckpoint();OpenAcquiredHeroMenu(acquired);PlayMusic(M_UI_CONFIRM);}
  }return true;
 }
 }

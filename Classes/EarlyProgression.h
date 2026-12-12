@@ -13,7 +13,8 @@ struct State {
 };
 inline void initialize(State& s,bool existing){if(s.version==Version)return;s=State();s.version=Version;s.legacy=existing?1:0;s.seconds=existing?FreeSeconds:0;s.lastEntryCost=existing?5:0;}
 inline int remaining(const State& s){return s.legacy?0:std::max(0,FreeSeconds-std::max(0,s.seconds));}
-inline int entryCost(const State& s,int regular=5){return remaining(s)>0?0:regular;}
+// Paid from the first sortie. Retain the historical clock for mode unlocks/saves.
+inline int entryCost(const State&,int regular=5){return regular;}
 inline int refund(const State& s,int regular=2){return std::min(std::max(0,s.lastEntryCost),regular);}
 inline int minutes(Mode mode){return mode==Expedition?BalancePacing::IntroExpeditionMinutes:mode==Raid?BalancePacing::IntroRaidMinutes:mode==Siege?BalancePacing::IntroSiegeMinutes:0;}
 inline int waves(Mode mode){return mode==Expedition?15:mode==Raid?30:mode==Siege?45:0;}

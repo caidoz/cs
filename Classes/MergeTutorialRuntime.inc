@@ -70,10 +70,10 @@ int focus(int rects[2][4]){
 //
 //한 줄은 20자 안. 한 단계에 두 줄까지.
 struct Words {const char* title;const char* text;};
-const Words LobbyStartWords={u8"출정",u8"성주님, 「전투 시작」을\n눌러 보급대를 덮치시지요."};
-const Words EntryWords={u8"출정",u8"대장님을 고르고 출격하십시오.\n번개 5개로 보급대를 기습합니다."};
+const Words LobbyStartWords={u8"보급품 확보",u8"「전투 시작」을 눌러\n보급품을 확보할 길을 여세요."};
+const Words EntryWords={u8"출정",u8"참전 정보를 확인하고 출격하세요.\n출정에는 번개 5개가 필요합니다."};
 const Words FreeEntryWords={u8"출정",u8"출격 단추를 눌러 주십시오.\n이번 연습은 번개가 들지 않습니다."};
-const Words ResumeWords={u8"이어하기",u8"성주님, 진행하시던 연습을\n이어서 해 보시겠습니까?"};
+const Words ResumeWords={u8"이어하기",u8"진행 중인 연습이 있습니다.\n「이어하기」를 눌러 계속하세요."};
 const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오."};
 const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
@@ -82,9 +82,9 @@ const Words StepWords[Done]={
     {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
     {u8"공격",u8"경비병을 공격해 주십시오.\n판의 블록이 모두 출격합니다."},
-    {"resource.battle_energy",u8"적을 처치하면 번개가 찹니다.\n소진 전에 처치하셔야 합니다."},
+    {u8"번개 충전",u8"적을 처치하면 번개가 찹니다.\n이번엔 대포로 공격해 보십시오."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
-    {u8"첫 출정 성공",u8"보급대를 제압하셨습니다.\n빼앗은 상자를 열어 주십시오."},
+    {u8"첫 고비를 넘겼어요",u8"적을 물리쳤습니다.\n필요한 물자가 든 상자를 여세요."},
 };
 bool caption(const char** title,const char** text){
     if(!live())return false;
@@ -246,18 +246,22 @@ bool captionsFit(){
 bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop){
     if(step()==Done){trace("PASS tutorial reaches done");return true;}
     if(reviewWait>0){--reviewWait;return false;}
-    if(step()==Goal&&RewardPopup::open()){
-        if(reviewActed!=Goal*4){
+    if((step()==Energy||step()==Goal)&&RewardPopup::open()){
+        const bool terminal=step()==Goal;
+        const int chestKey=step()*4+3;
+        if(reviewActed!=chestKey){
             if(RewardPopup::ticks()<RewardPopup::DropFrames+14)return false;
-            trace(run.wave==reviewBaseWave+1?"PASS first monster kill ends at the reward chest":"FAIL tutorial continued beyond first monster");
-            {Run restored;trace(restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial&&!restored.pendingRewards.empty()?"PASS first reward presentation is saved for resume without another grant":"FAIL missing tutorial chest journal");}
-            capture("tutorial-first-kill-chest");reviewActed=Goal*4;reviewWait=100;return false;
+            trace(run.wave==reviewBaseWave+(terminal?2:1)?terminal?"PASS cannon kill reaches its reward chest":"PASS first formation kill reaches its reward chest":"FAIL tutorial chest wave");
+            {Run restored;trace(restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial==terminal&&!restored.pendingRewards.empty()?"PASS tutorial reward journal retains exact continuation and rewards":"FAIL missing tutorial chest journal");}
+            capture(terminal?"tutorial-cannon-kill-chest":"tutorial-first-kill-chest");reviewActed=chestKey;reviewWait=100;return false;
         }
         if(!RewardPopup::chestOpened){tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});trace(RewardPopup::chestOpened?"PASS tutorial chest opens on actual touch":"FAIL tutorial chest touch");return false;}
         if(!RewardPopup::ready())return false;
-        if(reviewShot!=Goal*4){capture("tutorial-first-kill-rewards");reviewShot=Goal*4;reviewWait=100;return false;}
+        if(reviewShot!=chestKey){capture(terminal?"tutorial-cannon-kill-rewards":"tutorial-first-kill-rewards");reviewShot=chestKey;reviewWait=100;return false;}
         tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
-        trace(step()==Done&&!active?"PASS reward confirmation completes tutorial and returns to lobby":"FAIL tutorial reward completion");return false;
+        if(terminal)trace(step()==Done&&!active?"PASS cannon reward confirmation completes tutorial and returns to lobby":"FAIL tutorial reward completion");
+        else trace(step()==Energy&&active&&!RewardPopup::open()?"PASS first chest confirmation continues to cannon lesson":"FAIL first chest ended tutorial early");
+        return false;
     }
     if(stuck()){trace("FAIL tutorial board got stuck");return true;}
     int rects[2][4]={};const int n=focus(rects);
@@ -321,7 +325,9 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
     case Cannon:
         tapBox(l.attack);tapBox(l.spin);
         check(!run.attacking&&animation==0,"PASS cannon step blocks attack and spin","FAIL cannon gate");
-        tapBox(box(0));check(run.attacking&&step()==Cannon,"PASS cannon waits for actual kill before advancing","FAIL cannon advanced before kill");break;
+        {const int energy=run.battleEnergy;
+        tapBox(box(0));check(run.attacking&&step()==Cannon,"PASS cannon waits for actual kill before advancing","FAIL cannon advanced before kill");
+        check(run.battleEnergy==energy-1,"PASS tutorial cannon spends exactly one battle energy","FAIL tutorial cannon energy charge");}break;
     case Goal:
         if(!CastleTutorialReadable())return false;
         {char line[200];std::snprintf(line,sizeof(line),"INFO third monster hp=%lld preview=%lld cannon=%lld energy=%d lives=%lld/%lld attack=%lld",run.enemyHp,run.preview(stats),cannonShell(),run.battleEnergy,run.lives,run.maxLives,run.enemyAttack);trace(line);}

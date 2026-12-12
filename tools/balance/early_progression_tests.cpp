@@ -5,18 +5,19 @@
 int main(){
  using namespace EarlyProgression;
  State s;initialize(s,false);double fraction=0;
- assert(s.version==Version&&remaining(s)==14400&&entryCost(s)==0&&refund(s)==0);
- // Even aggressive replaying and repeated defeats cannot exhaust entry energy.
+ assert(s.version==Version&&remaining(s)==14400&&entryCost(s)==5&&refund(s)==0);
+ // Every new sortie costs five; ordinary clears return two, defeats return none.
  for(int cadence:{120,300,600,1200}){
   State fresh;initialize(fresh,false);double clock=0;int wallet=35,entries=0;
   for(int second=0;second<FreeSeconds;++second){
-   if(second%cadence==0){const int quote=entryCost(fresh);assert(quote==0);wallet-=quote;fresh.lastEntryCost=quote;wallet+=refund(fresh);++entries;}
-   advance(fresh,1,clock);assert(wallet==35);
+   if(second%cadence==0&&wallet>=5){const int quote=entryCost(fresh);assert(quote==5);wallet-=quote;fresh.lastEntryCost=quote;wallet+=refund(fresh);++entries;}
+   advance(fresh,1,clock);assert(wallet>=0);
   }
-  assert(entryCost(fresh)==5&&entries==FreeSeconds/cadence);
+  assert(entryCost(fresh)==5&&entries==11&&wallet==2);
  }
  s.seconds=FreeSeconds-1;const int pending=entryCost(s);advance(s,1,fraction);
- s.lastEntryCost=pending;assert(pending==0&&refund(s)==0&&entryCost(s)==5);
+ s.lastEntryCost=pending;assert(pending==5&&refund(s)==2&&entryCost(s)==5);
+ State oldFree=s;oldFree.lastEntryCost=0;assert(refund(oldFree)==0&&entryCost(oldFree)==5);
  s.lastEntryCost=5;assert(refund(s)==2);
  auto persisted=s;initialize(persisted,false);assert(persisted.seconds==FreeSeconds&&persisted.lastEntryCost==5);
  State established;initialize(established,true);assert(remaining(established)==0&&entryCost(established)==5);
@@ -31,5 +32,5 @@ int main(){
  const int before=newcomer.seconds;
  advance(newcomer,-100,fraction);advance(newcomer,std::numeric_limits<double>::quiet_NaN(),fraction);
  assert(newcomer.seconds==before);
- std::puts("PASS 4h free entry at 2/5/10/20-minute replay cadence, zero-wallet eligibility, no refund farming, expiry quote, restart state, legacy access and mode milestones");
+ std::puts("PASS five energy from first entry, paid replay budgets, retained old-free receipts, clock-independent quote, restart state, legacy access and unchanged mode milestones");
 }

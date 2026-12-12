@@ -33,7 +33,7 @@ for height in args.heights:
      captures=list(dest.glob('*.png'));assert len(captures)==4,(dest,len(captures))
      for path in captures:
       with Image.open(path) as image:assert image.size==(640,height),(path,image.size)
-     print(f'PASS {height}: real Core free/paid departures, boundary, dump transport and mode gates; {dest}',flush=True)
+     print(f'PASS {height}: real Core five-energy first/repeated departures, zero-wallet guard, dump transport and mode gates; {dest}',flush=True)
      break
     if process.poll() is not None:raise RuntimeError(f'Exit {process.returncode}: {dest}\n{checks}')
     time.sleep(.15)

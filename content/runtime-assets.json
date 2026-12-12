@@ -6789,13 +6789,22 @@
       "encoded_sha256": "5cc25609c1eb92c17edc0b8b0b09564a2d7a18e391354c8619c645277bab726a"
     },
     {
-      "source": "asset_library/production/runtime-1b1f851a5af724d9a8bef91f254939565aab03d27a9be4c3f20ed89787f64065.webp",
+      "source": "asset_library/production/runtime-54d657d738b3ee42db3593a93b7898b0c3ff25f0ac7f451aa4df4676d1c6604f.webp",
+      "target": "res/construction-tools-v1.png",
+      "original_source": "asset_library/production/construction-tools-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "5374ec4d71580ceec215d74f1766689a59d716b998f47aaee4807f858f831b41",
+      "original_sha256": "600c6b9d341acbf1115373533ffc7112c9af26f62f3b5072baa9350c0e42885a",
+      "encoded_sha256": "a37b6b5c0a5776120729b96bdbcccdfcbb5e5d2594aa76bc8e4b59ac3babba7c"
+    },
+    {
+      "source": "asset_library/production/runtime-9eca734f49b2416954f276ddb2604dede1f15ad356914887c029d25fbc190599.webp",
       "target": "res/crewBullet.png",
       "original_source": "asset_library/production/crewBullet.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f66f9a1cdb62c7871fd6756aecb6d9ba8f7e816b250bf6444dd6099ff7a9137c",
-      "original_sha256": "79b48ab599a30384941d9d214c965a856876d54c63e2a030e5bbfa72535d29fe",
-      "encoded_sha256": "b0a8d97b96b98d15eb1f482b15b0902aa41fc58ffcb410610896de72b9413bc3"
+      "rgba_sha256": "967500cbfba484befd9cf96ae1310710adbd42fd0aad6e68fcb8b4565156ec4a",
+      "original_sha256": "e16bbba01fc991940566c5ebc5ce72424ecab65037778f39e594b48f3d6456ae",
+      "encoded_sha256": "c64f4e9e85d97b159146489edc579ce562087509b09d078407066022c6535706"
     },
     {
       "source": "asset_library/production/runtime-60cc9eccc96eb8ccdb204e98d23f96b1d347b6d6bc9532db96ae6b23ce5288ed.webp",
@@ -9785,6 +9794,18 @@
       "target": "res/ios-sfx-tile-land.wav"
     },
     {
+      "source": "asset_library/production/ios-sfx-turret-beam-loop.wav",
+      "target": "res/ios-sfx-turret-beam-loop.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-turret-charge-loop.wav",
+      "target": "res/ios-sfx-turret-charge-loop.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-turret-winch-loop.wav",
+      "target": "res/ios-sfx-turret-winch-loop.wav"
+    },
+    {
       "source": "asset_library/production/ios-sfx-ui-click.wav",
       "target": "res/ios-sfx-ui-click.wav"
     },
@@ -11812,6 +11833,18 @@
     {
       "source": "asset_library/production/sfx-tile-land.ogg",
       "target": "res/sfx-tile-land.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-turret-beam-loop.ogg",
+      "target": "res/sfx-turret-beam-loop.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-turret-charge-loop.ogg",
+      "target": "res/sfx-turret-charge-loop.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-turret-winch-loop.ogg",
+      "target": "res/sfx-turret-winch-loop.ogg"
     },
     {
       "source": "asset_library/production/sfx-ui-click.ogg",

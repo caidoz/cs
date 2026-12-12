@@ -13,6 +13,7 @@ namespace {
 std::unordered_map<std::string,int> firstFontLabel;
 int indexedFontLabels=0;
 bool pixelUiText=false;
+static int tutorialOutlineColor=0,tutorialOutlineWidth=0;
 int fittedWidth=0,fittedHeight=0;
 std::vector<std::vector<int>> lastGlyphColors;
 std::string framedOriginalText;
@@ -21,6 +22,8 @@ float framedZoom=1;
 char framedColor=0;
 bool framedInitialized=false;
 }
+TutorialTextOutlineScope::TutorialTextOutlineScope(int color,int width):previousColor(tutorialOutlineColor),previousWidth(tutorialOutlineWidth){tutorialOutlineColor=color;tutorialOutlineWidth=width;}
+TutorialTextOutlineScope::~TutorialTextOutlineScope(){tutorialOutlineColor=previousColor;tutorialOutlineWidth=previousWidth;}
 
 // Text Handling
 
@@ -379,6 +382,9 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	LoadFontLabelFromText(labelStr);
 	if(getFontLabelIdx<0)return 0;
 	src = fontLabel[getFontLabelIdx];
+	const int outlineBefore=src->getTTFConfig().outlineSize;
+	if(tutorialOutlineWidth>0)src->enableOutline(Color4B((tutorialOutlineColor>>16)&255,(tutorialOutlineColor>>8)&255,tutorialOutlineColor&255,255),tutorialOutlineWidth);
+	else if(outlineBefore)src->disableEffect(cocos2d::LabelEffect::OUTLINE);
 	length = strlen(labelStr);
 	textSize = src->getContentSize();
 	// A bounded caption may shrink below the general UI floor. Fit the actual
@@ -412,8 +418,6 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	//	src->setGLProgram(GLProgramCache::getInstance()->getGLProgram("grayscale"));
 
 
-	const int outlineBefore=src->getTTFConfig().outlineSize;
-	if(outlineBefore)src->enableOutline(Color4B::BLACK, 0);
 
 	//bmFontColor[]는 바이트 첨자, getLetter()는 글자 첨자다.
 	//글자 단위로 전진하면서 둘을 맞춘다.

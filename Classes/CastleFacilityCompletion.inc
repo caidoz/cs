@@ -1,4 +1,4 @@
-// Focus the real world instance, not a replacement illustration or reward card.
+﻿// Focus the real world instance, not a replacement illustration or reward card.
 bool facilityReady=false;
 float facilityInterior=0,facilityZoom=1,facilityDx=0,facilityDy=0;
 Box facilityAnchor={0,0,0,0};
@@ -63,6 +63,14 @@ void drawFacility(){
   const auto caption=[&](const char* text,float logicalY,float zoom){SetFontColor(COLOR_WHITE);FittedTextStrSolid(text,DX/2,sceneBottom+logicalY*s,DX-48*s,32*s,zoom*s,CENTER);};
   caption(title,714,.95f);caption(levels,267,.9f);caption(effect,224,.76f);
   caption(repair?(CastleRepair::damaged(robin.castleRepair,job.part)?u8"수리 이후 추가 손상이 있습니다.":u8"손상 복구 · 시설 효과 회복"):u8"외형 유지 · 시설 효과 강화",184,.57f);
+  SetAlpha(old);
+ }
+ // Confetti celebrates the completed facility while the camera shows its real effect.
+ if(age>=.9f&&age<3.6f){
+  const float t=age-.9f;const int old=m_lgrpAlpha;SetAlpha((int)(old*std::min(1.f,(3.6f-age)/.6f)));
+  const int colors[]={0xFFE297,0x8FDCB5,0xA9D7EF,0xEEA1A1};
+  for(int i=0;i<36;++i){const float vx=(i%12-5.5f)*33*s,vy=(110+(i*37)%150)*s;
+   MemRect(DX*.5f+vx*t,sceneBottom+510*s+vy*t-100*s*t*t,(i%2?3:6)*s,(i%2?6:3)*s,colors[i%4]);}
   SetAlpha(old);
  }
  if(age>=.9f&&!sound){celebrationSounds=0;PlayMusic(M_LEVELUP);sound=true;}

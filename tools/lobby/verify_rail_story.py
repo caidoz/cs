@@ -51,7 +51,7 @@ p.add_argument('--grid-language',type=int,choices=range(12),help='Select this lo
 p.add_argument('--pointer-boot',action='store_true',help='Select guest login through actual Core callbacks on an isolated QA account')
 p.add_argument('--qa-consent',action='store_true',help='Explicit consent fixture in the isolated output account; does not test the real consent UI')
 p.add_argument('--nickname-flow',action='store_true',help='Actual pre-departure nickname UI against an isolated loopback server; seed TakenHero on a separate QA account')
-p.add_argument('--nickname-later',action='store_true',help='Defer the initial name, finish the real tutorial and reopen naming through Settings')
+p.add_argument('--nickname-later',action='store_true',help='Retired: naming is mandatory; this option reports an error')
 p.add_argument('--loadout',action='store_true',help='Equip genuinely owned stronger gear in every slot through actual Core details and visible scrolling')
 p.add_argument('--inspect',action='store_true')
 p.add_argument('--decline-region',action='store_true',help='Discard an already-paid completed-region presentation through real Core input')
@@ -92,6 +92,7 @@ assert not args.free_claims_in_place or (args.free_claims and args.resume_accoun
 assert not args.free_claims_framed or args.free_claims
 assert not args.free_claim_return_probe or args.free_claims_framed
 assert not args.free_claims_cancel or args.free_claim_return_probe
+if args.nickname_later:p.error('Nickname registration is mandatory; use --nickname-flow without --nickname-later')
 assert args.party_target_npc is None or args.party_probe
 assert not args.party_authored_hitbox or args.party_probe
 assert args.checkpoint_wave is None or args.checkpoint_combat
@@ -275,9 +276,6 @@ if args.pointer_boot:env['CS_QA_NET_POINTER_BOOT']='1'
 if args.nickname_flow:
     assert args.server_url and args.label.startswith('nickname-')
     env['CS_QA_NICKNAME_FLOW']='1'
-if args.nickname_later:
-    assert args.nickname_flow
-    env['CS_QA_NICKNAME_LATER']='1'
 if args.legacy:
     env['CS_RAIL_STORY_LEGACY'] = '1'
 if args.normal:
@@ -482,8 +480,8 @@ with (out / 'stdout.log').open('w') as log:
                 break
             if args.opening_only and 'INFO story step 7' in result:
                 assert result.count('PASS synopsis precedes lobby controls') == 3
-                assert result.count('PASS opening camp has only hero and minister NPC') == 3
-                for name in ('story-03.png', 'opening-parked.png', 'story-04.png'):
+                assert 'PASS only captain disembarks before gameplay guide' in result
+                for name in ('story-03.png', 'opening-parked.png', 'opening-disembark.png'):
                     with Image.open(out/name) as image:
                         assert len(image.convert('RGB').getcolors(image.width*image.height))>128, name+' is blank'
                 print(result, flush=True)
@@ -542,11 +540,12 @@ with (out / 'stdout.log').open('w') as log:
                     assert 'PASS real equip room upgrade free chest and story persistence' in result
                     print(result,flush=True)
                     break
-                assert result.count('PASS conversation camera follows visible speaker without spotlight') == 5
-                assert 'PASS conversation camera returns and temporary speaker leaves' in result
+                assert result.count('PASS gameplay guide keeps normal camera without NPC') == 3
+                assert 'PASS gameplay guide finishes without conversation camera or NPC' in result
+                assert 'PASS first guide starts real preparation through Core pointer' in result
                 assert 'PASS real equip room upgrade free chest and story persistence' in result
                 assert result.count('PASS synopsis precedes lobby controls') == 3
-                assert result.count('PASS opening camp has only hero and minister NPC') == 3
+                assert 'PASS only captain disembarks before gameplay guide' in result
                 if args.legacy:
                     assert 'PASS existing account starts synopsis on first lobby without losing progress' in result
                     assert 'PASS migrated opening persists across account reload' in result
@@ -584,9 +583,6 @@ if args.resume_reward:
 if args.nickname_flow:
     nickname_result=(out/'nickname-flow.log').read_text(encoding='utf-8')
     assert ('cold restart restores the exact mixed nickname' in nickname_result if args.resume_account or args.resume_opening else 'DONE nickname flow' in nickname_result),nickname_result
-    if args.nickname_later and not (args.resume_account or args.resume_opening):
-        assert 'Settings reopens naming through actual Core input after Later' in nickname_result,nickname_result
-        assert 'closing Settings after naming returns to the normal lobby' in nickname_result,nickname_result
     print(nickname_result,flush=True)
 if args.inspect:
     after_inspection=ownership_snapshot()

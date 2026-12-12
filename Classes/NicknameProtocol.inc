@@ -19,6 +19,7 @@ bool request(const char* action,const std::string& value){
   if(d.HasMember("name")&&d["name"].IsString())name=d["name"].GetString();
   else {result=-1;return;}
   if(operation=="status"&&name.empty()){result=4;return;}
+  if(operation=="claim"&&d.HasMember("claimed")&&d["claimed"].IsBool()&&d["claimed"].GetBool())Funnel::Mark(Funnel::NameRegistered);
   result=d.HasMember("claimed")&&d["claimed"].IsBool()&&d["claimed"].GetBool()?3:
    d.HasMember("available")&&d["available"].IsBool()&&d["available"].GetBool()?1:2;
  });network::HttpClient::getInstance()->send(req);req->release();return true;

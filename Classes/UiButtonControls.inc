@@ -189,6 +189,23 @@ void DrawUiTextBox(const char* text,int x,int top,int w,int h,int color,float zo
  for(size_t i=0;i<lines.size();++i)CenterTextStrSolid(lines[i].c_str(),x+w/2,(int)std::round(first-i*pitch),zoom);
  SetFontColor(previous);
 }
+std::string UiNameDisplay(const std::string& name,int width,float zoom){
+ GameLocalization::RawScope raw;zoom=UiControls::standardTextZoom(zoom);
+ if(UiControls::width(name)*zoom<=width)return name;
+ if(UiControls::width("...")*zoom>width)return "";
+ std::string prefix;
+ for(const char* at=name.c_str();*at;){const int n=CharByteLen(at);const std::string glyph(at,n);at+=n;
+  if(UiControls::width(prefix+glyph+"...")*zoom>width)break;
+  prefix+=glyph;
+ }
+ return prefix+"...";
+}
+void DrawUiNetworkError(bool connecting,int retryCommand){
+ ResetRectPoint();MemRect(0,DY,DX,DY,0x101820);
+ const char* labels[]={u8"다시 시도"};const int commands[]={retryCommand};
+ const int fills[]={0x4BA76C};const bool enabled[]={!connecting};
+ DrawUiDialog(u8"알림",connecting?u8"서버에 연결하고 있습니다":u8"서버에 연결하지 못했습니다. 다시 시도해 주세요.",nullptr,1,labels,commands,fills,enabled);
+}
 namespace UiControls {
 // Compatibility name only: pixel captions intentionally have no outline/shadow.
 void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color){

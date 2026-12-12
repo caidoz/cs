@@ -383,6 +383,8 @@ inline std::string save(const BossRaid::State& s, const Shop& p, const Meta& m) 
     for (long long k : p.bought) o << k << '\n';
     o << p.trials.size() << '\n';
     for (const auto& i : p.trials) detail::put(o, i);
+    o << "STATUS1 " << s.shots.size() << '\n';
+    for(const auto& q:s.shots)o<<q.id<<' '<<q.affliction<<'\n';
     o << "END\n";
     return o.str();
 }
@@ -445,7 +447,14 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
     if (!(in >> n) || n > 4096) return false;
     p.trials.resize(n);
     for (auto& i : p.trials) if (!detail::get(in, i)) return false;
-    if (!(in >> tag) || tag != "END") return false;
+    if(!(in>>tag))return false;
+    if(tag=="STATUS1"){
+        size_t count=0;if(!(in>>count)||count!=s.shots.size())return false;
+        for(size_t i=0;i<count;++i){int id=0,kind=-1;if(!(in>>id>>kind)||id!=s.shots[i].id||(kind!=-1&&!BattleStatusView::dotKind(kind)))return false;
+            if(kind>=0&&s.shots[i].source!=BossRaid::PeriodicSource)return false;s.shots[i].affliction=kind;}
+        if(!(in>>tag))return false;
+    }
+    if(tag!="END")return false;
     if (p.team.size() != s.fighters.size() || p.seats < 1 || (int)p.team.size() > p.seats) return false;
     if (s.castle <= 0 || s.castle > s.castleMax || s.hero < 0 || s.hero > s.heroMax || !(s.heroEvery > 0) || (!s.boss() && older)) return false;
     if (older) {   //대포가 없던 저장에도 지금의 대포를 단다.

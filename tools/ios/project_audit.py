@@ -91,8 +91,8 @@ def inspect():
    signature=(ROOT/approved[apple]['source']).read_bytes()[:12]
    if not (signature.startswith(b'RIFF') if apple.endswith('.wav') else signature[4:8]==b'ftyp'):errors.append('Wrong Apple audio format: '+apple)
  notes+=['Release integration remains separate: iOS store purchase adapter is a stub; rewarded ads have only an Android bridge.',
-         'The supplied engine WebView still uses UIWebView; migrate it to WKWebView before an App Store submission.',
-         'Current network configuration still enables local/development login. These checks do not make the app release-ready.']
+         'Run webview_audit.py on the prepared engine and built app; this graph audit alone does not certify WebView behavior.',
+         'Verify production guest authentication and recovery on device; local debug flags and loopback fixtures do not certify service connectivity.']
  notes+=['Apple SDK / Objective-C++ compilation / code signing / device launch require macOS and Xcode.',
          'This audit does not replace an arm64 device build and a simulator build.']
  return {'source_count':len(sources),'expected_shared_sources':len(expected),'errors':errors,'notes':notes,'frameworks':frameworks}

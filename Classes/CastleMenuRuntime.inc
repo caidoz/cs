@@ -107,7 +107,7 @@ bool CastleMenuCommand(int func) {
         const int lv=CastleMenuModel::ActualRoomLevel(robin.castleProgress,c,r);
         if(c==robin.castle&&!CastleRepair::damaged(robin.castleRepair,r)&&CastleMenuModel::Owned(robin.castleProgress,c)&&lv<5&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){
             castleUpgradeIsRoom=true;castleUpgradeCastle=c;castleUpgradePart=r;castleUpgradeLevel=lv;
-            castleUpgradePrice=CastleMenuModel::ActualRoomCost(c,lv);castleModal=4;
+            castleUpgradePrice=CastleMenuModel::ActualRoomCost(c,lv);castleModal=4;Funnel::Mark(Funnel::ConstructionQuote);
         }return true;
     }
     if(DebugControlsOpen() && LobbyCastleDebugActive()){
@@ -134,7 +134,7 @@ bool CastleMenuCommand(int func) {
         const int lv=CastleMenuModel::RoomLevel(robin.castleProgress,c,i);
         if(i<CastleFacilities::RoomCount && CastleMenuModel::Owned(robin.castleProgress,c) && lv<5 && CastleUpgradeMaterialsReady(c,i,lv) && robin.gold>=CastleMenuModel::UpgradeCost(c,lv,true) && !(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT)){
             castleUpgradeIsRoom=true;castleUpgradeCastle=c;castleUpgradePart=i;castleUpgradeLevel=lv;
-            castleUpgradePrice=CastleMenuModel::UpgradeCost(c,lv,true);castleModal=2;
+            castleUpgradePrice=CastleMenuModel::UpgradeCost(c,lv,true);castleModal=2;Funnel::Mark(Funnel::ConstructionQuote);
         }return true;
     }
     if(func>=TOUCH_FUNC_CASTLE_NEW_ROW&&func<TOUCH_FUNC_CASTLE_NEW_ROW_END&&func!=TOUCH_FUNC_CASTLE_NEW_ROW+3)return true;
@@ -153,7 +153,7 @@ bool CastleMenuCommand(int func) {
     case TOUCH_FUNC_CASTLE_NEW_BUY:
     case TOUCH_FUNC_CASTLE_NEW_BUY_GOLD:
         if(robin.castle+1<CastleMenuModel::VisualCount && (c==robin.castle||c==robin.castle+1)){
-            castleUpgradeCastle=robin.castle;castleUpgradePrice=CastleMenuModel::GoldPrice(robin.castle+1);castleModal=3;
+            castleUpgradeCastle=robin.castle;castleUpgradePrice=CastleMenuModel::GoldPrice(robin.castle+1);castleModal=3;Funnel::Mark(Funnel::ConstructionQuote);
         }
         break;
     case TOUCH_FUNC_CASTLE_NEW_CONFIRM:
@@ -195,7 +195,7 @@ bool CastleMenuCommand(int func) {
         if(NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT) {castleMessage="저장 충돌 해결 후 다시 시도해주세요.";break;}
         if(CastleMenuModel::Owned(p,c) && CastleMenuModel::TurretLevel(p,c)<CastleMenuModel::MaxLevel) {
             castleUpgradeIsRoom=false;castleUpgradeCastle=c;castleUpgradePart=castleRow;castleUpgradeLevel=CastleMenuModel::TurretLevel(p,c);
-            castleUpgradePrice=CastleMenuModel::UpgradeCost(c,castleUpgradeLevel,false);castleModal=2;
+            castleUpgradePrice=CastleMenuModel::UpgradeCost(c,castleUpgradeLevel,false);castleModal=2;Funnel::Mark(Funnel::ConstructionQuote);
         } else castleMessage="최대 단계이거나 골드가 부족합니다.";
         break;
     case TOUCH_FUNC_CASTLE_NEW_PAID_UPGRADE:

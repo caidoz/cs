@@ -74,11 +74,11 @@ void nativeSkillAnchors(){
  // Rail bosses use their rendered native CMF body, not a 48px torso proxy.
  // On tall views that proxy can sit behind the rear gunner's muzzle even
  // while the visible giant body surrounds the actual projectile path.
- if(railBossScene()&&renderedEnemyMotion>=0&&renderedEnemyMotion<cmf_m_cnt[target.cmf]){
+ if((railBossScene()||run.groupCount>1)&&renderedEnemyMotion>=0&&renderedEnemyMotion<cmf_m_cnt[target.cmf]){
   const short* box=cmd_m_crash[target.cmf]+renderedEnemyMotion*8;
   if(box[2]>0&&box[3]>0){
-   const float zoom=monsterZoom(layout(),target.type,target.cmf),ratio=zoom/unit;
-   float originY=(float)combatRailY();
+   const float zoom=monsterZoom(layout(),target.type,target.cmf)*NormalEncounterGroups::scale(run.groupCount),ratio=zoom/unit;
+   float originY=run.groupCount>1?layout().ground+4*s:(float)combatRailY();
    if(NativeRig::special(target.type)){float left,right,top,bottom;NativeRig::bounds(target.type,target.cmf,left,right,top,bottom);originY-=bottom*zoom;}
    target.x=renderedEnemyX/unit;target.y=-originY/unit;
    target.cx=(int)(box[2]*ratio);target.cy=(int)(box[3]*ratio);

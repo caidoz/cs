@@ -1214,7 +1214,7 @@ void Core::Run(float delta) {
 
 		if (netResult == NETRESULT_OK) {
 			//서버가 준 값이 robin에 이미 들어가 있다. 나머지를 세운다.
-			LoadGameAfterNet();
+			LoadGameAfterNet();Funnel::Mark(Funnel::LoginReady);
 		}
 		else if (!SocialAuth::session&&LoadFile(SAVEFILE, saveMem, sizeof(ROBINDATA))) {
 			//서버에는 없는데 예전 save.dat이 있다. 한 번만 옮겨 담는다.
@@ -1265,6 +1265,14 @@ void Core::Run(float delta) {
  }
 #endif
 	TitleLoginStep(netBooted);
+ if(netBooted){
+  static int observedMenu=-1;const int displayed=popUpCnt>0?curMenu:-1;
+  if(displayed!=observedMenu){observedMenu=displayed;
+   if(displayed==MENU_SHOP)Funnel::Mark(Funnel::ShopOpen);
+   if(displayed==MENU_CASTLE)Funnel::Mark(Funnel::CastleOpen);
+   if(displayed==MENU_BOSSRAID||displayed==MENU_RAID)Funnel::Mark(Funnel::RaidOpen);
+  }
+ }
     UpdateGameBgm();
 	if(netBooted&&!SocialHubIsOpen()){CastleTutorialUpdate();RailStoryUpdate();CastleConstructionUpdate();}
 	// Opt-in QA drives real release dispatch and checks the deferred popup stack.

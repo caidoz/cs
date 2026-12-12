@@ -11,8 +11,8 @@
     "power": 45,
     "condition": "EnemyHighHp",
     "robin": {
-      "action": "Bleed",
-      "power": 1,
+      "action": "Volley",
+      "power": 35,
       "cooldown_seconds": 8.0
     },
     "diana": {
@@ -323,7 +323,7 @@
     "power": 5,
     "condition": "Front",
     "robin": {
-      "action": "Chill",
+      "action": "Expose",
       "power": 1,
       "cooldown_seconds": 9.0
     },
@@ -333,8 +333,8 @@
       "cooldown_seconds": 9.0
     },
     "max": {
-      "action": "Chill",
-      "power": 1,
+      "action": "Strike",
+      "power": 55,
       "cooldown_seconds": 10.0
     },
     "drawback": "전열에서만 주기 보호막",
@@ -489,7 +489,7 @@
       "power": 1,
       "cooldown_seconds": 10.0
     },
-    "drawback": "후열 배치 필요",
+    "drawback": "후열 배치 필요; 포승탄으로 행동 지연",
     "name": "선원 윌",
     "npc_id": 361,
     "npc_enum": "NPC_CREW",
@@ -583,12 +583,12 @@
   },
   {
     "id": 15,
-    "ability": "카나리아의 서리 화살",
+    "ability": "카나리아의 맹독 화살",
     "attack_seconds": 3.2,
     "attack_percent": 105,
     "cols": 1,
     "rows": 2,
-    "action": "Chill",
+    "action": "Poison",
     "ability_seconds": 9.0,
     "power": 1,
     "condition": "EnemyClean",
@@ -598,7 +598,7 @@
       "cooldown_seconds": 9.0
     },
     "diana": {
-      "action": "Chill",
+      "action": "Poison",
       "power": 1,
       "cooldown_seconds": 9.0
     },
@@ -607,7 +607,7 @@
       "power": 55,
       "cooldown_seconds": 9.0
     },
-    "drawback": "상태이상이 없는 적에게 냉기 부여",
+    "drawback": "상태이상이 없는 적에게 독 화살 부여",
     "name": "엘프카나리아",
     "npc_id": 412,
     "npc_enum": "NPC_ELFGIRL",
@@ -618,9 +618,9 @@
       248
     ],
     "status": {
-      "name": "Chill",
-      "cap": 3,
-      "duration_seconds": 3
+      "name": "Poison",
+      "cap": 6,
+      "duration_seconds": 8
     }
   },
   {
@@ -995,7 +995,7 @@
       "power": 1,
       "cooldown_seconds": 9.0
     },
-    "drawback": "적 체력 절반 이상일 때만 둔화",
+    "drawback": "적 체력 절반 이상일 때 물방울로 둔화",
     "name": "반어꼬마모시",
     "npc_id": 394,
     "npc_enum": "NPC_SEABOY",
@@ -2109,12 +2109,12 @@
   },
   {
     "id": 54,
-    "ability": "엘레인의 빙정 검",
+    "ability": "엘레인의 예리한 검",
     "attack_seconds": 3.0,
     "attack_percent": 125,
     "cols": 1,
     "rows": 2,
-    "action": "Chill",
+    "action": "Bleed",
     "ability_seconds": 10.0,
     "power": 2,
     "condition": "Front",
@@ -2129,11 +2129,11 @@
       "cooldown_seconds": 12.0
     },
     "max": {
-      "action": "Chill",
+      "action": "Bleed",
       "power": 2,
       "cooldown_seconds": 13.0
     },
-    "drawback": "전열 배치 필요; 강제 기절 없음",
+    "drawback": "전열 배치 필요; 예리한 검으로 출혈 부여",
     "name": "엘레인",
     "npc_id": 419,
     "npc_enum": "NPC_ELEIN",
@@ -2144,9 +2144,9 @@
       269
     ],
     "status": {
-      "name": "Chill",
-      "cap": 3,
-      "duration_seconds": 3
+      "name": "Bleed",
+      "cap": 4,
+      "duration_seconds": 6
     }
   },
   {

@@ -61,7 +61,7 @@ bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name
  for(const auto& v:d["board"].GetArray()){
   Block b;b.family=(int)asyncRead(v,"family");b.level=(int)asyncRead(v,"level");b.crew=(int)asyncRead(v,"crew");b.x=(int)asyncRead(v,"x");b.y=(int)asyncRead(v,"y");const int w=(int)asyncRead(v,"w"),h=(int)asyncRead(v,"h");if(!v.HasMember("rot")||!v["rot"].IsBool())return false;b.rot=v["rot"].GetBool();
   if(b.family<0||b.family>=FamilyCount||b.level<1||b.level>MaxLevel||w<1||w>8||h<1||h>4)return false;
-  if(b.family<Roles){if(b.crew<0||b.crew>=64||MergeTrees::Role(b.crew)!=b.family||MergeTrees::Star(b.crew)!=b.level||!(mask&(1<<MergeTrees::OwnerHero(b.crew)))||w!=1||h!=2||b.rot)return false;}
+  if(b.family<Roles){if(b.crew<0||b.crew>=64||MergeTrees::Role(b.crew)!=b.family||!MergeTrees::SavedStar(b.crew,b.level)||!(mask&(1<<MergeTrees::OwnerHero(b.crew)))||w!=1||h!=2||b.rot)return false;}
   else{const auto& item=equipment[0][costumeSlots[b.family-Sword]];b.ownedDetail=(int)asyncRead(v,"detail");b.ownedGrade=(int)asyncRead(v,"grade");b.ownedPower=asyncRead(v,"power");if(item.type==EMPTY||b.level!=1||b.ownedDetail!=item.detail||b.ownedGrade!=item.grade||b.ownedPower<0||b.ownedPower>100000000)return false;b.ownedId=SavedSiege::VirtualItem+b.family;b.ownedW=b.rot?h:w;b.ownedH=b.rot?w:h;}
   if(!opponent.fits(b))return false;opponent.board.push_back(b);
  }

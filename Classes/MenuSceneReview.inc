@@ -164,7 +164,7 @@ static bool MenuSceneReview(const char* path){
  static int tick=0;static bool pending=false;if(pending)return true;++tick;
  const auto open=[](int command){touchFunc(command);PlayKey(PLAYER);systemKey=0;};
  const auto close=[](){while(popUpCnt>0)ClosePopUp();};
- if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();close();LoadoutSetOpen(false);
+ if(tick==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();close();LoadoutSetOpen(false);
   robin.castleProgress={};robin.castleProgress.version=2;robin.castleProgress.owned=1023;robin.gold=1000000;
   for(int i=0;i<18;++i){ITEM it={};it.type=ITEM_SWORD;it.detail=i%Max(1,itemStartCnt[ITEM_SWORD+1]-itemStartCnt[ITEM_SWORD]);it.lv=it.count=1;it.id=120000+i;robin.inven[i]=it;}
   for(int i=0;i<16;++i){ITEM it={};it.type=ITEM_CREW;it.detail=i;it.lv=it.count=1;it.id=130000+i;robin.inven[100+i]=it;}

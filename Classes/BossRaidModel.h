@@ -11,6 +11,7 @@
 #include <vector>
 #include "BalancePacing.h"
 #include "BattleStrategy.h"
+#include "BattleStatusView.h"
 #include "Data/BossRaidRules.h"
 #include "Data/BossRaidWaves.h"
 
@@ -30,7 +31,7 @@ struct Enemy {
     long long hp = 1, maxHp = 1;
     bool walking = false;
 };
-struct Shot { int id = 0, source = 0, target = 0; float age = 0, flight = 1; long long damage = 0; };
+struct Shot { int id = 0, source = 0, target = 0; float age = 0, flight = 1; long long damage = 0; int affliction=-1; };
 //히어로 셋(총력전). 제 기본 공격이 닿는 곳까지 뛰어가서 친다. x 는 적과 같은 자리 값이다.
 struct Hero {
     float x = 0, home = 0, reach = .09f, every = 1.2f, delay = .15f, lasts = .5f;   //delay = 맞는 순간, lasts = 동작 길이
@@ -315,7 +316,11 @@ struct State {
             const long long amount=f.damage*(support?STRAT_UTILITY_HIT_PCT:100)/100;
             if(strategyActive()&&BattleStrategy::dotCrew(f.crew)){
                 shoot(i,target->id,amount*70/100,R::ShotFlight);
-                if(amount>=10)for(int tick=1;tick<=3;++tick)shoot(PeriodicSource,target->id,amount*10/100,R::ShotFlight+tick);
+                if(amount>=10)for(int tick=1;tick<=3;++tick){
+                    shoot(PeriodicSource,target->id,amount*10/100,R::ShotFlight+tick);
+                    const auto action=AllyBalance::Profiles[f.crew].action;
+                    shots.back().affliction=action==AllyBalance::Action::Poison?BattleStatusView::Poisoned:action==AllyBalance::Action::Bleed?BattleStatusView::Bleeding:BattleStatusView::Burning;
+                }
             }else shoot(i, target->id, amount, R::ShotFlight);
             f.timer += f.interval;
         }
@@ -357,6 +362,15 @@ struct State {
         if (!won && minionTotal > 0 && spawned >= minionTotal && enemies.empty()) { won = true; events.push_back({ Won, 0, 0, 0 }); }
         if (won) shots.clear();
         else if (castle <= 0) { lost = true; shots.clear(); events.push_back({ Lost, 0, 0, 0 }); }
+    }
+    BattleStatusView::List statuses(int target) const {
+        BattleStatusView::List list;const Enemy* enemy=nullptr;for(const auto& e:enemies)if(e.id==target&&e.hp>0)enemy=&e;
+        if(!enemy)return list;
+        for(const auto& q:shots)if(q.source==PeriodicSource&&q.target==target&&q.age>=BossRaidRules::ShotFlight&&q.age<q.flight)
+            BattleStatusView::add(list,q.affliction>=0?q.affliction:BattleStatusView::OngoingDamage,std::max(1,(int)std::ceil(q.flight-q.age)),BattleStatusView::Seconds);
+        // Existing deployed chill support really mitigates these attacks; it is an aura, not a stun.
+        if(enemy->boss&&crewChill()>0)BattleStatusView::add(list,BattleStatusView::Chilled,crewChill(),BattleStatusView::Percent);
+        return list;
     }
     //히어로의 합(상태 막대와 "모두 쓰러짐" 판정이 읽는다).
     void sumParty() {

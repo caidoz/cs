@@ -7,7 +7,11 @@ int main(){
  assert(beginOnLobby(Legacy,true,false));
  assert(!beginOnLobby(Legacy,false,false)&&!beginOnLobby(Legacy,true,true));
  assert(!beginOnLobby(Camp,true,false)&&!beginOnLobby(Complete,true,false));
- assert(next(Ruins)==Rails&&next(Evening)==Camp&&next(Warning)==Battle);
+ assert(next(Ruins)==Rails&&next(Evening)==Warning&&next(Warning)==Battle);
+ assert(resumeStep(Camp)==Warning&&resumeStep(CampReply)==Warning);
+ assert(resumeStep(Warning)==Warning&&resumeStep(Complete)==Complete&&resumeStep(Equip)==Equip);
+ assert(!dialogue(Camp)&&!dialogue(Warning)&&!dialogue(AfterBattle)&&!dialogue(Finish));
+ assert(notice(AfterBattle)&&notice(Finish)&&next(AfterBattle)==Equipment);
  assert(next(Equipment)==Equipment&&next(Equip)==Equip&&next(CastleConfirm)==CastleConfirm&&next(FreeChest)==FreeChest);
  assert(next(Finish)==Complete);
  assert(RailDayCycle::wrap(-1)==23&&RailDayCycle::wrap(25)==1);

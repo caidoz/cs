@@ -1,5 +1,5 @@
 id	ability	attack_seconds	attack_percent	cols	rows	action	ability_seconds	power	condition	robin	diana	max	drawback
-0	돌팔매 응원	3.2	90	1	1	Volley	8	45	EnemyHighHp	Bleed:1:8	Supply:6:8	Volley:35:8	체력이 절반 이상인 적에게만 보조 돌팔매
+0	돌팔매 응원	3.2	90	1	1	Volley	8	45	EnemyHighHp	Volley:35:8	Supply:6:8	Volley:35:8	체력이 절반 이상인 적에게만 보조 돌팔매
 1	로제티의 용기	2.8	85	1	1	Shield	9	3	LowShield	Strike:40:7	Shield:2:7	Supply:5:7	보호막이 절반 이하일 때만 보호
 2	엘사의 구급 보따리	4.4	80	1	1	Heal	12	4	LowHp	Heal:2:10	Supply:8:10	Heal:3:10	성 체력 절반 이하에서만 회복
 3	촌장의 전열 지시	4.2	85	1	2	Inspire	10	12	Front	Shield:3:9	Supply:7:9	Shield:3:9	전열 배치 필요
@@ -7,14 +7,14 @@ id	ability	attack_seconds	attack_percent	cols	rows	action	ability_seconds	power	
 5	캐롤의 따끔한 일침	3.0	95	1	1	Bleed	8	1	EnemyHighHp	Strike:45:8	Bleed:1:9	Volley:45:8	적 체력 절반 이상에서만 출혈 부여
 6	버크의 경쟁심	3.8	95	1	2	Strike	9	65	HighHp	Inspire:10:9	Volley:45:9	Strike:65:9	성 체력 절반 초과 필요
 7	로사의 공동 비축	4.8	75	1	2	Supply	11	9	AdjacentCrew	Shield:3:10	Supply:8:10	Heal:2:10	다른 동료와 맞닿아야 지원
-8	롤란의 파도 방벽	4.0	100	1	2	Shield	9	5	Front	Chill:1:9	Shield:3:9	Chill:1:10	전열에서만 주기 보호막
+8	롤란의 파도 방벽	4.0	100	1	2	Shield	9	5	Front	Expose:1:9	Shield:3:9	Strike:55:10	전열에서만 주기 보호막
 9	크롤의 해저 창술	4.2	110	1	2	Strike	10	90	Front	Expose:1:10	Strike:70:10	Bleed:1:10	전열에서만 추가 창격
 10	마일즈의 연속권	2.6	90	1	2	Strike	8	80	EveryThird	Bleed:1:8	Inspire:12:8	Strike:75:8	영웅 공격 세 번마다 발동 기회
 11	알마의 재촉	3.0	85	1	1	Supply	10	10	HighHp	Supply:6:9	Supply:10:9	Inspire:12:9	성 체력 절반 초과에서만 재촉
-12	윌의 포승탄	3.6	100	1	2	Chill	10	1	Back	Volley:55:9	Chill:1:10	Expose:1:10	후열 배치 필요
+12	윌의 포승탄	3.6	100	1	2	Chill	10	1	Back	Volley:55:9	Chill:1:10	Expose:1:10	후열 배치 필요; 포승탄으로 행동 지연
 13	케일의 안전 경로	4.0	85	1	1	Cleanse	12	1	Back	Shield:4:10	Supply:9:10	Shield:4:10	후열에서 성의 기존 해로운 효과 하나 해제
 14	메로의 숲 치유	3.8	90	1	1	Repair	11	3	AdjacentCrew	Heal:2:10	Inspire:10:10	Repair:3:10	인접 동료 필요
-15	카나리아의 서리 화살	3.2	105	1	2	Chill	9	1	EnemyClean	Strike:60:9	Chill:1:9	Volley:55:9	상태이상이 없는 적에게 냉기 부여
+15	카나리아의 맹독 화살	3.2	105	1	2	Poison	9	1	EnemyClean	Strike:60:9	Poison:1:9	Volley:55:9	상태이상이 없는 적에게 독 화살 부여
 16	캐러밴의 예비 부품	4.6	75	1	2	Repair	13	5	LowHp	Shield:4:11	Supply:12:11	Repair:4:11	성 체력 절반 이하에서 수리
 17	질풍의 빈틈 베기	2.7	105	1	2	Strike	9	115	EnemyDebuffed	Bleed:1:9	Volley:65:9	Strike:100:10	상태이상에 걸린 적 필요
 18	케일라의 보호 기도	4.0	90	1	2	Shield	10	6	AdjacentCrew	Inspire:14:10	Shield:4:10	Heal:3:10	동료와 인접해야 방벽 유지
@@ -24,7 +24,7 @@ id	ability	attack_seconds	attack_percent	cols	rows	action	ability_seconds	power	
 22	로즈의 행운 사격	3.0	100	1	1	Volley	9	85	EveryThird	Inspire:16:9	Volley:65:9	Supply:9:9	영웅 세 번째 공격 이후 추가 사격
 23	아벨의 우회 지도	4.4	85	1	2	Supply	11	13	Back	Expose:1:11	Supply:11:10	Shield:5:11	후열에서만 경로 안내
 24	모니카의 실전 수업	4.2	90	1	2	Inspire	12	20	AdjacentCrew	Strike:85:11	Inspire:16:11	Supply:10:11	인접 동료에게 다음 한 발만 강화
-25	모시의 물방울	3.1	95	1	1	Chill	8	1	EnemyHighHp	Shield:4:9	Volley:60:9	Chill:1:9	적 체력 절반 이상일 때만 둔화
+25	모시의 물방울	3.1	95	1	1	Chill	8	1	EnemyHighHp	Shield:4:9	Volley:60:9	Chill:1:9	적 체력 절반 이상일 때 물방울로 둔화
 26	도벨의 화약통	4.0	115	1	2	Burn	9	2	Front	Strike:90:10	Burn:1:9	Volley:80:10	전열 배치 필요
 27	가젤의 약탈 사격	3.4	110	1	2	Leech	10	4	EnemyLowHp	Bleed:1:10	Supply:12:10	Leech:3:10	적 체력 절반 이하에서만 흡수 회복
 28	워드의 오래된 룬	4.8	85	1	2	Fortify	12	12	Back	Shield:6:11	Expose:1:11	Fortify:8:11	후열에서만 수호 룬
@@ -53,7 +53,7 @@ id	ability	attack_seconds	attack_percent	cols	rows	action	ability_seconds	power	
 51	캐서린의 차가운 손길	4.0	115	1	2	Chill	11	2	EnemyHighHp	Expose:1:12	Chill:1:12	Volley:110:12	적 체력 절반 이상; 보스 둔화 상한 적용
 52	버틀러의 혼령 수발	4.4	100	1	2	Leech	13	6	LowHp	Shield:8:13	Supply:15:13	Leech:5:13	성 체력이 낮을 때만 생명 흡수
 53	오스틴의 전류 잔향	3.8	115	1	2	Discharge	12	180	EnemyDebuffed	Shock:1:12	Discharge:140:12	Shock:2:13	감전이 있어야 전류 방출 피해 발생
-54	엘레인의 빙정 검	3.0	125	1	2	Chill	10	2	Front	Strike:175:13	Expose:1:12	Chill:2:13	전열 배치 필요; 강제 기절 없음
+54	엘레인의 예리한 검	3.0	125	1	2	Bleed	10	2	Front	Strike:175:13	Expose:1:12	Bleed:2:13	전열 배치 필요; 예리한 검으로 출혈 부여
 55	밀키의 응원 행진	4.0	90	1	2	Supply	12	18	HighHp	Inspire:28:13	Shield:9:13	Supply:15:13	성 체력 절반 초과에서만 행진
 56	가르니에의 만찬	4.8	90	2	2	Heal	16	12	LowHp	Shield:12:15	Inspire:30:15	Heal:8:15	넓은 점유와 긴 회복 주기
 57	잭의 엄호 사격	5.0	110	1	2	PrototypeCaptain	3	100	Always	Volley:100:3	Volley:100:3	Volley:100:3	추가 사격은 영웅 명중 또는 귀환 시작 때만 가능

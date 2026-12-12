@@ -1536,6 +1536,15 @@
       ]
     },
     {
+      "source": "2~15자 · 공백·이모지 사용 불가",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 67
+        }
+      ]
+    },
+    {
       "source": "2단 점프를 할 수 있게 된다.(조작:점프 중 점프)",
       "locations": [
         {
@@ -17402,6 +17411,28 @@
       ]
     },
     {
+      "source": "글자·숫자와 _ . - 를 사용할 수 있습니다.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 66
+        }
+      ]
+    },
+    {
+      "source": "글자·숫자와 _ . - 를 사용해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 45
+        },
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 121
+        }
+      ]
+    },
+    {
       "source": "금고 상한 +%d%%",
       "locations": [
         {
@@ -30335,6 +30366,15 @@
         {
           "path": "Classes/Text.h",
           "line": 7654
+        }
+      ]
+    },
+    {
+      "source": "모험을 시작하려면 이름을 등록해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 65
         }
       ]
     },
@@ -54312,6 +54352,19 @@
         {
           "path": "Classes/NicknameUi.inc",
           "line": 85
+        }
+      ]
+    },
+    {
+      "source": "이름은 2~15자로 입력해 주세요.",
+      "locations": [
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 45
+        },
+        {
+          "path": "Classes/NicknameUi.inc",
+          "line": 121
         }
       ]
     },

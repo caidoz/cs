@@ -46,7 +46,7 @@ bool review(int){
  if(step==330){claim(1);}
  if(step==400){check(!letters[1].claimed&&robin.gold==GOLD_MAX,"capacity failure preserves full mail attachment");selected=0;}
  if(step==410){service.enabled=true;service.starts=now()-60;service.ends=now()+3600;service.title=u8"정기 서버 점검";service.message=u8"서버 안정화 작업을 진행하고 있습니다.\n점검이 끝나면 정상적으로 접속할 수 있습니다.\n점검 보상은 종료 후 우편함으로 안내해 드립니다.";}
- if(step==425){check(maintenance()&&modal(),"maintenance gates gameplay and mail claims");const auto before=robin.gold;claim(1);check(robin.gold==before&&!claimPending(),"maintenance prevents reward claim");}
+ if(step==425){check(maintenance()&&modal(),"maintenance gates gameplay and mail claims");const auto before=robin.gold;claim(1);check(robin.gold==before&&!claimPending(),"maintenance prevents reward claim");check(touchIndex==1&&touchRect[0][4]==Retry,"maintenance screen exposes only connection retry");check(maintenanceDate(0)==u8"추후 안내"&&maintenanceDate(1)=="1970.01.01 09:00","maintenance schedule handles unknown end and fixed KST");}
  if(step==440){service.enabled=false;opened=false;}
  if(step==450){check(!modal(),"maintenance end restores lobby without discarding account");if(!getenv("CS_MAILBOX_ENERGY_BOUNDARY")){trace("DONE mailbox review");done=true;}}
  if(getenv("CS_MAILBOX_ENERGY_BOUNDARY")){

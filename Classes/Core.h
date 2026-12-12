@@ -783,6 +783,7 @@ typedef struct _robin {
     EarlyProgression::State earlyProgression; // Append-only; player_flag kind 20.
     GrowthJourney::State growthJourney; // Append-only; player_flag kind 21.
     char journeyChallenge[GrowthJourney::JournalSize]={}; // kind 22; separate from MR3/BR7.
+    bool railStoryDeferredSupplies=false; // Append-only; kind 14 idx 10. Legacy first chests already paid support.
 
 	template <class Archive>
 	void serialize(Archive & ar)
@@ -885,7 +886,8 @@ typedef struct _robin {
             earlyProgression.version,earlyProgression.seconds,earlyProgression.legacy,
             earlyProgression.regionClears,earlyProgression.lastEntryCost,
             growthJourney.version,growthJourney.activeDays,growthJourney.lastActiveDay,growthJourney.claims,
-            growthJourney.rewardDay,growthJourney.bestTier,growthJourney.reserved,journeyChallenge
+            growthJourney.rewardDay,growthJourney.bestTier,growthJourney.reserved,journeyChallenge,
+            railStoryDeferredSupplies
 		);
 	}
 } ROBINDATA;

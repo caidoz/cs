@@ -306,7 +306,7 @@ bool ShopCatalogTouch(int command) {
   hero=command-TOUCH_FUNC_SHOP_HERO;detail=-1;scY[MENU_SHOP]=scT[MENU_SHOP]=0;return true;
  }
  if(command>=TOUCH_FUNC_SHOP_SUPPLY_DETAIL&&command<TOUCH_FUNC_SHOP_SUPPLY_DETAIL+4) {
-  detail=command-TOUCH_FUNC_SHOP_SUPPLY_DETAIL;page=0;return true;
+  detail=command-TOUCH_FUNC_SHOP_SUPPLY_DETAIL;Funnel::Mark(Funnel::ProductDetail);page=0;return true;
  }
  if(command==TOUCH_FUNC_SHOP_CATALOG_CLOSE){detail=-1;return true;}
  if(command==TOUCH_FUNC_SHOP_POOL_PREV){page=Max(0,page-1);return true;}

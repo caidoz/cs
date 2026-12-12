@@ -43,6 +43,7 @@ bool EquipmentMergeNativeReview(const char* path);
 #include "AccountLevelReview.inc"
 #include "RetroUiReview.inc"
 bool MergeRouletteLiveOpsReview(const char*);
+bool StartupEventNativeReview(const char*);
 #include "GachaChestSizeReview.inc"
 static void CastleMenuReviewStep()
 {
@@ -52,6 +53,8 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(StartupEventNativeReview(path))return;
+    if(GameTurretSfxNativeReview(path))return;
     if(GrowthJourneyNativeReview(path))return;
     if(LobbyTimedCompletionNativeReview(path))return;
     if(CastleDamageNativeReview(path))return;
@@ -549,6 +552,17 @@ static void CastleMenuReviewStep()
         //한 모드는 관찰·릴·출발 연출을 합쳐 보통 40~90초다. 9000틀(150초)까지 기다린다.
         const bool timeout=tick==9000;
         if(timeout){char info[96];sprintf(info,"FAIL tutorial drive timeout at step %d",gCastleTutorialStep);CastleReviewTrace(info);return;}
+        if(!strcmp(mode,"style")){
+            if(tick==35)captureFn("emphasis-a");
+            if(tick==65)captureFn("emphasis-b");
+            if(tick==80){
+                CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Depart&&!MergeRouletteActive()?"PASS animated guide preserves actual lesson and gameplay":"FAIL guide animation changes progression");
+                SetFontColor(COLOR_WHITE);CenterTextStrSolid(u8"출정",DX/2,40,UiTextSizeZoom(PixelTextStyle::Large));
+                CastleReviewTrace(getFontLabelIdx>=0&&fontLabel[getFontLabelIdx]->getTTFConfig().outlineSize==0?"PASS ordinary text remains unoutlined after tutorial scope":"FAIL tutorial outline leaks into ordinary text");
+                CastleReviewTrace("PASS tutorial emphasis complete");
+            }
+            return;
+        }
         if(!strcmp(mode,"done")){
             static int hint=0;
             if(tick==30)CastleReviewTrace(gCastleTutorialStep==CastleTutorial::Done?"PASS tutorial completion persists":"FAIL tutorial completion persistence");

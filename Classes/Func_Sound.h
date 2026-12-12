@@ -10,6 +10,7 @@ void Stop(void);
 void StopGameSfx();
 int GameBgmVoiceCount();
 int GameBgmStartCount();
+bool GameTurretSfxNativeReview(const char* path);
 void TimerMusic(void);
 void EffectSound(int);
 void Vibration(void);

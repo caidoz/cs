@@ -1,4 +1,5 @@
-#include "CastleRevealCurtain.h"
+﻿#include "CastleRevealCurtain.h"
+#include "RailStoryModel.h"
 #include "CelebrationAudio.h"
 // Native scene art, doors and actors are reused; curtain/fireworks are transient
 // pixel effects. No gameplay clock, combat run or reward is advanced here.
@@ -10,8 +11,8 @@ float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
 bool open(){return age>=0;}
 #include "CastleRevealCurtain.inc"
 #include "CastleFacilityCompletion.inc"
-bool safe(){return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
- !BossRaidScene::open&&!RailStoryActive()&&!RailStoryConversationReturning()&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!LobbyCastleDamage::popupOpen()&&LiveOpsUi::selected<0&&starterInteriorFinger<0&&portraitCameraFinger<0;}
+bool safe(){const auto& job=robin.castleConstruction;const bool tutorialFacility=robin.railStory==RailStoryModel::CastleConfirm&&job.version&&job.kind==CastleConstruction::Room&&job.part==0&&job.committed;return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
+ !BossRaidScene::open&&(!RailStoryActive()||tutorialFacility)&&(!RailStoryConversationReturning()||tutorialFacility)&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!LobbyCastleDamage::popupOpen()&&LiveOpsUi::selected<0&&starterInteriorFinger<0&&portraitCameraFinger<0;}
 bool draw(){
  auto& job=robin.castleConstruction;
  if(age<0){

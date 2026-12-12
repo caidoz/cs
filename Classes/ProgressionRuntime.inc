@@ -152,7 +152,7 @@ bool dailyChest(bool reveal=true){
  if(items.empty()){robin=*backup;InventoryRestoreOverflow(overflow);return false;}
  const int quantity=HeroFragmentPacing::dailyChest(fragmentHero);
  const int fragments=fragmentHero>=0&&GrantHeroFragments(fragmentHero,quantity,false)?quantity:0;
- robin.progression[Progression::ChestDay]=today;SaveGame();NetCheckpoint();
+ robin.progression[Progression::ChestDay]=today;SaveGame();NetCheckpoint();Funnel::Mark(Funnel::FreeChest);
  if(reveal){if(fragments)SharedRewardShow(items.data(),(int)items.size(),fragmentHero,fragments);else if(!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0))SharedRewardShow(items.data(),(int)items.size());}PlayMusic(M_COIN);return true;
 }
 int heroLevel(int who){int lv=1;while(lv<99&&robin.charData[who].exps>=NextExp(lv))++lv;return lv;}
@@ -191,6 +191,7 @@ bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&
 int ProgressionActiveView(){return ProgressionUi::view;}
 const char* ProgressionNoticeForReview(){return ProgressionUi::notice.c_str();}
 void ProgressionOpen(int view){
+ if(view==6)Funnel::Mark(Funnel::GridDetail);else if((view>=0&&view<6)||view==9)Funnel::Mark(Funnel::ProductDetail);
  if(ProgressionUi::view<0&&view>=0){ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
  ProgressionUi::view=std::max(-1,std::min(11,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
@@ -275,7 +276,7 @@ bool ProgressionTouch(int cmd){
   if(robin.progressionOwned[3+who]&&heroLevel(who)>=levels[tier]&&!(claims&(1<<tier))&&grant(Progression::heroReward(tier))){claims|=1<<tier;SaveGame();NetCheckpoint();PlayMusic(M_COIN);revealExtraGrant();}return true;
  }
  if(view==6&&n>=100&&n<104){const int level=ProgressionGridLevel();if(n-100!=level||IsStageRealtime()||StageRunPersistentEquipment(0))return true;
-  if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;SaveGame();NetCheckpoint();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
+  if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;Funnel::Mark(Funnel::GridUpgrade);SaveGame();NetCheckpoint();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
  }
  if(view==7&&n>=160&&n<191){
   const long long now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);const int date=n-159;

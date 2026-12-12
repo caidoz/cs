@@ -12,12 +12,23 @@ import (
 )
 
 func TestNicknamePolicy(t *testing.T) {
+	for _, s := range []string{"Rail-Lord.7", "Hero_15", "abcdefghijklmno", "가나다라마바사아자차카타파하가"} {
+		if !validNickname(s) {
+			t.Errorf("rejected new nickname %q", s)
+		}
+	}
+	if validGuildName("abcdefghijklmno") || validGuildName("Rail-Lord") {
+		t.Fatal("nickname expansion changed guild policy")
+	}
+	if validNickname("f.u-c_k") {
+		t.Fatal("punctuation bypassed existing word filter")
+	}
 	for _, s := range []string{"달빛Knight", "ねこ기사7", "星Fox99", "Étoile", "e\u0301toile", "Straße", "Nguyễn", "ผู้กล้า7", "Hero_7", "1234", "가나다라마바사아자차카타"} {
 		if !validNickname(s) {
 			t.Errorf("rejected %q", s)
 		}
 	}
-	for _, s := range []string{"", "a", "abcdefghijklmn", "a b", "a\tb", "a\nb", "ab@cd", "<color>", "ab\u202Ecd", "ab\u200Bcd", "ab\u034Fcd", "\u0301ab", "😀기사", string([]byte{0xC0, 0xAF}), "ab\uFE0F", "a\u0301\u0302\u0303b"} {
+	for _, s := range []string{"", "a", "abcdefghijklmnop", "a b", "a\tb", "a\nb", "ab@cd", "<color>", "ab\u202Ecd", "ab\u200Bcd", "ab\u034Fcd", "\u0301ab", "😀기사", string([]byte{0xC0, 0xAF}), "ab\uFE0F", "a\u0301\u0302\u0303b"} {
 		if validNickname(s) {
 			t.Errorf("accepted %q", s)
 		}

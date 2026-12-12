@@ -64,8 +64,8 @@ DATA+='''
 운영시간  평일 10:00 ~ 18:00|Weekdays 10:00–18:00 KST|平日 10:00〜18:00 韓国時間|工作日 10:00–18:00 韩国时间|平日 10:00–18:00 韓國時間|Laborables 10:00–18:00 KST|Dias úteis 10:00–18:00 KST|Semaine 10:00–18:00 KST|Werktags 10:00–18:00 KST|วันทำงาน 10:00–18:00 เวลาเกาหลี|Hari kerja 10:00–18:00 KST|Ngày thường 10:00–18:00 KST
 주말 및 공휴일 휴무|Closed weekends and holidays|土日祝休業|周末及节假日休息|週末及假日休息|Cerrado fines de semana y festivos|Fechado em fins de semana e feriados|Fermé les week-ends et jours fériés|Am Wochenende und an Feiertagen geschlossen|หยุดวันเสาร์อาทิตย์และวันหยุด|Tutup akhir pekan dan hari libur|Nghỉ cuối tuần và ngày lễ'''
 
-from authored_nickname import DATA as NICKNAME_DATA
-DATA += '\n' + NICKNAME_DATA
+from authored_nickname import DATA as NICKNAME_DATA,RULE_ROWS
+DATA += '\n' + NICKNAME_DATA+'\n'+'\n'.join('|'.join(row) for row in RULE_ROWS)
 
 def main():
  rows=[line.split('|') for line in DATA.splitlines()]

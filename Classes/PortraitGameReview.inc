@@ -231,7 +231,7 @@ bool portraitReviewLobby(){
    const bool mount=std::abs(gun.x+(int)(portraitCannonFootX(motifReviewStage)*z)-axle)<=1;
    reviewTrace(aspect&&mount?"PASS motif native aspect and shared front-wheel turret socket":"FAIL motif assembly");
    const auto scene=layout();const auto fixed=PortraitGame::lobby(DX,DY);
-   const int expectedGap=(int)(21*scene.scale)+fixed.ground-(int)(336*scene.scale)+(int)portraitCameraY;
+   const int expectedGap=(int)((35-PortraitRailFrontDepth)*scene.scale)+fixed.ground-(int)(336*scene.scale)+(int)portraitCameraY;
    const int gap=portraitRailBottom-fixed.stageTop-(int)(16*scene.scale);
    const bool fixedRail=portraitRailGround==fixed.ground+(int)portraitCameraY&&portraitBridgeBottom==(int)portraitCameraY&&std::abs(gap-expectedGap)<=2;
    reviewTrace(fixedRail?"PASS lobby rail and bridge follow castle camera":"FAIL lobby rail depends on castle");

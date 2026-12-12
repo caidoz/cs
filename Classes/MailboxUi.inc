@@ -15,6 +15,7 @@ std::vector<std::string> wrap(const std::string& value,int columns){
  if(!line.empty())lines.push_back(line);return lines;
 }
 void action(int command,const char* label,int x,int top,int width,int height,bool enabled=true,bool confirm=false){UiAction::Button b;b.content=UiAction::Text;b.text=label;b.command=command;b.enabled=enabled;b.surface=confirm?UiAction::Raised:UiAction::Secondary;b.fill=confirm?0x76BC2B:0x43505B;DrawUiActionButton(x,top,width,height,b);}
+#include "MaintenanceScreen.inc"
 void draw(){
  if(!modal())return;
  gTutorialTouchFunc=TUTORIAL_TOUCH_FREE;
@@ -26,15 +27,7 @@ void draw(){
  if(!maintenance())MergeRouletteLobbyTopbarDraw();
  const auto r=RetroUi::Dialog(DX,DY);const int bottom=r.top-r.h;
  DrawUiPopupFrame(r.x,r.top,r.w,r.h);const int cx=DX/2,w=r.w-48*s;
- if(maintenance()){
-  text(service.title.empty()?u8"서버 점검 중":service.title,cx,r.top-26*s,w,36*s,.95f);
-  text(u8"보다 안정적인 서비스를 위해 점검하고 있습니다.",cx,r.top-90*s,w,30*s,.62f);
-  const auto lines=wrap(service.message,46);const int bodyTop=r.top-148*s,bodyBottom=bottom+256*s;maxScroll=std::max(0,(int)(lines.size()*32*s)-(bodyTop-bodyBottom));scroll=std::max(0.f,std::min(scroll,maxScroll));int y=bodyTop+(int)scroll;for(const auto& line:lines){if(y<=bodyTop&&y-28*s>=bodyBottom)text(line,cx,y,w,28*s,.64f);y-=32*s;}
-  text(u8"점검 시작  "+date(service.starts),cx,bottom+218*s,w,28*s,.64f);
-  text(u8"종료 예정  "+date(service.ends),cx,bottom+178*s,w,28*s,.64f);
-  text(u8"진행 상황은 보존됩니다. 종료 후 다시 연결합니다.",cx,bottom+128*s,w,28*s,.58f);
-  action(Retry,u8"접속 상태 확인",r.x+32*s,bottom+84*s,r.w-64*s,48*s,!statusBusy(),true);return;
- }
+ if(maintenance()){drawMaintenance(r);return;}
  text(u8"우편함",cx,r.top-22*s,w,36*s,.95f);
  const auto close=RetroUi::Close(r,DX);UiAction::Button x;x.surface=UiAction::PopupClose;x.command=Close;x.enabled=!claimPending();DrawUiActionButton(close.x,close.top,close.w,close.h,x);
  if(selected<0||selected>=(int)letters.size()){

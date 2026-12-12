@@ -26,6 +26,7 @@ import (
 	"net/http"
 	"os"
 	"sort"
+	"sync"
 	"time"
 )
 
@@ -451,6 +452,9 @@ func (s *server) handleKPI(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("Content-Security-Policy", adminCSP())
 	_, _ = w.Write(kpiPage)
 }
 
@@ -464,17 +468,37 @@ func (s *server) handleKPIJSON(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	kpiReportCache.Lock()
+	defer kpiReportCache.Unlock()
 	now := time.Now()
-	raw, err := s.store.loadKPIRaw(r.Context(), now)
-
-	if err != nil {
-		log.Printf("kpi: %v", err)
-		http.Error(w, "집계를 못 했다", http.StatusInternalServerError)
-		return
+	if kpiReportCache.owner != s.store || now.Sub(kpiReportCache.at) > time.Minute {
+		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+		defer cancel()
+		raw, err := s.store.loadKPIRaw(ctx, now)
+		if err != nil {
+			log.Printf("kpi: %v", err)
+			http.Error(w, "집계를 못 했다", 503)
+			return
+		}
+		data, err := json.Marshal(buildKPI(raw, now))
+		if err != nil {
+			w.WriteHeader(503)
+			return
+		}
+		kpiReportCache.owner = s.store
+		kpiReportCache.at = now
+		kpiReportCache.data = data
 	}
 
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	_ = json.NewEncoder(w).Encode(buildKPI(raw, now))
+	_, _ = w.Write(kpiReportCache.data)
 }
+
+var kpiReportCache = struct {
+	sync.Mutex
+	owner *Store
+	at    time.Time
+	data  []byte
+}{}

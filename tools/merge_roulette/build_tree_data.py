@@ -14,7 +14,7 @@ TARGET = ROOT / 'Classes/Data/MergeTreeData.h'
 TRAITS = {'표식': 0, '고무': 1, '강타': 2, '연타': 3, '빙결': 4, '지속': 5}
 ROLE_NAMES = ['지휘', '포격', '지원', '공격']
 EXPECTED = {  # 역할 × ★ 인원. CLAUDE.md 의 64명 분배표와 같아야 한다.
-    0: [2, 3, 4, 5, 2, 1], 1: [2, 3, 4, 4, 2, 0], 2: [2, 3, 4, 5, 2, 1], 3: [2, 3, 3, 4, 2, 1]}
+    0: [2, 3, 4, 5, 2, 1], 1: [2, 3, 4, 4, 2, 0], 2: [2, 3, 4, 5, 2, 1], 3: [2, 3, 3, 3, 2, 2]}
 
 
 def render():
@@ -56,6 +56,8 @@ def render():
               'static const int RoleWeight[Roles]={1,1,1,1};',
               'inline int Role(int crew) {return crew>=0&&crew<CrewCount?Crew[crew].role:-1;}',
               'inline int Star(int crew) {return crew>=0&&crew<CrewCount?Crew[crew].star:0;}',
+              '// Retain frozen defenses and old resident cards across the two promotions.',
+              'inline bool SavedStar(int crew,int star) {return Star(crew)==star||(crew==49&&star==4)||(crew==54&&star==5);}',
               'inline int Trait(int crew) {return crew>=0&&crew<CrewCount?Crew[crew].trait:2;}',
               'inline int CountAt(int role,int star) {int n=0;for(int c=0;c<CrewCount;++c)if(Crew[c].role==role&&Crew[c].star==star)++n;return n;}',
               'inline int CrewAt(int role,int star,int k) {for(int c=0;c<CrewCount;++c)if(Crew[c].role==role&&Crew[c].star==star&&k--==0)return c;return -1;}',

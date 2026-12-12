@@ -60,7 +60,7 @@ void main(){
  float d=hole(p,uHole0);
  if(uCount>1.5)d=min(d,hole(p,uHole1));
  float shade=smoothstep(0.0,8.0,d);
- gl_FragColor=vec4(0.0,0.0,0.0,shade*.76*uFade);
+ gl_FragColor=vec4(0.0,0.0,0.0,shade*.48*uFade);
 })";
   program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,fragment);
   if(!program)return;program->retain();
@@ -81,8 +81,34 @@ void main(){
  AfterSpriting(target);
 }
 
-// Floating portrait and centered dialogue; only actions have button surfaces.
+// Tutorial-only large outlined copy and a continuously flowing accent frame.
+// Other menus retain the ordinary shared text roles without outlines.
+static float GuideClock(){static const auto start=std::chrono::steady_clock::now();return std::chrono::duration<float>(std::chrono::steady_clock::now()-start).count();}
+static int GuideColor(float at){
+ const int colors[]={0x65CFFF,0xB5A7F5,0xF5CD75,0x7DDBC4};
+ const float phase=std::fmod(std::max(0.f,at),4.f);const int from=(int)phase,to=(from+1)%4;const float t=phase-from;
+ int value=0;for(int shift:{16,8,0})value|=(int)(((colors[from]>>shift)&255)*(1-t)+((colors[to]>>shift)&255)*t)<<shift;
+ return value;
+}
+static void GuideFrame(int x,int top,int w,int h,float clock){
+ DrawRenewalPanel(x,top,w,h,0x101820,0x425563);
+ const float s=DX/640.f;const int edge=std::max(2,(int)(3*s)),step=std::max(8,(int)(24*s));
+ const int perimeter=2*(w+h);
+ for(int side=0;side<4;++side){const int length=side%2?h:w;
+  const int offset=side==0?0:side==1?w:side==2?w+h:2*w+h;
+  for(int d=0;d<length;d+=step){const int n=std::min(step,length-d),color=GuideColor(clock*.45f+4.f*(offset+d)/perimeter);
+   if(side==0)MemRect(x+d,top,n,edge,color);
+   else if(side==1)MemRect(x+w-edge,top-d,edge,n,color);
+   else if(side==2)MemRect(x+w-d-n,top-h+edge,n,edge,color);
+   else MemRect(x,top-h+d+n,edge,n,color);
+  }
+ }
+}
 static void Speech(const char* text,int x,int top,int w,int h,int color,float size){
+ const float s=DX/640.f;
+ const int accent=GuideColor(GuideClock()*.45f);
+ const int ink=(((accent>>16)&255)/2<<16)|(((accent>>8)&255)/2<<8)|((accent&255)/2);
+ TutorialTextOutlineScope outline(ink,std::max(1,(int)(2*s)));
  DrawUiTextBox(text,x,top,w,h,color,size);
 }
 static int HandFrame(float age){return (int)(age*8.f);}
@@ -94,27 +120,27 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
  const float s=DX/640.f;
  const bool skip=skipBox!=nullptr;
  const int x=(int)(32*s),w=DX-2*x;
- const int head=(int)(42*s),body=UiWrappedTextHeight(text,w,1.35f*s)+(int)(8*s),foot=observe?(int)(42*s):0;
+ const float bodyZoom=UiTextSizeZoom(PixelTextStyle::Large);
+ const int head=(int)(42*s),body=UiWrappedTextHeight(text,w,bodyZoom)+(int)(8*s),foot=observe?(int)(42*s):0;
  const int height=head+body+foot;
  const int candidates[]={DY/2+height/2,(int)(DY*.62f)+height/2,(int)(DY*.38f)+height/2,(int)(DY*.72f)+height/2,(int)(DY*.28f)+height/2};
  int top=candidates[0];float best=-1.e9f;
  for(int y:candidates){
-  y=Max(height+(int)(96*s),Min(DY-(int)((skip?304:240)*s),y));
+  y=Max(height+(int)(96*s),Min(DY-(int)(112*s),y));
   float clearance=1.e9f;
   for(int i=0;i<count;++i){
    clearance=Min(clearance,Max((y-height)-(holes[i][1]+holes[i][3]),(holes[i][1]-holes[i][3])-y));
   }
   if(clearance>best){best=clearance;top=y;}
-  if(clearance>16*s)break;
+  if(clearance>32*s)break;
  }
- DialoguePortrait::Draw(DialoguePortrait::Minister,(int)(24*s),DY-(int)(24*s),(int)(168*s),true);
- Speech(u8"세바스찬",(int)(12*s),DY-(int)(196*s),(int)(192*s),(int)(30*s),0xFFE29A,.85f*s);
- Speech(title,x,top,w,head,0xFFE29A,1.1f*s);
- Speech(text,x,top-head,w,body,0xFFFFFF,1.35f*s);
+ const int pad=(int)(14*s);GuideFrame(x-pad,top+pad,w+pad*2,height+pad*2,GuideClock());
+ Speech(title,x,top,w,head,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Large));
+ Speech(text,x,top-head,w,body,0xFFFFFF,bodyZoom);
  const int footTop=top-head-body;
- if(observe)Speech(u8"화면을 눌러 주십시오",x,footTop,w,foot,0x9FC6C4,.85f*s);
+ if(observe)Speech(u8"화면을 눌러 확인하세요",x,footTop,w,foot,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Medium));
  if(skip){
-  skipBox[0]=(int)(24*s);skipBox[1]=DY-(int)(240*s);skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
+  skipBox[0]=DX-(int)(184*s);skipBox[1]=DY-(int)(24*s);skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
   DrawUiButton(skipBox[0],skipBox[1],skipBox[2],skipBox[3],u8"건너뛰기",skipCommand);
  }
 }
@@ -124,7 +150,7 @@ static void Card(const float holes[2][4],int count){
  const bool battle=drawHandle==MD_PLAY;
  const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0)&&!MergeTutorialStuck();
  const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0);
- char progress[16];snprintf(progress,sizeof(progress),"%d / %d",gCastleTutorialStep>=CastleTutorial::Goal?6:Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
+ char progress[16];snprintf(progress,sizeof(progress),"%d / %d",gCastleTutorialStep>=CastleTutorial::Goal?(int)CastleTutorial::StepCount:Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
  CardBody(holes,count,title,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP);
 }
 //밝힌 네모(x, 윗변, 너비, 높이)를 마스크가 읽는 {가운데, 반너비} 로.
@@ -232,7 +258,7 @@ bool CastleTutorialCommand(int command){
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return true;
  if(command==TOUCH_FUNC_TUTORIAL_HELP){CastleGuide::SaveStep(Welcome);return true;}
  if(gCastleTutorialStep<0||gCastleTutorialStep>=Done)return true;
- if(command==TOUCH_FUNC_TUTORIAL_SKIP){MergeTutorialUnlock();CastleGuide::SaveStep(Done);}
+ if(command==TOUCH_FUNC_TUTORIAL_SKIP){Funnel::Mark(Funnel::TutorialSkip);MergeTutorialUnlock();CastleGuide::SaveStep(Done);}
  else if(command==TOUCH_FUNC_TUTORIAL_SKIP_STEP)CastleGuide::SaveStep(gCastleTutorialStep+1);
  else if(command==TOUCH_FUNC_TUTORIAL_NEXT)CastleTutorialEvent(Next);
  return true;

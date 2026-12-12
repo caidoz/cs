@@ -77,7 +77,8 @@ for height in a.heights:
      finally:g.SelectObject(dc,old);u.ReleaseDC(hwnd,dc);g.DeleteObject(local_font)
      top=u.GetParent(hwnd);outer=w.RECT();u.GetClientRect(top,ctypes.byref(outer));expected_font=40*outer.right/640
      report=dict(height=height,mode=mode,text=buf.value,font_height=abs(info.height),font_face=info.face,control_width=rect.right,control_height=rect.bottom,text_width=extent.cx,text_height=extent.cy,root_client_width=outer.right,dpi=u.GetDpiForWindow(hwnd),units='physical pixels; inspector per-monitor V2',scope='Own native EDIT geometry and LOGFONT after editing request; equivalent inspector-owned font extent. Not physical IME composition or Android/iOS certification.')
-     report['passed']=abs(info.height)>=expected_font*.8 and extent.cy>=rect.bottom*.5 and extent.cy<=rect.bottom and (mode!='max' or extent.cx<=rect.right-4)
+     report['horizontal_scroll']=bool(u.GetWindowLongW(hwnd,-16)&0x80)
+     report['passed']=abs(info.height)>=expected_font*.8 and extent.cy>=rect.bottom*.5 and extent.cy<=rect.bottom and (mode!='max' or (len(buf.value)==15 and (extent.cx<=rect.right-4 or report['horizontal_scroll'])))
      (out/'metrics.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
      assert report['passed'],(out,report)
      print(json.dumps(report,ensure_ascii=True),out,flush=True);break

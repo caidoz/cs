@@ -30,10 +30,19 @@ func nicknameLetter(c rune) bool {
 		c >= 0xE40 && c <= 0xE46 || c >= 0xE50 && c <= 0xE59
 }
 func validNickname(s string) bool {
+	return validDisplayName(s, 15, true)
+}
+
+// Guild naming keeps its existing 2-12 character contract independently.
+func validGuildName(s string) bool {
+	return validDisplayName(s, 12, false)
+}
+func validDisplayName(s string, maximum int, punctuation bool) bool {
 	// A baseline filter supplements reports and human moderation; no save grants.
 	key := nicknameKey(s)
+	filterKey := strings.NewReplacer("_", "", ".", "", "-", "").Replace(key)
 	for _, word := range []string{"시발", "씨발", "개새끼", "병신", "fuck", "nigger", "nazi"} {
-		if strings.Contains(key, word) {
+		if strings.Contains(filterKey, word) {
 			return false
 		}
 	}
@@ -64,7 +73,7 @@ func validNickname(s string) bool {
 				return false
 			}
 		} else {
-			if !nicknameLetter(c) && !(c >= '0' && c <= '9') && c != '_' {
+			if !nicknameLetter(c) && !(c >= '0' && c <= '9') && c != '_' && !(punctuation && (c == '.' || c == '-')) {
 				return false
 			}
 			base = 0
@@ -75,7 +84,7 @@ func validNickname(s string) bool {
 			count++
 		}
 	}
-	return count >= 2 && count <= 12
+	return count >= 2 && count <= maximum
 }
 func nicknameKey(s string) string { return norm.NFC.String(cases.Fold().String(norm.NFC.String(s))) }
 

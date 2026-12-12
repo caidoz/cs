@@ -1,4 +1,4 @@
-// Stage-only balance v1. Included by Func_Battle.cpp after its run actor helpers.
+﻿// Stage-only balance v1. Included by Func_Battle.cpp after its run actor helpers.
 static AllyBalance::CompanionState stageBalancedAllies[64];
 static AllyBalance::StatusState stageBalancedStatus;
 static int stageBalancedTarget=-1,stageBalancedTargetType=-1,stageBalancedFortify=0;
@@ -202,17 +202,17 @@ static bool StageAlliesBalanceCharge(int type,float* charge,int* flash,const cha
     }
     return true;
 }
+bool StageAllyStatusOverlayOwns(int object){return IsStageRealtime()&&object==stageBalancedTarget&&stageBalancedStatus.Any();}
 static void StageAlliesBalanceDraw(void)
 {
     if(!StageBalancedTarget(stageBalancedTarget) || !stageBalancedStatus.Any()) return;
     float x=0,y=0;StageCombatActorPoint(stageBalancedTarget,&x,&y,true);
-    const char* labels[]={"화상","중독","냉기","감전","출혈","취약"};
-    const int colors[]={0xFF7744,0x8ED44C,0x66DDFF,0xCCAAFF,0xFF5577,0xFFD45A};
-    int row=0;
-    for(int s=0;s<AllyBalance::StatusCount;++s) if(stageBalancedStatus.stacks[s]>0) {
-        char text[32];sprintf(text,"%s %d",labels[s],stageBalancedStatus.stacks[s]);
-        SetFontColor(colors[s]);CenterTextStrSolid(text,(int)x,(int)y+18*_2X+row++*10*_2X,.4f);
-    }
+    auto list=ObjectBattleStatuses(ao[stageBalancedTarget]);
+    const int kinds[]={BattleStatusView::Burning,BattleStatusView::Poisoned,BattleStatusView::Chilled,
+        BattleStatusView::Shocked,BattleStatusView::Bleeding,BattleStatusView::Exposed};
+    for(int i=0;i<AllyBalance::StatusCount;++i)if(stageBalancedStatus.stacks[i]>0)
+        BattleStatusView::add(list,kinds[i],stageBalancedStatus.stacks[i],BattleStatusView::Stacks);
+    DrawBattleStatusHud(list,x,y,DX/640.f,(int)robin.playtime);
 }
 long long StageAllyBalancedShotBegin(int obj)
 {

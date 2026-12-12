@@ -674,7 +674,9 @@ bool IapBuy(int product)
 		return false;
 	}
 
+	Funnel::Mark(Funnel::PurchaseStart);
 	if (!IapStoreBuy(product)) {
+  Funnel::Mark(Funnel::PurchaseError);
 		sPendingCnt--;
 		IapSaveJournal();
 		return false;
@@ -792,6 +794,7 @@ void IapUpdate(void)
 				}
 			}
 			else if (at >= 0) {
+    Funnel::Mark(got==IAPRESULT_CANCEL?Funnel::PurchaseCancel:Funnel::PurchaseError);
 				//취소나 실패다. 돈이 안 나갔으므로 장부에서 지운다.
 				sResult = got;
 				sResultProduct = sPending[at].product;

@@ -1,0 +1,8 @@
+{
+  "tool": "built-in image_gen",
+  "mode": "edit",
+  "transparent_background": true,
+  "prompt": "Edit the most recent image, the transparent 2x2 construction sprite atlas. The preceding user photograph is a SHAPE REFERENCE for the hammer only. Change ONLY the hammer in the TOP LEFT quadrant: replace the curved claw hammer with a heavy fantasy sledgehammer shaped like the reference: a broad horizontal rectangular steel block head, flat symmetrical striking faces on both ends, beveled corners and simple inset metal panels, long straight handle attached at the center underside, brown leather wrap and a small metal pommel. Keep the atlas hammer diagonally oriented with head toward upper left and handle toward lower right, fitting entirely inside its current quadrant with transparent padding. Match the EXISTING atlas art style and color palette exactly: chunky authored 16-bit pixel art, blue-gray and silver steel highlights, warm orange-brown leather/wood and copper details, bold dark pixel silhouette. The photograph contributes silhouette only, not photorealism or its gray desaturated palette. Preserve the hand saw in the top right and BOTH dust puffs in the bottom quadrants unchanged, in the same positions and sizes. Preserve equal 2x2 cell layout, square canvas proportions, and genuine transparent alpha background. No text, grid lines, extra objects or background. No claw, nail-pulling hook or curved hammer head.",
+  "target": "construction-tools-v1.png",
+  "shape_reference": "User-attached rectangular steel hammer photograph"
+}

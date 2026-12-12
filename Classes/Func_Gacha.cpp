@@ -1680,8 +1680,11 @@ int StageClearWeaponDetail(int type,int castleIndex){
  return choices.empty()?0:choices[Random((int)choices.size())];
 }
 bool GenerateEncounterBoxReward(int detail,int castle,int wave){
- (void)detail;castle=EncounterLoot::stage(castle<0?robin.castle:castle);wave=wave<0?robin.curWaveIdx:wave;
+ castle=EncounterLoot::stage(castle<0?robin.castle:castle);wave=wave<0?robin.curWaveIdx:wave;
  memset(boxCardItem[0],0,sizeof(boxCardItem[0]));boxCardItemCnt[0]=0;
+ // The encounter table owns the tier; a mismatched chest must not silently use
+ // different loot while showing the caller's unrelated chest artwork.
+ if(wave<0||wave>=15||detail!=BOX_REWARD0+EncounterLoot::skin(wave))return false;
  for(int n=0;n<EncounterLoot::cards(wave);++n){
   ITEM it={};it.lv=1;it.count=1;
   const int category=EncounterLoot::category(Random(100));
@@ -1704,7 +1707,7 @@ bool EncounterLootNativeReview(){
  const int oldHero=curHero;const auto gold=robin.gold,energy=robin.heart;bool ok=true;
  for(int h=0;h<3;++h){curHero=h;
   for(int c=0;c<19;++c)for(int wave=0;wave<15;++wave)for(int n=0;n<12;++n){
-   ok=ok&&GenerateEncounterBoxReward(BOX_REWARD0,c,wave)&&boxCardItemCnt[0]==EncounterLoot::cards(wave);
+   ok=ok&&GenerateEncounterBoxReward(BOX_REWARD0+EncounterLoot::skin(wave),c,wave)&&boxCardItemCnt[0]==EncounterLoot::cards(wave);
    for(int k=0;k<boxCardItemCnt[0];++k){const auto& it=boxCardItem[0][k];
     const bool gear=it.type>=ITEM_SWORD&&it.type<=ITEM_BOOTS,crew=it.type==ITEM_CREW;
     const bool material=it.type==ITEM_IRON||it.type==ITEM_LEATHER||it.type==ITEM_CLOTH||it.type==ITEM_WOOD;
@@ -1715,6 +1718,7 @@ bool EncounterLootNativeReview(){
    }
   }
  }
+ ok=ok&&!GenerateEncounterBoxReward(BOX_REWARD1,0,0)&&boxCardItemCnt[0]==0;
  curHero=oldHero;return ok&&robin.gold==gold&&robin.heart==energy;
 }
 bool GrantChestItems(const ITEM* items,int count){

@@ -15,15 +15,19 @@ void MergeRouletteEarlyProgressionReview(){
   // Run that normal bootstrap pass before exercising legacy lobby controls.
   for(int image=0;image<BUFFER_CARDFRAME_IMG;++image)if(RuntimeImageAvailable(image)&&!texture[image])LoadTexture(image);
   robin.heart=0;robin.heartTimeStamp=MC_knlCurrentTimeStamp();robin.earlyProgression.seconds=14399;robin.earlyProgression.legacy=0;
-  check(EarlyBattleEntryCost()==0,"zero-wallet fresh profile quotes free entry before four hours");phase=1;frames=0;
+  check(EarlyBattleEntryCost()==5,"fresh profile quotes five energy before four hours");phase=1;frames=0;
  }
  if(!active){drawHandle=MD_LOBBY;curMenu=MENU_PLAY;MergeRouletteLobbySceneDraw();}
  else {const bool savedReview=review;review=false;MergeRouletteDraw();review=savedReview;}
  if(++frames>1200){check(false,"departure timing fixture completes");phase=-1;return;}
  if(phase==1&&frames>8){tap(lobbyStart(layout()));check(entryChoiceOpen&&!lobbyExpeditionMode,"Core opens actual normal-battle preparation");phase=2;frames=0;return;}
- if(phase==2&&frames>5){reviewCapture("free-entry-quote");phase=3;frames=0;return;}
- if(phase==3&&frames>5){tap(entryChoiceBox(1));char diagnostic[160];snprintf(diagnostic,sizeof(diagnostic),"OBS departure=%.2f energy=%lld entryCost=%d popup=%d entryOpen=%d",lobbyDepartureAge,robin.heart,robin.earlyProgression.lastEntryCost,popUpCnt,entryChoiceOpen);reviewTrace(diagnostic);check(lobbyDepartureAge>=0&&robin.heart==0&&robin.earlyProgression.lastEntryCost==0,"Core confirms free cinematic departure without a wallet charge");robin.earlyProgression.seconds=14400;phase=4;frames=0;return;}
- if(phase==4&&active&&lobbyDepartureAge<0){check(robin.heart==0&&robin.earlyProgression.lastEntryCost==0&&EarlyProgression::refund(robin.earlyProgression)==0,"four-hour boundary during departure stays free and cannot farm refunds");reviewCapture("free-entry-boundary");phase=5;frames=0;return;}
+ if(phase==2&&frames>5){reviewCapture("fresh-five-entry-quote");phase=3;frames=0;return;}
+ if(phase==3&&frames>5){
+  tap(entryChoiceBox(1));check(lobbyDepartureAge<0&&robin.heart==0&&entryChoiceOpen,"Core blocks zero-wallet first departure without a grant or charge");
+  robin.heart=35;tap(entryChoiceBox(1));check(lobbyDepartureAge>=0&&robin.heart==35&&robin.earlyProgression.lastEntryCost==5,"Core reserves five energy for the first cinematic departure");
+  robin.earlyProgression.seconds=14400;phase=4;frames=0;return;
+ }
+ if(phase==4&&active&&lobbyDepartureAge<0){check(robin.heart==30&&robin.earlyProgression.lastEntryCost==5&&EarlyProgression::refund(robin.earlyProgression)==2,"first departure charges five once across the historical clock boundary");reviewCapture("first-entry-charged-five");phase=5;frames=0;return;}
  if(phase==5&&frames>5){
   active=false;siegeActive=false;BossRaidScene::open=false;drawHandle=MD_LOBBY;robin.mergeRouletteRun[0]=0;resumePromptChecked=true;titleLobbyClock=-1;entryChoiceOpen=false;
   robin.heart=5;robin.earlyProgression.seconds=14400;MergeRouletteLobbySceneDraw();tap(lobbyStart(layout()));check(entryChoiceOpen&&!lobbyExpeditionMode&&EarlyBattleEntryCost()==5,"next Core departure after protection quotes five energy");phase=6;frames=0;return;
