@@ -56,7 +56,7 @@ long long sideHp(bool mine){return std::max(0LL,(long long)(mine?(swapped?run.en
 long long heroHp(bool mine){return std::max(0LL,sideHp(mine)-(mine?castleMax:foeCastleMax));}
 long long castleHp(bool mine){return std::min(mine?castleMax:foeCastleMax,sideHp(mine));}
 bool down(bool mine){return heroHp(mine)<=0;}
-void markFallen(){run.resting=down(!swapped);foe.resting=down(swapped);}
+void markFallen(){run.resting=down(!swapped);foe.resting=down(swapped);if(run.resting)run.guard=0;if(foe.resting)foe.guard=0;}
 void drawFallen(int x,int ground){
     const float s=DX/640.f;const int y=ground+(int)(4*s),n=(int)(8*s);
     mergeRect(x-n/2,y+(int)(42*s),n,(int)(40*s),0xB8C2CC);mergeRect(x-(int)(15*s),y+(int)(32*s),(int)(30*s),n,0xB8C2CC);
@@ -200,6 +200,7 @@ void begin(){
     const auto mine=SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2));
     const auto theirs=SiegeVitals::profile(foeStats.heroHealth,foeStats.heroArmor,castle,CastleTeamBonus(2));
     heroMax=mine.hero;castleMax=mine.castle;foeHeroMax=theirs.hero;foeCastleMax=theirs.castle;
+    run.castleHealth=run.castleHealthMax=foe.castleHealth=foe.castleHealthMax=0;
     run.setVitals(mine.total(),mine.guard);run.lives=run.maxLives;run.guard=run.guardMax;
     foe.setVitals(theirs.total(),theirs.guard);foe.lives=foe.maxLives;
     run.enemyHp=run.enemyMax=theirs.total();run.enemyAttack=0;

@@ -841,6 +841,7 @@ long long currentGuardMax() {
 }
 //방어막 통의 현재값. 피해 숫자가 그대로 깎이고, 턴이 돌 때 장비(낀 방어구 + 방어구 블록)가 채운다.
 long long currentGuard() {
+    if(run.heroDown())return 0;
     if(!run.realVitals)return currentGuardMax();
     return std::max(0LL,std::min(run.guardMax,run.guard));
 }
@@ -2661,7 +2662,7 @@ void drawWorld(const Layout& l,bool combat) {
     //쓰러진 히어로는 서지 않는다. 날아드는 표시와 숫자는 성문 쪽에 뜬다.
     const bool heroAway=(combat&&run.heroDown()&&!heroSwing)||(combat&&heroSortieAge>=0&&heroSortieAge<CastleSortieFrames&&!heroExit.visible);
     if(heroAway&&!siegeActive)fieldCastlePoint(l,allyBodyX,allyBodyY);
-    if(combat&&siegeActive&&run.heroDown()&&!heroSwing)Siege::drawFallen(hx,hy);
+    if(combat&&run.heroDown()&&!heroSwing)Siege::drawFallen(hx,hy);
     if(heroSwing&&!action.emitterReady){action.emitterX=heroX+(heroDir==LEFT?-18:18)*(int)s;action.emitterY=hy+(int)(42*s);action.emitterReady=true;shotFromX=action.emitterX;shotFromY=action.emitterY;}
     const int costumeFrame=(30-costumeEffectTicks)/3;
     // The lobby displays only the selected hero. Board companions are drawn in combat.
@@ -2701,7 +2702,7 @@ void drawWorld(const Layout& l,bool combat) {
             }
         }
     }
-    if(combat&&(!siegeActive||Siege::sideHp(!sidesSwapped)>0))for(int h=1;h<3;++h)if(h!=hero.type&&combatHeroAvailable(h)){
+    if(combat&&!run.heroDown()&&(!siegeActive||Siege::sideHp(!sidesSwapped)>0))for(int h=1;h<3;++h)if(h!=hero.type&&combatHeroAvailable(h)){
         OBJECT member=hero;member.type=member.cmf=h;std::memcpy(member.equip,combatHeroEquipment(h),sizeof(member.equip));
         for(int e=0;e<TOTALEQUIP;++e)member.equipImg[e]=member.equip[e].type==EMPTY?0:member.equip[e].detail+1;
         if(cmfLoaded[h]!=h)CmfRead(h,h);
@@ -3306,8 +3307,8 @@ void tick(float dt) {
     if(enemyTurn.started&&!enemyTurn.complete) {
         if(enemyTurn.time.advance()){
             //첫 타: 모델이 반격을 전부 깎는다. 깎인 양을 조각 수로 나눠 타마다 띄운다.
-            const long long beforeHp=run.lives,beforeEnemyHp=run.enemyHp,guardBefore=run.guard;run.counterattack();
-            const long long total=beforeHp-run.lives,absorbed=std::max(0LL,guardBefore-run.guard);
+            const long long beforeHp=run.lives,beforeCastle=run.castleHealth,beforeEnemyHp=run.enemyHp,guardBefore=run.guard;run.counterattack();
+            const long long total=beforeHp-run.lives+beforeCastle-run.castleHealth,absorbed=std::max(0LL,guardBefore-run.guard);
             if(getenv("CS_RAIL_STORY_REVIEW"))if(const char* path=getenv("CS_CASTLE_REVIEW_PATH")){
                 FILE* log=fopen((std::string(path)+"phases.log").c_str(),"a");if(log){fprintf(log,"OBS enemy counter stage=%d wave=%d npc=%d hp=%lld->%lld/%lld guard=%lld->%lld/%lld damage=%lld absorbed=%lld enemy_heal=%lld\n",run.stage,run.wave,run.monsterNpc,beforeHp,run.lives,run.maxLives,guardBefore,run.guard,run.guardMax,total,absorbed,std::max(0LL,run.enemyHp-beforeEnemyHp));fclose(log);}
             }
@@ -5227,6 +5228,7 @@ void MergeRouletteBegin(bool resume) {
     } else if(review) {if(!lobbyDepartureCommit)robin.heart=20;run.rng=12345;}
     const bool migrateVitals=!run.realVitals;
     run.setVitals(stats.heroHealth,stats.heroArmor);
+    if(!run.field.active)run.setCastleHealth(SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2)).castle);
     run.enemyAttack=waveAttack(run.stage,run.wave);
     if(migrateVitals&&run.attacking){const Effects f=run.forecast(stats);run.effects.protect=f.protect;run.effects.charge=f.charge;run.settleGuard();}
     run.setBattleShape(run.stage,ProgressionGridLevel());
@@ -6116,6 +6118,8 @@ void MergeRouletteDraw() {
     MergeTutorialRememberAllyPlate((int)(24*s),l.arenaBottom,DX/2-(int)(32*s),l.plateH);
     drawPortraitEnemyHealth(l);
     if(fieldBattleView())fieldDrawCastleGauge(l);
+    if(!siegeActive&&!fieldBattleView()&&run.castleHealthMax>0)
+        portraitStat({(int)(24*s),l.arenaBottom+l.plateH+(int)(4*s),DX/2-(int)(32*s),l.plateH},3,run.castleHealth,run.castleHealthMax,false);
     if(siegeActive)Siege::drawCastleGauges(l);
     DrawUiButton(l.exit.x,l.exit.y,l.exit.w,l.exit.h,"II",0);
     if(siegeActive)Siege::drawHud(l);else if(!defenseOn())MonsterBoard::drawPanel(l);

@@ -16,6 +16,26 @@ Roster fullRoster() {
 }
 int main(int argc,char**) {
     {
+        Run r;r.choosing=false;r.setVitals(100,20);r.lives=100;r.guard=10;
+        r.setCastleHealth(200);r.enemyHp=r.enemyMax=1000;r.enemyAttack=150;r.wave=0;
+        r.takeCounter();
+        assert(r.lives==0&&r.castleHealth==160&&r.heroDown()&&!r.defeated());
+        r.chargeGuard();assert(r.guard==0&&r.guardRecovery()==0);
+        Stats st;st.realVitals=true;st.weapon=100;st.partyAttack[0]=50;st.partyAttack[1]=60;
+        Block sword=block(Sword,1);Effects effects;
+        assert(r.evaluate(sword,st,effects).damage==0);
+        const std::string saved=r.encode();Run resumed;assert(resumed.decode(saved));
+        assert(resumed.heroDown()&&resumed.castleHealth==160&&resumed.encode()==saved);
+        resumed.enemyAttack=50;resumed.takeCounter();assert(resumed.castleHealth==110&&resumed.guard==0);
+        resumed.receiveHealthDamage(110);assert(resumed.defeated());
+        // A surviving castle must allow a real turn to finish after the hero falls.
+        r.attacking=true;r.passing=true;r.counterResolved=true;r.nextShot=0;
+        r.finish();assert(!r.lost&&r.castleHealth==160);
+        Run legacy;legacy.choosing=false;legacy.setVitals(100,20);legacy.lives=75;
+        Run migrated;assert(migrated.decode(legacy.encode()));migrated.setCastleHealth(200);
+        assert(migrated.lives==75&&migrated.castleHealth==200);
+    }
+    {
         const Roster roster=fullRoster();
         for(int mask:{1,3,5,7})for(unsigned seed=1;seed<=100;++seed){
             Run r;r.roster=&roster;r.rng=seed;

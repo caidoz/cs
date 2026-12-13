@@ -83,6 +83,7 @@ bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name
  const auto mine=SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2));
  const auto theirs=SiegeVitals::profile(remote.heroHealth,remote.heroArmor,castle,bonus);
  Siege::heroMax=mine.hero;Siege::castleMax=mine.castle;Siege::foeHeroMax=theirs.hero;Siege::foeCastleMax=theirs.castle;
+ run.castleHealth=run.castleHealthMax=Siege::foe.castleHealth=Siege::foe.castleHealthMax=0;
  run.setVitals(mine.total(),mine.guard);run.lives=run.maxLives;run.enemyHp=run.enemyMax=theirs.total();run.enemyAttack=0;
  Siege::foe.setVitals(theirs.total(),theirs.guard);Siege::foe.lives=Siege::foe.maxLives;Siege::foe.enemyHp=Siege::foe.enemyMax=mine.total();Siege::foe.enemyAttack=0;
  run.enemyGuard=run.enemyGuardMax=Siege::guardOf(Siege::foe,Siege::foeStats);Siege::foe.enemyGuard=Siege::foe.enemyGuardMax=Siege::guardOf(run,stats);

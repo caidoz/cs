@@ -22,7 +22,7 @@
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,
-       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=26 };
+       Roles=4, Sword=4, Armor=5, Boots=6, Helm=7, Gloves=8, Pants=9, FamilyCount=10, GearCount=6, WavesPerStage=15, RosterCell=8, SaveVersion=27 };
 inline int BossTier(int wave) {return wave==4?1:wave==9?2:wave==14?3:0;}
 inline bool DefensiveGear(int family) {return family==Armor||family==Helm||family==Pants;}
 struct Shape {
@@ -120,7 +120,21 @@ struct Run {
     FieldBattle::State field;
     //눈금 전투에서만 히어로가 쓰러져도 판이 이어진다. 장비는 멈추고 동료·대포는 계속 쓰며, 성문이 무너지면 진다.
     bool resting=false;   //공성전: 이 편의 영웅이 쓰러졌다(성만 남았다). 저장하지 않는다
-    bool heroDown() const {return resting||(field.active&&lives<=0);}
+    long long castleHealth=0,castleHealthMax=0;
+    bool heroDown() const {return resting||((field.active||castleHealthMax>0)&&lives<=0);}
+    bool defeated() const {return field.active?field.castle<=0:castleHealthMax>0?castleHealth<=0:lives<=0;}
+    void setCastleHealth(long long maximum) {
+        maximum=std::max(1LL,std::min(1000000000000000LL,maximum));
+        if(castleHealthMax==0)castleHealth=maximum;
+        else castleHealth=std::min(maximum,castleHealth);
+        castleHealthMax=maximum;
+    }
+    void receiveHealthDamage(long long damage) {
+        damage=std::max(0LL,damage);const long long hit=std::min(lives,damage);
+        lives-=hit;damage-=hit;
+        if(castleHealthMax>0)castleHealth=std::max(0LL,castleHealth-damage);
+        if(heroDown())guard=0;
+    }
     void syncField() {
         if(!field.active)return;
         enemyHp=field.totalHp();enemyMax=std::max(std::max(1LL,enemyMax),enemyHp);
@@ -187,15 +201,17 @@ struct Run {
         maxLives=hp;baseArmor=std::max(0LL,std::min(1000000000000000LL,armor));realVitals=true;
         guardMax=shieldFor(hp);
         guard=std::max(0LL,std::min(guardMax,(long long)std::llround(guardMax*guardRatio)));
+        if(heroDown())guard=0;
     }
     //통의 최대치는 히어로 몫뿐이다. 방어구 블록은 최대치를 바꾸지 않는다 - 공격·대포·턴 넘기기가 모은 뒤
     //불러 범위만 지킨다(옛 판에서는 여기서 블록 값을 최대치에 더했다).
     void settleGuard() {
         if(!realVitals)return;
+        if(heroDown()){guard=0;return;}
         guardMax=shieldFor(maxLives);guard=std::max(0LL,std::min(guard,guardMax));
     }
     //턴이 돌 때 장비가 채운다: 낀 방어구 값 + 판 위 방어구 블록 값. 장비가 없으면 0.
-    long long guardRecovery() const {return std::max(0LL,std::min(1000000000000000LL,baseArmor+effects.charge));}
+    long long guardRecovery() const {return heroDown()?0:std::max(0LL,std::min(1000000000000000LL,baseArmor+effects.charge));}
     void chargeGuard() {
         if(!realVitals||guardMax<=0||guard>=guardMax)return;
         guard=std::min(guardMax,guard+guardRecovery());
@@ -323,6 +339,7 @@ struct Run {
         return value/2+(weapon==0?(MonsterParts::attackDamage(base,l)*strategyAttackPct()/100+1)/2-rounded:0);
     }
     long long monsterAbsorption() const {
+        if(heroDown())return 0;
         const long long budget=counterHit();if(budget<=0)return 0;
         if(monsterNpc<0)return std::min(guard,budget);
         const auto l=monsterLoadout();long long available=guard,total=0;
@@ -1089,8 +1106,8 @@ struct Run {
     void takeCounter() {
         settleHealing();
         const long long hit=counterHit();
-        if(realVitals){const long long absorbed=monsterAbsorption();guard-=absorbed;lives=std::max(0LL,lives-std::max(0LL,hit-absorbed));}
-        else lives=std::max(0LL,lives-counterDamage());
+        if(realVitals){const long long absorbed=monsterAbsorption();guard-=absorbed;receiveHealthDamage(hit-absorbed);}
+        else receiveHealthDamage(counterDamage());
         if(monsterNpc>=0){enemyHp+=monsterHealing();++monsterActionTurn;
             if(groupCount>1)for(auto& e:monsterObjects)if(e.hp>0)e.hp+=MonsterParts::healing(e.hp,e.maxHp,monsterLoadout(),monsterActionTurn-1);
             if(groupCount==1)for(auto& e:monsterObjects)e.steps=std::min(3,e.steps+1);
@@ -1135,7 +1152,7 @@ struct Run {
             }
             chargeGuard();
             clearContacts();shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
-            lost=lives==0; return 0;
+            lost=defeated(); return 0;
         }
         // Resolve equipment effects only once, after the presentation completes.
         int hearts=0, extraSpins=0;
@@ -1150,13 +1167,13 @@ struct Run {
             chargeGuard();
         } else {
             reward+=10LL*(stage+1)*(BossTier(wave)?10:1);
-            if(++wave==WavesPerStage) {wave=0;++stage;lives=maxLives;guard=guardMax;}   //성을 넘기면 방어막도 다 찬다
+            if(++wave==WavesPerStage) {wave=0;++stage;lives=maxLives;guard=guardMax;castleHealth=castleHealthMax;}   //지역 완료 시 회복
             else chargeGuard();
             monsterActionTurn=0;monsterObjects.clear();monsterStage=monsterWave=-1;groupCount=1;groupHealthBudget=0;
             dot=0;dotTurns=skipTurns=0;summons.clear();
         }
         clearContacts();shots.clear();attacking=false;nextShot=0;counterResolved=false;passing=false;
-        spins=std::min(100,SpinLimit+extraSpins); lost=lives==0;
+        spins=std::min(100,SpinLimit+extraSpins); lost=defeated();
         return hearts;
     }
     // Versioned sidecar; validation is performed before any state is installed.
@@ -1166,6 +1183,7 @@ struct Run {
         int version=23;for(const auto* list:{&board,&tray})for(const auto& b:*list)if(b.weaponHero)version=24;
         if(effects.healing||!contactTargets.empty())version=SaveVersion;
         if(groupCount>1)version=SaveVersion;
+        if(castleHealthMax>0)version=SaveVersion;
         o<<"MR3 "<<version<<' '<<rng<<' '<<selected<<' '<<spins<<' '<<lives<<' '<<maxLives<<' '
          <<wave<<' '<<stage<<' '<<enemyHp<<' '<<enemyMax<<' '<<dot<<' '<<dotTurns<<' '
          <<skipTurns<<' '<<choosing<<' '<<lost<<' '<<drafted;
@@ -1197,6 +1215,7 @@ struct Run {
         for(const auto& e:pendingRewards)o<<' '<<e.fragmentHero;
         if(version>=25){o<<' '<<effects.healing<<' '<<contactTargets.size();for(auto n:contactTargets)o<<' '<<n;}
         if(version>=26)o<<' '<<groupCount<<' '<<groupHealthBudget;
+        if(version>=27)o<<' '<<castleHealth<<' '<<castleHealthMax;
         return o.str();
     }
     static bool crewOk(const Block& b) {
@@ -1205,7 +1224,7 @@ struct Run {
     bool decode(const std::string& text) {
         Run r; r.roster=roster; std::istringstream in(text); std::string magic;int version;
         // v7's accessory family (6) becomes boots, preserving the run and utility effects.
-        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=24&&version!=23&&version!=22&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
+        if(!(in>>magic>>version)||magic!="MR3"||(version!=SaveVersion&&version!=26&&version!=25&&version!=24&&version!=23&&version!=22&&version!=21&&version!=20&&version!=19&&version!=18&&version!=17&&version!=16&&version!=15&&version!=14&&version!=13&&version!=12&&version!=11&&version!=10&&version!=9&&version!=8&&version!=7)) return false;
         if(!(in>>r.rng>>r.selected>>r.spins>>r.lives>>r.maxLives>>r.wave>>r.stage>>r.enemyHp>>r.enemyMax
              >>r.dot>>r.dotTurns>>r.skipTurns>>r.choosing>>r.lost>>r.drafted)) return false;
         if(!r.rng || r.selected<0 || r.selected>=FamilyCount || r.spins<0 || r.spins>100
@@ -1335,6 +1354,9 @@ struct Run {
             if(r.groupCount>1&&(r.field.active||r.monsterNpc<0||r.monsterObjects.size()>2||r.groupHealthBudget<r.enemyMax||r.monsterHealth()>r.groupHealthBudget))return false;
             if(r.groupCount==1&&r.groupHealthBudget!=0)return false;
         }
+        if(version>=27){
+            if(!(in>>r.castleHealth>>r.castleHealthMax)||r.castleHealth<0||r.castleHealthMax<0||r.castleHealthMax>1000000000000000LL||r.castleHealth>r.castleHealthMax)return false;
+        }
         if(r.counterResolved&&(!r.attacking||r.nextShot!=count||(!r.field.active&&r.monsterHealth()<=0)))return false;
         // Earlier builds allowed one boss plus three bugs. Keep every HP point
         // and pending contact, but combine two identical bugs into one body.
@@ -1349,8 +1371,8 @@ struct Run {
             if(r.lost&&r.field.castle>0&&r.battleEnergy>0)return false;
             if(r.field.castle==0&&!r.lost&&!r.attacking)return false;
         } else {
-            if(r.lost&&r.lives>0&&r.battleEnergy>0)return false;
-            if(r.lives==0&&!r.lost&&!(r.attacking&&r.counterResolved))return false;
+            if(r.lost&&!r.defeated()&&r.battleEnergy>0)return false;
+            if(r.defeated()&&!r.lost&&!(r.attacking&&r.counterResolved))return false;
         }
         int passiveBefore=0;
         for(int i=0;i<r.nextShot;++i)if(r.shots[i].block.family==Gloves)++passiveBefore;
