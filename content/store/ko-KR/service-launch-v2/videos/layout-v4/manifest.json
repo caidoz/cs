@@ -1,0 +1,76 @@
+{
+  "version": 4,
+  "seconds": 30,
+  "frames": 900,
+  "file": "google/gameplay-1920x1080-dynamic-v4.mp4",
+  "sha256": "95862dd63b1c466d782b530882654531a7eb346cb04650ec1b1c097aaaced9ff",
+  "shots": [
+    [
+      "merge",
+      0,
+      3,
+      "whole-right",
+      "합칠수록\n강해진다"
+    ],
+    [
+      "weapon",
+      3,
+      2,
+      "weapon",
+      "전설의 무기로"
+    ],
+    [
+      "battle",
+      5,
+      6,
+      "battle",
+      "쏟아지는 적을 돌파하라"
+    ],
+    [
+      "rooms",
+      11,
+      4,
+      "castle-left",
+      "방 하나에서"
+    ],
+    [
+      "castle",
+      15,
+      4,
+      "castle-right",
+      "거대한\n요새까지"
+    ],
+    [
+      "siege",
+      19,
+      3,
+      "whole-left",
+      "진형으로\n맞서라"
+    ],
+    [
+      "cannon",
+      22,
+      2,
+      "battle",
+      "포격으로 돌파하라"
+    ],
+    [
+      "boss",
+      24,
+      4,
+      "raid",
+      "거대한 적에 맞서라"
+    ],
+    [
+      "end",
+      28,
+      2,
+      "raid",
+      "CASTLE SURVIVOR"
+    ]
+  ],
+  "art": "Generated promotional background; actual original native gameplay composited separately",
+  "audio": "Unchanged validated 30-second game BGM and SFX mix",
+  "native_source": "sources/native-30.mp4",
+  "apple_submission_ready": false
+}

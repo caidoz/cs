@@ -1,5 +1,9 @@
 # MacBook / iPhone 인계 — 2026-12-13
 
+## 홍보 영상 v4 — 가변 구도 우선
+
+현재 가로 홍보 검토본은 `content/store/ko-KR/service-launch-v2/videos/google/gameplay-1920x1080-dynamic-v4.mp4`다. 금색 프레임을 제거하고 전체 세로 화면의 좌우 배치, 장비 확대, 성 증축, 전투·포격·레이드 전체 화면을 9컷/30초로 편집했다. 샘플은 `videos/layout-v4/layout-samples.png`, 재생성은 `python tools/store/build_promo_dynamic.py`다. 주변 배경만 승인 구도의 생성 홍보 아트이며 실제 게임 부분은 기존 네이티브 촬영본이다. v3 및 Apple 검토본은 보존하며, Apple은 여전히 실제 iOS 촬영 교체가 필요하다.
+
 ## 홍보 영상 v3 정정
 
 현재 홍보본은 중앙 세로 플레이 + 양옆의 상황별 게임 아트 + 별도 굵은 홍보 문구를 사용하는 **30초** 편집이다. 기본 편집 도구는 `tools/store/build_promo_30.py`, 샘플은 `content/store/ko-KR/service-launch-v2/videos/layout-v3/layout-samples.png`다. 아래의 90초 안내는 원본 촬영과 이전 편집을 설명한다. 기본 드래곤은 원본 CMF 43이며 몸통/목 3개/머리의 다섯 파트를 유지한다. 기본 색상 촬영 설정은 지역 블루 변종을 만드는 makeLook 경로와 구분했다. 성장 촬영의 전체 성 보기에서는 레일·인물도 함께 이동하고 하단 메뉴와 겹치지 않도록 기존 월드 전용 보기를 사용한다. 모두 촬영용 격리 계정이며 실제 iOS 기기 검증은 별도다.
