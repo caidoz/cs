@@ -225,7 +225,7 @@ Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
 Box lobbyModeBox(const Layout& l,int mode){return mode?lobbyUtilityBox(l,1):lobbyStart(l);}
-Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground+(int)(125*s),UiAction::Sizing::px(UiAction::Sizing::MinWidth,s),UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,s)};}
+Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground-(int)portraitCameraY+(int)(125*s),UiAction::Sizing::px(UiAction::Sizing::MinWidth,s),UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,s)};}
 Box lobbySocial(const Layout& l){Box b=lobbyPvp(l);b.y+=UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,l.scale)+(int)(16*l.scale);return b;}
 struct CastleMap {
  float sx[4],sy[4],dx[4],dy[4];
@@ -389,6 +389,9 @@ void drawLobbyControls(const Layout& l,float exit=0.f,bool interactive=false){
  drawLobbyBottomNav((float)drop,interactive);
  if(interactive){
   // The portrait scene draws the siege shortcut; this branch owns only input.
-  for(int i=0;i<4;++i){const Box b=roomBox(l,i);SetRectPoint(b.x,b.y,b.w,b.h,TOUCH_FUNC_POPUP_CASTLEMENU);}
+  for(int i=0;i<4;++i){const Box b=roomBox(l,i);
+   const int top=std::min(b.y,DY-(int)(78*l.scale));
+   const int bottom=std::max(b.y-b.h,l.arenaBottom+(int)(12*l.scale));
+   if(top>bottom)SetRectPoint(b.x,top,b.w,top-bottom,TOUCH_FUNC_POPUP_CASTLEMENU);}
  }
 }

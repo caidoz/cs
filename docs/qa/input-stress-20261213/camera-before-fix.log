@@ -1,0 +1,84 @@
+INFO explicitly prepared maximum castle fixture; not naturally acquired progression
+INFO isolated fresh account; native Core input, no production account or network; seed=0x5ead1234
+PASS input stress tick=30 events=0 lobby before camera gesture
+PASS input stress tick=44 events=26 actual portrait camera finite and within limits
+PASS input stress tick=44 events=26 camera and interior fingers released after cancellation or lift
+PASS input stress tick=46 events=30 menu opens through Core after pinch and pan
+PASS input stress tick=55 events=31 menu present after gesture release
+PASS input stress tick=65 events=33 menu closes through Core
+PASS input stress tick=65 events=33 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=65 events=33 overlay release clears camera and interior ownership
+PASS stress capture
+PASS input stress tick=90 events=33 lobby before camera gesture
+PASS input stress tick=104 events=59 actual portrait camera finite and within limits
+PASS input stress tick=104 events=59 camera and interior fingers released after cancellation or lift
+PASS input stress tick=106 events=63 menu opens through Core after pinch and pan
+PASS input stress tick=115 events=64 menu present after gesture release
+PASS input stress tick=125 events=66 menu closes through Core
+PASS input stress tick=125 events=66 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=125 events=66 overlay release clears camera and interior ownership
+PASS input stress tick=150 events=66 lobby before camera gesture
+PASS input stress tick=164 events=92 actual portrait camera finite and within limits
+PASS input stress tick=164 events=92 camera and interior fingers released after cancellation or lift
+PASS input stress tick=166 events=96 menu opens through Core after pinch and pan
+PASS input stress tick=175 events=97 menu present after gesture release
+PASS input stress tick=185 events=99 menu closes through Core
+PASS input stress tick=185 events=99 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=185 events=99 overlay release clears camera and interior ownership
+PASS input stress tick=210 events=99 lobby before camera gesture
+PASS input stress tick=224 events=125 actual portrait camera finite and within limits
+PASS input stress tick=224 events=125 camera and interior fingers released after cancellation or lift
+PASS input stress tick=226 events=129 menu opens through Core after pinch and pan
+PASS input stress tick=235 events=130 menu present after gesture release
+PASS input stress tick=245 events=132 menu closes through Core
+PASS input stress tick=245 events=132 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=245 events=132 overlay release clears camera and interior ownership
+PASS input stress tick=270 events=132 lobby before camera gesture
+PASS input stress tick=284 events=158 actual portrait camera finite and within limits
+PASS input stress tick=284 events=158 camera and interior fingers released after cancellation or lift
+PASS input stress tick=286 events=162 menu opens through Core after pinch and pan
+PASS input stress tick=295 events=163 menu present after gesture release
+PASS input stress tick=305 events=165 menu closes through Core
+PASS input stress tick=305 events=165 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=305 events=165 overlay release clears camera and interior ownership
+PASS input stress tick=330 events=165 lobby before camera gesture
+PASS input stress tick=344 events=191 actual portrait camera finite and within limits
+PASS input stress tick=344 events=191 camera and interior fingers released after cancellation or lift
+PASS input stress tick=346 events=195 menu opens through Core after pinch and pan
+PASS input stress tick=355 events=196 menu present after gesture release
+PASS input stress tick=365 events=198 menu closes through Core
+PASS input stress tick=365 events=198 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=365 events=198 overlay release clears camera and interior ownership
+PASS input stress tick=390 events=198 lobby before camera gesture
+PASS input stress tick=404 events=224 actual portrait camera finite and within limits
+PASS input stress tick=404 events=224 camera and interior fingers released after cancellation or lift
+PASS input stress tick=406 events=228 menu opens through Core after pinch and pan
+PASS input stress tick=415 events=229 menu present after gesture release
+PASS input stress tick=425 events=231 menu closes through Core
+PASS input stress tick=425 events=231 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=425 events=231 overlay release clears camera and interior ownership
+PASS input stress tick=450 events=231 lobby before camera gesture
+PASS input stress tick=464 events=257 actual portrait camera finite and within limits
+PASS input stress tick=464 events=257 camera and interior fingers released after cancellation or lift
+PASS input stress tick=466 events=261 menu opens through Core after pinch and pan
+FAIL input stress tick=475 events=262 menu present after gesture release
+PASS input stress tick=485 events=262 menu closes through Core
+PASS input stress tick=485 events=262 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=485 events=262 overlay release clears camera and interior ownership
+PASS input stress tick=510 events=262 lobby before camera gesture
+PASS input stress tick=524 events=288 actual portrait camera finite and within limits
+PASS input stress tick=524 events=288 camera and interior fingers released after cancellation or lift
+PASS input stress tick=526 events=292 menu opens through Core after pinch and pan
+PASS input stress tick=535 events=293 menu present after gesture release
+PASS input stress tick=545 events=295 menu closes through Core
+PASS input stress tick=545 events=295 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=545 events=295 overlay release clears camera and interior ownership
+PASS input stress tick=570 events=295 lobby before camera gesture
+PASS input stress tick=584 events=321 actual portrait camera finite and within limits
+PASS input stress tick=584 events=321 camera and interior fingers released after cancellation or lift
+PASS input stress tick=586 events=325 menu opens through Core after pinch and pan
+PASS input stress tick=595 events=326 menu present after gesture release
+PASS input stress tick=605 events=328 menu closes through Core
+PASS input stress tick=605 events=328 menu return preserves actual portrait camera pose without jump
+FAIL input stress tick=605 events=328 overlay release clears camera and interior ownership
+DONE input stress camera-only overlay handoff

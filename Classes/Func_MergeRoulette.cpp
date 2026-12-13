@@ -6446,6 +6446,16 @@ void writePlacementDiagnostic(const Layout& l,const Block& source,bool fromTray,
  out<<"---\r\n";
 }
 bool MergeRouletteTouch(int phase,int id,float x,float y) {
+    // An overlay may open while the world owns this finger. Settle that
+    // release before modal routing, which otherwise strands the camera drag.
+    if((phase==2||phase==3)&&(id==starterInteriorFinger||id==portraitCameraFinger)){
+        const bool ownedInterior=id==starterInteriorFinger;
+        portraitStarterInteriorTouch(phase,id,x,y);
+        portraitCameraTouch(phase,id,x,y);
+        if(ownedInterior){starterInteriorFinger=-1;starterInteriorHeld=0;starterInteriorAxis=0;}
+        if(id==portraitCameraFinger)portraitCameraFinger=-1;
+        return true;
+    }
     if(StartupEventPopup::touch(phase,id,x,y))return true;
     if(HeroUnlockPresentation::touch(phase,id,x,y))return true;
     if(CrewStrategyGuide::touch(phase,id,x,y))return true;
@@ -6558,7 +6568,7 @@ bool MergeRouletteTouch(int phase,int id,float x,float y) {
             //전투 시작은 언제나 새 판이다. 저장된 판을 이어 가는 길("이어서")은 없앴다.
             if(b.has(x,y)) {entryChoiceOpen=true;entryChoiceFinger=entryChoicePressed=-1;message.clear();PlayMusic(M_BUTTON);return true;}
             if(lobbyDebugTouch(l,x,y)){debugFinger=id;return true;}   //성 디버그(단계 순환·다음 성·배경)
-            for(int i=0;i<4;++i)if(roomBox(l,i).has(x,y)){
+            for(int i=0;i<4;++i)if(y>l.arenaBottom+12*l.scale&&y<DY-78*l.scale&&roomBox(l,i).has(x,y)){
                 CastleMenuFocusFacility(i);systemKey=AVK_POPUP_CASTLEMENU;return true;
             }
         }
@@ -7028,3 +7038,14 @@ bool MergeRouletteAsyncPlayReview(const char* path){
 #endif
 }
 #include "CastleAmbientReview.inc"
+
+bool MergeRouletteInputStressState(float* out){
+#ifdef GAMEDEBUG
+ if(!getenv("CS_INPUT_STRESS_REVIEW")||!out)return false;
+ const auto l=layout();const auto b=portraitCastleBox(l);
+ out[0]=portraitCameraY;out[1]=portraitCastleZoom(l);out[2]=(float)b.x;out[3]=(float)b.y;
+ out[4]=(float)portraitCameraFinger;out[5]=(float)starterInteriorFinger;
+ if(RewardPopup::open()){out[6]=RewardPopup::bx+RewardPopup::bw*.5f;out[7]=RewardPopup::by-RewardPopup::bh*.5f;return true;}
+#endif
+ return false;
+}

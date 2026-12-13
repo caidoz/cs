@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-13",
+  "platform": "Windows native desktop; not physical mobile certification",
+  "isolated_local_accounts": true,
+  "prepared_maximum_castle": true,
+  "prepared_completion_receipts": true,
+  "input_path": "real Core pointer callbacks; no manual PlayKey compensation",
+  "exe_sha256": "cba2ee113c5c32b3645c5f31364d7dad06a928d92d894043fa68bb3da18781c8",
+  "seed": "0x5ead1234",
+  "final_random_input_events": 36301,
+  "completion_input_events": 384,
+  "final": [
+    {
+      "height": 850,
+      "seconds": 67.77,
+      "output": "output\\input-stress\\850-1797168681936385900",
+      "failures": [],
+      "summary": "DONE input stress events=12099 menu_cycles=60 ticks=2700",
+      "committed_log": "docs/qa/input-stress-20261213/stress-850.log",
+      "pass_assertions": 184
+    },
+    {
+      "height": 1067,
+      "seconds": 73.28,
+      "output": "output\\input-stress\\1067-1797168749882826900",
+      "failures": [],
+      "summary": "DONE input stress events=12103 menu_cycles=60 ticks=2700",
+      "committed_log": "docs/qa/input-stress-20261213/stress-1067.log",
+      "pass_assertions": 184
+    },
+    {
+      "height": 1408,
+      "seconds": 80.55,
+      "output": "output\\input-stress\\1408-1797168823509373300",
+      "failures": [],
+      "summary": "DONE input stress events=12099 menu_cycles=60 ticks=2700",
+      "committed_log": "docs/qa/input-stress-20261213/stress-1408.log",
+      "pass_assertions": 184
+    }
+  ],
+  "facility": [
+    {
+      "height": 850,
+      "input_events": 192,
+      "scenarios": [
+        "room",
+        "turret"
+      ],
+      "committed_log": "docs/qa/input-stress-20261213/facility-850.log"
+    },
+    {
+      "height": 1408,
+      "input_events": 192,
+      "scenarios": [
+        "room",
+        "turret"
+      ],
+      "committed_log": "docs/qa/input-stress-20261213/facility-1408.log"
+    }
+  ],
+  "baseline_fresh": [
+    {
+      "height": 850,
+      "seconds": 68.02,
+      "output": "output\\input-stress\\850-1797166554181092400",
+      "failures": [],
+      "summary": "DONE input stress events=12081 menu_cycles=60 ticks=2700"
+    },
+    {
+      "height": 1067,
+      "seconds": 71.8,
+      "output": "output\\input-stress\\1067-1797166622863489600",
+      "failures": [],
+      "summary": "DONE input stress events=12077 menu_cycles=60 ticks=2700"
+    },
+    {
+      "height": 1408,
+      "seconds": 77.31,
+      "output": "output\\input-stress\\1408-1797166694807905300",
+      "failures": [],
+      "summary": "DONE input stress events=12069 menu_cycles=60 ticks=2700"
+    }
+  ],
+  "original_reproduction": [
+    {
+      "height": 850,
+      "seconds": 24.85,
+      "output": "output\\input-stress\\850-1797166854441400500",
+      "failures": [
+        "FAIL input stress tick=65 events=33 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=125 events=66 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=185 events=99 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=245 events=132 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=305 events=165 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=365 events=198 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=425 events=231 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=475 events=262 menu present after gesture release",
+        "FAIL input stress tick=545 events=295 overlay release clears camera and interior ownership",
+        "FAIL input stress tick=605 events=328 overlay release clears camera and interior ownership"
+      ],
+      "summary": "DONE input stress camera-only overlay handoff"
+    }
+  ]
+}

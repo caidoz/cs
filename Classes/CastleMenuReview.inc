@@ -45,6 +45,7 @@ bool EquipmentMergeNativeReview(const char* path);
 bool MergeRouletteLiveOpsReview(const char*);
 bool StartupEventNativeReview(const char*);
 #include "GachaChestSizeReview.inc"
+#include "InputStressReview.inc"
 static void CastleMenuReviewStep()
 {
     if(getenv("CS_QA_CASTLE_EFFECTS"))return;
@@ -53,6 +54,7 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(InputStressReview(path))return;
     if(StartupEventNativeReview(path))return;
     if(GameTurretSfxNativeReview(path))return;
     if(GrowthJourneyNativeReview(path))return;

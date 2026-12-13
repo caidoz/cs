@@ -9,6 +9,7 @@ from PIL import Image
 parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs.facility-focus-review.exe')
 parser.add_argument('--height', type=int, default=0)
+parser.add_argument('--stress-input', action='store_true')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 for height in ([args.height] if args.height else [850, 1408]):
@@ -21,6 +22,10 @@ for height in ([args.height] if args.height else [850, 1408]):
     env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_SFX_TRACE='1')
     env.update(CS_FACILITY_COMPLETION_REVIEW='1', CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(height))
+    if args.stress_input:
+        env.update(CS_FACILITY_INPUT_STRESS='1',CS_DEBUG_LOCAL_SAVE='1',
+                   CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(height),
+                   CS_CASTLE_INTERIOR_PARTS_REVIEW='1')
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
@@ -36,6 +41,9 @@ for height in ([args.height] if args.height else [850, 1408]):
                     raise RuntimeError(checks)
                 if 'DONE facility completion focus review' in checks:
                     assert checks.count('PASS facility focus capture') == 6, checks
+                    if args.stress_input:
+                        assert checks.count('PASS zoom focus blocks 96 Core') == 2, checks
+                        assert checks.count('PASS zoom pan transform and fingers remain reset after menu round trip') == 2, checks
                     for path in out.glob('*.png'):
                         with Image.open(path) as im:
                             assert im.size == (640, height), (path, im.size)

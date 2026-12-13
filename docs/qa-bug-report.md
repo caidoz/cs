@@ -2918,3 +2918,11 @@ proj.win32/Debug.win32/cs.exe 재빌드 완료: reports/merge-growth-max-build.l
 - Added rising triple salvos, direct twin rockets, circling/converging four-round salvos and low weaving crystal darts. Mortar tiers also have distinct arcs and shell sizes; heavy cannons use the existing decorated heavy shell.
 - Native isolated local-account QA passed all 19 tiers at 640x850 and 640x1408 (152 captures), then the final mortar/heavy-shell revision passed tiers 4-12 at both sizes (72 captures). Actual impact timing and one committed damage event remain unchanged. Unit checks also cover mirrored paths and crop bounds.
 - Evidence: docs/qa-turret-identity-20261213.md; output/turret-identity-review and output/turret-identity-final-review. Desktop checks are separate from physical-device certification.
+
+### INPUT-STRESS-20261213 - real pointer bursts and camera/menu handoff
+
+- Reproduced a held portrait-camera finger surviving menu release/cancellation; settle its world ownership before modal dispatch.
+- Found lobby siege/social/raid shortcuts following the panned ground into the bottom dock. Keep HUD shortcuts on the unpanned ground and restrict castle-room hotspots to the visible world above menu controls.
+- Final isolated native runs passed 36,301 pointer events at 640x850, 640x1067 and 640x1408, including 180 menu cycles and responsive final equipment input. Room/turret completion focus passed another 384 Core events at 850/1408, exact transform restoration and subsequent real menu round trips.
+- Ordinary menu return preserves the world pan; automatic completion zoom restores zoom 1 and zero offsets. No crash occurred in the final runs. These are Windows desktop checks, not physical mobile certification or a long-running memory-leak test.
+- Evidence: docs/qa-input-stress-20261213.md, docs/qa-input-stress-20261213.json and docs/qa/input-stress-20261213/.

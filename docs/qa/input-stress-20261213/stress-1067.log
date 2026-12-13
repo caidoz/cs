@@ -1,0 +1,187 @@
+INFO explicitly prepared maximum castle fixture; not naturally acquired progression
+INFO isolated fresh account; native Core input, no production account or network; seed=0x5ead1234
+PASS input stress tick=30 events=0 lobby before camera gesture
+PASS input stress tick=44 events=26 actual portrait camera finite and within limits
+PASS input stress tick=44 events=26 camera and interior fingers released after cancellation or lift
+PASS input stress tick=46 events=30 menu opens through Core after pinch and pan
+PASS input stress tick=60 events=31 menu present after gesture release or fresh retry
+PASS input stress tick=68 events=33 menu closes through Core
+PASS input stress tick=68 events=33 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=68 events=33 overlay release clears camera and interior ownership
+PASS stress capture
+PASS input stress tick=90 events=33 lobby before camera gesture
+PASS input stress tick=104 events=59 actual portrait camera finite and within limits
+PASS input stress tick=104 events=59 camera and interior fingers released after cancellation or lift
+PASS input stress tick=106 events=63 menu opens through Core after pinch and pan
+PASS input stress tick=120 events=64 menu present after gesture release or fresh retry
+PASS input stress tick=128 events=66 menu closes through Core
+PASS input stress tick=128 events=66 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=128 events=66 overlay release clears camera and interior ownership
+PASS input stress tick=150 events=66 lobby before camera gesture
+PASS input stress tick=164 events=92 actual portrait camera finite and within limits
+PASS input stress tick=164 events=92 camera and interior fingers released after cancellation or lift
+PASS input stress tick=166 events=96 menu opens through Core after pinch and pan
+PASS input stress tick=180 events=97 menu present after gesture release or fresh retry
+PASS input stress tick=188 events=99 menu closes through Core
+PASS input stress tick=188 events=99 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=188 events=99 overlay release clears camera and interior ownership
+PASS input stress tick=210 events=99 lobby before camera gesture
+PASS input stress tick=224 events=125 actual portrait camera finite and within limits
+PASS input stress tick=224 events=125 camera and interior fingers released after cancellation or lift
+PASS input stress tick=226 events=129 menu opens through Core after pinch and pan
+PASS input stress tick=240 events=130 menu present after gesture release or fresh retry
+PASS input stress tick=248 events=132 menu closes through Core
+PASS input stress tick=248 events=132 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=248 events=132 overlay release clears camera and interior ownership
+PASS input stress tick=270 events=132 lobby before camera gesture
+PASS input stress tick=284 events=158 actual portrait camera finite and within limits
+PASS input stress tick=284 events=158 camera and interior fingers released after cancellation or lift
+PASS input stress tick=286 events=162 menu opens through Core after pinch and pan
+PASS input stress tick=300 events=163 menu present after gesture release or fresh retry
+PASS input stress tick=308 events=165 menu closes through Core
+PASS input stress tick=308 events=165 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=308 events=165 overlay release clears camera and interior ownership
+PASS input stress tick=330 events=165 lobby before camera gesture
+PASS input stress tick=344 events=191 actual portrait camera finite and within limits
+PASS input stress tick=344 events=191 camera and interior fingers released after cancellation or lift
+PASS input stress tick=346 events=195 menu opens through Core after pinch and pan
+PASS input stress tick=360 events=196 menu present after gesture release or fresh retry
+PASS input stress tick=368 events=198 menu closes through Core
+PASS input stress tick=368 events=198 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=368 events=198 overlay release clears camera and interior ownership
+PASS input stress tick=390 events=198 lobby before camera gesture
+PASS input stress tick=404 events=224 actual portrait camera finite and within limits
+PASS input stress tick=404 events=224 camera and interior fingers released after cancellation or lift
+PASS input stress tick=406 events=228 menu opens through Core after pinch and pan
+PASS input stress tick=420 events=229 menu present after gesture release or fresh retry
+PASS input stress tick=428 events=231 menu closes through Core
+PASS input stress tick=428 events=231 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=428 events=231 overlay release clears camera and interior ownership
+PASS input stress tick=450 events=231 lobby before camera gesture
+PASS input stress tick=464 events=257 actual portrait camera finite and within limits
+PASS input stress tick=464 events=257 camera and interior fingers released after cancellation or lift
+PASS input stress tick=466 events=261 menu opens through Core after pinch and pan
+PASS input stress tick=480 events=262 menu present after gesture release or fresh retry
+PASS input stress tick=488 events=264 menu closes through Core
+PASS input stress tick=488 events=264 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=488 events=264 overlay release clears camera and interior ownership
+PASS input stress tick=510 events=264 lobby before camera gesture
+PASS input stress tick=524 events=290 actual portrait camera finite and within limits
+PASS input stress tick=524 events=290 camera and interior fingers released after cancellation or lift
+PASS input stress tick=526 events=294 menu opens through Core after pinch and pan
+PASS input stress tick=540 events=295 menu present after gesture release or fresh retry
+PASS input stress tick=548 events=297 menu closes through Core
+PASS input stress tick=548 events=297 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=548 events=297 overlay release clears camera and interior ownership
+PASS input stress tick=570 events=297 lobby before camera gesture
+PASS input stress tick=584 events=323 actual portrait camera finite and within limits
+PASS input stress tick=584 events=323 camera and interior fingers released after cancellation or lift
+PASS input stress tick=586 events=327 menu opens through Core after pinch and pan
+PASS input stress tick=600 events=328 menu present after gesture release or fresh retry
+PASS input stress tick=608 events=330 menu closes through Core
+PASS input stress tick=608 events=330 menu return preserves actual portrait camera pose without jump
+PASS input stress tick=608 events=330 overlay release clears camera and interior ownership
+PASS input stress tick=685 events=581 burst returns to live lobby
+PASS input stress tick=685 events=581 burst leaves finite camera
+PASS input stress tick=725 events=830 burst returns to live lobby
+PASS input stress tick=725 events=830 burst leaves finite camera
+PASS input stress tick=765 events=1062 burst returns to live lobby
+PASS input stress tick=765 events=1062 burst leaves finite camera
+PASS input stress tick=805 events=1308 burst returns to live lobby
+PASS input stress tick=805 events=1308 burst leaves finite camera
+PASS input stress tick=845 events=1538 burst returns to live lobby
+PASS input stress tick=845 events=1538 burst leaves finite camera
+PASS input stress tick=885 events=1783 burst returns to live lobby
+PASS input stress tick=885 events=1783 burst leaves finite camera
+PASS input stress tick=925 events=2037 burst returns to live lobby
+PASS input stress tick=925 events=2037 burst leaves finite camera
+PASS input stress tick=965 events=2270 burst returns to live lobby
+PASS input stress tick=965 events=2270 burst leaves finite camera
+PASS input stress tick=1005 events=2482 burst returns to live lobby
+PASS input stress tick=1005 events=2482 burst leaves finite camera
+PASS input stress tick=1045 events=2709 burst returns to live lobby
+PASS input stress tick=1045 events=2709 burst leaves finite camera
+PASS input stress tick=1085 events=2951 burst returns to live lobby
+PASS input stress tick=1085 events=2951 burst leaves finite camera
+PASS input stress tick=1125 events=3196 burst returns to live lobby
+PASS input stress tick=1125 events=3196 burst leaves finite camera
+PASS input stress tick=1165 events=3435 burst returns to live lobby
+PASS input stress tick=1165 events=3435 burst leaves finite camera
+PASS input stress tick=1205 events=3698 burst returns to live lobby
+PASS input stress tick=1205 events=3698 burst leaves finite camera
+PASS input stress tick=1245 events=3916 burst returns to live lobby
+PASS input stress tick=1245 events=3916 burst leaves finite camera
+PASS input stress tick=1285 events=4158 burst returns to live lobby
+PASS input stress tick=1285 events=4158 burst leaves finite camera
+PASS input stress tick=1325 events=4388 burst returns to live lobby
+PASS input stress tick=1325 events=4388 burst leaves finite camera
+PASS input stress tick=1365 events=4621 burst returns to live lobby
+PASS input stress tick=1365 events=4621 burst leaves finite camera
+PASS input stress tick=1405 events=4863 burst returns to live lobby
+PASS input stress tick=1405 events=4863 burst leaves finite camera
+PASS input stress tick=1445 events=5102 burst returns to live lobby
+PASS input stress tick=1445 events=5102 burst leaves finite camera
+PASS input stress tick=1485 events=5341 burst returns to live lobby
+PASS input stress tick=1485 events=5341 burst leaves finite camera
+PASS input stress tick=1525 events=5559 burst returns to live lobby
+PASS input stress tick=1525 events=5559 burst leaves finite camera
+PASS input stress tick=1565 events=5771 burst returns to live lobby
+PASS input stress tick=1565 events=5771 burst leaves finite camera
+PASS input stress tick=1605 events=5995 burst returns to live lobby
+PASS input stress tick=1605 events=5995 burst leaves finite camera
+PASS input stress tick=1645 events=6228 burst returns to live lobby
+PASS input stress tick=1645 events=6228 burst leaves finite camera
+PASS input stress tick=1685 events=6491 burst returns to live lobby
+PASS input stress tick=1685 events=6491 burst leaves finite camera
+PASS input stress tick=1725 events=6715 burst returns to live lobby
+PASS input stress tick=1725 events=6715 burst leaves finite camera
+PASS input stress tick=1765 events=6948 burst returns to live lobby
+PASS input stress tick=1765 events=6948 burst leaves finite camera
+PASS input stress tick=1805 events=7196 burst returns to live lobby
+PASS input stress tick=1805 events=7196 burst leaves finite camera
+PASS input stress tick=1845 events=7417 burst returns to live lobby
+PASS input stress tick=1845 events=7417 burst leaves finite camera
+PASS input stress tick=1885 events=7659 burst returns to live lobby
+PASS input stress tick=1885 events=7659 burst leaves finite camera
+PASS input stress tick=1925 events=7874 burst returns to live lobby
+PASS input stress tick=1925 events=7874 burst leaves finite camera
+PASS input stress tick=1965 events=8092 burst returns to live lobby
+PASS input stress tick=1965 events=8092 burst leaves finite camera
+PASS input stress tick=2005 events=8334 burst returns to live lobby
+PASS input stress tick=2005 events=8334 burst leaves finite camera
+PASS input stress tick=2045 events=8582 burst returns to live lobby
+PASS input stress tick=2045 events=8582 burst leaves finite camera
+PASS input stress tick=2085 events=8827 burst returns to live lobby
+PASS input stress tick=2085 events=8827 burst leaves finite camera
+PASS input stress tick=2125 events=9063 burst returns to live lobby
+PASS input stress tick=2125 events=9063 burst leaves finite camera
+PASS input stress tick=2165 events=9281 burst returns to live lobby
+PASS input stress tick=2165 events=9281 burst leaves finite camera
+PASS input stress tick=2205 events=9511 burst returns to live lobby
+PASS input stress tick=2205 events=9511 burst leaves finite camera
+PASS input stress tick=2245 events=9729 burst returns to live lobby
+PASS input stress tick=2245 events=9729 burst leaves finite camera
+PASS input stress tick=2285 events=9974 burst returns to live lobby
+PASS input stress tick=2285 events=9974 burst leaves finite camera
+PASS input stress tick=2325 events=10207 burst returns to live lobby
+PASS input stress tick=2325 events=10207 burst leaves finite camera
+PASS input stress tick=2365 events=10440 burst returns to live lobby
+PASS input stress tick=2365 events=10440 burst leaves finite camera
+PASS input stress tick=2405 events=10688 burst returns to live lobby
+PASS input stress tick=2405 events=10688 burst leaves finite camera
+PASS input stress tick=2445 events=10909 burst returns to live lobby
+PASS input stress tick=2445 events=10909 burst leaves finite camera
+PASS input stress tick=2485 events=11136 burst returns to live lobby
+PASS input stress tick=2485 events=11136 burst leaves finite camera
+PASS input stress tick=2525 events=11360 burst returns to live lobby
+PASS input stress tick=2525 events=11360 burst leaves finite camera
+PASS input stress tick=2565 events=11596 burst returns to live lobby
+PASS input stress tick=2565 events=11596 burst leaves finite camera
+PASS input stress tick=2605 events=11853 burst returns to live lobby
+PASS input stress tick=2605 events=11853 burst leaves finite camera
+PASS input stress tick=2645 events=12101 burst returns to live lobby
+PASS input stress tick=2645 events=12101 burst leaves finite camera
+PASS stress capture
+PASS input stress tick=2680 events=12103 equipment menu still accepts real input after stress
+PASS input stress tick=2690 events=12103 final equipment menu is responsive
+DONE input stress events=12103 menu_cycles=60 ticks=2700

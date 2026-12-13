@@ -4,6 +4,8 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  static int scenario=0,shot=0,rest=0;static long long gold=0;
  if(pending||done)return true;
  const auto trace=[&](const char* text){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<text<<'\n';};
+ const auto pointer=[&](int phase,int id,float x,float y){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return;cocos2d::Touch input;input.setTouchInfo(id,x,DY-y);if(phase==0)core->onTouchBegan(&input,nullptr);else if(phase==1)core->onTouchMoved(&input,nullptr);else if(phase==2)core->onTouchEnded(&input,nullptr);else core->onTouchCancelled(&input,nullptr);};
+ const auto click=[&](int cmd){int hit=-1;for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==cmd&&(hit<0||touchRect[n][1]<touchRect[hit][1]))hit=n;if(hit<0)return false;const float x=touchRect[hit][0]+touchRect[hit][2]*.5f,y=touchRect[hit][1]-touchRect[hit][3]*.5f;pointer(0,977,x,y);pointer(2,977,x,y);return true;};
  const auto prepare=[&](){
   CastleCompletionScene::restoreFacility();CastleCompletionScene::age=-1;
   const int kind=scenario?CastleConstruction::Turret:CastleConstruction::Room;
@@ -29,6 +31,11 @@ bool CastleFacilityCompletionNativeReview(const char* path){
    float hx=7,hy=9;TransformConversationScenePoint(hx,hy);ok=ok&&hx==7&&hy==9;
    ok=ok&&(scenario?robin.castleConstruction.part==CastleRepair::Turret&&CastleMenuModel::TurretLevel(robin.castleProgress,4)==1:robin.castleConstruction.part==2&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,4,2)==1&&starterInteriorReveal==1);
    trace(ok?"PASS camera centers and magnifies exact upgraded world facility without spending":"FAIL world facility focus");
+   if(getenv("CS_FACILITY_INPUT_STRESS")){
+    const float zoom=CastleCompletionScene::facilityZoom,dx=CastleCompletionScene::facilityDx,dy=CastleCompletionScene::facilityDy;
+    for(int k=0;k<32;++k){const float x=20+(k*137)%(DX-40),y=20+(k*193)%(DY-40);pointer(0,970+k%3,x,y);pointer(1,970+k%3,DX-x,DY-y);pointer(k%2?2:3,970+k%3,DX-x,DY-y);}
+    trace(CastleCompletionScene::open()&&popUpCnt==0&&robin.gold==gold&&zoom==CastleCompletionScene::facilityZoom&&dx==CastleCompletionScene::facilityDx&&dy==CastleCompletionScene::facilityDy?"PASS zoom focus blocks 96 Core press drag release events without camera or economic mutation":"FAIL focus input leaked");
+   }
    trace(NetCastleRepairRoundtripSelfTest()&&robin.castleConstruction.committed?"PASS unacknowledged focus survives save transport":"FAIL completion save transport");
   }
   static const char* phases[]={"enter","focus","return"};char file[100];snprintf(file,sizeof(file),"%s-%s.png",scenario?"turret":"room",phases[shot++]);pending=true;
@@ -37,6 +44,11 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  if(opened&&!CastleConstructionBusy()){
   const bool restored=!CastleCompletionScene::open()&&CastleCompletionScene::facilityZoom==1&&starterInteriorReveal==0&&robin.gold==gold;
   if(rest++==0)trace(restored?"PASS camera and interior restore before acknowledging once":"FAIL facility focus restoration");
+  if(getenv("CS_FACILITY_INPUT_STRESS")){
+   if(rest==3)trace(click(TOUCH_FUNC_POPUP_CASTLEMENU)?"PASS real menu opens after zoom focus":"FAIL focus return menu target");
+   if(rest==8)trace(popUpCnt>0&&click(TOUCH_FUNC_POPUP_CLOSE)?"PASS real menu closes after zoom focus":"FAIL focus return close target");
+   if(rest==14)trace(popUpCnt==0&&CastleCompletionScene::facilityZoom==1&&CastleCompletionScene::facilityDx==0&&CastleCompletionScene::facilityDy==0&&starterInteriorReveal==0&&portraitCameraFinger<0&&starterInteriorFinger<0?"PASS zoom pan transform and fingers remain reset after menu round trip":"FAIL transform leaked after menu round trip");
+  }
   if(rest==18){
    trace(!CastleCompletionScene::open()&&!CastleConstructionBusy()&&robin.gold==gold?"PASS completed facility focus never replays or grants":"FAIL repeated completion focus");
    if(scenario++==0)prepare();else{done=true;trace("DONE facility completion focus review");}
