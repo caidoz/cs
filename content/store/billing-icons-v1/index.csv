@@ -1,0 +1,15 @@
+﻿product_id,title_ko,price_krw,file
+coin_01,다이아 110,1100,google-play/coin_01.png
+coin_02,다이아 240,2200,google-play/coin_02.png
+coin_03,다이아 750,5500,google-play/coin_03.png
+coin_04,"다이아 3,500",22000,google-play/coin_04.png
+coin_05,"다이아 10,000",55000,google-play/coin_05.png
+coin_06,"다이아 25,000",110000,google-play/coin_06.png
+starter,초심자 패키지,1100,google-play/starter.png
+pass_adventure,모험 돌파 패스,9900,google-play/pass_adventure.png
+pass_collection,동료 수집 패스,14900,google-play/pass_collection.png
+pass_boss,보스 토벌 패스,19900,google-play/pass_boss.png
+growth_robin,검사 성장 패키지,14900,google-play/growth_robin.png
+growth_diana,거너 성장 패키지,14900,google-play/growth_diana.png
+growth_maxx,부메랑헌터 성장 패키지,14900,google-play/growth_maxx.png
+grid_32,전투 진형 확장 · 32칸,19900,google-play/grid_32.png
