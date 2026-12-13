@@ -1,0 +1,423 @@
+{
+  "platform_submission_verified": false,
+  "images": [
+    {
+      "file": "apple/iphone-medium/01.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/01.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "5cf011a206bf98ed165fd3801d3dc188d028d7c1b31f9b783197c7f6076dfdd7"
+    },
+    {
+      "file": "apple/iphone-medium/02.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/02.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "49395aefe8268e59d2f0b236312a9fd3c159cf85df1fbf6e14f141637828ce31"
+    },
+    {
+      "file": "apple/iphone-medium/03.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/03.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "0b56692302ff75e89abc47b47860db39574b37453c560be7bf5b58361aa73547"
+    },
+    {
+      "file": "apple/iphone-medium/04.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/04.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "dedd5ba02ba17752e9c4dc7ca89571735166f0ca3c6103346db1128492032615"
+    },
+    {
+      "file": "apple/iphone-medium/05.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/05.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "c8fe45cdfd8f06bcfcdc9532d3b8975928e0cec9faf45d229e2b588757493b0f"
+    },
+    {
+      "file": "apple/iphone-medium/06.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/06.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "29c6ef501e1b053dbd8974a6eaa24b6f8f208b2e3afa02c3c80c5172f4c78e83"
+    },
+    {
+      "file": "apple/iphone-medium/07.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/07.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "3abcbb7614e494cb47fecad88941ac22a90b44d206ae31b3d7cacafc019182a6"
+    },
+    {
+      "file": "apple/iphone-medium/08.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/08.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "020cb6a1d165c52b941ee5e870a6734d9b167b1bc9067d732a67aa61560dba11"
+    },
+    {
+      "file": "apple/iphone-medium/09.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/09.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "465340b36753f94fe3dce9c3b9dff05d696559ffe69569e87a1f0775f0651763"
+    },
+    {
+      "file": "apple/iphone-medium/10.png",
+      "size": [
+        1206,
+        2622
+      ],
+      "capture": "sources/iphone-large/10.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "89d512a5721c7447256174f4a85678ad28ca6440ebaca65d5df6b290d50e048c"
+    },
+    {
+      "file": "apple/iphone-large/01.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/01.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "571a7593f9cc158879bd349ea1c9f0d6374ab831e1314d2f1f330f8d89de6779"
+    },
+    {
+      "file": "apple/iphone-large/02.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/02.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "195461a5616e903d149b8682290adb1f110f292fe71aa5fb1fbcd3d1b0e4a810"
+    },
+    {
+      "file": "apple/iphone-large/03.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/03.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "81b0565cb1ebe0585ffefe13b6cdb92a611c7c7a8b54e58655b402ca99b051f3"
+    },
+    {
+      "file": "apple/iphone-large/04.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/04.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "6cf75bf24ba9406060d6fdd3bef65bcfc0a6afca84921dfde99cbd4646cd9267"
+    },
+    {
+      "file": "apple/iphone-large/05.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/05.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "41f80ed03e0a555c3589906854f375e8083f6ee09e13689d175416b7e6eadd18"
+    },
+    {
+      "file": "apple/iphone-large/06.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/06.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "0ae09c24a291fb00b0f694c7b7b126f0f721df36d3d9948c4eff59a09a590e60"
+    },
+    {
+      "file": "apple/iphone-large/07.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/07.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "a3fa62648e0af8f268dc9a252920afc856dd6c76d42bbc6c946a1efc806fbcfd"
+    },
+    {
+      "file": "apple/iphone-large/08.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/08.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "7c0ebd674b8cfc716895759575cd001795676e909fba9854eaba4a3b7110619a"
+    },
+    {
+      "file": "apple/iphone-large/09.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/09.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "26db61b045aba152cfa72cff828b54705b770f9d6a7c5442bbef6122f29116a9"
+    },
+    {
+      "file": "apple/iphone-large/10.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "capture": "sources/iphone-large/10.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "04801ecaf7b4fc139b01e281805ed282a7e5962b754fc2125dd56d37ee946859"
+    },
+    {
+      "file": "apple/ipad-13/01.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/01.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "fb683080d65d0d2ae86a6de6dd9c1ede7189461a3fe05db67138a62447dae783"
+    },
+    {
+      "file": "apple/ipad-13/02.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/02.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "3675c941ea7ab6d1cb5e85b58d81dd28d197ea2c59f92439baf8dbc0b53ac204"
+    },
+    {
+      "file": "apple/ipad-13/03.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/03.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "c0a46a6a173fad8db372dfc13030b795e1f9fda53d168cfd04cf5268ca4aaf58"
+    },
+    {
+      "file": "apple/ipad-13/04.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/04.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "551c24489ae73dbd57d2364090305ed161c4a09ce40e10545f84384d9440b48d"
+    },
+    {
+      "file": "apple/ipad-13/05.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/05.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "5a2c28d3f55194240fd7fd9831ad6e3620144b1f912a2ef2420fa8be15cb1227"
+    },
+    {
+      "file": "apple/ipad-13/06.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/06.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "306e8d6bdf37333db202671a91eec1bccfb333368017b9c7570ad598bd5a3fa0"
+    },
+    {
+      "file": "apple/ipad-13/07.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/07.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "61daf2579750fa2601bb5d86b918ee011eae15a4320a78dae510977779b63139"
+    },
+    {
+      "file": "apple/ipad-13/08.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/08.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "79b618c59a7a7dbabc79ad57d027c4d7bcb44eef36616541d587aed582ad870e"
+    },
+    {
+      "file": "apple/ipad-13/09.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/09.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "2a26a91cef829794bb591d02ecc2a014cf0e77a9543d8f17e833aebf2823e943"
+    },
+    {
+      "file": "apple/ipad-13/10.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "capture": "sources/ipad-13/10.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "a3428a4a28b7002e65bbc986650bc269353279b71049ea7d8da002209d62cae6"
+    },
+    {
+      "file": "onestore/phone/01.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/01.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "f85367706235b9851a1e2b6baa764edff19fa8137b6d4f75aaad39a25234f156"
+    },
+    {
+      "file": "onestore/phone/02.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/02.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "b6b090a2eb22b45e713710eaa27f54a65fac585dd11a64306cb4d2384fba3ed3"
+    },
+    {
+      "file": "onestore/phone/03.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/03.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "a0afe1a62653851734b7061a09a8831f1d5f8df48c22a346f6b51aadfe4be870"
+    },
+    {
+      "file": "onestore/phone/04.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/04.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "db88470e843cc7671036552bd563bca328f296253d84481e9b22474a0e8bf8ef"
+    },
+    {
+      "file": "onestore/phone/05.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/05.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "2ec826684381930c7f32b4672143528e2c9612c5d0e9e9710e34a2341e7a94e5"
+    },
+    {
+      "file": "onestore/phone/06.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/06.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "532b12fe251e74d0aaf3b9cdf2d7d054d32323a9f17e95a844f6518bc9746b79"
+    },
+    {
+      "file": "onestore/phone/07.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/07.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "10abd176073fd5f7a3cb2a0bf8a1a2bf3e07c54ab74802ab7afbd9dbac0b209a"
+    },
+    {
+      "file": "onestore/phone/08.png",
+      "size": [
+        720,
+        1280
+      ],
+      "capture": "sources/android-phone/08.png",
+      "platform_verified": false,
+      "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
+      "sha256": "bf9b905028407dc622f96c74e750266d0e04a1d7f14d956e17895cc69d58dfd6"
+    }
+  ]
+}
