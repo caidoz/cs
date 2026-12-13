@@ -1,0 +1,139 @@
+{
+  "source": "BahamutReady: body + three neck objects + head; BahamutNeckMove head attachment uses -10 X offset",
+  "native_monster_checks": 714,
+  "bahamut_checks": [
+    {
+      "npc": "46",
+      "cmf": "43",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "46",
+      "cmf": "43",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "97",
+      "cmf": "363",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "97",
+      "cmf": "363",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "148",
+      "cmf": "364",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "148",
+      "cmf": "364",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "199",
+      "cmf": "365",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "199",
+      "cmf": "365",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "250",
+      "cmf": "366",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "250",
+      "cmf": "366",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "301",
+      "cmf": "367",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "301",
+      "cmf": "367",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "352",
+      "cmf": "368",
+      "mode": "turn",
+      "parts": "5",
+      "patterns": "2",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    },
+    {
+      "npc": "352",
+      "cmf": "368",
+      "mode": "realtime",
+      "parts": "5",
+      "patterns": "3",
+      "result": "PASS",
+      "repair": "head controller and three interpolated neck joints"
+    }
+  ],
+  "base_cmf": 43,
+  "generated_neck_fillers": 0,
+  "native_captures": 85,
+  "pass_all": true,
+  "output": "output/item-series/runtime/bahamut-rig-1797137490256880600",
+  "fixture": true,
+  "device_certification": false
+}

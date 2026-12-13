@@ -111,7 +111,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "85a859209de936ac091618b9fd5aae051b0c93805e9c3d0ae7321ab6b3de5942"
+      "sha256": "e7571c517adc2f27949fa27a1fbc8496669e9b94b18ee633117309705e569369"
     },
     {
       "file": "apple/iphone-large/01.png",
@@ -215,7 +215,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "1795f287f9d4ced3fbb23b6c3992488f661269a4e2fb66403f9a955cafa60dab"
+      "sha256": "5a46862756f6c7d409c34760b82b6273a830bf1c9847eb067494085d9433a114"
     },
     {
       "file": "apple/iphone-large/09.png",
@@ -345,7 +345,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "943357277fc9c46b3b2b9806294278797ef51b976b6617cff368b3fc3c9a8064"
+      "sha256": "d1868992a67ccafe6bc65490641a38bafb1d5ec51bb6c7a7cbae4874f84cfe4a"
     },
     {
       "file": "apple/ipad-13/09.png",

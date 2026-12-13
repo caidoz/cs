@@ -3,7 +3,7 @@ bool storeVideoDrawing=false;
 void storeVideoReview(const Layout& l){
  static int scene=-1,warm=0,movie=getenv("CS_STORE_VIDEO_START")?std::atoi(getenv("CS_STORE_VIDEO_START")):0,dragAge=-1,mergeWait=0,merges=movie>=240?MaxLevel-1:0;
  static float fromX=0,fromY=0,toX=0,toY=0;
- static bool primed=false,acted=false,spun=movie>=240,siegeShot=false;
+ static bool primed=false,acted=false,spun=movie>=240,siegeShot=movie>=2040;
  static unsigned mergeBefore=0;
  const int end=getenv("CS_STORE_VIDEO_END")?std::atoi(getenv("CS_STORE_VIDEO_END")):2700;
  if(reviewCapturePending||movie>=end)return;

@@ -28,8 +28,8 @@ def run(height, flags, folder, done, captures):
     with (dest / 'stdout.log').open('w') as log:
         process = subprocess.Popen([str(EXE)], cwd=ROOT / 'Resources', env=env,
                                    startupinfo=startup, stdout=log, stderr=log,
-                                   creationflags=subprocess.IDLE_PRIORITY_CLASS if flags.get('CS_STORE_CAPTURE_REVIEW') else 0)
-        if flags.get('CS_STORE_CAPTURE_REVIEW'):
+                                   creationflags=subprocess.IDLE_PRIORITY_CLASS if flags.get('CS_STORE_CAPTURE_REVIEW') or flags.get('CS_COMPLEX_MONSTER_REVIEW') else 0)
+        if flags.get('CS_STORE_CAPTURE_REVIEW') or flags.get('CS_COMPLEX_MONSTER_REVIEW'):
             import ctypes
             ctypes.windll.kernel32.SetProcessAffinityMask(int(process._handle),3)
         try:

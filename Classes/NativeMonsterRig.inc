@@ -60,22 +60,12 @@ std::vector<Part> parts(int npc,int cmf,int motion,float seconds,float phase,int
   }
   for(int k=1;k<=3;++k){const float t=k/4.f;
    out.push_back({pose(cmf,BAHAMUT_NECK,tick,PO_C43_NECK_N0),0,
-    -27*_2X+(hx+10*_2X+27*_2X)*t+(k==2?20:k==3?30:0)*_2X,
+    -27*_2X+(hx-10*_2X+27*_2X)*t+(k==2?20:k==3?30:0)*_2X,
     33*_2X+(hy-33*_2X)*t+(k==2?3:k==3?10:0)*_2X});}
   int head=pose(cmf,attack?BAHAMUT_HEAD_FIRE+pattern%3:BAHAMUT_HEAD_NEUTRAL,attack?f:tick,PO_C43_HEAD_N0);
   if(attack&&f<14)head=PO_C43_HEAD_N0;
-  // The original three joints are preserved. Fill stretched gaps with the same
-  // neck material so a long bite cannot visually detach the head.
-  const int neckMotion=pose(cmf,BAHAMUT_NECK,tick,PO_C43_NECK_N0);
-  const auto* neckBounds=cmfMotionImgSize[cmf]+neckMotion*4;
-  std::vector<Part> chain(out.begin()+1,out.end());chain.push_back({head,0,hx,hy});
-  for(int i=1;i<(int)chain.size();++i){const auto& a=chain[i-1];const auto& b=chain[i];
-   const auto* ab=cmfMotionImgSize[cmf]+a.motion*4;const auto* bb=cmfMotionImgSize[cmf]+b.motion*4;
-   const float ax=a.x+ab[0]+ab[2]*.5f,ay=a.y-ab[1]-ab[3]*.5f,bx=b.x+bb[0]+bb[2]*.5f,by=b.y-bb[1]-bb[3]*.5f;
-   const float distance=std::sqrt((bx-ax)*(bx-ax)+(by-ay)*(by-ay));
-   const int links=std::min(8,std::max(1,(int)std::ceil(distance/std::max(8.f,std::min((float)neckBounds[2],(float)neckBounds[3])*.45f))));
-   for(int k=1;k<links;++k){const float t=k/(float)links;out.push_back({neckMotion,0,ax+(bx-ax)*t-neckBounds[0]-neckBounds[2]*.5f,ay+(by-ay)*t+neckBounds[1]+neckBounds[3]*.5f});}
-  }
+  // BahamutReady owns exactly three neck objects and one head. Preserve that
+  // authored topology; stretched poses must not invent additional neck sprites.
   out.push_back({head,0,hx,hy});
  }else if(n==ENEMY_CASTLE_BOSS1){
   // Each of four arms has its own origin/side and action; no room collision loop.

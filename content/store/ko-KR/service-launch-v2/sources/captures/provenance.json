@@ -91,19 +91,6 @@
     "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-siege/checks.log"
   },
   {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png",
-    "native_size": [
-      640,
-      1068
-    ],
-    "mode": "raid",
-    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
-    "fictional_diagnostic_account": true,
-    "acquisition_evidence": false,
-    "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-raid/checks.log"
-  },
-  {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/09.png",
     "native_size": [
       640,
@@ -219,19 +206,6 @@
     "acquisition_evidence": false,
     "platform_certification": false,
     "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-siege/checks.log"
-  },
-  {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/08.png",
-    "native_size": [
-      640,
-      850
-    ],
-    "mode": "raid",
-    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
-    "fictional_diagnostic_account": true,
-    "acquisition_evidence": false,
-    "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-raid/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/09.png",
@@ -358,20 +332,6 @@
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/07.png"
   },
   {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/08.png",
-    "native_size": [
-      640,
-      1068
-    ],
-    "mode": "raid",
-    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
-    "fictional_diagnostic_account": true,
-    "acquisition_evidence": false,
-    "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-raid/checks.log",
-    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png"
-  },
-  {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/09.png",
     "native_size": [
       640,
@@ -398,5 +358,45 @@
     "platform_certification": false,
     "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-fortress/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/10.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797137580445159500-android-phone-raid/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/08.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797137580445159500-ipad-13-raid/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/08.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797137580445159500-android-phone-raid/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png"
   }
 ]

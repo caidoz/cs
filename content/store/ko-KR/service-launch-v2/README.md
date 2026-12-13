@@ -15,9 +15,9 @@
 
 ## 영상
 
-`videos/google/`에 90초 세로 1080×1920과 가로 1920×1080 편집본을 보관한다. 실제 게임 화면은 약 1:1.67이며 가로본에서도 그 비율을 유지한다. Google은 YouTube URL 하나만 등록하므로 두 파일 중 하나를 선택한다. 공개/일부 공개, 임베드 허용, 수익 창출 해제가 필요하다. 도구는 YouTube에 게시하지 않는다.
+`videos/google/`에 **30초** 세로 1080×1920과 가로 1920×1080 편집본을 보관한다. 가로본은 중앙에 약 1:1.67 플레이 화면, 양옆에 상황별 성·영웅·적 군단 아트와 별도 홍보 문구를 둔다. 레이아웃 샘플은 `videos/layout-v3/layout-samples.png`다. Google은 YouTube URL 하나만 등록하므로 두 파일 중 하나를 선택한다. 공개/일부 공개, 임베드 허용, 수익 창출 해제가 필요하다. 도구는 YouTube에 게시하지 않는다.
 
-`videos/apple/`의 30초 `DRAFT` 파일은 Windows 네이티브 소스 검토본이다. 실제 iOS 촬영본으로 교체한 뒤 제출한다. `tools/store/record_store_gameplay.py`는 Windows에서 격리 계정을 촬영하고, `build_store_video.py`는 소리 믹스와 편집본을 내보낸다. 녹화·인코딩·다른 캡처는 동시에 돌리지 않는다.
+`videos/apple/`의 30초 `DRAFT` 파일은 Windows 네이티브 소스 검토본이다. 실제 iOS 촬영본으로 교체한 뒤 제출한다. `tools/store/record_store_gameplay.py`는 Windows에서 격리 계정의 90초 원본을 촬영하고, `build_promo_30.py`는 주요 장면을 30초로 압축해 소리와 홍보 레이아웃을 적용한다. 녹화·인코딩·다른 캡처는 동시에 돌리지 않는다.
 
 아이콘은 Android 밀도별 아이콘/적응형 전경과 iOS AppIcon asset catalog에도 반영했다. iOS의 1024 아이콘은 앱 Archive에 포함되며, PNG에 알파 채널이 없다. 앱의 시작 화면은 이번 작업에서 교체하지 않았다.
 

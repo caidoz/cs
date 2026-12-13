@@ -5318,6 +5318,10 @@ void storeRaidPresentation(bool initialize){
  if(initialize){
   EarlyProgression::initialize(robin.earlyProgression,false);robin.earlyProgression.legacy=1;
   BossRaidScene::start();BossRaidScene::guide.stop();
+  const int savedStage=run.stage;run.stage=0;
+  BossRaidScene::bossLook=BossRaidScene::battleLook(ENEMY_BAHAMUT,true);
+  run.stage=savedStage; // makeLook normally adds the region's palette variant.
+  reviewTrace(BossRaidScene::bossLook.npc==ENEMY_BAHAMUT&&BossRaidScene::bossLook.cmf==CMF_BAHAMUT?"PASS promotional dragon uses original base NPC and CMF palette":"FAIL promotional dragon palette");
   BossRaidScene::state.castle=BossRaidScene::state.castleMax;
  }
  BossRaidScene::advance(1.f/30);
@@ -5401,7 +5405,12 @@ void storeLobbyGrowthPresentation(int c,int localFrame){
   raidCastleZoom=std::min(DX*.84f/(dim.w+80.f),DY*.64f/(dim.h+PortraitCastleArt::WheelSize(c)));
   const int w=dim.w*raidCastleZoom,h=dim.h*raidCastleZoom;
   raidCastleHull={(DX-w)/2,(int)(DY*.82f),w,h};raidCastleView=true;
-  MergeRouletteLobbySceneDraw();raidCastleView=false;
+  const float savedCamera=portraitCameraY;
+  const float contact=raidCastleHull.y-raidCastleHull.h-PortraitCastleArt::WheelSize(c)*raidCastleZoom*.58f;
+  portraitCameraY=contact-PortraitGame::lobby(DX,DY).ground-PortraitGame::battleRailOffset(DX,portraitRailGauge(raidCastleZoom));
+  // The existing world-only lobby view keeps all rooms and the lowered actors
+  // visible instead of drawing the normal dock/price buttons across the wheels.
+  MergeRouletteLobbySceneDraw(true);portraitCameraY=savedCamera;raidCastleView=false;
  }else{
   for(int r=0;r<rooms;++r)CastleMenuModel::ActualRoomSlot(p,r)=5;
   CastleMenuModel::Turret(p,c)=5;

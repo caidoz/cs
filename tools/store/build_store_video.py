@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +20,11 @@ PROBE = shutil.which('ffprobe')
 assert FF and PROBE
 parser=argparse.ArgumentParser()
 parser.add_argument('--landscape-only',action='store_true')
+parser.add_argument('--legacy-90',action='store_true',help='Explicitly rebuild the retired v2 90-second edit')
 options=parser.parse_args()
+if not options.legacy_90:
+    subprocess.run([sys.executable,str(ROOT/'tools/store/build_promo_30.py')],check=True)
+    raise SystemExit(0)
 font_path = ROOT / 'Resources/fonts/neodgm.ttf'
 chapters = [
     (0, 8, '합쳐라. 더 강해져라.', '작은 검에서 최고 단계의 무기까지'),
