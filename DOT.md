@@ -1,5 +1,9 @@
 # MacBook / iPhone 인계 — 2026-12-13
 
+## 홍보 영상 v5 — 장면별 아트 / 자막 정합
+
+최신 가로 검토본은 `content/store/ko-KR/service-launch-v2/videos/google/gameplay-1920x1080-dynamic-v5.mp4`다. 원경을 조용하게 낮추고 장비 제작·증축·성 대 성 공성전의 주변 아트를 별도로 사용한다. 실제 공성전은 동료 12명을 배치한 격리 촬영으로 교체한다. 주변 아트의 성 안 병사 교전과 실제 성 앞 진형 전투를 혼동하지 않는다. 자세한 출처와 재현은 `videos/layout-v5/README.md`, 대표 컷은 `layout-v5/layout-samples.png`다. 일반 공격에 포격 문구를 붙이던 부분을 제거했다. 아래 v4/v3는 이전 편집이다.
+
 ## 홍보 영상 v4 — 가변 구도 우선
 
 현재 가로 홍보 검토본은 `content/store/ko-KR/service-launch-v2/videos/google/gameplay-1920x1080-dynamic-v4.mp4`다. 금색 프레임을 제거하고 전체 세로 화면의 좌우 배치, 장비 확대, 성 증축, 전투·포격·레이드 전체 화면을 9컷/30초로 편집했다. 샘플은 `videos/layout-v4/layout-samples.png`, 재생성은 `python tools/store/build_promo_dynamic.py`다. 주변 배경만 승인 구도의 생성 홍보 아트이며 실제 게임 부분은 기존 네이티브 촬영본이다. v3 및 Apple 검토본은 보존하며, Apple은 여전히 실제 iOS 촬영 교체가 필요하다.

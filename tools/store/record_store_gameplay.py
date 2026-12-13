@@ -20,7 +20,9 @@ parser.add_argument('--profile', choices=('phone', 'tablet', 'all'), default='al
 parser.add_argument('--resume-work', type=Path)
 parser.add_argument('--start-frame', type=int, choices=(0,240,840,1740,2040), default=0)
 parser.add_argument('--end-frame',type=int,choices=(1740,2040,2700),default=2700)
+parser.add_argument('--output-root',type=Path,help='Separate versioned export root; preserves previously reviewed masters')
 args = parser.parse_args()
+if args.output_root:OUT=args.output_root.resolve()
 FFMPEG = shutil.which('ffmpeg')
 assert FFMPEG, 'Install ffmpeg first'
 for folder in ('sources', 'review', 'google', 'apple'):

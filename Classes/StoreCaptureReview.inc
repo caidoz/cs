@@ -38,7 +38,19 @@ void setupStoreCaptureScene(const std::string& mode){
  enemyHealthDisplay=MergeCombat::AnimatedValue();enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
  guardDisplay=MergeCombat::AnimatedValue();guardDisplay.set(run.guard);guardDisplay.advance(1);
  updateHeroCostume(false);resetCastleSorties(true);rememberReelSymbols();
- if(mode=="siege"){Siege::begin();Siege::phase=0;entryElapsed=MergeCastleTransition::Duration;introElapsed=-1;message.clear();messageTime=0;}
+ if(mode=="siege"){
+  Siege::begin();Siege::phase=0;entryElapsed=MergeCastleTransition::Duration;introElapsed=-1;message.clear();messageTime=0;
+  if(getenv("CS_STORE_VIDEO_REVIEW")){
+   // begin() restores the real preparation board; populate only this isolated
+   // marketing fixture afterwards. No inventory or paid capacity is granted.
+   run.board.clear();run.tray.clear();run.setBattleShape(18,3);
+   seat(Sword,2,-1);seat(Armor,1,-1);seat(Boots,1,-1);seat(Gloves,1,-1);
+   for(int c=0;c<12;++c)seat(MergeTrees::Role(c),MergeTrees::Star(c),c);
+   int count=0;for(const auto& b:run.board)if(b.crew>=0){++count;deckReveal[b.crew].age=MergeCombat::ResidentReveal::Duration;}
+   reviewTrace(count>=10?"PASS promotional siege populated native formation after entry":"FAIL promotional siege missing formation");
+   resetCastleSorties(true);updateHeroCostume(false);
+  }
+ }
 }
 void storeRaidPresentation(bool initialize);
 void storeLobbyGrowthPresentation(int castle,int localFrame);
