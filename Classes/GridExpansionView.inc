@@ -7,7 +7,8 @@ void gridPreview(int owned,int target,int x,int top,int width,int height){
 void gridOffer(int x,int top,int w){
  const int level=ProgressionGridLevel(),target=std::min(4,level+1),left=x+218;
  DrawRenewalPanel(x,top,w,GridOfferHeight,0x0F1C25,0x526B7B);
- gridPreview(level,target,x+18,top-32,176,132);
+ if(target==4)DrawIapProductArtwork(IAP_GRID_32,x+40,top-24,148);
+ else gridPreview(level,target,x+18,top-32,176,132);
  text(u8"전투 진형 확장",left+(w-236)/2,top-18,w-236,.62f);
  char caption[160];snprintf(caption,sizeof(caption),GameLocalization::text(u8"진형 %d칸 → %d칸"),16+4*level,16+4*target);
  text(level==4?u8"확장 완료":caption,left+(w-236)/2,top-62,w-236,.43f);

@@ -1309,6 +1309,7 @@ inline bool RuntimeImageApproved(const std::string& name) {
   "res/product-banner-maxx.png",
   "res/product-banner-robin.png",
   "res/product-banner-starter.png",
+  "res/product-grid-32.png",
   "res/profile.png",
   "res/promo-diana-illustration.png",
   "res/promo-laura-illustration.png",

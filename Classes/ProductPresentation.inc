@@ -1,13 +1,8 @@
-// Content art and reward chips. Buttons remain exclusively in DrawUiActionButton.
+// Approved square merchandise art; retain aspect ratio inside existing banner slots.
 constexpr int ProductBannerWidth=512,ProductBannerHeight=128;
 const char* illustrationFiles[]={"res/promo-robin-illustration.png","res/promo-diana-illustration.png","res/promo-maxx-illustration.png","res/promo-laura-illustration.png"};
-const char* productBannerFiles[]={"res/product-banner-robin.png","res/product-banner-diana.png","res/product-banner-maxx.png","res/product-banner-starter.png"};
-const char* passBannerFiles[]={"res/pass-sale-adventure.png","res/pass-sale-collection.png","res/pass-sale-boss.png"};
 void passSaleArtwork(int pass,int x,int top){
- auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(passBannerFiles[std::max(0,std::min(2,pass))]);
- if(!texture)return;
- texture->setAliasTexParameters();
- DrawMenuBackdropCrop(texture,0,0,ProductBannerWidth,ProductBannerHeight,x,top,ProductBannerWidth,ProductBannerHeight);
+ DrawIapProductArtwork(IAP_ADV_PASS+std::max(0,std::min(2,pass)),x+(ProductBannerWidth-ProductBannerHeight)/2,top,ProductBannerHeight);
  DrawUiClaimableFrame(x,top,ProductBannerWidth,ProductBannerHeight,ProgressionHasClaimable(pass));
 }
 void roundedReward(int x,int top,int w,int h,int fill=0x172B39,int edge=0x526B7B){
@@ -34,15 +29,12 @@ void illustration(int who,int x,int top,int w,int h,bool bust=false){
  const float z=std::min(w/size.width,h/(float)sourceH);
  DrawMenuBackdropCrop(texture,0,0,(int)size.width,sourceH,x+(int)((w-size.width*z)/2),top,(int)(size.width*z),(int)(sourceH*z));
 }
-// Complete 512x128 illustration: quiet pixel room, character and stocked goods.
+// Square product icon fitted inside the existing 512x128 merchandise slot.
 // Exact reward quantities belong exclusively to the separate chips below.
 void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
  if(pass>=0){passSaleArtwork(pass,x,top);return;}
  const int w=ProductBannerWidth,h=ProductBannerHeight;
- const int product=starter?3:std::max(0,std::min(2,who));
- auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(productBannerFiles[product]);if(!texture)return;
- texture->setAliasTexParameters();const auto size=texture->getContentSizeInPixels();
- // Complete authored fronts: no tiny character, repeated icon piles or extra room drawing.
- DrawMenuBackdropCrop(texture,0,0,(int)size.width,(int)size.height,x,top,w,h);
+ const int product=starter?IAP_STARTER:IAP_ROBIN_GROWTH+std::max(0,std::min(2,who));
+ DrawIapProductArtwork(product,x+(w-h)/2,top,h);
  DrawUiClaimableFrame(x,top,w,h,!starter&&ProgressionHasClaimable(3+who));
 }

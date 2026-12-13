@@ -243,6 +243,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
 }
 }
 void DrawShopPackageArt(int entry,int x,int top,int size){
+ if(entry==0&&DrawIapProductArtwork(IAP_STARTER,x,top,size))return;
  static cocos2d::Texture2D* atlas=nullptr;
  if(!atlas){const auto path=cocos2d::FileUtils::getInstance()->fullPathForFilename("res/lobby-package-icons.png");if(!path.empty())atlas=cocos2d::Director::getInstance()->getTextureCache()->addImage(path);}
  if(!atlas)return;entry=std::max(0,std::min(17,entry));atlas->setAliasTexParameters();
