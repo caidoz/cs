@@ -2893,3 +2893,13 @@ proj.win32/Debug.win32/cs.exe 재빌드 완료: reports/merge-growth-max-build.l
 - Model checks cover all 19 castle terminal spends, final-stage save, merges, raids, passes, attendance, production and paid grid bounds.
 - Open: normal gameplay has no hero EXP award path; growth package tiers 10/20/30 need a product decision. Skill upgrading remains inactive.
 - Full scope and evidence: docs/QA_한계처리_20261213.md
+
+
+### HG-20261213 - fragment-based permanent hero training
+
+- Replaced the missing natural hero EXP path with owned hero fragments plus gold. Preserve 100 ownership fragments, prior levels/unlocks/paid claim bits and raw save layout.
+- Kept Gunner/Hunter acquisition timing; added captain regional fragments within the existing first-three receipt and continued owned growth sources. Preferred growth target persists in unused progression idx30.
+- Native Core pointer upgrade, exact single spend, insufficient/max guards, Lv10/20/30 package claims, account dump roundtrip and separate process restart after NetSuspend passed.
+- Fixed captain fragment cards/reveals to accept hero 0. Small stats increase every trained level. Raid support growth uses each hero level, without repeated scaling or restart healing.
+- Funded resources and paid entitlement in QA are fixtures, not normal acquisition or verified store purchases.
+- Rules: docs/기획_히어로_조각강화.md; native proof: docs/qa-hero-fragment-growth-20261213.json.

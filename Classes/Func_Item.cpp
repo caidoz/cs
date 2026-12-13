@@ -2,7 +2,10 @@
 #include "SeasonPass.h"
 #include "HeroRegionFragmentLedger.h"
 #include "HeroFragmentPacing.h"
+#include "HeroFragmentGrowth.h"
+#include "HeroLevelModel.h"
 #include "Core.h"
+#include "Func_MergeRoulette.h"
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
@@ -2174,6 +2177,7 @@ int GetHeroIdx(int type)
 //동료 스킬로 부르는 소환은 이 검사를 타지 않는다. 그쪽은 ao[SOLDIER] 칸에
 //따로 세우므로(Func_Movement 의 SUMMONHERO) 여기와 상관이 없다.
 void HeroFragmentsEnsure(){
+ robin.heroFragments[ROBIN]=Max(100,robin.heroFragments[ROBIN]);
  if(robin.heroFragmentVersion==1)return;
  for(int h=0;h<3;++h){
   robin.heroFragments[h]=Max(0,robin.heroFragments[h]);
@@ -2184,14 +2188,42 @@ void HeroFragmentsEnsure(){
 int HeroFragmentRequired(int hero){return hero>=0&&hero<3?HeroFragmentPacing::Required:0;}
 int HeroFragmentCount(int hero){HeroFragmentsEnsure();return hero>=0&&hero<3?robin.heroFragments[hero]:0;}
 int HeroFragmentRewardTarget(){
- HeroFragmentsEnsure();return HeroFragmentPacing::target(robin.heroFragments[DIANA],robin.heroFragments[MAXX]);
+ HeroFragmentsEnsure();const int locked=HeroFragmentPacing::target(robin.heroFragments[DIANA],robin.heroFragments[MAXX]);
+ if(locked>=0)return locked;
+ int levels[3];for(int h=0;h<3;++h)levels[h]=HeroGrowthLevel(h);
+ return HeroFragmentGrowth::target(levels,robin.heroFragments,robin.progression[Progression::HeroTrainingTarget]);
 }
+bool SetHeroFragmentTrainingTarget(int hero){
+ if(hero<0||hero>=3||!IsGetHero(hero)||IsStageRealtime()||MergeRouletteActive()||StageRunPersistentEquipment(0)||
+  (NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return false;
+ robin.progression[Progression::HeroTrainingTarget]=hero;UiAttentionInvalidate();SaveGame();NetCheckpoint();return true;
+}
+int HeroGrowthLevel(int hero){return hero>=0&&hero<3?HeroLevel::advance(1,robin.charData[hero].exps,NextExp):0;}
+int HeroGrowthAvailableFragments(int hero){return hero>=0&&hero<3?HeroFragmentGrowth::available(HeroFragmentCount(hero)):0;}
+bool CanUpgradeHero(int hero){
+ if(hero<0||hero>=3||!IsGetHero(hero)||IsStageRealtime()||MergeRouletteActive()||StageRunPersistentEquipment(0)||
+  (NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return false;
+ const int lv=HeroGrowthLevel(hero),cost=HeroFragmentGrowth::fragments(lv);
+ return cost>0&&HeroGrowthAvailableFragments(hero)>=cost&&robin.gold>=HeroFragmentGrowth::gold(lv);
+}
+bool UpgradeHeroFragments(int hero){
+ if(!CanUpgradeHero(hero))return false;const int lv=HeroGrowthLevel(hero);
+ if(!HeroFragmentGrowth::upgrade(lv,robin.heroFragments[hero],robin.gold))return false;
+ // Retain the existing hero-save field and curve as a level encoding, not earned EXP.
+ robin.charData[hero].exps=(int)NextExp(lv);
+ for(int i=0;i<TOTALPLAYER;++i)if(ao[i].lv>0&&ao[i].type==hero&&(i==PLAYER||i==hero)){
+  ao[i].exps=robin.charData[hero].exps;ao[i].lv=lv+1;RefreshStat(&ao[i]);
+ }
+ UiAttentionInvalidate();SaveGame();NetCheckpoint();PlayMusic(M_LEVELUP);return true;
+}
+int HeroFragmentDailyAmount(int hero){return hero<0?0:IsGetHero(hero)?HERO_GROWTH_DAILY_FRAGMENTS:HeroFragmentPacing::dailyChest(hero);}
+int HeroFragmentRegionAmount(int hero){return hero<0?0:IsGetHero(hero)?HERO_GROWTH_REGION_FRAGMENTS:HeroFragmentPacing::regionClear(hero);}
 bool IsGetHero(int type){
  HeroFragmentsEnsure();
  return type>=0&&type<3&&(type==ROBIN||HeroFragmentCount(type)>=HeroFragmentRequired(type));
 }
 bool GrantHeroFragments(int hero,int count,bool persist){
- if(hero<=ROBIN||hero>=3||count<=0)return false;
+ if(hero<ROBIN||hero>=3||count<=0)return false;
  HeroFragmentsEnsure();
  if(count>1000000000-robin.heroFragments[hero])return false;
  const bool wasUnlocked=IsGetHero(hero);robin.heroFragments[hero]+=count;UiAttentionInvalidate();
@@ -2199,13 +2231,16 @@ bool GrantHeroFragments(int hero,int count,bool persist){
  if(persist)SaveGame();
  return true;
 }
-int GrantRegionClearHeroFragments(){
+int GrantRegionClearHeroFragments(int* captainFragments){
+ if(captainFragments)*captainFragments=0;
  EarlyProgressionEnsure();
  const int day=Progression::day(MC_knlCurrentTimeStamp());
  const int receipt=robin.earlyProgression.regionClears;
  if(!HeroRegionFragmentLedger::canClaim(receipt,day))return -1;
  const int hero=HeroFragmentRewardTarget();
- if(hero<0||!GrantHeroFragments(hero,HeroFragmentPacing::regionClear(hero),false))return -1;
+ if(hero<0||!GrantHeroFragments(hero,HeroFragmentRegionAmount(hero),false))return -1;
+ if(hero!=ROBIN&&HeroGrowthLevel(ROBIN)<HeroFragmentGrowth::MaxLevel&&GrantHeroFragments(ROBIN,HERO_GROWTH_CAPTAIN_REGION_FRAGMENTS,false))
+  if(captainFragments)*captainFragments=HERO_GROWTH_CAPTAIN_REGION_FRAGMENTS;
  robin.earlyProgression.regionClears=HeroRegionFragmentLedger::afterClaim(receipt,day);
  return hero;
 }

@@ -1,9 +1,12 @@
 ﻿// Equipment view uses the existing inventory IDs and detail/equip handlers.
 #include "HeroFragmentPacing.h"
+#include "HeroFragmentGrowth.h"
+#include "ProgressionEconomy.h"
 namespace EquipmentV2 {
 static int heroOffset=0;static long long storyFocusId=0;
 static int guideHero=-1;
 constexpr int HeroGuideClose=1900001100;
+constexpr int HeroGrowthOpen=1900001110,HeroGrowthUpgrade=1900001120,HeroGrowthTarget=1900001121;
 static bool mergeOpen=false;
 static EquipmentMergePlan mergePlan;
 static int mergeScroll=0,mergeLimit=0;
@@ -57,16 +60,46 @@ static void HeroStrip(){
    if(progress>0)MemRect(bx+2,by-2,std::max(1,(int)((bw-4)*progress)),6,0x59CAD3);
   }
   if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
+  if(unlocked&&menuDepth==0){
+   const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h))+u8" · 강화";
+   UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text=level.c_str();upgrade.command=HeroGrowthOpen+h;
+   DrawUiActionButton(x+66,HeroY()-40,HeroWidth()-74,28,upgrade);
+  }
   DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
  UnSectionClip(false);
 }
 
 static void HeroGuide(){
- if(guideHero<1||guideHero>2)return;
+ if(guideHero<0||guideHero>2)return;
  const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);const auto close=RetroUi::Close(r,DX);
  ResetRectPoint();ScreenDarken(SCREENDARKEN);DrawUiPopupFrame(r.x,r.top,r.w,r.h);
  SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroDisplayName(guideHero),DX/2,r.top-28*s,r.w-96*s,40*s,1.0f*s,CENTER);
+ if(IsGetHero(guideHero)){
+  const int level=HeroGrowthLevel(guideHero),available=HeroGrowthAvailableFragments(guideHero);
+  const bool maximum=level>=HeroFragmentGrowth::MaxLevel;char line[192];
+  snprintf(line,sizeof(line),maximum?u8"Lv.%d · 최고 레벨":u8"Lv.%d → Lv.%d",level,level+1);
+  FittedTextStrSolid(line,DX/2,r.top-92*s,r.w-48*s,36*s,.8f*s,CENTER);
+  DrawHeroFragmentRewardCard(guideHero,available,DX/2-47*s,r.top-154*s,94*s,94*s,false);
+  snprintf(line,sizeof(line),u8"공격력·최대체력 배율  %d%%",HeroFragmentGrowth::powerPercent(level));
+  FittedTextStrSolid(line,DX/2,r.top-274*s,r.w-48*s,32*s,.65f*s,CENTER);
+  if(!maximum){
+   snprintf(line,sizeof(line),u8"다음 배율 %d%% · 조각 %d / %d",HeroFragmentGrowth::powerPercent(level+1),available,HeroFragmentGrowth::fragments(level));
+   FittedTextStrSolid(line,DX/2,r.top-318*s,r.w-48*s,32*s,.6f*s,CENTER);
+  }
+  FittedTextStrSolid(u8"해금용 100개는 보존됩니다",DX/2,r.top-370*s,r.w-48*s,32*s,.6f*s,CENTER);
+  FittedTextStrSolid(u8"지역 완주 · 무료 상자 · 출석으로 조각 획득",DX/2,r.top-414*s,r.w-48*s,32*s,.55f*s,CENTER);
+  FittedTextStrSolid(u8"작은 능력치도 레벨당 최소 1 증가",DX/2,r.top-458*s,r.w-48*s,32*s,.55f*s,CENTER);
+  UiAction::Button target;target.surface=UiAction::Secondary;target.command=HeroGrowthTarget;
+  const bool acquiring=HeroFragmentPacing::target(HeroFragmentCount(DIANA),HeroFragmentCount(MAXX))>=0;
+  target.text=maximum?u8"최고 레벨 달성":acquiring?u8"미합류 히어로 조각 우선":robin.progression[Progression::HeroTrainingTarget]==guideHero?u8"조각 우선 획득 중":u8"이 히어로 조각 모으기";
+  target.enabled=!maximum&&!acquiring;
+  DrawUiActionButton(r.x+24*s,r.top-r.h+142*s,r.w-48*s,44*s,target);
+  UiAction::Button upgrade;const auto price=std::to_string(HeroFragmentGrowth::gold(level));upgrade.content=UiAction::IconText;
+  upgrade.text=maximum?u8"최고 레벨":price.c_str();upgrade.primary.image=ICON_GOLD;upgrade.command=HeroGrowthUpgrade;upgrade.enabled=CanUpgradeHero(guideHero);upgrade.fill=0x76BC2B;
+  DrawUiActionButton(r.x+24*s,r.top-r.h+82*s,r.w-48*s,52*s,upgrade);
+  UiAction::Button closeButton;closeButton.surface=UiAction::PopupClose;closeButton.command=HeroGuideClose;DrawUiActionButton(close.x,close.top,close.w,close.h,closeButton);gTouchRectLocked=true;return;
+ }
  const auto amount=std::to_string(HeroFragmentCount(guideHero))+" / "+std::to_string(HeroFragmentRequired(guideHero));
  FittedTextStrSolid((u8"히어로 조각  "+amount).c_str(),DX/2,r.top-86*s,r.w-64*s,36*s,.8f*s,CENTER);
  FittedTextStrSolid(u8"100개를 모으면 자동으로 합류합니다",DX/2,r.top-135*s,r.w-64*s,30*s,.6f*s,CENTER);
@@ -90,6 +123,7 @@ int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
 bool EquipmentMenuV2MergeCommand(int cmd){
  using namespace EquipmentV2;
  if(curMenu!=MENU_COLLECTIONS||menuDepth!=0||IsTutorialPlaying())return false;
+ if(cmd>=HeroGrowthOpen&&cmd<HeroGrowthOpen+3){guideHero=cmd-HeroGrowthOpen;return true;}
  if(cmd==TOUCH_FUNC_EQUIPTAB_MERGE){mergePlan=BuildEquipmentMergePlan();mergeScroll=0;mergeChanged=false;mergeOpen=true;return true;}
  if(!mergeOpen)return false;
  if(cmd==1900000300){mergeOpen=false;return true;}
@@ -122,11 +156,11 @@ bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int pre
 
 bool EquipmentMenuV2Touch(int phase,int id,float x,float y){
  static int finger=-1,command=0;static float downX=0,downY=0,lastX=0,lastY=0;static bool dragged=false;
- if(EquipmentV2::guideHero>=1){
+ if(EquipmentV2::guideHero>=0){
   if(curMenu!=MENU_COLLECTIONS){EquipmentV2::guideHero=-1;finger=-1;return false;}
   if(phase==0){finger=id;command=GetTouchFunc(x,y);downX=x;downY=y;dragged=false;}
   if(finger==id){if(std::abs(x-downX)>=8||std::abs(y-downY)>=8)dragged=true;
-   if(phase==2||phase==3){if(phase==2&&!dragged&&command==EquipmentV2::HeroGuideClose&&GetTouchFunc(x,y)==command)EquipmentV2::guideHero=-1;finger=-1;}}
+   if(phase==2||phase==3){if(phase==2&&!dragged&&GetTouchFunc(x,y)==command){if(command==EquipmentV2::HeroGuideClose)EquipmentV2::guideHero=-1;else if(command==EquipmentV2::HeroGrowthUpgrade)UpgradeHeroFragments(EquipmentV2::guideHero);else if(command==EquipmentV2::HeroGrowthTarget)SetHeroFragmentTrainingTarget(EquipmentV2::guideHero);}finger=-1;}}
   return true;
  }
  const bool visible=drawHandle!=MD_ALERT&&curMenu==MENU_COLLECTIONS&&menuDepth==0&&popUpCnt&&popUp[popUpCnt-1].type==POPUPTYPE_COLLECTIONS&&curEquipTab!=EQUIPTAB_CODEX&&!IsTutorialPlaying();

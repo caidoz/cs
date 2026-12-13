@@ -4,6 +4,10 @@ static bool AccountLevelReview(const char* path){
  if(!getenv("CS_ACCOUNT_LEVEL_REVIEW"))return false;
  static int tick=0;static bool pending=false;if(pending)return true;++tick;
  auto check=[](bool ok,const char* name){CastleReviewTrace((std::string(ok?"PASS ":"FAIL ")+name).c_str());};
+ if(getenv("CS_HERO_GROWTH_COLD_REVIEW")){
+  if(tick==1){check(HeroGrowthLevel(ROBIN)==2&&HeroGrowthAvailableFragments(ROBIN)==0&&robin.gold==0&&IsGetHero(ROBIN),"cold restart preserves trained level, spent fragments, gold and ownership");CastleReviewTrace("DONE hero growth cold restart");}
+  return true;
+ }
  if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);robin.castle=0;robin.lv=0;robin.exps=0;robin.heart=10;}
  if(tick==20){CastleReviewClick(TOUCH_FUNC_POPUP_LVUPREWARD);PlayKey(PLAYER);systemKey=0;}
  if(tick==35){
@@ -23,6 +27,10 @@ static bool AccountLevelReview(const char* path){
   robin.exps=999999999;AccountLevelGain(1,false);check(robin.lv==25&&robin.exps==AccountLevel::floor(25)+1,"legacy high EXP cannot jump straight to the new level cap");
  }
  if(tick==105){
+  if(getenv("CS_HERO_GROWTH_REVIEW")){
+   check(HeroFragmentSourcesNativeReview(),"daily chest and attendance continue fragment rewards; acquisition pace and regional limits preserved");
+   check(HeroFragmentGrowthNativeReview(),"fragment hero upgrades, owned reserve, exact costs, restart, cloud roundtrip, regional receipt, package tiers and maximum");
+  }
   const int original=robin.charData[ROBIN].exps,total=(int)NextExp(10);
   robin.charData[ROBIN].exps=total;LoadHeroObjAt(PLAYER,ROBIN);LoadHeroObjAt(PLAYER,ROBIN);
   check(ao[PLAYER].exps==total&&ao[PLAYER].lv==HeroLevel::advance(1,total,NextExp),"repeated native hero loads preserve EXP without doubling");
@@ -46,6 +54,16 @@ static bool AccountLevelReview(const char* path){
  if(tick==170){CastleReviewClick(TOUCH_FUNC_POPUP_LVUPREWARD);PlayKey(PLAYER);systemKey=0;}
  const char* shot=tick==40?"account-lv1.png":tick==60?"account-lv2.png":tick==90?"account-lv100.png":tick==130?"account-boss-reward.png":tick==185?"account-after-clear.png":nullptr;
  if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS account capture":"FAIL account capture");},std::string(path)+shot);}
- if(tick==190)CastleReviewTrace("DONE account level review");
+ if(getenv("CS_HERO_GROWTH_REVIEW")){
+  const auto pointer=[&](int cmd){for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==cmd){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch input;input.setTouchInfo(991,touchRect[i][0]+touchRect[i][2]/2,DY-touchRect[i][1]+touchRect[i][3]/2);core->onTouchBegan(&input,nullptr);core->onTouchEnded(&input,nullptr);return true;}return false;};
+  if(tick==195){while(popUpCnt)ClosePopUp();robin.heroFragments[ROBIN]=102;robin.charData[ROBIN].exps=0;robin.gold=250;SetPlayerHero(ROBIN);touchFunc(TOUCH_FUNC_COLLECTIONS);PlayKey(PLAYER);systemKey=0;}
+  if(tick==215)check(pointer(1900001110),"Core pointer opens hero growth panel");
+  if(tick==235)check(pointer(1900001120),"Core pointer confirms one hero growth action");
+  if(tick==250)check(HeroGrowthLevel(ROBIN)==2&&HeroGrowthAvailableFragments(ROBIN)==0&&robin.gold==0,"Core release upgrades exactly once with exact fragment and gold costs");
+  const char* growthShot=tick==225?"hero-growth-before.png":tick==260?"hero-growth-after.png":nullptr;
+  if(growthShot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS hero growth capture":"FAIL hero growth capture");},std::string(path)+growthShot);}
+  if(tick==275)NetSuspend();
+  if(tick==280)CastleReviewTrace("DONE hero growth review");
+ }else if(tick==190)CastleReviewTrace("DONE account level review");
  return true;
 }

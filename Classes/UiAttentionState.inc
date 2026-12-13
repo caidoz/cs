@@ -51,6 +51,7 @@ static void refresh(){
   state.adReady[k]=used<Progression::adCap(k)&&Progression::fits(Progression::adReward(k),robin.gold,robin.coin,robin.heart,GOLD_MAX);state.ads|=state.adReady[k];
  }
  const int level=ProgressionGridLevel();state.grid=level<3&&robin.coin>=Progression::gridCost(level);
+ for(int h=0;h<3;++h)if(CanUpgradeHero(h)){state.heroes[h]=true;state.gear=true;}
  if(conflict){state.merge=false;for(auto& f:state.items)f&=Unseen|Better;state.gear=false;state.crew=false;std::fill(state.heroes,state.heroes+TOTALCHAR,false);
   for(int i=0;i<count;++i){const ITEM& it=robin.inven[i];if(it.type==ITEM_CREW)state.crew|=state.items[i]!=0;else {state.gear|=state.items[i]!=0;if(it.type>=0&&it.type<ITEM_NECK&&IsGetHero(it.type%3))state.heroes[it.type%3]|=state.items[i]!=0;}}}
 }

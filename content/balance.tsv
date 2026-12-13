@@ -1,4 +1,12 @@
 name	value	note
+HERO_GROWTH_MAX_LEVEL	99	Hero fragment training maximum; retain legacy levels
+HERO_GROWTH_BASE_FRAGMENTS	2	Fragments per level before twenty-level bands
+HERO_GROWTH_FRAGMENT_BAND	20	Add one fragment cost per twenty current levels
+HERO_GROWTH_GOLD_PER_LEVEL	250	Gold cost times current hero level
+HERO_GROWTH_POWER_PER_LEVEL_PCT	1	Attack and HP percent added per trained level
+HERO_GROWTH_DAILY_FRAGMENTS	6	Daily chest amount after hero ownership
+HERO_GROWTH_REGION_FRAGMENTS	3	Region clear amount after hero ownership
+HERO_GROWTH_CAPTAIN_REGION_FRAGMENTS	2	Extra captain fragments on a valid other-hero regional receipt
 SIEGE_HERO_HEALTH_PCT	100	PVP 영웅 체력: 자기 실제 장비 체력의 100%. 상대 공격/뽑기로 역산하지 않음
 SIEGE_CASTLE_HEALTH_BASE	80	PVP 성 기본 내구도. 성 단계별 고유 성장
 SIEGE_CASTLE_HEALTH_GROWTH_PCT	116	PVP 성 단계당 기본 내구도 성장률

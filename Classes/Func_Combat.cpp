@@ -3,6 +3,7 @@
 #include "Func.h"
 #include "Data.h"
 #include "AccountLevelModel.h"
+#include "HeroFragmentGrowth.h"
 #include "EnemyStatusIdentity.h"
 static bool ReadyHotKeySlot(const OBJECT& object,int slot){return slot>=0&&slot<MAXHOTKEY&&object.hotKey[slot].frame==0;}
 
@@ -545,6 +546,10 @@ void RefreshStat_Sub(OBJECT* pObj)
 		}
 	}
 
+	if(obj>=ROBIN&&obj<TOTALPLAYER){
+		pObj->ps[PS_DMG]=HeroFragmentGrowth::scale(pObj->ps[PS_DMG],pObj->lv);
+		pObj->ps[PS_HP]=HeroFragmentGrowth::scale(pObj->ps[PS_HP],pObj->lv);
+	}
 	if (pObj->ps[PS_ARMOR] < 0)
 		pObj->ps[PS_ARMOR] = 0;
 

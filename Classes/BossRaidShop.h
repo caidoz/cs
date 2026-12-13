@@ -8,6 +8,7 @@
 //  · 성의 자리가 가득 차면 가장 낮은 동료보다 높은 동료만 나오고, 사면 그 자리와 교대한다.
 //중간 저장(save/load)은 전투와 상점을 한 덩어리로 담는다.
 #include <algorithm>
+#include "HeroFragmentGrowth.h"
 #include <cmath>
 #include <locale>
 #include <sstream>
@@ -48,6 +49,7 @@ struct Shop {
     unsigned seed = 1;
     int seats = 1, purchases = 0, rerolls = 0, spins = 0;
     int heroMask=7; // Legacy runs retain their original three heroes.
+    int heroLevels[3]={1,1,1}; // Runtime account quote; training is blocked during a live run.
     bool luckyUsed = false;
     long long baseDamage = 1, baseHeroHp = 1, baseCastle = 1;
     Item offers[3];
@@ -57,9 +59,10 @@ struct Shop {
     std::vector<Item> trials;  //이번 전투에서 써 본 미획득
 
     //s 는 동료 없이 begin() 을 마친 전투다. 긴 전투의 수치를 얹는다.
-    void begin(BossRaid::State& s, const std::vector<Item>& items, int seatCount, unsigned randomSeed,int unlockedHeroes=7) {
+    void begin(BossRaid::State& s, const std::vector<Item>& items, int seatCount, unsigned randomSeed,int unlockedHeroes=7,const int* levels=nullptr) {
         namespace C = BossRaidShopRules;
         *this = Shop();
+        if(levels)std::copy(levels,levels+3,heroLevels);
         heroMask=(unlockedHeroes|1)&7;
         pool = items;
         seats = std::max(1, seatCount);
@@ -94,6 +97,7 @@ struct Shop {
             s.party.push_back(one);
         }
         apply(s);
+        for(auto& one:s.party)one.hp=one.hpMax;
         s.sumParty();
         roll(0);
     }
@@ -134,6 +138,8 @@ struct Shop {
             one.every = C::HeroEveryOf[h] * (100 - gearPct(slotOf(h, Gloves), C::GlovePct)) / 100.f;
             one.damage = std::max(1LL, (long long)(heroDps() * C::HeroEveryOf[h] * C::HeroSharePct / 100.0 * (100 + gearPct(slotOf(h, Weapon), C::WeaponPct)) / 100.0));
             one.hpMax = std::max(1LL, baseHeroHp * C::HeroHpPct[h] / 100 * (100 + gearPct(slotOf(h, Armor), C::ArmorPct)) / 100);
+            one.damage=std::max(1LL,HeroFragmentGrowth::rebase(one.damage,heroLevels[0],heroLevels[h]));
+            one.hpMax=std::max(1LL,HeroFragmentGrowth::rebase(one.hpMax,heroLevels[0],heroLevels[h]));
             one.hp = std::min(one.hp, one.hpMax);
         }
         s.sumParty();

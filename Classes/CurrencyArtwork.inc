@@ -71,7 +71,7 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
 }
 
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame,bool animatedBorder){
- if(hero<1||hero>2||w<=0||h<=0)return;
+ if(hero<0||hero>2||w<=0||h<=0)return;
  const bool fullCard=cardFrame&&h>w*1.2f;
  if(fullCard)DrawIllustratedCardFrame(x,top,w,h,1,false,ITEM_CREW,5,0xABB1C1);
  else{const int side=std::min(w,h);x+=(w-side)/2;top-=(h-side)/2;w=h=side;DrawRenewalPanel(x,top,w,h,0x172732,0x89969E);}

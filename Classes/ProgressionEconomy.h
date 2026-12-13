@@ -6,7 +6,7 @@
 namespace Progression {
 enum { StateCount=32, Grid=0, ChestDay=1, AdDay=2, AdGold=3, AdEnergy=4, AdGems=5,
  Adventure=6, Collection=7, Boss=8, FreeClaims=9, PaidClaims=12, HeroClaims=15,
- AttendanceStart=18, AttendanceClaims=19, AttendanceDay=20, WaveWins=21, BossWins=22, CrewSeen=23 };
+ AttendanceStart=18, AttendanceClaims=19, AttendanceDay=20, WaveWins=21, BossWins=22, CrewSeen=23, HeroTrainingTarget=30 };
 constexpr int Tiers=20, DiamondWon=10;
 inline void discover(int* state,int detail){
  if(detail<0||detail>=64)return;

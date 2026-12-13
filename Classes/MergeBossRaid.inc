@@ -251,15 +251,16 @@ void start(bool resume=false){
     const std::vector<BossShop::Item> pool=buildPool();
     ownedCount=0;for(const auto& item:pool)ownedCount+=item.kind==BossShop::Ally&&item.owned;
     int region=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
+    int heroLevels[3];for(int h=0;h<3;++h)heroLevels[h]=HeroGrowthLevel(h);
     if(review&&std::getenv("CS_RAID_REGION"))region=std::max(0,std::min(STAGEBG_REGION_CNT-1,std::atoi(std::getenv("CS_RAID_REGION"))));
     if(resume){
         region=std::max(0,std::min(STAGEBG_REGION_CNT-1,meta.region));
-        state=saved;shop=savedShop;shop.pool=pool;
+        state=saved;shop=savedShop;shop.pool=pool;std::copy(heroLevels,heroLevels+3,shop.heroLevels);
     }else{
         state.begin({},stats.weapon,stats.heroHealth,CastleTeamBonus(2),region);
         const unsigned seed=review?12345u:(unsigned)std::time(nullptr)^(unsigned)(ticks*2654435761u);
         int heroMask=1;for(int h=1;h<3;++h)if(IsGetHero(h))heroMask|=1<<h;
-        shop.begin(state,pool,(int)seats.size(),seed,heroMask);
+        shop.begin(state,pool,(int)seats.size(),seed,heroMask,heroLevels);
         // Snapshot the same owned turret/room quote used by normal combat.
         const long long gunBase=stats.weapon*100/(100+CastleTeamBonus(0));
         const int gunLevel=std::max(0,std::min(5,CastleVisualPartLevel(castle,3)));

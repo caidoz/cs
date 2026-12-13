@@ -8,6 +8,7 @@
 #include "MergeStatusView.h"
 #include "NormalEncounterGroups.h"
 #include "HeroFragmentPacing.h"
+#include "HeroFragmentGrowth.h"
 #include "Mailbox.h"
 #include "SocialAuth.h"
 #include "Nickname.h"
@@ -1219,7 +1220,7 @@ void configure() {
     }
     long long weapon=std::max(20LL,std::min(GetEquipPower(&hero.equip[EQUIP_WEAPON],hero.equip[EQUIP_WEAPON].lv),100000000LL));
     stats=Stats();stats.weapon=weapon;stats.realVitals=true;
-    for(int h=1;h<3;++h)if(h!=hero.type&&IsGetHero(h)){ITEM w=robin.charData[h].equip[EQUIP_WEAPON];stats.partyAttack[h-1]=w.type==EMPTY?20:std::max(1LL,std::min(100000000LL,GetEquipPower(&w,std::max(1,(int)w.lv))));}
+    for(int h=1;h<3;++h)if(h!=hero.type&&IsGetHero(h)){ITEM w=robin.charData[h].equip[EQUIP_WEAPON];const long long base=w.type==EMPTY?20:std::max(1LL,std::min(100000000LL,GetEquipPower(&w,std::max(1,(int)w.lv))));stats.partyAttack[h-1]=HeroFragmentGrowth::scale(base,HeroGrowthLevel(h));}
     stats.heroHealth=std::max(1LL,hero.ps[PS_HP]);stats.heroArmor=wornGuard();
     for(int g=0;g<GearCount;++g)for(int level=0;level<MaxLevel;++level)
         if(DefensiveGear(Sword+g))stats.armor[g][level]=std::max(0LL,std::min(1000000000000000LL,GetEquipPower(&treeEquipment[g][level],treeEquipment[g][level].lv)));
@@ -3076,7 +3077,8 @@ void finishCombatTurn() {
         if(stageClear) {
             if(!review&&!defenseOn()&&LobbyCastleDebugCastle()<0){
                 const int oldReceipt=robin.earlyProgression.regionClears,before=HeroFragmentCount(1)+HeroFragmentCount(2);
-                const int target=GrantRegionClearHeroFragments();if(target>=0){RewardPopup::Entry e;e.fragmentHero=target;e.count=HeroFragmentPacing::regionClear(target);rewards.insert(rewards.begin(),e);}
+                int captainFragments=0;const int target=GrantRegionClearHeroFragments(&captainFragments);if(target>=0){RewardPopup::Entry e;e.fragmentHero=target;e.count=HeroFragmentRegionAmount(target);rewards.insert(rewards.begin(),e);}
+                if(captainFragments){RewardPopup::Entry e;e.fragmentHero=ROBIN;e.count=captainFragments;rewards.insert(rewards.begin(),e);}
 #if defined(_WIN32) && defined(_DEBUG)
                 if(getenv("CS_QA_REGION_FRAGMENT_AUDIT"))if(const char* path=getenv("CS_CASTLE_REVIEW_PATH")){FILE* f=fopen((std::string(path)+"phases.log").c_str(),"a");if(f){fprintf(f,"OBS actual region fragments day=%d before_receipt=%d after_receipt=%d hero=%d before_total=%d after_total=%d granted=%d\n",Progression::day(MC_knlCurrentTimeStamp()),oldReceipt,robin.earlyProgression.regionClears,target,before,HeroFragmentCount(1)+HeroFragmentCount(2),target>=0?HeroFragmentPacing::regionClear(target):0);fclose(f);}}
 #endif
@@ -5004,7 +5006,7 @@ void reviewStep(const Layout& l) {
 bool MergeCrewAvailable(int crew) {const int h=MergeTrees::OwnerHero(crew);return h<0||IsGetHero(h);}
 void SharedRewardShow(const ITEM* items,int count,int fragmentHero,int fragments,long long gems){
  SharedChestShow(items,count,BOX_PAID0);
- if(fragmentHero>=1&&fragmentHero<3&&fragments>0){
+ if(fragmentHero>=0&&fragmentHero<3&&fragments>0){
   auto list=RewardPopup::entries;RewardPopup::Entry e;e.fragmentHero=fragmentHero;e.count=fragments;list.insert(list.begin(),e);
   if(gems>0){RewardPopup::Entry gem;gem.type=ITEM_GOLD;gem.currency=UiAction::GemResource;gem.count=gems;list.push_back(gem);}
   RewardPopup::show(u8"전리품",list,u8"\uD655\uC778");

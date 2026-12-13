@@ -74,9 +74,17 @@ void HeroFragmentsEnsure();
 int HeroFragmentCount(int hero);
 int HeroFragmentRequired(int hero);
 int HeroFragmentRewardTarget();
+int HeroGrowthLevel(int hero);
+int HeroGrowthAvailableFragments(int hero);
+int HeroFragmentDailyAmount(int hero);
+int HeroFragmentRegionAmount(int hero);
+bool CanUpgradeHero(int hero);
+bool UpgradeHeroFragments(int hero);
+bool SetHeroFragmentTrainingTarget(int hero);
 bool GrantHeroFragments(int hero,int count,bool persist=true);
-int GrantRegionClearHeroFragments(); // Caller checkpoints reward and receipt together.
+int GrantRegionClearHeroFragments(int* captainFragments=nullptr); // Caller checkpoints reward and receipt together.
 bool HeroFragmentsNativeReview();
+bool HeroFragmentGrowthNativeReview();
 int GetItemName(int, int, int);
 int GetItemIcon(int, int, int);
 int GetItemIronPrice(ITEM *);
