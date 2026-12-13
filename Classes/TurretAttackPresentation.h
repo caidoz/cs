@@ -38,6 +38,18 @@ struct Sequence {
     }
 };
 struct Point {float x,y;};
+// Normalized crops of the exposed loaded round, from the mounted turret itself.
+// Keep the nose, casing and palette identical instead of substituting a crew rocket.
+struct MissileArt {float x,y,w,h,tilt;};
+inline MissileArt missileArt(int castle) {
+    switch(castle) {
+    case 6:return {.66f,0.f,.31f,.205f,-22.f};
+    case 8:return {.67f,.02f,.30f,.16f,-12.f};
+    case 10:return {.76f,.01f,.23f,.145f,0.f};
+    case 17:return {.36f,.51f,.12f,.105f,0.f};
+    default:return {.20f,.56f,.065f,.07f,0.f};
+    }
+}
 inline Point position(Kind type,float t,Point from,Point to,int index,float scale) {
     t=std::max(0.f,std::min(1.f,t));
     if(type==Missiles) {
@@ -52,5 +64,30 @@ inline Point position(Kind type,float t,Point from,Point to,int index,float scal
     // Only the catapult lobs its load; conventional cannons fire straight.
     const float rise=type==Stone?130.f:type==Mortar?85.f:0.f;
     return {from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t+rise*scale*4*t*(1-t)};
+}
+inline Point position(int castle,Kind type,float t,Point from,Point to,int index,float scale) {
+    if(type==Mortar){
+        t=std::max(0.f,std::min(1.f,t));
+        const float rise=castle==3?60.f:castle==4?100.f:145.f;
+        return {from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t+rise*scale*4*t*(1-t)};
+    }
+    if(type!=Missiles)return position(type,t,from,to,index,scale);
+    t=std::max(0.f,std::min(1.f,t));
+    if(t<=0)return from;if(t>=1)return to;
+    const float direction=to.x>=from.x?1.f:-1.f;
+    const float envelope=std::sin(t*3.14159265f);
+    if(castle==8) // Twin heavy rockets: immediate horizontal thrust.
+        return {from.x+(to.x-from.x)*t,from.y+(to.y-from.y)*t};
+    if(castle==10) { // Four guided rounds spiral apart, then gather at the target.
+        const float phase=t*6.2831853f+index*1.5707963f;
+        const float orbit=envelope*(1-t)*scale;
+        return {from.x+(to.x-from.x)*t+std::sin(phase)*32*orbit*direction,
+                from.y+(to.y-from.y)*t+105*scale*envelope+std::cos(phase)*44*orbit};
+    }
+    if(castle>=17) { // Crystal darts: a low, tight weaving salvo below the main gun.
+        return {from.x+(to.x-from.x)*t,
+                from.y+(to.y-from.y)*t+std::sin(t*12.5663706f+index*2.094395f)*18*scale*envelope};
+    }
+    return position(type,t,from,to,index,scale);
 }
 }

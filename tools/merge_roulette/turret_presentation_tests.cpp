@@ -62,5 +62,22 @@ int main() {
         assert(std::abs(midpoint.x+mirrored.x-640)<.001f);
         assert(std::abs(midpoint.y-mirrored.y)<.001f);
     }
-    std::cout << "PASS turret types, sequential burst release, flight endpoints, and one damage event after final arrival\n";
+    for(int c:{6,8,10,17,18})for(int i=0;i<burstCount(c);++i){
+        const auto art=missileArt(c);
+        assert(art.x>=0&&art.y>=0&&art.x+art.w<=1&&art.y+art.h<=1);
+        for(int tick=0;tick<=100;++tick){
+            float t=tick/100.f;
+            auto p=position(c,Missiles,t,from,to,i,1);
+            auto q=position(c,Missiles,t,{590,100},{140,110},i,1);
+            assert(std::isfinite(p.x)&&std::isfinite(p.y));
+            assert(std::abs(p.x+q.x-640)<.001f&&std::abs(p.y-q.y)<.001f);
+            if(!tick)assert(p.x==from.x&&p.y==from.y);
+            if(tick==100)assert(p.x==to.x&&p.y==to.y);
+            if(c==8)assert(std::abs(p.y-(100+10*t))<.001f);
+        }
+    }
+    assert(position(10,Missiles,.3f,from,to,0,1).y!=position(10,Missiles,.3f,from,to,1,1).y);
+    assert(position(3,Mortar,.5f,from,to,0,1).y<position(4,Mortar,.5f,from,to,0,1).y);
+    assert(position(4,Mortar,.5f,from,to,0,1).y<position(5,Mortar,.5f,from,to,0,1).y);
+    std::cout << "PASS turret types, stage-specific mirrored missile paths, mounted-round crops, and one damage event after final arrival\n";
 }

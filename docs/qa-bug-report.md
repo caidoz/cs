@@ -2911,3 +2911,10 @@ proj.win32/Debug.win32/cs.exe 재빌드 완료: reports/merge-growth-max-build.l
 - Updated unlock guidance, journey, growth package copy and battle participation levels. Preview caches an isolated native quote and restores actor/economic state; preview and committed stats match for the captain and inspected Gunner.
 - Native 640x850 and 640x1408 runs passed real Core input, all five UI states, exact spending and cold restart after NetSuspend. Fixed dialog height retained; physical phone/inset certification remains separate.
 - Evidence: docs/qa-hero-growth-ui-20261213.json and docs/qa/hero-growth-before-850.png.
+
+### FX-TURRET-20261213 - mounted missile identity and distinct flight
+
+- Fixed all missile tiers sharing one unrelated rocket. Projectiles now use the exposed round from the actual mounted turret texture.
+- Added rising triple salvos, direct twin rockets, circling/converging four-round salvos and low weaving crystal darts. Mortar tiers also have distinct arcs and shell sizes; heavy cannons use the existing decorated heavy shell.
+- Native isolated local-account QA passed all 19 tiers at 640x850 and 640x1408 (152 captures), then the final mortar/heavy-shell revision passed tiers 4-12 at both sizes (72 captures). Actual impact timing and one committed damage event remain unchanged. Unit checks also cover mirrored paths and crop bounds.
+- Evidence: docs/qa-turret-identity-20261213.md; output/turret-identity-review and output/turret-identity-final-review. Desktop checks are separate from physical-device certification.

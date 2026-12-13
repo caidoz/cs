@@ -2262,10 +2262,10 @@ void drawTurretAttack(const Layout& l,int targetX,int targetY){
   const float t=elapsed/(float)turretFire.flight;
   // A detached projectile keeps its release origin while the cup/barrel returns.
   const auto start=launchPort;
-  const auto point=TurretAttack::position(pathType,t,start,to,i,scale);
-  const auto next=TurretAttack::position(pathType,std::min(1.f,t+.02f),start,to,i,scale);
+  const auto point=TurretAttack::position(turretFire.castle,pathType,t,start,to,i,scale);
+  const auto next=TurretAttack::position(turretFire.castle,pathType,std::min(1.f,t+.02f),start,to,i,scale);
   const float angle=-std::atan2(next.y-point.y,next.x-point.x)*57.2957795f;
-  if(shotType!=TurretAttack::Rapid||i%3==0)drawTurretUpgradeSparks(point,TurretAttack::position(pathType,std::max(0.f,t-.04f),start,to,i,scale),i,scale);
+  if(shotType!=TurretAttack::Rapid||i%3==0)drawTurretUpgradeSparks(point,TurretAttack::position(turretFire.castle,pathType,std::max(0.f,t-.04f),start,to,i,scale),i,scale);
   if(shotType==TurretAttack::Bolt){
    const float dx=next.x-point.x,dy=next.y-point.y,length=std::max(.001f,std::sqrt(dx*dx+dy*dy)),ux=dx/length,uy=dy/length;
    auto stroke=[&](float x1,float y1,float x2,float y2,int color){
@@ -2276,19 +2276,23 @@ void drawTurretAttack(const Layout& l,int targetX,int targetY){
    for(int side=-1;side<=1;side+=2)stroke(point.x,point.y,point.x-ux*12*scale-uy*side*6*scale,point.y-uy*12*scale+ux*side*6*scale,0xE4D7B7);
   }else if(shotType==TurretAttack::Missiles){
    for(int trail=3;trail>=1;--trail){
-    const auto p=TurretAttack::position(pathType,std::max(0.f,t-trail*.025f),start,to,i,scale);
+    const auto p=TurretAttack::position(turretFire.castle,pathType,std::max(0.f,t-trail*.025f),start,to,i,scale);
     const int size=std::max(1,(int)((5-trail)*scale));
     mergeRect((int)p.x-size,(int)p.y+size,size*2,size*2,trail==1?0xFFF2B0:0xF78C35);
    }
    {
-    const int missile=TURRET_TRIPLE_MISSILE_IMG;
+    const int missile=PORTRAIT_TURRET_FIRST_IMG+turretFire.castle;
     if(!sprite[missile])LoadImg(missile);
     if(sprite[missile]){
      const auto dim=sprite[missile]->getTexture()->getContentSizeInPixels();
-     sprite[missile]->getTexture()->setAntiAliasTexParameters();
-     const int width=(int)(42*scale),height=(int)(width*dim.height/dim.width);
-     turretPart(missile,0,0,(int)dim.width,(int)dim.height,
-      {(int)point.x-width/2,(int)point.y+height/2,width,height},angle);
+     sprite[missile]->getTexture()->setAliasTexParameters();
+     const auto art=TurretAttack::missileArt(turretFire.castle);
+     const int sx=(int)(art.x*dim.width),sy=(int)(art.y*dim.height);
+     const int sw=std::max(1,(int)(art.w*dim.width)),sh=std::max(1,(int)(art.h*dim.height));
+     const int width=(int)((turretFire.castle==8?54:turretFire.castle>=17?32:42)*scale);
+     const int height=std::max(1,width*sh/sw);
+     turretPart(missile,sx,sy,sw,sh,
+      {(int)point.x-width/2,(int)point.y+height/2,width,height},angle-art.tilt);
     }
    }
   }else if(shotType==TurretAttack::Stone){
@@ -2307,20 +2311,20 @@ void drawTurretAttack(const Layout& l,int targetX,int targetY){
      elapsed*10.f*(to.x>=from.x?1.f:-1.f),.5f,.5f,false,0xC9B59C);
    }
   }else{
-   const int img=shotType==TurretAttack::Magnetic?TURRET_MAGNETIC_ORB_IMG:turretFire.castle==14?TURRET_CRYSTAL_ORB_IMG:turretFire.castle==4?TURRET_HEAVY_SHELL_IMG:TURRET_IRONBALL_IMG;
+   const int img=shotType==TurretAttack::Magnetic?TURRET_MAGNETIC_ORB_IMG:turretFire.castle==14?TURRET_CRYSTAL_ORB_IMG:(turretFire.castle==4||turretFire.castle==5||turretFire.castle==7||turretFire.castle==11)?TURRET_HEAVY_SHELL_IMG:TURRET_IRONBALL_IMG;
    if(!sprite[img])LoadImg(img);
    if(sprite[img]){
     const auto dim=sprite[img]->getTexture()->getContentSizeInPixels();
     sprite[img]->getTexture()->setAntiAliasTexParameters();
     const bool rapid=shotType==TurretAttack::Rapid;
-    const int baseDiameter=std::max(1,(int)((shotType==TurretAttack::Magnetic?108.f:rapid?13.f:turretFire.castle==4?46.f:38.f)*scale));
+    const int baseDiameter=std::max(1,(int)((shotType==TurretAttack::Magnetic?108.f:rapid?13.f:turretFire.castle==3?28.f:turretFire.castle==4?46.f:turretFire.castle==5?62.f:turretFire.castle==11?70.f:38.f)*scale));
     const int diameter=shotType==TurretAttack::Shell?std::max(baseDiameter,(int)(castleCannonBox(l).w*.34f)):baseDiameter;
     const int bulletHeight=std::max(2,(int)(4*scale));
     const float spinDirection=to.x>=from.x?1.f:-1.f;
     const float spin=elapsed*(shotType==TurretAttack::Magnetic?7.f:18.f)*spinDirection;
     const int alpha=m_lgrpAlpha;
     for(int trail=rapid?0:3;trail>=1;--trail){
-     const auto p=TurretAttack::position(shotType,std::max(0.f,t-trail*.035f),start,to,i,scale);
+     const auto p=TurretAttack::position(turretFire.castle,shotType,std::max(0.f,t-trail*.035f),start,to,i,scale);
      const int size=(int)(diameter*(.72f-trail*.09f));
      SetAlpha(alpha*(4-trail)/12);
      turretPart(img,0,0,(int)dim.width,(int)dim.height,{(int)p.x-size/2,(int)p.y+size/2,size,size},spin-trail*18.f*spinDirection);
@@ -4170,8 +4174,8 @@ void reviewStep(const Layout& l) {
         }else if(phase==2&&age>=turretFire.release+(turretFire.type==TurretAttack::Laser?5:turretFire.flight/2)){
             const bool resources=turretFire.type==TurretAttack::Stone?sprite[PORTRAIT_TURRET_FIRST_IMG]!=nullptr:
                 turretFire.type==TurretAttack::Bolt||turretFire.type==TurretAttack::Laser?true:
-                turretFire.type==TurretAttack::Missiles||turretFire.type==TurretAttack::Composite?sprite[TURRET_TRIPLE_MISSILE_IMG]!=nullptr:
-                sprite[turretFire.type==TurretAttack::Magnetic?TURRET_MAGNETIC_ORB_IMG:castle==4?TURRET_HEAVY_SHELL_IMG:TURRET_IRONBALL_IMG]!=nullptr;
+                turretFire.type==TurretAttack::Missiles||turretFire.type==TurretAttack::Composite?sprite[PORTRAIT_TURRET_FIRST_IMG+castle]!=nullptr:
+                sprite[turretFire.type==TurretAttack::Magnetic?TURRET_MAGNETIC_ORB_IMG:(castle==4||castle==5||castle==7||castle==11)?TURRET_HEAVY_SHELL_IMG:TURRET_IRONBALL_IMG]!=nullptr;
             const auto dimensions=sprite[PORTRAIT_TURRET_FIRST_IMG+castle]->getTexture()->getContentSizeInPixels();
             const bool size=(castle==0?StarterCastleRig::W:(int)dimensions.width)==CastleTurrets::Of(castle).width;
             const bool valid=size&&resources&&action.bulletIcon<0&&action.emitterReady&&turretFire.count==TurretAttack::burstCount(castle);
