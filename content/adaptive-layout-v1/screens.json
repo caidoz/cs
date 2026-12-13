@@ -1,0 +1,749 @@
+{
+  "pages": [
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "title",
+      "title": "타이틀",
+      "native": "lobby",
+      "kind": "title"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "login",
+      "title": "로그인",
+      "native": "lobby",
+      "kind": "login"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "nickname",
+      "title": "성주 이름",
+      "native": "lobby",
+      "kind": "nickname"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "prologue",
+      "title": "프롤로그",
+      "native": "lobby",
+      "kind": "prologue"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "tutorial",
+      "title": "튜토리얼",
+      "native": "battle",
+      "kind": "tutorial"
+    },
+    {
+      "group": "home",
+      "groupLabel": "로비",
+      "id": "lobby",
+      "title": "로비",
+      "native": "lobby",
+      "kind": "lobby"
+    },
+    {
+      "group": "home",
+      "groupLabel": "로비",
+      "id": "news",
+      "title": "시작 이벤트",
+      "native": "lobby",
+      "kind": "news"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "prepare",
+      "title": "전투 준비",
+      "native": "battle",
+      "kind": "prepare"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "battle",
+      "title": "일반 전투",
+      "native": "battle",
+      "kind": "battle"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "victory",
+      "title": "전투 승리",
+      "native": "battle",
+      "kind": "victory"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "reward",
+      "title": "상자 보상",
+      "native": "lobby",
+      "kind": "reward"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "expedition",
+      "title": "보급 기습",
+      "native": "lobby",
+      "kind": "expedition"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "pause",
+      "title": "일시정지",
+      "native": "battle",
+      "kind": "pause"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "equipment",
+      "title": "장비 보관함",
+      "native": "equipment",
+      "kind": "equipment"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "gear-detail",
+      "title": "장비 상세",
+      "native": "equipment",
+      "kind": "gear-detail"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "merge",
+      "title": "일괄 합성",
+      "native": "equipment",
+      "kind": "merge"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "enhance",
+      "title": "장비 강화",
+      "native": "equipment",
+      "kind": "enhance"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "salvage",
+      "title": "장비 분해",
+      "native": "equipment",
+      "kind": "salvage"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "heroes",
+      "title": "히어로",
+      "native": "hero",
+      "kind": "heroes"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "hero-growth",
+      "title": "히어로 조각 강화",
+      "native": "hero",
+      "kind": "hero-growth"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "hero-unlock",
+      "title": "새 히어로",
+      "native": "hero",
+      "kind": "hero-unlock"
+    },
+    {
+      "group": "crew",
+      "groupLabel": "동료",
+      "id": "companions",
+      "title": "동료 보관함",
+      "native": "crew",
+      "kind": "companions"
+    },
+    {
+      "group": "crew",
+      "groupLabel": "동료",
+      "id": "crew-detail",
+      "title": "동료 상세·성장",
+      "native": "crew",
+      "kind": "crew-detail"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "castle",
+      "title": "성 관리",
+      "native": "castle",
+      "kind": "castle"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "rooms",
+      "title": "시설 목록",
+      "native": "castle",
+      "kind": "rooms"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "room",
+      "title": "방 업그레이드",
+      "native": "room",
+      "kind": "room"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "construction",
+      "title": "건설 진행",
+      "native": "castle",
+      "kind": "construction"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "expansion",
+      "title": "성 증축",
+      "native": "castle",
+      "kind": "expansion"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "celebration",
+      "title": "완공·줌 연출",
+      "native": "castle",
+      "kind": "celebration"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "repair",
+      "title": "파손·수리",
+      "native": "castle",
+      "kind": "repair"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "shop",
+      "title": "보물 상점",
+      "native": "shop",
+      "kind": "shop"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "packages",
+      "title": "패키지",
+      "native": "packages",
+      "kind": "packages"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "product",
+      "title": "상품 상세",
+      "native": "packages",
+      "kind": "product"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "grid",
+      "title": "전투 진형 확장",
+      "native": "packages",
+      "kind": "grid"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "attendance",
+      "title": "30일 출석",
+      "native": "attendance",
+      "kind": "attendance"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "pass",
+      "title": "시즌 패스",
+      "native": "shop",
+      "kind": "pass"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "journey",
+      "title": "성장 여정",
+      "native": "lobby",
+      "kind": "journey"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "challenge",
+      "title": "도전 모드",
+      "native": "battle",
+      "kind": "challenge"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "siege-home",
+      "title": "공성전 메뉴",
+      "native": "siege",
+      "kind": "siege-home"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "match",
+      "title": "상대 추첨",
+      "native": "siege",
+      "kind": "match"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "defense",
+      "title": "방어 진형",
+      "native": "siege",
+      "kind": "defense"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "siege",
+      "title": "공성전 전투",
+      "native": "siege",
+      "kind": "siege"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "siege-result",
+      "title": "공성전 결과",
+      "native": "siege",
+      "kind": "siege-result"
+    },
+    {
+      "group": "raid",
+      "groupLabel": "보스 레이드",
+      "id": "raid-home",
+      "title": "레이드 준비",
+      "native": "raid",
+      "kind": "raid-home"
+    },
+    {
+      "group": "raid",
+      "groupLabel": "보스 레이드",
+      "id": "raid",
+      "title": "보스 레이드 전투",
+      "native": "raid",
+      "kind": "raid"
+    },
+    {
+      "group": "raid",
+      "groupLabel": "보스 레이드",
+      "id": "raid-result",
+      "title": "레이드 결과",
+      "native": "raid",
+      "kind": "raid-result"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "friends",
+      "title": "친구·검색",
+      "native": "lobby",
+      "kind": "friends"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "guild",
+      "title": "길드·도움",
+      "native": "lobby",
+      "kind": "guild"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "ranking",
+      "title": "랭킹",
+      "native": "lobby",
+      "kind": "ranking"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "mail",
+      "title": "우편함",
+      "native": "mail",
+      "kind": "mail"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "mail-detail",
+      "title": "우편 상세",
+      "native": "mail",
+      "kind": "mail-detail"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "settings",
+      "title": "설정",
+      "native": "lobby",
+      "kind": "settings"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "language",
+      "title": "언어 선택",
+      "native": "lobby",
+      "kind": "language"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "network",
+      "title": "공용 네트워크 오류",
+      "native": "lobby",
+      "kind": "network"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "maintenance",
+      "title": "서버 점검",
+      "native": "maintenance",
+      "kind": "maintenance"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "delete",
+      "title": "계정 삭제 확인",
+      "native": "lobby",
+      "kind": "delete"
+    }
+  ],
+  "assets": {
+    "night": "assets/night.webp",
+    "rail": "assets/rail.webp",
+    "castle": "assets/castle.webp",
+    "interior": "assets/interior.webp",
+    "hero": "assets/hero.webp",
+    "crew1": "assets/crew1.webp",
+    "crew2": "assets/crew2.webp",
+    "crew3": "assets/crew3.webp",
+    "enemy": "assets/enemy.webp",
+    "boss": "assets/boss.webp",
+    "heart": "assets/heart.webp",
+    "roulette": "assets/roulette.webp",
+    "fire": "assets/fire.webp",
+    "armory": "assets/armory.webp",
+    "crew-room": "assets/crew-room.webp",
+    "shop-room": "assets/shop-room.webp",
+    "gold": "assets/gold.webp",
+    "energy": "assets/energy.webp",
+    "gem": "assets/gem.webp",
+    "card-bg": "assets/card-bg.webp",
+    "chest0": "assets/chest0.webp",
+    "chest1": "assets/chest1.webp",
+    "chest2": "assets/chest2.webp",
+    "gear0": "assets/gear0.webp",
+    "gear1": "assets/gear1.webp",
+    "gear2": "assets/gear2.webp",
+    "gear3": "assets/gear3.webp",
+    "gear4": "assets/gear4.webp",
+    "gear5": "assets/gear5.webp",
+    "gear6": "assets/gear6.webp",
+    "gear7": "assets/gear7.webp",
+    "gear8": "assets/gear8.webp",
+    "gear9": "assets/gear9.webp",
+    "nav0": "assets/nav0.webp",
+    "nav1": "assets/nav1.webp",
+    "nav2": "assets/nav2.webp",
+    "nav3": "assets/nav3.webp",
+    "nav4": "assets/nav4.webp",
+    "banner-starter": "assets/banner-starter.webp",
+    "banner-gunner": "assets/banner-gunner.webp",
+    "banner-hunter": "assets/banner-hunter.webp",
+    "pack-starter": "assets/pack-starter.webp",
+    "diamond": "assets/diamond.webp",
+    "grid": "assets/grid.webp",
+    "native-lobby": "assets/native-lobby.webp",
+    "native-battle": "assets/native-battle.webp",
+    "native-siege": "assets/native-siege.webp",
+    "native-raid": "assets/native-raid.webp",
+    "native-equipment": "assets/native-equipment.webp",
+    "native-gear-detail": "assets/native-gear-detail.webp",
+    "native-crew": "assets/native-crew.webp",
+    "native-castle": "assets/native-castle.webp",
+    "native-room": "assets/native-room.webp",
+    "native-hero": "assets/native-hero.webp",
+    "native-shop": "assets/native-shop.webp",
+    "native-packages": "assets/native-packages.webp",
+    "native-attendance": "assets/native-attendance.webp",
+    "native-mail": "assets/native-mail.webp",
+    "native-maintenance": "assets/native-maintenance.webp"
+  },
+  "products": [
+    {
+      "product_id": "coin_01",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "다이아 110",
+      "title_en": "110 Diamonds",
+      "description_ko": "다이아 110개 즉시 지급",
+      "description_en": "110 Diamonds delivered immediately",
+      "price_krw": "1100",
+      "price_usd_anchor": "0.99",
+      "server_grant": "coin 110",
+      "note": "개당 10.00원; 수량 보너스 포함 총량"
+    },
+    {
+      "product_id": "coin_02",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "다이아 240",
+      "title_en": "240 Diamonds",
+      "description_ko": "다이아 240개 즉시 지급",
+      "description_en": "240 Diamonds delivered immediately",
+      "price_krw": "2200",
+      "price_usd_anchor": "1.99",
+      "server_grant": "coin 240",
+      "note": "개당 9.17원; 수량 보너스 포함 총량"
+    },
+    {
+      "product_id": "coin_03",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "다이아 750",
+      "title_en": "750 Diamonds",
+      "description_ko": "다이아 750개 즉시 지급",
+      "description_en": "750 Diamonds delivered immediately",
+      "price_krw": "5500",
+      "price_usd_anchor": "4.99",
+      "server_grant": "coin 750",
+      "note": "개당 7.33원; 수량 보너스 포함 총량"
+    },
+    {
+      "product_id": "coin_04",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "다이아 3,500",
+      "title_en": "3,500 Diamonds",
+      "description_ko": "다이아 3,500개 즉시 지급",
+      "description_en": "3,500 Diamonds delivered immediately",
+      "price_krw": "22000",
+      "price_usd_anchor": "19.99",
+      "server_grant": "coin 3500",
+      "note": "개당 6.29원; 수량 보너스 포함 총량"
+    },
+    {
+      "product_id": "coin_05",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "다이아 10,000",
+      "title_en": "10,000 Diamonds",
+      "description_ko": "다이아 10,000개 즉시 지급",
+      "description_en": "10,000 Diamonds delivered immediately",
+      "price_krw": "55000",
+      "price_usd_anchor": "49.99",
+      "server_grant": "coin 10000",
+      "note": "개당 5.50원; 수량 보너스 포함 총량"
+    },
+    {
+      "product_id": "coin_06",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "다이아 25,000",
+      "title_en": "25,000 Diamonds",
+      "description_ko": "다이아 25,000개 즉시 지급",
+      "description_en": "25,000 Diamonds delivered immediately",
+      "price_krw": "110000",
+      "price_usd_anchor": "99.99",
+      "server_grant": "coin 25000",
+      "note": "개당 4.40원; 수량 보너스 포함 총량"
+    },
+    {
+      "product_id": "starter",
+      "type": "non-consumable",
+      "status": "active",
+      "title_ko": "초심자 패키지",
+      "title_en": "Starter Pack",
+      "description_ko": "다이아 2,000개와 에너지 300개 즉시 지급. 계정당 1회.",
+      "description_en": "2,000 Diamonds and 300 Energy delivered immediately. Once per account.",
+      "price_krw": "1100",
+      "price_usd_anchor": "0.99",
+      "server_grant": "coin 2000 + heart 300",
+      "note": "계정당 1회 입문 혜택 유지; 실제 지급량 변경 없음"
+    },
+    {
+      "product_id": "pass_adventure",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "모험 돌파 패스",
+      "title_en": "Adventure Pass",
+      "description_ko": "공통 30일 시즌. 일반 전투 300승 시 유료 20단계 총보상: 다이아 12,000·골드 420,000·에너지 400·상자 8·재료 180. 무료 보상 별도. 시즌 내 직접 수령하며 종료 시 미달성·미수령 보상은 소멸합니다. 구매일부터 30일이 아닙니다.",
+      "description_en": "Fixed 30-day season. 300 normal wins unlock 20 paid tiers: 12,000 Diamonds, 420,000 Gold, 400 Energy, 8 chests, 180 materials. Claim before season ends. Not 30 days from purchase.",
+      "price_krw": "9900",
+      "price_usd_anchor": "8.99",
+      "server_grant": "adventure 1",
+      "note": "시즌 내 미수령 보상만 상향; 기수령 보상 소급·재지급 없음. 종료 시각은 게임 내 표시. 다음 시즌 재구매."
+    },
+    {
+      "product_id": "pass_collection",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "동료 수집 패스",
+      "title_en": "Companion Collection Pass",
+      "description_ko": "공통 30일 시즌. 동료 카드 600장 획득 시 유료 20단계 총보상: 다이아 18,000·골드 630,000·에너지 600·상자 8·재료 240. 무료 보상 별도. 시즌 내 직접 수령하며 종료 시 미달성·미수령 보상은 소멸합니다. 구매일부터 30일이 아닙니다.",
+      "description_en": "Fixed 30-day season. 600 companion cards unlock 20 paid tiers: 18,000 Diamonds, 630,000 Gold, 600 Energy, 8 chests, 240 materials. Claim before season ends. Not 30 days from purchase.",
+      "price_krw": "14900",
+      "price_usd_anchor": "12.99",
+      "server_grant": "collection 1",
+      "note": "시즌 내 미수령 보상만 상향; 기수령 보상 소급·재지급 없음. 종료 시각은 게임 내 표시. 다음 시즌 재구매."
+    },
+    {
+      "product_id": "pass_boss",
+      "type": "consumable",
+      "status": "active",
+      "title_ko": "보스 토벌 패스",
+      "title_en": "Boss Hunt Pass",
+      "description_ko": "공통 30일 시즌. 보스 20회 격퇴 시 유료 20단계 총보상: 다이아 24,000·골드 840,000·에너지 800·상자 8·재료 300. 무료 보상 별도. 시즌 내 직접 수령하며 종료 시 미달성·미수령 보상은 소멸합니다. 구매일부터 30일이 아닙니다.",
+      "description_en": "Fixed 30-day season. 20 boss wins unlock 20 paid tiers: 24,000 Diamonds, 840,000 Gold, 800 Energy, 8 chests, 300 materials. Claim before season ends. Not 30 days from purchase.",
+      "price_krw": "19900",
+      "price_usd_anchor": "17.99",
+      "server_grant": "boss 1",
+      "note": "시즌 내 미수령 보상만 상향; 기수령 보상 소급·재지급 없음. 종료 시각은 게임 내 표시. 다음 시즌 재구매."
+    },
+    {
+      "product_id": "growth_robin",
+      "type": "non-consumable",
+      "status": "active",
+      "title_ko": "검사 성장 패키지",
+      "title_en": "Swordsman Growth Pack",
+      "description_ko": "획득한 해당 히어로의 레벨 1/10/20/30 달성 시 총 다이아 6,000개·골드 120,000·에너지 240. 계정당 1회. 히어로 및 조각 미포함.",
+      "description_en": "At acquired hero levels 1/10/20/30: 6,000 Diamonds, 120,000 Gold and 240 Energy total. Once per account; hero and fragments not included.",
+      "price_krw": "14900",
+      "price_usd_anchor": "12.99",
+      "server_grant": "robin 1",
+      "note": "단계별 다이아 600/1200/1800/2400; 기존 수령 기록 유지; 미수령 단계만 상향"
+    },
+    {
+      "product_id": "growth_diana",
+      "type": "non-consumable",
+      "status": "active",
+      "title_ko": "거너 성장 패키지",
+      "title_en": "Gunner Growth Pack",
+      "description_ko": "획득한 해당 히어로의 레벨 1/10/20/30 달성 시 총 다이아 6,000개·골드 120,000·에너지 240. 계정당 1회. 히어로 및 조각 미포함.",
+      "description_en": "At acquired hero levels 1/10/20/30: 6,000 Diamonds, 120,000 Gold and 240 Energy total. Once per account; hero and fragments not included.",
+      "price_krw": "14900",
+      "price_usd_anchor": "12.99",
+      "server_grant": "diana 1",
+      "note": "단계별 다이아 600/1200/1800/2400; 기존 수령 기록 유지; 미수령 단계만 상향"
+    },
+    {
+      "product_id": "growth_maxx",
+      "type": "non-consumable",
+      "status": "active",
+      "title_ko": "부메랑헌터 성장 패키지",
+      "title_en": "Boomerang Hunter Growth Pack",
+      "description_ko": "획득한 해당 히어로의 레벨 1/10/20/30 달성 시 총 다이아 6,000개·골드 120,000·에너지 240. 계정당 1회. 히어로 및 조각 미포함.",
+      "description_en": "At acquired hero levels 1/10/20/30: 6,000 Diamonds, 120,000 Gold and 240 Energy total. Once per account; hero and fragments not included.",
+      "price_krw": "14900",
+      "price_usd_anchor": "12.99",
+      "server_grant": "maxx 1",
+      "note": "단계별 다이아 600/1200/1800/2400; 기존 수령 기록 유지; 미수령 단계만 상향"
+    },
+    {
+      "product_id": "grid_32",
+      "type": "non-consumable",
+      "status": "active",
+      "title_ko": "전투 진형 확장 · 32칸",
+      "title_en": "Battle Grid Expansion · 32 Slots",
+      "description_ko": "전투 진형을 28칸에서 32칸으로 영구 확장합니다(4칸 추가). 앞선 20·24·28칸 확장 완료 후 구매할 수 있습니다.",
+      "description_en": "Permanently expands the battle grid from 28 to 32 slots (+4). Requires the 20-, 24- and 28-slot expansions first.",
+      "price_krw": "19900",
+      "price_usd_anchor": "17.99",
+      "server_grant": "grid32 1",
+      "note": "현금 전용"
+    },
+    {
+      "product_id": "coin_07",
+      "type": "consumable",
+      "status": "hold",
+      "title_ko": "다이아 1,200",
+      "title_en": "1,200 Diamonds",
+      "description_ko": "다이아 1,200개",
+      "description_en": "1,200 Diamonds",
+      "price_krw": "11000",
+      "price_usd_anchor": "9.99",
+      "server_grant": "coin 1200 (제안)",
+      "note": "보류: 상점 UI·상품 그림이 6단 고정이라 7번째 단 작업 후 등록"
+    },
+    {
+      "product_id": "pass_heart_30",
+      "type": "consumable",
+      "status": "excluded",
+      "title_ko": "하트 패스 30일",
+      "title_en": "Heart Pass (30 days)",
+      "description_ko": "30일 동안 하트 상한 +50, 회복 2배",
+      "description_en": "30 days: +50 max hearts and 2x heart regeneration",
+      "price_krw": "3300",
+      "price_usd_anchor": "2.99",
+      "server_grant": "pass_heart 30",
+      "note": "제외: 신규 판매 차단된 에너지 월정액. 에너지 충전은 현금 상품 없이 다이아 교환(ShopEnergy)으로 제공하므로 스토어 등록 불필요"
+    },
+    {
+      "product_id": "pass_growth_30",
+      "type": "consumable",
+      "status": "excluded",
+      "title_ko": "성장 패스 30일",
+      "title_en": "Growth Pass (30 days)",
+      "description_ko": "30일 동안 전투 골드 +20%",
+      "description_en": "30 days: +20% battle gold",
+      "price_krw": "5500",
+      "price_usd_anchor": "4.99",
+      "server_grant": "pass_growth 30",
+      "note": "제외: 코드(IapCanPurchase)에서 신규 판매 차단된 성장 월정액. 등록하지 않음"
+    },
+    {
+      "product_id": "inven_20",
+      "type": "non-consumable",
+      "status": "excluded",
+      "title_ko": "가방 +20칸",
+      "title_en": "Bag +20 Slots",
+      "description_ko": "가방을 20칸 영구 확장",
+      "description_en": "Permanently adds 20 bag slots",
+      "price_krw": "3300",
+      "price_usd_anchor": "2.99",
+      "server_grant": "inven 20",
+      "note": "제외: 코드(IapCanPurchase)에서 신규 판매 차단. 등록하지 않음"
+    }
+  ]
+}

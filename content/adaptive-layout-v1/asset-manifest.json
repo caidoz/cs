@@ -1,0 +1,495 @@
+[
+  {
+    "key": "night",
+    "source": "Resources/res/portrait-night.png",
+    "crop": null,
+    "file": "assets/night.webp",
+    "sha256": "b9494c6c3361209065ab1dc6f4ace222d10c4e15e2a9417a08bff0e9718befa8"
+  },
+  {
+    "key": "rail",
+    "source": "Resources/res/portrait-rail-stone.png",
+    "crop": null,
+    "file": "assets/rail.webp",
+    "sha256": "3b30ac3e857147f6f07a4184dc25d566bdb842c8dad7cabbff2fdb1d5222cea9"
+  },
+  {
+    "key": "castle",
+    "source": "content/store/ko-KR/pixel-launch-v1/inputs/lion-castle-assembly.png",
+    "crop": null,
+    "file": "assets/castle.webp",
+    "sha256": "e8db37e43868095ffd13f333c6bf0d2b68afa8d2e9f9360dcbb85d40df23f2d6"
+  },
+  {
+    "key": "interior",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/castle-interior.png",
+    "crop": null,
+    "file": "assets/interior.webp",
+    "sha256": "8334dab4c7e9a2c64d0bded8ca80aeb186199eeb5fcfa1e10456228d4023d28c"
+  },
+  {
+    "key": "hero",
+    "source": "content/store/ko-KR/pixel-launch-v1/inputs/hero.png",
+    "crop": null,
+    "file": "assets/hero.webp",
+    "sha256": "2ed2c51acaa44ba14725df13733701eda2c58094e98b4280e55b06759d7b7684"
+  },
+  {
+    "key": "crew1",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/c65.png",
+    "crop": null,
+    "file": "assets/crew1.webp",
+    "sha256": "25f15452cef4ee5f3124701dcb91adb94214e2d0596c06e4b2fb03f25b2ee616"
+  },
+  {
+    "key": "crew2",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/c77.png",
+    "crop": null,
+    "file": "assets/crew2.webp",
+    "sha256": "35158c8656bfe87ec4ddd484ba812ed7ce3a2c8289d2d6994a0a7ac0d3c3828c"
+  },
+  {
+    "key": "crew3",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/c82.png",
+    "crop": null,
+    "file": "assets/crew3.webp",
+    "sha256": "21e2118b7abe0dc3e8bf43fd6db3bf3df72a54aa4d8e6173d99387c6d74605e6"
+  },
+  {
+    "key": "enemy",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/c3.png",
+    "crop": null,
+    "file": "assets/enemy.webp",
+    "sha256": "58b1891feffe058cac2199a8b2004605f6bdcf31ff5eed2aa8df372f5c632f53"
+  },
+  {
+    "key": "boss",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/c43.png",
+    "crop": null,
+    "file": "assets/boss.webp",
+    "sha256": "b9b51aabb4cabfd9934c03458ab6772f5468a30a76760e77e81cb37f7fc45a09"
+  },
+  {
+    "key": "heart",
+    "source": "content/store/ko-KR/service-launch-v2/crowd-inputs/c46.png",
+    "crop": null,
+    "file": "assets/heart.webp",
+    "sha256": "1aaa22e7962a06757ecec697946478023ee98c2b62964b3d27c665d4416b3f1c"
+  },
+  {
+    "key": "roulette",
+    "source": "Resources/res/portrait-ui-05.png",
+    "crop": null,
+    "file": "assets/roulette.webp",
+    "sha256": "a1f7a172dd6462e0a4e299ba61aa100e90b28cd4fbcb67e15a008fe061d13e27"
+  },
+  {
+    "key": "fire",
+    "source": "Resources/res/portrait-campfire.png",
+    "crop": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "file": "assets/fire.webp",
+    "sha256": "121b3df8be3f5fe831f325521c3faa3bc2c0c8f727d29928fbb2f153ba021cda"
+  },
+  {
+    "key": "armory",
+    "source": "Resources/res/menu_renewal-rooms-v1.png",
+    "crop": [
+      0,
+      0,
+      1024,
+      512
+    ],
+    "file": "assets/armory.webp",
+    "sha256": "0eba1eb1c943372f44b6f2796626515c6eedcacadeb6dcc747aaddfd8b2ab4fc"
+  },
+  {
+    "key": "crew-room",
+    "source": "Resources/res/menu_renewal-rooms-v1.png",
+    "crop": [
+      0,
+      512,
+      1024,
+      1024
+    ],
+    "file": "assets/crew-room.webp",
+    "sha256": "24b3ed79fbd11b4069bdc5efe08ed837c425fd53706d9f620322f8886e695090"
+  },
+  {
+    "key": "shop-room",
+    "source": "Resources/res/menu_renewal-rooms-v1.png",
+    "crop": [
+      0,
+      1024,
+      1024,
+      1536
+    ],
+    "file": "assets/shop-room.webp",
+    "sha256": "4dbf683eef409e3f7da154d989ebe264c14b1f1e5a8b45dc63df1fa08525d85d"
+  },
+  {
+    "key": "gold",
+    "source": "Resources/res/portrait-icons.png",
+    "crop": [
+      783,
+      437,
+      988,
+      646
+    ],
+    "file": "assets/gold.webp",
+    "sha256": "f40cf37803d0c46138248564d8b638321ee420e4ab5f8ddec04370943a8f167e"
+  },
+  {
+    "key": "energy",
+    "source": "Resources/res/portrait-icons.png",
+    "crop": [
+      1153,
+      106,
+      1333,
+      322
+    ],
+    "file": "assets/energy.webp",
+    "sha256": "c665964440df5a70012440a4a4d2beac819546d0a20645fb1089cccd5169cf3c"
+  },
+  {
+    "key": "gem",
+    "source": "output/equipment-stats/850/equipment-main.png",
+    "crop": [
+      305,
+      14,
+      345,
+      54
+    ],
+    "file": "assets/gem.webp",
+    "sha256": "b2bf4d819ac46863ecb1c72c7668247a9c3f670e35ec05dbe7783efffad0761e"
+  },
+  {
+    "key": "card-bg",
+    "source": "Resources/res/cardBg.png",
+    "crop": [
+      0,
+      0,
+      256,
+      332
+    ],
+    "file": "assets/card-bg.webp",
+    "sha256": "1130eaa30a73ac833edfafff10ad008e7da6cf10953df9f908ed9201047ccbc5"
+  },
+  {
+    "key": "chest0",
+    "source": "Resources/res/box0.png",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "file": "assets/chest0.webp",
+    "sha256": "bbea8fe2fa80f8998f0ebeb49412d3088918b00ab5377c472df37a36fdd063b0"
+  },
+  {
+    "key": "chest1",
+    "source": "Resources/res/box1.png",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "file": "assets/chest1.webp",
+    "sha256": "7a401492be62b1e04c6c1e9e4952262b3592fbed10432db087d0584f5bb2834d"
+  },
+  {
+    "key": "chest2",
+    "source": "Resources/res/box2.png",
+    "crop": [
+      0,
+      0,
+      512,
+      512
+    ],
+    "file": "assets/chest2.webp",
+    "sha256": "50c345dd15194f589bef9b6af8b292bc5f9108baecc6d92560893771baac80b5"
+  },
+  {
+    "key": "gear0",
+    "source": "Resources/res/grid_items-grid0.png",
+    "crop": null,
+    "file": "assets/gear0.webp",
+    "sha256": "78ab3c8dddb2873a1483e02f61d7e0843a0609ae2cc061aec383274e32583f65"
+  },
+  {
+    "key": "gear1",
+    "source": "Resources/res/grid_items-grid5.png",
+    "crop": null,
+    "file": "assets/gear1.webp",
+    "sha256": "fc6a35e001b0a5fcb04102fc80658206bd4ca7cd00e6c251fee9d29ac0328796"
+  },
+  {
+    "key": "gear2",
+    "source": "Resources/res/grid_items-grid11.png",
+    "crop": null,
+    "file": "assets/gear2.webp",
+    "sha256": "508455f7ab28e91b84dc27cca55a43aa2c9b5abae0de8adab85857ef9332db34"
+  },
+  {
+    "key": "gear3",
+    "source": "Resources/res/grid_items-grid20.png",
+    "crop": null,
+    "file": "assets/gear3.webp",
+    "sha256": "f55d059c3056941a00097212a7127b0952824bc7f5a3ade39b1f4ac33b5dae77"
+  },
+  {
+    "key": "gear4",
+    "source": "Resources/res/grid_items-grid40.png",
+    "crop": null,
+    "file": "assets/gear4.webp",
+    "sha256": "1d69ea5ea11c9b7e0f712096db1eec12fab1445779c6d3a1c23a25e975b632d9"
+  },
+  {
+    "key": "gear5",
+    "source": "Resources/res/grid_items-grid65.png",
+    "crop": null,
+    "file": "assets/gear5.webp",
+    "sha256": "cabd41a35aa320488a01fb5969256fd7a2fe6357be783cc2f78cbe09be0f1a24"
+  },
+  {
+    "key": "gear6",
+    "source": "Resources/res/grid_items-grid90.png",
+    "crop": null,
+    "file": "assets/gear6.webp",
+    "sha256": "e5fb7f3561b01efc9a3e9a4f4dfc6f6d3c2e15e4d857411d088f99dbb4f79155"
+  },
+  {
+    "key": "gear7",
+    "source": "Resources/res/grid_items-grid110.png",
+    "crop": null,
+    "file": "assets/gear7.webp",
+    "sha256": "4e1beb4cebb3d2ac9fe1c995b59030474861e781ba964796a9b45c49e7964806"
+  },
+  {
+    "key": "gear8",
+    "source": "Resources/res/grid_items-grid126.png",
+    "crop": null,
+    "file": "assets/gear8.webp",
+    "sha256": "b442f81b8aecd01b53e8459c944eec91561bbe3d16976e2192777a11dc19ea3d"
+  },
+  {
+    "key": "gear9",
+    "source": "Resources/res/grid_items-grid145.png",
+    "crop": null,
+    "file": "assets/gear9.webp",
+    "sha256": "86f57ef700644c5ce560225f2dc5ab3ae29dcf373d0a26cf07ef516207e8281a"
+  },
+  {
+    "key": "nav0",
+    "source": "Resources/res/bottomMenu.png",
+    "crop": [
+      272,
+      16,
+      368,
+      112
+    ],
+    "file": "assets/nav0.webp",
+    "sha256": "51b275711f1e078043384d0b9c697ff91f09c287ea20289d8ffb3a2237f986c2"
+  },
+  {
+    "key": "nav1",
+    "source": "Resources/res/bottomMenu.png",
+    "crop": [
+      16,
+      16,
+      112,
+      112
+    ],
+    "file": "assets/nav1.webp",
+    "sha256": "d4ae07f3aa03b782da59ea1f38ad568d1022160d573e48e81a6b6e4d2764dea7"
+  },
+  {
+    "key": "nav2",
+    "source": "Resources/res/bottomMenu.png",
+    "crop": [
+      656,
+      16,
+      752,
+      112
+    ],
+    "file": "assets/nav2.webp",
+    "sha256": "87b6235f9e90d55ec21e5fede72f4824a2e3de14b4ece236223bb36b5a73be71"
+  },
+  {
+    "key": "nav3",
+    "source": "Resources/res/bottomMenu.png",
+    "crop": [
+      144,
+      16,
+      240,
+      112
+    ],
+    "file": "assets/nav3.webp",
+    "sha256": "a26905e8a903bfa7fd0f16d76912b3d04c0e18610acaedc2f595d4f5a27216c7"
+  },
+  {
+    "key": "nav4",
+    "source": "Resources/res/bottomMenu.png",
+    "crop": [
+      400,
+      16,
+      496,
+      112
+    ],
+    "file": "assets/nav4.webp",
+    "sha256": "e9d33a389a06866185128d051bbc3208058bfa0bc42459e4c93cbdbf05a0175f"
+  },
+  {
+    "key": "banner-starter",
+    "source": "Resources/res/product-banner-starter.png",
+    "crop": null,
+    "file": "assets/banner-starter.webp",
+    "sha256": "a981f38d6446d64cb7486b8d2bc26afa41e12db7e17c756e09f7bc9fa70c28f8"
+  },
+  {
+    "key": "banner-gunner",
+    "source": "Resources/res/product-banner-diana.png",
+    "crop": null,
+    "file": "assets/banner-gunner.webp",
+    "sha256": "1965d6bda68a60391ffd520c56d74cef62c5a99b2f28259de1b114caf86a42e3"
+  },
+  {
+    "key": "banner-hunter",
+    "source": "Resources/res/product-banner-maxx.png",
+    "crop": null,
+    "file": "assets/banner-hunter.webp",
+    "sha256": "5a10423c3b3c30dea45474c78d60c7b4c22f69a293a6bb64a2e0c8210bfa9ba4"
+  },
+  {
+    "key": "pack-starter",
+    "source": "content/store/billing-icons-v1/google-play/starter.png",
+    "crop": null,
+    "file": "assets/pack-starter.webp",
+    "sha256": "a5345dc8695984ef5316b263fc90f8d2d233311c393d2caf9e5bbd915f27845b"
+  },
+  {
+    "key": "diamond",
+    "source": "content/store/billing-icons-v1/google-play/coin_03.png",
+    "crop": null,
+    "file": "assets/diamond.webp",
+    "sha256": "8175ee692b9458829e7bbd5ca61bea0ee8be2207eca3833c8f6c99b1807da94c"
+  },
+  {
+    "key": "grid",
+    "source": "content/store/billing-icons-v1/google-play/grid_32.png",
+    "crop": null,
+    "file": "assets/grid.webp",
+    "sha256": "5d109715b218cdd9819b79533dee226a3833ef6c2c201ea1c78cfd360b9e6001"
+  },
+  {
+    "key": "native-lobby",
+    "source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/09.png",
+    "crop": null,
+    "file": "assets/native-lobby.webp",
+    "sha256": "defc923beb66e4049db9badc4e9ea8c626f6fa9e72aef4327c9c8ea5303504ea"
+  },
+  {
+    "key": "native-battle",
+    "source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/01.png",
+    "crop": null,
+    "file": "assets/native-battle.webp",
+    "sha256": "9a3f5b79c1ab6e6bf082cbde5e300cfd8c1f23fdcd0634720e74457c6e0e2b8b"
+  },
+  {
+    "key": "native-siege",
+    "source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/07.png",
+    "crop": null,
+    "file": "assets/native-siege.webp",
+    "sha256": "5b10500d343834c83c3cd9150941c270f4f2223d94a128157462a782c54d5a24"
+  },
+  {
+    "key": "native-raid",
+    "source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png",
+    "crop": null,
+    "file": "assets/native-raid.webp",
+    "sha256": "03a0c3d3038830be56d3196670e4cb0b34c8c54d249177c66fcc6ca43cde66be"
+  },
+  {
+    "key": "native-equipment",
+    "source": "output/equipment-v2-850/equipment.png",
+    "crop": null,
+    "file": "assets/native-equipment.webp",
+    "sha256": "24a9e239fcc87237db7cdcb452f96ba04f3f7aae8b6a7d4eda84aca7ef0aea17"
+  },
+  {
+    "key": "native-gear-detail",
+    "source": "output/equipment-v2-850/equipment-detail.png",
+    "crop": null,
+    "file": "assets/native-gear-detail.webp",
+    "sha256": "781032077fb07fd5478bac500f0668d798bbe880ebeada787fc9c5a62d7da7f5"
+  },
+  {
+    "key": "native-crew",
+    "source": "output/crew-list-review/nav-companions.png",
+    "crop": null,
+    "file": "assets/native-crew.webp",
+    "sha256": "f24dc74a8d2f1c2236461480d2b38246ad976beeca99880602eec5293aa097c2"
+  },
+  {
+    "key": "native-castle",
+    "source": "output/four-facility-menu/850/castle-01-menu.png",
+    "crop": null,
+    "file": "assets/native-castle.webp",
+    "sha256": "92bece2f1b688afb9476cbdbc6b02af9346c6cec3574d470e5dd82f024cd6c39"
+  },
+  {
+    "key": "native-room",
+    "source": "output/four-facility-menu/850/upgrade-confirm.png",
+    "crop": null,
+    "file": "assets/native-room.webp",
+    "sha256": "770430860da88ef11ca5b17a3135f17c21a8611d5c7f74b1aa54a1190a8cc423"
+  },
+  {
+    "key": "native-hero",
+    "source": "output/hero-fragment-growth/native/hero-growth-before.png",
+    "crop": null,
+    "file": "assets/native-hero.webp",
+    "sha256": "0c89e5691b937f5b39ef0b42eeb801f6ba99206759356975397ba3df27e1d1c3"
+  },
+  {
+    "key": "native-shop",
+    "source": "output/shop-spec-review/recommended.png",
+    "crop": null,
+    "file": "assets/native-shop.webp",
+    "sha256": "ea15d50f5df9ebf9f183439cd28b6481d1eab91c322663f41428c38592683165"
+  },
+  {
+    "key": "native-packages",
+    "source": "output/shop-spec-review/packages.png",
+    "crop": null,
+    "file": "assets/native-packages.webp",
+    "sha256": "4aea737d0c4a081c405b273bd87a24d54a37c758dbbb574315286aa447a80de0"
+  },
+  {
+    "key": "native-attendance",
+    "source": "output/attendance-cycle-1797098280560161900/850/attendance-ready.png",
+    "crop": null,
+    "file": "assets/native-attendance.webp",
+    "sha256": "e32cc2a6260e926be96bb071b2fb294fba7351b1ea3413297f605db5e2d73bcb"
+  },
+  {
+    "key": "native-mail",
+    "source": "output/mailbox/850/mailbox-list.png",
+    "crop": null,
+    "file": "assets/native-mail.webp",
+    "sha256": "e9eb50546f9374cd5fac3d311f940c791cf9a7ac843d0dd779b1787331b9fd84"
+  },
+  {
+    "key": "native-maintenance",
+    "source": "output/mailbox/850/maintenance.png",
+    "crop": null,
+    "file": "assets/native-maintenance.webp",
+    "sha256": "065b7a5dbe20b9efcda9f518352e541c092fdf1ee1d92059a8ce1e67abaa5e0c"
+  }
+]

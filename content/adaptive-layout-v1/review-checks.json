@@ -1,0 +1,1466 @@
+{
+  "scope": "HTML layout review only; not implemented gameplay or device certification",
+  "routes": 56,
+  "checks": [
+    {
+      "page": "title",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "login",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "nickname",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "prologue",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "tutorial",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "lobby",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "news",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "prepare",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "battle",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "victory",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "reward",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "expedition",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "pause",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "equipment",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "gear-detail",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "merge",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "enhance",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "salvage",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "heroes",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "hero-growth",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "hero-unlock",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "companions",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "crew-detail",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "castle",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "rooms",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "room",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "construction",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "expansion",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "celebration",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "repair",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "shop",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "packages",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "product",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "grid",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "attendance",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "pass",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "journey",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "challenge",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "siege-home",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "match",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "defense",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "siege",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "siege-result",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "raid-home",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "raid",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "raid-result",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "friends",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "guild",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "ranking",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "mail",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "mail-detail",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "settings",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "language",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": true,
+      "nav": true
+    },
+    {
+      "page": "network",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "maintenance",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "page": "delete",
+      "profile": "tablet-wide",
+      "overflow": 0,
+      "head": true,
+      "scroll": false,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "title",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "login",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "nickname",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "prologue",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "tutorial",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "lobby",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "news",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "prepare",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "battle",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "victory",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "reward",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "expedition",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "pause",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "equipment",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "gear-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "merge",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "enhance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "salvage",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "heroes",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "hero-growth",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "companions",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "crew-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "castle",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "rooms",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "room",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "construction",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "expansion",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "celebration",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "repair",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "shop",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "packages",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "product",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "grid",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "attendance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "pass",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "journey",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "challenge",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "siege-home",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "match",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "defense",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "siege",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "siege-result",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "raid-home",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "raid",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "raid-result",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "friends",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "guild",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "ranking",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "mail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "mail-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "settings",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "language",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "network",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "maintenance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "delete",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "title",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "login",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "nickname",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "prologue",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "tutorial",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "lobby",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "news",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "prepare",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "battle",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "victory",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "reward",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "expedition",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "pause",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "equipment",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "gear-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "merge",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "enhance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "salvage",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "heroes",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "hero-growth",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "companions",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "crew-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "castle",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "rooms",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "room",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "construction",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "expansion",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "celebration",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "repair",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "shop",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "packages",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "product",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "grid",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "attendance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "pass",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "journey",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "challenge",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "siege-home",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "match",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "defense",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "siege",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "siege-result",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "raid-home",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "raid",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "raid-result",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "friends",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "guild",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "ranking",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "mail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "mail-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "settings",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "language",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "network",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "maintenance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "delete",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "title",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "login",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "nickname",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "prologue",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "tutorial",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "lobby",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "news",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "prepare",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "battle",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "victory",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "reward",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "expedition",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "pause",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "equipment",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "gear-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "merge",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "enhance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "salvage",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "heroes",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "hero-growth",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "companions",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "crew-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "castle",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "rooms",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "room",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "construction",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "expansion",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "celebration",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "repair",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "shop",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "packages",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "product",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "grid",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "attendance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "pass",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "journey",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "challenge",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "siege-home",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "match",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "defense",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "siege",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "siege-result",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "raid-home",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "raid",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "raid-result",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "friends",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "guild",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "ranking",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "mail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "mail-detail",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "settings",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "language",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "network",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "maintenance",
+      "overflow": 0,
+      "nav": true
+    },
+    {
+      "profile": "duo",
+      "page": "delete",
+      "overflow": 0,
+      "nav": true
+    }
+  ],
+  "modal_handedness": true,
+  "selection_scroll_preserved": true,
+  "compact_fallbacks": true,
+  "page_errors": []
+}
