@@ -1,0 +1,146 @@
+STORE_RAID_OVERVIEW members=24 seats=24 castle=18 cannon=915 zoom=0.623 hull=8,955,268,358
+PASS promotional raid filled actual castle seats
+PASS promotional dragon uses original base NPC and CMF palette
+STORE_RAID_OVERVIEW members=24 seats=24 castle=18 cannon=915 zoom=0.623 hull=8,955,268,358
+PASS promotional raid filled actual castle seats
+PASS promotional dragon uses original base NPC and CMF palette
+STORE_RAID_EVENT frame=0 time=0.017 type=0 source=-10 target=1 damage=32 bossHp=4620586 bossMax=4620586
+STORE_RAID_OVERVIEW members=24 seats=24 castle=18 cannon=915 zoom=0.623 hull=8,955,268,358
+PASS promotional raid filled actual castle seats
+PASS promotional dragon uses original base NPC and CMF palette
+STORE_RAID_EVENT frame=2043 time=0.300 type=0 source=-11 target=1 damage=64 bossHp=4620586 bossMax=4620586
+STORE_RAID_EVENT frame=2051 time=0.550 type=0 source=-10 target=1 damage=32 bossHp=4620586 bossMax=4620586
+STORE_RAID_EVENT frame=2052 time=0.600 type=0 source=-12 target=1 damage=41 bossHp=4620586 bossMax=4620586
+STORE_RAID_EVENT frame=2062 time=0.917 type=0 source=14 target=1 damage=67 bossHp=4620490 bossMax=4620586
+STORE_RAID_EVENT frame=2063 time=0.950 type=0 source=22 target=1 damage=81 bossHp=4620490 bossMax=4620586
+STORE_RAID_EVENT frame=2064 time=0.983 type=0 source=0 target=1 damage=22 bossHp=4620490 bossMax=4620586
+STORE_RAID_EVENT frame=2066 time=1.067 type=0 source=11 target=1 damage=49 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2066 time=1.067 type=0 source=18 target=1 damage=73 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2068 time=1.133 type=0 source=4 target=1 damage=50 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2068 time=1.133 type=0 source=6 target=1 damage=97 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2068 time=1.133 type=0 source=20 target=1 damage=143 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2070 time=1.200 type=0 source=1 target=1 damage=59 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2072 time=1.267 type=0 source=8 target=1 damage=62 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2072 time=1.267 type=0 source=23 target=1 damage=103 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2074 time=1.333 type=0 source=2 target=1 damage=63 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2074 time=1.333 type=0 source=17 target=1 damage=53 bossHp=4620449 bossMax=4620586
+STORE_RAID_EVENT frame=2077 time=1.417 type=0 source=3 target=1 damage=98 bossHp=4620303 bossMax=4620586
+STORE_RAID_EVENT frame=2077 time=1.417 type=0 source=7 target=1 damage=63 bossHp=4620303 bossMax=4620586
+STORE_RAID_EVENT frame=2077 time=1.417 type=0 source=9 target=1 damage=56 bossHp=4620303 bossMax=4620586
+STORE_RAID_EVENT frame=2077 time=1.417 type=0 source=21 target=1 damage=160 bossHp=4620303 bossMax=4620586
+STORE_RAID_EVENT frame=2079 time=1.483 type=0 source=5 target=1 damage=62 bossHp=4620303 bossMax=4620586
+STORE_RAID_EVENT frame=2079 time=1.483 type=0 source=19 target=1 damage=133 bossHp=4620303 bossMax=4620586
+STORE_RAID_EVENT frame=2081 time=1.550 type=0 source=10 target=1 damage=33 bossHp=4620181 bossMax=4620586
+STORE_RAID_EVENT frame=2081 time=1.550 type=0 source=15 target=1 damage=176 bossHp=4620181 bossMax=4620586
+STORE_RAID_EVENT frame=2083 time=1.617 type=0 source=13 target=1 damage=195 bossHp=4619909 bossMax=4620586
+STORE_RAID_EVENT frame=2083 time=1.617 type=0 source=16 target=1 damage=54 bossHp=4619909 bossMax=4620586
+STORE_RAID_EVENT frame=2085 time=1.683 type=0 source=12 target=1 damage=62 bossHp=4619871 bossMax=4620586
+STORE_RAID_EVENT frame=2087 time=1.767 type=0 source=-10 target=1 damage=32 bossHp=4619590 bossMax=4620586
+STORE_RAID_EVENT frame=2098 time=2.117 type=0 source=-12 target=1 damage=41 bossHp=4618466 bossMax=4620586
+STORE_RAID_EVENT frame=2116 time=2.733 type=0 source=-11 target=1 damage=64 bossHp=4618425 bossMax=4620586
+STORE_RAID_EVENT frame=2124 time=2.983 type=0 source=-10 target=1 damage=32 bossHp=4618425 bossMax=4620586
+STORE_RAID_EVENT frame=2140 time=3.517 type=0 source=14 target=1 damage=67 bossHp=4618329 bossMax=4620586
+STORE_RAID_EVENT frame=2143 time=3.633 type=0 source=-12 target=1 damage=41 bossHp=4618329 bossMax=4620586
+STORE_RAID_EVENT frame=2144 time=3.650 type=0 source=22 target=1 damage=81 bossHp=4618329 bossMax=4620586
+STORE_RAID_EVENT frame=2148 time=3.783 type=0 source=0 target=1 damage=22 bossHp=4618329 bossMax=4620586
+STORE_RAID_EVENT frame=2156 time=4.067 type=0 source=11 target=1 damage=49 bossHp=4618286 bossMax=4620586
+STORE_RAID_EVENT frame=2156 time=4.067 type=0 source=18 target=1 damage=73 bossHp=4618286 bossMax=4620586
+STORE_RAID_EVENT frame=2160 time=4.200 type=0 source=-10 target=1 damage=32 bossHp=4618164 bossMax=4620586
+STORE_RAID_EVENT frame=2164 time=4.333 type=0 source=4 target=1 damage=50 bossHp=4618142 bossMax=4620586
+STORE_RAID_EVENT frame=2164 time=4.333 type=0 source=6 target=1 damage=97 bossHp=4618142 bossMax=4620586
+STORE_RAID_EVENT frame=2164 time=4.333 type=0 source=20 target=1 damage=143 bossHp=4618142 bossMax=4620586
+STORE_RAID_EVENT frame=2172 time=4.600 type=0 source=1 target=1 damage=59 bossHp=4617988 bossMax=4620586
+STORE_RAID_EVENT frame=2180 time=4.867 type=0 source=8 target=1 damage=62 bossHp=4617716 bossMax=4620586
+STORE_RAID_EVENT frame=2180 time=4.867 type=0 source=23 target=1 damage=103 bossHp=4617716 bossMax=4620586
+STORE_RAID_EVENT frame=2188 time=5.133 type=0 source=2 target=1 damage=63 bossHp=4617678 bossMax=4620586
+STORE_RAID_EVENT frame=2188 time=5.133 type=0 source=17 target=1 damage=53 bossHp=4617678 bossMax=4620586
+STORE_RAID_EVENT frame=2189 time=5.150 type=0 source=-12 target=1 damage=41 bossHp=4617678 bossMax=4620586
+STORE_RAID_EVENT frame=2189 time=5.167 type=0 source=-11 target=1 damage=64 bossHp=4617678 bossMax=4620586
+STORE_RAID_EVENT frame=2197 time=5.417 type=0 source=-10 target=1 damage=32 bossHp=4617513 bossMax=4620586
+STORE_RAID_EVENT frame=2197 time=5.417 type=0 source=3 target=1 damage=98 bossHp=4617513 bossMax=4620586
+STORE_RAID_EVENT frame=2197 time=5.417 type=0 source=7 target=1 damage=63 bossHp=4617513 bossMax=4620586
+STORE_RAID_EVENT frame=2197 time=5.417 type=0 source=9 target=1 damage=56 bossHp=4617513 bossMax=4620586
+STORE_RAID_EVENT frame=2197 time=5.417 type=0 source=21 target=1 damage=160 bossHp=4617513 bossMax=4620586
+STORE_RAID_EVENT frame=2205 time=5.683 type=0 source=5 target=1 damage=62 bossHp=4617260 bossMax=4620586
+STORE_RAID_EVENT frame=2205 time=5.683 type=0 source=19 target=1 damage=133 bossHp=4617260 bossMax=4620586
+STORE_RAID_EVENT frame=2213 time=5.950 type=0 source=10 target=1 damage=33 bossHp=4616883 bossMax=4620586
+STORE_RAID_EVENT frame=2213 time=5.950 type=0 source=15 target=1 damage=176 bossHp=4616883 bossMax=4620586
+STORE_RAID_EVENT frame=2218 time=6.117 type=0 source=14 target=1 damage=67 bossHp=4616688 bossMax=4620586
+STORE_RAID_EVENT frame=2221 time=6.217 type=0 source=13 target=1 damage=195 bossHp=4616688 bossMax=4620586
+STORE_RAID_EVENT frame=2221 time=6.217 type=0 source=16 target=1 damage=54 bossHp=4616688 bossMax=4620586
+STORE_RAID_EVENT frame=2225 time=6.350 type=0 source=22 target=1 damage=81 bossHp=4616688 bossMax=4620586
+STORE_RAID_EVENT frame=2229 time=6.483 type=0 source=12 target=1 damage=62 bossHp=4616479 bossMax=4620586
+STORE_RAID_EVENT frame=2232 time=6.583 type=0 source=0 target=1 damage=22 bossHp=4616436 bossMax=4620586
+STORE_RAID_EVENT frame=2233 time=6.633 type=0 source=-10 target=1 damage=32 bossHp=4616436 bossMax=4620586
+STORE_RAID_EVENT frame=2234 time=6.667 type=0 source=-12 target=1 damage=41 bossHp=4616187 bossMax=4620586
+STORE_RAID_EVENT frame=2246 time=7.067 type=0 source=11 target=1 damage=49 bossHp=4615990 bossMax=4620586
+STORE_RAID_EVENT frame=2246 time=7.067 type=0 source=18 target=1 damage=73 bossHp=4615990 bossMax=4620586
+STORE_RAID_EVENT frame=2260 time=7.533 type=0 source=4 target=1 damage=50 bossHp=4615827 bossMax=4620586
+STORE_RAID_EVENT frame=2260 time=7.533 type=0 source=6 target=1 damage=97 bossHp=4615827 bossMax=4620586
+STORE_RAID_EVENT frame=2260 time=7.533 type=0 source=20 target=1 damage=143 bossHp=4615827 bossMax=4620586
+STORE_RAID_EVENT frame=2262 time=7.600 type=0 source=-11 target=1 damage=64 bossHp=4615827 bossMax=4620586
+STORE_RAID_EVENT frame=2270 time=7.850 type=0 source=-10 target=1 damage=32 bossHp=4615827 bossMax=4620586
+STORE_RAID_EVENT frame=2274 time=8.000 type=0 source=1 target=1 damage=59 bossHp=4615523 bossMax=4620586
+STORE_RAID_EVENT frame=2274 time=8.000 type=11 source=-3 target=1 damage=915 bossHp=4615523 bossMax=4620586
+STORE_RAID_EVENT frame=2280 time=8.183 type=0 source=-12 target=1 damage=41 bossHp=4615459 bossMax=4620586
+STORE_RAID_EVENT frame=2288 time=8.450 type=1 source=-3 target=1 damage=915 bossHp=4614506 bossMax=4620586
+STORE_RAID_EVENT frame=2288 time=8.467 type=0 source=8 target=1 damage=62 bossHp=4614506 bossMax=4620586
+STORE_RAID_EVENT frame=2288 time=8.467 type=0 source=23 target=1 damage=103 bossHp=4614506 bossMax=4620586
+STORE_RAID_EVENT frame=2296 time=8.717 type=0 source=14 target=1 damage=67 bossHp=4614465 bossMax=4620586
+STORE_RAID_EVENT frame=2302 time=8.933 type=0 source=2 target=1 damage=63 bossHp=4614300 bossMax=4620586
+STORE_RAID_EVENT frame=2302 time=8.933 type=0 source=17 target=1 damage=53 bossHp=4614300 bossMax=4620586
+STORE_RAID_EVENT frame=2306 time=9.050 type=0 source=22 target=1 damage=81 bossHp=4614300 bossMax=4620586
+STORE_RAID_EVENT frame=2306 time=9.067 type=0 source=-10 target=1 damage=32 bossHp=4614300 bossMax=4620586
+STORE_RAID_EVENT frame=2316 time=9.383 type=0 source=0 target=1 damage=22 bossHp=4614109 bossMax=4620586
+STORE_RAID_EVENT frame=2317 time=9.417 type=0 source=3 target=1 damage=98 bossHp=4614109 bossMax=4620586
+STORE_RAID_EVENT frame=2317 time=9.417 type=0 source=7 target=1 damage=63 bossHp=4614109 bossMax=4620586
+STORE_RAID_EVENT frame=2317 time=9.417 type=0 source=9 target=1 damage=56 bossHp=4614109 bossMax=4620586
+STORE_RAID_EVENT frame=2317 time=9.417 type=0 source=21 target=1 damage=160 bossHp=4614109 bossMax=4620586
+STORE_RAID_EVENT frame=2325 time=9.700 type=0 source=-12 target=1 damage=41 bossHp=4614028 bossMax=4620586
+STORE_RAID_EVENT frame=2331 time=9.883 type=0 source=5 target=1 damage=62 bossHp=4613629 bossMax=4620586
+STORE_RAID_EVENT frame=2331 time=9.883 type=0 source=19 target=1 damage=133 bossHp=4613629 bossMax=4620586
+STORE_RAID_EVENT frame=2335 time=10.033 type=0 source=-11 target=1 damage=64 bossHp=4613629 bossMax=4620586
+STORE_RAID_EVENT frame=2336 time=10.067 type=0 source=11 target=1 damage=49 bossHp=4613629 bossMax=4620586
+STORE_RAID_EVENT frame=2336 time=10.067 type=0 source=18 target=1 damage=73 bossHp=4613629 bossMax=4620586
+STORE_RAID_EVENT frame=2343 time=10.283 type=0 source=-10 target=1 damage=32 bossHp=4613588 bossMax=4620586
+STORE_RAID_EVENT frame=2345 time=10.350 type=0 source=10 target=1 damage=33 bossHp=4613393 bossMax=4620586
+STORE_RAID_EVENT frame=2345 time=10.350 type=0 source=15 target=1 damage=176 bossHp=4613393 bossMax=4620586
+STORE_RAID_EVENT frame=2356 time=10.733 type=0 source=4 target=1 damage=50 bossHp=4613175 bossMax=4620586
+STORE_RAID_EVENT frame=2356 time=10.733 type=0 source=6 target=1 damage=97 bossHp=4613175 bossMax=4620586
+STORE_RAID_EVENT frame=2356 time=10.733 type=0 source=20 target=1 damage=143 bossHp=4613175 bossMax=4620586
+STORE_RAID_EVENT frame=2359 time=10.817 type=0 source=13 target=1 damage=195 bossHp=4612966 bossMax=4620586
+STORE_RAID_EVENT frame=2359 time=10.817 type=0 source=16 target=1 damage=54 bossHp=4612966 bossMax=4620586
+STORE_RAID_EVENT frame=2371 time=11.217 type=0 source=-12 target=1 damage=41 bossHp=4612694 bossMax=4620586
+STORE_RAID_EVENT frame=2373 time=11.283 type=0 source=12 target=1 damage=62 bossHp=4612445 bossMax=4620586
+STORE_RAID_EVENT frame=2374 time=11.317 type=0 source=14 target=1 damage=67 bossHp=4612445 bossMax=4620586
+STORE_RAID_EVENT frame=2376 time=11.400 type=0 source=1 target=1 damage=59 bossHp=4612445 bossMax=4620586
+STORE_RAID_EVENT frame=2379 time=11.500 type=0 source=-10 target=1 damage=32 bossHp=4612445 bossMax=4620586
+STORE_RAID_EVENT frame=2387 time=11.750 type=0 source=22 target=1 damage=81 bossHp=4612267 bossMax=4620586
+STORE_RAID_EVENT frame=2396 time=12.067 type=0 source=8 target=1 damage=62 bossHp=4612229 bossMax=4620586
+STORE_RAID_EVENT frame=2396 time=12.067 type=0 source=23 target=1 damage=103 bossHp=4612229 bossMax=4620586
+STORE_RAID_EVENT frame=2400 time=12.183 type=0 source=0 target=1 damage=22 bossHp=4612148 bossMax=4620586
+STORE_RAID_EVENT frame=2408 time=12.467 type=0 source=-11 target=1 damage=64 bossHp=4612148 bossMax=4620586
+STORE_RAID_EVENT frame=2416 time=12.717 type=0 source=-10 target=1 damage=32 bossHp=4611961 bossMax=4620586
+STORE_RAID_EVENT frame=2416 time=12.733 type=0 source=-12 target=1 damage=41 bossHp=4611961 bossMax=4620586
+STORE_RAID_EVENT frame=2416 time=12.733 type=0 source=2 target=1 damage=63 bossHp=4611961 bossMax=4620586
+STORE_RAID_EVENT frame=2416 time=12.733 type=0 source=17 target=1 damage=53 bossHp=4611961 bossMax=4620586
+STORE_RAID_EVENT frame=2426 time=13.067 type=0 source=11 target=1 damage=49 bossHp=4611865 bossMax=4620586
+STORE_RAID_EVENT frame=2426 time=13.067 type=0 source=18 target=1 damage=73 bossHp=4611865 bossMax=4620586
+STORE_RAID_EVENT frame=2437 time=13.417 type=0 source=3 target=1 damage=98 bossHp=4611708 bossMax=4620586
+STORE_RAID_EVENT frame=2437 time=13.417 type=0 source=7 target=1 damage=63 bossHp=4611708 bossMax=4620586
+STORE_RAID_EVENT frame=2437 time=13.417 type=0 source=9 target=1 damage=56 bossHp=4611708 bossMax=4620586
+STORE_RAID_EVENT frame=2437 time=13.417 type=0 source=21 target=1 damage=160 bossHp=4611708 bossMax=4620586
+STORE_RAID_EVENT frame=2452 time=13.917 type=0 source=14 target=1 damage=67 bossHp=4611209 bossMax=4620586
+STORE_RAID_EVENT frame=2452 time=13.933 type=0 source=-10 target=1 damage=32 bossHp=4611209 bossMax=4620586
+STORE_RAID_EVENT frame=2452 time=13.933 type=0 source=4 target=1 damage=50 bossHp=4611209 bossMax=4620586
+STORE_RAID_EVENT frame=2452 time=13.933 type=0 source=6 target=1 damage=97 bossHp=4611209 bossMax=4620586
+STORE_RAID_EVENT frame=2452 time=13.933 type=0 source=20 target=1 damage=143 bossHp=4611209 bossMax=4620586
+STORE_RAID_EVENT frame=2457 time=14.083 type=0 source=5 target=1 damage=62 bossHp=4611177 bossMax=4620586
+STORE_RAID_EVENT frame=2457 time=14.083 type=0 source=19 target=1 damage=133 bossHp=4611177 bossMax=4620586
+FIXTURE funded maximum six-star sword with maximum hammer enhancement; native quoted cannon damage, not natural acquisition evidence
+FIXTURE artillery focus: two seconds of cooldown remaining, other attackers held for visible HP attribution
+STORE_RAID_OVERVIEW members=24 seats=24 castle=17 cannon=75600 zoom=0.668 hull=8,955,271,358
+PASS promotional raid filled actual castle seats
+PASS promotional dragon uses original base NPC and CMF palette
+STORE_RAID_EVENT frame=2515 time=2.017 type=11 source=-3 target=1 damage=75600 bossHp=4620586 bossMax=4620586
+STORE_RAID_EVENT frame=2565 time=3.683 type=1 source=-3 target=1 damage=75600 bossHp=4544986 bossMax=4620586

@@ -38,7 +38,7 @@ constexpr float CrewScale=.8f;   //성 안의 동료는 히어로보다 20% 작�
 //정해진 자리는 성의 방이다. 동료의 크기는 성이나 화면에 따라 달라지지 않으며, 방이 좁아도 줄이지 않고
 //간격을 좁혀 겹쳐 앉는다. 큰 성에서 화면 위로 넘어간 방은 화면을 오르내려 보여 준다.
 void buildSeats(){
-    const float s=scale();
+    const float s=scale()*storeOverviewScale();
     struct Room {float x,top,w,h;int cols,rows,used;};
     std::vector<Room> rooms,all;
     const float k=hull.w/(2.f*std::max(1,PortraitCastleArt::Sizes[castle].w));

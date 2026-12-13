@@ -1,5 +1,9 @@
 # MacBook / iPhone 인계 — 2026-12-13
 
+## 홍보 영상 v6 — 보스 레이드 전체 성 / 포탄 실제 명중
+
+최신 가로본은 `content/store/ko-KR/service-launch-v2/videos/google/gameplay-1920x1080-dynamic-v6.mp4`다. 마지막 9초를 교체했다. 성 안 동료 24명의 실제 투사체 공격은 12초 원본을 6초로 줄인 2배속이며, 마지막 3초는 실제 그리핀 복합포의 미사일·포탄 비행·최종 명중·피해 숫자와 보스 체력 감소를 정상 배속으로 보여 준다. 준비된 최고 6성 검/최대 망치·포탑 강화와 동료 구매 코인을 사용하는 격리 촬영이다. 숫자/피해/체력 바를 편집으로 만들지 않는다. `videos/layout-v6/README.md`와 `videos/sources/v6/proof.json`을 읽는다. 도구는 `tools/store/build_promo_v6.py`다. 일반 게임 화면·밸런스를 바꾼 것이 아니며 Apple은 실제 iOS 촬영이 여전히 필요하다.
+
 ## 홍보 영상 v5 — 장면별 아트 / 자막 정합
 
 최신 가로 검토본은 `content/store/ko-KR/service-launch-v2/videos/google/gameplay-1920x1080-dynamic-v5.mp4`다. 원경을 조용하게 낮추고 장비 제작·증축·성 대 성 공성전의 주변 아트를 별도로 사용한다. 실제 공성전은 동료 12명을 배치한 격리 촬영으로 교체한다. 주변 아트의 성 안 병사 교전과 실제 성 앞 진형 전투를 혼동하지 않는다. 자세한 출처와 재현은 `videos/layout-v5/README.md`, 대표 컷은 `layout-v5/layout-samples.png`다. 일반 공격에 포격 문구를 붙이던 부분을 제거했다. 아래 v4/v3는 이전 편집이다.

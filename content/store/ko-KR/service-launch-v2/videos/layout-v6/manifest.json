@@ -1,0 +1,76 @@
+{
+  "version": 6,
+  "seconds": 30,
+  "frames": 900,
+  "file": "google/gameplay-1920x1080-dynamic-v6.mp4",
+  "sha256": "f3eb99052e8c2e979ed704a7bcbd1feb807590020ff4be12a41da32a9bf2ee6e",
+  "shots": [
+    [
+      "merge",
+      0,
+      3,
+      "whole-right",
+      "합쳐서\n강해져라"
+    ],
+    [
+      "weapon",
+      3,
+      2,
+      "weapon",
+      "더 강한 무기로"
+    ],
+    [
+      "battle",
+      5,
+      4,
+      "battle",
+      "강해진 전력으로 전진하라"
+    ],
+    [
+      "rooms",
+      9,
+      4,
+      "castle-left",
+      "방을 짓고"
+    ],
+    [
+      "castle",
+      13,
+      4,
+      "castle-right",
+      "성을\n키워라"
+    ],
+    [
+      "siege",
+      17,
+      2,
+      "whole-left",
+      "동료들과\n함께"
+    ],
+    [
+      "army",
+      19,
+      2,
+      "siege",
+      "성이 맞붙는 공성전"
+    ],
+    [
+      "boss",
+      21,
+      6,
+      "raid-overview",
+      "성 전체가\n쏟아내는\n총공격"
+    ],
+    [
+      "cannon",
+      27,
+      3,
+      "shell-impact",
+      "포탄이\n꽂히는\n순간"
+    ]
+  ],
+  "art": "Generated promotional background; actual original native gameplay composited separately",
+  "audio": "Game BGM at original tempo, SFX aligned to native actions",
+  "native_source": "sources/v6/native-30.mp4",
+  "apple_submission_ready": false
+}

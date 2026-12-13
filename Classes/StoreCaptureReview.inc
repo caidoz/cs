@@ -52,7 +52,7 @@ void setupStoreCaptureScene(const std::string& mode){
   }
  }
 }
-void storeRaidPresentation(bool initialize);
+void storeRaidPresentation(bool initialize,int cannonCastle=-1);
 void storeLobbyGrowthPresentation(int castle,int localFrame);
 // Explicit local marketing capture fixtures; never real acquisition evidence.
 void storeCaptureReview(const Layout& l){

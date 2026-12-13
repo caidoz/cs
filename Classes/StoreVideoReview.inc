@@ -7,17 +7,17 @@ void storeVideoReview(const Layout& l){
  static unsigned mergeBefore=0;
  const int end=getenv("CS_STORE_VIDEO_END")?std::atoi(getenv("CS_STORE_VIDEO_END")):2700;
  if(reviewCapturePending||movie>=end)return;
- const int next=movie<240?0:movie<840?1+(movie-240)/60:movie<1740?11+(movie-840)/50:movie<2040?30:31;
+ const int next=movie<240?0:movie<840?1+(movie-240)/60:movie<1740?11+(movie-840)/50:movie<2040?30:(getenv("CS_STORE_RAID_OVERVIEW")&&movie>=2460?32:31);
  if(scene!=next){
   cocos2d::Director::getInstance()->setAnimationInterval(1.f/10.f);
   StoreVideoCapture::audioActive=false;scene=next;warm=0;primed=false;acted=false;
   const std::string mode=next==0?"video-puzzle":next<=10?"battle-"+std::to_string((next-1)*2):next<=29?"hull-"+std::to_string(next-11):next==30?"siege":"raid";
   setupStoreCaptureScene(mode);option.bgm=true;option.se=true;
-  if(next==31)storeRaidPresentation(true);
+  if(next>=31)storeRaidPresentation(true,next==32?17:-1);
   char row[140];snprintf(row,sizeof(row),"VIDEO_SCENE frame=%d mode=%s staged progression cut",movie,mode.c_str());reviewTrace(row);return;
  }
  if(scene>=11&&scene<=28)storeLobbyGrowthPresentation(scene-11,(movie-840)%50);
- else if(scene==31)storeRaidPresentation(false);
+ else if(scene>=31)storeRaidPresentation(false);
  else{storeVideoDrawing=true;MergeRouletteDraw();storeVideoDrawing=false;}
  if(!primed){++warm;if(warm<(scene==0?30:4)||((scene<=10||scene==30)&&(deckArriving()||!enemyBodyKnown||!allyBodyKnown)))return;primed=true;}
  StoreVideoCapture::frame=movie;StoreVideoCapture::audioActive=true;

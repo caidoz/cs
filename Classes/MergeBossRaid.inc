@@ -44,9 +44,11 @@ Box hull={0,0,0,0};
 int ground=0,heroX=0;
 float castleZoom=1,lane=1;
 const float MemberSwingTime=.4f;
+bool storeOverview(){return review&&std::getenv("CS_STORE_VIDEO_REVIEW")&&std::getenv("CS_STORE_RAID_OVERVIEW");}
+float storeOverviewScale(){return storeOverview()?castleZoom/PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight):1.f;}
 
 float scale(){return DX/640.f;}
-float actorZoom(){return PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.05f;}
+float actorZoom(){return PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.05f*storeOverviewScale();}
 int floorY(){return ground+(int)(12*scale());}
 int screenX(float x){return heroX+(int)(x*lane);}
 long long epochDay(){return (long long)(std::time(nullptr)/86400);}
@@ -107,6 +109,13 @@ void geometry(){
         if(!CastleInteriorParts::Parts[i].structure)first=std::min(first,(float)CastleInteriorParts::Parts[i].x);
     if(first<1e8f)left=std::max(left,(int)(2*s-first*castleZoom*.5f));
     left-=(int)(80*s);
+    // Optional isolated marketing camera: preserve one world scale for the
+    // entire castle, its residents and monsters instead of cropping upstairs.
+    if(storeOverview()){
+        const float available=DY-ground-138*s;
+        castleZoom=std::min(castleZoom,available/std::max(1.f,size.h+wheel*.58f));
+        castleZoom=std::min(castleZoom,DX*.53f/std::max(1.f,(float)size.w));left=(int)(8*s);
+    }
     hull={left,ground+(int)(wheel*castleZoom*.58f+size.h*castleZoom),(int)(size.w*castleZoom),(int)(size.h*castleZoom)};
     hull.y+=PortraitGame::battleRailOffset(DX,portraitRailGauge(castleZoom));
     raidCastleZoom=castleZoom;raidCastleHull=hull;
@@ -432,6 +441,11 @@ void damageNumber(long long value,float x,float y,int color){
 }
 void handle(const BossRaid::Event& ev){
     const float s=scale();
+    if(storeOverview()&&(ev.type==BossRaid::CannonFire||ev.type==BossRaid::Fire||
+       (ev.type==BossRaid::Hit&&ev.source==BossRaid::CannonSource))){
+        const auto* boss=state.boss();char row[240];
+        std::snprintf(row,sizeof(row),"STORE_RAID_EVENT frame=%d time=%.3f type=%d source=%d target=%d damage=%lld bossHp=%lld bossMax=%lld",StoreVideoCapture::frame,state.time,ev.type,ev.source,ev.target,ev.amount,boss?boss->hp:0LL,boss?boss->maxHp:0LL);reviewTrace(row);
+    }
     switch(ev.type){
     case BossRaid::Fire:
         if(ev.source<=BossRaid::HeroSourceBase){
@@ -515,6 +529,8 @@ void advance(float dt){
     const float step=1.f/60;
     while(accumulator>=step){
         accumulator-=step;
+        // The store capture bypasses the lobby's normal presentation clock.
+        if(review&&std::getenv("CS_STORE_VIDEO_REVIEW"))++ticks;
         if(cuteHitStop>0){--cuteHitStop;cuteAdvance(false);continue;}
         for(auto& e:state.enemies){enemySeen[e.id]={e.x,e.look,e.lane};
             e.stride=raidActorPose(lookOf(e),e,0).stride;
@@ -676,7 +692,7 @@ void drawHeroes(){
     for(int h=0;h<(int)state.party.size()&&h<BossShop::Heroes;++h)drawHeroShots(h);
 }
 void drawShots(){
-    const float s=scale();
+    const float s=scale()*storeOverviewScale();
     if(!sprite[CREWBULLET_IMG])LoadImg(CREWBULLET_IMG);
     for(const auto& shot:state.shots){
         if(shot.source==BossRaid::PeriodicSource)continue;

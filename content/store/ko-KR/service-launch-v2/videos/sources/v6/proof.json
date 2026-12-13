@@ -1,0 +1,620 @@
+{
+  "raid_source_seconds": 12,
+  "raid_output_seconds": 6,
+  "raid_speed": 2,
+  "distinct_native_crew_firing": 24,
+  "shell_source_start": 83.58333333333333,
+  "shell_source_seconds": 3,
+  "shell_speed": 1,
+  "launch": {
+    "frame": 2515,
+    "time": 2.017,
+    "type": 11,
+    "source": -3,
+    "target": 1,
+    "damage": 75600,
+    "bossHp": 4620586,
+    "bossMax": 4620586
+  },
+  "impact": {
+    "frame": 2565,
+    "time": 3.683,
+    "type": 1,
+    "source": -3,
+    "target": 1,
+    "damage": 75600,
+    "bossHp": 4544986,
+    "bossMax": 4620586
+  },
+  "actual_boss_hp_lost": 75600,
+  "rendered_hp_red_pixels_before_after": [
+    2272,
+    2240
+  ],
+  "full_sequence": true,
+  "fixture": "Isolated funded raid purchases, overview camera, pre-positioned boss-only encounter; shell scene uses an actual maximum six-star sword and maximum native hammer enhancement quote. Cooldown has two seconds remaining; other attackers held for HP attribution. Not normal acquisition or balance evidence.",
+  "cues": [
+    {
+      "frame": "2043",
+      "gain": "0.22800",
+      "path": "res/sfx-gun-shot.ogg",
+      "output_seconds": 21.049999999999997
+    },
+    {
+      "frame": "2051",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-swing.ogg",
+      "output_seconds": 21.18333333333333
+    },
+    {
+      "frame": "2052",
+      "gain": "0.22800",
+      "path": "res/sfx-boomerang-throw.ogg",
+      "output_seconds": 21.200000000000003
+    },
+    {
+      "frame": "2055",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.25
+    },
+    {
+      "frame": "2066",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.43333333333333
+    },
+    {
+      "frame": "2075",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.583333333333336
+    },
+    {
+      "frame": "2079",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.65
+    },
+    {
+      "frame": "2085",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.75
+    },
+    {
+      "frame": "2086",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 21.766666666666666
+    },
+    {
+      "frame": "2090",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.833333333333336
+    },
+    {
+      "frame": "2095",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 21.916666666666664
+    },
+    {
+      "frame": "2096",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 21.93333333333333
+    },
+    {
+      "frame": "2103",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 22.049999999999997
+    },
+    {
+      "frame": "2110",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 22.166666666666664
+    },
+    {
+      "frame": "2112",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 22.200000000000003
+    },
+    {
+      "frame": "2116",
+      "gain": "0.22800",
+      "path": "res/sfx-gun-shot.ogg",
+      "output_seconds": 22.266666666666666
+    },
+    {
+      "frame": "2120",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 22.333333333333336
+    },
+    {
+      "frame": "2124",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-swing.ogg",
+      "output_seconds": 22.4
+    },
+    {
+      "frame": "2125",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-heavy.ogg",
+      "output_seconds": 22.416666666666664
+    },
+    {
+      "frame": "2127",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 22.450000000000003
+    },
+    {
+      "frame": "2128",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 22.46666666666667
+    },
+    {
+      "frame": "2142",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 22.700000000000003
+    },
+    {
+      "frame": "2143",
+      "gain": "0.22800",
+      "path": "res/sfx-boomerang-throw.ogg",
+      "output_seconds": 22.71666666666667
+    },
+    {
+      "frame": "2153",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 22.883333333333333
+    },
+    {
+      "frame": "2155",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 22.916666666666664
+    },
+    {
+      "frame": "2157",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 22.950000000000003
+    },
+    {
+      "frame": "2165",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.083333333333336
+    },
+    {
+      "frame": "2167",
+      "gain": "0.22800",
+      "path": "res/sfx-explosion.ogg",
+      "output_seconds": 23.116666666666667
+    },
+    {
+      "frame": "2169",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.15
+    },
+    {
+      "frame": "2177",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.28333333333333
+    },
+    {
+      "frame": "2180",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 23.333333333333336
+    },
+    {
+      "frame": "2185",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.416666666666664
+    },
+    {
+      "frame": "2188",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 23.46666666666667
+    },
+    {
+      "frame": "2193",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.549999999999997
+    },
+    {
+      "frame": "2195",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 23.583333333333336
+    },
+    {
+      "frame": "2201",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.68333333333333
+    },
+    {
+      "frame": "2205",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 23.75
+    },
+    {
+      "frame": "2210",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.833333333333336
+    },
+    {
+      "frame": "2216",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 23.93333333333333
+    },
+    {
+      "frame": "2218",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 23.96666666666667
+    },
+    {
+      "frame": "2223",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.049999999999997
+    },
+    {
+      "frame": "2226",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 24.1
+    },
+    {
+      "frame": "2231",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 24.18333333333333
+    },
+    {
+      "frame": "2231",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.18333333333333
+    },
+    {
+      "frame": "2238",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 24.299999999999997
+    },
+    {
+      "frame": "2240",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.333333333333336
+    },
+    {
+      "frame": "2245",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 24.416666666666664
+    },
+    {
+      "frame": "2253",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.549999999999997
+    },
+    {
+      "frame": "2259",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 24.65
+    },
+    {
+      "frame": "2262",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.700000000000003
+    },
+    {
+      "frame": "2269",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.81666666666667
+    },
+    {
+      "frame": "2270",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-swing.ogg",
+      "output_seconds": 24.833333333333336
+    },
+    {
+      "frame": "2273",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 24.883333333333333
+    },
+    {
+      "frame": "2274",
+      "gain": "0.19380",
+      "path": "res/sfx-laser-beam.ogg",
+      "output_seconds": 24.9
+    },
+    {
+      "frame": "2276",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 24.93333333333333
+    },
+    {
+      "frame": "2280",
+      "gain": "0.22800",
+      "path": "res/sfx-boomerang-throw.ogg",
+      "output_seconds": 25.0
+    },
+    {
+      "frame": "2287",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.116666666666667
+    },
+    {
+      "frame": "2291",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 25.18333333333333
+    },
+    {
+      "frame": "2294",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.233333333333334
+    },
+    {
+      "frame": "2295",
+      "gain": "0.09120",
+      "path": "res/sfx-laser-charge.ogg",
+      "output_seconds": 25.25
+    },
+    {
+      "frame": "2301",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.35
+    },
+    {
+      "frame": "2303",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 25.383333333333333
+    },
+    {
+      "frame": "2306",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-swing.ogg",
+      "output_seconds": 25.43333333333333
+    },
+    {
+      "frame": "2309",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.483333333333334
+    },
+    {
+      "frame": "2315",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 25.583333333333336
+    },
+    {
+      "frame": "2315",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.583333333333336
+    },
+    {
+      "frame": "2325",
+      "gain": "0.22800",
+      "path": "res/sfx-boomerang-throw.ogg",
+      "output_seconds": 25.75
+    },
+    {
+      "frame": "2325",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 25.75
+    },
+    {
+      "frame": "2329",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.81666666666667
+    },
+    {
+      "frame": "2335",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 25.916666666666664
+    },
+    {
+      "frame": "2335",
+      "gain": "0.22800",
+      "path": "res/sfx-gun-shot.ogg",
+      "output_seconds": 25.916666666666664
+    },
+    {
+      "frame": "2339",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 25.983333333333334
+    },
+    {
+      "frame": "2343",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 26.049999999999997
+    },
+    {
+      "frame": "2344",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 26.06666666666667
+    },
+    {
+      "frame": "2347",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-heavy.ogg",
+      "output_seconds": 26.116666666666667
+    },
+    {
+      "frame": "2349",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 26.15
+    },
+    {
+      "frame": "2358",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 26.299999999999997
+    },
+    {
+      "frame": "2360",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 26.333333333333336
+    },
+    {
+      "frame": "2368",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 26.46666666666667
+    },
+    {
+      "frame": "2369",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 26.483333333333334
+    },
+    {
+      "frame": "2375",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 26.583333333333336
+    },
+    {
+      "frame": "2379",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-swing.ogg",
+      "output_seconds": 26.65
+    },
+    {
+      "frame": "2384",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 26.733333333333334
+    },
+    {
+      "frame": "2386",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 26.766666666666666
+    },
+    {
+      "frame": "2389",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 26.81666666666667
+    },
+    {
+      "frame": "2390",
+      "gain": "0.22800",
+      "path": "res/sfx-explosion.ogg",
+      "output_seconds": 26.833333333333336
+    },
+    {
+      "frame": "2393",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 26.883333333333333
+    },
+    {
+      "frame": "2516",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 27.28333333333333
+    },
+    {
+      "frame": "2518",
+      "gain": "0.19380",
+      "path": "res/sfx-cannon-blast.ogg",
+      "output_seconds": 27.35000000000001
+    },
+    {
+      "frame": "2522",
+      "gain": "0.19380",
+      "path": "res/sfx-cannon-blast.ogg",
+      "output_seconds": 27.483333333333334
+    },
+    {
+      "frame": "2545",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-heavy.ogg",
+      "output_seconds": 28.25
+    },
+    {
+      "frame": "2546",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 28.28333333333333
+    },
+    {
+      "frame": "2565",
+      "gain": "0.22800",
+      "path": "res/sfx-blade-hit.ogg",
+      "output_seconds": 28.91666666666667
+    },
+    {
+      "frame": "2571",
+      "gain": "0.09120",
+      "path": "res/sfx-laser-charge.ogg",
+      "output_seconds": 29.116666666666674
+    },
+    {
+      "frame": "2576",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 29.28333333333333
+    },
+    {
+      "frame": "2587",
+      "gain": "0.22800",
+      "path": "res/sfx-explosion.ogg",
+      "output_seconds": 29.650000000000006
+    },
+    {
+      "frame": "2595",
+      "gain": "0.15600",
+      "path": "res/sfx-coin-drop.ogg",
+      "output_seconds": 29.91666666666667
+    }
+  ]
+}

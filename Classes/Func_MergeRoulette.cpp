@@ -5314,10 +5314,39 @@ namespace {
 #include "ModeGuide.inc"
 #include "MergeBossRaid.inc"
 // Native promotional fixture, isolated by the explicit store review entry.
-void storeRaidPresentation(bool initialize){
+void storeRaidPresentation(bool initialize,int cannonCastle){
  if(initialize){
   EarlyProgression::initialize(robin.earlyProgression,false);robin.earlyProgression.legacy=1;
+  if(cannonCastle>=0){
+   robin.castle=run.stage=cannonCastle;CastleMenuModel::Turret(robin.castleProgress,cannonCastle)=5;
+   ITEM funded={};MakeItem(&funded,ITEM_SWORD,60,GRADE_NORMAL,MergeTrees::GearDetail(Sword,4,MaxLevel),0);
+   funded.cooldown=itemUpgradeHammer_COUNT; // Actual maximum native hammer enhancement.
+   ao[PLAYER].equip[EQUIP_WEAPON]=funded;robin.charData[ROBIN].equip[EQUIP_WEAPON]=funded;
+   reviewTrace("FIXTURE funded maximum six-star sword with maximum hammer enhancement; native quoted cannon damage, not natural acquisition evidence");
+  }
   BossRaidScene::start();BossRaidScene::guide.stop();
+  if(BossRaidScene::storeOverview()){
+   using namespace BossRaidScene;
+   shop.coins=100000000;
+   for(int n=0;n<400&&(int)shop.team.size()<shop.seats;++n){
+    reelAge=3;int pick=-1;for(int i=0;i<3;++i)if(shop.offers[i].valid()&&shop.offers[i].kind==BossShop::Ally&&shop.canBuy(i))pick=i;
+    if(pick>=0)buyOffer(pick);else rerollOffers();
+   }
+   syncMembers();shop.coins=500;reelAge=3;message.clear();messageTime=0;
+   // Isolate the already-entered boss to make the quoted shell impact readable.
+   state.minionTotal=0;state.spawn=state.rush=10000;
+   state.enemies.erase(std::remove_if(state.enemies.begin(),state.enemies.end(),[](const BossRaid::Enemy& e){return !e.boss;}),state.enemies.end());
+   if(auto* boss=state.boss())boss->x=state.bossStop; // Never extrapolate the drawn entrance past its authored stop.
+   state.partySpacing=96*scale()*storeOverviewScale()/std::max(1.f,lane);
+   for(int h=0;h<(int)state.party.size();++h)state.party[h].x=state.party[h].home=-h*state.partySpacing;
+   if(cannonCastle>=0){
+    for(auto& f:state.fighters)f.timer=10000;for(auto& h:state.party)h.timer=10000;
+    state.cannonTimer=2.f; // Stage an already-charging turret, retaining real flight/damage.
+    reviewTrace("FIXTURE artillery focus: two seconds of cooldown remaining, other attackers held for visible HP attribution");
+   }
+   char row[220];snprintf(row,sizeof(row),"STORE_RAID_OVERVIEW members=%d seats=%d castle=%d cannon=%lld zoom=%.3f hull=%d,%d,%d,%d",(int)members.size(),(int)seats.size(),castle,state.cannonDamage,castleZoom,hull.x,hull.y,hull.w,hull.h);reviewTrace(row);
+   reviewTrace(members.size()>=20?"PASS promotional raid filled actual castle seats":"FAIL promotional raid empty castle");
+  }
   const int savedStage=run.stage;run.stage=0;
   BossRaidScene::bossLook=BossRaidScene::battleLook(ENEMY_BAHAMUT,true);
   run.stage=savedStage; // makeLook normally adds the region's palette variant.

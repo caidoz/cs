@@ -18,9 +18,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='proj.win32/Debug.win32/cs.exe')
 parser.add_argument('--profile', choices=('phone', 'tablet', 'all'), default='all')
 parser.add_argument('--resume-work', type=Path)
-parser.add_argument('--start-frame', type=int, choices=(0,240,840,1740,2040), default=0)
+parser.add_argument('--start-frame', type=int, choices=(0,240,840,1740,2040,2460), default=0)
 parser.add_argument('--end-frame',type=int,choices=(1740,2040,2700),default=2700)
 parser.add_argument('--output-root',type=Path,help='Separate versioned export root; preserves previously reviewed masters')
+parser.add_argument('--raid-overview',action='store_true',help='Isolated full-castle raid and complete shell-impact tail')
 args = parser.parse_args()
 if args.output_root:OUT=args.output_root.resolve()
 FFMPEG = shutil.which('ffmpeg')
@@ -60,6 +61,7 @@ for profile in (('phone', 'tablet') if args.profile == 'all' else (args.profile,
     env.update(CS_MERGE_REVIEW='1', CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=work.as_posix()+'/', CS_STORE_VIDEO_REVIEW='1', CS_HIDE_DEBUG='1', CS_DEBUG_LOCAL_SAVE='1', CS_QA_ACCOUNT_PATH=account.as_posix()+'/', CS_SOCIAL_REVIEW_URL='')
     env['CS_STORE_VIDEO_START']=str(args.start_frame)
     env['CS_STORE_VIDEO_END']=str(args.end_frame)
+    if args.raid_overview:env['CS_STORE_RAID_OVERVIEW']='1'
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     with (work / 'game.log').open('w') as log:

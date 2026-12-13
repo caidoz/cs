@@ -1,0 +1,37 @@
+{
+  "profile": "phone",
+  "source_platform": "Windows native Cocos2d-x game",
+  "raw_size": [
+    640,
+    1068
+  ],
+  "frames": 2700,
+  "fps": 30,
+  "duration_seconds": 90,
+  "simulation_ticks_per_frame": 2,
+  "scene_cuts_seconds": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    58,
+    68
+  ],
+  "audio": "Existing game BGM plus actual requested cue log remixed at the recorded frame clock; not device PCM",
+  "cue_events": 396,
+  "peak_normalization": 1.0,
+  "capture_fixture": true,
+  "gameplay_balance_evidence": false,
+  "native_platform_certification": false,
+  "debug_hidden": true,
+  "os_chrome": false,
+  "work": "output/store-video/phone-1797146257119501300",
+  "master_sha256": "8bfab7f1a840f060e0df073dcf25478e1a9a8b10cc0acc6e295ace3a70ddf393"
+}
