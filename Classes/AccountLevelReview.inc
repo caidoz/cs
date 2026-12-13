@@ -1,4 +1,5 @@
 #include "AccountLevelModel.h"
+#include "HeroLevelModel.h"
 static bool AccountLevelReview(const char* path){
  if(!getenv("CS_ACCOUNT_LEVEL_REVIEW"))return false;
  static int tick=0;static bool pending=false;if(pending)return true;++tick;
@@ -20,6 +21,24 @@ static bool AccountLevelReview(const char* path){
  if(tick==100){
   robin.lv=25;robin.exps=0;AccountLevelGain(1,false);check(robin.lv==25&&robin.exps==AccountLevel::floor(25)+1,"legacy level is retained when EXP curve changes");
   robin.exps=999999999;AccountLevelGain(1,false);check(robin.lv==25&&robin.exps==AccountLevel::floor(25)+1,"legacy high EXP cannot jump straight to the new level cap");
+ }
+ if(tick==105){
+  const int original=robin.charData[ROBIN].exps,total=(int)NextExp(10);
+  robin.charData[ROBIN].exps=total;LoadHeroObjAt(PLAYER,ROBIN);LoadHeroObjAt(PLAYER,ROBIN);
+  check(ao[PLAYER].exps==total&&ao[PLAYER].lv==HeroLevel::advance(1,total,NextExp),"repeated native hero loads preserve EXP without doubling");
+  ao[PLAYER].lv=98;ao[PLAYER].exps=2147483647;LevelUpObj(&ao[PLAYER],2147483647);
+  check(ao[PLAYER].lv==99&&ao[PLAYER].exps==2147483647,"native hero level cap terminates and EXP addition saturates");
+  robin.charData[ROBIN].exps=original;LoadHeroObjAt(PLAYER,ROBIN);
+  ITEM crew={};crew.type=ITEM_CREW;crew.detail=0;crew.grade=GRADE_NORMAL;crew.lv=GetCrewMaxLevel();crew.count=999999;
+  const auto gold=robin.gold;bool crewCaps=true;const int caps[]={14,12,10,8,6,5};
+  for(int c=0;c<64;++c){crew.detail=c;const int star=GetItemStar(ITEM_CREW,c,GRADE_NORMAL);crew.lv=GetCrewMaxLevelFor(&crew);
+   crewCaps=crewCaps&&star>=1&&star<=6&&crew.lv==caps[star-1]&&!CanCrewLevelUp(&crew)&&GetCrewUpgradeCost(&crew,0)==0&&GetCrewUpgradeCost(&crew,1)==0;
+  }
+  check(crewCaps&&robin.gold==gold,"all 64 companions stop at star-specific caps without charging");
+  ITEM gear={};gear.type=ITEM_SWORD;gear.detail=0;gear.grade=GRADE_NORMAL;gear.lv=1;gear.count=1;
+  gear.cooldown=-1;const bool negative=EquipmentEnhanceCost(&gear)<0&&!EquipmentEnhanceReady(&gear);
+  gear.cooldown=itemUpgradeHammer_COUNT;
+  check(negative&&EquipmentEnhanceCost(&gear)<0&&!EquipmentEnhanceReady(&gear)&&GetUpgradeHammer(ITEM_SWORD,0,GRADE_NORMAL,-1)<0,"equipment enhancement rejects negative and terminal indices");
  }
  if(tick==110){while(popUpCnt>0)ClosePopUp();robin.lv=0;robin.exps=0;robin.heart=10;check(MergeRouletteFinalRewardReview(0)&&robin.lv==1&&robin.exps==100&&robin.heart==15,"only the final boss pays account EXP and energy once");}
  if(tick==125)check(MergeRouletteFinalRewardReview(1),"boss reward opens without replaying account EXP");

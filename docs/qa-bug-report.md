@@ -2883,3 +2883,13 @@ proj.win32/Debug.win32/cs.exe 재빌드 완료: reports/merge-growth-max-build.l
 - BahamutReady와 BahamutNeckMove 원본에서 몸통 + 목 3개 + 머리 1개를 확인했다. NativeMonsterRig의 목 사이 추가 조각 생성 루프를 제거하고 머리 부착 X 계산의 +10을 원본 -10으로 복구했다. makeLook이 스테이지에 따라 블루 변종을 덧붙이는 경로도 확인해 촬영에서는 기본 NPC 46/CMF 43을 명시적으로 검증한다. 원본 색상을 임의로 회색으로 다시 칠하지 않았으며 실제 게임의 7가지 색상형은 유지했다.
 - tools/raid/verify_bahamut_rig.py가 실제 네이티브 게임의 714개 모션 검사와 85개 캡처를 통과했다. Bahamut 7색상형의 턴/레이드 14개 행에서 파트가 정확히 5개임을 확인했다. 근거는 reports/bahamut-rig-20261213.json이다. 광고 옆면의 기본 드래곤 아트도 동일한 CMF 43 몸통/목 3개/머리 원본으로 조립했다.
 - 영상 네 개의 전체 디코드, H.264/yuv420p/30fps, 900프레임, AAC 스테레오 48kHz, 해시를 검사했다. 보스 이미지 원본도 기본색/원래 목 개수로 재촬영하고 28장 이미지 묶음을 다시 검증했다. reports/store-media-20261213.json을 v3 결과로 갱신했다. Apple 파일은 Windows 소스 DRAFT로 유지하며 실기기/iOS SDK 인증을 주장하지 않는다.
+
+
+### CAP-20261213 - terminal progression boundaries
+
+- Fixed hero level termination, saturating EXP and repeated-load EXP duplication.
+- Fixed star-specific companion cap display, negative equipment enhancement indices and invalid pass/tier grants.
+- Native isolated-account checks: hero cap, repeated load, all 64 companion caps, equipment boundaries, account Lv100 and boss reward replay passed.
+- Model checks cover all 19 castle terminal spends, final-stage save, merges, raids, passes, attendance, production and paid grid bounds.
+- Open: normal gameplay has no hero EXP award path; growth package tiers 10/20/30 need a product decision. Skill upgrading remains inactive.
+- Full scope and evidence: docs/QA_한계처리_20261213.md

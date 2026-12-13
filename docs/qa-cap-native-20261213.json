@@ -1,0 +1,6 @@
+{
+  "native_executable": "cs_cap_audit.exe",
+  "isolated_account": true,
+  "passed": true,
+  "trace": "PASS touch\nPASS account page owns viewport and removes legacy benefit-card hit areas\nPASS account capture\nPASS first clear threshold grants one capacity and five energy\nPASS account capture\nPASS EXP carries over without losing remainder\nPASS zero EXP cannot repeat level-up rewards\nPASS Lv100 terminates safely and cannot repeat rewards\nPASS account level does not grant combat HP or unreleased heroes\nPASS account capture\nPASS legacy level is retained when EXP curve changes\nPASS legacy high EXP cannot jump straight to the new level cap\nPASS repeated native hero loads preserve EXP without doubling\nPASS native hero level cap terminates and EXP addition saturates\nPASS all 64 companions stop at star-specific caps without charging\nPASS equipment enhancement rejects negative and terminal indices\nPASS only the final boss pays account EXP and energy once\nPASS boss reward opens without replaying account EXP\nPASS account capture\nPASS closing rewards returns to lobby without duplicate account grants\nPASS touch\nPASS account capture\nDONE account level review\n"
+}

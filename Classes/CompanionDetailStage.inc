@@ -102,7 +102,7 @@ static void draw(ITEM* it){
   caption(u8"레이드 효과",inner+px(64),raidTop-px(10),iw-px(76),px(22),UiTextSizeZoom(PixelTextStyle::Small)*s);
   caption(raidEffect(c),inner+px(64),raidTop-px(40),iw-px(76),px(28),UiTextSizeZoom(PixelTextStyle::Small)*s);
  }
- const bool maximum=it->lv>=GetCrewMaxLevel();
+ const bool maximum=it->lv>=GetCrewMaxLevelFor(it);
  DrawRenewalPanel(inner,bottom+px(182),iw,px(96),0x182630,0x536571);
  UiAction::Icon growth;growth.image=ICON_STAR;DrawUiOutlinedIcon(growth,inner+px(12),bottom+px(170),px(28));
  caption(maximum?u8"최고 레벨":u8"피해 성장  "+number(crewHit(c,it->lv,0))+" → "+number(crewHit(c,it->lv+1,0)),inner+px(48),bottom+px(168),iw-px(60),px(28),.72f*s);

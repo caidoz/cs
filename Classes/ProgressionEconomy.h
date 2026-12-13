@@ -20,6 +20,7 @@ inline int gridCost(int level){const int a[]={3000,8000,15000};return level>=0&&
 inline int threshold(int pass,int tier){return BalancePacing::passThreshold(pass,tier);}
 struct Reward {long long gold=0,gems=0,energy=0;int boxes=0,boxTier=0,material=0,heroFragments=0;};
 inline Reward reward(int pass,int tier,bool paid){
+ if(pass<0||pass>=3||tier<0||tier>=Tiers)return {};
  Reward r;r.gold=(paid?2000+1000*pass:250)*(tier+1);r.gems=paid?600+300*pass:25;
  r.energy=(tier%5==4)?(paid?100+50*pass:5):0;
  if(tier%5==4){r.boxes=paid?2:1;r.boxTier=paid?std::min(3,1+pass):0;}
@@ -27,7 +28,7 @@ inline Reward reward(int pass,int tier,bool paid){
  return r;
 }
 inline bool canClaim(int progress,int claims,int pass,int tier,bool owned){
- return owned&&tier>=0&&tier<Tiers&&progress>=threshold(pass,tier)&&!(claims&(1<<tier));
+ return owned&&pass>=0&&pass<3&&tier>=0&&tier<Tiers&&progress>=threshold(pass,tier)&&!(claims&(1<<tier));
 }
 inline bool fits(const Reward& r,long long gold,long long gems,long long energy,long long cap){
  return r.gold>=0&&r.gems>=0&&r.energy>=0&&gold<=cap-r.gold&&gems<=9000000000000000000LL-r.gems&&energy<=9000000000000000000LL-r.energy;

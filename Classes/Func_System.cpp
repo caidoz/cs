@@ -4270,7 +4270,7 @@ void LoadHeroObjAt(int slot, int type)
 	memcpy(&ao[slot].getSkillList, &robin.charData[type].getSkillList, sizeof(robin.charData[type].getSkillList));
 	ao[slot].exps = robin.charData[type].exps;
 	ao[slot].lv = 1;
-	LevelUpObj(&ao[slot], ao[slot].exps);
+	LevelUpObj(&ao[slot], 0); // Saved total was installed above; loading must not add it again.
 	memcpy(&ao[slot].skillLv, &robin.charData[type].skillLv, sizeof(robin.charData[type].skillLv));
 	RefreshStat(&ao[slot]);
 	//항상 hp는 최대값으로 채워준다.

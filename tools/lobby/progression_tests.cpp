@@ -65,19 +65,19 @@ int main(int argc,char** argv){
    assert(!canClaim(target-1,0,pass,tier,true));assert(!canClaim(target,0,pass,tier,false));
    assert(canClaim(target,0,pass,tier,true));assert(!canClaim(target,1<<tier,pass,tier,true));
    free+=reward(pass,tier,false).gems;paid+=reward(pass,tier,true).gems;
-  }assert(free==500&&paid==3000+pass*1000);
+  }assert(free==500&&paid==12000+pass*6000);
  }
  assert(!canClaim(999,0,0,-1,true)&&!canClaim(999,0,0,20,true));
  assert(reward(0,4,false).boxes==1&&reward(0,4,false).boxTier==0);
  assert(reward(1,4,true).boxTier==2&&reward(2,4,true).boxTier==3);
- assert(reward(0,14,true).material==10&&reward(2,14,true).material==20);
+ assert(reward(0,14,true).material==30&&reward(2,14,true).material==50);
  AdSession ad;unsigned first=ad.begin(0);assert(first&&ad.begin(1)==0);
  assert(!ad.earn(first+1)&&ad.earn(first)&&!ad.earn(first));ad.close(first);
  assert(!ad.earn(first));unsigned second=ad.begin(2);assert(second>first);ad.close(first);assert(ad.kind==2);
  ad.close(second);assert(!ad.earn(second)); // Dismissal without completion gives nothing.
  assert(fits({10,20,30},90,0,0,100)&&!fits({11,0,0},90,0,0,100));
  assert(adCap(0)==3&&adCap(1)==3&&adCap(2)==1);
- assert(heroReward(0).gems*4==1500&&heroReward(0).gold*4==30000);
+ assert(heroTotal().gems==6000&&heroTotal().gold==120000&&heroTotal().energy==240);
  assert(std::strcmp(IapPlannedKrwPrice(IAP_GRID_32),u8"19,900원")==0);
  { // Diamond energy refill: price/amount ladder, insufficient gems, cap, no partial charge.
   assert(ShopEnergy::Amount(0)==5&&ShopEnergy::Price(0)==10&&ShopEnergy::Amount(2)==20&&ShopEnergy::Price(2)==36);

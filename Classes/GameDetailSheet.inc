@@ -92,7 +92,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   const int c=it->detail,star=MergeTrees::Star(c);const auto* p=AllyBalance::Get(c);
   if(page){
    add(out,u8"고유 등급 / 영구 강화",number(star)+u8"성 / Lv."+number(it->lv));
-   if(it->lv<GetCrewMaxLevel()){
+   if(it->lv<GetCrewMaxLevelFor(it)){
     add(out,u8"다음 강화 기본 피해",number(crewHit(c,it->lv,mode))+" > "+number(crewHit(c,it->lv+1,mode)),0x82D6B4);
     add(out,u8"필요 카드 / 보유",number(GetCrewUpgradeCost(it,0))+" / "+number(it->count));
     add(out,u8"필요 골드 / 보유",number(GetCrewUpgradeCost(it,1))+" / "+number(robin.gold));
@@ -228,7 +228,7 @@ void GameDetailDraw(int k,ITEM* it,int who){
  if(limit>0){const int thumb=Max(px(20),(int)(height*(float)height/(list.size()*rowH)));MemRect(left+width-px(5),top-(int)(scroll/limit*(height-thumb)),px(2),thumb,0xD6B66D);}
  const int footer=r.top-r.h+px(62),buttonH=px(48);
  if(k==DetailCrew){
-  const bool maximum=it->lv>=GetCrewMaxLevel();sCrewEquipBtnW=sCrewEquipBtnH=0;
+  const bool maximum=it->lv>=GetCrewMaxLevelFor(it);sCrewEquipBtnW=sCrewEquipBtnH=0;
   DrawUiButton(x,footer,w,buttonH,maximum?u8"최고 레벨":u8"동료 강화",TOUCH_FUNC_CREW_LEVELUP,false,!maximum&&CanCrewLevelUp(it));
  }else if(k==DetailGear){
   const int idx=EquipDetailStats::index(it),bw=(w-px(12))/2;const bool worn=EquipDetailStats::equipped(it);

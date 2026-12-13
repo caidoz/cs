@@ -107,6 +107,7 @@ int GetItemStar(int, int, int);
 
 //동료 레벨업(동료 상세보기)
 int GetCrewMaxLevel(void);
+int GetCrewMaxLevelFor(const ITEM* it);
 long long GetCrewUpgradeCost(ITEM* it, int what);//what: 0=조각, 1=골드
 bool CanCrewLevelUp(ITEM* it);
 //---- 스킬 표를 뜻으로 읽는다 (Func_Item.cpp) ----

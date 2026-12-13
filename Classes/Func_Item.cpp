@@ -2270,11 +2270,12 @@ int GetItemIcon(int type, int detail, int grade)
 
 long long GetUpgradeHammer(int type, int detail, int grade, int lv)
 {
+	if(lv<0||lv>=itemUpgradeHammer_COUNT||detail<0||grade<0||grade>=TOTALGRADE)return -1;
 	return itemUpgradeHammer[lv] * (detail * TOTALGRADE + grade + 1);
 }
 
 long long EquipmentEnhanceCost(const ITEM* it){
- if(!it||!IsEquipItemType(it->type)||it->type>=ITEM_NECK||it->cooldown>=itemUpgradeHammer_COUNT)return -1;
+ if(!it||!IsEquipItemType(it->type)||it->type>=ITEM_NECK||it->cooldown<0||it->cooldown>=itemUpgradeHammer_COUNT)return -1;
  return GetUpgradeHammer(it->type,it->detail,it->grade,it->cooldown);
 }
 int EquipmentSalvageHammers(const ITEM* it){
@@ -2568,6 +2569,14 @@ int GetCrewMaxLevel(void)
 {
 	return (int)(sizeof(upgradeCostCrew[0]) / sizeof(upgradeCostCrew[0][0])) / 2;
 }
+int GetCrewMaxLevelFor(const ITEM* it){
+ if(!it||it->type!=ITEM_CREW)return 0;
+ const int star=GetItemStar(ITEM_CREW,it->detail,it->grade);
+ if(star<1||star>upgradeCostCrew_ROWS)return 0;
+ for(int lv=1;lv<GetCrewMaxLevel();++lv)
+  if(upgradeCostCrew[star-1][lv*2]==0&&upgradeCostCrew[star-1][lv*2+1]==0)return lv;
+ return GetCrewMaxLevel();
+}
 
 //이번 레벨업에 드는 값. what이 0이면 동료 조각 수, 1이면 골드다.
 //올릴 수 없는 상태면 0을 준다.
@@ -2579,7 +2588,7 @@ long long GetCrewUpgradeCost(ITEM* it, int what)
 		return 0;
 
 	//레벨 0은 아직 안 뽑은 동료라 올릴 대상이 아니다.
-	if (it->lv <= 0 || it->lv >= GetCrewMaxLevel())
+	if (it->lv <= 0 || it->lv >= GetCrewMaxLevelFor(it))
 		return 0;
 
 	star = GetItemStar(ITEM_CREW, it->detail, it->grade);

@@ -922,6 +922,7 @@ void RefreshEnemyTime(void)
 //
 //지금까지 안 닿은 것은 레벨이 오르는 길이 없었기 때문이다 - LevelUp() 을
 //부르는 곳이 디버그 키 하나뿐이었다. 경험치를 붙이면 바로 닿는다.
+#include "HeroLevelModel.h"
 long long NextExp(int lv)
 {
 	int i;
@@ -948,7 +949,7 @@ int GetLevelUpRewardLv(int type, int userLv)
 	int i;
 	int sameRewardCnt = 0;
 
-	for (i = 0; i < userLv; i++) {
+	for (i = 0; i < std::max(0,std::min(userLv,levelUpReward_COUNT/2)); i++) {
 		if (levelUpReward[i * 2 + 0] == type) {
 			if (levelUpReward[i * 2 + 1] == MAXLV)
 				return MAXLV;
@@ -983,12 +984,10 @@ void LevelUpObj(OBJECT* pObj, int getExp)
 {
 	int tempLevel;
 	tempLevel = pObj->lv;
-	pObj->exps += getExp;
+	pObj->exps = HeroLevel::addExperience(pObj->exps,getExp);
 
 	//로빈의 경험치
-	while (pObj->exps >= NextExp(pObj->lv)) {
-		pObj->lv++;
-	}
+	pObj->lv = HeroLevel::advance(pObj->lv,pObj->exps,NextExp);
 
 	if (pObj->lv > tempLevel) {
 		PlayMusic(M_LEVELUP);
