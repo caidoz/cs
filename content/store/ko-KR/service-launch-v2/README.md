@@ -6,12 +6,18 @@
 |---|---|---|
 | Google Play 아이콘 | `google/app-icon-512.png` | 512×512, RGBA PNG |
 | Google Play 피처 그래픽 | `google/feature-1024x500.png` | 1024×500, RGB PNG |
-| Google Play 휴대폰 | `google/phone/01.png` ~ `04.png` | 1080×1920, RGB PNG |
+| Google Play 휴대폰 | `google/phone/01.png` ~ `08.png` | 1080×1920, RGB PNG, 최대 8장 |
 | App Store 아이콘 | `apple/app-icon-1024.png` | 1024×1024, RGB PNG |
-| iPhone 큰 Dynamic Island 화면 | `apple/iphone-large/01.png` ~ `04.png` | 1320×2868, RGB PNG |
-| iPad 13형 | `apple/ipad-13/01.png` ~ `04.png` | 2064×2752, RGB PNG |
+| iPhone 큰 Dynamic Island 화면 | `apple/iphone-large/01.png` ~ `10.png` | 1320×2868, RGB PNG, 최대 10장 |
+| iPad 13형 | `apple/ipad-13/01.png` ~ `10.png` | 2064×2752, RGB PNG, 최대 10장 |
 
-순서는 ① 생존 진형 ② 룰렛·합성 ③ 동료 스킬 ④ 대포다. `reference/contact-sheet.png`는 검토용이며 업로드하지 않는다. `manifest.json`에는 이미지 해시·원본·규격 출처가 있다.
+순서는 생존 진형 → 룰렛·합성 → 동료 스킬 → 대포 → 최고 단계 검 → 성 성장 → 공성전 → 보스 레이드 → 첫 성 → 마지막 성이다. Google은 앞의 8장을 쓴다. 자세한 문구와 영상 구성은 [영상_이미지_구성.md](영상_이미지_구성.md)에 있다. `reference/contact-sheet.png`는 검토용이며 업로드하지 않는다. `manifest.json`에는 이미지 해시·원본·규격 출처가 있다.
+
+## 영상
+
+`videos/google/`에 90초 세로 1080×1920과 가로 1920×1080 편집본을 보관한다. 실제 게임 화면은 약 1:1.67이며 가로본에서도 그 비율을 유지한다. Google은 YouTube URL 하나만 등록하므로 두 파일 중 하나를 선택한다. 공개/일부 공개, 임베드 허용, 수익 창출 해제가 필요하다. 도구는 YouTube에 게시하지 않는다.
+
+`videos/apple/`의 30초 `DRAFT` 파일은 Windows 네이티브 소스 검토본이다. 실제 iOS 촬영본으로 교체한 뒤 제출한다. `tools/store/record_store_gameplay.py`는 Windows에서 격리 계정을 촬영하고, `build_store_video.py`는 소리 믹스와 편집본을 내보낸다. 녹화·인코딩·다른 캡처는 동시에 돌리지 않는다.
 
 아이콘은 Android 밀도별 아이콘/적응형 전경과 iOS AppIcon asset catalog에도 반영했다. iOS의 1024 아이콘은 앱 Archive에 포함되며, PNG에 알파 채널이 없다. 앱의 시작 화면은 이번 작업에서 교체하지 않았다.
 
@@ -42,7 +48,7 @@ python3 tools/store/validate_store_release.py
 
 ### iOS 최종 캡처 교체
 
-`DOT.md`를 따라 Mac에서 실제 Apple SDK 빌드·실행·서명을 확인한다. iPhone과 iPad에서 같은 4개 장면을 캡처하고 각각 `01.png`~`04.png`로 저장한다. 게임에 없는 장면이나 UI를 그려 넣지 않는다. 시뮬레이터 예:
+`DOT.md`를 따라 Mac에서 실제 Apple SDK 빌드·실행·서명을 확인한다. iPhone과 iPad에서 같은 10개 장면을 캡처하고 각각 `01.png`~`10.png`로 저장한다. 게임에 없는 장면이나 UI를 그려 넣지 않는다. 시뮬레이터 예:
 
 ```sh
 xcrun simctl list devices booted
@@ -50,7 +56,7 @@ xcrun simctl list devices booted
 xcrun simctl io '<IPHONE_UDID>' screenshot ~/Desktop/store-captures/iphone/01.png
 ```
 
-장면을 바꿔 02~04, iPad에서도 동일하게 캡처한다. 전체 캡처를 받아 문구 레이아웃만 다시 적용한다:
+장면을 바꿔 02~10, iPad에서도 동일하게 캡처한다. 전체 캡처를 받아 문구 레이아웃만 다시 적용한다:
 
 ```sh
 python3 tools/store/build_store_release.py \
@@ -59,7 +65,7 @@ python3 tools/store/build_store_release.py \
 python3 tools/store/validate_store_release.py --submission apple
 ```
 
-실제 플랫폼 캡처를 가져오기 전에는 `--submission apple` 검사가 원본 교체 필요를 알린다. 교체 후 기본 빌드를 다시 돌려도 가져온 플랫폼 캡처를 유지한다. 제출 검사 통과도 Apple SDK 빌드/서명/실기기 QA를 대신하지 않는다. Android 캡처도 같은 구조로 `--android-captures <4장 폴더>`를 사용할 수 있다.
+실제 플랫폼 캡처를 가져오기 전에는 `--submission apple` 검사가 원본 교체 필요를 알린다. 교체 후 기본 빌드를 다시 돌려도 가져온 플랫폼 캡처를 유지한다. 제출 검사 통과도 Apple SDK 빌드/서명/실기기 QA를 대신하지 않는다. Android 캡처도 같은 구조로 `--android-captures <8장 폴더>`를 사용할 수 있다.
 
 ## 콘솔에 넣는 곳
 

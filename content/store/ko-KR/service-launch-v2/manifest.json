@@ -20,7 +20,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "5543e5ff440c610545097987d51ebfb1f327ca3200ab1d3bde7cad47417ab4cd"
+      "sha256": "07e20df8bde0f6c67edecce28242a8f552ce28acab9c058a62393f993dcf91ab"
     },
     {
       "file": "google/phone/02.png",
@@ -33,7 +33,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "05656e4020d41963a93a3171acd73cd4546d353f2b9079a72544938e1259a363"
+      "sha256": "f5c595e8bcbe6bbd9838e77de45dfdd0be1105a41e4d1ee64e0af77a9b99c6ca"
     },
     {
       "file": "google/phone/03.png",
@@ -46,7 +46,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "b2c61410f4084d32e84c7a1eb9f231df9b0b7f12160ea40f4bb7be5a04d92a95"
+      "sha256": "4185fb9aeff3640d1dfcbb77c442ebc5f13462ffef511c000aa90b8b54de8702"
     },
     {
       "file": "google/phone/04.png",
@@ -59,7 +59,59 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "f325ddc30c7a71ca3eb0e23a31e21a7458f2a9c22b9b284b0c1d2518239c0fe3"
+      "sha256": "0a66807069f48e0670b23be2fc2b63a027a98416833c0aa7dd965e9f2559b952"
+    },
+    {
+      "file": "google/phone/05.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/05.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "69db2e8b1e9ca01fd6eba5b4f400584d7b001e82a42cc3f773499b4faa304d34"
+    },
+    {
+      "file": "google/phone/06.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/06.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "b55fde85eef86cbd4b82c248d331aa82ee63608a1ccc6cc2f01a36011be8edf8"
+    },
+    {
+      "file": "google/phone/07.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/07.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "215de58f4d768fad96804c9f0cc429844fa68e2efa0db8df2618c9183c8aa295"
+    },
+    {
+      "file": "google/phone/08.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/08.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "85a859209de936ac091618b9fd5aae051b0c93805e9c3d0ae7321ab6b3de5942"
     },
     {
       "file": "apple/iphone-large/01.png",
@@ -72,7 +124,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "f41685783ab1e6150d5ac0f88c590073d641bb4c0967278bcc271a24e480dd17"
+      "sha256": "de97a6df4ee914da0efce8833f89dfa46f00f12ab0158df49435636abf81f171"
     },
     {
       "file": "apple/iphone-large/02.png",
@@ -85,7 +137,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "4f0eff366366b7e05afe1de909560a40b08a1e00c34cef572e201364b9197cc2"
+      "sha256": "d373699c744fe826c8af0b29e8e4d4c1180937083cef70142ef8466aefe4e177"
     },
     {
       "file": "apple/iphone-large/03.png",
@@ -98,7 +150,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "7f3090b3dd19828fbd2096e864adb4121b875c520b29c32e15d6b34a00317f3d"
+      "sha256": "76d9558f05c60f30dfc5098bd9e1acebd892b02623053ebc233d9779431d1906"
     },
     {
       "file": "apple/iphone-large/04.png",
@@ -111,7 +163,85 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "ea4628902556abe3b64770c9b44f890de149f76862bc9341749f57495700245a"
+      "sha256": "4be88bdf3b044791c9d44a053e846cb701520fa0c99b6cd3e0520837dc59b2d3"
+    },
+    {
+      "file": "apple/iphone-large/05.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/05.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "12dc6c830b3126a89aaa90909e6a46bf4f71c5f62bfa663db9816104e9c5f7b3"
+    },
+    {
+      "file": "apple/iphone-large/06.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/06.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "aa35b81673aeaa5dc5e62aeb6c829635ab3f36d45d61be4a2a413bb284ec0417"
+    },
+    {
+      "file": "apple/iphone-large/07.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/07.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "d306fa5fc7ec82ea92476fd3d8c6524568da3300fe264047ab073773801ba678"
+    },
+    {
+      "file": "apple/iphone-large/08.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/08.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "1795f287f9d4ced3fbb23b6c3992488f661269a4e2fb66403f9a955cafa60dab"
+    },
+    {
+      "file": "apple/iphone-large/09.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/09.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "17cd20ac1d492dbe4ba2e643d9d987eae483a1054aa529c59fc179eb1753410b"
+    },
+    {
+      "file": "apple/iphone-large/10.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/10.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "62203ad6984649664de0f28212eafec7d57b7e8f97dacbad3291e92f6afea0c2"
     },
     {
       "file": "apple/ipad-13/01.png",
@@ -124,7 +254,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "c3105e9525cf3b47d95465f28d4352e2d6466888bffb3dbfad8ab76b31a4f467"
+      "sha256": "24aa97f4f301836bc35ae2db7e5745d50e2c2f43fb959872e3e3543856d9d295"
     },
     {
       "file": "apple/ipad-13/02.png",
@@ -137,7 +267,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "a1387aa77657aca3cca83d568f341040eac2c228ae6933831410f0ad3fd01160"
+      "sha256": "a80e532b26564c045f4fb78314c9caa09ac56af97401042a3fcf5ef3a7fb709d"
     },
     {
       "file": "apple/ipad-13/03.png",
@@ -150,7 +280,7 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "d29ac583bca0ec79aebf259d713e5936576fbd0a0e9c660626911bda458b3cce"
+      "sha256": "79299008a91151d5b6888ee9b00a27e9315fa4922964e866d1b233576e4d72f0"
     },
     {
       "file": "apple/ipad-13/04.png",
@@ -163,7 +293,85 @@
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "8e741c69736431a133cce4a2c50b8a37d7824dd411f09f0b34f4b1681162b893"
+      "sha256": "975b2b8bf4f43f6e05a6ee3ec1371f84ade28361aaa61a2d8c142f1aa72bdb6d"
+    },
+    {
+      "file": "apple/ipad-13/05.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/05.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "e56a093cbf4a57f6324ecabf620bb31e38e63f850a6a23d45bd67442391b7207"
+    },
+    {
+      "file": "apple/ipad-13/06.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/06.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "6d84e0c1c31810544b7e558feff0f06cfde7c100b894407f5dab9007ece7b0b1"
+    },
+    {
+      "file": "apple/ipad-13/07.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/07.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "45fcb3238c800cc5f3912a6aa03b47d483359fd48dfa794ca18ff9d11be4b2a5"
+    },
+    {
+      "file": "apple/ipad-13/08.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/08.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "943357277fc9c46b3b2b9806294278797ef51b976b6617cff368b3fc3c9a8064"
+    },
+    {
+      "file": "apple/ipad-13/09.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/09.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "9f9d6e8d9992031f04d8f87a8be3b2936968d65483a8cb2230fbf2791da89472"
+    },
+    {
+      "file": "apple/ipad-13/10.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/10.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "ca79d183037b44c5fcc89cceb0bd6714572a01931b54e4ba1ecbcb96154bb803"
     }
   ],
   "spec_sources": [

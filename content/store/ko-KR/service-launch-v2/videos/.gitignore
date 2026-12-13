@@ -1,0 +1,10 @@
+review/*.mp4
+review/*-concat.txt
+review/shot-*.png
+!google/gameplay-1080x1920.mp4
+!google/gameplay-1920x1080.mp4
+!apple/app-preview-iphone-886x1920-DRAFT.mp4
+!apple/app-preview-ipad-1200x1600-DRAFT.mp4
+!apple/app-preview-iphone-886x1920-IOS.mp4
+!apple/app-preview-ipad-1200x1600-IOS.mp4
+!sources/native-phone.mp4

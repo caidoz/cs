@@ -30,7 +30,9 @@ for relative, size in [('google/app-icon-512.png', 512), ('apple/app-icon-1024.p
     assert Image.open(OUT / relative).convert('RGB').tobytes() == master.resize((size, size), Image.Resampling.LANCZOS).tobytes(), relative
 crowd = json.loads((OUT / 'crowd-sources.json').read_text(encoding='utf-8'))
 assert len(crowd['monster_cmf_slots']) == len(set(crowd['monster_cmf_slots'])) == 51
-assert len(manifest['screenshots']) == 12
+assert len(manifest['screenshots']) == 28
+for folder, count in [('google/phone/',8),('apple/iphone-large/',10),('apple/ipad-13/',10)]:
+    assert sum(row['file'].startswith(folder) for row in manifest['screenshots']) == count
 for row in manifest['screenshots']:
     path = check(row['file'], tuple(row['size']), 'RGB')
     assert hashlib.sha256(path.read_bytes()).hexdigest() == row['sha256'], path

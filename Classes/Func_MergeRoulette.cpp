@@ -21,6 +21,8 @@
 #include "RaisedButtonStyle.h"
 #include "Core.h"
 #include "GameSfx.h"
+#include "StoreVideoCapture.h"
+#include "GameBgm.h"
 void EquipmentTutorialReaction(float,long long,long long);
 #include "EncounterLoot.h"
 #include "RaidRegionScenery.h"
@@ -638,8 +640,6 @@ void boxLabel(const char* text,int x,int y,int width,int color=0xF4E8CC) {
 }
 //단추 위의 글자: DrawUiButton 의 글자와 같은 짙은 회색 테두리.
 void buttonBoxText(const char* text,int x,int y,int width,int color=0xFFFFFF) {
-    const int edge=std::max(1,(int)(2*DX/640.f));
-    for(int dx=-1;dx<=1;dx+=2)for(int dy=-1;dy<=1;dy+=2)boxLabel(text,x+dx*edge,y+dy*edge,width,0x262B31);
     boxLabel(text,x,y,width,color);
 }
 int blend(int a,int b,float t) {
@@ -3642,7 +3642,9 @@ void crewSkillSampleReview(const Layout& l);
 void gameModeReview(const Layout& l);
 #include "MergeFieldReview.inc"
 #include "StoreCaptureReview.inc"
+#include "StoreVideoReview.inc"
 void reviewStep(const Layout& l) {
+    if(review&&getenv("CS_STORE_VIDEO_REVIEW")){storeVideoReview(l);return;}
     if(review&&getenv("CS_STORE_CAPTURE_REVIEW")){storeCaptureReview(l);return;}
     if(std::getenv("CS_MODE_TUTORIAL_REVIEW"))return;   //ModeGuideReview 가 몬다
     if(std::getenv("CS_FIELD_REVIEW")){fieldReview(l);return;}
@@ -5311,6 +5313,16 @@ namespace {
 #include "LobbyLiveOps.inc"
 #include "ModeGuide.inc"
 #include "MergeBossRaid.inc"
+// Native promotional fixture, isolated by the explicit store review entry.
+void storeRaidPresentation(bool initialize){
+ if(initialize){
+  EarlyProgression::initialize(robin.earlyProgression,false);robin.earlyProgression.legacy=1;
+  BossRaidScene::start();BossRaidScene::guide.stop();
+  BossRaidScene::state.castle=BossRaidScene::state.castleMax;
+ }
+ BossRaidScene::advance(1.f/30);
+ BossRaidScene::draw();
+}
 #include "MergeSiegeGuide.inc"
 #include "ModeGuideReview.inc"
 #include "MergeBossRaidReview.inc"
@@ -5364,6 +5376,46 @@ namespace {
 #include "LobbyCastleDamage.inc"
 }
 #include "CastleCompletionScene.inc"
+// Edited native lobby construction footage, only called by the store fixture.
+// Each room is shown in order; timers and funded prerequisites are staged.
+namespace {
+void storeResetPresentations(){CastleCompletionScene::restoreFacility();CastleCompletionScene::age=-1;gCastleTutorialHints|=CastleTutorial::HintSiege|CastleTutorial::HintRaid;}
+void storeLobbyGrowthPresentation(int c,int localFrame){
+ const bool wasActive=active;const int handle=drawHandle;
+ active=false;drawHandle=MD_LOBBY;siegeActive=false;siegeHullStage=-1;
+ titleCampOnly=false;titleLobbyClock=lobbyDepartureAge=-1;
+ robin.railStory=RailStoryModel::Complete;CastleTutorialLoad(CastleTutorial::Done);
+ while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);
+ robin.castle=localFrame<33?c:c+1;run.stage=robin.castle;starterInteriorReveal=1;
+ auto& p=robin.castleProgress;p.version=4;p.owned=(1u<<(robin.castle+1))-1;
+ auto& job=robin.castleConstruction;
+ const auto now=MC_knlCurrentTimeStamp();
+ const int rooms=CastleMenuModel::ActualRoomCount(c);
+ if(localFrame<33){
+  CastleCompletionScene::age=-1;
+  const int room=std::min(rooms-1,localFrame*rooms/33);
+  for(int r=0;r<rooms;++r)CastleMenuModel::ActualRoomSlot(p,r)=r<room?5:0;
+  job={};job.version=1;job.kind=CastleConstruction::Room;job.castle=c;job.part=room;job.level=0;job.paidGold=1;job.started=now;job.until=now+3600;
+  // Uniform full-castle framing reuses the native lobby renderer and its HUD.
+  const auto dim=PortraitCastleArt::Sizes[c];
+  raidCastleZoom=std::min(DX*.84f/(dim.w+80.f),DY*.64f/(dim.h+PortraitCastleArt::WheelSize(c)));
+  const int w=dim.w*raidCastleZoom,h=dim.h*raidCastleZoom;
+  raidCastleHull={(DX-w)/2,(int)(DY*.82f),w,h};raidCastleView=true;
+  MergeRouletteLobbySceneDraw();raidCastleView=false;
+ }else{
+  for(int r=0;r<rooms;++r)CastleMenuModel::ActualRoomSlot(p,r)=5;
+  CastleMenuModel::Turret(p,c)=5;
+  if(job.kind!=CastleConstruction::Expansion||job.castle!=c||!job.committed){
+   robin.castle=c;p.owned=(1u<<(c+1))-1;job={};job.version=1;job.kind=CastleConstruction::Expansion;job.castle=c;job.paidGold=CastleMenuModel::GoldPrice(c+1);job.started=now-2;job.until=now-1;
+   const bool ok=CastleConstructionCommit();reviewTrace(ok?"PASS VIDEO_ACTION native lobby expansion committed":"FAIL store expansion receipt");
+  }
+  CastleCompletionScene::age=12.f+(localFrame-33)/5.f;
+  CastleCompletionScene::sound=localFrame!=33;
+  CastleCompletionScene::draw();
+ }
+ active=wasActive;drawHandle=handle;
+}
+}
 #include "LobbyTimedAppeal.inc"
 #include "StartupEventPopup.inc"
 #include "LobbyTimedCompletionReview.inc"
@@ -5525,6 +5577,11 @@ bool drawNativeTitleCastleGridReview(){
     return true;
 }
 void MergeRouletteDraw() {
+    if(review&&getenv("CS_STORE_VIDEO_REVIEW")&&!storeVideoDrawing){storeVideoReview(layout());return;}
+    if(review&&(getenv("CS_STORE_VIDEO_REVIEW")||(getenv("CS_STORE_CAPTURE_REVIEW")&&std::strcmp(getenv("CS_STORE_CAPTURE_REVIEW"),"raid")==0))&&BossRaidScene::open){
+        if(reviewCapturePending){BossRaidScene::draw();return;}
+        if(getenv("CS_STORE_VIDEO_REVIEW"))storeVideoReview(layout());else storeCaptureReview(layout());return;
+    }
     if(review&&std::getenv("CS_PVP_GRID_ARRIVAL_REVIEW")&&!pvpGridReviewDrawing){pvpGridArrivalReviewRun();return;}
     if(review&&std::getenv("CS_DEMON_REALM_REVIEW")){demonRealmReviewRun();return;}
     if(review&&std::getenv("CS_UI_BUTTON_REVIEW")){uiActionButtonReview();return;}
@@ -5598,7 +5655,7 @@ void MergeRouletteDraw() {
         observeDeckMerge();
         simulationRemainder+=frameDt;
         const bool fixedReview=review&&!std::getenv("CS_DEFENSE_SAMPLE");
-        steps=fixedReview?((std::getenv("CS_CREW_SKILL_MATRIX")||std::getenv("CS_COMBAT_FX_REVIEW")||std::getenv("CS_DEFENSE_REVIEW"))?4:1):(int)((simulationRemainder+.000001f)*60.f);
+        steps=fixedReview?(std::getenv("CS_STORE_VIDEO_REVIEW")?2:(std::getenv("CS_CREW_SKILL_MATRIX")||std::getenv("CS_COMBAT_FX_REVIEW")||std::getenv("CS_DEFENSE_REVIEW"))?4:1):(int)((simulationRemainder+.000001f)*60.f);
         if(fixedReview)simulationRemainder=0;else simulationRemainder-=steps/60.f;
         deckMerge.time.advance(steps);
         for(int i=0;i<steps;++i){tick(1.f/60.f);updateGuardDisplay(1.f/60.f);}
@@ -6304,7 +6361,7 @@ void MergeRouletteDraw() {
     if(quitPromptOpen)drawQuitPrompt();
     SiegeGuide::draw();   //공성전 첫 안내
     if(siegeActive)Siege::drawResult();else if(run.lost)drawGameOver();
-    if(!pvpGridReviewDrawing&&(!holdReview||(review&&(std::getenv("CS_EXIT_PROMPT_REVIEW")||std::getenv("CS_DEFENSE_REVIEW")||std::getenv("CS_PVP_RED_REEL_REVIEW"))&&!reviewCapturePending)))reviewStep(l);
+    if(!storeVideoDrawing&&!pvpGridReviewDrawing&&(!holdReview||(review&&(std::getenv("CS_EXIT_PROMPT_REVIEW")||std::getenv("CS_DEFENSE_REVIEW")||std::getenv("CS_PVP_RED_REEL_REVIEW"))&&!reviewCapturePending)))reviewStep(l);
 }
 
 namespace {

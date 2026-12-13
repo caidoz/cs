@@ -1,0 +1,60 @@
+{
+  "profile": "phone",
+  "source_platform": "Windows native Cocos2d-x game",
+  "raw_size": [
+    640,
+    1068
+  ],
+  "frames": 2700,
+  "fps": 30,
+  "duration_seconds": 90,
+  "simulation_ticks_per_frame": 2,
+  "scene_cuts_seconds": [
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26,
+    28,
+    58,
+    68
+  ],
+  "audio": "Edited scene-matched existing game BGM, 0.75-second crossfades, plus native requested SFX at logged frames; not device PCM",
+  "cue_events": 477,
+  "peak_normalization": 1,
+  "capture_fixture": true,
+  "gameplay_balance_evidence": false,
+  "native_platform_certification": false,
+  "debug_hidden": true,
+  "os_chrome": false,
+  "work": "output/store-video/phone-1797134108783729700",
+  "master_sha256": "644dc00faaf314279cafc4993a11cdb1c03faa3f7d4e7551e7640e4e59e6bd03",
+  "audio_music": [
+    [
+      0,
+      28,
+      "res/bgm-battle-rails-of-courage.ogg"
+    ],
+    [
+      28,
+      58,
+      "res/lobby-base-morning-patrol.ogg"
+    ],
+    [
+      58,
+      68,
+      "res/bgm-siege-iron-standard.ogg"
+    ],
+    [
+      68,
+      90,
+      "res/bgm-raid-heart-of-the-abyss.ogg"
+    ]
+  ],
+  "audio_nonzero_seconds": 89
+}

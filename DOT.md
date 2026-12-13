@@ -1,4 +1,12 @@
-# MacBook / iPhone 인계 — 2026-12-12
+# MacBook / iPhone 인계 — 2026-12-13
+
+## 추가 홍보 이미지와 영상
+
+`content/store/ko-KR/service-launch-v2/영상_이미지_구성.md`를 먼저 읽는다. 이미지 수는 Google 휴대전화 8장, Apple iPhone/iPad 각각 10장으로 확대했다. 아래의 이전 4장 안내보다 이 수량이 우선한다. 영상은 1:1.67의 온전한 게임 화면을 사용한 세로·가로 편집본과 30초 Apple 검토본이다. 로비 모든 방의 공사 → 증축 완성 → 큰 성 공개를 마지막 성까지 반복하는 시간 압축 장면을 포함한다. 실제 시간/자연 획득/실제 유저 대전의 증거로 소개하지 않는다.
+
+Windows 촬영은 Apple 제출 인증이 아니다. Mac에서 `CS_HIDE_DEBUG=1`로 개발 표시를 숨긴 실제 iOS 화면을 촬영하고, 같은 편집 순서로 교체한다. 실제 게임 버튼을 지우지 않는다. 녹화와 인코딩은 한 번에 하나씩 실행한다. Google은 YouTube URL 하나를 등록하므로 가로 또는 세로 하나를 선택한다.
+
+실제 iPhone을 연결해 QuickTime Player의 새 동영상 녹화에서 해당 iPhone을 선택해 촬영한다. Xcode 실행은 Scheme → Run → Arguments → Environment Variables에 `CS_HIDE_DEBUG=1`을 넣는다. 편집한 15~30초 소스를 `python3 tools/store/import_ios_store_video.py --iphone <영상.mov> --ipad <영상.mov>`로 변환하면 `videos/apple/*-IOS.mp4`와 출처 해시가 나온다. iPad 입력은 실제 iPad 영상으로 준비한다. 변환은 iOS 빌드·서명·기기 검증을 대신하지 않는다.
 
 이 문서를 Mac의 터미널 Codex에서 명시적으로 읽고 이어서 진행한다. 저장소 규칙은 먼저 `AGENTS.md`를 따른다. Windows에서 한 빌드/QA를 Apple SDK 빌드·서명·실기기 성공으로 간주하지 않는다.
 

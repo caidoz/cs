@@ -1,0 +1,46 @@
+# 플레이 영상
+
+실제 게임 렌더러로 만든 홍보 편집본이다. 인게임 일러스트를 새로 그리지 않고 캐릭터·장비·성·대포·몬스터를 그대로 사용한다. 디버그 버튼, FPS, QA 안내, Windows 창 테두리는 제외한다.
+
+## 파일
+
+- `google/gameplay-1920x1080.mp4`: 가로 홍보 편집본. 온전한 세로 플레이 화면 옆에 문구와 같은 프레임의 합성/전투/건설 확대 화면을 배치한다. 확대임을 표시하며 게임 자체가 가로 모드를 지원한다는 뜻이 아니다.
+- `google/gameplay-1080x1920.mp4`: 세로 홍보 편집본. 게임 화면은 640×1068의 비율을 유지한다.
+- `apple/app-preview-iphone-886x1920-DRAFT.mp4`: 30초 미리보기 검토본.
+- `apple/app-preview-ipad-1200x1600-DRAFT.mp4`: 같은 편집을 담은 iPad 규격 검토본. 현재 소스는 전화 레이아웃이므로 실제 iPad 촬영으로 바꾼다.
+- `review/*-poster.png`: 영상 확인용 정지 이미지. 스토어 스크린샷으로 등록하지 않는다.
+
+90초 전체 영상의 순서: 최고 단계 검 합성 → 약 10단계의 전투 성장 → 로비 방 공사와 성 증축 반복 → 공성전 → 보스 레이드. Apple은 같은 흐름을 30초로 압축한다. 실제 시간보다 빠른 성장 장면이며 정상 획득 속도의 증거가 아니다.
+
+## 녹화와 재생성
+
+Windows 최신 Debug 실행 파일을 빌드한 뒤 저장소 루트에서 실행한다. 녹화와 다른 렌더링 작업을 동시에 실행하지 않는다.
+
+```sh
+python tools/store/record_store_gameplay.py --profile phone
+python tools/store/remix_store_audio.py
+python tools/store/build_store_video.py
+```
+
+필요 도구는 Python, numpy, Pillow, ffmpeg/ffprobe다. `.gitignore`로 중간 인코딩 조각은 제외하고 최종 MP4·소스 MP4/FLAC·타임라인·이벤트 기록·검토 포스터를 보관한다. `manifest.json`의 파일 규격과 출처를 확인한다.
+
+촬영 중인 게임만 낮은 우선순위와 CPU 두 개로 제한한다. 실제 사용 중인 게임이나 Visual Studio는 종료하지 않는다. 검증된 이전 구간을 재사용하려면 `--resume-work <출력폴더> --start-frame 240`처럼 컷 경계에서 이어 붙인다. 혼합 구간은 모두 실제 네이티브 캡처이며 서로 다른 시간의 성장을 연결한 편집이다.
+
+촬영용 격리 계정에서 재료, 영웅 해금 확인 상태와 공사 전제 조건을 준비한다. 최고 검 합성은 28칸의 촬영용 진형을 사용하며 계정의 유료 32칸 권리를 부여하지 않는다. 방 공사는 순차적으로 보여주고 기존 완성 연출로 다음 성을 공개한다. 공성전 상대는 연습 AI다. 실제 이용자와 싸운 영상으로 표시하지 않는다.
+
+음원은 기존 게임 BGM의 장면별 편집과 실제 효과음 요청 로그의 믹스다. 장면별 음악은 0.75초 교차 페이드하고, 효과음은 기록된 프레임에 맞춘다. 마이크나 다른 앱의 소리는 녹음하지 않는다. 최종 파일은 H.264/AAC, 30fps, 스테레오 48kHz다.
+
+## Mac / iOS
+
+Windows 캡처는 실제 iOS 캡처가 아니다. `DRAFT` 파일을 그대로 제출 완료로 처리하지 않는다. `DOT.md`를 읽고 실제 Apple SDK 빌드·서명·실행을 확인한 뒤 iPhone과 iPad에서 같은 장면을 녹화한다. `CS_HIDE_DEBUG=1`은 개발 표시만 숨긴다. 실제 게임 버튼을 지우거나 게임에 없는 UI를 추가하지 않는다.
+
+App Store 미리보기는 15~30초이므로 전체 90초 영상을 그대로 업로드하지 않는다. iOS 촬영본으로 교체한 30초 파일을 쓴다. Google 등록 정보에는 YouTube URL 하나만 넣는다. 가로·세로 중 하나를 공개 또는 일부 공개로 업로드하고 임베드 허용/광고 해제를 확인한다. 이 저장소의 도구는 스토어·YouTube에 게시하지 않는다.
+
+실제 iOS 영상을 15~30초로 편집한 뒤 Mac에서 규격 변환한다:
+
+```sh
+brew install ffmpeg
+python3 tools/store/import_ios_store_video.py --iphone ~/Desktop/iphone-preview.mov --ipad ~/Desktop/ipad-preview.mov
+```
+
+`apple/*-IOS.mp4`가 새 출력이다. 원본 영상은 건드리지 않고 해시와 변환 기록을 `ios-import.json`에 남긴다. `DRAFT`와 구분해 실제 iOS 출력을 선택한다. 변환 도구가 촬영 기기나 SDK 빌드를 자동 인증하지는 않는다.

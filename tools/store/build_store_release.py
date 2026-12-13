@@ -66,6 +66,12 @@ copy = [
     ('나만의 진형', '같은 장비를 합쳐', '더 강한 한 수를 준비하라.'),
     ('영웅과 동료', '함께 싸우고, 끝까지 버텨라.', '동료의 스킬로 위기를 돌파하라.'),
     ('성의 화력', '거대한 포격 한 방.', '밀려오는 적을 막아라.'),
+    ('최고 단계 합성', '작은 검에서, 최강의 한 자루로.', '같은 장비를 합쳐 전력을 키워라.'),
+    ('이동 요새의 성장', '작은 성으로는 버틸 수 없다.', '성을 키우고, 더 먼 곳으로.'),
+    ('공성전', '또 다른 성이, 길을 막는다.', '진형과 포격으로 맞서는 성 대 성 전투.'),
+    ('보스 레이드', '거대한 적 앞에서도, 멈추지 마라.', '영웅과 함께 보스에 맞서라.'),
+    ('생존의 시작', '작은 성 하나. 끝없는 위협.', '첫걸음부터 시작되는 요새의 여정.'),
+    ('최종 단계 요새', '마침내, 거대한 이동 요새로.', '성장한 성과 함께 끝까지 살아남아라.'),
 ]
 records = []
 with sync_playwright() as playwright:
@@ -82,25 +88,26 @@ with sync_playwright() as playwright:
 
     render(OUT / 'layouts/feature-final.html', OUT / 'google/feature-1024x500.png', (1024, 500))
     for folder, size, variant, replacements in variants:
+        count = 8 if variant == 'android-phone' else 10
         if replacements:
             replacements = replacements.resolve()
             imported = OUT / 'sources/captures' / ('platform-' + variant)
             imported.mkdir(parents=True, exist_ok=True)
-            for index in range(1, 5):
+            for index in range(1, count + 1):
                 source = replacements / f'{index:02d}.png'
                 if not source.exists():
                     raise FileNotFoundError(source)
                 Image.open(source).convert('RGB').save(imported / source.name, optimize=True)
             capture_folder = imported
             capture_kind = 'platform capture supplied for final visual review'
-        elif all((OUT / 'sources/captures' / ('platform-' + variant) / f'{index:02d}.png').exists() for index in range(1, 5)):
+        elif all((OUT / 'sources/captures' / ('platform-' + variant) / f'{index:02d}.png').exists() for index in range(1, count + 1)):
             capture_folder = OUT / 'sources/captures' / ('platform-' + variant)
             capture_kind = 'retained platform captures supplied for final visual review'
         else:
             capture_folder = OUT / 'sources/captures' / variant
             capture_kind = 'Windows native renderer fixture; platform review pending'
         tablet = variant == 'ipad-13'
-        for index, (tag, title, sub) in enumerate(copy, 1):
+        for index, (tag, title, sub) in enumerate(copy[:count], 1):
             source = capture_folder / f'{index:02d}.png'
             if not source.exists():
                 raise FileNotFoundError(source)
@@ -111,21 +118,22 @@ with sync_playwright() as playwright:
 main{{position:relative;width:100vw;height:100vh;overflow:hidden}}
 header{{position:absolute;left:5.5%;right:5.5%;top:3.2%;z-index:2}}
 p,h1{{margin:0;font-weight:normal}}.tag{{font-size:{'2.1' if tablet else '2.6'}vw;color:#ffd277;letter-spacing:.06em}}
-h1{{font-size:{'4.1' if tablet else '5.1'}vw;line-height:1.3;margin-top:1.2vw;white-space:nowrap}}
+h1{{font-size:{'4.1' if tablet else '4.6'}vw;line-height:1.3;margin-top:1.2vw;white-space:normal}}
 .sub{{font-size:{'2.1' if tablet else '2.7'}vw;color:#b5c6d3;margin-top:1.3vw;line-height:1.4}}
 .screen{{position:absolute;left:4.3%;right:4.3%;top:{'14' if tablet else '16'}%;bottom:2.4%;display:flex;justify-content:center;align-items:center}}
 .screen img{{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}}
 .dot{{position:absolute;bottom:1.0%;left:0;right:0;text-align:center;font-size:1.3vw;color:#73879e}}
-</style><main><header><p class="tag">캐슬 서바이버 / {tag}</p><h1>{title}</h1><p class="sub">{sub}</p></header><div class="screen"><img src="{shot_ref}"></div><div class="dot">{index:02d} / 04</div></main></html>'''
+</style><main><header><p class="tag">캐슬 서바이버 / {tag}</p><h1>{title}</h1><p class="sub">{sub}</p></header><div class="screen"><img src="{shot_ref}"></div><div class="dot">{index:02d} / {count:02d}</div></main></html>'''
             layout = OUT / f'layouts/{variant}-{index:02d}.html'
             layout.write_text(document, encoding='utf-8')
             target = OUT / f'{folder}/{index:02d}.png'
             render(layout, target, size)
             records.append(dict(file=target.relative_to(OUT).as_posix(), size=list(size), mode='RGB', capture=source.relative_to(OUT).as_posix(), capture_kind=capture_kind, platform_capture_replaced=capture_folder.name.startswith('platform-'), upload_review='review platform rendering and safe areas before upload', sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
-    previews = ''.join(f'<figure><img src="../google/phone/{index:02d}.png"><figcaption>{index:02d}</figcaption></figure>' for index in range(1, 5))
+    previews = ''.join(f'<figure><img src="../apple/iphone-large/{index:02d}.png"><figcaption>{index:02d}</figcaption></figure>' for index in range(1, 11))
     review = '<!doctype html><meta charset="utf-8"><style>body{margin:20px;background:#151c2c;color:white;font:18px sans-serif}header{display:flex;align-items:center;gap:22px}header img{width:130px}section{display:flex;gap:12px}figure{margin:0}figure img{width:250px}figcaption{text-align:center;padding:8px}</style><header><img src="../google/app-icon-512.png"><h2>Castle Survivor / Store export review</h2></header><section>' + previews + '</section>'
     (OUT / 'layouts/contact-sheet.html').write_text(review, encoding='utf-8')
-    render(OUT / 'layouts/contact-sheet.html', OUT / 'reference/contact-sheet.png', (1080, 680))
+    (OUT / 'layouts/contact-sheet.html').write_text(review.replace('section{display:flex;gap:12px}', 'section{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}figure img{max-width:100%}'), encoding='utf-8')
+    render(OUT / 'layouts/contact-sheet.html', OUT / 'reference/contact-sheet.png', (1360, 1320))
     browser.close()
 
 if args.install_icons:

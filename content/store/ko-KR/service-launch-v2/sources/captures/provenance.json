@@ -3,105 +3,131 @@
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/01.png",
     "native_size": [
       640,
-      1138
+      1068
     ],
     "mode": "formation",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-android-phone-formation/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-formation/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/02.png",
     "native_size": [
       640,
-      1138
+      1068
     ],
     "mode": "reel",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-android-phone-reel/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-reel/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/03.png",
     "native_size": [
       640,
-      1138
+      1068
     ],
     "mode": "skill",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-android-phone-skill/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-skill/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/04.png",
     "native_size": [
       640,
-      1138
+      1068
     ],
     "mode": "cannon",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-android-phone-cannon/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-cannon/checks.log"
   },
   {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/01.png",
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/05.png",
     "native_size": [
       640,
-      1408
+      1068
     ],
-    "mode": "formation",
+    "mode": "master-sword",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-iphone-large-formation/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-master-sword/checks.log"
   },
   {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/02.png",
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/06.png",
     "native_size": [
       640,
-      1408
+      1068
     ],
-    "mode": "reel",
+    "mode": "growth",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-iphone-large-reel/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-growth/checks.log"
   },
   {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/03.png",
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/07.png",
     "native_size": [
       640,
-      1408
+      1068
     ],
-    "mode": "skill",
+    "mode": "siege",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-iphone-large-skill/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-siege/checks.log"
   },
   {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/04.png",
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png",
     "native_size": [
       640,
-      1408
+      1068
     ],
-    "mode": "cannon",
+    "mode": "raid",
     "capture_host": "Windows Cocos2d-x native game, no OS chrome",
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-iphone-large-cannon/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-raid/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/09.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "starter",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-starter/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/10.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "fortress",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-fortress/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/01.png",
@@ -114,7 +140,7 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-ipad-13-formation/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-formation/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/02.png",
@@ -127,7 +153,7 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-ipad-13-reel/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-reel/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/03.png",
@@ -140,7 +166,7 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-ipad-13-skill/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-skill/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/04.png",
@@ -153,6 +179,224 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797129064494467700-ipad-13-cannon/checks.log"
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-cannon/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/05.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "master-sword",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-master-sword/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/06.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "growth",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-growth/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/07.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "siege",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-siege/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/08.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-raid/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/09.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "starter",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-starter/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/10.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "fortress",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-fortress/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/01.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "formation",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-formation/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/01.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/02.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "reel",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-reel/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/02.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/03.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "skill",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-skill/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/03.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/04.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "cannon",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-cannon/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/04.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/05.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "master-sword",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-master-sword/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/05.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/06.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "growth",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-growth/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/06.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/07.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "siege",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-siege/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/07.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/08.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-raid/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/09.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "starter",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-starter/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/09.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/10.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "fortress",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-fortress/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/10.png"
   }
 ]

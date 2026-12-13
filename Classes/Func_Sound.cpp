@@ -4,6 +4,7 @@
 #include "PlatformAudioPath.h"
 #include "CelebrationAudio.h"
 #include "TurretAudioPlan.h"
+#include "StoreVideoCapture.h"
 #include <chrono>
 #include <vector>
 #include <algorithm>
@@ -12,6 +13,17 @@
 
 #include "NaturalAmbience.inc"
 namespace TurretSfx {void expire();}
+
+namespace StoreVideoCapture {
+int frame=0;bool audioActive=false;
+void cue(const std::string& path,float gain){
+ if(!audioActive||!getenv("CS_STORE_VIDEO_REVIEW"))return;
+ if(const char* folder=getenv("CS_MERGE_REVIEW_PATH")){
+  FILE* file=fopen((std::string(folder)+"audio.tsv").c_str(),"a");
+  if(file){fprintf(file,"%d\t%.5f\t%s\n",frame,gain,path.c_str());fclose(file);}
+ }
+}
+}
 
 namespace BgmPlayback {
 int current=-1,outgoing=-1,scene=-1,reviewScene=-1,starts=0;
@@ -107,7 +119,7 @@ bool DispatchGameSfxGain(int cue,float multiplier){
  if(same>=3){auto old=std::find_if(voices.begin(),voices.end(),[&](const Voice& v){return v.cue==cue;});AudioEngine::stop(old->audio);voices.erase(old);}
  const float gain=cue==M_COIN?.52f:cue==M_BUTTON?.58f:cue==M_CROWD_CHEER?.52f:cue==M_FIREWORKS?.60f:.76f;
  const int id=AudioEngine::play2d(PlatformAudioPath(path),false,std::getenv("CS_SFX_REVIEW")?0.f:VOLUME_SE*gain*std::max(0.f,std::min(1.f,multiplier)),nullptr);
- if(id>=0){audioID[cue]=id;voices.push_back({id,cue,rank});last[slot]=now;++played;if(std::getenv("CS_SFX_TRACE")){std::printf("SFX PLAY %d %s\n",cue,path.c_str());std::fflush(stdout);}}
+ if(id>=0){audioID[cue]=id;voices.push_back({id,cue,rank});last[slot]=now;++played;StoreVideoCapture::cue(path,VOLUME_SE*gain*std::max(0.f,std::min(1.f,multiplier)));if(std::getenv("CS_SFX_TRACE")){std::printf("SFX PLAY %d %s\n",cue,path.c_str());std::fflush(stdout);}}
  return true;
 }
 

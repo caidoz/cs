@@ -206,6 +206,7 @@ void StageBgDebugNextBackdrop(void){
 
 static bool sDebugControlsOpen=false;
 void DebugControlsToggle(void){
+ if(getenv("CS_HIDE_DEBUG")){sDebugControlsOpen=false;return;}
 #if defined(CS_STEAM_PC)
  return;
 #endif
@@ -217,6 +218,7 @@ void DebugControlsToggle(void){
  }
 }
 bool DebugControlsOpen(void){
+ if(getenv("CS_HIDE_DEBUG"))return false;
 #if defined(CS_STEAM_PC)
  return false;
 #endif
@@ -243,6 +245,9 @@ bool AllRegionBackgroundReviewAt(int sample){
 }
 void StageBgDebugDrawButton(void)
 {
+#ifndef GAMEDEBUG
+ return;
+#endif
 #if defined(CS_STEAM_PC)
  return;
 #endif

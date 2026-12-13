@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-13",
+  "image_exports": 28,
+  "google_phone": 8,
+  "apple_iphone": 10,
+  "apple_ipad": 10,
+  "native_video_frames": 2700,
+  "source_size": [
+    640,
+    1068
+  ],
+  "native_pointer_merges": 5,
+  "battle_actions": 10,
+  "native_lobby_expansions": 18,
+  "practice_siege_attacks": 1,
+  "native_failures": 0,
+  "video_exports": [
+    {
+      "file": "google/gameplay-1080x1920.mp4",
+      "width": 1080,
+      "height": 1920,
+      "duration": "90.021354",
+      "bytes": 50157710,
+      "sha256": "8f0a350a833e554e5cec9d6292b91fe8fa3f08f2539357821bba73a2c5383422"
+    },
+    {
+      "file": "google/gameplay-1920x1080.mp4",
+      "width": 1920,
+      "height": 1080,
+      "duration": "90.021354",
+      "bytes": 53772166,
+      "sha256": "f44c82d5e7169664a74e0ada23870c89273a9b14a7873fd383f2698744f8b12b"
+    },
+    {
+      "file": "apple/app-preview-iphone-886x1920-DRAFT.mp4",
+      "width": 886,
+      "height": 1920,
+      "duration": "30.000000",
+      "bytes": 41799561,
+      "sha256": "c5df00712eb279271adb1d3de7e788a4a07ddf3364b1a378051291ce62778596"
+    },
+    {
+      "file": "apple/app-preview-ipad-1200x1600-DRAFT.mp4",
+      "width": 1200,
+      "height": 1600,
+      "duration": "30.000000",
+      "bytes": 41751980,
+      "sha256": "bd2a03a046e989cbcbbcfb7b2bda6c1f4d5572084aa0306bf246e9a0e5cd4fb8"
+    }
+  ],
+  "audio_nonzero_seconds": 89,
+  "source_platform": "Windows native Cocos2d-x; isolated staged progression",
+  "apple_submission_ready": false,
+  "external_uploads": false
+}
