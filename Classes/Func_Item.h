@@ -75,6 +75,8 @@ int HeroFragmentCount(int hero);
 int HeroFragmentRequired(int hero);
 int HeroFragmentRewardTarget();
 int HeroGrowthLevel(int hero);
+struct HeroGrowthStatsQuote {long long attack=0,health=0,nextAttack=0,nextHealth=0;};
+bool QuoteHeroGrowthStats(int hero,HeroGrowthStatsQuote* quote);
 int HeroGrowthAvailableFragments(int hero);
 int HeroFragmentDailyAmount(int hero);
 int HeroFragmentRegionAmount(int hero);

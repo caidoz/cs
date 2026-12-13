@@ -27,7 +27,8 @@ void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,in
 void promotion(int who,int x,int top,int w,int h,bool starter=false){
  if(top-h>clipY+8||top<clipY2-8)return;
  productBanner(who,x+(w-ProductBannerWidth)/2,top,starter);
- text(starter?u8"초심자 보급 구성":u8"전체 단계 총보상",x+w/2,top-136,w-24,.43f,0xFFE284);
+ char caption[160];snprintf(caption,sizeof(caption),u8"현재 Lv.%d · 전체 단계 총보상",HeroGrowthLevel(who));
+ text(starter?u8"초심자 보급 구성":caption,x+w/2,top-136,w-24,UiTextSizeZoom(PixelTextStyle::Small),COLOR_WHITE);
  currencyRewards(starter?Progression::Reward{0,2000,300}:Progression::heroTotal(),x+12,top-162,w-24,80);
 
 }
@@ -114,7 +115,7 @@ int supply(int x,int top,int w,bool showChest=true){
  const int chestImg=ChestImageId(BOX_PAID0);if(!sprite[chestImg])LoadImg(chestImg);
  DrawImage(510,512,0,0,x+12,top-14,false,false,false,false,false,64.f/512,sprite[chestImg],chestImg);
  text(u8"매일 무료 브론즈 상자",x+(w-72)/2,top-14,w-240,.47f);
- char fragmentCaption[160];std::snprintf(fragmentCaption,sizeof(fragmentCaption),u8"매일 1회 · 히어로 조각 %d개 포함",HeroFragmentDailyAmount(HeroFragmentRewardTarget()));
+ char fragmentCaption[160];const int target=HeroFragmentRewardTarget();std::snprintf(fragmentCaption,sizeof(fragmentCaption),u8"%s 조각 %d개",target>=0?HeroDisplayName(target):"",HeroFragmentDailyAmount(target));
  text(HeroFragmentRewardTarget()>=0?fragmentCaption:u8"광고 없이 1회 · 매일 00시 초기화",x+(w-72)/2,top-50,w-240,.32f,0xB4CCD2);
  button(chest?u8"무료 열기":u8"수령 완료",x+w-144,top-28,132,120,chest,0x208C46);
  }else top+=110;
@@ -226,7 +227,7 @@ void ProgressionDraw(){
    const bool ready=owned&&IsGetHero(who)&&lv>=levels[n]&&!done;if(done)++received;if(ready)++available;
    const auto level=std::string("Lv.")+std::to_string(levels[n]);DrawUiOutlinedText(level.c_str(),x+16,ty,64,34,18);
    currencyRewards(r,x+86,ty,w-216,76);
-   button(done?u8"완료":ready?u8"받기":owned?u8"잠김":u8"구매 후",x+w-112,ty-18,96,90+n,ready&&ty-58>=listBottom&&ty-18<=listTop,0x208C46);
+   button(done?u8"완료":ready?u8"받기":owned?u8"미달성":u8"구매 후",x+w-112,ty-18,96,90+n,ready&&ty-58>=listBottom&&ty-18<=listTop,0x208C46);
   }
   UnSectionClip(false);
   if(owned){
@@ -235,7 +236,7 @@ void ProgressionDraw(){
   }else{
    std::snprintf(line,sizeof(line),u8"구매 · %s",price(IAP_ROBIN_GROWTH+who));
    button(line,x+w/2-176,bottom+66,352,4,IsGetHero(who)&&IapCanPurchase(IAP_ROBIN_GROWTH+who),0xD9971B);
-   text(u8"구매 후 달성한 레벨부터 수령 · 각 단계 1회",DX/2,bottom+32,w-32,.35f,0xB4CCD2);
+   text(u8"조각으로 히어로 강화 · 달성 단계별 1회 수령",DX/2,bottom+16,w-32,UiTextSizeZoom(PixelTextStyle::Small),COLOR_WHITE);
   }
  }else if(view==6){
   gridExpansionView(x,top,w,bottom);

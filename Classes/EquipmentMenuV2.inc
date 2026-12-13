@@ -5,6 +5,8 @@
 namespace EquipmentV2 {
 static int heroOffset=0;static long long storyFocusId=0;
 static int guideHero=-1;
+static HeroGrowthStatsQuote growthQuote;
+static int quoteHero=-1,quoteLevel=-1,quoteRevision=-1;
 constexpr int HeroGuideClose=1900001100;
 constexpr int HeroGrowthOpen=1900001110,HeroGrowthUpgrade=1900001120,HeroGrowthTarget=1900001121;
 static bool mergeOpen=false;
@@ -50,10 +52,10 @@ static void HeroStrip(){
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
   DrawPlayer(&portrait,0,x+32,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
-  SetFontColor(0xFFF0C9);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-20,HeroWidth()-72,24,.72f,CENTER,false);
+  SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-16,HeroWidth()-72,28,UiTextSizeZoom(PixelTextStyle::Medium),CENTER,false);
   if(!unlocked){
    const auto amount=std::to_string(HeroFragmentCount(h))+" / "+std::to_string(HeroFragmentRequired(h));
-   FittedTextStrSolid(amount.c_str(),x+64+(HeroWidth()-72)/2,HeroY()-46,HeroWidth()-72,14,.38f,CENTER,false);
+   FittedTextStrSolid(amount.c_str(),x+64+(HeroWidth()-72)/2,HeroY()-44,HeroWidth()-72,26,UiTextSizeZoom(PixelTextStyle::Small),CENTER,false);
    const int bx=x+8,by=HeroY()-64,bw=HeroWidth()-16;
    const float progress=std::min(1.f,HeroFragmentCount(h)/(float)std::max(1,HeroFragmentRequired(h)));
    DrawRenewalPanel(bx,by,bw,10,0x0A151E,0x597986);
@@ -61,7 +63,7 @@ static void HeroStrip(){
   }
   if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
   if(unlocked&&menuDepth==0){
-   const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h))+u8" · 강화";
+   const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h))+(HeroGrowthLevel(h)>=HeroFragmentGrowth::MaxLevel?"":" +");
    UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text=level.c_str();upgrade.command=HeroGrowthOpen+h;
    DrawUiActionButton(x+66,HeroY()-40,HeroWidth()-74,28,upgrade);
   }
@@ -74,44 +76,59 @@ static void HeroGuide(){
  if(guideHero<0||guideHero>2)return;
  const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);const auto close=RetroUi::Close(r,DX);
  ResetRectPoint();ScreenDarken(SCREENDARKEN);DrawUiPopupFrame(r.x,r.top,r.w,r.h);
- SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroDisplayName(guideHero),DX/2,r.top-28*s,r.w-96*s,40*s,1.0f*s,CENTER);
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroDisplayName(guideHero),DX/2,r.top-28*s,r.w-96*s,40*s,UiTextSizeZoom(PixelTextStyle::Large)*s,CENTER);
  if(IsGetHero(guideHero)){
   const int level=HeroGrowthLevel(guideHero),available=HeroGrowthAvailableFragments(guideHero);
-  const bool maximum=level>=HeroFragmentGrowth::MaxLevel;char line[192];
-  snprintf(line,sizeof(line),maximum?u8"Lv.%d · 최고 레벨":u8"Lv.%d → Lv.%d",level,level+1);
-  FittedTextStrSolid(line,DX/2,r.top-92*s,r.w-48*s,36*s,.8f*s,CENTER);
-  DrawHeroFragmentRewardCard(guideHero,available,DX/2-47*s,r.top-154*s,94*s,94*s,false);
-  snprintf(line,sizeof(line),u8"공격력·최대체력 배율  %d%%",HeroFragmentGrowth::powerPercent(level));
-  FittedTextStrSolid(line,DX/2,r.top-274*s,r.w-48*s,32*s,.65f*s,CENTER);
+  const bool maximum=level>=HeroFragmentGrowth::MaxLevel;char line[192];const int needed=HeroFragmentGrowth::fragments(level);
+  if(quoteHero!=guideHero||quoteLevel!=level||quoteRevision!=gNetRevision){QuoteHeroGrowthStats(guideHero,&growthQuote);quoteHero=guideHero;quoteLevel=level;quoteRevision=gNetRevision;}
+  const auto text=[&](const std::string& value,int x,int y,int width,PixelTextStyle::Size role=PixelTextStyle::Small,int color=COLOR_WHITE){SetFontColor(color);FittedTextStrSolid(value.c_str(),x,y,width,32*s,UiTextSizeZoom(role)*s,LEFT,false);};
+  DrawRenewalPanel(r.x+24*s,r.top-80*s,144*s,144*s,0x122633,0x536B7A);
+  OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=guideHero;for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[guideHero].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
+  if(cmfLoaded[guideHero]!=guideHero)CmfRead(guideHero,guideHero);DrawPlayer(&portrait,0,r.x+96*s,r.top-210*s,RIGHT,1.75f*s,false,false,true);
+  snprintf(line,sizeof(line),maximum?u8"히어로 Lv.%d · 최고":u8"히어로 Lv.%d → Lv.%d",level,level+1);text(line,r.x+192*s,r.top-94*s,r.w-216*s,PixelTextStyle::Large);
+  text(maximum?u8"모든 강화를 완료했습니다":u8"조각과 골드로 레벨을 올립니다",r.x+192*s,r.top-144*s,r.w-216*s);
+  const auto row=[&](int top,int image,const char* title,long long current,long long next){
+   DrawRenewalPanel(r.x+24*s,top,r.w-48*s,48*s,0x14232D,0x435968);DrawIcon(image,r.x+36*s,top-10*s,28*s/ITEMICONSIZE,false,false,false,true);
+   text(title,r.x+76*s,top-10*s,132*s);text(UiAction::Sizing::amount(current),r.x+216*s,top-10*s,132*s);
+   text(maximum?"":"→",r.x+352*s,top-10*s,28*s);text(maximum?u8"최고":UiAction::Sizing::amount(next),r.x+392*s,top-10*s,r.w-424*s,PixelTextStyle::Medium);
+  };
+  row(r.top-244*s,ICON_EVENT_SWORD,u8"공격력",growthQuote.attack,growthQuote.nextAttack);
+  row(r.top-300*s,ICON_EVENT_HEART,u8"최대 체력",growthQuote.health,growthQuote.nextHealth);
+  const int costTop=r.top-364*s,cw=(r.w-56*s)/2;
   if(!maximum){
-   snprintf(line,sizeof(line),u8"다음 배율 %d%% · 조각 %d / %d",HeroFragmentGrowth::powerPercent(level+1),available,HeroFragmentGrowth::fragments(level));
-   FittedTextStrSolid(line,DX/2,r.top-318*s,r.w-48*s,32*s,.6f*s,CENTER);
-  }
-  FittedTextStrSolid(u8"해금용 100개는 보존됩니다",DX/2,r.top-370*s,r.w-48*s,32*s,.6f*s,CENTER);
-  FittedTextStrSolid(u8"지역 완주 · 무료 상자 · 출석으로 조각 획득",DX/2,r.top-414*s,r.w-48*s,32*s,.55f*s,CENTER);
-  FittedTextStrSolid(u8"작은 능력치도 레벨당 최소 1 증가",DX/2,r.top-458*s,r.w-48*s,32*s,.55f*s,CENTER);
+   DrawRenewalPanel(r.x+24*s,costTop,cw,96*s,0x14232D,available>=needed?0x536B7A:0x9E5555);
+   DrawHeroFragmentRewardCard(guideHero,needed,r.x+32*s,costTop-16*s,64*s,64*s,false,false);
+   text(u8"보유 조각",r.x+108*s,costTop-6*s,cw-96*s);text(UiAction::Sizing::amount(available),r.x+108*s,costTop-34*s,cw-96*s,PixelTextStyle::Medium);
+   text(u8"필요 "+std::to_string(needed)+u8"개",r.x+108*s,costTop-64*s,cw-96*s);
+   const int right=r.x+32*s+cw;DrawRenewalPanel(right,costTop,cw,96*s,0x14232D,robin.gold>=HeroFragmentGrowth::gold(level)?0x536B7A:0x9E5555);
+   DrawUiCurrencyIcon(UiAction::GoldResource,right+12*s,costTop-28*s,42*s);
+   text(u8"보유 골드",right+68*s,costTop-6*s,cw-80*s);text(UiAction::Sizing::amount(robin.gold),right+68*s,costTop-34*s,cw-80*s,PixelTextStyle::Medium);
+   text(u8"필요 "+UiAction::Sizing::amount(HeroFragmentGrowth::gold(level)),right+68*s,costTop-64*s,cw-80*s);
+  }else{DrawRenewalPanel(r.x+24*s,costTop,r.w-48*s,96*s,0x17352B,0x5E9E7B);text(u8"최고 레벨에 도달했습니다",r.x+40*s,costTop-16*s,r.w-80*s);text(u8"조각과 골드를 더 소비하지 않습니다",r.x+40*s,costTop-52*s,r.w-80*s);}
+  text(u8"해금용 100개는 강화에 쓰지 않습니다",r.x+32*s,r.top-468*s,r.w-64*s);
+  text(u8"조각 획득: 무료 상자 · 출석 · 지역 완주",r.x+32*s,r.top-504*s,r.w-64*s);
   UiAction::Button target;target.surface=UiAction::Secondary;target.command=HeroGrowthTarget;
   const bool acquiring=HeroFragmentPacing::target(HeroFragmentCount(DIANA),HeroFragmentCount(MAXX))>=0;
   target.text=maximum?u8"최고 레벨 달성":acquiring?u8"미합류 히어로 조각 우선":robin.progression[Progression::HeroTrainingTarget]==guideHero?u8"조각 우선 획득 중":u8"이 히어로 조각 모으기";
   target.enabled=!maximum&&!acquiring;
-  DrawUiActionButton(r.x+24*s,r.top-r.h+142*s,r.w-48*s,44*s,target);
-  UiAction::Button upgrade;const auto price=std::to_string(HeroFragmentGrowth::gold(level));upgrade.content=UiAction::IconText;
-  upgrade.text=maximum?u8"최고 레벨":price.c_str();upgrade.primary.image=ICON_GOLD;upgrade.command=HeroGrowthUpgrade;upgrade.enabled=CanUpgradeHero(guideHero);upgrade.fill=0x76BC2B;
+  if(!maximum)DrawUiActionButton(r.x+24*s,r.top-r.h+142*s,r.w-48*s,44*s,target);
+  UiAction::Button upgrade;upgrade.text=maximum?u8"최고 레벨":available<needed?u8"조각 부족":robin.gold<HeroFragmentGrowth::gold(level)?u8"골드 부족":u8"레벨 올리기";
+  upgrade.command=HeroGrowthUpgrade;upgrade.enabled=CanUpgradeHero(guideHero);upgrade.fill=0x76BC2B;
   DrawUiActionButton(r.x+24*s,r.top-r.h+82*s,r.w-48*s,52*s,upgrade);
   UiAction::Button closeButton;closeButton.surface=UiAction::PopupClose;closeButton.command=HeroGuideClose;DrawUiActionButton(close.x,close.top,close.w,close.h,closeButton);gTouchRectLocked=true;return;
  }
  const auto amount=std::to_string(HeroFragmentCount(guideHero))+" / "+std::to_string(HeroFragmentRequired(guideHero));
- FittedTextStrSolid((u8"히어로 조각  "+amount).c_str(),DX/2,r.top-86*s,r.w-64*s,36*s,.8f*s,CENTER);
- FittedTextStrSolid(u8"100개를 모으면 자동으로 합류합니다",DX/2,r.top-135*s,r.w-64*s,30*s,.6f*s,CENTER);
+ FittedTextStrSolid((u8"해금 조각  "+amount).c_str(),DX/2,r.top-86*s,r.w-64*s,36*s,UiTextSizeZoom(PixelTextStyle::Medium)*s,CENTER);
+ FittedTextStrSolid(u8"100개를 모으면 합류 · 이후 조각으로 강화",DX/2,r.top-135*s,r.w-64*s,32*s,UiTextSizeZoom(PixelTextStyle::Small)*s,CENTER);
  const char* names[]={u8"매일 무료 상자",u8"30일 출석",u8"일반 지역 완주"};
  char daily[160],regional[240];std::snprintf(daily,sizeof(daily),u8"매일 1회 · 조각 %d개",HeroFragmentPacing::dailyChest(guideHero));std::snprintf(regional,sizeof(regional),u8"15전투와 마지막 보스 클리어 · %d개 · 하루 3회",HeroFragmentPacing::regionClear(guideHero));
  const char* details[]={daily,u8"7·14·21·28일 5개 / 마지막 날은 10개",regional};
  for(int i=0;i<3;++i){const int top=r.top-(200+i*104)*s;
   DrawRenewalPanel(r.x+24*s,top,r.w-48*s,88*s,0x14232D,0x53636D);
-  FittedTextStrSolid(names[i],DX/2,top-12*s,r.w-80*s,28*s,.72f*s,CENTER);
-  FittedTextStrSolid(details[i],DX/2,top-48*s,r.w-80*s,24*s,.51f*s,CENTER);
+  FittedTextStrSolid(names[i],DX/2,top-12*s,r.w-80*s,32*s,UiTextSizeZoom(PixelTextStyle::Medium)*s,CENTER);
+  FittedTextStrSolid(details[i],DX/2,top-48*s,r.w-80*s,32*s,UiTextSizeZoom(PixelTextStyle::Small)*s,CENTER);
  }
- FittedTextStrSolid(u8"거너 합류 후 부메랑헌터 조각 지급",DX/2,r.top-r.h+88*s,r.w-64*s,30*s,.48f*s,CENTER);
+ FittedTextStrSolid(u8"거너 합류 후 부메랑헌터 조각 지급",DX/2,r.top-r.h+88*s,r.w-64*s,32*s,UiTextSizeZoom(PixelTextStyle::Small)*s,CENTER);
  UiAction::Button x;x.surface=UiAction::PopupClose;x.command=HeroGuideClose;DrawUiActionButton(close.x,close.top,close.w,close.h,x);gTouchRectLocked=true;
 }
 }
@@ -123,7 +140,7 @@ int EquipmentMenuV2VisibleCastle(){return EquipmentV2::DisplayCastle();}
 bool EquipmentMenuV2MergeCommand(int cmd){
  using namespace EquipmentV2;
  if(curMenu!=MENU_COLLECTIONS||menuDepth!=0||IsTutorialPlaying())return false;
- if(cmd>=HeroGrowthOpen&&cmd<HeroGrowthOpen+3){guideHero=cmd-HeroGrowthOpen;return true;}
+ if(cmd>=HeroGrowthOpen&&cmd<HeroGrowthOpen+3){guideHero=cmd-HeroGrowthOpen;quoteHero=-1;return true;}
  if(cmd==TOUCH_FUNC_EQUIPTAB_MERGE){mergePlan=BuildEquipmentMergePlan();mergeScroll=0;mergeChanged=false;mergeOpen=true;return true;}
  if(!mergeOpen)return false;
  if(cmd==1900000300){mergeOpen=false;return true;}

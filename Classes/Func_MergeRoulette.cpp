@@ -1806,7 +1806,8 @@ void drawEntryChoice(){
         DrawPlayer(&other,motion>=0?motion:motionData[0],b.x+b.w/2,b.y-(int)(76*s),RIGHT,.95f*s,0,false,true);
         grayScale=0;
         label(HeroDisplayName(who),b.x+b.w/2,b.y-(int)(82*s),.68f,selected?0xF7D487:owned?0xFFF0CD:0xA9B9BE);
-        label(owned?(selected?u8"대장":u8"자동 참전"):(std::to_string(HeroFragmentCount(who))+" / 100").c_str(),b.x+b.w/2,b.y-(int)(111*s),.46f,0xB4CFCE);
+        const std::string participation=owned?std::string("Lv.")+std::to_string(HeroGrowthLevel(who))+(selected?u8" · 대장":u8" · 자동 참전"):std::to_string(HeroFragmentCount(who))+" / 100";
+        label(participation.c_str(),b.x+b.w/2,b.y-(int)(111*s),.46f,0xB4CFCE);
     }
     const auto mode=[&](int part,const char* title,int icon,int color){
         const Box b=entryChoiceBox(part);

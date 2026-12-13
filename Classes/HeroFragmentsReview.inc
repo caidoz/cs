@@ -5,8 +5,10 @@ bool HeroFragmentGrowthNativeReview(){
  bool ok=HeroGrowthLevel(ROBIN)==1&&!CanUpgradeHero(ROBIN)&&!UpgradeHeroFragments(ROBIN);
  GrantHeroFragments(ROBIN,2,false);ok=ok&&!CanUpgradeHero(ROBIN);robin.gold=250;
  const long long hp=ao[PLAYER].ps[PS_HP],attack=ao[PLAYER].ps[PS_DMG];
+ HeroGrowthStatsQuote quote;const auto balance=robin.gold;const auto owned=HeroFragmentCount(ROBIN);const int experience=ao[PLAYER].exps;
+ ok=ok&&QuoteHeroGrowthStats(ROBIN,&quote)&&quote.attack==attack&&quote.health==hp&&robin.gold==balance&&HeroFragmentCount(ROBIN)==owned&&ao[PLAYER].exps==experience&&ao[PLAYER].ps[PS_DMG]==attack;
  ok=ok&&UpgradeHeroFragments(ROBIN)&&HeroGrowthLevel(ROBIN)==2&&robin.heroFragments[ROBIN]==100&&robin.gold==0&&IsGetHero(ROBIN);
- ok=ok&&ao[PLAYER].ps[PS_HP]>hp&&ao[PLAYER].ps[PS_DMG]>attack&&!UpgradeHeroFragments(ROBIN);
+ ok=ok&&ao[PLAYER].ps[PS_HP]>hp&&ao[PLAYER].ps[PS_DMG]>attack&&ao[PLAYER].ps[PS_DMG]==quote.nextAttack&&ao[PLAYER].ps[PS_HP]==quote.nextHealth&&!UpgradeHeroFragments(ROBIN);
  const int code=robin.charData[ROBIN].exps;LoadHeroObjAt(PLAYER,ROBIN);LoadHeroObjAt(PLAYER,ROBIN);
  ok=ok&&HeroGrowthLevel(ROBIN)==2&&robin.charData[ROBIN].exps==code&&NetCastleRepairRoundtripSelfTest()&&HeroGrowthLevel(ROBIN)==2&&HeroGrowthAvailableFragments(ROBIN)==0;
  // Funded QA entitlement only: reach each tier via real fragment upgrades, then claim once.
@@ -23,6 +25,9 @@ bool HeroFragmentGrowthNativeReview(){
  GrantHeroFragments(DIANA,99,false);ok=ok&&!CanUpgradeHero(DIANA)&&!IsGetHero(DIANA);
  GrantHeroFragments(DIANA,1,false);ok=ok&&IsGetHero(DIANA)&&!CanUpgradeHero(DIANA);
  GrantHeroFragments(DIANA,2,false);robin.gold=250;ok=ok&&UpgradeHeroFragments(DIANA)&&HeroGrowthLevel(DIANA)==2&&IsGetHero(DIANA)&&HeroFragmentCount(DIANA)==100;
+ const int selected=curHero;const auto captainAttack=ao[PLAYER].ps[PS_DMG];HeroGrowthStatsQuote other;
+ ok=ok&&QuoteHeroGrowthStats(DIANA,&other)&&curHero==selected&&ao[PLAYER].ps[PS_DMG]==captainAttack;
+ SetPlayerHero(DIANA);ok=ok&&other.attack==ao[PLAYER].ps[PS_DMG]&&other.health==ao[PLAYER].ps[PS_HP];SetPlayerHero(selected);
  const int day=Progression::day(MC_knlCurrentTimeStamp());robin.earlyProgression.regionClears=0;
  const int before=HeroFragmentCount(ROBIN);int received=0;
  for(int n=0;n<3;++n){int bonus=0;const int target=GrantRegionClearHeroFragments(&bonus);received+=bonus;ok=ok&&target==MAXX&&bonus==2;}

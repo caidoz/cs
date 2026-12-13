@@ -57,10 +57,16 @@ static bool AccountLevelReview(const char* path){
  if(getenv("CS_HERO_GROWTH_REVIEW")){
   const auto pointer=[&](int cmd){for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==cmd){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch input;input.setTouchInfo(991,touchRect[i][0]+touchRect[i][2]/2,DY-touchRect[i][1]+touchRect[i][3]/2);core->onTouchBegan(&input,nullptr);core->onTouchEnded(&input,nullptr);return true;}return false;};
   if(tick==195){while(popUpCnt)ClosePopUp();robin.heroFragments[ROBIN]=102;robin.charData[ROBIN].exps=0;robin.gold=250;SetPlayerHero(ROBIN);touchFunc(TOUCH_FUNC_COLLECTIONS);PlayKey(PLAYER);systemKey=0;}
+  if(tick==202)check(pointer(TOUCH_FUNC_SELECT_HERO+DIANA),"Core pointer opens locked hero fragment guide");
+  if(tick==210)check(pointer(1900001100),"Core pointer closes locked hero guide");
   if(tick==215)check(pointer(1900001110),"Core pointer opens hero growth panel");
   if(tick==235)check(pointer(1900001120),"Core pointer confirms one hero growth action");
   if(tick==250)check(HeroGrowthLevel(ROBIN)==2&&HeroGrowthAvailableFragments(ROBIN)==0&&robin.gold==0,"Core release upgrades exactly once with exact fragment and gold costs");
-  const char* growthShot=tick==225?"hero-growth-before.png":tick==260?"hero-growth-after.png":nullptr;
+  if(tick==265){robin.charData[ROBIN].exps=(int)NextExp(98);SetPlayerHero(ROBIN);}
+  if(tick==269){robin.charData[ROBIN].exps=(int)NextExp(1);SetPlayerHero(ROBIN);}
+  if(tick==270){robin.heroFragments[ROBIN]=102;robin.gold=0;check(!CanUpgradeHero(ROBIN),"hero growth UI refuses missing gold");}
+  if(tick==274)robin.heroFragments[ROBIN]=100;
+  const char* growthShot=tick==206?"hero-growth-locked.png":tick==225?"hero-growth-before.png":tick==260?"hero-growth-after.png":tick==267?"hero-growth-max.png":tick==272?"hero-growth-gold-missing.png":nullptr;
   if(growthShot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS hero growth capture":"FAIL hero growth capture");},std::string(path)+growthShot);}
   if(tick==275)NetSuspend();
   if(tick==280)CastleReviewTrace("DONE hero growth review");

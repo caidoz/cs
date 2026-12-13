@@ -2,11 +2,13 @@
 import os,subprocess,time,json,argparse
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
-parser=argparse.ArgumentParser();parser.add_argument('--hero-growth',action='store_true');args=parser.parse_args()
-out=ROOT/('output/hero-fragment-growth/native' if args.hero_growth else 'output/cap-audit/native');out.mkdir(parents=True,exist_ok=True)
+parser=argparse.ArgumentParser();parser.add_argument('--hero-growth',action='store_true');parser.add_argument('--height',type=int,choices=(850,1067,1408),default=850);args=parser.parse_args()
+suffix='' if args.height==850 else '-'+str(args.height)
+out=ROOT/(('output/hero-fragment-growth/native' if args.hero_growth else 'output/cap-audit/native')+suffix);out.mkdir(parents=True,exist_ok=True)
 account=out/'account';account.mkdir(exist_ok=True)
 trace=out/'phases.log';trace.write_text('')
 env=dict(os.environ,CS_ACCOUNT_LEVEL_REVIEW='1',CS_FINAL_BOSS_REWARD_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT='850',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
+env['CS_BATTLE_MENU_HEIGHT']=str(args.height)
 exe='cs_hero_fragments.exe' if args.hero_growth else 'cs_cap_audit.exe'
 if args.hero_growth:env['CS_HERO_GROWTH_REVIEW']='1'
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0

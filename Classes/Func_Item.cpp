@@ -2199,6 +2199,19 @@ bool SetHeroFragmentTrainingTarget(int hero){
  robin.progression[Progression::HeroTrainingTarget]=hero;UiAttentionInvalidate();SaveGame();NetCheckpoint();return true;
 }
 int HeroGrowthLevel(int hero){return hero>=0&&hero<3?HeroLevel::advance(1,robin.charData[hero].exps,NextExp):0;}
+bool QuoteHeroGrowthStats(int hero,HeroGrowthStatsQuote* quote){
+ if(!quote||hero<0||hero>=3||!IsGetHero(hero))return false;
+ static OBJECT saved;saved=ao[PLAYER];const int armor=extraArmor;
+ ao[PLAYER].type=ao[PLAYER].cmf=hero;InitStat(&ao[PLAYER]);
+ memcpy(ao[PLAYER].equip,robin.charData[hero].equip,sizeof(ao[PLAYER].equip));
+ memcpy(ao[PLAYER].skillLv,robin.charData[hero].skillLv,sizeof(ao[PLAYER].skillLv));
+ memcpy(ao[PLAYER].getSkillList,robin.charData[hero].getSkillList,sizeof(ao[PLAYER].getSkillList));
+ ao[PLAYER].lv=HeroGrowthLevel(hero);ao[PLAYER].exps=robin.charData[hero].exps;RefreshStat(&ao[PLAYER]);
+ quote->attack=ao[PLAYER].ps[PS_DMG];quote->health=ao[PLAYER].ps[PS_HP];
+ ao[PLAYER].lv=std::min(HeroFragmentGrowth::MaxLevel,ao[PLAYER].lv+1);RefreshStat(&ao[PLAYER]);
+ quote->nextAttack=ao[PLAYER].ps[PS_DMG];quote->nextHealth=ao[PLAYER].ps[PS_HP];
+ ao[PLAYER]=saved;extraArmor=armor;return true;
+}
 int HeroGrowthAvailableFragments(int hero){return hero>=0&&hero<3?HeroFragmentGrowth::available(HeroFragmentCount(hero)):0;}
 bool CanUpgradeHero(int hero){
  if(hero<0||hero>=3||!IsGetHero(hero)||IsStageRealtime()||MergeRouletteActive()||StageRunPersistentEquipment(0)||

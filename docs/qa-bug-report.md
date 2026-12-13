@@ -2903,3 +2903,11 @@ proj.win32/Debug.win32/cs.exe 재빌드 완료: reports/merge-growth-max-build.l
 - Fixed captain fragment cards/reveals to accept hero 0. Small stats increase every trained level. Raid support growth uses each hero level, without repeated scaling or restart healing.
 - Funded resources and paid entitlement in QA are fixtures, not normal acquisition or verified store purchases.
 - Rules: docs/기획_히어로_조각강화.md; native proof: docs/qa-hero-fragment-growth-20261213.json.
+
+
+### UI-HERO-20261213 - fragment growth presentation
+
+- Replaced percentage-only guidance with actual current/next attack and HP, separate fragment/gold ownership and costs, and clear affordable/insufficient/max actions.
+- Updated unlock guidance, journey, growth package copy and battle participation levels. Preview caches an isolated native quote and restores actor/economic state; preview and committed stats match for the captain and inspected Gunner.
+- Native 640x850 and 640x1408 runs passed real Core input, all five UI states, exact spending and cold restart after NetSuspend. Fixed dialog height retained; physical phone/inset certification remains separate.
+- Evidence: docs/qa-hero-growth-ui-20261213.json and docs/qa/hero-growth-before-850.png.

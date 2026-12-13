@@ -158,7 +158,7 @@ bool GrowthJourneyDraw(){
  {const int n=page;const float top=r.top-410*s;std::snprintf(line,sizeof(line),GrowthJourney::hero(n)>0?u8"목표 약 %d일 · %s":u8"%d일 · %s",GrowthJourney::milestoneDay(n),milestoneName(n));text(line,32*s,top,576*s,36*s,PixelTextStyle::Medium);
   const int gems=GrowthJourney::gems(n),hero=GrowthJourney::hero(n);
   if(gems)DrawRewardIconCard(ITEM_GOLD,0,0,gems,273*s,top-44*s,94*s,110*s,false,UiAction::GemResource);
-  else {std::snprintf(line,sizeof(line),u8"조각 %d / 100",HeroFragmentCount(hero));text(line,32*s,top-50*s,576*s,36*s,PixelTextStyle::Medium);text(IsGetHero(hero)?u8"이미 합류했습니다.":u8"100개를 모으면 자동으로 합류합니다",32*s,top-92*s,576*s,42*s,PixelTextStyle::Small);text(u8"무료 상자 · 출석 · 지역 완주",32*s,top-136*s,576*s,42*s,PixelTextStyle::Small);}
+  else {if(IsGetHero(hero))std::snprintf(line,sizeof(line),u8"Lv.%d · 강화 조각 %d개",HeroGrowthLevel(hero),HeroGrowthAvailableFragments(hero));else std::snprintf(line,sizeof(line),u8"해금 조각 %d / 100",HeroFragmentCount(hero));text(line,32*s,top-50*s,576*s,36*s,PixelTextStyle::Medium);text(IsGetHero(hero)?u8"합류 완료 · 장비 메뉴에서 조각으로 강화":u8"100개를 모으면 자동으로 합류합니다",32*s,top-92*s,576*s,42*s,PixelTextStyle::Small);text(u8"무료 상자 · 출석 · 지역 완주",32*s,top-136*s,576*s,42*s,PixelTextStyle::Small);}
   if(gems){const bool ready=GrowthJourney::claimable(robin.growthJourney,n),done=(robin.growthJourney.claims&(1<<n))!=0;button(20+n,done?u8"수령 완료":u8"받기",440*s,top-62*s,160*s,48*s,ready,ready);}
  }
  if(robin.journeyChallenge[0])button(6,u8"도전 포기",24*s,r.top-600*s,164*s,52*s);
