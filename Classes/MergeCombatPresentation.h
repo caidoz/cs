@@ -248,10 +248,16 @@ inline DeckPosition formationPosition(int col,int row,int w,int h,int columns,in
  const float front=std::max(20*scale,std::min(captain-28*scale,
   std::max(132*scale,captain-(DeckGap+rearHeroes*HeroRearSpacing)*scale)));
  const float back=std::max(20*scale,front-std::min(220.f,(columns-1)*44.f)*scale);
- const float column=std::max(0.f,std::min(1.f,(col+(w-1)*.5f)/std::max(1,columns-1)));
- const float x=back+(front-back)*column;
- const float lane=std::max(0.f,rows-1-row-(h-1)*.5f);
- return {direction<0?viewportWidth-x:x,ground+lane*10*scale};
+ // Each column owns one bounded longitudinal band. Upper cards lead;
+ // lower cards step back within that band, stopping before the left column.
+ const float pitch=(front-back)/std::max(1,columns);
+ const float column=std::max(0.f,std::min((float)std::max(0,columns-1),col+(w-1)*.5f));
+ const float depth=std::max(0.f,std::min(1.f,row/(float)std::max(1,rows-h)));
+ const float x=back+(column+1)*pitch-depth*pitch*.8f;
+ // Board rows are inventory geometry, not elevated lanes in the world.
+ // All grounded residents share the captain's rail baseline. Their native
+ // motion can still jump or fly without moving the formation's foot anchor.
+ return {direction<0?viewportWidth-x:x,ground};
 }
 inline DeckPosition position(int index,int count,float right,float ground,float scale,float availableWidth) {
     const float step=std::min(DeckGap*scale,std::max(0.f,availableWidth)/std::max(1,count-1));

@@ -1,4 +1,4 @@
-﻿// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
+// 보스 습격의 화면과 입력. 규칙은 BossRaidModel.h, 수치는 Data/BossRaidRules.h.
 // Included inside Func_MergeRoulette.cpp's private presentation namespace.
 //
 //로비 오른쪽의 우주 회오리·보스 배지로 들어간다. 성은 실내가 열린 채 서고, 보유 동료는 방에 멈춰 서서 저마다의
@@ -47,7 +47,7 @@ const float MemberSwingTime=.4f;
 
 float scale(){return DX/640.f;}
 float actorZoom(){return PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.05f;}
-int floorY(){return ground+(int)(4*scale());}
+int floorY(){return ground+(int)(12*scale());}
 int screenX(float x){return heroX+(int)(x*lane);}
 long long epochDay(){return (long long)(std::time(nullptr)/86400);}
 
@@ -330,7 +330,7 @@ bool targetPoint(int id,float& x,float& y){
     BossRaid::Enemy* e=state.find(id);if(!e)return false;
     const Look& v=lookOf(*e);
     const auto fx=enemyFx.find(id);const auto pose=raidActorPose(v,*e,fx==enemyFx.end()?0:fx->second.strike);
-    x=(float)enemyCenter(v,e->boss,e->x)+enemyLaneShift(*e)+pose.shift;y=ground+enemyLaneLift(*e)+pose.lift+enemyHeight(v)*(e->boss?.42f:.5f);
+    x=(float)enemyCenter(v,e->boss,e->x)+enemyLaneShift(*e)+pose.shift;y=ground+8*scale()+enemyLaneLift(*e)+pose.lift+enemyHeight(v)*(e->boss?.42f:.5f);
     return true;
 }
 //성이 화면 위로 넘어가므로 맞는 자리는 보이는 부분 안에서 잡는다.

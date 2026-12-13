@@ -75,6 +75,8 @@ static int register_all_packages()
 }
 
 bool AppDelegate::applicationDidFinishLaunching() {
+	// UserDefault caches its path at first access, before title NetInit runs.
+	NetPrepareWritableDirectory();
 	//뒤에서 다 받아둔 콘텐츠가 있으면 지금 넣고, 그 폴더를 검색 경로 맨 앞에
 	//놓는다. 리소스를 하나라도 읽기 전에 해야 한다. 나중에 하면 이미 읽어둔
 	//것이 앱에 딸려온 옛 파일로 굳는다.

@@ -164,7 +164,8 @@ static void qa(){
   int actualRow=-1;for(const auto& b:run.board)if(b.family<Roles&&b.crew==shown.actor){actualRow=b.y;break;}
   char rowTrace[160];snprintf(rowTrace,sizeof(rowTrace),"OBS row move expected=%d actual=%d world_before=%.2f world_after=%.2f",expectedRow,actualRow,beforeY,deckSeatY[0]);reviewTrace(rowTrace);
   reviewTrace(actualRow==expectedRow?"PASS Core release commits actual grid row":"FAIL actual grid row did not move");
-  reviewTrace(std::abs(deckSeatY[0]-beforeY)>1?"PASS Core row drag changes actual companion lane":"FAIL world lane did not follow grid row");
+  reviewTrace(std::abs(deckSeatY[0]-beforeY)<.01f?"PASS Core row drag preserves shared ground baseline":"FAIL row drag lifted companion off ground");
+  reviewTrace(std::abs(deckSeatX[0]-beforeX)>1?"PASS Core row drag separates companion within its column":"FAIL same-column companion position collapsed");
   reviewCapture("crew-lesson-ready");phase=4;return;
  }
  if(phase==4){
@@ -178,7 +179,9 @@ static void qa(){
   reset();
   reviewTrace(CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints).lesson<0?"PASS acknowledged lesson does not repeat on restart":"FAIL lesson repeats");
   reviewTrace(QAAccountSnapshot()==inventory&&run.battleEnergy==5?"PASS guide preserves owned inventory, wallets and action energy":"FAIL guide changed ownership or energy");
-  reviewTrace("DONE crew strategy tutorial");phase=9;deferred=true;visible=false;
+  phase=9;deferred=true;visible=false;
+  if(std::getenv("CS_FORMATION_GROUND_REVIEW"))reviewCapture("formation-ground-settled");
+  reviewTrace("DONE crew strategy tutorial");
  }
 }
 }

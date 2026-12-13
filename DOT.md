@@ -2,6 +2,14 @@
 
 이 문서를 Mac의 터미널 Codex에서 명시적으로 읽고 이어서 진행한다. 저장소 규칙은 먼저 `AGENTS.md`를 따른다. Windows에서 한 빌드/QA를 Apple SDK 빌드·서명·실기기 성공으로 간주하지 않는다.
 
+## 2026-12-13 이미지와 게임 수정 인계
+
+- 등록용 이미지의 기준 폴더는 `content/store/ko-KR/service-launch-v2/`다. **그 안의 README.md를 먼저 읽는다.** Google 아이콘/피처 그래픽/휴대폰 4장과 Apple 아이콘/iPhone 4장/iPad 4장, 실제 게임 캡처 원본, HTML 문구 원본, 폰트 라이선스, 검증 도구를 함께 커밋했다.
+- 승인 V24 사자 부조 성 아이콘을 Android와 iOS AppIcon에도 설치했다. 예전 `pixel-launch-v1`은 이전 자료이므로 최종 등록 이미지와 섞지 않는다.
+- 현재 게임 캡처는 Windows 네이티브 렌더러의 명시적 격리 fixture다. 실제 iOS 빌드 캡처나 실기기 인증으로 표시하지 않는다. Mac에서 최종 iPhone/iPad 4장씩을 가져와 `tools/store/build_store_release.py --ios-captures <폴더> --ipad-captures <폴더>`로 교체하고 `validate_store_release.py --submission apple`로 검사한다. 상세 명령은 이미지 폴더 README에 있다.
+- 최근 수정: 30회 순차 출석, 첫 저장소 폴더 생성/거리 설정 null 방어, 전투 배우 +8px와 같은 열 동료 간격/버리기 상자, 동료 호출 지연과 성장 공격력 갱신, 누적 연타 숫자, 실제 아이콘 연결, 화염방사와 에어헌트 실명중 수정. 스킬 검증은 329개 상황/434회 동작, 별도 렌더링 19개 사례/78캡처를 통과했다. 재생 방법은 `docs/QA_스킬_검증.md`다.
+- App Store 심사 제출은 아직 하지 않았다. 이미지 파일 완성과 iOS SDK 빌드·서명·결제 연결·안전 영역 QA는 구분한다. 구매 어댑터 stub 및 광고 플랫폼 차이에 대한 아래 인계도 유지한다.
+
 ## 받을 브랜치
 
 - 저장소: `https://github.com/caidoz/cs.git`

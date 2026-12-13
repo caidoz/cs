@@ -16,7 +16,8 @@ def main():
     trace.unlink(missing_ok=True)
     env = {k: v for k, v in os.environ.items() if not (k.startswith("CS_") and ("REVIEW" in k or "SKILL" in k or k.endswith("_TRACE")))}
     env.update(CS_MERGE_REVIEW="1", CS_MERGE_REVIEW_HEIGHT="1408",
-               CS_MERGE_REVIEW_PATH=dest.as_posix()+"/", CS_CREW_SKILL_SAMPLE="hero", CS_COMBAT_FX_REVIEW="1", CS_CONTACT_SHARE_REVIEW="1")
+               CS_MERGE_REVIEW_PATH=dest.as_posix()+"/", CS_CREW_SKILL_SAMPLE="hero", CS_COMBAT_FX_REVIEW="1", CS_CONTACT_SHARE_REVIEW="1",
+               CS_DEBUG_LOCAL_SAVE="1", CS_QA_ACCOUNT_PATH=(dest/'account').as_posix()+'/', CS_SOCIAL_REVIEW_URL='')
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
@@ -31,7 +32,7 @@ def main():
                 if "DONE block combat feel review" in result:
                     captures = [line.removeprefix("PASS capture ") for line in result.splitlines() if line.startswith("PASS capture ")]
                     assert len(captures) >= 40, len(captures)
-                    assert result.count("FX_CASE ") == 15
+                    assert result.count("FX_CASE ") == 18
                     group=[]
                     for row in re.findall(r"CONTACT_SHARE skill=(-?\d+) hit=(\d+) count=(\d+) frame=(\d+) total=(\d+) damage=(\d+) guard_total=(\d+) guard=(\d+)", result):
                         skill,hit,count,frame,total,damage,guard_total,guard=map(int,row)
@@ -55,7 +56,7 @@ def main():
                                 with Image.open(path) as shot:
                                     return sum(1 for r,g,b in shot.convert("RGB").crop((0,900,640,1165)).getdata() if r<160 and g>120 and b>120)
                             assert ui_pixels(file)>=max(100,min(1000,ui_pixels(file.replace("-camera.png","-ready.png"))*.65)), f"UI disappears during camera: {file}"
-                    print(f"PASS 16 native combat/reel cases, exact per-contact damage/guard shares, {len(captures)} rendered captures")
+                    print(f"PASS 19 native combat/reel cases, exact per-contact damage/guard shares, {len(captures)} rendered captures")
                     return
                 if process.poll() is not None:
                     raise RuntimeError(f"Preview exited: {dest}")

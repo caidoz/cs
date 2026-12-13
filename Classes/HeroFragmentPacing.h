@@ -1,7 +1,7 @@
 #pragma once
 // Acquisition targets, never date-based unlocks or missing-fragment top-ups.
 // Budget: daily free chest + one 15-encounter regional clear per play day,
-// with the existing calendar attendance. Faster/slower play changes the dates.
+// with the repeating 30-claim attendance track. Faster/slower play changes the dates.
 namespace HeroFragmentPacing {
 constexpr int Required=100,FirstTargetDays=10,SecondTargetDays=30;
 inline int target(int gunner,int hunter){return gunner<Required?1:hunter<Required?2:-1;}

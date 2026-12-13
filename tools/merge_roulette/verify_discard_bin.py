@@ -20,9 +20,11 @@ runtime.EXE=root/'proj.win32/Debug.win32'/args.exe
 for height in args.height:
     folder=f'discard-bin-{height}-{time.time_ns()}'
     account=root/'output/item-series/runtime'/folder/'debug-discard-account';account.mkdir(parents=True)
-    runtime.run(height,{'CS_ROULETTE_TRASH_REVIEW':'1','CS_QA_ACCOUNT_PATH':account.as_posix()+'/'},folder,'DONE roulette trash review',3)
+    runtime.run(height,{'CS_ROULETTE_TRASH_REVIEW':'1','CS_QA_ACCOUNT_PATH':account.as_posix()+'/','CS_DEBUG_LOCAL_SAVE':'1'},folder,'DONE roulette trash review',3)
     log=(root/'output/item-series/runtime'/folder/'checks.log').read_text()
     assert log.count('PASS discard bin opens its lid near dragged item')==3,log
     assert log.count('PASS drag result to trash removes exactly one with no extra charge')==3,log
+    assert log.count('PASS held card draws in front of discard bin')==3,log
+    assert log.count('PASS enlarged discard target stays inside viewport')==3,log
     assert 'PASS resolving final result starts the normal enemy turn' in log,log
     print(f'PASS {height}: lid proximity, exactly one discard, unchanged cost and normal turn progression',flush=True)

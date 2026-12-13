@@ -70,7 +70,7 @@ static void HeroGuide(){
  const auto amount=std::to_string(HeroFragmentCount(guideHero))+" / "+std::to_string(HeroFragmentRequired(guideHero));
  FittedTextStrSolid((u8"히어로 조각  "+amount).c_str(),DX/2,r.top-86*s,r.w-64*s,36*s,.8f*s,CENTER);
  FittedTextStrSolid(u8"100개를 모으면 자동으로 합류합니다",DX/2,r.top-135*s,r.w-64*s,30*s,.6f*s,CENTER);
- const char* names[]={u8"매일 무료 상자",u8"월간 출석",u8"일반 지역 완주"};
+ const char* names[]={u8"매일 무료 상자",u8"30일 출석",u8"일반 지역 완주"};
  char daily[160],regional[240];std::snprintf(daily,sizeof(daily),u8"매일 1회 · 조각 %d개",HeroFragmentPacing::dailyChest(guideHero));std::snprintf(regional,sizeof(regional),u8"15전투와 마지막 보스 클리어 · %d개 · 하루 3회",HeroFragmentPacing::regionClear(guideHero));
  const char* details[]={daily,u8"7·14·21·28일 5개 / 마지막 날은 10개",regional};
  for(int i=0;i<3;++i){const int top=r.top-(200+i*104)*s;

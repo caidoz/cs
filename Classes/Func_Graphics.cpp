@@ -292,11 +292,26 @@ void StageBgUpdate(float delta)
 {
 	static bool loadedDistance = false;
 	static double lastSavedDistance = 0.0;
-	if (!loadedDistance) {
-		StageBg::s_totalTravelSeconds = cocos2d::UserDefault::getInstance()
-			->getDoubleForKey("castle_total_travel_seconds_v1", 0.0);
-		lastSavedDistance = StageBg::s_totalTravelSeconds;
+	static float defaultsRetrySeconds = 0.0f;
+	cocos2d::UserDefault* defaults = nullptr;
+	defaultsRetrySeconds -= Max(0.0f, delta);
+	if (defaultsRetrySeconds <= 0.0f) {
+		defaults = cocos2d::UserDefault::getInstance();
+		// Missing/unwritable storage returns null on Windows. Retry at most
+		// once a second while it is unavailable, without stopping the world.
+		if (!defaults) {
+			defaultsRetrySeconds = 1.0f;
+			static bool warned = false;
+			if (!warned) { CCLOG("Castle travel settings unavailable; retaining session distance"); warned = true; }
+		}
+	}
+	if (!loadedDistance && defaults) {
+		const double saved = defaults->getDoubleForKey("castle_total_travel_seconds_v1", 0.0);
+		// Include travel accumulated while storage was temporarily unavailable.
+		StageBg::s_totalTravelSeconds += saved;
+		lastSavedDistance = saved;
 		loadedDistance = true;
+		CCLOG("Castle travel settings loaded");
 	}
 	StageBg::SetRegionForStage(robin.stage);
 	const float before = StageBg::s_travel;
@@ -304,10 +319,10 @@ void StageBgUpdate(float delta)
 	//있기만 하면 흘러서, 한 마리와 오래 싸울수록 이동거리가 늘었다.
 	StageBg::Update(delta, StageCastleRolling());
 	StageBg::s_totalTravelSeconds += StageBg::s_travel - before;
-	if (StageBg::s_totalTravelSeconds - lastSavedDistance >= 10.0) {
-		cocos2d::UserDefault::getInstance()->setDoubleForKey(
+	if (defaults && loadedDistance && StageBg::s_totalTravelSeconds - lastSavedDistance >= 10.0) {
+		defaults->setDoubleForKey(
 			"castle_total_travel_seconds_v1", StageBg::s_totalTravelSeconds);
-		cocos2d::UserDefault::getInstance()->flush();
+		defaults->flush();
 		lastSavedDistance = StageBg::s_totalTravelSeconds;
 	}
 }

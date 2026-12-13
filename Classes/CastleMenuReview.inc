@@ -404,6 +404,26 @@ static void CastleMenuReviewStep()
         return;
     }
     if(getenv("CS_PROGRESSION_REVIEW")){
+        if(getenv("CS_ATTENDANCE_CYCLE_REVIEW")){
+            static int step=0;static bool pendingShot=false;if(pendingShot)return;++step;
+            if(step==1){NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);}
+            if(step==3){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+            if(step==5)ProgressionAttendanceReview(true);
+            if(step==20||step==40||step==55){
+                pendingShot=true;const char* file=step==20?"attendance-ready.png":step==40?"attendance-claimed.png":"attendance-bottom.png";
+                cocos2d::utils::captureScreen([](bool ok,const std::string&){pendingShot=false;CastleReviewTrace(ok?"PASS attendance cycle capture":"FAIL attendance cycle capture");},std::string(path)+file);
+            }
+            if(step==25){
+                int target=-1,count=0;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_PROGRESSION+160&&touchRect[i][4]<=TOUCH_FUNC_PROGRESSION+189){target=i;++count;}
+                CastleReviewTrace(count==1&&touchRect[target][4]==TOUCH_FUNC_PROGRESSION+160?"PASS only next sequential day enabled":"FAIL sequential day gating");
+                if(target>=0){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
+                    if(core){cocos2d::Touch touch;touch.setTouchInfo(992,touchRect[target][0]+touchRect[target][2]/2,DY-touchRect[target][1]+touchRect[target][3]/2);core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);}}
+            }
+            if(step==35)CastleReviewTrace(ProgressionAttendanceReview(false)?"PASS Core attendance release grants once and stamps":"FAIL Core attendance release");
+            if(step==50)scY[MENU_SHOP]=scT[MENU_SHOP];
+            if(step==60)CastleReviewTrace("DONE attendance cycle review");
+            return;
+        }
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(getenv("CS_PASS_FIXED_REVIEW")&&tick>=300){if(tick==300)CastleReviewTrace("DONE fixed pass reward review");return;}
         if(tick==1){robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}

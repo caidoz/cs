@@ -102,7 +102,7 @@ int fieldRank(const FieldBattle::Enemy& e){
     return rank;
 }
 float fieldTargetX(const Layout& l,const FieldBattle::Enemy& e){return fieldRowX(l,(float)e.row)+((fieldRank(e)&1)?9*l.scale:0);}
-float fieldTargetY(const Layout& l,const FieldBattle::Enemy& e){return l.ground+4*l.scale+std::min(6,fieldRank(e))*13*l.scale;}
+float fieldTargetY(const Layout& l,const FieldBattle::Enemy& e){return l.ground+12*l.scale+std::min(6,fieldRank(e))*13*l.scale;}
 void fieldLook(const Layout& l,FieldSprite& v){
     static const float tall[FieldRules::KindCount]={50,34,56,70,58,32,52,56,54,132};
     const auto* enemy=run.field.find(v.id);
@@ -379,14 +379,14 @@ void fieldDrawEnemies(const Layout& l){
     if(run.attacking&&action.index>=0&&action.index<(int)run.shots.size()){
         const Block& b=run.shots[action.index].block;
         const auto found=fieldSprites.find(fieldKey(fieldTargetId));
-        if(b.family<0&&b.y==1){enemyBodyX=(int)fieldRowX(l,(float)fieldTargetRow);enemyBodyY=l.ground+(int)(36*s);enemyBodyKnown=true;}
+        if(b.family<0&&b.y==1){enemyBodyX=(int)fieldRowX(l,(float)fieldTargetRow);enemyBodyY=l.ground+(int)(44*s);enemyBodyKnown=true;}
         else if(found!=fieldSprites.end()){int top=0;fieldBody(found->second,enemyBodyX,enemyBodyY,top);enemyBodyKnown=true;}
-        else{enemyBodyX=(int)fieldRowX(l,(float)fieldTargetRow);enemyBodyY=l.ground+(int)(36*s);enemyBodyKnown=true;}
+        else{enemyBodyX=(int)fieldRowX(l,(float)fieldTargetRow);enemyBodyY=l.ground+(int)(44*s);enemyBodyKnown=true;}
     }else if(const FieldBattle::Enemy* nearest=run.field.front()){
         int top=0;fieldBody(fieldSprite(l,*nearest),enemyBodyX,enemyBodyY,top);enemyBodyKnown=true;
     }
     if(run.heroDown()){
-        const int x=fieldHeroX(l),y=l.ground+(int)(4*s),n=(int)(8*s);
+        const int x=fieldHeroX(l),y=l.ground+(int)(12*s),n=(int)(8*s);
         mergeRect(x-n/2,y+(int)(42*s),n,(int)(40*s),0xB8C2CC);mergeRect(x-(int)(15*s),y+(int)(32*s),(int)(30*s),n,0xB8C2CC);
         label(u8"쓰러짐",x,y+(int)(94*s),.5f,0xFFC9BE);
     }

@@ -2,6 +2,7 @@
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
 void prepareCombatPresentation(){
+ ++damageNumberGroup;
  resetNativeSkillObjects();action.contacts.clear();action.contactIndex=0;action.planned=false;skillModelCommits=0;
  const Block& b=run.shots[action.index].block;
  if(b.family<0){
@@ -29,6 +30,7 @@ void prepareCombatPresentation(){
   action.planned=true;action.time.applied=true;
   action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
  }
+ skillAuditBegin();
 }
 ImpactKind combatImpactKind(const Block& b,bool heroVisual=false){
  if(b.family<0){
@@ -90,7 +92,7 @@ void fieldContact(int i,int n,bool rapid,float power){
   FieldSprite& v=found->second;const long long share=CombatSkill::share(hit.second,i,n);
   v.pending+=share;v.hurt=8;
   int cx=0,cy=0,top=0;fieldBody(v,cx,cy,top);
-  if(share>0){damagePause.begin();combatNumbers.push_back({"-"+std::to_string(share),(float)cx+(rapid?(i%3-1)*14*s:0),(float)top+(rapid?(i%2)*9*s:0),0xFFE19A,0,false,false,rapid});}
+  if(share>0){damagePause.begin();accumulateCombatDamage(share,100+hit.first,(float)cx,(float)top,0xFFE19A);}
   cuteHitBurst(cx+(rapid?(i%3-1)*9*s:0),cy,action.heroVisual?action.visual.color:0xE098FF,power,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
  }
 }
@@ -122,7 +124,6 @@ void advanceCombatContacts(int before){
    if(fieldCombat())fieldContact(i,n,rapid,cannon?cannonPower*.8f:.75f);
    else{
     floatingDamage(damage,true);
-    if(rapid&&damage>0&&!combatNumbers.empty()){auto& number=combatNumbers.back();number.rapid=true;number.x+=(i%3-1)*18*s;number.y+=(i%2)*9*s;}
     cuteHitBurst(enemyBodyX+(rapid?(i%3-1)*11*s:0),enemyBodyY+(rapid?(i%4-1.5f)*12*s:0),action.heroVisual?action.visual.color:0xE098FF,cannon?cannonPower:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
    }
    if(rapid){cuteRapidAge=0;cuteRapidDir=i%2?1:-1;}

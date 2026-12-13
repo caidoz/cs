@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "locale": "ko-KR",
+  "icon": "approved V24 golden lion relief; immutable original master retained",
+  "feature": {
+    "file": "google/feature-1024x500.png",
+    "kind": "staged native-asset promotional composition, not gameplay screenshot",
+    "monster_families": 51,
+    "heroes": 3
+  },
+  "screenshots": [
+    {
+      "file": "google/phone/01.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/01.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "5543e5ff440c610545097987d51ebfb1f327ca3200ab1d3bde7cad47417ab4cd"
+    },
+    {
+      "file": "google/phone/02.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/02.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "05656e4020d41963a93a3171acd73cd4546d353f2b9079a72544938e1259a363"
+    },
+    {
+      "file": "google/phone/03.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/03.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "b2c61410f4084d32e84c7a1eb9f231df9b0b7f12160ea40f4bb7be5a04d92a95"
+    },
+    {
+      "file": "google/phone/04.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/android-phone/04.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "f325ddc30c7a71ca3eb0e23a31e21a7458f2a9c22b9b284b0c1d2518239c0fe3"
+    },
+    {
+      "file": "apple/iphone-large/01.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/01.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "f41685783ab1e6150d5ac0f88c590073d641bb4c0967278bcc271a24e480dd17"
+    },
+    {
+      "file": "apple/iphone-large/02.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/02.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "4f0eff366366b7e05afe1de909560a40b08a1e00c34cef572e201364b9197cc2"
+    },
+    {
+      "file": "apple/iphone-large/03.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/03.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "7f3090b3dd19828fbd2096e864adb4121b875c520b29c32e15d6b34a00317f3d"
+    },
+    {
+      "file": "apple/iphone-large/04.png",
+      "size": [
+        1320,
+        2868
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/iphone-large/04.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "ea4628902556abe3b64770c9b44f890de149f76862bc9341749f57495700245a"
+    },
+    {
+      "file": "apple/ipad-13/01.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/01.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "c3105e9525cf3b47d95465f28d4352e2d6466888bffb3dbfad8ab76b31a4f467"
+    },
+    {
+      "file": "apple/ipad-13/02.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/02.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "a1387aa77657aca3cca83d568f341040eac2c228ae6933831410f0ad3fd01160"
+    },
+    {
+      "file": "apple/ipad-13/03.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/03.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "d29ac583bca0ec79aebf259d713e5936576fbd0a0e9c660626911bda458b3cce"
+    },
+    {
+      "file": "apple/ipad-13/04.png",
+      "size": [
+        2064,
+        2752
+      ],
+      "mode": "RGB",
+      "capture": "sources/captures/ipad-13/04.png",
+      "capture_kind": "Windows native renderer fixture; platform review pending",
+      "platform_capture_replaced": false,
+      "upload_review": "review platform rendering and safe areas before upload",
+      "sha256": "8e741c69736431a133cce4a2c50b8a37d7824dd411f09f0b34f4b1681162b893"
+    }
+  ],
+  "spec_sources": [
+    "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en",
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications",
+    "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata"
+  ],
+  "platform_submission_verified": false,
+  "external_uploads": false
+}

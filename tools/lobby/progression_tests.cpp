@@ -7,7 +7,7 @@
 #include <cassert>
 #include <cstdio>
 #include <cstring>
-int main(){
+int main(int argc,char** argv){
  using namespace Progression;
  {
   int seasonal[StateCount]={};const auto first=SeasonPass::Start,next=first+SeasonPass::Duration;
@@ -32,17 +32,28 @@ int main(){
   assert(leap(2000)&&!leap(2100)&&leap(2400)&&daysInMonth(2100,2)==28);
   const long long dec=9831LL*86400,jan=9862LL*86400;
   const auto c=month(dec);assert(c.year==2026&&c.month==12&&c.date==1&&c.firstWeekday==2&&c.days==31);
-  int calendar[StateCount]={};calendar[AttendanceClaims]=127;calendar[AttendanceDay]=day(dec);
-  sync(calendar,dec);assert(calendar[MonthState]==202612&&calendar[AttendanceClaims]==1&&!canClaim(calendar,dec,1));
-  assert(!canClaim(calendar,dec,2)&&!canClaim(calendar,dec,0)&&!canClaim(calendar,dec,32));
-  sync(calendar,dec+86400);assert(canClaim(calendar,dec+86400,2));mark(calendar,dec+86400,2);
-  assert(!canClaim(calendar,dec+86400,2));
-  sync(calendar,jan);assert(calendar[MonthState]==202701&&calendar[AttendanceClaims]==0&&canClaim(calendar,jan,1));
-  mark(calendar,jan,1);sync(calendar,dec);assert(calendar[MonthState]==202701&&!canClaim(calendar,dec,1));
+  int calendar[StateCount]={};calendar[MonthState]=202612;calendar[AttendanceClaims]=bit(7)|bit(13);calendar[AttendanceDay]=day(dec);
+  sync(calendar,dec);assert(calendar[MonthState]==CycleVersion&&completed(calendar)==2&&!canClaim(calendar,dec,3));
+  assert(!canClaim(calendar,dec,0)&&!canClaim(calendar,dec,31));
+  sync(calendar,dec+86400);assert(canClaim(calendar,dec+86400,3));mark(calendar,dec+86400,3);
+  assert(completed(calendar)==3&&!canClaim(calendar,dec+86400,4));
+  sync(calendar,jan);assert(completed(calendar)==3&&canClaim(calendar,jan,4));
+  mark(calendar,jan,4);sync(calendar,dec);assert(completed(calendar)==4&&!canClaim(calendar,dec,5));
+  int fresh[StateCount]={};sync(fresh,dec+12*86400);assert(canClaim(fresh,dec+12*86400,1));
+  for(int d=1;d<=30;++d){const auto now=dec+(12+d*2)*86400;sync(fresh,now);assert(canClaim(fresh,now,d));mark(fresh,now,d);assert(completed(fresh)==d&&!canClaim(fresh,now,d+1));}
+  const auto last=dec+72*86400;sync(fresh,last);assert(completed(fresh)==30&&!canClaim(fresh,last,1));
+  sync(fresh,last+86400);assert(completed(fresh)==0&&canClaim(fresh,last+86400,1));
+  mark(fresh,last+86400,2);assert(completed(fresh)==0); // Future reward cannot be skipped to.
+  int allLegacy[StateCount]={};allLegacy[MonthState]=202612;allLegacy[AttendanceClaims]=0x7fffffff;allLegacy[AttendanceDay]=day(dec);
+  sync(allLegacy,dec);assert(completed(allLegacy)==30&&!canClaim(allLegacy,dec,1));
+  sync(allLegacy,dec+86400);assert(canClaim(allLegacy,dec+86400,1));
   assert(bit(31)==0x40000000u&&bit(32)==0);
-  assert(reward(31,31).gems==300&&reward(28,28).gems==300&&reward(7,31).gems==100);
+  assert(reward(30,30).gems==300&&reward(30,30).heroFragments==10&&reward(7,30).gems==100);
+  for(int d:{7,14,21,28})assert(reward(d,30).heroFragments==5);
+  assert(reward(31,31).gems==0&&reward(28,28).gems==100);
   assert(reward(1,31).gold==500&&reward(2,31).energy==10&&reward(32,31).gems==0);
  }
+ if(argc>1&&!std::strcmp(argv[1],"--attendance-only")){std::puts("PASS 30-claim attendance: migration, skips, month boundaries, daily gate, clock rollback, cycle restart and rewards");return 0;}
  for(int level=0;level<4;++level){assert(gridLevel(level,0)==level);assert(gridLevel(level,1)==level+(level==3));}
  assert(gridCost(0)==3000&&gridCost(1)==8000&&gridCost(2)==15000&&gridCost(3)==0);
  assert(gridLevel(-2,0)==0&&gridLevel(99,1)==4);

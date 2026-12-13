@@ -34,7 +34,7 @@ bool RewardReadyReview(const char* path){
  if(tick==38)capture("ready-b.png");
  if(tick==50){
   for(int p=0;p<3;++p){ProgressionOpen(p);ProgressionTouch(TOUCH_FUNC_PROGRESSION+40);ProgressionTouch(TOUCH_FUNC_PROGRESSION+41);}
-  const auto c=AttendanceCalendar::month(MC_knlCurrentTimeStamp());ProgressionOpen(7);ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+c.date);
+  ProgressionOpen(7);ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+AttendanceCalendar::current(robin.progression,MC_knlCurrentTimeStamp()));
   ProgressionOpen(3);ProgressionTouch(TOUCH_FUNC_PROGRESSION+90);
   ProgressionOpen(8);ProgressionTouch(TOUCH_FUNC_PROGRESSION+120);SharedRewardClose();
   trace(ShopMonthlyClaim()?"PASS supply is claimed through its real transaction":"FAIL supply claim");

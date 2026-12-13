@@ -38,7 +38,7 @@ def simulate(proposed=True, minutes=30, other_spend=0, start='2026-12-07', days=
   wave_gain=play*.5;lifetime_waves+=wave_gain;journal_waves+=wave_gain;adv_progress+=wave_gain
   crew_progress+=crew_cards*(play/30.)
   sources={k:0 for k in sources_total}
-  attendance=LIVE['attendance'][str(calendar.monthrange(date.year,date.month)[1])][date.day-1]
+  attendance=LIVE['attendance']['30'][(day-1)%30]
   sources['attendance']=attendance['gems'];sources['supply']=LIVE['supply']['free_gems']
   def grant_fragments(count):
    if count<=0:return

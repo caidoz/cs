@@ -16,6 +16,7 @@ void crewSkillSampleMeasure(){
 }
 void crewSkillSampleReset(int mode){
  crewSampleRecipient=std::getenv("CS_CREW_SKILL_SAMPLE_STARTER")?CREW_GRANDFA:61;
+ if(getenv("CS_BILLY_REVIEW"))crewSampleRecipient=CREW_MAN;
  crewSampleMode=mode;crewSampleBuffer=mode==0?-1:mode==1?3:63;
  run=Run();run.roster=&roster;run.choosing=false;run.stage=0;run.setBattleShape(0);
  run.setVitals(9999,0);run.guard=0;run.enemyHp=run.enemyMax=1000000;run.enemyAttack=1;run.battleEnergy=5;
@@ -46,7 +47,9 @@ bool crewSkillSampleTouch(int phase,int id,float x,float y){
  if(phase==0)for(int i=0;i<4;++i)if(crewSampleButton(i).has(x,y)){pressed=id;if(!run.attacking)crewSkillSampleReset(i<3?i:crewSampleMode);return true;}
  if(id==pressed){if(phase==2||phase==3)pressed=-1;return true;}return false;
 }
+void drawSkillValidationLabel();
 void drawCrewSkillSample(){
+ if(getenv("CS_SKILL_FULL_AUDIT")){drawSkillValidationLabel();return;}
  if(getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW"))return;
  if(!crewSkillSampleEnabled())return;crewSkillSampleMeasure();const float s=DX/640.f;
  if(std::getenv("CS_CREW_SKILL_MATRIX")){
@@ -61,7 +64,42 @@ void drawCrewSkillSample(){
 }
 void crewSkillMatrixReview(const Layout& l);
 void combatFeelReview(const Layout& l);
+void billySkillReview(const Layout& l){
+ static int phase=0,frames=0,lastHit=0;static long long before=0,expected=0;
+ if(reviewCapturePending||phase==4)return;
+ if(phase==0){
+  holdVitals=false;refreshHeroVitals();
+  const long long oldWeapon=stats.weapon,oldPower=stats.crew[CREW_MAN].power;
+  Block sword;sword.family=Sword;sword.level=3;sword.x=0;sword.y=0;run.board.push_back(sword);updateHeroCostume(false);
+  const auto quote=detailCrewStats(CREW_MAN,combatCrewLevels[CREW_MAN],stats.weapon,hero.type);
+  char growth[200];snprintf(growth,sizeof(growth),"BILLY_GROWTH weapon=%lld->%lld power=%lld->%lld quoted=%lld",oldWeapon,stats.weapon,oldPower,stats.crew[CREW_MAN].power,quote.power);reviewTrace(growth);
+  reviewTrace(stats.weapon>oldWeapon&&stats.crew[CREW_MAN].power>oldPower&&stats.crew[CREW_MAN].power==quote.power?"PASS landed captain weapon refreshes Billy skill power":"FAIL stale Billy growth quote");
+  run.board.back().family=Gloves;updateHeroCostume(false);crewSkillSampleMeasure();holdVitals=true;run.setVitals(9999,0);run.lives=9999;
+  ++damageNumberGroup;combatNumbers.clear();
+  bool ok=true;for(int i=1;i<=10;++i){accumulateCombatDamage(10,1,300,400,0xFFE19A);ok=ok&&combatNumbers.size()==1&&combatNumbers[0].text=="-"+std::to_string(i*10)&&combatNumbers[0].pulseAge==0;}
+  reviewTrace(ok?"PASS ten physical damage shares keep one cumulative number 10 through 100":"FAIL cumulative damage number");
+  ++damageNumberGroup;accumulateCombatDamage(7,1,300,400,0xFFE19A);accumulateCombatDamage(9,2,300,400,0xFFE19A);
+  reviewTrace(combatNumbers.size()==3?"PASS separate attacks and targets keep separate totals":"FAIL damage number grouping");combatNumbers.clear();
+  before=run.enemyHp;reviewCapture("billy-ready");phase=1;return;
+ }
+ if(phase==1){if(entering()||introActive()||deckArriving())return;reviewTap(l.attack);reviewTrace(run.attacking?"PASS Billy attack through actual Core input":"FAIL Billy input");phase=2;return;}
+ if(++frames>1800){reviewTrace("FAIL Billy skill timeout");phase=4;return;}
+ if(action.index>=0&&action.contactIndex>lastHit){
+  lastHit=action.contactIndex;expected=action.plannedDamage;long long arrived=0;
+  for(int i=0;i<lastHit;++i)arrived+=CombatSkill::share(expected,i,(int)action.contacts.size());
+  int count=0;for(const auto& number:combatNumbers)if(number.group==damageNumberGroup&&number.target==1){++count;reviewTrace(-std::stoll(number.text)==arrived?"PASS displayed cumulative number equals physically delivered damage":"FAIL displayed damage total");}
+  reviewTrace(count==1&&before-run.enemyHp==arrived?"PASS one live number and exact HP at native contact":"FAIL Billy damage delivery");
+  reviewCapture("billy-hit");phase=3;
+ }
+ if(phase==3&&action.index<0){
+  reviewTrace(expected>0&&before-run.enemyHp==expected&&skillModelCommits==1?"PASS Billy skill delivers full queued damage exactly once":"FAIL Billy final damage");
+  reviewCapture("billy-done");reviewTrace("DONE Billy skill review");phase=4;
+ }
+}
+#include "SkillValidationReview.inc"
 void crewSkillSampleReview(const Layout& l){
+ if(getenv("CS_SKILL_FULL_AUDIT")){skillValidationReview(l);return;}
+ if(getenv("CS_BILLY_REVIEW")){billySkillReview(l);return;}
  if(std::getenv("CS_COMBAT_FX_REVIEW")){combatFeelReview(l);return;}
  if(std::getenv("CS_CREW_SKILL_MATRIX")){crewSkillMatrixReview(l);return;}
  if(!std::getenv("CS_CREW_SKILL_SAMPLE_TEST"))return;

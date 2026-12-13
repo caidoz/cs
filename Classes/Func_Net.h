@@ -84,6 +84,8 @@ enum {
 
 //---- 켜고 끄기 ----
 void NetInit(void);
+// Before ContentBoot and the first frame: select/create the writable account path.
+void NetPrepareWritableDirectory(void);
 void NetUpdate(void);	//매 프레임 한 번. Core::Run()이 부른다.
 
 //---- 요청 ----

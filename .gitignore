@@ -91,6 +91,8 @@ tools/**/_*.py
 tools/content/cf.env
 tools/content/r2.env
 *.runtime-assets-state.json
+.venv-store/
+/content/store/ko-KR/service-launch-v2/reference/drafts/
 
 # Reproducible lossless encoder intermediates; approved masters stay in production.
 asset_library/work/runtime-encoding/cache/

@@ -2774,12 +2774,34 @@ enum {
 	NETCONFLICT_SHOWFRAME = 60 * 6,	//문구를 6초쯤 띄운다
 };
 
-void NetInit(void)
+void NetPrepareWritableDirectory(void)
 {
 #ifdef GAMEDEBUG
-	if(const char* path=getenv("CS_QA_ACCOUNT_PATH"))FileUtils::getInstance()->setWritablePath(path);
-	if(getenv("CS_SOCIAL_REVIEW"))if(const char* path=getenv("CS_SOCIAL_ACCOUNT_PATH"))FileUtils::getInstance()->setWritablePath(path);
+	auto setAccountDirectory = [](const char* path) {
+		if (!path || !*path) return;
+		std::string directory(path);
+		if (directory.back() != '/' && directory.back() != '\\') directory += '/';
+		auto* files = FileUtils::getInstance();
+		// UserDefault cannot create its XML file inside a missing directory.
+		// Keep the selected account path even on failure; never fall back to
+		// another account's saves just because this path is unavailable.
+		if (!files->isDirectoryExist(directory) && !files->createDirectory(directory))
+			CCLOG("Account writable directory is unavailable");
+		files->setWritablePath(directory);
+	};
+	setAccountDirectory(getenv("CS_QA_ACCOUNT_PATH"));
+	if(getenv("CS_SOCIAL_REVIEW"))setAccountDirectory(getenv("CS_SOCIAL_ACCOUNT_PATH"));
 #endif
+	// The ordinary platform directory can also be absent on a fresh install.
+	auto* files = FileUtils::getInstance();
+	const std::string directory = files->getWritablePath();
+	if (!directory.empty() && !files->isDirectoryExist(directory))
+		files->createDirectory(directory);
+}
+
+void NetInit(void)
+{
+	NetPrepareWritableDirectory();
 	sReq = NETREQ_NONE;
 	sDelay = 0;
 	sSent = false;

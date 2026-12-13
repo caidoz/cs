@@ -36,9 +36,10 @@ void combatFeelReview(const Layout& l){
   {0,18,-1,"slash"},{0,27,-1,"heal-robin"},{1,55,-1,"heal-diana"},
   {2,86,-1,"drain-buff"},{0,26,-1,"shield"},{0,-1,12,"cannon-violet"},{0,-1,16,"cannon-royal"},
   {1,51,-2,"rockets-guard"},{1,55,-3,"heal-cap"},
-  {2,80,-1,"boomerang-short"},{2,82,-1,"boomerang-camping"},{0,-2,-1,"roulette"}};
+  {2,80,-1,"boomerang-short"},{2,82,-1,"boomerang-camping"},{0,-2,-1,"roulette"},
+  {1,48,-1,"three-way"},{1,50,-1,"flamethrower"},{2,81,-1,"air-hunt"}};
  static int index=std::getenv("CS_COMBAT_FX_CASE")?std::atoi(std::getenv("CS_COMBAT_FX_CASE")):0,phase=0,frames=0;static bool flightSeen=false,impactSeen=false,healSeen=false,stopSeen=false;
- static long long enemyBefore=0,hpBefore=0,guardBefore=0;static int captures=0;
+ static long long enemyBefore=0,hpBefore=0,guardBefore=0;static int captures=0,shownHits=0;
  if(reviewCapturePending||phase==9)return;
  if(index>=(int)(sizeof(cases)/sizeof(cases[0]))||(std::getenv("CS_COMBAT_FX_CASE")&&index>std::atoi(std::getenv("CS_COMBAT_FX_CASE")))){reviewTrace("DONE block combat feel review");phase=9;return;}
  const Case test=cases[index];
@@ -51,7 +52,7 @@ void combatFeelReview(const Layout& l){
   cuteBursts.clear();cuteHitStop=0;cuteRecoilAge=cuteHealAge=cuteAllyAge=cuteCameraAge=100;flash=0;
   heroHealthDisplay=MergeCombat::AnimatedValue();heroHealthDisplay.set(run.lives);heroHealthDisplay.advance(1);
   enemyHealthDisplay=MergeCombat::AnimatedValue();enemyHealthDisplay.set(run.enemyHp);enemyHealthDisplay.advance(1);
-  enemyBefore=run.enemyHp;hpBefore=run.lives;guardBefore=run.enemyGuard;frames=0;flightSeen=impactSeen=healSeen=stopSeen=false;
+  enemyBefore=run.enemyHp;hpBefore=run.lives;guardBefore=run.enemyGuard;frames=0;shownHits=0;flightSeen=impactSeen=healSeen=stopSeen=false;
   capture("ready");phase=1;return;
  }
  if(phase==1){
@@ -76,6 +77,11 @@ void combatFeelReview(const Layout& l){
   const int first=action.contacts.empty()?100000:action.contacts.front();
   if(action.contactIndex==0&&action.time.elapsed<first&&run.enemyHp!=enemyBefore){reviewTrace("FAIL HP changed before visible contact");phase=9;return;}
   const bool utility=action.heroVisual&&action.visual.utility();
+  if(!utility&&action.contactIndex>shownHits){
+   shownHits=action.contactIndex;long long arrived=0;for(int i=0;i<shownHits;++i)arrived+=CombatSkill::share(action.plannedDamage,i,(int)action.contacts.size());
+   int count=0;long long displayed=0;for(const auto& number:combatNumbers)if(number.group==damageNumberGroup&&number.target==1){++count;displayed=-std::stoll(number.text);}
+   reviewTrace((arrived==0?count==0:count==1&&displayed==arrived)?"PASS multi-hit number equals cumulative physical damage":"FAIL multi-hit cumulative number");
+  }
   if(!flightSeen&&skillObjectsDrawn>0&&action.time.elapsed>=action.time.release&&action.time.elapsed<first){
    reviewTrace(skillObjectsDrawn>0?"PASS actual secondary object rendered before HP changes":"FAIL missing secondary object");flightSeen=true;capture("flight");
   }

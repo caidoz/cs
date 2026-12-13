@@ -1,5 +1,6 @@
 // One native attack animation per active part weapon, never more than three.
 void beginEnemyTurn(){
+    ++damageNumberGroup;
     MonsterBoard::closeInspection();
     MonsterBoard::ensure();enemyTurn=EnemyTurn();enemyTurn.started=true;
     enemyTurn.damage=run.counterDamage();enemyTurn.rawDamage=run.counterHit();enemyTurn.healing=run.monsterHealing();

@@ -169,7 +169,7 @@ bool ProgressionHasClaimable(int view){
  }else if(view>=3&&view<6&&robin.progressionOwned[view]&&IsGetHero(view-3)){
   const int levels[]={1,10,20,30},lv=ProgressionUi::heroLevel(view-3);
   for(int tier=0;tier<4;++tier)if(lv>=levels[tier]&&!(state[Progression::HeroClaims+view-3]&(1<<tier)))return true;
- }else if(view==7)return AttendanceCalendar::canClaim(state,now,AttendanceCalendar::month(now).date);
+ }else if(view==7)return AttendanceCalendar::canClaim(state,now,AttendanceCalendar::current(state,now));
  else if(view==8)return state[Progression::ChestDay]<Progression::day(now);
  return false;
 }
@@ -279,8 +279,8 @@ bool ProgressionTouch(int cmd){
   if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;Funnel::Mark(Funnel::GridUpgrade);SaveGame();NetCheckpoint();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
  }
  if(view==7&&n>=160&&n<191){
-  const long long now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);const int date=n-159;
-  if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,c.days))){
+  const long long now=MC_knlCurrentTimeStamp();const int date=n-159;
+  if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,30))){
    AttendanceCalendar::mark(robin.progression,now,date);attendanceStampDay=date;attendanceStampFrame=frame;
    SaveGame();NetCheckpoint();revealExtraGrant();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
   }return true;
@@ -297,16 +297,16 @@ bool ProgressionRecommendationReview(int choice){
 bool ProgressionAttendanceReview(bool prepare){
  if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;
  static long long gold,gems,energy;
- const auto now=MC_knlCurrentTimeStamp();const auto c=AttendanceCalendar::month(now);
+ const auto now=MC_knlCurrentTimeStamp();
  if(prepare){
   robin.progression[AttendanceCalendar::MonthState]=0;robin.progression[Progression::AttendanceClaims]=0;robin.progression[Progression::AttendanceDay]=0;
   gold=robin.gold;gems=robin.coin;energy=robin.heart;ProgressionOpen(7);return true;
  }
- const auto r=AttendanceCalendar::reward(c.date,c.days);
+ const int date=ProgressionUi::attendanceStampDay;const auto r=AttendanceCalendar::reward(date,30);
  const bool once=robin.gold==gold+r.gold&&robin.coin==gems+r.gems&&robin.heart==energy+r.energy;
- ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+c.date);
+ ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+date);
  return once&&robin.gold==gold+r.gold&&robin.coin==gems+r.gems&&robin.heart==energy+r.energy
-  &&ProgressionUi::attendanceStampDay==c.date&&!AttendanceCalendar::canClaim(robin.progression,now,c.date);
+  &&date==1&&!AttendanceCalendar::canClaim(robin.progression,now,date);
 }
 bool ProgressionReviewChecks(){
  if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;
@@ -330,10 +330,10 @@ bool ProgressionReviewChecks(){
  ok=ok&&ProgressionGridLevel()==3&&robin.coin==4175;
  ProgressionTouch(TOUCH_FUNC_PROGRESSION+103);ok=ok&&ProgressionGridLevel()==3;
  robin.progressionOwned[6]=1;ok=ok&&ProgressionGridLevel()==4;
- ProgressionOpen(7);const long long before=robin.coin;const auto date=AttendanceCalendar::month(MC_knlCurrentTimeStamp());
- const auto attendanceReward=AttendanceCalendar::reward(date.date,date.days);const auto beforeGold=robin.gold,beforeEnergy=robin.heart;
- const int claim=TOUCH_FUNC_PROGRESSION+159+date.date;
- ProgressionTouch(claim);ProgressionTouch(claim);ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+(date.date==date.days?1:date.date+1));
+ ProgressionOpen(7);const long long before=robin.coin;const int date=AttendanceCalendar::current(robin.progression,MC_knlCurrentTimeStamp());
+ const auto attendanceReward=AttendanceCalendar::reward(date,30);const auto beforeGold=robin.gold,beforeEnergy=robin.heart;
+ const int claim=TOUCH_FUNC_PROGRESSION+159+date;
+ ProgressionTouch(claim);ProgressionTouch(claim);ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+(date==30?1:date+1));
  ok=ok&&robin.coin==before+attendanceReward.gems&&robin.gold==beforeGold+attendanceReward.gold&&robin.heart==beforeEnergy+attendanceReward.energy;
  const int adCount=robin.progression[Progression::AdGems];const unsigned token=ProgressionUi::ad.begin(2);
  ProgressionUi::adEvent(token,1);ProgressionUi::adEvent(token,1);ProgressionUi::adEvent(token,2);
@@ -376,7 +376,7 @@ bool HeroFragmentSourcesNativeReview(){
  bool ok=ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)==6&&HeroFragmentCount(2)==0;
  ok=ok&&boxCardItemCnt[0]>=1&&boxCardItemCnt[0]<=2; // Plus one hero-fragment card.
  ok=ok&&!ProgressionUi::dailyChest(false)&&HeroFragmentCount(1)==6&&HeroFragmentCount(2)==0;
- const auto r=AttendanceCalendar::reward(7,31);ok=ok&&r.heroFragments==5&&AttendanceCalendar::reward(31,31).heroFragments==10&&AttendanceCalendar::reward(6,31).heroFragments==0;
+ const auto r=AttendanceCalendar::reward(7,30);ok=ok&&r.heroFragments==5&&AttendanceCalendar::reward(30,30).heroFragments==10&&AttendanceCalendar::reward(6,30).heroFragments==0;
  ok=ok&&ProgressionUi::grant(r)&&HeroFragmentCount(1)==11&&HeroFragmentCount(2)==0;
  robin.castleRepair.raidProofDay=day*4;
  for(int n=0;n<3;++n)ProgressionBossWin();

@@ -11,11 +11,14 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs_complex_monsters.exe')
 args = parser.parse_args()
 for height in (850, 1408):
-    dest = ROOT / f'output/progression/{height}'
+    dest = ROOT / f'output/attendance-cycle/{height}'
     dest.mkdir(parents=True, exist_ok=True)
     trace = dest / 'phases.log'
     trace.write_text('')
-    env = dict(os.environ, CS_PROGRESSION_REVIEW='1', CS_BATTLE_MENU_REVIEW='1',
+    account = dest/'account';account.mkdir(exist_ok=True)
+    env = {k:v for k,v in os.environ.items() if not k.startswith('CS_')}
+    env.update(CS_PROGRESSION_REVIEW='1', CS_BATTLE_MENU_REVIEW='1',
+               CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_DEBUG_LOCAL_SAVE='1',CS_SOCIAL_REVIEW_URL='',
                CS_BATTLE_MENU_HEIGHT=str(height), CS_CASTLE_REVIEW_PATH=dest.as_posix()+'/')
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW

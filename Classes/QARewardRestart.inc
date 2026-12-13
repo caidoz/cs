@@ -331,7 +331,7 @@ static bool QARewardRestart(const char* path){
  const bool paidPass=kind=="pass-paid"||kind=="collection-paid"||kind=="boss-paid",growth=kind=="hero-growth";
  const int paidIndex=kind=="collection-paid"?1:kind=="boss-paid"?2:0;
  const int view=paidPass?paidIndex:growth?3:kind=="supply"?10:kind=="attendance"?7:kind=="pass"?0:8;
- const int command=kind=="supply"?TOUCH_FUNC_SHOP_MONTHLY_CLAIM:TOUCH_FUNC_PROGRESSION+(paidPass?60:growth?90:kind=="attendance"?159+AttendanceCalendar::month(MC_knlCurrentTimeStamp()).date:kind=="pass"?40:120);
+ const int command=kind=="supply"?TOUCH_FUNC_SHOP_MONTHLY_CLAIM:TOUCH_FUNC_PROGRESSION+(paidPass?60:growth?90:kind=="attendance"?159+AttendanceCalendar::current(robin.progression,MC_knlCurrentTimeStamp()):kind=="pass"?40:120);
  if(step==5&&!reload){
   // Explicit paid-entitlement fixture; not a real store payment.
   if(paidPass){robin.progressionOwned[paidIndex]=SeasonPass::id(MC_knlCurrentTimeStamp());robin.progression[SeasonPass::baseIndex(paidIndex)]=0;
@@ -351,7 +351,7 @@ static bool QARewardRestart(const char* path){
   if(!reload){
    const auto now=MC_knlCurrentTimeStamp();bool claimed=false;
    if(kind=="supply")claimed=!ShopHasClaimableSupply()&&robin.gold==gold+300&&robin.heart==energy+5;
-   else if(kind=="attendance"){const auto c=AttendanceCalendar::month(now);const auto r=AttendanceCalendar::reward(c.date,c.days);claimed=!ProgressionHasClaimable(7)&&robin.gold==gold+r.gold&&robin.coin==coin+r.gems&&robin.heart==energy+r.energy;}
+   else if(kind=="attendance"){const int date=AttendanceCalendar::current(robin.progression,now);const auto r=AttendanceCalendar::reward(date,30);claimed=!ProgressionHasClaimable(7)&&robin.gold==gold+r.gold&&robin.coin==coin+r.gems&&robin.heart==energy+r.energy;}
    else if(kind=="pass"||paidPass||growth){const auto r=growth?Progression::heroReward(0):Progression::reward(paidIndex,0,paidPass);const int receipt=growth?Progression::HeroClaims:(paidPass?Progression::PaidClaims:Progression::FreeClaims)+paidIndex;claimed=(robin.progression[receipt]&1)&&robin.gold==gold+r.gold&&robin.coin==coin+r.gems&&robin.heart==energy+r.energy;}
    else claimed=!ProgressionHasClaimable(8)&&robin.progression[Progression::ChestDay]==Progression::day(now)&&robin.heroFragments[1]==HeroFragmentPacing::dailyChest(DIANA)&&robin.heroFragments[2]==0;
    check(claimed,"real claim commits exact reward and corresponding receipt");SaveGame();if(!getenv("CS_QA_REWARD_CRASH"))NetSuspend();

@@ -1,4 +1,4 @@
-﻿// Experimental defense adapter. Inventory/roulette keep their existing model;
+// Experimental defense adapter. Inventory/roulette keep their existing model;
 // the defense clock, enemies and cooldowns do not use turn completion.
 RealtimeDefense::Model defense;
 Shot defenseShot;
@@ -25,7 +25,7 @@ void defenseReset(){
 }
 void defenseHit(int id,long long damage,ImpactKind impact=ImpactKind::Blunt){
  auto* e=defense.find(id);if(!e||damage<=0)return;
- const float s=DX/640.f;const float x=e->x*DX,y=layout().ground+40*s;
+ const float s=DX/640.f;const float x=e->x*DX,y=layout().ground+48*s;
  const long long actual=std::min(e->hp,damage);
  if(!defense.damage(id,damage))return;
  ++defenseImpacts;
@@ -60,7 +60,7 @@ void defenseShoot(const Shot& shot){
  if(!ranged&&target->x>.77f)return;
  DefenseBullet p;p.target=target->id;p.crew=crew;p.damage=shot.damage;p.ranged=ranged;p.impact=combatImpactKind(b);
  p.x=crew>=0&&crew<64&&deckCrewPositionKnown[crew]?deckCrewX[crew]:(float)allyBodyX;
- p.y=layout().ground+38*DX/640.f;
+ p.y=layout().ground+46*DX/640.f;
  if(ranged){
   defenseCreateBullet(p.native,skill);
  }
@@ -86,7 +86,7 @@ void defenseTick(float dt){
  for(auto& p:defenseBullets){
   auto* target=defense.find(p.target);if(!target){target=defense.front();if(target)p.target=target->id;}
   if(!target){p.life=10;continue;}
-  p.life+=dt;const float tx=target->x*DX,ty=layout().ground+38*DX/640.f;
+  p.life+=dt;const float tx=target->x*DX,ty=layout().ground+46*DX/640.f;
   const float dx=tx-p.x,dy=ty-p.y,distance=std::sqrt(dx*dx+dy*dy),speed=430*DX/640.f;
   if((p.ranged&&distance<=speed*dt)||(!p.ranged&&p.life>=.22f)){
    defenseHit(target->id,p.damage,p.impact);p.life=10;
@@ -175,7 +175,7 @@ void defenseDrawEnemies(const Layout& l){
   if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[e.npc*5];
   const auto* bounds=cmfMotionImgSize[cmf]+motion*4;const float z=std::min(1.15f*s,115*s/std::max(1,(int)bounds[3]));
   const int x=(int)(e.x*DX+(bounds[0]+bounds[2]*.5f)*z+(e.hit>0?std::sin(e.hit*25)*3*s:0));
-  const int y=l.ground+4*s;
+  const int y=l.ground+12*s;
   if(e.hit>0)SetColor(0xFFE1BC);
   DrawCmfDetailShadow(cmf,motion,x,y,LEFT,z);SetColor(0);
   const int top=std::min(DY-180*s,y+std::max(35.f,bounds[3]*z)+12*s);

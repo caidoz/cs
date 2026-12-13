@@ -93,10 +93,19 @@ int main(){
   const int width=(int)(640*scale);const float captain=237*scale,ground=500*scale;
   const auto pose=[&](int col,int row,int dir){return MergeCombat::formationPosition(col,row,1,2,columns,4,width,dir>0?captain:width-captain,ground,scale,dir,rear);};
   const auto back=pose(0,0,1),front=pose(columns-1,0,1),lower=pose(0,2,1),mirror=pose(columns-1,0,-1);
-  assert(front.x>back.x&&lower.y<back.y);
+  assert(front.x>back.x&&lower.y==back.y&&back.y==ground);
   assert(back.x>=20*scale&&front.x<captain);
   assert(std::abs(front.x+mirror.x-width)<.01f&&front.y==mirror.y);
   assert(pose(0,0,1).x!=pose(1,0,1).x); // Same crew ID never collapses two blocks into one seat.
+  assert(pose(0,0,1).x>pose(0,2,1).x);
+  for(int col=1;col<columns;++col){
+   assert(pose(col,2,1).x>pose(col-1,0,1).x);
+   assert(pose(col,0,-1).x<pose(col,2,-1).x);
+  }
+  for(int row=0;row<4;++row)for(int height:{1,2,3,4})for(int dir:{-1,1}){
+   const auto p=MergeCombat::formationPosition(0,row,1,height,columns,4,width,dir>0?captain:width-captain,ground,scale,dir,rear);
+   assert(p.y==ground);
+  }
  }
  std::puts("PASS all eleven strategic classes, exact duplicate-provider attribution, real attack queues, grid/world axes, mirrored poses and byte-safe migration");
 }
