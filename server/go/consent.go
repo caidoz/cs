@@ -132,6 +132,14 @@ func (s *Store) PendingDelete(ctx context.Context, userID int64) (time.Time, err
 // 외래키가 전부 ON DELETE CASCADE 라 account 한 행만 지우면 그 유저의
 // 모든 것이 같이 사라진다.
 func (s *Store) PurgeDeleted(ctx context.Context) (int64, error) {
+	// Apple 로그인 토큰은 계정을 지우기 전에 회수한다. 회수하지 못한 계정은 이번에
+	// 남겨 두고 다음 주기에 다시 시도한다.
+	blocked, err := s.revokeAppleBeforePurge(ctx)
+	if err != nil {
+		return 0, err
+	}
+	skipLog, skipLogArgs := notExcluded("l.user_id", blocked)
+	skipAccount, skipAccountArgs := notExcluded("user_id", blocked)
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return 0, err
@@ -142,11 +150,11 @@ func (s *Store) PurgeDeleted(ctx context.Context) (int64, error) {
 	if _, err = tx.ExecContext(ctx, `DELETE f FROM social_auth_flow f LEFT JOIN account a ON a.user_id=f.owner_id LEFT JOIN account b ON b.user_id=f.result_id WHERE f.expires_at<UNIX_TIMESTAMP() OR a.delete_at<=NOW() OR b.delete_at<=NOW()`); err != nil {
 		return 0, err
 	}
-	if _, err = tx.ExecContext(ctx, `DELETE l FROM save_conflict_log l JOIN account a ON a.user_id=l.user_id WHERE a.delete_at<=NOW()`); err != nil {
+	if _, err = tx.ExecContext(ctx, `DELETE l FROM save_conflict_log l JOIN account a ON a.user_id=l.user_id WHERE a.delete_at<=NOW()`+skipLog, skipLogArgs...); err != nil {
 		return 0, err
 	}
 	res, err := tx.ExecContext(ctx,
-		`DELETE FROM account WHERE delete_at IS NOT NULL AND delete_at <= NOW()`)
+		`DELETE FROM account WHERE delete_at IS NOT NULL AND delete_at <= NOW()`+skipAccount, skipAccountArgs...)
 
 	if err != nil {
 		return 0, err

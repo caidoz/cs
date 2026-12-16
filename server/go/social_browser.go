@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"os"
@@ -229,9 +230,16 @@ func cleanProfilePicture(raw string) string {
 	return normalized
 }
 func exchangeBrowserIdentity(ctx context.Context, p Provider, c browserProvider, f socialFlow, code string) (string, string, string, error) {
+	uid, name, picture, _, err := exchangeBrowserGrant(ctx, p, c, f, code)
+	return uid, name, picture, err
+}
+
+// exchangeBrowserGrant 는 exchangeBrowserIdentity 와 같되 Apple 의 refresh token 도
+// 준다. 계정 삭제 때 Apple 에 회수(revoke)하려면 이 토큰이 필요하다.
+func exchangeBrowserGrant(ctx context.Context, p Provider, c browserProvider, f socialFlow, code string) (string, string, string, string, error) {
 	secret, err := c.clientSecret(time.Now())
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	q := url.Values{"grant_type": {"authorization_code"}, "code": {code}, "client_id": {c.ID}, "client_secret": {secret}, "redirect_uri": {c.Redirect}}
 	if p == ProviderGoogle {
@@ -239,32 +247,33 @@ func exchangeBrowserIdentity(ctx context.Context, p Provider, c browserProvider,
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Token, strings.NewReader(q.Encode()))
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	response, err := socialHTTP.Do(req)
 	if err != nil {
-		return "", "", "", errors.New("identity provider unavailable")
+		return "", "", "", "", errors.New("identity provider unavailable")
 	}
 	defer response.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(response.Body, 64*1024))
 	if err != nil || response.StatusCode != 200 {
-		return "", "", "", errors.New("identity exchange rejected")
+		return "", "", "", "", errors.New("identity exchange rejected")
 	}
 	var token struct {
 		IDToken string `json:"id_token"`
+		Refresh string `json:"refresh_token"`
 	}
 	if json.Unmarshal(raw, &token) != nil || token.IDToken == "" {
-		return "", "", "", ErrBadIDToken
+		return "", "", "", "", ErrBadIDToken
 	}
 	uid, err := VerifyIDToken(p, token.IDToken, time.Now())
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	parts := strings.Split(token.IDToken, ".")
 	body, err := decodeSeg(parts[1])
 	if err != nil {
-		return "", "", "", err
+		return "", "", "", "", err
 	}
 	var claims struct {
 		Nonce   string          `json:"nonce"`
@@ -273,20 +282,24 @@ func exchangeBrowserIdentity(ctx context.Context, p Provider, c browserProvider,
 		Picture json.RawMessage `json:"picture"`
 	}
 	if json.Unmarshal(body, &claims) != nil || subtle.ConstantTimeCompare([]byte(claims.Nonce), []byte(f.Nonce)) != 1 {
-		return "", "", "", ErrBadIDToken
+		return "", "", "", "", ErrBadIDToken
 	}
 	auds, err := readAud(claims.Aud)
 	if err != nil || !oneOfConst(auds, c.ID) {
-		return "", "", "", ErrBadIDToken
+		return "", "", "", "", ErrBadIDToken
 	}
 	// Only fully verified claims supply the optional name and picture.
+	refresh := ""
+	if p == ProviderApple && len(token.Refresh) <= 1024 {
+		refresh = token.Refresh
+	}
 	picture := ""
 	if p == ProviderGoogle {
 		var rawPicture string
 		_ = json.Unmarshal(claims.Picture, &rawPicture)
 		picture = cleanProfilePicture(rawPicture)
 	}
-	return uid, cleanProfileName(claims.Name), picture, nil
+	return uid, cleanProfileName(claims.Name), picture, refresh, nil
 }
 func (s *server) handleSocialProviders(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "GET" {
@@ -476,10 +489,16 @@ func (s *server) handleSocialCallback(w http.ResponseWriter, r *http.Request) {
 		fail("not_configured")
 		return
 	}
-	uid, profile, picture, err := exchangeBrowserIdentity(r.Context(), f.Provider, c, f, code)
+	uid, profile, picture, refresh, err := exchangeBrowserGrant(r.Context(), f.Provider, c, f, code)
 	if err != nil {
 		fail("identity_rejected")
 		return
+	}
+	if refresh != "" {
+		// 저장하지 못하면 나중에 회수할 수 없다. 로그인은 막지 않고 남긴다.
+		if err := s.store.SaveAppleGrant(r.Context(), uid, refresh); err != nil {
+			log.Printf("apple grant save failed: %v", err)
+		}
 	}
 	ticket, err := randomProof()
 	if err != nil {

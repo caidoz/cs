@@ -44,6 +44,7 @@ var kpiPriceKRW = map[string]int64{
 	"starter":        1100,
 	"pass_adventure": 9900, "pass_collection": 14900, "pass_boss": 19900,
 	"growth_robin": 14900, "growth_diana": 14900, "growth_maxx": 14900,
+	"grid": 19900,
 	"grid_32": 19900,
 }
 

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>유저 목록</title>
+<style>
+body{font:14px/1.5 system-ui,sans-serif;margin:24px;max-width:1000px;background:#10181c;color:#e8eef0}
+input{font:inherit;padding:8px;width:280px;background:#1b272c;color:inherit;border:1px solid #456;border-radius:4px}
+button{font:inherit;padding:8px 14px;margin-left:6px;background:#2d6f6a;color:#fff;border:0;border-radius:4px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+table{border-collapse:collapse;margin:14px 0;width:100%}td,th{border-bottom:1px solid #2a3a40;padding:6px 8px;text-align:left;white-space:nowrap}
+th{color:#9bb}td.n{text-align:right}tr.u{cursor:pointer}tr.u:hover{background:#18262b}
+.bad{color:#f88}.warn{color:#fc6}.dim{color:#789}a{color:#8cd}
+</style></head><body>
+<h1>유저 목록</h1>
+<form id="f"><input id="q" placeholder="닉네임 일부 또는 CS 코드" autocomplete="off" autofocus><button>검색</button></form>
+<p id="m"></p><div id="o"></div>
+<p><button id="pv" type="button">이전</button><button id="nx" type="button">다음</button></p>
+<p class="dim">줄을 누르면 그 유저의 상세 조회 화면이 열리고, 상세를 열 때마다 조회 기록이 남습니다. 최근 접속 순입니다.</p>
+<script>
+const f=document.getElementById('f'),q=document.getElementById('q'),m=document.getElementById('m'),o=document.getElementById('o'),pv=document.getElementById('pv'),nx=document.getElementById('nx');
+let page=1;
+function esc(s){return String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')}
+async function load(){m.textContent='불러오는 중...';o.innerHTML='';
+const r=await fetch('/admin/users.json?page='+page+'&q='+encodeURIComponent(q.value),{cache:'no-store'});
+if(r.status===400){m.textContent='CS 코드 형식이 올바르지 않습니다.';return}
+if(!r.ok){m.textContent='불러오지 못했습니다 ('+r.status+')';return}
+const d=await r.json(),last=Math.max(1,Math.ceil(d.total/d.per_page));
+m.textContent='총 '+d.total+'명 · '+d.page+' / '+last+' 쪽';
+pv.disabled=d.page<=1;nx.disabled=d.page>=last;
+o.innerHTML='<table><tr><th>코드</th><th>닉네임</th><th>레벨</th><th>성/스테이지</th><th>골드</th><th>코인</th><th>마지막 접속</th><th>상태</th></tr>'+
+d.users.map(u=>'<tr class="u" data-c="'+esc(u.code)+'"><td>'+esc(u.code)+'</td><td>'+esc(u.nickname||'-')+'</td><td class="n">'+(u.has_save?u.level:'-')+'</td><td>'+(u.has_save?u.castle+' / '+u.stage:'-')+
+'</td><td class="n">'+(u.has_save?u.gold:'-')+'</td><td class="n">'+(u.has_save?u.coin:'-')+'</td><td>'+esc(u.last_login_at||'-')+'</td><td>'+(u.banned?'<span class="bad">차단</span> ':'')+(u.deleting?'<span class="warn">탈퇴예약</span> ':'')+(u.has_save?'':'<span class="dim">저장없음</span>')+'</td></tr>').join('')+'</table>'}
+o.addEventListener('click',e=>{const t=e.target.closest('tr.u');if(t)location.href='/admin/user?code='+encodeURIComponent(t.dataset.c)});
+f.addEventListener('submit',e=>{e.preventDefault();page=1;load()});
+pv.addEventListener('click',()=>{page--;load()});nx.addEventListener('click',()=>{page++;load()});
+load();
+</script></body></html>

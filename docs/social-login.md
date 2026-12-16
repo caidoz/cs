@@ -135,3 +135,22 @@ Windows에서 iOS 빌드/실기기 인증 검증은 수행할 수 없다.
 검증: 검증된/잘못된 토큰, 사진 필드 없음·잘못된 타입, CDN URL 정책, DB 보존·공개 친구 전달·사진 제거·저장 덤프 제외를 확인했다. 실제 클라이언트에서는 정상 PNG/사진 없음/404/이미지가 아닌 200 응답을 640×850와 640×1408에서 각각 확인했다(8회). 사진 테스트는 명시적인 로컬 제공자 대역과 기존 이미지 fixture이며 실제 개인 Google 계정 사진 인증은 아니다. 전체 소셜 SQL 26개와 기존 실제 Core 수령/재시작 4회도 통과했다.
 
 결과: `reports/profile-photo-native-build.log`, `reports/profile-photo-{valid,default,broken,invalid}.log`, `reports/profile-photo-sql-native.log`, `reports/profile-photo-final-metadata.log`. 사진 상태별 실제 화면은 `output/social-signin/profile-photo-*`에 있다.
+
+## Apple 토큰 회수와 서버 알림 (2026-12-14)
+
+Apple은 계정을 삭제하는 앱이 Apple 로그인 토큰도 회수(revoke)하도록 요구한다. 이를 위해:
+
+- Apple 로그인 때 받은 refresh token을 서버 전용 표 `apple_grant`(키 = Apple 계정 번호)에 보관한다.
+  게임 덤프·클라이언트 응답에는 싣지 않는다. 마이그레이션 `024_apple_grant.sql`이 필요하다(새 DB는 `schema.sql`에 포함).
+- 탈퇴 유예가 끝나 계정을 지우기 **직전** `PurgeDeleted`가 `https://appleid.apple.com/auth/revoke`로
+  토큰을 회수한다. 회수에 실패한 계정은 이번 주기에 지우지 않고 다음 주기(15분)에 다시 시도한다.
+  Apple 로그인이 서버에 설정돼 있지 않으면 회수할 방법이 없으므로 막지 않고 로그만 남긴다.
+- `POST /oauth/apple/notify`가 Apple의 서버 알림을 받는다(서명·발급처·대상·24시간 이내 발급 검증).
+  `consent-revoked`는 보관한 토큰을 버린다. `account-delete`는 토큰을 버리고, 연결된 로그인이 Apple 하나뿐인
+  게임 계정에 한해 평소 탈퇴와 같은 유예를 건다(취소 가능). 다른 로그인이 남아 있으면 계정을 지우지 않는다.
+- 알림 주소는 Apple 개발자 페이지 → Services ID의 Sign in with Apple 설정에 등록한다:
+  `https://YOUR-SERVER/oauth/apple/notify`
+
+운영 적용 순서: 마이그레이션 024 → 서버 배포 → Apple 개발자 페이지에 알림 주소 등록.
+이번 작업은 코드와 로컬 시험(`go test ./...`)까지이며 운영 배포는 하지 않았다.
+refresh token은 서버 DB에 평문으로 있다. DB는 로컬 접속만 받지만, 필요하면 `INSAM_TOKEN_KEY`로 감싸는 암호화를 추가한다.

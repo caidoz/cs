@@ -114,22 +114,30 @@ func Enabled(p Provider) bool {
 
 // VerifyIDToken 은 신분증을 확인하고 그쪽 계정 번호(sub)를 준다.
 func VerifyIDToken(p Provider, tok string, now time.Time) (string, error) {
+	_, sub, err := verifyTokenBody(p, tok, now, true)
+	return sub, err
+}
+
+// verifyTokenBody 는 서명·발급처·대상을 확인하고 본문과 sub 를 준다.
+// requireExp 가 false 인 것은 Apple 서버 알림뿐이다. 그 토큰에는 exp 가 없고
+// iat 으로 신선도를 본다.
+func verifyTokenBody(p Provider, tok string, now time.Time, requireExp bool) ([]byte, string, error) {
 	is := issuers[p]
 
 	if is == nil || len(is.aud) == 0 {
-		return "", fmt.Errorf("%v 는 아직 안 켰다", p)
+		return nil, "", fmt.Errorf("%v 는 아직 안 켰다", p)
 	}
 
 	f := strings.Split(tok, ".")
 
 	if len(f) != 3 {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	head, err := decodeSeg(f[0])
 
 	if err != nil {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	var h struct {
@@ -139,31 +147,31 @@ func VerifyIDToken(p Provider, tok string, now time.Time) (string, error) {
 
 	// alg 를 안 보면 "none" 을 적어 서명 없이 들어오는 길이 열린다.
 	if json.Unmarshal(head, &h) != nil || (h.Alg != "RS256" && h.Alg != "ES256") {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	key, err := is.key(h.Kid)
 
 	if err != nil {
-		return "", err
+		return nil, "", err
 	}
 
 	sig, err := decodeSeg(f[2])
 
 	if err != nil {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	sum := sha256.Sum256([]byte(f[0] + "." + f[1]))
 
 	if !verifySig(key, h.Alg, sum[:], sig) {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	body, err := decodeSeg(f[1])
 
 	if err != nil {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	var c struct {
@@ -174,27 +182,28 @@ func VerifyIDToken(p Provider, tok string, now time.Time) (string, error) {
 		Nbf int64           `json:"nbf"`
 	}
 
-	if json.Unmarshal(body, &c) != nil || c.Sub == "" {
-		return "", ErrBadIDToken
+	// 서버 알림 토큰은 sub 가 본문이 아니라 events 안에 있다.
+	if json.Unmarshal(body, &c) != nil || (requireExp && c.Sub == "") {
+		return nil, "", ErrBadIDToken
 	}
 
 	if !oneOf(is.iss, c.Iss) {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
-	if c.Exp <= now.Unix() {
-		return "", ErrBadIDToken
+	if requireExp && c.Exp <= now.Unix() {
+		return nil, "", ErrBadIDToken
 	}
 
 	if c.Nbf != 0 && c.Nbf > now.Unix()+60 {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	// aud 는 문자열일 수도, 문자열 목록일 수도 있다.
 	auds, err := readAud(c.Aud)
 
 	if err != nil {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
 	ok := false
@@ -207,10 +216,10 @@ func VerifyIDToken(p Provider, tok string, now time.Time) (string, error) {
 	}
 
 	if !ok {
-		return "", ErrBadIDToken
+		return nil, "", ErrBadIDToken
 	}
 
-	return c.Sub, nil
+	return body, c.Sub, nil
 }
 
 // key 는 kid 에 맞는 공개키를 준다. 없으면 한 번 다시 받아본다.

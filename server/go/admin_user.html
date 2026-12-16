@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 문의 조회</title>
+<style>
+body{font:14px/1.5 system-ui,sans-serif;margin:24px;max-width:760px;background:#10181c;color:#e8eef0}
+input{font:inherit;padding:8px;width:260px;background:#1b272c;color:inherit;border:1px solid #456;border-radius:4px;text-transform:uppercase}
+button{font:inherit;padding:8px 14px;margin-left:6px;background:#2d6f6a;color:#fff;border:0;border-radius:4px;cursor:pointer}
+table{border-collapse:collapse;margin:14px 0;width:100%}td,th{border-bottom:1px solid #2a3a40;padding:5px 8px;text-align:left}
+th{width:170px;color:#9bb}.rw input{width:110px;text-transform:none}.rw .t{width:100%;box-sizing:border-box}.rw label{display:block;margin:6px 0 2px;color:#9bb}.ok{color:#8d8}.bad{color:#f88}.warn{color:#fc6}h2{margin:22px 0 4px;font-size:15px}
+</style></head><body>
+<h1>CS 문의 조회</h1><p><a href="/admin/users" style="color:#8cd">← 유저 목록</a></p>
+<form id="f"><input id="c" placeholder="CS-XXXX-XXXX" autocomplete="off" autofocus><button>조회</button></form>
+<p id="m"></p><div id="o"></div>
+<script>
+const f=document.getElementById('f'),c=document.getElementById('c'),m=document.getElementById('m'),o=document.getElementById('o');
+function esc(s){return String(s).replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';')}
+function rows(a){return '<table>'+a.map(r=>'<tr><th>'+esc(r[0])+'</th><td class="'+(r[2]||'')+'">'+esc(r[1]===''?'-':r[1])+'</td></tr>').join('')+'</table>'}
+f.addEventListener('submit',async e=>{e.preventDefault();o.innerHTML='';m.textContent='조회 중...';
+const r=await fetch('/admin/user.json?code='+encodeURIComponent(c.value),{cache:'no-store'});
+if(r.status===400){m.textContent='코드 형식이 올바르지 않습니다. 오타를 확인해 주세요.';return}
+if(r.status===404){m.textContent='해당 계정이 없습니다.';return}
+if(!r.ok){m.textContent='조회하지 못했습니다 ('+r.status+'). 조회 기록을 남기지 못하면 결과를 보여 주지 않습니다.';return}
+const d=await r.json();m.textContent='조회 기록이 남았습니다.';
+let h='<h2>계정</h2>'+rows([['문의 코드',d.code],['가입',d.created_at],['마지막 접속',d.last_login_at],
+['접속 차단',d.banned_until?d.banned_until+' 까지':'없음',d.banned_until?'bad':''],
+['탈퇴 예약',d.delete_at||'없음',d.delete_at?'warn':''],['연동',d.linked_providers.join(', ')||'게스트']]);
+if(d.has_save){h+='<h2>진행</h2>'+rows([['닉네임',d.nickname],['레벨',d.level],['성 / 스테이지',d.castle+' / '+d.stage],
+['합성 전투 클리어',d.merge_stage_cleared],['플레이 시간(초)',d.playtime_seconds],['저장 리비전',d.revision],['마지막 저장',d.saved_at],
+['골드',d.gold],['코인',d.coin],['하트',d.heart],['스타',d.star],['미수령 우편',d.mail_unclaimed]])}
+else h+='<p class="warn">저장된 진행 데이터가 없습니다.</p>';
+h+='<h2>최근 결제 (20건)</h2>';
+h+=d.purchases.length?'<table>'+d.purchases.map(p=>'<tr><td>'+esc(p.at)+'</td><td>'+esc(p.platform)+'</td><td>'+esc(p.product)+'</td><td class="'+(p.state==='granted'?'':'warn')+'">'+esc(p.state+(p.reason?' ('+p.reason+')':''))+'</td><td>'+esc(p.grant)+'</td></tr>').join('')+'</table>':'<p>없음</p>';
+if(d.has_save){h+='<h2>보상 우편 보내기</h2><div class="rw"><p>우편함으로 나가며 유저가 직접 받아야 재화가 오릅니다. 한 번에 최대: 골드 10,000,000 · 다이아(코인) 10,000 · 하트 1,000 · 해머 10,000.</p>'
++'<label>골드</label><input id="rg" type="number" min="0" value="0">'
++'<label>다이아(코인)</label><input id="rc" type="number" min="0" value="0">'
++'<label>하트</label><input id="rh" type="number" min="0" value="0">'
++'<label>해머</label><input id="rm" type="number" min="0" value="0">'
++'<label>제목</label><input id="rt" class="t" maxlength="60" value="운영 보상">'
++'<label>내용</label><input id="rb" class="t" maxlength="300" value="문의에 대한 보상입니다.">'
++'<label>보관 기간(일, 1~90)</label><input id="rd" type="number" min="1" max="90" value="30">'
++'<p><button id="rs" type="button">보상 우편 보내기</button></p><p id="rr"></p></div>'}
+o.innerHTML=h;
+const rs=document.getElementById('rs');if(rs){const rid=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
+rs.addEventListener('click',async()=>{const v=id=>parseInt(document.getElementById(id).value,10)||0,rr=document.getElementById('rr');
+const q={code:d.code,request_id:rid,gold:v('rg'),coin:v('rc'),heart:v('rh'),hammer:v('rm'),title:document.getElementById('rt').value,body:document.getElementById('rb').value,days:v('rd')};
+if(!(q.gold||q.coin||q.heart||q.hammer)){rr.textContent='보낼 재화를 입력해 주세요.';return}
+if(!confirm((d.nickname||d.code)+' 님에게 골드 '+q.gold+' · 코인 '+q.coin+' · 하트 '+q.heart+' · 해머 '+q.hammer+' 을(를) 보냅니다. 보낼까요?'))return;
+rs.disabled=true;rr.textContent='보내는 중...';
+const r2=await fetch('/admin/reward.json',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-Admin-Request':'1'},body:JSON.stringify(q)});
+if(r2.ok){rr.className='ok';rr.textContent='보냈습니다. 같은 화면에서 다시 누르면 새로 나가지 않습니다. 또 보내려면 코드를 다시 조회하세요.';return}
+rs.disabled=false;const j=await r2.json().catch(()=>({}));rr.className='bad';rr.textContent='보내지 못했습니다 ('+r2.status+(j.error?' '+j.error:'')+')'})}});
+const pre=new URLSearchParams(location.search).get('code');if(pre){c.value=pre;f.requestSubmit()}
+</script></body></html>

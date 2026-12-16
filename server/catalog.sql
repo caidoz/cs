@@ -28,7 +28,8 @@ INSERT INTO product (product_id,kind,memo) VALUES
  ('growth_robin','noncon','growth_robin'),
  ('growth_diana','noncon','growth_diana'),
  ('growth_maxx','noncon','growth_maxx'),
- ('grid_32','noncon','grid_32')
+ ('grid_32','noncon','grid_32'),
+ ('grid','noncon','grid')
 ON DUPLICATE KEY UPDATE memo=VALUES(memo);
 INSERT INTO product_grant (product_id,seq,grant_kind,grant_amount) VALUES
  ('coin_01',0,'coin',110),
@@ -60,5 +61,6 @@ INSERT INTO product_grant (product_id,seq,grant_kind,grant_amount) VALUES
  ('growth_robin',0,'robin',1),
  ('growth_diana',0,'diana',1),
  ('growth_maxx',0,'maxx',1),
- ('grid_32',0,'grid32',1)
+ ('grid_32',0,'grid32',1),
+ ('grid',0,'grid32',1)
 ON DUPLICATE KEY UPDATE grant_kind=VALUES(grant_kind),grant_amount=VALUES(grant_amount);
