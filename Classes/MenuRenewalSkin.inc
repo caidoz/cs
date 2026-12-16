@@ -104,10 +104,11 @@ bool DrawRenewalPanel(int x,int y,int w,int h,int fill,int edge){
  auto* image=images[slot++];image->setTexture(found->target->getSprite()->getTexture());image->setFlippedY(true);
  const int left=Max(x,clipX),right=Min(x+w,clipX2),top=Min(y,clipY),bottom=Max(y-h,clipY2);
  image->setTextureRect(cocos2d::Rect(left-x,bottom-(y-h),right-left,top-bottom));image->setAnchorPoint({0,1});
- image->setPosition({(float)left,(float)top});image->setOpacity(m_lgrpAlpha*255/32);AuditDrawnTexture(image->getTexture());image->visit();return true;
+ image->setPosition({(float)left,(float)top});image->setOpacity(m_lgrpAlpha*255/32);AuditDrawnTexture(image->getTexture());AdaptiveUi::visit(image);return true;
 }
 
 void DrawMenuReferencePanel(int x,int top,int w,int h,int kind,int fill,int edge){
+ if(AdaptiveUi::centeredMenu()&&x==0&&w==DX){x=AdaptiveUi::menuLeft();w=AdaptiveUi::menuWidth();}
  (void)kind;(void)fill;(void)edge;DrawUiRetroSurface(x,top,w,h,false,true);
 }
 
@@ -135,7 +136,10 @@ void DrawMenuPlaque(const char* text,int x,int top,int w,int h,float size){
 
 // Shared menu navigation: one large, left-aligned back action.
 void DrawMenuBackButton(int x,int top,int command){
- DrawUiButton(x,top,84,48,u8"\u2039",command);
+ if(AdaptiveUi::enabled()&&top>=DY-100){
+  const int edge=(int)std::ceil(AdaptiveUi::minimumTouch());
+  DrawUiButton(AdaptiveUi::centeredMenu()?AdaptiveUi::menuLeft()+12:x,DY-66,std::max(84,edge),edge,u8"\u2039",command);
+ }else DrawUiButton(x,top,84,48,u8"\u2039",command);
 }
 // Rectangular, source-cropped background quads never bleed across window chrome.
 void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int sh,int x,int top,int w,int h){

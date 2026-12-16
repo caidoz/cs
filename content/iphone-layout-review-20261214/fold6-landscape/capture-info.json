@@ -1,0 +1,18 @@
+{
+  "id": "fold6-landscape",
+  "name": "Z Fold6 펼침·가로",
+  "width": 2160,
+  "height": 1856,
+  "nativeWidth": 1024,
+  "nativeHeight": 880,
+  "source": "https://samsungmobilepress.com/media-assets/galaxy-z-fold6?tab=specs",
+  "raw": "output\\foldable-viewport-capture\\fold6-landscape-1797218175157048600",
+  "group": "Fold",
+  "largeWindow": true,
+  "exeSha256": "7083ef4bf2d7c2c7ff22968e12c24d564976ebc0e12a43f7fbc95f62360c9be7",
+  "battleFixture": "Isolated local maximum castle stage 18; 32-cell layout fixture, not naturally acquired or paid entitlement proof; 4x4 comparison uses identical cell size.",
+  "battleRaw": "output\\foldable-viewport-capture\\fold6-landscape-1797221699882446200",
+  "battleExeSha256": "d77f4b2bb4e4f859b30093c47f24746d437f914071d03a3ce22490cadfa03d20",
+  "battleControls": "left",
+  "battlePresentation": "continuous background; centred 4-column by 4-to-8-row display projection; canonical formation unchanged"
+}

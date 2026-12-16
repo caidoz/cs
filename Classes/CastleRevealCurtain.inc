@@ -76,5 +76,5 @@ void drawCurtain(float time,float left,float right,float top,float bottom,float 
    }
   }
  }
- mesh->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);
+ AdaptiveUi::visit(mesh);
 }

@@ -6,10 +6,10 @@ namespace QACannonTactics {
 struct Outcome {bool legal=false,lethal=false,lost=false;long long damage=0,hp=0,remaining=0;int energy=0;};
 inline Outcome forecast(const MergeRoulette::Run& source,const MergeRoulette::Stats& stats,long long shell,bool cannon){
  Outcome out;if(source.battleEnergy<=0||!source.boardResolved())return out;
- auto copy=source;const long long before=copy.enemyHp+copy.enemyGuard;
+ auto copy=source;const long long before=copy.monsterHealth()+copy.enemyGuard;
  out.legal=cannon?copy.fireCannon(stats,shell):copy.attack(stats);if(!out.legal)return out;
  copy.spendBattleEnergy();while(copy.step()){}
- out.lethal=copy.enemyHp<=0;out.remaining=copy.enemyHp+copy.enemyGuard;
+ out.lethal=copy.monsterHealth()<=0;out.remaining=copy.monsterHealth()+copy.enemyGuard;
  out.damage=std::max(0LL,before-out.remaining);
  const int supply=copy.finish();copy.battleEnergy=std::min((int)MergeRoulette::Run::BattleEnergyMax,copy.battleEnergy+supply);
  out.energy=copy.battleEnergy;out.hp=copy.lives;out.lost=copy.lost;return out;

@@ -1,0 +1,43 @@
+{
+  "authored_encounters": 285,
+  "regions": 15,
+  "castle_route": 19,
+  "native": [
+    {
+      "path": "output\\regional-native-1797270880890416400",
+      "evidence": {
+        "passed": 53,
+        "height": 850,
+        "scope": "Actual Windows native Core input; funded isolated fixtures, not natural acquisition or device certification",
+        "executable": "proj.win32/Debug.win32/cs.regional-checked.exe",
+        "exeSha256": "d8c44dd3359e7b275e9005d32a200a87ffb706e21ed8499ea90a670b7d1207c6",
+        "first_case": 0,
+        "last_case": 52
+      },
+      "completed": true,
+      "passed": 53,
+      "failures": []
+    },
+    {
+      "path": "output\\regional-native-1797272179714475100",
+      "evidence": {
+        "passed": 8,
+        "height": 850,
+        "scope": "Actual Windows native Core input; funded isolated fixtures, not natural acquisition or device certification",
+        "executable": "proj.win32/Debug.win32/cs.regional-member-final.exe",
+        "exeSha256": "b275a3753042ef1a1c3f3c28ed77ff8f0c15fdc91d8f1733e869510299a26229",
+        "first_case": 53,
+        "last_case": 60
+      },
+      "completed": true,
+      "passed": 8,
+      "failures": []
+    }
+  ],
+  "playthrough": {
+    "completed": true,
+    "waves": 15,
+    "merges": 3,
+    "path": "output\\regional-playthrough-1797270597798138900"
+  }
+}

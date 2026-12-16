@@ -1,4 +1,5 @@
 ﻿#include "Core.h"
+#include "AdaptiveLayout.h"
 #include "GameSfx.h"
 #include "Nickname.h"
 #include "GameDetailSheet.h"
@@ -2910,6 +2911,7 @@ bool IsTouchFuncEnabled(int func)
 
 void SetRectPoint(int rx, int ry, int width, int height, int func)
 {
+
 	//팝업이 잠갔으면 더 받지 않는다.
 	if (gTouchRectLocked)
 		return;
@@ -2935,6 +2937,13 @@ void SetRectPoint(int rx, int ry, int width, int height, int func)
 	if (clippedX1 >= clippedX2) return;
 	if (clippedY1 <= clippedY2) return;
 
+ if(AdaptiveUi::enabled()&&!AdaptiveUi::inWorld()){
+  const auto& ui=AdaptiveUi::state();const float offset=ui.uiOffsetX;
+  clippedX1=(int)std::floor(ui.uiAnchorX+(clippedX1-ui.uiAnchorX)*ui.uiScale+offset);
+  clippedX2=(int)std::ceil(ui.uiAnchorX+(clippedX2-ui.uiAnchorX)*ui.uiScale+offset);
+  clippedY1=(int)std::ceil(ui.uiAnchorY+(clippedY1-ui.uiAnchorY)*ui.uiScale);
+  clippedY2=(int)std::floor(ui.uiAnchorY+(clippedY2-ui.uiAnchorY)*ui.uiScale);
+ }
 	if((size_t)touchIndex==touchRect.size())touchRect.push_back({});
 	touchRect[touchIndex][0] = clippedX1;
 	touchRect[touchIndex][1] = clippedY1;

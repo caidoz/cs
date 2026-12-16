@@ -22,7 +22,7 @@ static void CrewPortrait(int detail,int x,int foot,int height){
 static void RenewalCrewDraw(){
  using namespace RenewEquipment;using namespace EquipmentV2;
  Header("동료");const int top=Top(),preview=PreviewHeight(),listTop=ListTop()-8;   //탭 줄과 첫 카드 줄 사이 틈
- const int body=top-136,foot=top-preview+22;
+ const int body=top-136-(HeroHeaderHeight()-58)-(HeroStripHeight()-76),foot=top-preview+22;
  DrawMenuRoomBackdrop(0,body,DX,preview-120,1,0);
  //발밑은 옅은 그림자. 테두리 있는 판은 빈 게이지 칸처럼 보였다.
  {const int alpha=m_lgrpAlpha;SetAlpha(11);MemRect(50,foot+16,96,8,0x000000);MemRect(62,foot+19,72,14,0x000000);SetAlpha(alpha);}
@@ -81,7 +81,7 @@ static void RenewalCodexDraw(){
 
 static void RenewalStatsDraw(){
  using namespace RenewEquipment;const int top=EquipmentV2::Top();Header("능력치");
- auto* hero=&ao[PLAYER];const int body=top-130;
+ auto* hero=&ao[PLAYER];const int body=top-130-(EquipmentV2::HeroHeaderHeight()-58)-(EquipmentV2::HeroStripHeight()-76);
  DrawMenuRoomBackdrop(0,body-6,DX,144);DrawPlayer(hero,0,110,body-140,RIGHT,1.6f,false,false,true);   //머리가 히어로 줄에 닿지 않게
  GameDetailEntry(DetailHero,curHero,DX-170,body-4,150,36);
  //배경 그림 위의 글자는 읽히지 않으므로 받침을 깐다.

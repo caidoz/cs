@@ -1,7 +1,7 @@
-#include "AccountLevelModel.h"
+﻿#include "AccountLevelModel.h"
 // Fixed-size quiet account page, below the shared resource bar. No card art.
 static void DrawAccountLevelMenu(){
- const float s=DX/640.f;const int top=DY-(int)(74*s),left=(int)(28*s),width=DX-2*left;
+ const float s=DX/640.f;const int top=DY-(int)(74*s),left=AdaptiveUi::menuLeft()+(int)(28*s),width=AdaptiveUi::menuWidth()-(int)(56*s);
  const int level=AccountLevel::bounded(robin.lv);const bool maximum=level==AccountLevel::Max;
  SetColor(0);SetAlpha(32);MemRect(0,top,DX,top,0x07121B);
  auto text=[&](const char* value,int y,float zoom=.78f,int color=0xEAE3CF){SetFontColor(color);CenterTextStrSolid(value,DX/2,y,zoom*s);};

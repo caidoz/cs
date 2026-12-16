@@ -1,0 +1,17 @@
+{
+  "id": "flip6-open",
+  "name": "Z Flip6 펼침",
+  "width": 1080,
+  "height": 2640,
+  "nativeWidth": 640,
+  "nativeHeight": 1564,
+  "source": "https://samsungmobilepress.com/media-assets/galaxy-z-flip6?tab=specs",
+  "raw": "output\\foldable-viewport-capture\\flip6-open-1797209725820774600",
+  "group": "Flip",
+  "largeWindow": false,
+  "exeSha256": "71cae251ca9aba6084a263157720f8e01d7de4a31970cc3727bfbdba0014c7e0",
+  "battleFixture": "Isolated local maximum castle stage 18; 32-cell layout fixture, not naturally acquired or paid entitlement proof; 4x4 comparison uses identical cell size.",
+  "titleRaw": "output\\foldable-viewport-capture\\flip6-open-1797216689789398100",
+  "titleExeSha256": "969941e18d8d816dc9f5724b89f3073724e5abdcfa73ab99df2e7049ec16c4af",
+  "titleFixture": "Isolated local maximum castle stage 18; layout review, not natural acquisition proof."
+}

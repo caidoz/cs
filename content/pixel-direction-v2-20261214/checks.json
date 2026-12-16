@@ -1,0 +1,12 @@
+{
+  "scope": "Read-only HTML composition; no native combat, payment, acquisition or device certification.",
+  "passed": [
+    "32-cell board, reel, energy and three actions stay below half fold",
+    "16/32-cell comparison preserves cell size and bottom controls",
+    "Equipment filters and selection work with native item artwork",
+    "Popup centres without changing the header",
+    "Attack button triggers presentation-only impact sample",
+    "One-click previous/new comparison works"
+  ],
+  "errors": []
+}

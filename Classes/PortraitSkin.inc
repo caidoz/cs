@@ -86,8 +86,8 @@ Box portraitBackdropBox(int ground){
  const float s=DX/640.f;const int fixedGround=ground-(int)portraitCameraY;
  const int img=PORTRAIT_NIGHT_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return {0,0,0,0};
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
- const float z=std::max(DX/size.width,(DY-70*s-fixedGround)/(.825f*size.height));
- return {-(int)std::fmod(castleScrollSeconds*110.f*s,std::max(1.f,size.width*z-DX+1)),
+ const float z=std::max(AdaptiveUi::sceneWidth()/size.width,(DY-70*s-fixedGround)/(.825f*size.height));
+ return {-(int)std::fmod(castleScrollSeconds*110.f*s,std::max(1.f,size.width*z-AdaptiveUi::sceneWidth()+1)),
   fixedGround+(int)(size.height*.825f*z),(int)(size.width*z),(int)(size.height*z)};
 }
 int portraitBridgeTop=0,portraitBridgeBottom=0;
@@ -104,7 +104,7 @@ void portraitArchBridge(int top,int bottom){
  clipY=std::min(clipY,top);clipY2=std::max(clipY2,bottom);
  auto* stone=sprite[img]->getTexture();
  // Raw source crops bypass the regional scrolling shader, preserving pier anchors.
- for(int x=-offset;x<DX;x+=period)DrawMenuBackdropCrop(stone,cycle[0],sourceTop,sourceWidth,sourceHeight,x,top,(int)(sourceWidth*z+.5f),(int)(sourceHeight*z+.5f));
+ for(int x=-offset;x<AdaptiveUi::sceneWidth();x+=period)DrawMenuBackdropCrop(stone,cycle[0],sourceTop,sourceWidth,sourceHeight,x,top,(int)(sourceWidth*z+.5f),(int)(sourceHeight*z+.5f));
  const int pierTop=top-(int)(sourceHeight*z)+2;
  if(pierTop>bottom){
   static cocos2d::Texture2D* pier=nullptr;
@@ -113,7 +113,7 @@ void portraitArchBridge(int top,int bottom){
    const auto size=pier->getContentSizeInPixels();const float scale=.40f*s;
    const int width=(int)(size.width*scale),length=std::min((int)(size.height*scale),(int)((pierTop-bottom)*.98f));
    const int bands=24;
-   for(int x=-offset-period;x<DX;x+=period)for(int pillar=0;pillar<2;++pillar){
+   for(int x=-offset-period;x<AdaptiveUi::sceneWidth();x+=period)for(int pillar=0;pillar<2;++pillar){
     const int center=x+pillar*period/2;
     for(int band=0;band<bands;++band){
      const int from=length*band/bands,to=length*(band+1)/bands;if(to<=from)continue;
@@ -133,6 +133,9 @@ float portraitRailGauge(float worldZoom);
 // The front walking lane is one native 13px stone course shallower (14 -> 1).
 constexpr int PortraitRailFrontDepth=1;
 void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
+ const int savedX=clipX,savedY=clipY,savedX2=clipX2,savedY2=clipY2;
+ AdaptiveUi::BackgroundScope continuousBackground;
+ if(AdaptiveUi::inBackground())SetSectionClip(0,AdaptiveUi::sceneTop(DY),AdaptiveUi::sceneWidth(),AdaptiveUi::sceneTop(DY)-AdaptiveUi::sceneBottom(0),true);
  portraitBridgeTop=portraitBridgeBottom=0;
  const bool foregroundLane=!siegeActive;
  portraitRailGround=ground+(foregroundLane?PortraitGame::battleRailOffset(DX,portraitRailGauge(worldZoom)):0);
@@ -160,11 +163,12 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
    if(!sample)portraitArchBridge(foregroundLane?ground-(int)(PortraitRailFrontDepth*s):top-(int)(q.height*rz)+1,bridgeBottom+(!active?(int)portraitCameraY:0));
    const int period=std::max(1,(int)(q.width*rz));
    const int offset=(int)std::fmod(castleScrollSeconds*110.f*s,(float)period);
-   if(sample||!foregroundLane)for(int x=-offset;x<DX;x+=period)
+   if(sample||!foregroundLane)for(int x=-offset;x<AdaptiveUi::sceneWidth();x+=period)
     DrawImage((int)q.width,(int)q.height,0,0,x,top,false,0,0,0,0,rz,sprite[road],road);
   }
  }
  portraitRailForeground(ground,worldZoom);
+ clipX=savedX;clipY=savedY;clipX2=savedX2;clipY2=savedY2;
 }
 // Draw each track once, with an independent stone walking lane in front.
 // Rows 25..31 still contain the atlas's second metal rail and sleepers. Only
@@ -177,7 +181,7 @@ void portraitRailForeground(int ground,float worldZoom){
  const float gauge=portraitRailGauge(worldZoom);
  if(siegeActive){
   const int top=ground+(int)std::ceil(std::max(40*s,gauge+12*s)),bottom=ground-(int)(14*s);
-  for(int x=-offset;x<DX;x+=period){
+  for(int x=-offset;x<AdaptiveUi::sceneWidth();x+=period){
    DrawMenuBackdropCrop(sprite[img]->getTexture(),0,11,(int)q.width,2,x,top,period,top-bottom);
    for(int side=0;side<2;++side){
     const int contact=ground+(side?(int)gauge:0);
@@ -192,7 +196,7 @@ void portraitRailForeground(int ground,float worldZoom){
  const int top=ground+(int)std::ceil(std::max(40*s,gauge+12*s));
  const int bottom=ground-(int)(PortraitRailFrontDepth*s);
  portraitRailTop=top;portraitRailBottom=bottom-(int)(6*s);
- for(int x=-offset;x<DX;x+=period){
+ for(int x=-offset;x<AdaptiveUi::sceneWidth();x+=period){
   // Keep the authored stone texture at native scale; stretching a two-pixel
   // slice turns its joints into tall stripes behind the heroes.
   const int stoneHeight=std::max(1,(int)((q.height-stoneY)*s));

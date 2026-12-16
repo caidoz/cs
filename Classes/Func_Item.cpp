@@ -1,4 +1,4 @@
-﻿#include "ProgressionEconomy.h"
+#include "ProgressionEconomy.h"
 #include "SeasonPass.h"
 #include "HeroRegionFragmentLedger.h"
 #include "HeroFragmentPacing.h"
@@ -1795,8 +1795,7 @@ long long CastleIncomePerHour(void)
         * (100+CastleFacilities::Bonus(robin.castleProgress,robin.castle,false)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::Income))/100;
 }
 int CastleEnergyRecoverySeconds(void){
- const int bonus=CastleFacilities::Bonus(robin.castleProgress,robin.castle,true)+CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::EnergyRecovery);
- return Max(1,HEARTTIME*100/(100+bonus));
+ return HEARTTIME; // Castle growth changes capacity, never regeneration speed.
 }
 bool CastleProductionReview(){
  if(!getenv("CS_FACILITY_ECONOMY_REVIEW"))return false;
@@ -1807,10 +1806,10 @@ bool CastleProductionReview(){
  for(int c=0;c<CastleMenuModel::VisualCount;++c){
   robin.castle=c;robin.castleProgress.owned=(1u<<(c+1))-1;robin.castleRepair={};CastleRepair::normalize(robin.castleRepair,c);
   for(int i=0;i<CastleRoomGrowth::Count(c);++i){
-   const long long rate=CastleIncomePerHour();const int interval=CastleEnergyRecoverySeconds();
+   const long long rate=CastleIncomePerHour();const int interval=CastleEnergyRecoverySeconds(),energyCap=GetInitHeart();
    CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=5;
    const int effect=CastleRoomGrowth::Room(c,i).effect;
-   const bool valid=(effect==CastleRoomGrowth::EnergyRecovery?CastleEnergyRecoverySeconds()<interval:CastleEnergyRecoverySeconds()==interval)&&(effect==CastleRoomGrowth::Income?CastleIncomePerHour()>rate:CastleIncomePerHour()==rate);
+   const bool valid=(CastleEnergyRecoverySeconds()==interval&&(effect!=CastleRoomGrowth::EnergyCapacity||GetInitHeart()>=energyCap))&&(effect==CastleRoomGrowth::Income?CastleIncomePerHour()>rate:CastleIncomePerHour()==rate);
    if(!valid){char line[180];snprintf(line,sizeof(line),"FAIL production actual room castle=%d part=%d effect=%d income=%lld->%lld recovery=%d->%d",c,i,effect,rate,CastleIncomePerHour(),interval,CastleEnergyRecoverySeconds());trace(line);}ok=ok&&valid;
    CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=0;
   }
@@ -1823,7 +1822,7 @@ bool CastleProductionReview(){
  robin.heart=GetInitHeart()+7;RefreshHeartTime();ok=ok&&robin.heart==GetInitHeart()+7;
  robin.heart=0;robin.heartTimeStamp=now-interval/2;robin.castleIncomeTs=now-600;robin.castleGoldCarry=0;
  const long long before=CastleIncomeNow(),rate=CastleIncomePerHour(),cap=CastleIncomeCap();robin.gold=0;
- for(int i=0;i<CastleRoomGrowth::Count(1);++i)if(CastleRoomGrowth::Room(1,i).effect==CastleRoomGrowth::Income||CastleRoomGrowth::Room(1,i).effect==CastleRoomGrowth::EnergyRecovery)CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=5;
+ for(int i=0;i<CastleRoomGrowth::Count(1);++i)if(CastleRoomGrowth::Room(1,i).effect==CastleRoomGrowth::Income||CastleRoomGrowth::Room(1,i).effect==CastleRoomGrowth::EnergyCapacity)CastleMenuModel::ActualRoomSlot(robin.castleProgress,i)=5;
  CastleProductionRebase(rate,interval,cap);
  ok=ok&&robin.gold==0&&CastleIncomeNow()==before;
  if(!ok)trace("FAIL production rebase phase");

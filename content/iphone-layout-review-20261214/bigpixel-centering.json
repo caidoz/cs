@@ -1,0 +1,149 @@
+{
+  "scope": "Native desktop screenshot colored mark bounds, excludes the black wordmark. Not OS/device certification.",
+  "checks": [
+    {
+      "profile": "iPhone 16 Pro",
+      "nativeSize": [
+        640,
+        1391
+      ],
+      "markBounds": [
+        224,
+        568,
+        416,
+        824
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.5
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Fold6 커버",
+      "nativeSize": [
+        640,
+        1571
+      ],
+      "markBounds": [
+        224,
+        658,
+        416,
+        914
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.5
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Fold6 펼침·세로",
+      "nativeSize": [
+        884,
+        1029
+      ],
+      "markBounds": [
+        376,
+        426,
+        508,
+        603
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.0
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Fold6 펼침·가로",
+      "nativeSize": [
+        1024,
+        880
+      ],
+      "markBounds": [
+        435,
+        337,
+        589,
+        543
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.0
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Fold7 커버",
+      "nativeSize": [
+        640,
+        1493
+      ],
+      "markBounds": [
+        224,
+        619,
+        416,
+        875
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.5
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Fold7 펼침·세로",
+      "nativeSize": [
+        884,
+        981
+      ],
+      "markBounds": [
+        376,
+        402,
+        508,
+        579
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.0
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Fold7 펼침·가로",
+      "nativeSize": [
+        1024,
+        923
+      ],
+      "markBounds": [
+        435,
+        359,
+        589,
+        564
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.0
+      ],
+      "status": "passed"
+    },
+    {
+      "profile": "Z Flip6 펼침",
+      "nativeSize": [
+        640,
+        1564
+      ],
+      "markBounds": [
+        224,
+        654,
+        416,
+        910
+      ],
+      "centerDeltaPx": [
+        0.0,
+        0.0
+      ],
+      "status": "passed"
+    }
+  ]
+}

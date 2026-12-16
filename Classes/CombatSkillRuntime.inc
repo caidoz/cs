@@ -1,4 +1,4 @@
-﻿// Resolve the queued model once. Hero skills commit at a native collision or
+// Resolve the queued model once. Hero skills commit at a native collision or
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
 void prepareCombatPresentation(){
@@ -11,7 +11,9 @@ void prepareCombatPresentation(){
  }else if(!action.heroMotion.empty()){
   action.heroVisual=true;
   action.visual=action.caster.currentSkill>=0?CombatSkill::profile(action.caster.type,action.caster.attack):CombatSkill::Profile();
-  action.heroStart=std::min(36,std::max(16,action.crewFrames));
+  action.handoff=b.family>=0&&b.family<Roles&&b.crew>=0&&b.crew<64&&action.skill>=0&&
+      (action.kind==HEROSKILL||action.kind==SUMMONHERO);
+  action.heroStart=action.handoff?SkillHandoff::HeroStart:std::min(36,std::max(16,action.crewFrames));
   action.heroPlayback=std::max(1,(int)action.heroMotion.size()*MOTIONDIV);
   int first=0;for(int i=0;i<(int)action.heroEvents.size();++i){const int e=action.heroEvents[i];if(e==_ADDBULLET||e==_ADDBULLETROBIN||e==_ADDBOOMERANG||e==_ADDHEAL||e==_DIRECTHEAL||e==_ADDBUFF){first=i;break;}}
   const int release=action.heroStart+first*MOTIONDIV;
@@ -33,6 +35,7 @@ void prepareCombatPresentation(){
  skillAuditBegin();
 }
 ImpactKind combatImpactKind(const Block& b,bool heroVisual=false){
+ if(action.index>=0&&action.index<(int)run.shots.size()){const auto& hit=run.shots[action.index];if(hit.status==2)return ImpactKind::Poison;if(hit.fire)return ImpactKind::Fire;if(hit.element==CombatElement::Frost)return ImpactKind::Ice;}
  if(b.family<0){
   if(turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic||turretFire.type==TurretAttack::Bolt)return ImpactKind::Energy;
   if(turretFire.type==TurretAttack::Rapid)return ImpactKind::Pierce;
@@ -48,12 +51,14 @@ ImpactKind combatImpactKind(const Block& b,bool heroVisual=false){
   }
  }
  if(b.crew>=0&&b.crew<64){
-  if(stats.crew[b.crew].trait==Burn)return ImpactKind::Fire;
+  if(stats.crew[b.crew].fire)return ImpactKind::Fire;
+  if(stats.crew[b.crew].status==2)return ImpactKind::Poison;
   if(stats.crew[b.crew].trait==Chill)return ImpactKind::Ice;
  }
  return b.crew>=0&&b.crew<64&&stats.crew[b.crew].trait==Volley?ImpactKind::Pierce:ImpactKind::Blunt;
 }
 long long applySkillHealing(long long amount){
+ if(run.tactical()&&run.heroDebuff[4]>0)amount/=2;
  const long long healed=std::max(0LL,std::min(amount,run.maxLives-run.lives));
  run.lives+=healed;heroHpHold=-1;heroHealthDisplay.set(run.lives);
  if(healed>0){combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
@@ -67,7 +72,7 @@ void applySkillUtility(){
  else{
   const int buff=GetPersistentBuffBySkill(id);
   if(buff>=0)ActivateBuff(&hero,buff,std::max(1,value));
-  if(kind==CombatSkill::Cleanse)std::memset(hero.debuf,0,sizeof(hero.debuf));
+  if(kind==CombatSkill::Cleanse){std::memset(hero.debuf,0,sizeof(hero.debuf));for(auto& n:run.heroDebuff)n=0;run.debuffFresh=0;}
   cuteBurst(allyBodyX,allyBodyY,action.visual.color,.85f,true);PlayMusic(M_POWERUP);
  }
 }
@@ -110,7 +115,13 @@ void advanceCombatContacts(int before){
   }
   const int n=(int)action.contacts.size();
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
-  if(!fieldCombat()){run.deliverContact(damage,guard);}
+  if(!fieldCombat()){
+   const int prior=run.shots[action.index].statusTargets;
+   run.deliverContact(damage,guard);
+   const auto& hit=run.shots[action.index];
+   if(hit.statusTargets!=prior&&hit.status>=0&&hit.status<5)combatStatusNotice(hit.status,enemyBodyX,enemyBodyY+92*DX/640.f);
+   if(i==0&&damage>0&&hit.piercing)combatStatusNotice(5,enemyBodyX,enemyBodyY+124*DX/640.f);
+  }
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
   }
@@ -130,7 +141,11 @@ void advanceCombatContacts(int before){
    const bool strong=cannon||(action.heroVisual&&!action.visual.utility());
    const bool final=i==n-1;
    cuteImpactPower=rapid?.55f:strong?(final?1.25f:.8f):.75f;
-   cuteRecoilAge=0;cuteHitStop=rapid?(final?3:0):laser?(final?4:0):std::max(cuteHitStop,final?(strong?6:4):2);flash=rapid?2:laser?3:strong&&final?10:6;
+   // Dense native hitboxes can report over a hundred real contacts. Freezing
+   // every contact doubles their playback; keep all damage/checkpoints, but
+   // use the same continuous cadence as beams until the finishing impact.
+   const bool denseNative=action.heroVisual&&n>8;
+   cuteRecoilAge=0;cuteHitStop=rapid?(final?3:0):laser?(final?4:0):denseNative?(final?6:0):std::max(cuteHitStop,final?(strong?6:4):2);flash=rapid?2:laser?3:strong&&final?10:6;
    if(((rapid||laser)&&i==0)||(cannon&&!rapid&&!laser&&final)||(!cannon&&strong&&i==0))cuteCamera(rapid?.012f:laser?.018f:cannon?.045f:.032f,(allyBodyX+enemyBodyX)*.5f,layout().ground+55*DX/640.f);
 PlayMusic(rapid?M_SWORDHIT:cannon?M_BANG:M_SWORDHIT);
 

@@ -12,5 +12,5 @@ void VisitConversationSceneSprite(cocos2d::Sprite* sprite){
  using namespace ConversationSceneTransform;
  const auto position=sprite->getPosition();const float sx=sprite->getScaleX(),sy=sprite->getScaleY();
  if(zoom!=1||dx!=0||dy!=0){sprite->setPosition(position*zoom+cocos2d::Vec2(dx,dy));sprite->setScaleX(sx*zoom);sprite->setScaleY(sy*zoom);}
- sprite->visit();sprite->setPosition(position);sprite->setScaleX(sx);sprite->setScaleY(sy);
+ AdaptiveUi::visit(sprite);sprite->setPosition(position);sprite->setScaleX(sx);sprite->setScaleY(sy);
 }

@@ -6,7 +6,7 @@ void envelope(int x,int top,int n,int){
  MemRect(x+p,top-n/4,n-2*p,n/2,c);MemRect(x+2*p,top-n/4-p,n-4*p,p,0x6D7F88);
  for(int i=0;i<5;++i){MemRect(x+(i+1)*p,top-n/4-(i+1)*p,p,p,0x6D7F88);MemRect(x+n-(i+2)*p,top-n/4-(i+1)*p,p,p,0x6D7F88);}
 }
-void drawHeader(int x,int top,int size){UiAction::Button b;b.surface=UiAction::Secondary;b.sizeRole=UiAction::ToolSize;b.content=UiAction::IconText;b.command=Open;b.primary.paint=envelope;b.claimable=claimable();DrawUiActionButton(x,top,size,size,b);if(unread())DrawUiRedDot(x+size-4*DX/640.f,top-4*DX/640.f);}
+void drawHeader(int x,int top,int size){UiAction::Button b;b.surface=UiAction::Secondary;b.sizeRole=size>=56?UiAction::HeaderToolSize:UiAction::ToolSize;b.content=UiAction::IconText;b.command=Open;b.primary.paint=envelope;b.claimable=claimable();DrawUiActionButton(x,top,size,size,b);if(unread())DrawUiRedDot(x+size-4*DX/640.f,top-4*DX/640.f);}
 void text(const std::string& value,int x,int top,int width,int height,float size=.68f){SetFontColor(COLOR_WHITE);FittedTextStrSolid(value.c_str(),x,top,width,height,size*DX/640.f,CENTER);}
 std::string date(long long value){if(!value)return u8"종료 시간은 추후 안내";time_t stamp=(time_t)value;struct tm t=*localtime(&stamp);char b[40];std::snprintf(b,sizeof(b),"%04d.%02d.%02d %02d:%02d",t.tm_year+1900,t.tm_mon+1,t.tm_mday,t.tm_hour,t.tm_min);return b;}
 std::vector<std::string> wrap(const std::string& value,int columns){

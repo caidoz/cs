@@ -1,4 +1,4 @@
-﻿// Focus the real world instance, not a replacement illustration or reward card.
+// Focus the real world instance, not a replacement illustration or reward card.
 bool facilityReady=false;
 float facilityInterior=0,facilityZoom=1,facilityDx=0,facilityDy=0;
 Box facilityAnchor={0,0,0,0};
@@ -59,7 +59,7 @@ void drawFacility(){
   else std::snprintf(levels,sizeof(levels),"Lv.%d  →  Lv.%d",job.level,job.level+1);
   if(repair)std::snprintf(effect,sizeof(effect),u8"시설 성능 %d%%",CastleRepair::effect(robin.castleRepair,job.part,100));
   else if(turret)std::snprintf(effect,sizeof(effect),u8"포격 위력 %d%% → %d%%",CastleMenuModel::CannonTurnPercent(job.castle,job.level),CastleMenuModel::CannonTurnPercent(job.castle,job.level+1));
-  else std::snprintf(effect,sizeof(effect),u8"%s +%d%% → +%d%%",CastleRoomGrowth::Names[CastleRoomGrowth::Room(job.castle,job.part).effect],CastleRoomGrowth::Value(job.castle,job.part,job.level),CastleRoomGrowth::Value(job.castle,job.part,job.level+1));
+  else std::snprintf(effect,sizeof(effect),u8"%s +%d%s → +%d%s",CastleRoomGrowth::Names[CastleRoomGrowth::Room(job.castle,job.part).effect],CastleRoomGrowth::Value(job.castle,job.part,job.level),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(job.castle,job.part).effect),CastleRoomGrowth::Value(job.castle,job.part,job.level+1),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(job.castle,job.part).effect));
   const auto caption=[&](const char* text,float logicalY,float zoom){SetFontColor(COLOR_WHITE);FittedTextStrSolid(text,DX/2,sceneBottom+logicalY*s,DX-48*s,32*s,zoom*s,CENTER);};
   caption(title,714,.95f);caption(levels,267,.9f);caption(effect,224,.76f);
   caption(repair?(CastleRepair::damaged(robin.castleRepair,job.part)?u8"수리 이후 추가 손상이 있습니다.":u8"손상 복구 · 시설 효과 회복"):u8"외형 유지 · 시설 효과 강화",184,.57f);

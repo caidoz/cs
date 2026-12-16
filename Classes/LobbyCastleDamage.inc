@@ -40,7 +40,7 @@ void drawDamage(int c,const Box& hull){
   const bool working=robin.castleRepair.until[part]>MC_knlCurrentTimeStamp();
   CastleSmokeObject::emit(x,y,s,part,true,working?.48f:1.f);
  }
- smoke->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);
+ AdaptiveUi::visit(smoke);
 }
 void drawButtons(){
  targets.clear();if(!visible()||RewardPopup::open()||entryChoiceOpen||resumePromptOpen)return;

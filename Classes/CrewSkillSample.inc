@@ -49,8 +49,9 @@ bool crewSkillSampleTouch(int phase,int id,float x,float y){
 }
 void drawSkillValidationLabel();
 void drawCrewSkillSample(){
+ if(getenv("CS_QA_FOGRA_REVIEW")){label(u8"QA 준비계정",DX/2,DY-64,.36f,0xBEE6D5);return;}
  if(getenv("CS_SKILL_FULL_AUDIT")){drawSkillValidationLabel();return;}
- if(getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW"))return;
+ if(getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW")||getenv("CS_REGIONAL_TACTICS_REVIEW")||getenv("CS_REGIONAL_PLAYTHROUGH"))return;
  if(!crewSkillSampleEnabled())return;crewSkillSampleMeasure();const float s=DX/640.f;
  if(std::getenv("CS_CREW_SKILL_MATRIX")){
   char title[160];std::snprintf(title,sizeof(title),"ALL SKILLS / hero %d / request %d / direct %d",curHero,crewMatrixRequest,crewMatrixDirect);
@@ -76,10 +77,10 @@ void billySkillReview(const Layout& l){
   reviewTrace(stats.weapon>oldWeapon&&stats.crew[CREW_MAN].power>oldPower&&stats.crew[CREW_MAN].power==quote.power?"PASS landed captain weapon refreshes Billy skill power":"FAIL stale Billy growth quote");
   run.board.back().family=Gloves;updateHeroCostume(false);crewSkillSampleMeasure();holdVitals=true;run.setVitals(9999,0);run.lives=9999;
   ++damageNumberGroup;combatNumbers.clear();
-  bool ok=true;for(int i=1;i<=10;++i){accumulateCombatDamage(10,1,300,400,0xFFE19A);ok=ok&&combatNumbers.size()==1&&combatNumbers[0].text=="-"+std::to_string(i*10)&&combatNumbers[0].pulseAge==0;}
+  bool ok=true;for(int i=1;i<=10;++i){accumulateCombatDamage(10,1,300,400,0xFFE19A);ok=ok&&combatNumbers.size()==1&&combatNumbers[0].text=="-"+std::to_string(i*10)&&combatNumbers[0].pulseAge==0&&combatNumbers[0].hits==i;}
   reviewTrace(ok?"PASS ten physical damage shares keep one cumulative number 10 through 100":"FAIL cumulative damage number");
   ++damageNumberGroup;accumulateCombatDamage(7,1,300,400,0xFFE19A);accumulateCombatDamage(9,2,300,400,0xFFE19A);
-  reviewTrace(combatNumbers.size()==3?"PASS separate attacks and targets keep separate totals":"FAIL damage number grouping");combatNumbers.clear();
+  reviewTrace(combatNumbers.size()==3&&combatNumbers[1].hits==1&&combatNumbers[2].hits==1?"PASS separate attacks and targets keep separate totals":"FAIL damage number grouping");combatNumbers.clear();
   before=run.enemyHp;reviewCapture("billy-ready");phase=1;return;
  }
  if(phase==1){if(entering()||introActive()||deckArriving())return;reviewTap(l.attack);reviewTrace(run.attacking?"PASS Billy attack through actual Core input":"FAIL Billy input");phase=2;return;}
@@ -98,6 +99,7 @@ void billySkillReview(const Layout& l){
 }
 #include "SkillValidationReview.inc"
 void crewSkillSampleReview(const Layout& l){
+ if(getenv("CS_REGIONAL_PLAYTHROUGH")){RegionalPlaythroughReview::tick(l);return;}
  if(getenv("CS_SKILL_FULL_AUDIT")){skillValidationReview(l);return;}
  if(getenv("CS_BILLY_REVIEW")){billySkillReview(l);return;}
  if(std::getenv("CS_COMBAT_FX_REVIEW")){combatFeelReview(l);return;}
@@ -119,6 +121,17 @@ void crewSkillSampleReview(const Layout& l){
   buffVerified=queued==crewSampleBoosted;
   reviewTrace(buffVerified?"PASS queued recipient damage includes native Inspire buff":"FAIL sample queued buff");
   if(crewSampleMode==1)reviewCapture("skill-sample-buff");
+ }
+ if(getenv("CS_SKILL_HANDOFF_REVIEW")&&action.handoff&&action.sourceHeadKnown&&action.targetHeadKnown){
+  static bool captured[3]={false,false,false};const int age=action.time.elapsed;
+  const int stage=age<SkillHandoff::Rise?0:age<SkillHandoff::Rise+SkillHandoff::Flight?1:2;
+  const int threshold=stage==0?4:stage==1?SkillHandoff::Rise+6:SkillHandoff::Rise+SkillHandoff::Flight+2;
+  if(!captured[stage]&&age>=threshold&&age<action.heroStart){
+   captured[stage]=true;char name[64];snprintf(name,sizeof(name),"skill-handoff-%d",stage);reviewCapture(name);
+   const auto pose=SkillHandoff::pose(age,action.sourceHead,action.targetHead,DX/640.f);
+   char line[240];snprintf(line,sizeof(line),"HANDOFF stage=%d age=%d hero_start=%d source=%.1f,%.1f target=%.1f,%.1f icon=%.1f,%.1f",stage,age,action.heroStart,action.sourceHead.x,action.sourceHead.y,action.targetHead.x,action.targetHead.y,pose.at.x,pose.at.y);reviewTrace(line);
+   reviewTrace(action.heroStart==SkillHandoff::HeroStart&&action.contactIndex==0?"PASS icon handoff precedes native hero action and contacts":"FAIL premature handoff action");return;
+  }
  }
  if(crewSampleMode!=1&&!heroSeen&&!action.heroMotion.empty()&&action.kind==HEROSKILL&&action.time.elapsed>=action.heroStart){
   heroSeen=true;reviewTrace(action.heroMotion.size()>1?"PASS NPC requests full native hero skill motion":"FAIL hero skill fell back to idle");reviewCapture("skill-sample-hero");

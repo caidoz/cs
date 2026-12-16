@@ -44,7 +44,7 @@ void DrawHeroFragmentRewardBorder(int x,int top,int w,int h,float scale,float an
  const auto arc=[&](float ax,float ay,float from,float to){const int steps=Max(2,(int)std::ceil(r*1.5707963f/2));for(int n=0;n<steps;++n){const float t=n/(float)steps,a=from+(to-from)*t;point(ax+std::cos(a)*r,ay+std::sin(a)*r,distance+t*r*1.5707963f);}distance+=r*1.5707963f;};
  line(left+r,upper,right-r,upper);arc(right-r,upper-r,1.5707963f,0);line(right,upper-r,right,lower+r);arc(right-r,lower+r,0,-1.5707963f);
  line(right-r,lower,left+r,lower);arc(left+r,lower+r,-1.5707963f,-3.1415927f);line(left,lower+r,left,upper-r);arc(left+r,upper-r,3.1415927f,1.5707963f);
- trail->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);
+ AdaptiveUi::visit(trail);
 }
 void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame,UiAction::Resource currency,const char* amountText){
  if(w<=0||h<=0)return;

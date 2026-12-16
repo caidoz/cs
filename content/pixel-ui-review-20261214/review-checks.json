@@ -1,0 +1,6912 @@
+{
+  "scope": "Read-only HTML/CSS composition and browser geometry; no native game or physical-device certification.",
+  "screens": 57,
+  "profiles": 7,
+  "captures": 399,
+  "scriptErrors": [],
+  "warnings": [],
+  "checks": [
+    {
+      "profile": "phone",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "news",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "product",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "language",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "phone",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "news",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "product",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "language",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-flat",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "news",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "product",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "language",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "flip-half",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "news",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "product",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "language",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-book",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "news",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "product",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "language",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "fold-wide",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "news",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "product",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "language",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-wide",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "bigpixel",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "title",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "login",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "nickname",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "prologue",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "tutorial",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "lobby",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "news",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "prepare",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "battle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "victory",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "reward",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "expedition",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "pause",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "equipment",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "gear-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "merge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "enhance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "salvage",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "heroes",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "hero-growth",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "hero-unlock",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "companions",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "crew-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "castle",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "rooms",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "room",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "construction",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "expansion",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "celebration",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "repair",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "shop",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "packages",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "product",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "grid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "attendance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "pass",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "journey",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "challenge",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "siege-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "match",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "defense",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "siege",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "siege-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "raid-home",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "raid",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-battleworld",
+          "inside": true
+        },
+        {
+          "class": "pixel-console",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "raid-result",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "friends",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "guild",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "ranking",
+      "overflow": 0,
+      "scroll": true,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "mail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "mail-detail",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "settings",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "language",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "network",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "maintenance",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    },
+    {
+      "profile": "tablet-portrait",
+      "page": "delete",
+      "overflow": 0,
+      "scroll": false,
+      "broken": [],
+      "bounds": [
+        {
+          "class": "pixel-menu",
+          "inside": true
+        },
+        {
+          "class": "pixel-dock",
+          "inside": true
+        }
+      ],
+      "lowerControls": true
+    }
+  ]
+}

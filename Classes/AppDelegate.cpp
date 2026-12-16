@@ -119,7 +119,9 @@ bool AppDelegate::applicationDidFinishLaunching() {
 			const int height=reviewHeight?atoi(reviewHeight):725;
 			glview->setFrameSize(640,Max(640,Min(1600,height)));
 		}
+		if(const char* wide=getenv("CS_ADAPTIVE_WIDTH")){const char* tall=getenv("CS_ADAPTIVE_HEIGHT");glview->setFrameSize(Max(360,Min(2048,atoi(wide))),tall?Max(600,Min(2048,atoi(tall))):900);}
 		//glview->setFrameSize(640, 640 * 167 / 100);//WINDOWS
+		if(const char* wide=getenv("CS_ADAPTIVE_WIDTH")){const char* tall=getenv("CS_ADAPTIVE_HEIGHT");glview->setFrameSize(Max(360,Min(2048,atoi(wide))),tall?Max(600,Min(2048,atoi(tall))):900);}
 		//glview->setFrameSize(640, 640 * 167 / 100);//WINDOWS
 		//glview->setFrameSize(640, 640 * 220 / 100);//WINDOWS
 #endif

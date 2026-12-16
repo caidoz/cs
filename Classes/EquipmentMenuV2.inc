@@ -15,12 +15,14 @@ static int mergeScroll=0,mergeLimit=0;
 static bool mergeChanged=false;
 static int Bottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int Top(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
+static int HeroHeaderHeight(){return AdaptiveUi::enabled()?std::max(58,(int)std::ceil(AdaptiveUi::minimumTouch())+12):58;}
+static int HeroStripHeight(){return AdaptiveUi::enabled()?std::max(76,48+(int)std::ceil(AdaptiveUi::minimumTouch())):76;}
 static int PreviewHeight(){return Min(420,Max(250,(Top()-16)/2));}
 static int ListTop(){return Top()-PreviewHeight()-124;}
 static int HeroY(){return Top()-58;}
 static int DisplayCastle(){const int preview=LobbyCastleDebugCastle();return Max(0,Min(9,preview>=0?preview:(int)robin.castle));}
-static int HeroWidth(){return Max(190,(DX-68)/3);}
-static int HeroMax(int count){return Max(0,count*(HeroWidth()+10)-10-(DX-48));}
+static int HeroWidth(){return Max(190,(AdaptiveUi::menuWidth()-68)/3);}
+static int HeroMax(int count){return Max(0,count*(HeroWidth()+10)-10-(AdaptiveUi::menuWidth()-48));}
 static int OwnedIndex(const ITEM& it){
  if(it.id)for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==it.type&&robin.inven[n].id==it.id)return n;
  return GetInvenIdx(it.type,it.detail,it.grade);
@@ -39,15 +41,15 @@ static const char* HeroName(int h){
 }
 
 static void HeroStrip(){
- SetSectionClip(24,HeroY(),DX-48,76,false);
+ SetSectionClip(AdaptiveUi::menuLeft()+24,HeroY(),AdaptiveUi::menuWidth()-48,HeroStripHeight(),false);
  heroOffset=Min(HeroMax(HeroShownCnt()),Max(0,heroOffset));
  int shown=0;
  for(int h=0;h<TOTALCHAR;++h){
   //안 깨운 히어로는 자리를 안 차지한다. 상점의 줄 고르기와 같은 규칙이다.
   const bool unlocked=IsGetHero(h);
-  const int x=24+shown*(HeroWidth()+10)-heroOffset;
+  const int x=AdaptiveUi::menuLeft()+24+shown*(HeroWidth()+10)-heroOffset;
   ++shown;
-  DrawPixelPanel(x,HeroY(),HeroWidth(),76,h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
+  DrawPixelPanel(x,HeroY(),HeroWidth(),HeroStripHeight(),h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
   OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=h;
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
@@ -61,11 +63,11 @@ static void HeroStrip(){
    DrawRenewalPanel(bx,by,bw,10,0x0A151E,0x597986);
    if(progress>0)MemRect(bx+2,by-2,std::max(1,(int)((bw-4)*progress)),6,0x59CAD3);
   }
-  if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),72,TOUCH_FUNC_SELECT_HERO+h);
+  if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),HeroStripHeight()-4,TOUCH_FUNC_SELECT_HERO+h);
   if(unlocked&&menuDepth==0){
    const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h))+(HeroGrowthLevel(h)>=HeroFragmentGrowth::MaxLevel?"":" +");
    UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text=level.c_str();upgrade.command=HeroGrowthOpen+h;
-   DrawUiActionButton(x+66,HeroY()-40,HeroWidth()-74,28,upgrade);
+   DrawUiActionButton(x+66,HeroY()-40,HeroWidth()-74,AdaptiveUi::enabled()?(int)std::ceil(AdaptiveUi::minimumTouch()):28,upgrade);
   }
   DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
@@ -159,7 +161,7 @@ bool EquipmentMenuV2Drag(int startX,int startY,int x,int y,int previousX,int pre
  if(gTouchRectLocked)return false;
  if(curEquipTab==EQUIPTAB_CODEX)return false; // Keep the codex's own filters and scrolling.
  if(Abs(startX-x)<8 && Abs(startY-y)<8 && scDir==SCROLL_NOTHING) return true;
- if(startY<=EquipmentV2::HeroY() && startY>=EquipmentV2::HeroY()-76){
+ if(startY<=EquipmentV2::HeroY() && startY>=EquipmentV2::HeroY()-EquipmentV2::HeroStripHeight()){
   EquipmentV2::heroOffset=Min(EquipmentV2::HeroMax(EquipmentV2::HeroShownCnt()),Max(0,EquipmentV2::heroOffset+previousX-x));
   scDir=SCROLL_HORIZONTAL; scAccelY=0;
  } else if(startY<=(curEquipTab==EQUIPTAB_STAT?EquipmentV2::Top()-344:EquipmentV2::ListTop()) && startY>=EquipmentV2::Bottom()){
@@ -253,7 +255,7 @@ static void EquipmentMenuV2Draw()
    SetSpotlight(sx+slot/2,sy-slot/2,slot*0.6f,slot,0.25f);
   }
  }
- DrawMenuReferencePanel(24,top-preview+6,DX-48,116,1,0x123D43,0xF1C47E);
+ DrawMenuReferencePanel(AdaptiveUi::menuLeft()+24,top-preview+6,AdaptiveUi::menuWidth()-48,116,1,0x123D43,0xF1C47E);
  char line[180];
  SetFontColor(0xF2CA64);
  sprintf(line,"전투력 %lld",GetCombatPower(hero));
@@ -263,9 +265,9 @@ static void EquipmentMenuV2Draw()
  sprintf(line,"공격 %lld   방어 %lld   체력 %lld",hero->ps[PS_DMG],MergeRouletteHeroShield(hero),hero->ps[PS_HP]);
  CenterTextStrSolid(line,center,top-preview-38,1.f);
  sprintf(line,"치명타 %lld%%   치명타 피해 +%lld%%",DEFAULTCRITICAL+hero->ps[PS_CRITICAL],hero->ps[PS_CRITDMG]);
- CenterTextStrSolid(line,center,top-preview-68,1.f);
- MenuButton(24,Bottom()+56,(DX-60)/2,56,"일괄 합성 · 골드",BUTTON_COLOR_BLUE,true,TOUCH_FUNC_EQUIPTAB_MERGE,0.95f);
- MenuButton(DX/2+6,Bottom()+56,(DX-60)/2,56,"판매",BUTTON_COLOR_BROWN,true,TOUCH_FUNC_EQUIPTAB_SELL,0.95f);
+ CenterTextStrSolid(line,center,top-preview-66,.90f);
+ MenuButton(AdaptiveUi::menuLeft()+24,Bottom()+56,(AdaptiveUi::menuWidth()-60)/2,56,"일괄 합성 · 골드",BUTTON_COLOR_BLUE,true,TOUCH_FUNC_EQUIPTAB_MERGE,0.95f);
+ MenuButton(DX/2+6,Bottom()+56,(AdaptiveUi::menuWidth()-60)/2,56,"판매",BUTTON_COLOR_BROWN,true,TOUCH_FUNC_EQUIPTAB_SELL,0.95f);
  std::vector<int> items(GetMaxInven());int count=0;
  for(int i=0;i<GetMaxInven();++i)
   if(robin.inven[i].type>=ITEM_SWORD && robin.inven[i].type<ITEM_NECK) items[count++]=i;
@@ -275,14 +277,14 @@ static void EquipmentMenuV2Draw()
    (robin.inven[items[j]].grade==robin.inven[key].grade && robin.inven[items[j]].value<robin.inven[key].value))){items[j+1]=items[j];--j;}
   items[j+1]=key;
  }
- const int cols=6, gap=8, cell=(DX-32-(cols-1)*gap)/cols, pitch=cell+gap,
+ const int cols=6, gap=8, cell=(AdaptiveUi::menuWidth()-32-(cols-1)*gap)/cols, pitch=cell+gap,
   cardHeight=cell+22,rowPitch=cardHeight+10,listBottom=Bottom()+74,height=Max(1,listTop-listBottom);
  scT[MENU_COLLECTIONS]=Max(0,((count+cols-1)/cols)*rowPitch-height);
  if(storyFocusId){for(int i=0;i<count;++i)if(robin.inven[items[i]].id==storyFocusId){scY[MENU_COLLECTIONS]=(i/cols)*rowPitch;break;}storyFocusId=0;}
  scY[MENU_COLLECTIONS]=Min(scT[MENU_COLLECTIONS],Max(0,scY[MENU_COLLECTIONS]));
- SetSectionClip(16,listTop,DX-32,height,false);
+ SetSectionClip(AdaptiveUi::menuLeft()+16,listTop,AdaptiveUi::menuWidth()-32,height,false);
  for(int i=0;i<count;++i){
-  int sx=16+(i%cols)*pitch,sy=listTop-(i/cols)*rowPitch+scY[MENU_COLLECTIONS];
+  int sx=AdaptiveUi::menuLeft()+16+(i%cols)*pitch,sy=listTop-(i/cols)*rowPitch+scY[MENU_COLLECTIONS];
   if(sy<listBottom || sy-cardHeight>listTop) continue;
   DrawInvenSlot(items[i],sx,sy,cell,cardHeight,1.3f);
   if(menuDepth==0) SetRectPoint(sx,Min(listTop,sy),cell,Min(sy, listTop)-Max(listBottom,sy-cardHeight),TOUCH_FUNC_ITEMDETAIL+items[i]);
@@ -292,7 +294,7 @@ static void EquipmentMenuV2Draw()
   }
  }
  UnSectionClip(false);
- DrawScroll(DX-10,listTop,height,MENU_COLLECTIONS);
+ DrawScroll(AdaptiveUi::menuRight()-10,listTop,height,MENU_COLLECTIONS);
  if(count==0){SetFontColor(0x88AABB);CenterTextStrSolid("보유 장비가 없습니다",center,listTop-32,0.65f);}
  if(menuDepth==1){
   ResetRectPoint();ScreenDarken(SCREENDARKEN);EquipDetailDraw(&robin.inven[menuItem]);gTouchRectLocked=true;
@@ -321,11 +323,12 @@ bool EquipmentMenuV2ReviewChecks()
 
 bool EquipmentMenuV2ReviewCards()
 {
+ const int cols=6;
  int row=0;
  for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_ITEMDETAIL&&
   touchRect[i][4]<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE&&
-  touchRect[i][1]==EquipmentV2::ListTop()&&touchRect[i][2]<DX/6)++row;
- return row==6&&sprite[CARDBG_IMG]!=nullptr;
+  touchRect[i][1]==EquipmentV2::ListTop()&&touchRect[i][2]<=AdaptiveUi::menuWidth()/cols)++row;
+ return row==cols&&sprite[CARDBG_IMG]!=nullptr;
 }
 
 bool EquipmentMenuV2ReviewEquipping()
@@ -360,7 +363,7 @@ void EquipmentTutorialReaction(float age,long long damage,long long power){
  const auto value=[&](long long from,long long to){return from+(long long)((to-from)*(t*t*(3-2*t)));};
  const int old=m_lgrpAlpha;
  if(age<.35f){SetAlpha((int)(10*(1-age/.35f)));MemRect(0,DY,DX,DY,0xFFF3C4);SetAlpha(old);}
- const int top=EquipmentV2::HeroY(),h=76;
+ const int top=EquipmentV2::HeroY(),h=EquipmentV2::HeroStripHeight();
  MemRectFrame(22,top+2,DX-44,h+4,std::sin(age*16)>0?0xFFF0A0:0xCDA44B);
  for(int i=0;i<8;++i){const float a=i*6.2831853f/8+age;const int x=DX/2+std::cos(a)*(90+age*24)*s,y=top-h/2+std::sin(a)*40*s;MemRect(x,y,3*s,3*s,0xFFE399);}
  char line[200];std::snprintf(line,sizeof(line),u8"공격력 %lld  ·  전투력 %lld",value(damage,ao[PLAYER].ps[PS_DMG]),value(power,GetCombatPower(&ao[PLAYER])));

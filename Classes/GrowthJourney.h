@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
 #include <cstdint>
 namespace GrowthJourney {
@@ -40,3 +40,5 @@ bool GrowthJourneyBack();
 bool GrowthJourneyKeyboard(int code,bool down);
 void GrowthJourneySuspend();
 bool GrowthJourneyCombatRunning();
+
+bool GrowthJourneyIsOpen();

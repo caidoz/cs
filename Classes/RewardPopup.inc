@@ -38,10 +38,18 @@ inline int cardFlipEnd(int i){return starts[i]+(collection?CollectionRewardMotio
 inline int summaryStart(){return collection?0:entries.empty()?CardStart:cardFlipEnd((int)entries.size()-1)+12;}
 inline int endFrame(){return collection?collectionEnd+8:summaryStart()+26;}
 inline bool ready(){return opened&&age>=endFrame();}
-inline void show(const char*,const std::vector<Entry>& list,const char* button,float originX=-1,float originY=-1,int box=BOX_PAID0){
+inline void show(const char* caption,const std::vector<Entry>& list,const char* button,float originX=-1,float originY=-1,int box=BOX_PAID0){
  collection=false;collectionEnd=0;clearCards();cards.resize(list.size());opened=true;chestOpened=false;chestDetail=box;age=0;title=u8"보상";buttonText=button?button:u8"확인";summaryNote.clear();
  sourceX=originX>=0?originX:DX*.5f;sourceY=originY>=0?originY:DY*.72f;bx=by=bw=bh=0;
- entries=list;revealed.assign(entries.size(),false);starts.clear();
+ title=caption&&caption[0]?caption:u8"보상";
+ entries.clear();
+ for(const auto& e:list){
+  const bool gear=e.fragmentHero<0&&e.type>=ITEM_SWORD&&e.type<=ITEM_BOOTS;
+  bool merged=false;
+  if(!gear)for(auto& previous:entries)if(previous.type==e.type&&previous.detail==e.detail&&previous.grade==e.grade&&previous.lv==e.lv&&previous.fragmentHero==e.fragmentHero&&previous.currency==e.currency){previous.count+=e.count;merged=true;break;}
+  if(!merged)entries.push_back(e);
+ }
+ cards.resize(entries.size());revealed.assign(entries.size(),false);starts.clear();
  int start=CardStart;
  for(const auto& e:entries){starts.push_back(start);start+=CardStep+(tier(e)>=5?10:0);}
  scroll=0;pointer=-1;manualScroll=dragged=buttonDown=false;
@@ -105,7 +113,7 @@ inline void front(int i,int x,int y,const RewardReveal::Layout& l,float scale=1,
   if(!c.clip){c.clip=cocos2d::ClippingRectangleNode::create();c.clip->retain();c.clip->addChild(c.image);}
   c.clip->setClippingRegion(cocos2d::Rect(clipX,clipY2,clipX2-clipX,clipY-clipY2));
   c.image->setTextureRect(cocos2d::Rect(0,0,w,h));c.image->setFlippedY(true);c.image->setAnchorPoint({.5f,.5f});c.image->setScale(scale);c.image->setRotation(angle);c.image->setPosition({x+l.w*.5f,y-l.h*.5f});c.image->setOpacity(m_lgrpAlpha*255/32);
-  AuditDrawnTexture(c.image->getTexture());c.clip->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);return;
+  AuditDrawnTexture(c.image->getTexture());AdaptiveUi::visit(c.clip);return;
  }
  c.image->setAnchorPoint({0,1});c.image->setScale(1);c.image->setRotation(0);
  const int px=x-(int)(4*l.scale),py=y+(int)(4*l.scale);
@@ -114,7 +122,7 @@ inline void front(int i,int x,int y,const RewardReveal::Layout& l,float scale=1,
  if(right<=left||top<=bottom)return;
  c.image->setTextureRect(cocos2d::Rect(left-px,bottom-(py-h),right-left,top-bottom));
  c.image->setFlippedY(true);c.image->setPosition({(float)left,(float)top});c.image->setOpacity(m_lgrpAlpha*255/32);
- AuditDrawnTexture(c.image->getTexture());c.image->visit();
+ AuditDrawnTexture(c.image->getTexture());AdaptiveUi::visit(c.image);
 }
 inline void draw(){
  if(!opened)return;
@@ -197,7 +205,7 @@ inline void draw(){
  if(age<(collection?8:CardStart))return;
  char counter[48];snprintf(counter,sizeof(counter),"%d / %d",visible,(int)entries.size());
  SetFontColor(0xD3E0ED);CenterTextStrSolid(counter,DX/2,(int)(104*s),.58f*s);   //글 높이만큼 단추(70) 위
- bw=(int)(240*s);bh=(int)(52*s);bx=(DX-bw)/2;by=(int)(70*s);
+ bw=(int)(176*s);bh=(int)(64*s);bx=(DX-bw)/2;by=(int)(82*s);
  const char* label=ready()?buttonText.c_str():u8"모두 보기";
  if(drawButton)drawButton(bx,by,bw,bh,label);else DrawUiButton(bx,by,bw,bh,label,-1,true,true);
 }

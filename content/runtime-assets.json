@@ -7,18 +7,6 @@
       "target": "data/content.pack"
     },
     {
-      "source": "Resources/fonts/Pretendard-Bold.otf",
-      "target": "fonts/Pretendard-Bold.otf"
-    },
-    {
-      "source": "Resources/fonts/Pretendard-LICENSE.txt",
-      "target": "fonts/Pretendard-LICENSE.txt"
-    },
-    {
-      "source": "Resources/fonts/font.ttf",
-      "target": "fonts/font.ttf"
-    },
-    {
       "source": "Resources/fonts/neodgm-LICENSE.txt",
       "target": "fonts/neodgm-LICENSE.txt"
     },

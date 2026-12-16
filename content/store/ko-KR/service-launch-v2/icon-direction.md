@@ -1,5 +1,7 @@
 # Castle icon direction
 
+Final user approval (2026-12-15): **V29 is the approved master**, `castle-icon-gray-pixel-sd-v29-source.png`. The SD pixel-art castle uses gray masonry, a prominent dark cannon with a golden lion statue above it, gold wheels, a rail and a moon. The large central lion medallion is removed. Apply this source to all active Android/iOS/Windows/macOS and Google/Apple/ONE store icons using `python tools/store/sync_app_icons.py`. Nearest scaling preserves the pixel-art edges. See `reference/icon-sync.json` for output hashes and verification. Earlier directions below are historical and superseded.
+
 Final handoff update (2026-12-13): V24 is now installed in both Android launcher assets and the iOS AppIcon catalog. Final upload exports and provenance are listed in README.md / manifest.json. The prompts below are historical review notes; rejected candidate source images are not required for the final build.
 
 Approved by user: V24 golden lion relief icon. `app-icon-512.png` is its 512x512 RGBA export, mechanically resized from `castle-icon-lion-relief-v24-source.png`. This approves the store icon direction; runtime platform icon replacement has not been performed.

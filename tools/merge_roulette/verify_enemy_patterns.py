@@ -9,12 +9,15 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def verify(exe, height):
-    dest = ROOT / 'output/enemy-pattern-review' / str(height)
+    dest = ROOT / 'output/enemy-pattern-review' / (str(height) + '-' + str(time.time_ns()))
     dest.mkdir(parents=True, exist_ok=True)
     trace = dest / 'checks.log'
     trace.unlink(missing_ok=True)
-    env = dict(os.environ, CS_MERGE_REVIEW='1', CS_MERGE_ENEMY_PATTERN_REVIEW='1',
-               CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=dest.as_posix() + '/')
+    (dest / 'account').mkdir()
+    env = {k:v for k,v in os.environ.items() if not k.startswith('CS_')}
+    env.update(CS_MERGE_REVIEW='1', CS_MERGE_ENEMY_PATTERN_REVIEW='1',
+               CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=dest.as_posix() + '/',
+               CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(dest/'account').as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0

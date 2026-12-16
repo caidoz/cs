@@ -127,7 +127,7 @@ inline void drawButton(){
  ui.command=TOUCH_FUNC_CASTLE_INCOME;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  ui.claimable=ready;
- ui.title=u8"요새 보급";
+ ui.title=u8"보급";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;
  DrawUiActionButton(d.x,d.y,d.w,d.h,ui);

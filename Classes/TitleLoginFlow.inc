@@ -1,3 +1,4 @@
+#include "UiViewportSizing.h"
 // Title controls are separate from artwork and survive InitMenu during bootstrap.
 namespace TitleLogin {
 static bool requested=false;
@@ -76,14 +77,19 @@ static void Button(int x,int y,int w,int h,const char* label,int command,bool en
  DrawUiButton(x,y,w,h,label,command,false,enabled,style);uiSceneMotionX=oldX;
 }
 static void Draw(){
- ResetRectPoint();
+ AdaptiveUi::TitleScope adaptiveTitle;
+ UnSectionClip(false);ResetRectPoint();
  // Remote bootstrap opens MENU_LOGIN before the legacy title-frame switch can
  // clear its initial input lock. Visible, settled login controls own that lock.
  if(drawHandle==MD_TITLE&&titleEntranceClock>=1.95f&&titleLobbyClock<0&&!requested&&!resetPending)touchDisable=false;
- const int w=Min(DX-48,320),h=44,gap=10,x=(DX-w)/2;
- const int guestY=Max(86,Min(150,DY/9));
+ const bool large=AdaptiveUi::enabled();const float uiScale=large?AdaptiveUi::lobbyUiScale():1.f;
+ const auto& viewport=AdaptiveUi::state();
+ const auto group=UiViewportSizing::title(DY,viewport.layout.width*viewport.dpPerLogical,viewport.layout.height*viewport.dpPerLogical,viewport.dpPerLogical,large,uiScale);
+ const int w=group.width,h=group.height,gap=group.gap,x=(DX-w)/2,guestY=group.bottom;
  if(!requested&&!resetPending){UiAction::Button settings;settings.content=UiAction::Text;settings.text=u8"설정";settings.surface=UiAction::Secondary;settings.command=TOUCH_FUNC_TITLE_OPTION;
-  DrawUiActionButton(16,DY-16,112,48,settings);}
+  const float settingsOffset=AdaptiveUi::state().uiOffsetX;AdaptiveUi::state().uiOffsetX=0;
+  DrawUiActionButton(16,DY-16,(int)(128*uiScale),large?std::max(48,(int)std::ceil(AdaptiveUi::minimumTouch())):48,settings);
+  AdaptiveUi::state().uiOffsetX=settingsOffset;}
  if(resetPending){Button(x,guestY,w,h,"초기화 중",TOUCH_FUNC_TITLE_RESET_SAVE,false);return;}
  if(requested){
   if(SocialAuth::busy()){
@@ -98,7 +104,7 @@ static void Draw(){
  Button(x,guestY,w,h,"게스트 로그인",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
  if(!SocialAuth::message.empty()){SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY-54,DX-48,40,.48f,CENTER);}
 #if defined(GAMEDEBUG) && !CS_STORE_RELEASE && !defined(CS_STEAM_PC)
- Button(DX-110,DY-14,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
+ if(!getenv("CS_HIDE_DEBUG"))Button(DX-110,DY-14,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
 #endif
  if(titleEntranceClock<1.95f&&titleLobbyClock<0)ResetRectPoint();
 }

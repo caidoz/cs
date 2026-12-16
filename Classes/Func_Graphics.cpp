@@ -1,4 +1,6 @@
+#include "CastleRoomGrowth.h"
 #include "Core.h"
+#include "AdaptiveLayout.h"
 #include "Data/ChestCatalog.h"
 #include <chrono>
 #include "TitleLobbyMotion.h"
@@ -1294,7 +1296,7 @@ void DrawBuffer(int x, int y, int w, int h, cocos2d::RenderTexture* cvtDest)
 			//Node* �� �޾Ƽ� ȣ���Ѵ�. ���ο��� RenderTexture �� �������̵��?���� ����ġ�ȴ�.
 		AuditDrawnTexture(cvtDest->getSprite()->getTexture());
 		cocos2d::Node* node = cvtDest;
-			node->visit();
+			AdaptiveUi::visit(node);
 		}
 		else
 			curScene->addChild(cvtDest);
@@ -2200,7 +2202,7 @@ void InitScreenBuffer(void)
 	gScreenLayer = cocos2d::Layer::create();
 	gScreenLayer->retain();
 
-	gScreenBuffer = cocos2d::RenderTexture::create(DX, DY);
+	gScreenBuffer = cocos2d::RenderTexture::create((int)AdaptiveUi::state().layout.width, DY);
 	gScreenBuffer->retain();
 	//DrawBuffer() �� ���� ��ǥ �Ծ�: �»��?����(anchor 0,1)�� ��ġ�� (0, DY)
 	gScreenBuffer->getSprite()->setAnchorPoint(Vec2(0.0f, 1.0f));
@@ -2230,6 +2232,7 @@ void BeginScreenBuffer(void)
 //darkness는 스팟마다 따로 둘 수 없어(암전은 화면 전체에 한 번 깔린다) 마지막 값이 이긴다.
 void SetSpotlight(float x, float y, float inner, float radius, float darkness)
 {
+    AdaptiveUi::point(x,y);inner*=AdaptiveUi::scale();radius*=AdaptiveUi::scale();
 	gSpotlightDarkness = darkness;
 
 	if (gSpotlightCnt >= MAXSPOTLIGHT)
@@ -2250,6 +2253,7 @@ void SetSpotlight(float x, float y, float inner, float radius, float darkness)
 //한 프레임에 여러 번 부르면 그만큼 늘어난다(최대 MAXKEEPRECT개).
 void SetSpotlightKeepRect(float x, float y, float w, float h, float soft)
 {
+    AdaptiveUi::point(x,y);const float z=AdaptiveUi::scale();w*=z;h*=z;soft*=z;
 	if (gSpotlightKeepCnt >= MAXKEEPRECT)
 		return;
 
@@ -2343,7 +2347,7 @@ static void ApplySpotlight(void)
 		}
 
 		st->setUniformVec2("u_texScale", texScale);
-		st->setUniformVec2("u_resolution", Vec2((float)DX, (float)DY));
+		st->setUniformVec2("u_resolution", Vec2(AdaptiveUi::state().layout.width, (float)DY));
 		st->setUniformVec2v("u_center", MAXSPOTLIGHT, spotCenter);
 		st->setUniformFloatv("u_inner", MAXSPOTLIGHT, spotInner);
 		st->setUniformFloatv("u_radius", MAXSPOTLIGHT, spotRadius);
@@ -2434,10 +2438,10 @@ void SetSectionClip(int x, int y, int w, int h, bool outScreen)
 		clipY2 = y - h;
 	}
 	else {
-		clipX = Max(0, x);
-		clipY = Min(DY, y);
-		clipX2 = Min(DX, x + w);
-		clipY2 = Max(0, y - h);
+		clipX = Max(AdaptiveUi::sceneLeft(), x);
+		clipY = Min(AdaptiveUi::sceneTop(DY), y);
+		clipX2 = Min(AdaptiveUi::inWorld()||AdaptiveUi::centeredMenu()?AdaptiveUi::sceneLeft()+AdaptiveUi::sceneWidth():DX, x + w);
+		clipY2 = Max(AdaptiveUi::sceneBottom(0), y - h);
 	}
 }
 
@@ -2451,10 +2455,10 @@ void UnSectionClip(bool outScreen)
 		clipY2 = -DY * 10 + 1;
 	}
 	else {
-		clipX = 0;
-		clipY = DY;
-		clipX2 = DX;
-		clipY2 = 0;
+		clipX = AdaptiveUi::sceneLeft();
+		clipY = AdaptiveUi::sceneTop(DY);
+		clipX2 = AdaptiveUi::inWorld()||AdaptiveUi::centeredMenu()?AdaptiveUi::sceneLeft()+AdaptiveUi::sceneWidth():AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX;
+		clipY2 = AdaptiveUi::sceneBottom(0);
 	}
 }
 
@@ -2502,6 +2506,7 @@ void MemRectFrameThick(int x, int y, int w, int h, int fillCol, int thick)
 
 void MemRect(int x, int y, int w, int h, int fillCol)
 {
+ if(AdaptiveUi::centeredMenu()&&!AdaptiveUi::inWorld()&&!AdaptiveUi::state().bypass&&gRenderTarget==gScreenBuffer&&x==0&&y==DY&&w==DX&&h==DY){x=AdaptiveUi::sceneLeft();w=AdaptiveUi::sceneWidth();}
 	cocos2d::Sprite* src;
 	int color = fillCol;
 
@@ -5681,7 +5686,8 @@ int GetMaxShield(void)
 //에너지 상한. 기본 35에 성 단계(0~9)마다 5씩 는다.
 int GetInitHeart(void)
 {
-	int init = HEART_MAX_BASE + Max(0, Min((int)robin.castle, 9)) * HEART_MAX_PER_CASTLE + AccountLevel::energyBonus(robin.lv);
+	int init = HEART_MAX_BASE + Max(0, Min((int)robin.castle, 9)) * HEART_MAX_PER_CASTLE + AccountLevel::energyBonus(robin.lv)
+        + CastleRoomGrowth::CapacityBonus(CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::EnergyCapacity));
 
 	if (IapHeartPass())
 		init += HEARTPASS_MAXBONUS;
@@ -5789,6 +5795,7 @@ void DrawTouchLargeButton(int x, int y, int w, int h, const char* text, int func
 #include "MenuRenewalSkin.inc" // Warm teal and brass menu primitives, with clipped mobile-safe pooled panels.
 void DrawPixelPanel(int x,int y,int w,int h,int fill,int edge)
 {
+ if(AdaptiveUi::centeredMenu()&&!AdaptiveUi::inWorld()&&x==0&&w==DX){x=AdaptiveUi::menuLeft();w=AdaptiveUi::menuWidth();}
  (void)fill;(void)edge;DrawUiRetroSurface(x,y,w,h,false,true);
 }
 
@@ -6964,6 +6971,14 @@ void HitCountCheck(OBJECT* pObj)
 	if (ao[realAttacker].attack >= ATTACK_SKILL) {
 		ao[realAttacker].hitCount = ao[realAttacker].hitCountFrame = 0;
 	}
+}
+
+// Shared original combat count + authored HIT artwork; x is the number's right edge.
+void DrawHitCombo(int count, int x, int y, float zoom)
+{
+    if(count<=0)return;
+    DrawGoldNum(count,x,y,RIGHT,false,false,true,1.2f*zoom);
+    DrawGoldAlpha(x+4*_2X*zoom,y-4*_2X*zoom,ALPHA_HIT,FONT_GOLD_LARGE,.8f*zoom,LEFT,false,false);
 }
 
 void DrawHitCount(OBJECT* pObj, int x, int y, float zoom)

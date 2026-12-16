@@ -1,10 +1,10 @@
 // Isolated native QA: every settings action uses Core pointer release dispatch.
 static bool settingsTour(){
  static int stage=0,delay=60,index=0,scene=0,savedBgm=0,savedSe=0,savedVibration=0,starts=0,linkIndex=0;
- static long long gold=0;static bool failed=false;
+ static long long gold=0;static bool failed=false;static int headerWait=0;
  if(delay-->0)return false;
  const auto check=[&](bool yes,const char* message){trace((std::string(yes?"PASS ":"FAIL ")+message).c_str());failed|=!yes;};
- const auto click=[&](int command){const bool yes=tap(command);check(yes,"settings control reached through real Core pointer callbacks");delay=12;};
+ const auto click=[&](int command){const bool yes=tap(command);if(!yes){char state[320];snprintf(state,sizeof(state),"OBS settings missing target cmd=%d stage=%d draw=%d menu=%d depth=%d popups=%d touchIndex=%d titleCamp=%d construction=%d completion=%d title=%.2f",command,stage,drawHandle,curMenu,menuDepth,popUpCnt,touchIndex,titleCampOnly,CastleConstructionBusy(),CastleConstructionPresentationActive(),titleLobbyClock);trace(state);if(stage==1)capture("qa-settings-missing-header");}check(yes,"settings control reached through real Core pointer callbacks");delay=12;};
  if(stage==0){
   if(robin.lv<=0&&ao[PLAYER].lv<=0&&robin.charData[ROBIN].equip[EQUIP_WEAPON].id<=0)return false;
   if(const char* mode=getenv("CS_QA_SETTINGS_RELOAD")){
@@ -15,8 +15,17 @@ static bool settingsTour(){
   GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;gold=robin.gold;stage=1;delay=30;return false;
  }
  if(stage==1){
+  // A real paid construction may finish during the previous sortie. Its
+  // completion presentation owns input until the player acknowledges it.
+  if(CastleConstructionPresentationActive()){
+   if(CastleCompletionScene::age>=19&&tap(1900000300))trace("OBS settings acknowledged actual elapsed construction through Core input");
+   return false;
+  }
   // Only the isolated copied run is ended; the source account stays intact.
   if(resumePromptOpen){tapBox(resumeChoiceBox(0));trace("OBS settings fixture ends copied pending battle through real Core input");delay=30;return false;}
+  // GotoLobby/load acknowledgement may clear hit targets between update and
+  // draw. Wait for the actual rendered header, with a bounded failure timeout.
+  Box headerTarget;if(!RailStory::find(TOUCH_FUNC_SETTING,&headerTarget)&&++headerWait<180)return false;
   click(TOUCH_FUNC_SETTING);stage=2;return false;
  }
  if(stage==2){

@@ -35,7 +35,7 @@ int main(){
   const int right=MergeCombat::partySkillX(300,550,member,frame,24,104,1,1.f);
   const int left=MergeCombat::partySkillX(340,90,member,frame,24,104,-1,1.f);
   assert(right+left==640);
-  if(frame==0||frame==128)assert(right==300-member*64);
+  if(frame==0||frame==128)assert(right==300-member*MergeCombat::HeroRearSpacing);
   if(frame==24)assert(right==364);
  }
  Stats stats;stats.weapon=20;stats.realVitals=true;
@@ -94,7 +94,7 @@ int main(){
   const auto pose=[&](int col,int row,int dir){return MergeCombat::formationPosition(col,row,1,2,columns,4,width,dir>0?captain:width-captain,ground,scale,dir,rear);};
   const auto back=pose(0,0,1),front=pose(columns-1,0,1),lower=pose(0,2,1),mirror=pose(columns-1,0,-1);
   assert(front.x>back.x&&lower.y==back.y&&back.y==ground);
-  assert(back.x>=20*scale&&front.x<captain);
+  assert(front.x<=captain-(rear*MergeCombat::HeroRearSpacing+MergeCombat::DeckGap)*scale+.01f);
   assert(std::abs(front.x+mirror.x-width)<.01f&&front.y==mirror.y);
   assert(pose(0,0,1).x!=pose(1,0,1).x); // Same crew ID never collapses two blocks into one seat.
   assert(pose(0,0,1).x>pose(0,2,1).x);

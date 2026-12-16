@@ -1,0 +1,10 @@
+PASS Core drag preserves canonical cell capacity=16
+PASS Core drop merges the visible target capacity=16
+PASS Core drag preserves canonical cell capacity=20
+PASS Core drop merges the visible target capacity=20
+PASS Core drag preserves canonical cell capacity=24
+PASS Core drop merges the visible target capacity=24
+PASS Core drag preserves canonical cell capacity=28
+PASS Core drop merges the visible target capacity=28
+PASS Core drag preserves canonical cell capacity=32
+PASS Core drop merges the visible target capacity=32

@@ -1,12 +1,24 @@
 {
-  "version": 2,
+  "version": 3,
   "locale": "ko-KR",
-  "icon": "approved V24 golden lion relief; immutable original master retained",
+  "campaign": "머지로 강해져라 / 히어로와 동료를 영입하라 / 거대한 성을 세워라",
+  "hero_illustrations": false,
+  "design_assets": {
+    "castle.png": "content/store/ko-KR/pixel-launch-v1/inputs/lion-castle-assembly.png",
+    "cannon.png": "Resources/res/portrait-turret-19.png",
+    "wood.png": "Resources/res/grid_items-grid0.png",
+    "sword.png": "Resources/res/grid_items-grid34.png",
+    "armor.png": "Resources/res/grid_items-grid114.png",
+    "boss.png": "content/store/ko-KR/service-launch-v2/videos/layout-v3/dragon-base-native.png",
+    "starter.png": "Resources/res/portrait-castle-01.png"
+  },
+  "icon": "gray stone SD moving castle, emphasized dark gunmetal cannon and golden lion statue mounted above barrel, no central lion medallion; pixel-art, actual in-game architectural references; previous originals retained",
+  "icon_source": "castle-icon-gray-pixel-sd-v29-source.png",
   "feature": {
     "file": "google/feature-1024x500.png",
     "kind": "staged native-asset promotional composition, not gameplay screenshot",
     "monster_families": 51,
-    "heroes": 3
+    "heroes": 0
   },
   "screenshots": [
     {
@@ -16,11 +28,15 @@
         1920
       ],
       "mode": "RGB",
-      "capture": "sources/captures/android-phone/01.png",
+      "capture": "sources/captures/android-phone/05.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "머지로 / 압도적으로 강해져라!",
+      "subheading": "장비와 동료를 합쳐 더 강한 전력을 완성하라.",
+      "scene_evidence": "실제 높은 단계 검을 배치한 진형. 합성 대상은 장비와 동료이며 영웅 자체 합성을 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "07e20df8bde0f6c67edecce28242a8f552ce28acab9c058a62393f993dcf91ab"
+      "sha256": "e9edc55292ccf73ae0c4d603e4f687b5d620ce5f0f176779df7cbad33c058da1"
     },
     {
       "file": "google/phone/02.png",
@@ -29,11 +45,15 @@
         1920
       ],
       "mode": "RGB",
-      "capture": "sources/captures/android-phone/02.png",
+      "capture": "sources/captures/android-phone/03.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "히어로와 동료를 / 영입하라!",
+      "subheading": "새로운 영웅과 동료의 스킬로 전장을 돌파하라.",
+      "scene_evidence": "실제 영웅과 동료가 함께 싸우는 스킬 타격 화면. 장식용 히어로 일러스트 없음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "f5c595e8bcbe6bbd9838e77de45dfdd0be1105a41e4d1ee64e0af77a9b99c6ca"
+      "sha256": "3a946a99ffbad04790290fc1f7e6bda00735a2006b4af3e1d574b0c9a3e336e5"
     },
     {
       "file": "google/phone/03.png",
@@ -42,11 +62,15 @@
         1920
       ],
       "mode": "RGB",
-      "capture": "sources/captures/android-phone/03.png",
+      "capture": "sources/captures/android-phone/10.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "거대한 성을 / 세워라!",
+      "subheading": "작은 이동 성을 넘어, 나만의 거대한 요새로.",
+      "scene_evidence": "최고 단계 성을 준비한 실제 네이티브 전투 화면. 자연 성장 속도나 보상을 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "4185fb9aeff3640d1dfcbb77c442ebc5f13462ffef511c000aa90b8b54de8702"
+      "sha256": "ddeb8c259fccd598e0a7bef0a8a5bacbe503128d87dfc76aa4cba6140dcaaabc"
     },
     {
       "file": "google/phone/04.png",
@@ -55,11 +79,15 @@
         1920
       ],
       "mode": "RGB",
-      "capture": "sources/captures/android-phone/04.png",
+      "capture": "sources/captures/android-phone/02.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "룰렛을 돌려 / 다음 한 수를!",
+      "subheading": "장비와 동료. 눈앞에 펼쳐지는 새로운 선택.",
+      "scene_evidence": "실제 룰렛 결과 카드가 진형으로 이동하는 장면. 합성 동작이라고 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "0a66807069f48e0670b23be2fc2b63a027a98416833c0aa7dd965e9f2559b952"
+      "sha256": "b87ceefad2bb98e69768b4edc4813d33d8d0cea17a584d0d44889c368db2ce45"
     },
     {
       "file": "google/phone/05.png",
@@ -68,11 +96,15 @@
         1920
       ],
       "mode": "RGB",
-      "capture": "sources/captures/android-phone/05.png",
+      "capture": "sources/captures/android-phone/04.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성의 대포로 / 묵직한 한 방!",
+      "subheading": "요새의 화력으로 적에게 포격을 가하라.",
+      "scene_evidence": "실제 대포 발사 후 적 타격과 피해 숫자가 나타난 장면. HP/피해 숫자를 편집하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "69db2e8b1e9ca01fd6eba5b4f400584d7b001e82a42cc3f773499b4faa304d34"
+      "sha256": "b52656766fcf851735e61800c4d4e6734d11b3098d89d53950ed5fc5834ca788"
     },
     {
       "file": "google/phone/06.png",
@@ -84,8 +116,12 @@
       "capture": "sources/captures/android-phone/06.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성을 키워 / 더 먼 전장으로!",
+      "subheading": "성을 증축하고 다음 전투를 준비하라.",
+      "scene_evidence": "실제 중간 단계 성의 전투 화면. 건설 UI를 합성하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "b55fde85eef86cbd4b82c248d331aa82ee63608a1ccc6cc2f01a36011be8edf8"
+      "sha256": "e49059d14b22a901892f6b772fe1cb08e141e3c677bc5ae481591d9b6996b7f2"
     },
     {
       "file": "google/phone/07.png",
@@ -97,8 +133,12 @@
       "capture": "sources/captures/android-phone/07.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성 대 성 / 전력의 승부!",
+      "subheading": "진형과 포격으로 맞서는 두 이동 요새.",
+      "scene_evidence": "실제 공성전 렌더러의 AI 연습 상대. 접속 중 이용자/실시간 대전이라고 표현하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "215de58f4d768fad96804c9f0cc429844fa68e2efa0db8df2618c9183c8aa295"
+      "sha256": "67ebcb346f8f695cdd396aee48d80a3bd4696618d101ce619cd6cc2baf299235"
     },
     {
       "file": "google/phone/08.png",
@@ -110,8 +150,12 @@
       "capture": "sources/captures/android-phone/08.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "거대한 보스에 / 함께 맞서라!",
+      "subheading": "영웅과 동료의 힘을 모아 보스에 도전하라.",
+      "scene_evidence": "격리된 네이티브 보스 레이드의 실제 타격 화면. HP/피해 숫자를 편집하지 않음",
+      "composition": "Uniformly enlarged actual native battle, lower controls cropped, no duplicate boss illustration, HP and damage unedited",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "e7571c517adc2f27949fa27a1fbc8496669e9b94b18ee633117309705e569369"
+      "sha256": "09c8b19a4c7718f011da8893dd524ee88fb86b5341fed4647ae737e4a94bef4a"
     },
     {
       "file": "apple/iphone-large/01.png",
@@ -120,11 +164,15 @@
         2868
       ],
       "mode": "RGB",
-      "capture": "sources/captures/iphone-large/01.png",
+      "capture": "sources/captures/iphone-large/05.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "머지로 / 압도적으로 강해져라!",
+      "subheading": "장비와 동료를 합쳐 더 강한 전력을 완성하라.",
+      "scene_evidence": "실제 높은 단계 검을 배치한 진형. 합성 대상은 장비와 동료이며 영웅 자체 합성을 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "de97a6df4ee914da0efce8833f89dfa46f00f12ab0158df49435636abf81f171"
+      "sha256": "09af474a78c7cb6ceb9602197037cf75faf7208b8c6b7a06e9235ccd65166a81"
     },
     {
       "file": "apple/iphone-large/02.png",
@@ -133,11 +181,15 @@
         2868
       ],
       "mode": "RGB",
-      "capture": "sources/captures/iphone-large/02.png",
+      "capture": "sources/captures/iphone-large/03.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "히어로와 동료를 / 영입하라!",
+      "subheading": "새로운 영웅과 동료의 스킬로 전장을 돌파하라.",
+      "scene_evidence": "실제 영웅과 동료가 함께 싸우는 스킬 타격 화면. 장식용 히어로 일러스트 없음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "d373699c744fe826c8af0b29e8e4d4c1180937083cef70142ef8466aefe4e177"
+      "sha256": "bb1b2f6d76f0b83393a72893cb85cd677ea42c0cbf73b542952d65427983f784"
     },
     {
       "file": "apple/iphone-large/03.png",
@@ -146,11 +198,15 @@
         2868
       ],
       "mode": "RGB",
-      "capture": "sources/captures/iphone-large/03.png",
+      "capture": "sources/captures/iphone-large/10.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "거대한 성을 / 세워라!",
+      "subheading": "작은 이동 성을 넘어, 나만의 거대한 요새로.",
+      "scene_evidence": "최고 단계 성을 준비한 실제 네이티브 전투 화면. 자연 성장 속도나 보상을 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "76d9558f05c60f30dfc5098bd9e1acebd892b02623053ebc233d9779431d1906"
+      "sha256": "b451e5a5efc6eb2d86475433527876ddd034a7858805e9d86300f3aa1e46d9c7"
     },
     {
       "file": "apple/iphone-large/04.png",
@@ -159,11 +215,15 @@
         2868
       ],
       "mode": "RGB",
-      "capture": "sources/captures/iphone-large/04.png",
+      "capture": "sources/captures/iphone-large/02.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "룰렛을 돌려 / 다음 한 수를!",
+      "subheading": "장비와 동료. 눈앞에 펼쳐지는 새로운 선택.",
+      "scene_evidence": "실제 룰렛 결과 카드가 진형으로 이동하는 장면. 합성 동작이라고 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "4be88bdf3b044791c9d44a053e846cb701520fa0c99b6cd3e0520837dc59b2d3"
+      "sha256": "edab1a5d2f3290d02dc5a9e951151ebf083e375b0b760e7fa343ab8ad6338b0f"
     },
     {
       "file": "apple/iphone-large/05.png",
@@ -172,11 +232,15 @@
         2868
       ],
       "mode": "RGB",
-      "capture": "sources/captures/iphone-large/05.png",
+      "capture": "sources/captures/iphone-large/04.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성의 대포로 / 묵직한 한 방!",
+      "subheading": "요새의 화력으로 적에게 포격을 가하라.",
+      "scene_evidence": "실제 대포 발사 후 적 타격과 피해 숫자가 나타난 장면. HP/피해 숫자를 편집하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "12dc6c830b3126a89aaa90909e6a46bf4f71c5f62bfa663db9816104e9c5f7b3"
+      "sha256": "1b36a6e1521432c6c9cc8fbc7ce7f11d358413603c92f1c6ace8ab4815255dbc"
     },
     {
       "file": "apple/iphone-large/06.png",
@@ -188,8 +252,12 @@
       "capture": "sources/captures/iphone-large/06.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성을 키워 / 더 먼 전장으로!",
+      "subheading": "성을 증축하고 다음 전투를 준비하라.",
+      "scene_evidence": "실제 중간 단계 성의 전투 화면. 건설 UI를 합성하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "aa35b81673aeaa5dc5e62aeb6c829635ab3f36d45d61be4a2a413bb284ec0417"
+      "sha256": "3aa8a1d0a8342b61c78f1198a0eb39600b97f2dad616bcde27d3485da17dad1d"
     },
     {
       "file": "apple/iphone-large/07.png",
@@ -201,8 +269,12 @@
       "capture": "sources/captures/iphone-large/07.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성 대 성 / 전력의 승부!",
+      "subheading": "진형과 포격으로 맞서는 두 이동 요새.",
+      "scene_evidence": "실제 공성전 렌더러의 AI 연습 상대. 접속 중 이용자/실시간 대전이라고 표현하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "d306fa5fc7ec82ea92476fd3d8c6524568da3300fe264047ab073773801ba678"
+      "sha256": "1ef28b5b8a64bf8833dea1ef449f9726bc41d12106431a998779f968b126ee63"
     },
     {
       "file": "apple/iphone-large/08.png",
@@ -214,8 +286,12 @@
       "capture": "sources/captures/iphone-large/08.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "거대한 보스에 / 함께 맞서라!",
+      "subheading": "영웅과 동료의 힘을 모아 보스에 도전하라.",
+      "scene_evidence": "격리된 네이티브 보스 레이드의 실제 타격 화면. HP/피해 숫자를 편집하지 않음",
+      "composition": "Uniformly enlarged actual native battle, lower controls cropped, no duplicate boss illustration, HP and damage unedited",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "5a46862756f6c7d409c34760b82b6273a830bf1c9847eb067494085d9433a114"
+      "sha256": "c9571818c6f7c75b6d774af1dc1d418c5d49fdc1c20cf6e23107348273c43392"
     },
     {
       "file": "apple/iphone-large/09.png",
@@ -227,8 +303,12 @@
       "capture": "sources/captures/iphone-large/09.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "작은 성 하나 / 생존의 시작!",
+      "subheading": "위협 속에서 시작되는 이동 요새의 여정.",
+      "scene_evidence": "첫 단계 성의 실제 전투 화면. 동료와 재화는 촬영용 준비 상태",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "17cd20ac1d492dbe4ba2e643d9d987eae483a1054aa529c59fc179eb1753410b"
+      "sha256": "d554786dceb7a870a295ead5b0230ae9014c3a8f0127c52772c443c64bd58017"
     },
     {
       "file": "apple/iphone-large/10.png",
@@ -237,11 +317,15 @@
         2868
       ],
       "mode": "RGB",
-      "capture": "sources/captures/iphone-large/10.png",
+      "capture": "sources/captures/iphone-large/01.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "나만의 진형으로 / 끝까지 생존하라!",
+      "subheading": "머지하고, 영입하고, 거대한 성을 세워라.",
+      "scene_evidence": "실제 진형과 이동 성을 보여주는 전투 준비 화면",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "62203ad6984649664de0f28212eafec7d57b7e8f97dacbad3291e92f6afea0c2"
+      "sha256": "637fdf9668917bafc333f70c062360dbe6d2f48a95e0197218c74d8436d8a448"
     },
     {
       "file": "apple/ipad-13/01.png",
@@ -250,11 +334,15 @@
         2752
       ],
       "mode": "RGB",
-      "capture": "sources/captures/ipad-13/01.png",
+      "capture": "sources/captures/ipad-13/05.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "머지로 / 압도적으로 강해져라!",
+      "subheading": "장비와 동료를 합쳐 더 강한 전력을 완성하라.",
+      "scene_evidence": "실제 높은 단계 검을 배치한 진형. 합성 대상은 장비와 동료이며 영웅 자체 합성을 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "24aa97f4f301836bc35ae2db7e5745d50e2c2f43fb959872e3e3543856d9d295"
+      "sha256": "84d805ae173e799b2c9ab5bb0917ebdd62735c2f34c4c126d7faa27ecc2b60ad"
     },
     {
       "file": "apple/ipad-13/02.png",
@@ -263,11 +351,15 @@
         2752
       ],
       "mode": "RGB",
-      "capture": "sources/captures/ipad-13/02.png",
+      "capture": "sources/captures/ipad-13/03.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "히어로와 동료를 / 영입하라!",
+      "subheading": "새로운 영웅과 동료의 스킬로 전장을 돌파하라.",
+      "scene_evidence": "실제 영웅과 동료가 함께 싸우는 스킬 타격 화면. 장식용 히어로 일러스트 없음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "a80e532b26564c045f4fb78314c9caa09ac56af97401042a3fcf5ef3a7fb709d"
+      "sha256": "99d95ac25724a1509c686515ee60327faea019ee290cd4e841b7ba0b224953cb"
     },
     {
       "file": "apple/ipad-13/03.png",
@@ -276,11 +368,15 @@
         2752
       ],
       "mode": "RGB",
-      "capture": "sources/captures/ipad-13/03.png",
+      "capture": "sources/captures/ipad-13/10.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "거대한 성을 / 세워라!",
+      "subheading": "작은 이동 성을 넘어, 나만의 거대한 요새로.",
+      "scene_evidence": "최고 단계 성을 준비한 실제 네이티브 전투 화면. 자연 성장 속도나 보상을 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "79299008a91151d5b6888ee9b00a27e9315fa4922964e866d1b233576e4d72f0"
+      "sha256": "bc33db30a8462c36b09fb006ced2988205c19224a7f94875fd5cde16aa9526dd"
     },
     {
       "file": "apple/ipad-13/04.png",
@@ -289,11 +385,15 @@
         2752
       ],
       "mode": "RGB",
-      "capture": "sources/captures/ipad-13/04.png",
+      "capture": "sources/captures/ipad-13/02.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "룰렛을 돌려 / 다음 한 수를!",
+      "subheading": "장비와 동료. 눈앞에 펼쳐지는 새로운 선택.",
+      "scene_evidence": "실제 룰렛 결과 카드가 진형으로 이동하는 장면. 합성 동작이라고 주장하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "975b2b8bf4f43f6e05a6ee3ec1371f84ade28361aaa61a2d8c142f1aa72bdb6d"
+      "sha256": "65e7c3cb269241c82e9888454d0ddd5172e8e59899a5e06d5654ee00143e6852"
     },
     {
       "file": "apple/ipad-13/05.png",
@@ -302,11 +402,15 @@
         2752
       ],
       "mode": "RGB",
-      "capture": "sources/captures/ipad-13/05.png",
+      "capture": "sources/captures/ipad-13/04.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성의 대포로 / 묵직한 한 방!",
+      "subheading": "요새의 화력으로 적에게 포격을 가하라.",
+      "scene_evidence": "실제 대포 발사 후 적 타격과 피해 숫자가 나타난 장면. HP/피해 숫자를 편집하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "e56a093cbf4a57f6324ecabf620bb31e38e63f850a6a23d45bd67442391b7207"
+      "sha256": "57a01eb59065f2874a197b7d24595a74c2279067a349f722c6659228ebebc0ec"
     },
     {
       "file": "apple/ipad-13/06.png",
@@ -318,8 +422,12 @@
       "capture": "sources/captures/ipad-13/06.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성을 키워 / 더 먼 전장으로!",
+      "subheading": "성을 증축하고 다음 전투를 준비하라.",
+      "scene_evidence": "실제 중간 단계 성의 전투 화면. 건설 UI를 합성하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "6d84e0c1c31810544b7e558feff0f06cfde7c100b894407f5dab9007ece7b0b1"
+      "sha256": "d9c033d93154895b8131faf0a1411ae3beb6eea9c6cc3b6abb4a8b5b67f90dcb"
     },
     {
       "file": "apple/ipad-13/07.png",
@@ -331,8 +439,12 @@
       "capture": "sources/captures/ipad-13/07.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "성 대 성 / 전력의 승부!",
+      "subheading": "진형과 포격으로 맞서는 두 이동 요새.",
+      "scene_evidence": "실제 공성전 렌더러의 AI 연습 상대. 접속 중 이용자/실시간 대전이라고 표현하지 않음",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "45fcb3238c800cc5f3912a6aa03b47d483359fd48dfa794ca18ff9d11be4b2a5"
+      "sha256": "20a545a14ba3d0bd3759a6922926365997e6f1a97700d1484d1be36637e11469"
     },
     {
       "file": "apple/ipad-13/08.png",
@@ -344,8 +456,12 @@
       "capture": "sources/captures/ipad-13/08.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "거대한 보스에 / 함께 맞서라!",
+      "subheading": "영웅과 동료의 힘을 모아 보스에 도전하라.",
+      "scene_evidence": "격리된 네이티브 보스 레이드의 실제 타격 화면. HP/피해 숫자를 편집하지 않음",
+      "composition": "Uniformly enlarged actual native battle, lower controls cropped, no duplicate boss illustration, HP and damage unedited",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "d1868992a67ccafe6bc65490641a38bafb1d5ec51bb6c7a7cbae4874f84cfe4a"
+      "sha256": "d6a68b02ddc1188070476f56917e434abc182ecf979c0df135cef3fa201796ef"
     },
     {
       "file": "apple/ipad-13/09.png",
@@ -357,8 +473,12 @@
       "capture": "sources/captures/ipad-13/09.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "작은 성 하나 / 생존의 시작!",
+      "subheading": "위협 속에서 시작되는 이동 요새의 여정.",
+      "scene_evidence": "첫 단계 성의 실제 전투 화면. 동료와 재화는 촬영용 준비 상태",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "9f9d6e8d9992031f04d8f87a8be3b2936968d65483a8cb2230fbf2791da89472"
+      "sha256": "1bc8a97a083467db10d14e0dea1837075af0efb5c937c32fdf81de13f3654a9c"
     },
     {
       "file": "apple/ipad-13/10.png",
@@ -367,11 +487,15 @@
         2752
       ],
       "mode": "RGB",
-      "capture": "sources/captures/ipad-13/10.png",
+      "capture": "sources/captures/ipad-13/01.png",
       "capture_kind": "Windows native renderer fixture; platform review pending",
       "platform_capture_replaced": false,
+      "headline": "나만의 진형으로 / 끝까지 생존하라!",
+      "subheading": "머지하고, 영입하고, 거대한 성을 세워라.",
+      "scene_evidence": "실제 진형과 이동 성을 보여주는 전투 준비 화면",
+      "composition": "Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI",
       "upload_review": "review platform rendering and safe areas before upload",
-      "sha256": "ca79d183037b44c5fcc89cceb0bd6714572a01931b54e4ba1ecbcb96154bb803"
+      "sha256": "afd129dcab83bcc4e4c5cc32b84e2504c88aaba5207cd46cd5fd20ebf610d165"
     }
   ],
   "spec_sources": [
@@ -380,5 +504,6 @@
     "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata"
   ],
   "platform_submission_verified": false,
-  "external_uploads": false
+  "external_uploads": false,
+  "icon_resampling": "nearest"
 }

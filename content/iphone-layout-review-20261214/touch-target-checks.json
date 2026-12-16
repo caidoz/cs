@@ -1,0 +1,106 @@
+{
+  "scope": "Actual Windows native title/lobby/battle target geometry. Desktop dp mapping; not physical-device certification. The compiled model separately checks 600–1024dp windows with runtime density conversion.",
+  "thresholdDp": 48,
+  "profiles": 4,
+  "scenes": 12,
+  "targets": 116,
+  "failures": [],
+  "checks": [
+    {
+      "profile": "fold6-open",
+      "scene": "title",
+      "targets": 2,
+      "minimumDp": 52.4875,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold6-open",
+      "scene": "lobby",
+      "targets": 23,
+      "minimumDp": 49.0344,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold6-open",
+      "scene": "battle",
+      "targets": 5,
+      "minimumDp": 48.3438,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold6-landscape",
+      "scene": "title",
+      "targets": 2,
+      "minimumDp": 52,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold6-landscape",
+      "scene": "lobby",
+      "targets": 21,
+      "minimumDp": 56.8,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold6-landscape",
+      "scene": "battle",
+      "targets": 5,
+      "minimumDp": 48,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold7-open",
+      "scene": "title",
+      "targets": 2,
+      "minimumDp": 52.4875,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold7-open",
+      "scene": "lobby",
+      "targets": 23,
+      "minimumDp": 49.0344,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold7-open",
+      "scene": "battle",
+      "targets": 5,
+      "minimumDp": 48.3438,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold7-landscape",
+      "scene": "title",
+      "targets": 2,
+      "minimumDp": 52,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold7-landscape",
+      "scene": "lobby",
+      "targets": 21,
+      "minimumDp": 56.8,
+      "smallTargets": [],
+      "overlappingTargets": []
+    },
+    {
+      "profile": "fold7-landscape",
+      "scene": "battle",
+      "targets": 5,
+      "minimumDp": 48,
+      "smallTargets": [],
+      "overlappingTargets": []
+    }
+  ]
+}

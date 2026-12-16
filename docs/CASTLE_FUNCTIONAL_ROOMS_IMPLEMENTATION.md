@@ -1,3 +1,5 @@
+> Superseded 2026-12-15: regeneration stays fixed; effect 11 now adds flat capacity, capped at +60. See [current specification](energy-capacity-20261215.md).
+
 # 성 생산 시설 / NPC 밀도 / 로비 시험 발사
 
 2026-11-02

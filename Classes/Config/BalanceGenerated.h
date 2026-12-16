@@ -192,4 +192,19 @@
 //레이드 빙결 동료 피해 감소 상한
 #define STRAT_RAID_CHILL_CAP_PCT             15
 
+//Flat room energy capacity bonus limit; saved effect 11 remains compatible
+#define HEART_ROOM_CAPACITY_MAX              60
+
+//Fogra native laser pattern damage versus the full ordinary counter budget
+#define FOGRA_LASER_DAMAGE_PCT               300
+
+//Fogra radial body fan pattern damage versus the full ordinary counter budget
+#define FOGRA_FAN_DAMAGE_PCT                 125
+
+//Fogra satellite barrage pattern damage versus the full ordinary counter budget
+#define FOGRA_SATELLITE_DAMAGE_PCT           100
+
+//Native three-shot satellite bursts per satellite in its dedicated barrage turn
+#define FOGRA_SATELLITE_VOLLEYS              6
+
 #endif

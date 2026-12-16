@@ -1,0 +1,511 @@
+{
+  "pages": [
+    {
+      "id": "bigpixel",
+      "kind": "bigpixel",
+      "title": "BIGPIXEL 시작 로고",
+      "group": "start",
+      "groupLabel": "시작",
+      "native": "lobby"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "title",
+      "title": "타이틀",
+      "native": "lobby",
+      "kind": "title"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "login",
+      "title": "로그인",
+      "native": "lobby",
+      "kind": "login"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "nickname",
+      "title": "성주 이름",
+      "native": "lobby",
+      "kind": "nickname"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "prologue",
+      "title": "프롤로그",
+      "native": "lobby",
+      "kind": "prologue"
+    },
+    {
+      "group": "start",
+      "groupLabel": "시작",
+      "id": "tutorial",
+      "title": "튜토리얼",
+      "native": "battle",
+      "kind": "tutorial"
+    },
+    {
+      "group": "home",
+      "groupLabel": "로비",
+      "id": "lobby",
+      "title": "로비",
+      "native": "lobby",
+      "kind": "lobby"
+    },
+    {
+      "group": "home",
+      "groupLabel": "로비",
+      "id": "news",
+      "title": "시작 이벤트",
+      "native": "lobby",
+      "kind": "news"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "prepare",
+      "title": "전투 준비",
+      "native": "battle",
+      "kind": "prepare"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "battle",
+      "title": "일반 전투",
+      "native": "battle",
+      "kind": "battle"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "victory",
+      "title": "전투 승리",
+      "native": "battle",
+      "kind": "victory"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "reward",
+      "title": "상자 보상",
+      "native": "lobby",
+      "kind": "reward"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "expedition",
+      "title": "보급 기습",
+      "native": "lobby",
+      "kind": "expedition"
+    },
+    {
+      "group": "battle",
+      "groupLabel": "전투",
+      "id": "pause",
+      "title": "일시정지",
+      "native": "battle",
+      "kind": "pause"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "equipment",
+      "title": "장비 보관함",
+      "native": "equipment",
+      "kind": "equipment"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "gear-detail",
+      "title": "장비 상세",
+      "native": "equipment",
+      "kind": "gear-detail"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "merge",
+      "title": "일괄 합성",
+      "native": "equipment",
+      "kind": "merge"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "enhance",
+      "title": "장비 강화",
+      "native": "equipment",
+      "kind": "enhance"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "salvage",
+      "title": "장비 분해",
+      "native": "equipment",
+      "kind": "salvage"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "heroes",
+      "title": "히어로",
+      "native": "hero",
+      "kind": "heroes"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "hero-growth",
+      "title": "히어로 조각 강화",
+      "native": "hero",
+      "kind": "hero-growth"
+    },
+    {
+      "group": "gear",
+      "groupLabel": "장비·영웅",
+      "id": "hero-unlock",
+      "title": "새 히어로",
+      "native": "hero",
+      "kind": "hero-unlock"
+    },
+    {
+      "group": "crew",
+      "groupLabel": "동료",
+      "id": "companions",
+      "title": "동료 보관함",
+      "native": "crew",
+      "kind": "companions"
+    },
+    {
+      "group": "crew",
+      "groupLabel": "동료",
+      "id": "crew-detail",
+      "title": "동료 상세·성장",
+      "native": "crew",
+      "kind": "crew-detail"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "castle",
+      "title": "성 관리",
+      "native": "castle",
+      "kind": "castle"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "rooms",
+      "title": "시설 목록",
+      "native": "castle",
+      "kind": "rooms"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "room",
+      "title": "방 업그레이드",
+      "native": "room",
+      "kind": "room"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "construction",
+      "title": "건설 진행",
+      "native": "castle",
+      "kind": "construction"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "expansion",
+      "title": "성 증축",
+      "native": "castle",
+      "kind": "expansion"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "celebration",
+      "title": "완공·줌 연출",
+      "native": "castle",
+      "kind": "celebration"
+    },
+    {
+      "group": "castle",
+      "groupLabel": "성 관리",
+      "id": "repair",
+      "title": "파손·수리",
+      "native": "castle",
+      "kind": "repair"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "shop",
+      "title": "보물 상점",
+      "native": "shop",
+      "kind": "shop"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "packages",
+      "title": "패키지",
+      "native": "packages",
+      "kind": "packages"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "product",
+      "title": "상품 상세",
+      "native": "packages",
+      "kind": "product"
+    },
+    {
+      "group": "shop",
+      "groupLabel": "상점",
+      "id": "grid",
+      "title": "전투 진형 확장",
+      "native": "packages",
+      "kind": "grid"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "attendance",
+      "title": "30일 출석",
+      "native": "attendance",
+      "kind": "attendance"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "pass",
+      "title": "시즌 패스",
+      "native": "shop",
+      "kind": "pass"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "journey",
+      "title": "성장 여정",
+      "native": "lobby",
+      "kind": "journey"
+    },
+    {
+      "group": "event",
+      "groupLabel": "이벤트",
+      "id": "challenge",
+      "title": "도전 모드",
+      "native": "battle",
+      "kind": "challenge"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "siege-home",
+      "title": "공성전 메뉴",
+      "native": "siege",
+      "kind": "siege-home"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "match",
+      "title": "상대 추첨",
+      "native": "siege",
+      "kind": "match"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "defense",
+      "title": "방어 진형",
+      "native": "siege",
+      "kind": "defense"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "siege",
+      "title": "공성전 전투",
+      "native": "siege",
+      "kind": "siege"
+    },
+    {
+      "group": "siege",
+      "groupLabel": "공성전",
+      "id": "siege-result",
+      "title": "공성전 결과",
+      "native": "siege",
+      "kind": "siege-result"
+    },
+    {
+      "group": "raid",
+      "groupLabel": "보스 레이드",
+      "id": "raid-home",
+      "title": "레이드 준비",
+      "native": "raid",
+      "kind": "raid-home"
+    },
+    {
+      "group": "raid",
+      "groupLabel": "보스 레이드",
+      "id": "raid",
+      "title": "보스 레이드 전투",
+      "native": "raid",
+      "kind": "raid"
+    },
+    {
+      "group": "raid",
+      "groupLabel": "보스 레이드",
+      "id": "raid-result",
+      "title": "레이드 결과",
+      "native": "raid",
+      "kind": "raid-result"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "friends",
+      "title": "친구·검색",
+      "native": "lobby",
+      "kind": "friends"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "guild",
+      "title": "길드·도움",
+      "native": "lobby",
+      "kind": "guild"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "ranking",
+      "title": "랭킹",
+      "native": "lobby",
+      "kind": "ranking"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "mail",
+      "title": "우편함",
+      "native": "mail",
+      "kind": "mail"
+    },
+    {
+      "group": "social",
+      "groupLabel": "소셜",
+      "id": "mail-detail",
+      "title": "우편 상세",
+      "native": "mail",
+      "kind": "mail-detail"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "settings",
+      "title": "설정",
+      "native": "lobby",
+      "kind": "settings"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "language",
+      "title": "언어 선택",
+      "native": "lobby",
+      "kind": "language"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "network",
+      "title": "공용 네트워크 오류",
+      "native": "lobby",
+      "kind": "network"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "maintenance",
+      "title": "서버 점검",
+      "native": "maintenance",
+      "kind": "maintenance"
+    },
+    {
+      "group": "system",
+      "groupLabel": "설정·오류",
+      "id": "delete",
+      "title": "계정 삭제 확인",
+      "native": "lobby",
+      "kind": "delete"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "phone",
+      "name": "일반 세로폰 · 배치 기준 640×1387",
+      "w": 640,
+      "h": 1387,
+      "type": "phone"
+    },
+    {
+      "id": "flip-flat",
+      "name": "Z Flip6 · 펼침 · 1080×2640 비율",
+      "w": 640,
+      "h": 1564,
+      "type": "phone"
+    },
+    {
+      "id": "flip-half",
+      "name": "Z Flip6 · 반접힘 / 아래 조작",
+      "w": 640,
+      "h": 1564,
+      "type": "phone"
+    },
+    {
+      "id": "fold-book",
+      "name": "책형 Fold · 세로 펼침",
+      "w": 884,
+      "h": 981,
+      "type": "fold"
+    },
+    {
+      "id": "fold-wide",
+      "name": "책형 Fold · 가로 펼침",
+      "w": 1024,
+      "h": 923,
+      "type": "fold"
+    },
+    {
+      "id": "tablet-wide",
+      "name": "태블릿 · 가로",
+      "w": 1280,
+      "h": 900,
+      "type": "tablet"
+    },
+    {
+      "id": "tablet-portrait",
+      "name": "태블릿 · 세로",
+      "w": 1024,
+      "h": 1366,
+      "type": "tablet"
+    }
+  ]
+}

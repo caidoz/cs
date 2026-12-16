@@ -48,11 +48,11 @@ void RailDayDrawSky(int ground){
  const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
  const double sceneHour=home?22.0:RailDayHour();
  const auto p=RailDayCycle::palette(sceneHour);
- if(!home&&!RailDay::visible()){MemRect(0,DY,DX,DY,0x030A13);return;}
- MemRect(0,DY,DX,DY,0x030A13);
+ if(!home&&!RailDay::visible()){MemRect(0,DY,AdaptiveUi::sceneWidth(),DY,0x030A13);return;}
+ MemRect(0,DY,AdaptiveUi::sceneWidth(),DY,0x030A13);
  const int height=std::max(1,DY-ground);
  const int bands=std::min(128,(int)DY);
- for(int band=0;band<bands;++band){const int y=DY-DY*band/bands,h=DY*(band+1)/bands-DY*band/bands;const auto c=LobbySkyCycle::mix(p.top,p.horizon,std::min(1.f,(DY-y+h*.5f)/height));MemRect(0,y,DX,h,RailDay::color(c));}
+ for(int band=0;band<bands;++band){const int y=DY-DY*band/bands,h=DY*(band+1)/bands-DY*band/bands;const auto c=LobbySkyCycle::mix(p.top,p.horizon,std::min(1.f,(DY-y+h*.5f)/height));MemRect(0,y,AdaptiveUi::sceneWidth(),h,RailDay::color(c));}
  const double hour=sceneHour;const bool sun=hour>=6&&hour<19;
  const float t=(float)(sun?(hour-6)/13:RailDayCycle::wrap(hour-19)/11);
  const float s=DX/640.f;const int pixel=std::max(1,(int)(2*s)),r=std::max(7,(int)(home?30*s:sun?18*s:16*s));
@@ -98,7 +98,7 @@ void RailDayDrawSky(int ground){
  }
  const int mistTop=std::max(0,ground-(int)(230*s));
  for(int band=0;band<32&&mistTop>0;++band){const int y=mistTop-mistTop*band/32,h=mistTop*(band+1)/32-mistTop*band/32;
-  MemRect(0,y,DX,h,RailDay::color(LobbySkyCycle::mix(nearLand,p.horizon,.22f*band/31.f)));
+  MemRect(0,y,AdaptiveUi::sceneWidth(),h,RailDay::color(LobbySkyCycle::mix(nearLand,p.horizon,.22f*band/31.f)));
  }
 }
 void RailDayDrawBackdrop(int image,int x,int top,int w,int h){

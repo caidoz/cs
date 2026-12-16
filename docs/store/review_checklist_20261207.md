@@ -72,7 +72,7 @@ health 200 current=n/a |
 | SR-046 | 애플 | Apple StoreKit 결제·구매 복원·서버 영수증 검증 | PENDING | 현재 iOS 어댑터 없음. 출시 차단 |
 | SR-047 | 원스토어 | 원스토어 SDK V21·서버 검증·복구·PNS | PENDING | 현재 Play 어댑터만 있음. 출시 차단 |
 | SR-048 | 애플 | Apple 네이티브 로그인과 동등 로그인 선택 | PENDING | 현 브라우저 인증을 iOS 네이티브 인증으로 인증한 적 없음 |
-| SR-049 | 애플 | Apple 로그인 토큰 취소·서버 알림 | PENDING | 현재 refresh-token 취소 및 Apple 서비스 ID 알림 검증 미완료 |
+| SR-049 | 애플 | Apple 로그인 토큰 취소·서버 알림 | PENDING | 2026-12-14 코드·로컬 시험 구현(docs/social-login.md). 운영 마이그레이션 024·배포·Apple 알림 주소 등록·실제 Apple 계정 회수 확인 남음 |
 | SR-050 | 애플 | 현행 Xcode 26 이상·iOS 26 SDK Archive·서명·검증 | PENDING | 2026-12-08 공식 안내 재확인. Windows에서 실제 Archive 실행 불가; 최소 OS 설정만으로 SDK 인증하지 않음 |
 | SR-051 | 애플 | Apple Archive 개인정보 보고서·SDK 매니페스트 | PENDING | 정적 plist 통과는 Archive 검증 완료가 아님 |
 | SR-052 | 구글·원스토어 | API36·16KB OS·노치·백그라운드 실기기 실행 | PENDING | 빌드와 Windows 뷰포트는 실기기 인증이 아님 |

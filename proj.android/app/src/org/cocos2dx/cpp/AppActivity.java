@@ -37,8 +37,67 @@ import android.view.WindowManager.LayoutParams;
 import android.view.DisplayCutout;
 import android.view.View;
 import android.view.WindowInsets;
+import androidx.window.java.layout.WindowInfoTrackerCallbackAdapter;
+import androidx.window.layout.WindowInfoTracker;
+import androidx.window.layout.WindowLayoutInfo;
+import androidx.window.layout.DisplayFeature;
+import androidx.window.layout.FoldingFeature;
+import androidx.core.util.Consumer;
 
 public class AppActivity extends Cocos2dxActivity {
+    private static native void nativeAdaptiveSurface(int width,int height,float foldCenter,float foldWidth,float horizontalCenter,float horizontalWidth);
+    private WindowInfoTrackerCallbackAdapter adaptiveTracker;
+    private float adaptiveFoldCenter,adaptiveFoldWidth;
+    private float adaptiveHorizontalCenter,adaptiveHorizontalWidth;
+    public static float getWindowDensity(){return instance==null?1f:instance.getResources().getDisplayMetrics().density;}
+    private void publishAdaptiveSurface(){
+        final View surface=getGLSurfaceView();if(surface==null||surface.getWidth()<1||surface.getHeight()<1)return;
+        final int w=surface.getWidth(),h=surface.getHeight();
+        final float center=adaptiveFoldCenter,gap=adaptiveFoldWidth;
+        final float horizontal=adaptiveHorizontalCenter,horizontalGap=adaptiveHorizontalWidth;
+        runOnGLThread(()->nativeAdaptiveSurface(w,h,center,gap,horizontal,horizontalGap));
+    }
+    private final Consumer<WindowLayoutInfo> adaptiveListener=info->{
+        adaptiveFoldCenter=adaptiveFoldWidth=0;
+        adaptiveHorizontalCenter=adaptiveHorizontalWidth=0;
+        final View surface=getGLSurfaceView();
+        if(surface!=null&&surface.getWidth()>0){
+            int[] location=new int[2];surface.getLocationInWindow(location);
+            for(DisplayFeature feature:info.getDisplayFeatures())if(feature instanceof FoldingFeature){
+                FoldingFeature fold=(FoldingFeature)feature;
+                if(fold.getOrientation()==FoldingFeature.Orientation.HORIZONTAL&&fold.getState()==FoldingFeature.State.HALF_OPENED&&surface.getHeight()>0){
+                    android.graphics.Rect r=fold.getBounds();
+                    adaptiveHorizontalCenter=(r.exactCenterY()-location[1])/surface.getHeight();
+                    adaptiveHorizontalWidth=r.height()/(float)surface.getHeight();
+                }
+                if(fold.getOrientation()==FoldingFeature.Orientation.VERTICAL&&
+                    (fold.isSeparating()||fold.getOcclusionType()==FoldingFeature.OcclusionType.FULL)){
+                    android.graphics.Rect r=fold.getBounds();
+                    adaptiveFoldCenter=(r.exactCenterX()-location[0])/surface.getWidth();
+                    adaptiveFoldWidth=r.width()/(float)surface.getWidth();
+                }
+            }
+        }
+        publishAdaptiveSurface();
+    };
+    private void adaptiveOrientation(){
+        int orientation=getResources().getConfiguration().smallestScreenWidthDp>=600?
+            android.content.pm.ActivityInfo.SCREEN_ORIENTATION_FULL_USER:android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        if(getRequestedOrientation()!=orientation)setRequestedOrientation(orientation);
+    }
+    @Override public void onConfigurationChanged(android.content.res.Configuration configuration){
+        super.onConfigurationChanged(configuration);adaptiveOrientation();
+        View surface=getGLSurfaceView();if(surface!=null)surface.post(this::publishAdaptiveSurface);
+    }
+    @Override protected void onStart(){
+        super.onStart();
+        if(adaptiveTracker==null)adaptiveTracker=new WindowInfoTrackerCallbackAdapter(WindowInfoTracker.getOrCreate(this));
+        adaptiveTracker.addWindowLayoutInfoListener(this,androidx.core.content.ContextCompat.getMainExecutor(this),adaptiveListener);
+    }
+    @Override protected void onStop(){
+        if(adaptiveTracker!=null)adaptiveTracker.removeWindowLayoutInfoListener(adaptiveListener);
+        super.onStop();
+    }
     public static boolean notificationsAllowed(){return instance!=null&&LocalReminders.allowed(instance);}
     public static void requestNotificationPermission(){
         final AppActivity a=instance;if(a!=null&&Build.VERSION.SDK_INT>=33)a.runOnUiThread(()->{
@@ -103,6 +162,11 @@ public class AppActivity extends Cocos2dxActivity {
 		instance = this;
         super.setEnableVirtualButton(false);
         super.onCreate(savedInstanceState);
+        adaptiveOrientation();
+        if(getGLSurfaceView()!=null){
+            getGLSurfaceView().addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob)->publishAdaptiveSurface());
+            getGLSurfaceView().post(this::publishAdaptiveSurface);
+        }
         PlayBilling.init(this);
         // Workaround in https://stackoverflow.com/questions/16283079/re-launch-of-activity-on-home-button-but-only-the-first-time/16447508
         if (!isTaskRoot()) {

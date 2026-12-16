@@ -16,9 +16,9 @@ inline void add(List& list,int kind,int value,int unit=Turns){
 }
 inline int legacyKind(int index){return index>=0&&index<5?index:-1;}
 struct Tile {float x=0,y=0,size=0;};
-inline std::vector<Tile> layout(int count,float x,float head,float width,float ceiling,float scale){
+inline std::vector<Tile> layout(int count,float x,float head,float width,float ceiling,float scale,int maxColumns=5){
  std::vector<Tile> tiles;if(count<=0||width<=0||scale<=0)return tiles;
- const int columns=std::min(5,count),rows=(count+columns-1)/columns;
+ const int columns=std::min(std::max(1,maxColumns),count),rows=(count+columns-1)/columns;
  const float size=18*scale,pitch=21*scale,span=(columns-1)*pitch+size;
  x=std::max(span/2+4*scale,std::min(width-span/2-4*scale,x));
  const float first=std::min(head+4*scale+size/2,ceiling-size/2-(rows-1)*pitch);

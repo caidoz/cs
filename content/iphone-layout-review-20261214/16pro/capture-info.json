@@ -1,0 +1,15 @@
+{
+  "id": "16pro",
+  "name": "iPhone 16 Pro",
+  "width": 1206,
+  "height": 2622,
+  "nativeWidth": 640,
+  "nativeHeight": 1391,
+  "source": "https://support.apple.com/en-us/121031",
+  "raw": "output\\iphone-viewport-capture\\16pro-1797175313997507900",
+  "splashRaw": "output\\foldable-viewport-capture\\16pro-1797179544235399600",
+  "splashExeSha256": "66307964b221a9309abd871ddad118a257a8246cc9a86e7cc15da4b693b2a5b5",
+  "titleRaw": "output\\foldable-viewport-capture\\16pro-1797216759281241900",
+  "titleExeSha256": "969941e18d8d816dc9f5724b89f3073724e5abdcfa73ab99df2e7049ec16c4af",
+  "titleFixture": "Isolated local maximum castle stage 18; layout review, not natural acquisition proof."
+}

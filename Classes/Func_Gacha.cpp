@@ -1691,7 +1691,7 @@ bool GenerateEncounterBoxReward(int detail,int castle,int wave){
   if(category==2){it.type=MaterialFamilyType(Random(4));it.detail=0;it.count=1+Random(1+castle/7);}
   else{
    const int slot=Random(6);it.type=category==1?ITEM_CREW:slot==0?curHero:3+(slot-1)*3+curHero;
-   const int star=EncounterLoot::star(castle,Random(100));std::vector<int> choices;
+   const int star=EncounterLoot::rewardStar(castle,wave,Random(100));std::vector<int> choices;
    const int total=it.type==ITEM_CREW?gTotalCrew:itemStartCnt[it.type+1]-itemStartCnt[it.type];
    for(int d=0;d<total;++d)if(GetItemStar(it.type,d,0)==star&&(it.type!=ITEM_CREW||MergeCrewAvailable(d)))choices.push_back(d);
    // A class with no card at this rarity falls back down, never upgrades the roll.

@@ -4,12 +4,14 @@
 #include <cmath>
 
 namespace MergeCombat {
+constexpr float HeroForwardOffset=32.f;
+constexpr float HeroRearSpacing=80.f;
 inline int meleeAttackX(int home,int target,int frame,int duration,int direction,float scale){
     const float approach=std::max(0.f,std::min(1.f,std::min(frame/12.f,(duration-frame)/12.f)));
     return home+(int)((target-home-32.f*scale*direction)*approach);
 }
 inline int partySkillX(int home,int target,int member,int frame,int start,int duration,int direction,float scale){
-    const float idle=home-direction*64.f*member*scale;
+    const float idle=home-direction*HeroRearSpacing*member*scale;
     const float forward=direction>0?std::min(home+64.f*scale,target-72.f*scale):std::max(home-64.f*scale,target+72.f*scale);
     float approach=std::max(0.f,std::min(1.f,std::min(frame/(float)std::max(1,start),(start+duration-frame)/12.f)));
     approach=approach*approach*(3.f-2.f*approach);
@@ -239,15 +241,13 @@ struct DeckPosition {float x,y;};
 // 데크의 줄 간격. 히어로 뒤 첫 동료까지의 거리(DeckGap)가 동료 사이 간격의 기준이다 -
 // 둘이 같아야 "히어로 - 동료 - 동료" 가 한 줄로 고르게 선다. 자리가 모자라면 그만큼 좁힌다.
 constexpr float DeckGap=52.f;
-constexpr float HeroRearSpacing=96.f;
 // The board's rightmost column is the front on BOTH sides. Mirror only the
 // world pose; never invert the opponent's saved board or sort by crew identity.
 inline DeckPosition formationPosition(int col,int row,int w,int h,int columns,int rows,
  int viewportWidth,float heroX,float ground,float scale,int direction,int rearHeroes){
  const float captain=direction<0?viewportWidth-heroX:heroX;
- const float front=std::max(20*scale,std::min(captain-28*scale,
-  std::max(132*scale,captain-(DeckGap+rearHeroes*HeroRearSpacing)*scale)));
- const float back=std::max(20*scale,front-std::min(220.f,(columns-1)*44.f)*scale);
+ const float front=captain-(DeckGap+rearHeroes*HeroRearSpacing)*scale;
+ const float back=front-std::min(220.f,(columns-1)*44.f)*scale;
  // Each column owns one bounded longitudinal band. Upper cards lead;
  // lower cards step back within that band, stopping before the left column.
  const float pitch=(front-back)/std::max(1,columns);

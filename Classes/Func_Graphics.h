@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "PixelTextStyle.h"
 int ChestImageId(int detail);
 bool CollectCastleSupply();
@@ -234,6 +234,7 @@ void DrawItemValue(int itemType, int itemDetail, int itemGrade, int itemLv, int 
 void DrawRouletteCard(int actionCardIdx, int str, int x, int y, float zoom, int alpha, bool ani, int owner, int lockOpenFrame);
 void HitCountCheck(OBJECT* pObj);
 void DrawHitCount(OBJECT* pObj, int x, int y, float zoom);
+void DrawHitCombo(int count, int x, int y, float zoom);
 void DrawCycle(int x, int y, int w, int h, int cycle, int full, float zoom);
 void DrawTime(int x, int y, int atime, int type, int align, float zoom);
 void PushButtonDraw(int betType, int x, int y, int motion, float zoom, bool autoPlayText);

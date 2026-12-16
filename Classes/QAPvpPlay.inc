@@ -57,6 +57,9 @@ static bool pvpPlayTour(){
   playerMind.begin(1009u+match);assets=withoutEnergy();spins=attacks=cannons=merges=discards=operations=foeTurns=consecutiveGrowth=0;lastTurn=-1;previousOwn=previousEnemy=-1;stagnant=0;shown.clear();began=std::chrono::steady_clock::now();tapBox(lobbyPvp(layout()));phase=5;return false;
  }
  if(phase==5){
+  // The authored siege entry now opens its real menu before local practice.
+  // Use that menu's rendered practice target, never call the battle directly.
+  if(AsyncSiegeIsOpen()){AsyncSiegeReviewPractice();return false;}
   if(active&&siegeActive){entryAttempts=0;phase=2;return false;}
   if(++entryAttempts>12){capture("qa-pvp-entry-blocked");phase=6;return false;}
   trace("OBS retry PVP lobby entry after unaccepted deferred touch");phase=1;return false;

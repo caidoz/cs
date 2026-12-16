@@ -291,13 +291,13 @@ static bool QARewardRestart(const char* path){
  if(kind=="repair"){
   if(step==20){
    if(!reload){robin.castle=1;robin.castleProgress={};robin.castleProgress.version=4;robin.castleProgress.owned=3;robin.castleRepair={};CastleRepairUpdate();
-    int part=-1;for(int r=0;r<CastleRoomGrowth::Count(1);++r)if(CastleRoomGrowth::Room(1,r).effect==CastleRoomGrowth::EnergyRecovery){part=r;break;}
-    check(part>=0,"fixture locates actual energy recovery room");if(part<0){done=true;return true;}
+    int part=-1;for(int r=0;r<CastleRoomGrowth::Count(1);++r)if(CastleRoomGrowth::Room(1,r).effect==CastleRoomGrowth::EnergyCapacity){part=r;break;}
+    check(part>=0,"fixture locates actual energy capacity room");if(part<0){done=true;return true;}
     CastleMenuModel::ActualRoomSlot(robin.castleProgress,part)=5;const auto now=MC_knlCurrentTimeStamp();
     robin.castleRepair.damage[part]=50;robin.castleRepair.until[part]=now-100;robin.heartTimeStamp=now-1100;robin.heart=GetInitHeart()+100;energy=robin.heart;
-    const int before=CastleEnergyRecoverySeconds();CastleRepairUpdate();
+    const int before=CastleEnergyRecoverySeconds(),capacityBefore=GetInitHeart();CastleRepairUpdate();
     CastleReviewTrace(("OBS repair energy before="+std::to_string(energy)+" after="+std::to_string(robin.heart)+" interval="+std::to_string(before)+"->"+std::to_string(CastleEnergyRecoverySeconds())).c_str());
-    check(before!=CastleEnergyRecoverySeconds(),"elapsed repair restores actual recovery speed");check(robin.heart==energy,"repair completion preserves banked reward energy");
+    check(before==CastleEnergyRecoverySeconds()&&GetInitHeart()>capacityBefore,"elapsed repair restores energy capacity with fixed recovery speed");check(robin.heart==energy,"repair completion preserves banked reward energy");
     robin.castleRepair.damage[part]=50;robin.castleRepair.until[part]=now-100;robin.heartTimeStamp=now-1100;robin.heart=3;
     const long long expected=Min((long long)GetInitHeart(),3LL+GetHeartAmount()*(1000/before));CastleRepairUpdate();
     check(robin.heart==expected&&robin.heart<GetInitHeart(),"below cap repair preserves earned recovery and fractional time");

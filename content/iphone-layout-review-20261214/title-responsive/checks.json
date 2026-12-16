@@ -1,0 +1,93 @@
+{
+  "scope": "Actual Windows desktop windows; not mobile density/inset certification.",
+  "sameLogicalButtonGeometry": true,
+  "profiles": [
+    {
+      "width": 640,
+      "height": 850,
+      "file": "640x850.png",
+      "raw": "output\\title-responsive\\640x850-1797216773078107700",
+      "dpPerLogical": 1,
+      "targets": [
+        {
+          "name": "registered",
+          "command": 21,
+          "x": 16,
+          "top": 834,
+          "w": 128,
+          "h": 48,
+          "widthDp": 128,
+          "heightDp": 48
+        },
+        {
+          "name": "registered",
+          "command": 5,
+          "x": 160,
+          "top": 94,
+          "w": 320,
+          "h": 48,
+          "widthDp": 320,
+          "heightDp": 48
+        }
+      ]
+    },
+    {
+      "width": 960,
+      "height": 1275,
+      "file": "960x1275.png",
+      "raw": "output\\title-responsive\\960x1275-1797216783033164800",
+      "dpPerLogical": 1.5,
+      "targets": [
+        {
+          "name": "registered",
+          "command": 21,
+          "x": 16,
+          "top": 834,
+          "w": 128,
+          "h": 48,
+          "widthDp": 192,
+          "heightDp": 72
+        },
+        {
+          "name": "registered",
+          "command": 5,
+          "x": 160,
+          "top": 94,
+          "w": 320,
+          "h": 48,
+          "widthDp": 480,
+          "heightDp": 72
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 1700,
+      "file": "1280x1700.png",
+      "raw": "output\\title-responsive\\1280x1700-1797216793140542300",
+      "dpPerLogical": 2,
+      "targets": [
+        {
+          "name": "registered",
+          "command": 21,
+          "x": 16,
+          "top": 834,
+          "w": 128,
+          "h": 48,
+          "widthDp": 256,
+          "heightDp": 96
+        },
+        {
+          "name": "registered",
+          "command": 5,
+          "x": 160,
+          "top": 94,
+          "w": 320,
+          "h": 48,
+          "widthDp": 640,
+          "heightDp": 96
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-// Included by Core.cpp. Persistent progression and independent challenge journals.
+﻿// Included by Core.cpp. Persistent progression and independent challenge journals.
 #include "JourneyChallengeModel.h"
 #include "ProgressionEconomy.h"
 #include <map>
@@ -137,6 +137,7 @@ void GrowthJourneyRecordActivity(){
 void GrowthJourneyDrawLobby(){
  // Entry uses the existing authored event rail, without overlapping construction.
 }
+bool GrowthJourneyIsOpen(){return JourneyUi::open;}
 void GrowthJourneyOpen(){if(robin.railStory<18)return;GrowthJourney::initialize(robin.growthJourney);JourneyUi::open=true;JourneyUi::notice.clear();JourneyUi::page=0;mustRefresh=true;}
 bool GrowthJourneyHasClaimable(){for(int n=0;n<GrowthJourney::Milestones;++n)if(GrowthJourney::claimable(robin.growthJourney,n))return true;return false;}
 bool GrowthJourneyDraw(){

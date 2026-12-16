@@ -1,0 +1,13 @@
+{
+  "scope": "Read-only browser prototype; no real economic actions.",
+  "passed": [
+    "Flip half controls below hinge; 32/16 cell comparison works",
+    "Sample roulette updates presentation state only",
+    "Card selection, details and centred confirmation/cancel work",
+    "Settings toggle and fixed header height between menus/lobby",
+    "Shared brass/steel palette switches across pages",
+    "Book Fold uses the four-column side control layout",
+    "Vertical Flip flat profile remains available independently of half-fold"
+  ],
+  "scriptErrors": []
+}

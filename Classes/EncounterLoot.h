@@ -14,6 +14,8 @@ inline int cards(int wave){return (wave+1)%5==0?2:1;}
 // Deterministic chest appearance by encounter position, never a second rarity
 // lottery. Item stars come from the castle row above, independently of skin.
 inline int skin(int wave){return wave>=14?2:(wave+1)%5==0?1:0;}
+// Milestone chests advertise a real minimum rarity, not only a different skin.
+inline int rewardStar(int castle,int wave,int roll){return std::max(1+skin(wave),star(castle,roll));}
 // Gear / companion / existing material, in that order.
 inline int category(int roll){return roll<65?0:roll<90?1:2;}
 }

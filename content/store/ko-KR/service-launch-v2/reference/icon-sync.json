@@ -1,0 +1,304 @@
+{
+  "status": "passed",
+  "approved_source": "content/store/ko-KR/service-launch-v2/castle-icon-gray-pixel-sd-v29-source.png",
+  "source_sha256": "4255df6565a2839f2690b2097c071b26a85f2fea7eb286cd6878683455c8da56",
+  "historical_drafts_preserved": true,
+  "files": [
+    {
+      "file": "proj.android/app/res/mipmap-mdpi/ic_launcher.png",
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "84a2bcfc1411cf00cc2f6333dc022a6e60dae2c5dcd8464f61497d566a9541f8"
+    },
+    {
+      "file": "proj.android/app/res/mipmap-hdpi/ic_launcher.png",
+      "size": [
+        72,
+        72
+      ],
+      "sha256": "8be83d42d7e026cb050b8e83999b4e12c28740e3bac9ba2ac1758854b6af1ded"
+    },
+    {
+      "file": "proj.android/app/res/mipmap-xhdpi/ic_launcher.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "5686861c41480dd792c96363b7c04f3b8a8173cfd9092edee39bb0eea0f2c5f6"
+    },
+    {
+      "file": "proj.android/app/res/mipmap-xxhdpi/ic_launcher.png",
+      "size": [
+        144,
+        144
+      ],
+      "sha256": "70c1c9dab097fd9f15d1ba093ae448edbc7249f29ac0dba10c62baa79c86867a"
+    },
+    {
+      "file": "proj.android/app/res/mipmap-xxxhdpi/ic_launcher.png",
+      "size": [
+        192,
+        192
+      ],
+      "sha256": "0ad1022f5ca8b71aab9122627e42895c90c7539a46fe55d7f89407c38ed7b40e"
+    },
+    {
+      "file": "proj.android/app/res/drawable-nodpi/ic_launcher_foreground.png",
+      "size": [
+        432,
+        432
+      ],
+      "sha256": "1e6c1f76b52d42a950282dba4a3734b00af033a38dc4219c295d98585845826d"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-20@2x.png",
+      "size": [
+        40,
+        40
+      ],
+      "sha256": "61b841c757b25b448d454af82548983ad2c73385a5bb2c1ad5903c2e406dcfb5"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-20@3x.png",
+      "size": [
+        60,
+        60
+      ],
+      "sha256": "31499454f900b8e62ca6945ba72b978e4932613d2dbd1ef0d7e3cdec22b44a60"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-29.png",
+      "size": [
+        29,
+        29
+      ],
+      "sha256": "1f07b2307ed1550a7b2a83aa3fc5007a1f3025bf92a7456681e34f7d2dd15d7b"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-29@2x.png",
+      "size": [
+        58,
+        58
+      ],
+      "sha256": "bc47d726b9bf7d9540261a9dd87767551d066a87f21e5c0da8e5967a00aa684f"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-29@3x.png",
+      "size": [
+        87,
+        87
+      ],
+      "sha256": "2fea79ea5ce44aaf23a8ccc66d48e53725c5a2c54403cf1f909e736378b4d770"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-40@2x.png",
+      "size": [
+        80,
+        80
+      ],
+      "sha256": "6ecd462923037af19067fa1f28fea0a875d090faea1b2aecb0ec6e705aa15d2a"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-40@3x.png",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "729ad87459c828266485eba48ce06c252d9dfc0a2e2fce30cb9b2ebb636c13d6"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-57.png",
+      "size": [
+        57,
+        57
+      ],
+      "sha256": "316cc6b7a46d8faa1277650fcc65fbaa6156f60b4856cce07c31dae0a1e29d7d"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-57@2x.png",
+      "size": [
+        114,
+        114
+      ],
+      "sha256": "d3eb9a2c40c708ed974d9fd43acdea66f28eb0d71ab6bcf58cc834b6d09e10e5"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-60@2x.png",
+      "size": [
+        120,
+        120
+      ],
+      "sha256": "729ad87459c828266485eba48ce06c252d9dfc0a2e2fce30cb9b2ebb636c13d6"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-60@3x.png",
+      "size": [
+        180,
+        180
+      ],
+      "sha256": "87f0296a18d02c97b49d01bcc367fe23604919e694817092791e4d1279d4230c"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-20.png",
+      "size": [
+        20,
+        20
+      ],
+      "sha256": "4084ab5091caee687bff993944ce59e85fca066e3fadf0ef9654128e98ef59a7"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-20@2x.png",
+      "size": [
+        40,
+        40
+      ],
+      "sha256": "61b841c757b25b448d454af82548983ad2c73385a5bb2c1ad5903c2e406dcfb5"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-29.png",
+      "size": [
+        29,
+        29
+      ],
+      "sha256": "1f07b2307ed1550a7b2a83aa3fc5007a1f3025bf92a7456681e34f7d2dd15d7b"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-29@2x.png",
+      "size": [
+        58,
+        58
+      ],
+      "sha256": "bc47d726b9bf7d9540261a9dd87767551d066a87f21e5c0da8e5967a00aa684f"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-40.png",
+      "size": [
+        40,
+        40
+      ],
+      "sha256": "61b841c757b25b448d454af82548983ad2c73385a5bb2c1ad5903c2e406dcfb5"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-40@2x.png",
+      "size": [
+        80,
+        80
+      ],
+      "sha256": "6ecd462923037af19067fa1f28fea0a875d090faea1b2aecb0ec6e705aa15d2a"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-50.png",
+      "size": [
+        50,
+        50
+      ],
+      "sha256": "c4a2d254643bdfc9e8fdf7e41965f08f820405c3daad0cfc67f65df667c9e95c"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-50@2x.png",
+      "size": [
+        100,
+        100
+      ],
+      "sha256": "528805df0e5c89705400baa3f189381523aaf9dafa630da6b77603b94789c3d8"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-72.png",
+      "size": [
+        72,
+        72
+      ],
+      "sha256": "8be83d42d7e026cb050b8e83999b4e12c28740e3bac9ba2ac1758854b6af1ded"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-72@2x.png",
+      "size": [
+        144,
+        144
+      ],
+      "sha256": "70c1c9dab097fd9f15d1ba093ae448edbc7249f29ac0dba10c62baa79c86867a"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-76.png",
+      "size": [
+        76,
+        76
+      ],
+      "sha256": "0c0b137009e7010becf1fe6470fe4a277aee477c15a48dccb39dcef6ccfcd623"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-76@2x.png",
+      "size": [
+        152,
+        152
+      ],
+      "sha256": "60ba3cab17874d06627b77cc7521d5d409e7b197150d8a4f1391cd794c8dcc97"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/Icon-83.5@2x.png",
+      "size": [
+        167,
+        167
+      ],
+      "sha256": "a98f2f731bb91df7258c8ed9575dcc72d5d8b077a98682bd08c2c0a9339f294e"
+    },
+    {
+      "file": "proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "6dd098d69fc8c1cc88d13ac51e14b791499131d20a4a3b46de8d31971ab1f5ec"
+    },
+    {
+      "file": "content/store/ko-KR/service-launch-v2/google/app-icon-512.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "53338725f8bd8972609f0e6d46d7dca0c0fae01c050f5bdb63e3b2a531b276f9"
+    },
+    {
+      "file": "content/store/ko-KR/service-launch-v2/apple/app-icon-1024.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "6dd098d69fc8c1cc88d13ac51e14b791499131d20a4a3b46de8d31971ab1f5ec"
+    },
+    {
+      "file": "content/store/ko-KR/service-launch-v2/app-icon-512.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "53338725f8bd8972609f0e6d46d7dca0c0fae01c050f5bdb63e3b2a531b276f9"
+    },
+    {
+      "file": "content/store/ko-KR/apple-onestore-v1/apple/app-icon-1024.png",
+      "size": [
+        1024,
+        1024
+      ],
+      "sha256": "6dd098d69fc8c1cc88d13ac51e14b791499131d20a4a3b46de8d31971ab1f5ec"
+    },
+    {
+      "file": "content/store/ko-KR/apple-onestore-v1/onestore/app-icon-512.png",
+      "size": [
+        512,
+        512
+      ],
+      "sha256": "dcd2e3add21546aa945f75e27e93b1aa7a842eacce7ec76a69397a66b8092432"
+    },
+    {
+      "file": "proj.win32/res/game.ico",
+      "sha256": "b78ca62fa1cd4bea191e9c9a063c959a72ed2c1f011cf290c670ccfc688df4c6"
+    },
+    {
+      "file": "proj.ios_mac/mac/Icon.icns",
+      "sha256": "958c7ec1ae363143d81e277585d9fdac8a43985b1369e81b80b0f39e85120c21"
+    }
+  ]
+}

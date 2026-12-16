@@ -1,0 +1,35 @@
+{
+  "assets": [
+    {
+      "file": "Galmuri11.ttf",
+      "url": "https://raw.githubusercontent.com/quiple/galmuri/main/dist/Galmuri11.ttf",
+      "sha256": "e24256f42e43713d2ea086a1e1669d78b968f5b3cc547e5c157f0606ffa5def1"
+    },
+    {
+      "file": "Galmuri9.ttf",
+      "url": "https://raw.githubusercontent.com/quiple/galmuri/main/dist/Galmuri9.ttf",
+      "sha256": "e84e821b18be15b9e3a907ceb83cfba25fabf51c80b7edf0d2921cf8f8e1a11d"
+    },
+    {
+      "file": "Galmuri14.ttf",
+      "url": "https://raw.githubusercontent.com/quiple/galmuri/main/dist/Galmuri14.ttf",
+      "sha256": "6fe6c3fe4369e3837ac348431e8670733d67aa4bd550982baa72cc93c81a1c68"
+    },
+    {
+      "file": "Galmuri-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/quiple/galmuri/main/dist/LICENSE.txt",
+      "sha256": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+    },
+    {
+      "file": "NotoSansKR.ttf",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf",
+      "sha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252"
+    },
+    {
+      "file": "NotoSansKR-OFL.txt",
+      "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanskr/OFL.txt",
+      "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
+    }
+  ],
+  "scope": "Real font files, PIL FreeType comparison. Not physical-device/game-engine capture; not a selection or in-game font replacement."
+}

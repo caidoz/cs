@@ -210,9 +210,10 @@ static bool normalEncounter(){
   }
  }
  // QA must budget actual remaining actions rather than spin until a one-hit kill.
- const bool finishWithinBudget=hit>0&&run.enemyHp>0&&1+(run.enemyHp-1)/hit<=run.battleEnergy;
+ const long long enemyPool=run.monsterHealth();
+ const bool finishWithinBudget=hit>0&&enemyPool>0&&1+(enemyPool-1)/hit<=run.battleEnergy;
  const bool growthPolicy=getenv("CS_QA_PLAY_POLICY")&&std::string(getenv("CS_QA_PLAY_POLICY"))=="growth";
- const bool grow=marathon?(run.board.empty()||(spins<2&&run.battleEnergy>2&&hit<(run.enemyHp+run.battleEnergy-2)/std::max(1,run.battleEnergy-1))):(!finishWithinBudget||(growthPolicy&&spins==0&&hit<run.enemyHp))&&spins<2&&run.battleEnergy>2;
+ const bool grow=marathon?(run.board.empty()||(spins<2&&run.battleEnergy>2&&hit<(enemyPool+run.battleEnergy-2)/std::max(1,run.battleEnergy-1))):(!finishWithinBudget||(growthPolicy&&spins==0&&hit<enemyPool))&&spins<2&&run.battleEnergy>2;
  if(run.canSpin()&&run.battleEnergy>1&&(run.board.empty()||grow)){tapBox(l.spin);++spins;}
  else if(!run.board.empty()){tapBox(l.attack);++attacks;}
  else{tapBox(l.cannon);++shells;}

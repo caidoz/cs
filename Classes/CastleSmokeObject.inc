@@ -20,6 +20,6 @@ void emit(float x,float y,float scale,int seed,bool damage=false,float strength=
   puff(x+wind,y+rise,radius,damage?0x4F5059:0x9C9095,alpha);
   puff(x+wind-radius*.22f,y+rise+radius*.28f,radius*.70f,damage?0x85828A:0xD0BCC1,alpha*.78f);
  }
- node->visit(cocos2d::Director::getInstance()->getRenderer(),cocos2d::Mat4::IDENTITY,0);
+ AdaptiveUi::visit(node);
 }
 }

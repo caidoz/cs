@@ -1,4 +1,4 @@
-﻿// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
+// Native UI primitives keep all text, hit boxes and equipment live at any ratio.
 void portraitShortAmount(char* out,size_t size,long long value){
  if(value<1000){std::snprintf(out,size,"%lld",value);return;}
  static const char units[4]={'K','M','B','T'};double n=value/1000.;int unit=0;
@@ -26,11 +26,12 @@ void portraitStat(const Box& b,int kind,long long value,long long maximum,bool e
  const float flash=pulse.flash(ticks),pop=pulse.pop(ticks);
  const int tone=pulse.delta<0?0xFF5A48:0x6CFFA6;
  Box d=b;d.x+=(int)(pulse.shake(ticks)*7*s);d.y+=(int)(pulse.hop(ticks)*6*s);
+ {float x=d.x,y=d.y-d.h;AdaptiveUi::point(x,y);bossGaugeLowest=std::min(bossGaugeLowest,y);++bossGaugeCount;}
  portraitSkin(enemy?3:4,d);
  if(flash>0){const int alpha=m_lgrpAlpha,edge=std::max(2,(int)(3*s));
   SetAlpha((int)(11*flash));mergeRect(d.x+edge,d.y-edge,d.w-2*edge,d.h-2*edge,tone);
   SetAlpha((int)(32*flash));MemRectFrameThick(d.x,d.y,d.w,d.h,tone,edge);SetAlpha(alpha);}
- const int size=(int)((compact?24:39)*s),y=d.y-(int)(6*s);
+ const int size=(int)((AdaptiveUi::enabled()?(compact?32:48):(compact?24:39))*s),y=d.y-(int)(6*s);
  const int grow=(int)(size*(pop-1.f));
  //공성전의 상대 칸은 아군 칸을 거울로 뒤집은 모양이다. 아이콘이 바깥쪽(오른쪽)에 선다.
  const bool mirrored=siegeActive&&enemy;
@@ -43,7 +44,7 @@ void portraitStat(const Box& b,int kind,long long value,long long maximum,bool e
  amount(a,sizeof(a),counting);amount(z,sizeof(z),maximum);
  if(pool)std::snprintf(number,sizeof(number),"%s/%s",a,z);else std::snprintf(number,sizeof(number),"%s",a);
  if(compact&&StringWidth(number,UiMinimumTextZoom())>b.w-inset-14*s)std::snprintf(number,sizeof(number),"%s",a);
- const float zoom=std::max(.28f,std::min(compact?.48f:.66f,(b.w-inset-16*s)/std::max(1.f,StringWidth(number,s))));
+ const float zoom=std::max(.28f,std::min(compact?.48f:(AdaptiveUi::enabled()?.80f:.66f),(b.w-inset-16*s)/std::max(1.f,StringWidth(number,s))));
  const int base=enemy?0xFFE4D4:0xF1EFE3;
  label(number,d.x+(mirrored?0:inset)+(d.w-inset)/2,y+(int)((pop-1.f)*16*s),zoom*pop,blend(base,tone,std::min(1.f,flash*1.5f)));
  const int gap=std::max(1,(int)(2*s)),width=d.w-(int)(16*s),height=std::max(3,(int)(6*s));
@@ -100,6 +101,11 @@ void drawPortraitEnemyHealth(const Layout& l){
  if(siegeActive){
   const auto& foe=Siege::swapped?run:Siege::foe;const auto& power=Siege::swapped?stats:Siege::foeStats;
   portraitStatTrio(right,foe.preview(power),Siege::swapped?Siege::guardOf(run,stats):run.enemyGuard,Siege::heroHp(false),Siege::foeHeroMax,true);
+ }else if(!fieldBattleView()&&run.castleHealthMax>0){
+  // Castle health is visible from entry, beside enemy health instead of above actors.
+  const int gap=std::max(2,(int)(4*s)),castleWidth=(right.w-gap)/3;
+  portraitStat({right.x,right.y,castleWidth,right.h},3,run.castleHealth,run.castleHealthMax,false);
+  portraitStat({right.x+castleWidth+gap,right.y,right.w-castleWidth-gap,right.h},2,std::max(0LL,run.monsterHealth()),run.monsterMaxHealth(),true);
  }else portraitStat(right,2,std::max(0LL,run.monsterHealth()),run.monsterMaxHealth(),true);
 }
 void drawPortraitEnergy(const Layout& l){
@@ -121,10 +127,10 @@ void drawPortraitLobby(const Layout& l){
  const int stage=std::max(0,std::min(18,run.stage));
  char line[96];
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-160*s*(1.f-TitleLobbyEase(.64f,1.1f)):0);
- const Box castleTag={DX/2-(int)(150*s),p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
- label(PortraitCastleArt::Names[stage],DX/2,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
+ const int nameCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box castleTag={nameCenter-(int)(150*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyActionTop()+(int)(100*AdaptiveUi::lobbyUiScale()):p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
+ label(PortraitCastleArt::Names[stage],nameCenter,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
- const Box destination={(int)(112*s),DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
+ const int regionCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box destination={regionCenter-(int)(224*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRegionTop():DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
  std::snprintf(line,sizeof(line),u8"모험 지역 · %s · %02d / 15",RaidRegionScenery::name(stage),std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
  DrawUiOutlinedText(line,destination.x,destination.y,destination.w,destination.h,18,0xEFE5BF);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
@@ -147,6 +153,7 @@ void drawPortraitLobby(const Layout& l){
 }
 
 void drawPortraitTopbar(){
+ AdaptiveUi::HeaderScope adaptiveHeader;
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
  portraitSkin(4,{(int)(12*s),top,(int)(496*s),h});
  DrawUserProfile(SocialAuth::profilePicture,robin.nickname,(int)(20*s),top-(int)(6*s),(int)(44*s),(int)(70*s),top,(int)(104*s),(int)(30*s),UiTextSizeZoom(PixelTextStyle::Small));
@@ -154,8 +161,8 @@ void drawPortraitTopbar(){
  DrawUiOutlinedText(n,(int)(70*s),top-(int)(30*s),(int)(104*s),(int)(24*s),22);
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
  settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
- DrawUiActionButton((int)(572*s),top,(int)(56*s),h,settings);
- Mailbox::drawHeader((int)(520*s),top-(int)(8*s),(int)(40*s));
+ DrawUiActionButton((int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(0):572)*s),top,(int)(56*s),h,settings);
+ Mailbox::drawHeader((int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(1):520)*s),top-(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolDrop(1):8)*s),(int)((AdaptiveUi::enabled()?56:40)*s));
  const int glyphs[3]={6,7,3},left[3]={184,344,448},width[3]={112,58,60};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
  for(int i=0;i<3;++i){
@@ -164,7 +171,17 @@ void drawPortraitTopbar(){
   DrawUiOutlinedIcon(art,b.x,b.y,b.w);
   if(i==2)std::snprintf(n,sizeof(n),"%lld/%d",values[i],GetInitHeart());
   else std::snprintf(n,sizeof(n),"%s",UiAction::Sizing::amount(values[i]).c_str());
-  DrawUiOutlinedText(n,(int)(left[i]*s),top,(int)(width[i]*s),h,24);
+  const bool recovering=i==2&&robin.heart<GetInitHeart();
+  DrawUiOutlinedText(n,(int)(left[i]*s),top,(int)(width[i]*s),recovering?(int)(34*s):h,24);
+  if(recovering){
+   const long long missing=GetInitHeart()-robin.heart;
+   const int amount=std::max(1,GetHeartAmount()),interval=std::max(1,CastleEnergyRecoverySeconds());
+   const long long now=MC_knlCurrentTimeStamp();
+   const long long elapsed=robin.heartTimeStamp>0&&robin.heartTimeStamp<=now?now-robin.heartTimeStamp:0;
+   const long long remaining=std::max(0LL,((missing+amount-1)/amount)*interval-elapsed);
+   std::snprintf(n,sizeof(n),u8"완충 %02lld:%02lld:%02lld",remaining/3600,(remaining/60)%60,remaining%60);
+   DrawUiOutlinedText(n,(int)(406*s),top-(int)(34*s),(int)(102*s),(int)(20*s),14,0xB7CFDE);
+  }
  }
  const int xs[4]={12,144,302,406},ws[4]={128,156,100,102};
  const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};

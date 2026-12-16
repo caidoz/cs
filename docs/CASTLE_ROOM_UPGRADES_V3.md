@@ -1,3 +1,5 @@
+> Superseded 2026-12-15: regeneration stays fixed; effect 11 now adds flat capacity, capped at +60. See [current specification](energy-capacity-20261215.md).
+
 # 성별 기능성 방과 5단계 업그레이드
 
 현재 렌더링과 리소스 등록은 [실내 통합 V4](CASTLE_ROOM_INTEGRATED_V4.md)를 따른다. 아래 V3 타일 합성 설명은 이전 방식이다.

@@ -53,7 +53,9 @@ int focus(int rects[2][4]){
     }
     if(pendingPass)return 0;
     switch(step()){
-    case Spin:put(rects[0],l.spin);put(rects[1],energyBox(l));return 2;
+    // Focus only the action to press. The wide energy bar creates a circular
+    // spotlight that also exposes the reel above it; energy has its own step.
+    case Spin:put(rects[0],l.spin);return 1;
     case Counter:if(lastAllyPlate.w<=0)return 0;put(rects[0],lastAllyPlate);return 1;
     case Merge:{
         int a=-1,b=-1;if(picked>=0)return 0;
@@ -79,12 +81,12 @@ const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다
 const Words StepWords[Done]={
     {"",""},{"",""},
     {u8"룰렛",u8"룰렛으로 동료들을 무장하십시오.\n한 번에 번개 1칸이 듭니다."},
-    {u8"반격",u8"행동하시면 적이 반격합니다.\n방어막 다음에 체력이 닳습니다."},
+    {u8"반격",u8"행동하면 몬스터가 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
-    {u8"공격",u8"경비병을 공격해 주십시오.\n판의 블록이 모두 출격합니다."},
-    {u8"번개 충전",u8"적을 처치하면 번개가 찹니다.\n이번엔 대포로 공격해 보십시오."},
+    {u8"공격",u8"몬스터를 공격해 주십시오.\n판의 블록이 모두 출격합니다."},
+    {u8"번개 충전",u8"몬스터를 처치하면 번개가 찹니다.\n이번엔 대포로 공격해 보십시오."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
-    {u8"첫 고비를 넘겼어요",u8"적을 물리쳤습니다.\n필요한 물자가 든 상자를 여세요."},
+    {u8"첫 고비를 넘겼어요",u8"몬스터를 물리쳤습니다.\n필요한 물자가 든 상자를 여세요."},
 };
 bool caption(const char** title,const char** text){
     if(!live())return false;
@@ -291,6 +293,8 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         }
         tapBox(box(0));break;
     case Spin:
+        check(n==1&&box(0).x==l.spin.x&&box(0).y==l.spin.y&&box(0).w==l.spin.w&&box(0).h==l.spin.h,
+              "PASS spin lesson focuses only the action button","FAIL spin focus includes unrelated targets");
         check(captionsFit(),"PASS captions stay within two short lines","FAIL caption length");
         {char line[200];std::snprintf(line,sizeof(line),"INFO first monster hp=%lld real=%lld preview=%lld cannon=%lld",run.enemyHp,waveHp(run.stage,run.wave),run.preview(stats),cannonShell());trace(line);}
         //시작 블록이 앉으며 히어로 차림·공격력이 바뀌므로 여기서는 "낮춰 두었다" 만 본다. 한 번에 죽는지는 공격 단계가 본다.
@@ -313,9 +317,12 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         dragBox(box(0),box(1));
         if(!check(run.mergeSeq==before+1,"PASS dragging one block onto its twin merges them","FAIL drag merge"))return true;
         break;}
-    case Attack:
+    case Attack:{
+        // The tactical preview is capped by current target HP. Capture the
+        // pre-input tutorial cap instead of quoting it again after lowering HP.
+        const long long healthCap=firstHealth();
         tapBox(box(0));
-        check(run.attacking&&step()==Attack&&run.enemyHp<=firstHealth(),"PASS attack waits for actual kill before advancing","FAIL attack advanced before kill");break;
+        check(run.attacking&&step()==Attack&&run.enemyHp<=healthCap,"PASS attack waits for actual kill before advancing","FAIL attack advanced before kill");break;}
     case Energy:
         if(!CastleTutorialReadable())return false;
         check(run.wave==reviewBaseWave+1&&run.battleEnergy==Run::BattleEnergyMax,"PASS one attack kills and refills the lightning","FAIL first kill");

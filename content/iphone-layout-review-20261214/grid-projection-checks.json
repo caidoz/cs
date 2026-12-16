@@ -1,0 +1,75 @@
+{
+  "scope": "Isolated Windows native Core pointer callbacks, not physical-device certification.",
+  "canonicalBoard": "4 rows x owned 4-8 columns; saves and combat formation unchanged",
+  "displayBoard": "4 columns x 4-8 rows; front logical column appears at top; artwork remains upright",
+  "nativeChecks": 40,
+  "modelCases": 1468,
+  "profiles": [
+    {
+      "profile": "fold6-open",
+      "checks": [
+        "PASS Core drag preserves canonical cell capacity=16",
+        "PASS Core drop merges the visible target capacity=16",
+        "PASS Core drag preserves canonical cell capacity=20",
+        "PASS Core drop merges the visible target capacity=20",
+        "PASS Core drag preserves canonical cell capacity=24",
+        "PASS Core drop merges the visible target capacity=24",
+        "PASS Core drag preserves canonical cell capacity=28",
+        "PASS Core drop merges the visible target capacity=28",
+        "PASS Core drag preserves canonical cell capacity=32",
+        "PASS Core drop merges the visible target capacity=32"
+      ],
+      "evidence": "fold6-open/grid-input.log"
+    },
+    {
+      "profile": "fold6-landscape",
+      "checks": [
+        "PASS Core drag preserves canonical cell capacity=16",
+        "PASS Core drop merges the visible target capacity=16",
+        "PASS Core drag preserves canonical cell capacity=20",
+        "PASS Core drop merges the visible target capacity=20",
+        "PASS Core drag preserves canonical cell capacity=24",
+        "PASS Core drop merges the visible target capacity=24",
+        "PASS Core drag preserves canonical cell capacity=28",
+        "PASS Core drop merges the visible target capacity=28",
+        "PASS Core drag preserves canonical cell capacity=32",
+        "PASS Core drop merges the visible target capacity=32"
+      ],
+      "evidence": "fold6-landscape/grid-input.log"
+    },
+    {
+      "profile": "fold7-open",
+      "checks": [
+        "PASS Core drag preserves canonical cell capacity=16",
+        "PASS Core drop merges the visible target capacity=16",
+        "PASS Core drag preserves canonical cell capacity=20",
+        "PASS Core drop merges the visible target capacity=20",
+        "PASS Core drag preserves canonical cell capacity=24",
+        "PASS Core drop merges the visible target capacity=24",
+        "PASS Core drag preserves canonical cell capacity=28",
+        "PASS Core drop merges the visible target capacity=28",
+        "PASS Core drag preserves canonical cell capacity=32",
+        "PASS Core drop merges the visible target capacity=32"
+      ],
+      "evidence": "fold7-open/grid-input.log"
+    },
+    {
+      "profile": "fold7-landscape",
+      "checks": [
+        "PASS Core drag preserves canonical cell capacity=16",
+        "PASS Core drop merges the visible target capacity=16",
+        "PASS Core drag preserves canonical cell capacity=20",
+        "PASS Core drop merges the visible target capacity=20",
+        "PASS Core drag preserves canonical cell capacity=24",
+        "PASS Core drop merges the visible target capacity=24",
+        "PASS Core drag preserves canonical cell capacity=28",
+        "PASS Core drop merges the visible target capacity=28",
+        "PASS Core drag preserves canonical cell capacity=32",
+        "PASS Core drop merges the visible target capacity=32"
+      ],
+      "evidence": "fold7-landscape/grid-input.log"
+    }
+  ],
+  "pvpPresentationEvidence": "output/split-grid-pvp-1797222089734032700/checks.log",
+  "pvpScope": "Native 16/32-cell mixed-capacity panel fixture: entry gates, timer resumption and unchanged Run encodings; controlled thinking delay, not full-match balance QA."
+}

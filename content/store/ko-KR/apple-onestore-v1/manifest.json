@@ -419,5 +419,6 @@
       "provenance": "Native Windows diagnostic capture; replace with platform capture before submission",
       "sha256": "bf9b905028407dc622f96c74e750266d0e04a1d7f14d956e17895cc69d58dfd6"
     }
-  ]
+  ],
+  "icon_source": "content/store/ko-KR/service-launch-v2/castle-icon-gray-pixel-sd-v29-source.png"
 }

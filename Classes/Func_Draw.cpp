@@ -1,7 +1,9 @@
 ﻿#include "Core.h"
+#include "AdaptiveLayout.h"
 #include <chrono>
 #include "GameBgm.h"
 #include "SocialAuth.h"
+#include "SupportCode.h"
 #include "TitleLobbyMotion.h"
 #include "Data.h"
 #include "Data/CmfData.h"
@@ -449,14 +451,18 @@ void VersionDraw(void)
 {
 	//타이틀에서 문의/세이브 확인에 필요한 버전, 계정, 데이터 리비전을
 	//한 번에 확인한다. 화면 최상단 안전 여백 바로 아래에 고정한다.
+	//문의 코드(CS-XXXX-XXXX)는 로그인된 뒤 늘 보인다. 고객센터가 이 코드로
+	//계정을 찾는다(Classes/SupportCode.h, server/go/supportcode.go).
 	if (drawHandle != MD_TITLE)
 		return;
 
 	const int x = 5 * _2X;
 	const int y = DY - 5 * _2X;
 	const bool details=getenv("CS_DEBUG_CONTROLS")!=NULL;
-	const int w = details?154*_2X:128;
-	const int h = details?43*_2X:28;
+	const std::string code = SupportCode::Encode(gNetUserId);
+	const bool showCode = !code.empty();
+	const int w = details?154*_2X:(showCode?96*_2X:128);
+	const int h = details?(43+(showCode?13:0))*_2X:(showCode?27*_2X:28);
 	char account[64];
 	char revision[64];
 	sprintf(account, "User ID  %lld", gNetUserId);
@@ -467,24 +473,33 @@ void VersionDraw(void)
 	SetAlpha(32);
 	SetFontColor(COLOR_WHITE);
 	DrawText(TEXT_VERSION, x + 7 * _2X, y - 5 * _2X, 0.72f);
+	int line = 18;
+	if (showCode) {
+		DrawTextStrSystem(code.c_str(), x + 7 * _2X, y - line * _2X,
+			0.58f, LEFT, true);
+		line += 13;
+	}
 	if(!details)return;
-	DrawTextStrSystem(account, x + 7 * _2X, y - 18 * _2X,
+	DrawTextStrSystem(account, x + 7 * _2X, y - line * _2X,
 		0.58f, LEFT, true);
-	DrawTextStrSystem(revision, x + 7 * _2X, y - 31 * _2X,
+	DrawTextStrSystem(revision, x + 7 * _2X, y - (line + 13) * _2X,
 		0.58f, LEFT, true);
 }
 
 void LogoDraw(void)
 {
+	AdaptiveUi::Bypass splash;
+	const int splashWidth=AdaptiveUi::enabled()?(int)AdaptiveUi::state().layout.width:DX;
+	UnSectionClip(true);
 	//DrawGrid(0 - (frame % DY), DY + (frame % DY), DY * 2, DY * 2, TSIZE * _2X, TSIZE * _2X, 0 * 2, 0 * 2 + 1, gScreenBuffer);
 
 	int i;
 	std::string fileName;
 
-	MemRect(0, DY, DX, DY, COLOR_WHITE);
+	MemRect(0, DY, splashWidth, DY, COLOR_WHITE);
 
-	DrawArray(IMG_LOGO, DX / 2 - imgArray[IMG_LOGO * 4 + 2] / 2, DY / 2 + imgArray[IMG_LOGO * 4 + 3] / 2, 1.0f);
-	DrawAlphaFrame(DX / 2 - GetAlphaWidth(ALPHA_BIGPIXEL, FONT_SMALL, 1.0f) / 2, DY / 2 - imgArray[IMG_LOGO * 4 + 3] / 2 - 8, ALPHA_BIGPIXEL, frame, FONT_SMALL, false, 1.0f);
+	DrawArray(IMG_LOGO, splashWidth / 2 - imgArray[IMG_LOGO * 4 + 2] / 2, DY / 2 + imgArray[IMG_LOGO * 4 + 3] / 2, 1.0f);
+	DrawAlphaFrame(splashWidth / 2 - GetAlphaWidth(ALPHA_BIGPIXEL, FONT_SMALL, 1.0f) / 2, DY / 2 - imgArray[IMG_LOGO * 4 + 3] / 2 - 8, ALPHA_BIGPIXEL, frame, FONT_SMALL, false, 1.0f);
 
 	switch (frame) {
 	case 1:
@@ -1310,6 +1325,7 @@ namespace
 
 	void DrawTitleTermsGate(void)
 	{
+        AdaptiveUi::TitleScope titleLayout;
 		const float s = DX / 640.f;
 		int x, y, panelW, panelH;
 		UiDialogRect(&x, &y, &panelW, &panelH);
@@ -1317,7 +1333,8 @@ namespace
 		const int pad = (int)(24 * s), rowX = x + pad, contentW = panelW - 2 * pad;
 		ResetRectPoint();
 		SetAlpha(22);
-		MemRect(0, DY, DX, DY, COLOR_BLACK);
+		if(AdaptiveUi::enabled()&&AdaptiveUi::wideLobby()){AdaptiveUi::Bypass backdrop;MemRect(0,DY,(int)AdaptiveUi::state().layout.width,DY,COLOR_BLACK);}
+        else MemRect(0, DY, DX, DY, COLOR_BLACK);
 		SetAlpha(32);
 		DrawUiPanel(x, y, panelW, panelH, 0x111821, 0xA7AFB8);
 		DrawUiTextBox("게임 이용 동의", rowX, y - (int)(20 * s), contentW, (int)(40 * s),
@@ -1354,12 +1371,14 @@ namespace
 
 	void DrawTitleBootLoading(void)
 	{
+        AdaptiveUi::TitleScope titleLayout;
 		//약관 CDN 확인, 로그인, DB 세이브 수신 중에는 타이틀의 시작 버튼을
 		//누를 수 없다. 로고에서 끝낸 리소스 로딩과 서버 초기화를 구분해서
 		//보여준다.
 		ResetRectPoint();
 		SetAlpha(18);
-		MemRect(0, DY, DX, DY, COLOR_BLACK);
+		if(AdaptiveUi::enabled()&&AdaptiveUi::wideLobby()){AdaptiveUi::Bypass backdrop;MemRect(0,DY,(int)AdaptiveUi::state().layout.width,DY,COLOR_BLACK);}
+        else MemRect(0, DY, DX, DY, COLOR_BLACK);
 		SetAlpha(32);
 		SetFontColor(COLOR_WHITE);
 		CenterTextStr("서버 데이터 확인 중...", xOffset + DX / 2,
@@ -1458,6 +1477,7 @@ void TitleTermsCommand(int command)
 }
 
 static void DrawCastleSurvivorTitleLogo(bool animated){
+ AdaptiveUi::TitleScope adaptiveTitle;
  const float savedX=uiSceneMotionX;if(drawHandle==MD_TITLE&&titleLobbyClock<0)uiSceneMotionX=DX*(1.f-TitleEntranceEase(.45f,1.75f));
 		// A separate logo stays legible on both squat and tall devices.
 		if(!sprite[HYBRID_TITLE_LOGO_IMG])LoadImg(HYBRID_TITLE_LOGO_IMG);
@@ -1502,6 +1522,10 @@ static void DrawCastleSurvivorTitleArt(void)
 }
 
 #include "TitleLoginFlow.inc"
+void TitlePhoneViewportDraw(){
+ TitleLogin::requested=TitleLogin::resetPending=false;
+ DrawCastleSurvivorTitleArt();TitleLogin::Draw();
+}
 void DrawTitleCampOverlay(){
  const int previous=drawHandle;drawHandle=MD_TITLE;DrawCastleSurvivorTitleLogo(true);VersionDraw();TitleLogin::Draw();drawHandle=previous;
 }
@@ -12915,6 +12939,9 @@ void DrawPopUp(int idx)
 
 	if (p->popUpFrame == 8)
 		p->popUpFrame = 0;
+	// The adaptive canvas opens around the window centre; do not also apply
+	// the legacy top-anchored per-menu zoom.
+	if(AdaptiveUi::state().popupOpen)p->zoom=1.f;
 
 	switch (p->type) {
 	case POPUPTYPE_BOXINFO:

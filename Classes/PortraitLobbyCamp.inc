@@ -29,19 +29,26 @@ bool campShowHeroParty(){return !titleCampOnly&&!RailStoryOpeningCast()&&!RailSt
 int campHeroPartyCount(){int count=0;for(int h=0;h<3;++h)if(IsGetHero(h))++count;return count;}
 float lobbyRecallGround=0,lobbyRecallCamera=0,lobbyRecallReveal=1;
 // Walk across the foreground of the hull instead of squeezing beside it.
+float campViewportWidth(){return AdaptiveUi::wideLobby()?AdaptiveUi::state().layout.width:(float)DX;}
 float campPatrolLeft(const Layout& l){const Box hull=portraitCastleBox(l);return std::max(48*l.scale,hull.x+hull.w*.18f);}
-float campPatrolRight(const Layout& l){const Box hull=portraitCastleBox(l);return std::min(DX-48*l.scale,std::max(campPatrolLeft(l)+120*l.scale,hull.x+hull.w*.90f));}
+float campPatrolRight(const Layout& l){const Box hull=portraitCastleBox(l);return std::min(campViewportWidth()-48*l.scale,std::max(campPatrolLeft(l)+120*l.scale,hull.x+hull.w*.90f));}
 float campPatrolAmplitude(const Layout& l){return std::min(32*l.scale,(campPatrolRight(l)-campPatrolLeft(l))*.10f);}
-float campFirePosition(const Layout& l){const Box hull=portraitCastleBox(l);return std::min(DX-76*l.scale,std::max(400*l.scale,hull.x+hull.w+76*l.scale));}
+float campFirePosition(const Layout& l){const Box hull=portraitCastleBox(l),gun=castleCannonBox(l);
+ const float edge=AdaptiveUi::wideLobby()?std::max(hull.x+hull.w,gun.x+gun.w):(float)(hull.x+hull.w);
+ return std::min(campViewportWidth()-76*l.scale,std::max(400*l.scale,edge+76*l.scale));}
 float campOutsidePositionAt(const Layout& l,int actor,float age){
  const float left=campPatrolLeft(l),right=campPatrolRight(l),s=l.scale;
+ if(AdaptiveUi::wideLobby()&&campShowHeroParty()&&campHeroPartyCount()>1){
+  const float offset=actor==0?-90.f:46.f+54.f*(actor-1);
+  return std::min(campViewportWidth()-34*s,campFirePosition(l)+offset*s)+6*s*BaseCamp::wander(age*.45f,actor);
+ }
  if(campShowHeroParty()&&campHeroPartyCount()>1){
   if(actor==0)return 104*s+6*s*BaseCamp::wander(age*.45f,0);
   return (400+68*(std::max(1,std::min(3,actor))-1))*s+6*s*BaseCamp::wander(age*.45f,actor);
  }
  const float fraction=actor==0?.10f:actor==1?.36f:actor==2?.63f:.88f;
  static const float offsets[4]={-88,-43,43,88};
- const float gathered=std::min(DX-34*s,campFirePosition(l)+offsets[std::max(0,std::min(3,actor))]*s);
+ const float gathered=std::min(campViewportWidth()-34*s,campFirePosition(l)+offsets[std::max(0,std::min(3,actor))]*s);
  const float begin=2.6f+actor*.75f,spread=BaseCamp::ease(age,begin,begin+6.f+actor*.45f);
  const float rest=2*s*BaseCamp::wander(age*.6f,actor);
  const float patrol=std::max(left,std::min(right,left+(right-left)*fraction+campPatrolAmplitude(l)*BaseCamp::wander(age*.65f,actor)));
@@ -236,7 +243,7 @@ void drawPortraitLobbyCamp(const Layout& l){
  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
  auto restore=[&](){clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;};
  if(titleCampOnly){
-  const float center=std::max(390*s,std::min(DX-155*s,hull.x+hull.w+130*s));
+  const float center=std::max(390*s,std::min(campViewportWidth()-155*s,hull.x+hull.w+130*s));
   campfire.draw(center,foot-10*s,s);
   campHeroSprite(center-90*s,foot,88*s,false,RIGHT);
   campFireDrawn=true;restore();return;
@@ -246,7 +253,7 @@ void drawPortraitLobbyCamp(const Layout& l){
  // Reuse the shipped chest icon as stowed cargo after the first earnings.
  // Cargo is scenery only: it has no touch region or reward transaction.
  if(!departing&&!RailStoryOpeningCast()&&robin.gold>0){
-  const float cargoX=std::min(DX-94*s,fireX+104*s);
+  const float cargoX=std::min(campViewportWidth()-94*s,fireX+104*s);
   const int stacks=robin.gold>=10000?3:robin.gold>=1000?2:1;
   for(int i=0;i<stacks;++i){const int column=i%2,row=i/2;
    portraitGlyph(11,{(int)(cargoX+column*27*s),(int)(foot+(28+row*22)*s),(int)(32*s),(int)(32*s)});

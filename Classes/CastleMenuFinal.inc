@@ -1,4 +1,4 @@
-#include "Data/CastleRoomAtlas.h"
+﻿#include "Data/CastleRoomAtlas.h"
 // Single scrolling body. Part indices retain the existing save/model ordering.
 #include <chrono>
 #include "Data/CastleRoomUpgrades.h"
@@ -24,7 +24,7 @@ static void GoldPair(long long needed,long long owned,int left,int top,int width
 static int HeaderTop(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int BodyTop(){return HeaderTop()-54;}
 static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
-static int PreviewHeight(){return 320;}
+static int PreviewHeight(){return AdaptiveUi::splitControls()?128:320;}
 static int InteriorGalleryOffset(){return PreviewHeight()+12+60+34+154;}
 static int InteriorGalleryHeight(){return CastleRoomGrowth::Count(castleBrowse)*154;}
 static int ContentHeight(){return castleBrowse>robin.castle?PreviewHeight()+16:InteriorGalleryOffset()+InteriorGalleryHeight()+16;}

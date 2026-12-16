@@ -175,7 +175,7 @@ void defenseDrawEnemies(const Layout& l){
   if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[e.npc*5];
   const auto* bounds=cmfMotionImgSize[cmf]+motion*4;const float z=std::min(1.15f*s,115*s/std::max(1,(int)bounds[3]));
   const int x=(int)(e.x*DX+(bounds[0]+bounds[2]*.5f)*z+(e.hit>0?std::sin(e.hit*25)*3*s:0));
-  const int y=l.ground+12*s;
+  const int y=l.ground+20*s;
   if(e.hit>0)SetColor(0xFFE1BC);
   DrawCmfDetailShadow(cmf,motion,x,y,LEFT,z);SetColor(0);
   const int top=std::min(DY-180*s,y+std::max(35.f,bounds[3]*z)+12*s);

@@ -1,0 +1,18 @@
+{
+  "id": "fold6-open",
+  "name": "Z Fold6 펼침·세로",
+  "width": 1856,
+  "height": 2160,
+  "nativeWidth": 884,
+  "nativeHeight": 1029,
+  "source": "https://samsungmobilepress.com/media-assets/galaxy-z-fold6?tab=specs",
+  "raw": "output\\foldable-viewport-capture\\fold6-open-1797218153253483300",
+  "group": "Fold",
+  "largeWindow": true,
+  "exeSha256": "7083ef4bf2d7c2c7ff22968e12c24d564976ebc0e12a43f7fbc95f62360c9be7",
+  "battleFixture": "Isolated local maximum castle stage 18; 32-cell layout fixture, not naturally acquired or paid entitlement proof; 4x4 comparison uses identical cell size.",
+  "battleRaw": "output\\foldable-viewport-capture\\fold6-open-1797221682074731900",
+  "battleExeSha256": "d77f4b2bb4e4f859b30093c47f24746d437f914071d03a3ce22490cadfa03d20",
+  "battleControls": "left",
+  "battlePresentation": "continuous background; centred 4-column by 4-to-8-row display projection; canonical formation unchanged"
+}

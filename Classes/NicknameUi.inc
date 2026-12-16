@@ -93,7 +93,7 @@ static void draw(){
    cocos2d::Director::getInstance()->getRunningScene()->addChild(editor,10000);
   }
  }
- if(editor)editor->setPosition(cocos2d::Vec2(DX/2,inputTop-40*s));
+ if(editor)editor->setPosition(cocos2d::Vec2(DX/2+AdaptiveUi::state().layout.controlsX,inputTop-40*s));
  if(editor){editor->setEnabled(!Nickname::busy);if(!checked.empty()&&checked!=editor->getText()){checked.clear();error.clear();}}
  if(!error.empty())label(error.c_str(),inputTop-164*s,72,PixelTextStyle::Small);
  for(int i=0;i<3;++i){int* b=buttons[i];b[0]=r.x+32*s+(i==1?(r.w-72*s)/2+8*s:0);b[1]=i==2?r.top-r.h+84*s:inputTop-96*s;b[2]=i==2?r.w-64*s:(r.w-72*s)/2;b[3]=i<2?52*s:48*s;

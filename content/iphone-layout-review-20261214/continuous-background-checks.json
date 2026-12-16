@@ -1,0 +1,141 @@
+{
+  "scope": "Desktop native screenshots: unobstructed sky samples across the world/control division. Rail continuity additionally visually inspected. Not device certification.",
+  "checks": [
+    {
+      "profile": "Z Fold6 펼침·세로",
+      "status": "passed",
+      "samples": [
+        {
+          "row": 185,
+          "left": [
+            9,
+            18,
+            33
+          ],
+          "right": [
+            9,
+            18,
+            33
+          ],
+          "maxChannelDelta": 0
+        },
+        {
+          "row": 247,
+          "left": [
+            10,
+            20,
+            36
+          ],
+          "right": [
+            10,
+            20,
+            36
+          ],
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "profile": "Z Fold6 펼침·가로",
+      "status": "passed",
+      "samples": [
+        {
+          "row": 158,
+          "left": [
+            9,
+            18,
+            33
+          ],
+          "right": [
+            9,
+            18,
+            33
+          ],
+          "maxChannelDelta": 0
+        },
+        {
+          "row": 211,
+          "left": [
+            10,
+            20,
+            36
+          ],
+          "right": [
+            10,
+            20,
+            36
+          ],
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "profile": "Z Fold7 펼침·세로",
+      "status": "passed",
+      "samples": [
+        {
+          "row": 177,
+          "left": [
+            9,
+            18,
+            33
+          ],
+          "right": [
+            9,
+            18,
+            33
+          ],
+          "maxChannelDelta": 0
+        },
+        {
+          "row": 235,
+          "left": [
+            10,
+            20,
+            36
+          ],
+          "right": [
+            10,
+            20,
+            36
+          ],
+          "maxChannelDelta": 0
+        }
+      ]
+    },
+    {
+      "profile": "Z Fold7 펼침·가로",
+      "status": "passed",
+      "samples": [
+        {
+          "row": 166,
+          "left": [
+            9,
+            18,
+            33
+          ],
+          "right": [
+            9,
+            18,
+            33
+          ],
+          "maxChannelDelta": 0
+        },
+        {
+          "row": 222,
+          "left": [
+            10,
+            20,
+            36
+          ],
+          "right": [
+            10,
+            20,
+            36
+          ],
+          "maxChannelDelta": 0
+        }
+      ]
+    }
+  ]
+}

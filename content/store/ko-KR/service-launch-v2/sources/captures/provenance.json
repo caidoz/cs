@@ -10,7 +10,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-formation/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "d48dd62898a0214d0e7a38f76b3092f98766abbffb4ecf98a3848405c31ce3d1",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-formation/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/02.png",
@@ -23,7 +26,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-reel/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "2ebd31c6117fb31f5454538a5339a1142edabea4d61761b481c8b6f9764bccd9",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-reel/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/03.png",
@@ -36,7 +42,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-skill/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "1be7da9e7e6ab4612b7594f0371abafbf13cd197674fd898b7496b37bd5d92f8",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-skill/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/04.png",
@@ -49,7 +58,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-cannon/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "00a0c32415b19be67f532cd66be29e8d797cd426eb1157875fd141c67637a137",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-cannon/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/05.png",
@@ -62,7 +74,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-master-sword/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "49da5221b031687685683cabcbae0a78dc3371a54b9ef43a15eaa31180036ea9",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-master-sword/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/06.png",
@@ -75,7 +90,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-growth/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "1fb34ad2f76c27bf1b62e8d4335fca64d37877ef893cbed4de3e5f7d7b571af6",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-growth/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/07.png",
@@ -88,7 +106,26 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-siege/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "ebd3ec631563adc70587584b6b826ddde88528968a5639cc6bf8606bd04aab61",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-siege/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "a22ecc56f7d5dfbe7e0ea3c9592ff3c3fafd04cf91ad2286112052a5feb23941",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-raid/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/09.png",
@@ -101,7 +138,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-starter/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "69fd77c46aa12d84933e62b1b4daedd535ecf23db590ea92f4ac566868788d1b",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-starter/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/10.png",
@@ -114,7 +154,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-fortress/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "310ed96a8089a58ccd559549d9d99a2192cc6157b9975cd5b87a3f303248083d",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-fortress/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/01.png",
@@ -127,7 +170,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-formation/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "2cf5785f7c52cb7ad8fdb2bc121ddf985b43035a660b72f4198c616ae119da08",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-formation/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/02.png",
@@ -140,7 +186,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-reel/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "a80b29094680b315af0b4fed71141fa7e5b4d1248ecd0d6944bf751bfd5727fc",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-reel/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/03.png",
@@ -153,7 +202,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-skill/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "1ce2fa2a5c81c8a4a22f7988b869f0076797dd9a773bef249abb474922f537f4",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-skill/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/04.png",
@@ -166,7 +218,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-cannon/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "d23c97b4a0e46ec2fc1bafc1d0a3772a6c5d29b7ff6708af4ee838db3c65e1b3",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-cannon/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/05.png",
@@ -179,7 +234,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-master-sword/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "ac1327bddbdf20b2227c1130c57c085d2b684ed6d7129b2e1ce3ef45cfa19f04",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-master-sword/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/06.png",
@@ -192,7 +250,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-growth/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "fa6dff2ab6c01749b19430b589a8c8180d24e81131238951aaa1ca2fe90c6779",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-growth/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/07.png",
@@ -205,7 +266,26 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-siege/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "c403f8e3be0f123698fc9a8744ef533bdd8c15231b9fce9c999a9f23b320393d",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-siege/checks.log"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/08.png",
+    "native_size": [
+      640,
+      850
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "a8657da82aabfb17cea5f8379ef12f96bde5798d07fe71400a6ca56aa21e414b",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-raid/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/09.png",
@@ -218,7 +298,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-starter/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "357c6dfb80d434289c44de747cdd5b2b528a5ed62af0e000f88f80ef3ba51873",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-starter/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/10.png",
@@ -231,7 +314,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-ipad-13-fortress/checks.log"
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "459c7beaa282af2b664b3a5677295691f72abb4aaca649113314fd4e1ebce751",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-ipad-13-fortress/checks.log"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/01.png",
@@ -244,7 +330,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-formation/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "d48dd62898a0214d0e7a38f76b3092f98766abbffb4ecf98a3848405c31ce3d1",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-formation/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/01.png"
   },
   {
@@ -258,7 +347,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-reel/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "2ebd31c6117fb31f5454538a5339a1142edabea4d61761b481c8b6f9764bccd9",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-reel/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/02.png"
   },
   {
@@ -272,7 +364,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-skill/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "1be7da9e7e6ab4612b7594f0371abafbf13cd197674fd898b7496b37bd5d92f8",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-skill/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/03.png"
   },
   {
@@ -286,7 +381,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-cannon/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "00a0c32415b19be67f532cd66be29e8d797cd426eb1157875fd141c67637a137",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-cannon/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/04.png"
   },
   {
@@ -300,7 +398,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-master-sword/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "49da5221b031687685683cabcbae0a78dc3371a54b9ef43a15eaa31180036ea9",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-master-sword/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/05.png"
   },
   {
@@ -314,7 +415,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-growth/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "1fb34ad2f76c27bf1b62e8d4335fca64d37877ef893cbed4de3e5f7d7b571af6",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-growth/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/06.png"
   },
   {
@@ -328,8 +432,28 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-siege/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "ebd3ec631563adc70587584b6b826ddde88528968a5639cc6bf8606bd04aab61",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-siege/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/07.png"
+  },
+  {
+    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/08.png",
+    "native_size": [
+      640,
+      1068
+    ],
+    "mode": "raid",
+    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
+    "fictional_diagnostic_account": true,
+    "acquisition_evidence": false,
+    "platform_certification": false,
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "a22ecc56f7d5dfbe7e0ea3c9592ff3c3fafd04cf91ad2286112052a5feb23941",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-raid/checks.log",
+    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png"
   },
   {
     "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/09.png",
@@ -342,7 +466,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-starter/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "69fd77c46aa12d84933e62b1b4daedd535ecf23db590ea92f4ac566868788d1b",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-starter/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/09.png"
   },
   {
@@ -356,47 +483,10 @@
     "fictional_diagnostic_account": true,
     "acquisition_evidence": false,
     "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797134570213026500-android-phone-fortress/checks.log",
+    "executable": "proj.win32/Debug.win32/cs.handoff-preview.exe",
+    "executable_sha256": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a",
+    "sha256": "310ed96a8089a58ccd559549d9d99a2192cc6157b9975cd5b87a3f303248083d",
+    "trace": "output/item-series/runtime/store-final-1797299166104073100-android-phone-fortress/checks.log",
     "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/10.png"
-  },
-  {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png",
-    "native_size": [
-      640,
-      1068
-    ],
-    "mode": "raid",
-    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
-    "fictional_diagnostic_account": true,
-    "acquisition_evidence": false,
-    "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797137580445159500-android-phone-raid/checks.log"
-  },
-  {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/ipad-13/08.png",
-    "native_size": [
-      640,
-      850
-    ],
-    "mode": "raid",
-    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
-    "fictional_diagnostic_account": true,
-    "acquisition_evidence": false,
-    "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797137580445159500-ipad-13-raid/checks.log"
-  },
-  {
-    "file": "content/store/ko-KR/service-launch-v2/sources/captures/iphone-large/08.png",
-    "native_size": [
-      640,
-      1068
-    ],
-    "mode": "raid",
-    "capture_host": "Windows Cocos2d-x native game, no OS chrome",
-    "fictional_diagnostic_account": true,
-    "acquisition_evidence": false,
-    "platform_certification": false,
-    "trace": "output/item-series/runtime/store-final-1797137580445159500-android-phone-raid/checks.log",
-    "same_native_viewport_source": "content/store/ko-KR/service-launch-v2/sources/captures/android-phone/08.png"
   }
 ]

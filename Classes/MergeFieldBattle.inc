@@ -102,7 +102,7 @@ int fieldRank(const FieldBattle::Enemy& e){
     return rank;
 }
 float fieldTargetX(const Layout& l,const FieldBattle::Enemy& e){return fieldRowX(l,(float)e.row)+((fieldRank(e)&1)?9*l.scale:0);}
-float fieldTargetY(const Layout& l,const FieldBattle::Enemy& e){return l.ground+12*l.scale+std::min(6,fieldRank(e))*13*l.scale;}
+float fieldTargetY(const Layout& l,const FieldBattle::Enemy& e){return l.ground+20*l.scale+std::min(6,fieldRank(e))*13*l.scale;}
 void fieldLook(const Layout& l,FieldSprite& v){
     static const float tall[FieldRules::KindCount]={50,34,56,70,58,32,52,56,54,132};
     const auto* enemy=run.field.find(v.id);
@@ -342,7 +342,7 @@ void fieldDrawEnemies(const Layout& l){
         const FieldSprite& v=fieldSprite(l,*e);
         int cx=0,cy=0,top=0;fieldBody(v,cx,cy,top);
         cx=(int)std::min((float)DX-20*s,v.x);
-        const int w=(int)(std::min(step-4*s,(e->kind==FieldRules::Boss?90.f:34.f)*s)),h=std::max(3,(int)(5*s)),left=cx-w/2,bar=top+(int)(8*s);
+        const int w=(int)(std::min(step-4*s,(e->kind==FieldRules::Boss?76.f:28.f)*s)),h=std::max(4,(int)(7*s)),left=cx-w/2,bar=top+(int)(8*s);
         const long long shown=std::max(0LL,e->hp-v.pending);
         mergeRect(left-1,bar+1,w+2,h+2,0x160C12);
         mergeRect(left,bar,(int)(w*(shown/(double)std::max(1LL,e->maxHp))),h,e->shield?0x6FBBEF:0xED6D81);
@@ -386,7 +386,7 @@ void fieldDrawEnemies(const Layout& l){
         int top=0;fieldBody(fieldSprite(l,*nearest),enemyBodyX,enemyBodyY,top);enemyBodyKnown=true;
     }
     if(run.heroDown()){
-        const int x=fieldHeroX(l),y=l.ground+(int)(12*s),n=(int)(8*s);
+        const int x=fieldHeroX(l),y=l.ground+(int)(20*s),n=(int)(8*s);
         mergeRect(x-n/2,y+(int)(42*s),n,(int)(40*s),0xB8C2CC);mergeRect(x-(int)(15*s),y+(int)(32*s),(int)(30*s),n,0xB8C2CC);
         label(u8"쓰러짐",x,y+(int)(94*s),.5f,0xFFC9BE);
     }

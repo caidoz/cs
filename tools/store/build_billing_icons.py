@@ -33,7 +33,7 @@ def main():
   assert target.read_bytes()[24:26]==bytes([8,6])
   output.append(dict(product_id=sku,title_ko=row['title_ko'],title_en=row['title_en'],price_krw=int(row['price_krw']),grant=row['server_grant'],file='google-play/'+target.name,master='masters/'+master.name,width=512,height=512,mode='RGBA',bytes=target.stat().st_size,sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
  assert len({r['sha256'] for r in output})==14
- font_path=ROOT/'Resources/fonts/Pretendard-Bold.otf'
+ font_path=ROOT/'content/fonts/promotion/Pretendard-Bold.otf'
  font=lambda n:ImageFont.truetype(str(font_path),n)
  sheet=Image.new('RGB',(1120,1380),'#0b1328');d=ImageDraw.Draw(sheet)
  d.text((28,20),'Google Play · 전용 상품 아이콘 14종',font=font(31),fill='#fff0cb')

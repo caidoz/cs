@@ -28,6 +28,11 @@
 #import "cocos2d.h"
 #import "platform/ios/CCEAGLView-ios.h"
 
+float GetAdaptiveBackingScale(){
+    UIWindow* window=[UIApplication sharedApplication].keyWindow;
+    return (float)(window.rootViewController.view.contentScaleFactor ?: [UIScreen mainScreen].scale);
+}
+
 // UIKit safe area를 실제 backing pixel 단위로 C++에 전달한다.
 // C++의 SetScreenRatio()가 이 값을 게임 좌표계로 변환한다.
 void GetNativeSafeAreaInsets(int* topPx, int* bottomPx)
@@ -89,6 +94,15 @@ void GetNativeSafeAreaInsets(int* topPx, int* bottomPx)
     [super viewDidLoad];
 }
 
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    auto* glview=cocos2d::Director::getInstance()->getOpenGLView();
+    if(!glview)return;
+    CCEAGLView* surface=(CCEAGLView*)self.view;
+    const int w=(int)[surface getWidth],h=(int)[surface getHeight];
+    if(w>0&&h>0)glview->setFrameSize(w,h);
+}
+
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
 }
@@ -101,12 +115,12 @@ void GetNativeSafeAreaInsets(int* topPx, int* bottomPx)
 // For ios6, use supportedInterfaceOrientations & shouldAutorotate instead
 #ifdef __IPHONE_6_0
 - (UIInterfaceOrientationMask) supportedInterfaceOrientations{
-    return UIInterfaceOrientationMaskPortrait;
+    return UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad?UIInterfaceOrientationMaskAll:UIInterfaceOrientationMaskPortrait;
 }
 #endif
 
 - (BOOL) shouldAutorotate {
-    return NO;
+    return UI_USER_INTERFACE_IDIOM()==UIUserInterfaceIdiomPad;
 }
 
 - (void)didRotateFromInterfaceOrientation:(UIInterfaceOrientation)fromInterfaceOrientation {

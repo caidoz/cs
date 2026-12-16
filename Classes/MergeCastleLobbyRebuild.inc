@@ -109,8 +109,11 @@ Box portraitCastleBox(const Layout& l){
   const float gunWidth=c==0?StarterCastleRig::W*z:sprite[gun]?sprite[gun]->getTexture()->getContentSizeInPixels().width*z:100*z;
   const float left=std::min(0.f,b.w*.15f-wheel*.5f);
   const float right=std::max((float)b.w,b.w*PortraitCastleArt::FrontWheelAt(c)+gunWidth-portraitCannonFootX(c)*z);
-  b.x=(int)((8*l.scale)*(1-BaseCamp::travel(lobbyDepartureAge,c))+battleX*BaseCamp::travel(lobbyDepartureAge,c));
+  const float parked=((AdaptiveUi::wideLobby()?AdaptiveUi::state().layout.width:DX)-(right-left))*.5f-left;
+  const float destination=battleX-(AdaptiveUi::enabled()?48*l.scale:0);
+  b.x=(int)(parked*(1-BaseCamp::travel(lobbyDepartureAge,c))+destination*BaseCamp::travel(lobbyDepartureAge,c));
  }
+ if(adaptiveCloseBattle())b.x-=(int)(48*l.scale);
  if(portraitCastleMirrored())b.x=DX-b.x-b.w;return b;
 }
 Box castleCannonBox(const Layout& l){
@@ -219,14 +222,14 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
 
 Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
 //출정 단추 둘. 이름은 단추 위(영역의 윗부분)에 두고, 이 네모는 누르는 단추 자리다.
-Box lobbyStart(const Layout& l){Box b=lobbyEntryArea(l);b.w=(int)(176*l.scale);b.x=(DX-b.w)/2;b.y=(int)(160*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,l.scale);return b;}
-Box lobbyUtilityBox(const Layout& l,int slot){Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=UiAction::Sizing::px(252,l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::LobbyUtilityHeight,l.scale);return b;}
+Box lobbyStart(const Layout& l){if(AdaptiveUi::wideLobby()){const float k=AdaptiveUi::lobbyUiScale();const int w=(int)(176*k);return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyActionTop(),w,AdaptiveUi::lobbyButtonHeight(64)};}Box b=lobbyEntryArea(l);b.w=(int)(176*l.scale);b.x=(DX-b.w)/2;b.y=(int)(160*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,l.scale);return b;}
+Box lobbyUtilityBox(const Layout& l,int slot){if(AdaptiveUi::wideLobby()){const Box start=lobbyStart(l);const float k=AdaptiveUi::lobbyUiScale();const int gap=(int)(16*k),w=(int)(176*k);return {slot?start.x+start.w+gap:start.x-w-gap,start.y,w,start.h};}Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=UiAction::Sizing::px(252,l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::LobbyUtilityHeight,l.scale);return b;}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
 Box lobbyModeBox(const Layout& l,int mode){return mode?lobbyUtilityBox(l,1):lobbyStart(l);}
-Box lobbyPvp(const Layout& l){const float s=l.scale;return {DX-(int)(88*s),l.ground-(int)portraitCameraY+(int)(125*s),UiAction::Sizing::px(UiAction::Sizing::MinWidth,s),UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,s)};}
-Box lobbySocial(const Layout& l){Box b=lobbyPvp(l);b.y+=UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,l.scale)+(int)(16*l.scale);return b;}
+Box lobbyPvp(const Layout& l){if(AdaptiveUi::wideLobby()){const float k=AdaptiveUi::lobbyUiScale();return {(int)AdaptiveUi::state().layout.width-(int)(88*k),AdaptiveUi::lobbyShortcutTop(1),(int)(80*k),AdaptiveUi::lobbyButtonHeight(96)};}const float s=l.scale;return {DX-(int)(88*s),l.ground-(int)portraitCameraY+(int)(125*s),UiAction::Sizing::px(UiAction::Sizing::MinWidth,s),UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,s)};}
+Box lobbySocial(const Layout& l){Box b=lobbyPvp(l);if(AdaptiveUi::wideLobby()){b.y=AdaptiveUi::lobbyShortcutTop(0);return b;}b.y+=UiAction::Sizing::px(UiAction::Sizing::ShortcutHeight,l.scale)+(int)(16*l.scale);return b;}
 struct CastleMap {
  float sx[4],sy[4],dx[4],dy[4];
  float x(float p) const {int k=p<sx[1]?0:p<sx[2]?1:2;return dx[k]+(p-sx[k])*(dx[k+1]-dx[k])/(sx[k+1]-sx[k]);}
@@ -327,7 +330,9 @@ void drawCastleHull(const Layout& l,bool combat){
  if(combat||titleCampOnly||nativeTitleBodyOnly)drawCastleCannon(l,c,portraitCastleMirrored());
 }
 
-Box lobbyBottomNav(){const float s=DX/640.f;return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}
+Box lobbyBottomNav(){const float s=DX/640.f;
+ if(AdaptiveUi::wideLobby()){const int w=(int)(592*AdaptiveUi::lobbyUiScale());return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyNavTop(),w,AdaptiveUi::lobbyButtonHeight(74)};}
+ return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}
 void classicLobbyNavIcon(int index,const Box& b){
  if(index==2){
   // The atlas tile includes purple paint behind its swords. Use the original transparent icon.

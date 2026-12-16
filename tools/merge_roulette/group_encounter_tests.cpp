@@ -7,7 +7,7 @@ static Run group(int n){Run r;r.choosing=false;r.enemyHp=r.enemyMax=3000;r.enemy
 static void settle(Run& r){while(r.step()){}r.finish();}
 int main(){
  assert(NormalEncounterGroups::count(0,0)==1);
- for(int s=0;s<1000;++s)for(int w=0;w<15;++w){const int n=NormalEncounterGroups::count(s,w);assert(n>=1&&n<=3);if(BossTier(w))assert(n==1);}
+ for(int s=0;s<1000;++s)for(int w=0;w<15;++w){const int n=NormalEncounterGroups::count(s,w);assert(n>=1&&n<=3);if(w==4)assert(n==1);if(w==14)assert(n==3);}
  Stats st;st.weapon=10;st.realVitals=true;
  for(int n:{1,2,3}){auto r=group(n);assert(r.livingMonsters()==n&&r.monsterHealth()==3000&&r.monsterMaxHealth()==3000);
   const auto old=r.encode();r.configureGroup(ENEMY_SNAIL,n);assert(r.encode()==old);

@@ -4110,10 +4110,7 @@ void Play(void)
 					hitCountZoom *= hitZoom;
 				}
 
-				DrawGoldNum(ao[i].hitCount, hitCountPosX, hitCountPosY, RIGHT, false, false, true, 1.2f * hitCountZoom);
-				DrawGoldAlpha(hitCountPosX + (float)4 * _2X * hitCountZoom,
-					hitCountPosY - (float)4 * _2X * hitCountZoom,
-					ALPHA_HIT, FONT_GOLD_LARGE, 0.8f * hitCountZoom, LEFT, false, false);
+				DrawHitCombo(ao[i].hitCount,hitCountPosX,hitCountPosY,hitCountZoom);
 			}
 		}
 	}

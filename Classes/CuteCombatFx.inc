@@ -1,5 +1,5 @@
 // Procedural transient blocks: shared by skills, cannon and roulette. No runtime art.
-enum class ImpactKind { Blunt, Slash, Pierce, Fire, Ice, Energy, Blast, Guard };
+enum class ImpactKind { Blunt, Slash, Pierce, Fire, Ice, Energy, Blast, Guard, Poison };
 struct CuteBurst{float x,y;int age,color,count;float power;bool healing;bool hit=false;ImpactKind kind=ImpactKind::Blunt;bool rapid=false;};
 std::vector<CuteBurst> cuteBursts;
 bool hitParticleReviewFrozen=false,hitParticleReviewHidden=false;
@@ -13,10 +13,12 @@ float cuteCameraZoom(){
 }
 void cuteCamera(float gain,float x,float y){cuteCameraAge=0;cuteCameraGain=std::min(.045f,gain);cuteCameraX=x;cuteCameraY=y;}
 struct BattleSceneScope {
+ AdaptiveUi::WorldScope adaptiveWorld{AdaptiveUi::state().ground,(float)DY};
+ AdaptiveUi::PanScope bossPan{bossCameraPanY()};
  float previous=battleSceneZoom,previousHit=hitZoom,previousX=hitZoomCX,previousY=hitZoomCY;
  bool previousWorld=worldDrawing;
  BattleSceneScope(){
-  battleSceneZoom=cuteCameraZoom();battleSceneFocusX=cuteCameraX;battleSceneFocusY=cuteCameraY;
+  battleSceneZoom=std::abs(bossCameraPanY())>.001f?1.f:cuteCameraZoom();battleSceneFocusX=cuteCameraX;battleSceneFocusY=cuteCameraY;
   hitZoom=battleSceneZoom;hitZoomCX=cuteCameraX;hitZoomCY=cuteCameraY;worldDrawing=true;
  }
  ~BattleSceneScope(){battleSceneZoom=previous;hitZoom=previousHit;hitZoomCX=previousX;hitZoomCY=previousY;worldDrawing=previousWorld;}
@@ -90,6 +92,7 @@ void drawCuteBursts(){
     const int size=std::max(2,(int)((i%3==0?9:7)*(1-t*.3f)*s));
     int accent=b.color,light=0xFFF4CF;
     if(b.kind==ImpactKind::Fire){accent=0xFF652E;light=0xFFE578;}
+    if(b.kind==ImpactKind::Poison){accent=0x43AD65;light=0xB9F584;}
     if(b.kind==ImpactKind::Ice){accent=0x65CFFF;light=0xE3FCFF;}
     if(b.kind==ImpactKind::Energy){accent=0x9C94FF;light=0xEDFAFF;}
     if(b.kind==ImpactKind::Guard){accent=0x77BFFF;light=0xE0F4FF;}
@@ -97,6 +100,7 @@ void drawCuteBursts(){
     const int tone=i%3==0?light:accent;
     if(b.kind==ImpactKind::Ice){cuteLine(x-5*s,y-8*s,x+5*s,y+8*s,3*s,tone);cuteLine(x-5*s,y+8*s,x+5*s,y-8*s,3*s,tone);}
     else if(b.kind==ImpactKind::Energy){cuteLine(x-12*s,y-6*s,x,y+4*s,3*s,tone);cuteLine(x,y+4*s,x+8*s,y-5*s,3*s,tone);}
+    else if(b.kind==ImpactKind::Poison)mergeRect((int)x-size/2,(int)y+size/2,size,size,tone);
     else if(b.kind==ImpactKind::Fire)mergeRect((int)x-size/2,(int)y+size,size,size*2,tone);
     else if(b.age<12)cuteLine(x-std::cos(angle)*16*s,y-std::sin(angle)*16*s,x,y,(float)size,tone);
     else mergeRect((int)x-size/2,(int)y+size/2,size,size,tone);

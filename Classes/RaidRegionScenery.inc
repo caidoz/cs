@@ -5,7 +5,7 @@ static void DrawRaidRegionView(int region,int viewX,int viewTop,int viewW,int vi
  using namespace RaidRegionScenery;
  region=std::max(0,std::min(Count-1,region));
  LastDraw=DrawStats();LastDraw.scene=region;
- const auto c=Regions[Biomes[region]];const float s=viewW/640.f;
+ const auto c=Regions[Biomes[region]];const float s=(AdaptiveUi::inBackground()?DX:viewW)/640.f;
  const int viewBottom=viewTop-viewH;
  const int topColor=shade(c.sky,hour,0),horizon=shade(c.horizon,hour,1);
  const int savedAlpha=m_lgrpAlpha,savedColor=baseColor;
@@ -45,12 +45,12 @@ void main(){
 })");if(shader)shader->retain();}
  for(int layer=0;layer<2;++layer){
   const int color=shade(layer?c.nearLand:c.farLand,hour,layer?3:2);
-  const float tile=float(viewW),zoom=tile/size.width;
+  const float tile=float(AdaptiveUi::inBackground()?DX:viewW),zoom=tile/size.width;
   const int top=ground+int((layer?240:360)*s),bottom=top-int(half*zoom);
   if(bottom>viewBottom){const int y=std::min(viewTop,bottom);MemRect(viewX,y,viewW,y-viewBottom,color);}
   const float distance=std::max(0.f,travel)*(layer?15.4f:3.2f)*s;
   const int first=int(std::floor(distance/tile));const float offset=distance-first*tile;
-  for(int i=0;i<3;++i){
+  for(int i=0;i<(int)std::ceil(viewW/tile)+2;++i){
    const int left=viewX+int(std::floor(-offset+i*tile));if(left>=viewX+viewW)break;
    const int clippedLeft=std::max(viewX,left),clippedRight=std::min(viewX+viewW,left+int(tile));
    const int clippedTop=std::min(viewTop,top),clippedBottom=std::max(viewBottom,bottom);
@@ -75,5 +75,5 @@ void main(){
  }
  restore();
 }
-void DrawRaidRegionBackdrop(int scene,int ground,float travel,double hour){DrawRaidRegionView(scene,0,DY,DX,DY,ground,travel,hour);}
+void DrawRaidRegionBackdrop(int scene,int ground,float travel,double hour){const int top=AdaptiveUi::sceneTop(DY),bottom=AdaptiveUi::sceneBottom(0);DrawRaidRegionView(scene,0,top,AdaptiveUi::inBackground()?AdaptiveUi::sceneWidth():DX,top-bottom,ground,travel,hour);}
 void DrawRaidRegionPreview(int scene,int x,int top,int w,int h,double hour){DrawRaidRegionView(scene,x,top,w,h,top-h+int(4*w/640.f),0,hour);}

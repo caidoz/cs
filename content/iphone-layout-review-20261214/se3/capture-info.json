@@ -1,0 +1,13 @@
+{
+  "id": "se3",
+  "name": "iPhone SE 3",
+  "width": 750,
+  "height": 1334,
+  "nativeWidth": 640,
+  "nativeHeight": 1138,
+  "source": "https://support.apple.com/en-us/111866",
+  "raw": "output\\iphone-viewport-capture\\se3-1797175234809984800",
+  "titleRaw": "output\\foldable-viewport-capture\\se3-1797216699674174000",
+  "titleExeSha256": "969941e18d8d816dc9f5724b89f3073724e5abdcfa73ab99df2e7049ec16c4af",
+  "titleFixture": "Isolated local maximum castle stage 18; layout review, not natural acquisition proof."
+}

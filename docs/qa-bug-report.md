@@ -2926,3 +2926,84 @@ proj.win32/Debug.win32/cs.exe 재빌드 완료: reports/merge-growth-max-build.l
 - Final isolated native runs passed 36,301 pointer events at 640x850, 640x1067 and 640x1408, including 180 menu cycles and responsive final equipment input. Room/turret completion focus passed another 384 Core events at 850/1408, exact transform restoration and subsequent real menu round trips.
 - Ordinary menu return preserves the world pan; automatic completion zoom restores zoom 1 and zero offsets. No crash occurred in the final runs. These are Windows desktop checks, not physical mobile certification or a long-running memory-leak test.
 - Evidence: docs/qa-input-stress-20261213.md, docs/qa-input-stress-20261213.json and docs/qa/input-stress-20261213/.
+
+
+### FLIP-POSTURE-20261214 - centred opening and tabletop controls
+
+- Main menus/popups open around the surface centre in 180ms. Exclude the world and header from the tween; gate input until settlement and suppress duplicate legacy menu zoom.
+- Preserve physical header scale between lobby and centred menu canvases. Header artwork and registered targets share the same offset.
+- Android horizontal HALF_OPENED FoldingFeature now reaches native layout with the surface-relative hinge position/gap. Portrait combat uses upper world/lower controls, canonical 4-row grid and hinge exclusion. Flat posture restores normal portrait; book Fold retains its side split.
+- Native desktop injected-posture checks passed on 384x832 and offset-hinge 412x915: 16..32-cell Core drags/merges, lower-only controls, held-input cancellation during unfold and unchanged serialized battle/gold after refold. Separate flat capture retained. Pure model passed 1,523 cases; Java compilation and Windows build passed. Forty menu navigation samples passed after waiting on the real popup clock.
+- Evidence: output/flip-layout-1797228086063636500/ and output/menu-qa-20261214-1797228212114023600/. Android physical hinge/inset certification and full Android native build remain unverified. See docs/qa-flip-layout-20261214.md.
+
+### GRID-SPLIT-20261214 - four-column display projection
+
+- Fold/tablet split combat displays canonical 4-row boards as 4 columns and 4-8 rows. Rotate occupied footprints while retaining upright artwork, canonical saved cells, recipes, capacities and combat formation. Ordinary phone layout remains unchanged.
+- Shared forward/inverse projection covers tiles, item rectangles, held cards, drop previews, merge impacts, discarded cards and independent siege panels. Before the siege turn swap, the incoming panel measures the opponent's actual capacity.
+- Build passed. Pure geometry/viewport tests passed 1,468 cases. Real Core pointer drags and merges passed 40 checks across Fold6/Fold7 unfolded portrait/landscape at 16/20/24/28/32 cells, including rotated equipment. The retained target audit passed 116 controls across 12 scenes.
+- The additional mixed 16/32-cell siege presentation fixture passed entry gating, timer resumption and unchanged encoded Run snapshots. Its controlled screenshot clock now waits for mechanical panel entry independently of tile arrival and holds AI thinking between samples; it is not a full-match balance test.
+- Evidence: content/iphone-layout-review-20261214/grid-projection-checks.json, per-profile grid-input.log and battle captures; output/split-grid-pvp-1797222089734032700/checks.log. Windows native viewport evidence, not physical mobile certification.
+
+
+### REGIONAL-TACTICS-20261215 — 지역 배치·상성·상태이상
+
+- 15지역/19성/285전투, 최대 세 몬스터, 실제 무기·동료 스킬 속성 연결. 단일/광역 및 대상별 상태이상·저장 검증.
+- 모델·그룹·성장 회귀 통과. 실제 Windows Core 입력 61개 사례 및 첫 지역 15전투 연속 플레이 통과. 준비 계정 기능 검사이며 자연 성장/모바일 인증은 아님.
+- 상세 범위와 수정 사항: [qa-regional-tactics-20261215.md](qa-regional-tactics-20261215.md).
+
+
+### FOGRA-SCALE-20261216 — 종별 고정 크기·포그라 반격
+
+- 보스 단계별 공통 확대 및 레이드의 역할별/화면 맞춤 크기를 제거했다. 같은 종은 원본 `enemyZoom`을 사용하며 포그라는 일반·보스·색상 변형·마릿수에 관계없이 0.4다. 큰 화면 전투 카메라도 성 경계 때문에 배우를 축소하지 않는다.
+- 일반 전투 포그라에 두 위성 공전, 위성 화염 6발, 본체 원본 12방향 탄환, 히어로 상공 이동과 레이저를 연결했다. CMF 공격 박스와 실제 궤적 접촉으로 공격원별 피해 포함 여부를 정하고 접촉 전에 체력을 깎지 않는다. 실제 아틀란티스 10번째 편성의 Core 입력·반격과 6개 조건 검증, 714개 CMF/고정 크기 검사 통과. 독립 히어로 HP나 모든 몬스터 패턴 수정 완료를 뜻하지 않는다.
+- 포그라를 가리던 행동 안내는 고정된 왼쪽 영역으로 옮기고, 검사 캡처에는 큰 검사 버튼 대신 준비계정 표기를 남겼다. 레일·히어로 발 기준선을 밀지 않는다. 상세와 원본 증거: `docs/qa-fogra-fixed-scale-20261216.md`.
+
+### PVP-WIDE-MIRROR-20261215 — 넓은 화면 좌우 대칭
+
+- 큰 화면 공성전에 왼쪽 아군·오른쪽 적군의 같은 크기 프로필·체력·능력치·진형·룰렛·번개·행동 버튼을 지속 표시한다. 적의 버튼·능력치·프로필 위치는 좌우 대칭이며 글자·보유 카드·저장 그리드는 뒤집지 않는다.
+- 각 턴의 실제 조작·AI 끌기·비행 좌표를 해당 쪽으로 통일했다. 1280×900과 1024×1366 Windows 네이티브에서 실제 Core 포격, 적 UI 입력 차단, 상대 성장 행동, 내 턴 복귀를 확인했다. 원래 폰의 위쪽 임시 상대 패널 경로와 분리했다.
+- 모델 1,523개 기존 화면/힌지/역좌표 검사 및 추가 좌우 패널·힌지 영역 검사 통과. 실제 모바일 기기 인증은 아니다. 상세와 원본 증거: `docs/qa-pvp-wide-mirror-20261215.md`.
+
+### F2P-NATIVE-20261215 — 실제 무과금 진행 검사 중
+
+- 2026-12-16 장비 재고 검사: 누적 실제 저장에서 물리 장비 최고 76개, 재개 전 40개, 39차례 일괄 합성 성공으로 순 707개 감소·211,100골드 지출을 확인했다. 합성 확인 로그와 전후 인벤토리가 일치한 단계만 성공으로 집계한다. 착용 장비는 포함하고 전투 보드 카드·동료·0수량 과거 행은 제외한다. 접속 정비에도 실제 합성 입력을 추가하고 합성 단계마다 `docs/qa-f2p-equipment-inventory-20261216.md`를 자동 갱신한다. 장기 포화를 아직 단정하지 않는다.
+- `01224-day014-combat`는 시작 직후 시계 증거가 남지 않아 중단됐다. 같은 계정을 최신 소스로 재빌드한 전용 실행 파일로 재개했고 후속 실제 전투 승리·다음 전투 진입을 확인했다. 반복된 오디오 대기 시간 초과 영향을 분리하려고 이번 격리 실행에만 OpenAL null 출력을 적용한다. 전투·회복·합성·획득 로직과 게임 저장은 우회하지 않는다. 실제 오디오 출력 검증 자료는 아니다.
+- `00882-day011-combat`는 예정 12일차 두 번째 접속, 성 3단계 10번째 전투에서 타임아웃됐다. 실제 전투 시계 8.9초, 컨트롤러 벽시계 1,556초이며 일반 승패는 둘 다 0으로 보존했다. 반격·포격 도중의 MR3 저장이 남아 있고 오디오 대기 시간 초과 로그가 있다. 직전 별도 화면 검사 중 프로세스 일시 중단과의 관련성은 미확정이다. 재개 전 현재 소스와 기존 실행 파일의 불일치를 빌드 검사가 차단해 최신 소스로 다시 빌드했다. 세이브 초기화·출정비 환불·승리 지급 없이 같은 저장에서 재개한다. 이후 별도 검사와 병행할 때에는 전투 도중 프로세스 강제 일시 중단을 피한다.
+- 전투 편대는 32픽셀 전진, 실제 현재 96픽셀이던 히어로 간격은 80픽셀로 축소했다. 스킬 복귀 및 공성전 상대에 남아 있던 64픽셀도 공용 간격으로 통일했다. 동료를 화면에 맞추느라 마지막 히어로 앞으로 당기는 배치 보정을 제거했다. 모델 대칭·열별 밴드·복귀 검사와 별도 Debug 빌드 통과, 실제 전투 화면 확보. 상세: `docs/qa-formation-forward-20261215.md`.
+- 몬스터 반격 추가 검사에서 스파이더 레이저 몸체 모션은 나오지만 원본 `SpiderDraw`의 긴 빔이 누락되고, 피해는 개별 히어로 접촉이 아닌 공용 체력 차감임을 확인했다. 전체 패턴 네이티브 검사는 순서 불일치로 실패했고 원본 51종 중 18종에서 미선택 패턴 후보를 찾았다(정적 비교, 재생 가능성 확정 아님). 실제 혼합 전투 16개는 접촉·행동비용·저장 검사를 통과했으나 모든 반격 정상으로 확대하지 않는다. 상세·증거: `docs/qa-monster-attacks-20261215.md`. 반격 수정 완료 상태가 아니다.
+- 몬스터 화면 맞춤 축소 수정: 2/3마리의 78%/62% 축소, 일반 몬스터의 가용 높이 맞춤, 보스 리그 경계 맞춤, 화면 끝에 맞춘 X 이동 및 집단 간격 압축을 제거했다. 일반 고정 줌과 소/중/최종 보스 단계 배율을 적용하며 기존 발·레일 기준선은 유지한다. 모델 285웨이브 회귀 통과. 상세와 검증 범위는 `docs/qa-monster-fixed-zoom-20261215.md`. 이전 실행 파일로 진행 중인 무과금 기록은 수정 화면 증거가 아니다.
+- 8일차 `00411-day007-extras`는 실제 주장의 19레벨 강화·생산 수령·DONE 로그 뒤 종료 시점의 시간 파일 재작성과 프로세스 종료가 겹쳐 빈 기록이 남았다. QA 시계 출력을 임시 파일 작성 후 원자 교체로 바꾸고 freeze 후 주기 재작성을 막았다. 저장은 변경하지 않고 해당 단계의 전후 저장·완료 로그를 보존했다. 유실된 소요 시간은 합산에서 제외하므로 이후 누적 플레이 시간은 하한값이다. 수정 빌드로 같은 계정을 재개하고 후속 수령 완료를 확인했다.
+- 예정 7일차의 첫 진형 확장 검사에서 QA 도구가 패키지 탭 전환 결과를 확인하지 않아 보물상자 화면에서 버튼을 찾다가 중단됐다. 실제 패키지 버튼 표시를 확인한 뒤 진행하도록 별도 QA 오버레이를 수정했다. 같은 계정의 후속 단계 `00369-day006-claims`에서 실제 Core 구매로 3,000다이아 차감, 잔액 3,675→675, 진형 16→20칸을 저장 및 로그로 확인했다. 재화 지급이나 계정 초기화 없이 재개했다.
+- 승리를 가정한 228일 예산 계산은 실측 결론에서 제외했다. 별도 Windows Debug 실행 파일과 격리된 신규 계정으로 실제 Core 입력·전투·획득·무료 수령·지출을 기록한다. 현재 진행 중이며 장기 완주/모바일 인증 완료가 아니다.
+- 첫 시설 강화 시도는 게임 시간 3.74분, 골드 1,036, 철·가죽·천·목재 0이었다. 이후 실제 생산 수령과 첫 지역 완주 뒤 13.80분에 300골드·45초 영수증으로 포탑 공사를 시작했다. 첫 지역 15승의 실제 게임 시간은 8.67분, 튜토리얼/메뉴 포함 12.59분, 전투 골드는 2,670이었다. 다른 지역에 이 시간을 일괄 적용하지 않는다.
+- QA 수령 도구의 상점 경로가 달성한 무료 패스를 찾지 못하는 문제는 이벤트 레일의 실제 패스 진입으로 수정했다. 버튼 시도 로그와 실제 수령을 구분하고, 집계는 저장된 일일 게이트·수령 비트 차이를 사용한다.
+- 다음 접속에서 수령 도구가 미완료 출정에 실제 포기 입력을 보내 기록을 지웠다. 보존 검사가 이를 잡아 실행을 중단했다. 이는 전투 패배가 아니라 검사 도구 오류다. 동일 계정의 직전 실제 MR3 바이트(kind 9)만 복원하고 지갑·아이템·강화·다른 모든 수령 영수증이 바뀌지 않았음을 검사했다. 출정비 환불·승리·추가 보상은 없다. 수정한 진행기는 이미 지불한 출정을 먼저 실제로 마친 뒤 보상 메뉴에 들어간다. 이후부터 각 단계의 원본 저장도 별도로 보관한다.
+- 실제 실행: [qa-f2p-native-20261215.md](qa-f2p-native-20261215.md). 관찰: [qa-f2p-native-findings-20261215.md](qa-f2p-native-findings-20261215.md). 복구 원장: `output/rail-story/f2p-native-full-20261215/harness-repair-00031/repair.json`.
+
+### REGIONAL-FIVEHOUR-20261215 — 실제 실행 템포·보급 검증
+
+- 약 5시간 Windows 네이티브 검사 및 최종 후속 확인 완료. 모바일 미연결. 자연 획득과 준비 픽스처를 분리했다.
+- 검은 달팽이의 두 행동 개방을 확보하고, 긴 연타의 중간 타격 정지를 줄였다. 통제 비교에서 공격 4→2회, 57.1→35.8초. 접촉·피해·저장 회귀 통과.
+- 초반 체력 위협은 약하고 보급 압박이 강한 경향은 후속 인간 플레이 검토 사항. 원장 오류/시간 종료 중단은 실제 앱 오류와 분리했다.
+- 상세: [qa-regional-fivehour-final-20261215.md](qa-regional-fivehour-final-20261215.md).
+
+
+### 2026-12-15 ??? ??? ??
+
+- ??: ?? deadMotion? ???? 8?? ??? ??? ? ??? ?? ??? grayscale=32? ??. ??? ??. ???? ???? ?? ??? ?? ??? ???? ??/?? ? ???. ????????? ?? ?? ??.
+- ??: Debug Win32 ?? ??. `python tools/merge_roulette/verify_fallen_hero.py` ??. ? ??? ?? ??/?? ?? ? 6? ???? ?? ??.
+- ??: ?? ??? ?? ??? ??? Windows ?? ???? ?? ?? ???? ??? ?? ??? ??. ??? ?? ?? ??? ?? ??; ?? ??? ?? ?? ??? ??.
+- ??: `output/item-series/runtime/fallen-hero/checks.log`, `fallen-hero-0-held-gray.png` ~ `fallen-hero-2-held-gray.png`.
+
+
+### 2026-12-15 ?? ???? ?? ? ?? ??
+
+??? ?? ?? ??, ??? ???? ?? ?? ??, ?? ???? ?? ??? ? ??? ??? ????. ? ??/??/??/?? ?? ??? Windows ???? ????? ??? ????. ?? ????????? ??? ??? [qa-turn-status-20261215.md](qa-turn-status-20261215.md) ??.
+
+
+### 2026-12-15 ?? ? ??? ?? ??? ??
+
+- ??: ?? ?? ??? ?? ?? ?? ???? ???? ???, ?? 10??? ? ?? ?? 18??? ? ?? ??? 8??? ? ??? ??? ????. ?? ??? ?? ???? ?? ??? ???? ????. ?? ???? GetHeroSkillIcon? ?? ??? ??? ??, ??? ?? ?? ??? ??? ?? ??? ???. ?? ??? ?? ?? ??? ?? ?? ?? ???. ??/?? ? ?? ?? ??? ? ?? ?? ??? ???.
+- ???: ?? ??? ???? ??/???? ???? ?? ????. ? ?????????? ??? ???.
+- ??: `tools/crew/test_skill_handoff.cpp`? ?? ??/??? ???? ????? ?? ?? ??. Debug Win32 ?? ??. `python tools/crew/verify_skill_handoff.py`? ?? Core ?? ?? ? ? ?? ??(640?850/1408)?? ??/??/?? ? ??/??? ?? 6? ????. ?? ?? ??, ??? ?? ?? ?? ???, ? ? ??? ????.
+- ??: ?? ??? ??? 1? ?? Windows ???? ??/?? ??. ??? ?? ? ??? ?? ?? ???? ????. ??: `output/item-series/runtime/skill-handoff-850/`, `skill-handoff-1408/`.

@@ -61,3 +61,9 @@ STRAT_RAID_AREA_PCT	65	레이드 광역의 대상별 피해 비율
 STRAT_RAID_HEAL_RATE_PCT	.5	레이드 치유 동료 전체 초당 최대 체력 회복률
 STRAT_RAID_GUARD_CAP_PCT	20	레이드 방어 동료 피해 감소 상한
 STRAT_RAID_CHILL_CAP_PCT	15	레이드 빙결 동료 피해 감소 상한
+
+HEART_ROOM_CAPACITY_MAX	60	Flat room energy capacity bonus limit; saved effect 11 remains compatible
+FOGRA_LASER_DAMAGE_PCT	300	Fogra native laser pattern damage versus the full ordinary counter budget
+FOGRA_FAN_DAMAGE_PCT	125	Fogra radial body fan pattern damage versus the full ordinary counter budget
+FOGRA_SATELLITE_DAMAGE_PCT	100	Fogra satellite barrage pattern damage versus the full ordinary counter budget
+FOGRA_SATELLITE_VOLLEYS	6	Native three-shot satellite bursts per satellite in its dedicated barrage turn

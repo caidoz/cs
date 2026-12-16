@@ -1,4 +1,4 @@
-// Included after the existing catalog/card helpers in Func_Menu.cpp.
+﻿// Included after the existing catalog/card helpers in Func_Menu.cpp.
 #include "ShopCatalogModel.h"
 #include "DailySupplyModel.h"
 #include <memory>
@@ -150,8 +150,9 @@ void DailySupplyOffer(int x,int top,int w){
  DrawUiActionButton(x+w-172,top-18,156,40,b);
 }
 void Draw(float x,float y,float w,float h,float zoom) {
+ if(AdaptiveUi::centeredMenu()){x=(float)AdaptiveUi::menuLeft();w=(float)AdaptiveUi::menuWidth();}
  currencyCardsDrawn=0;
- const int top=(int)y,head=58,tabH=46,pad=18;
+ const int top=(int)y,head=AdaptiveUi::enabled()?std::max(58,(int)std::ceil(AdaptiveUi::minimumTouch())+12):58,tabH=AdaptiveUi::enabled()?std::max(46,(int)std::ceil(AdaptiveUi::minimumTouch())):46,pad=18;
  //장비 탭만 히어로 줄을 따로 고른다. 그만큼 본문이 내려온다.
  const int bodyTop=top-head-tabH-12,bottom=drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:12;
  const char* tabs[]={"보물상자","패키지","재화"};

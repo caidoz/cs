@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log"
 	"database/sql"
 	_ "embed"
 	"net/http"
@@ -97,6 +98,7 @@ func (s *server) handleAdminUsersJSON(w http.ResponseWriter, r *http.Request) {
 	const from = ` FROM account a LEFT JOIN player p ON p.user_id=a.user_id`
 	var total int64
 	if err := s.store.db.QueryRowContext(ctx, `SELECT COUNT(*)`+from+where, args...).Scan(&total); err != nil {
+		log.Printf("admin users count: %v", err)
 		w.WriteHeader(503)
 		return
 	}
@@ -106,6 +108,7 @@ func (s *server) handleAdminUsersJSON(w http.ResponseWriter, r *http.Request) {
 			from+where+` ORDER BY a.last_login_at IS NULL, a.last_login_at DESC, a.user_id DESC LIMIT ? OFFSET ?`,
 		append(append([]interface{}{}, args...), adminUsersPerPage, (page-1)*adminUsersPerPage)...)
 	if err != nil {
+		log.Printf("admin users query: %v", err)
 		w.WriteHeader(503)
 		return
 	}
@@ -117,6 +120,7 @@ func (s *server) handleAdminUsersJSON(w http.ResponseWriter, r *http.Request) {
 		var created, login, banned, del sql.NullTime
 		var u adminUserRow
 		if err := rows.Scan(&id, &created, &login, &banned, &del, &u.Nickname, &u.HasSave, &u.Level, &u.Castle, &u.Stage, &u.Gold, &u.Coin); err != nil {
+			log.Printf("admin users scan: %v", err)
 			w.WriteHeader(503)
 			return
 		}

@@ -69,6 +69,7 @@ USING_NS_CC_EXT;
 **			FUCTION PROTOTYPES
 **--------------------------------------------------------------------------*/
 #include "Func.h"
+#include "AdaptiveLayout.h"
 #include "Data/DataPack.h"
 #include "Write.h"
 
@@ -101,6 +102,8 @@ using namespace rapidjson;
 #include "SocialHubReview.inc"
 #include "LiveOpsReadonlyReview.inc"
 
+#include "AdaptiveLayoutRuntime.inc"
+
 Scene* Core::createScene()
 {
 	int i;
@@ -124,11 +127,13 @@ Scene* Core::createScene()
 
 bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 {
+ {auto p=touch->getLocation();if(AdaptiveUi::pointer(0,touch->getID(),p.x,p.y))return true;}
+
  EarlyProgressionActivity();
 
-	{auto buttonPoint=touch->getLocation();UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
-	auto touchPoint = touch->getLocation();
+	auto touchPoint = AdaptiveUi::controlPoint(touch);
 	if(SocialAuth::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if(Mailbox::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
 	if(NicknameUi::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
@@ -145,7 +150,7 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 
 	//로비 성 카메라. 두 번째 손가락이면 핀치라 일반 터치로 넘기지 않는다.
 	if (drawHandle == MD_LOBBY
-		&& LobbyCamTouchBegan(touch->getID(), touchPoint.x, touchPoint.y))
+		&& !AdaptiveUi::enabled() && LobbyCamTouchBegan(touch->getID(), touchPoint.x, touchPoint.y))
 		return true;
 
 	startTouchX = touchPoint.x;
@@ -201,15 +206,17 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 
 void Core::onTouchMoved(Touch* touch, Event* unused_event)
 {
-	{auto buttonPoint=touch->getLocation();UiButtonPointer(1,touch->getID(),buttonPoint.x,buttonPoint.y);}
-	{auto p=touch->getLocation();if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(Mailbox::touch(1,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(NicknameUi::touch(1,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(SocialHubTouch(1,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(1,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(1,touch->getID(),p.x,p.y))return;}
+ {auto p=touch->getLocation();if(AdaptiveUi::pointer(1,touch->getID(),p.x,p.y))return;}
+
+	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(1,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(1,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(NicknameUi::touch(1,touch->getID(),p.x,p.y))return;}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SocialHubTouch(1,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(1,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(1,touch->getID(),p.x,p.y))return;}
 	int i;
 	rapidSwipe = false;
 
-	auto touchPoint = touch->getLocation();
+	auto touchPoint = AdaptiveUi::controlPoint(touch);
 	if (RailStoryTouch(1,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(1, touch->getID(), touchPoint.x, touchPoint.y)) return;
@@ -347,7 +354,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 				//튜토리얼 중에는 스와이프로 화면이 밀리면 안 된다. 안내하는 버튼이나 카드가
 				//스팟라이트 밖으로 나가버려서 무엇을 눌러야 하는지 알 수 없게 된다.
 				if (keyHandle == MK_PLAY && swipeLock == false && gTouchRectLocked == false
-					&& IsTutorialPlaying() == false && scRecoveryFrameX == 0 && (curMenu == MENU_COLLECTIONS || curMenu == MENU_SHOP || curMenu == MENU_CREW || curMenu == MENU_CASTLE || curMenu == MENU_PLAY)) {
+					&& IsTutorialPlaying() == false && scRecoveryFrameX == 0 && (curMenu == MENU_COLLECTIONS || curMenu == MENU_SHOP || curMenu == MENU_CREW || curMenu == MENU_CASTLE || curMenu == MENU_PLAY || (curMenu == MENU_SETTING && AdaptiveUi::centeredMenu()))) {
 					touchFrame = TOUCHPOINTFRAME;
 
 					if (scDir == SCROLL_NOTHING) {
@@ -469,15 +476,17 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
 
 void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 {
+ {auto p=touch->getLocation();if(AdaptiveUi::pointer(3,touch->getID(),p.x,p.y))return;}
+
  // A menu press may open an overlay that owns its release/cancellation.
  // Always release the camera's matching finger before that overlay returns.
  const bool lobbyCameraConsumed=LobbyCamTouchEnded(touch->getID());
-	{auto buttonPoint=touch->getLocation();UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
-	{auto p=touch->getLocation();if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(NicknameUi::touch(3,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(SocialHubTouch(3,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(3,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(3,touch->getID(),p.x,p.y))return;}
-	auto touchPoint = touch->getLocation();
+	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(NicknameUi::touch(3,touch->getID(),p.x,p.y))return;}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SocialHubTouch(3,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(3,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(3,touch->getID(),p.x,p.y))return;}
+	auto touchPoint = AdaptiveUi::controlPoint(touch);
 	if (RailStoryTouch(3,touch->getID(),touchPoint.x,touchPoint.y))return;
 	if (MergeRouletteTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
 	if (GameDetailTouch(3, touch->getID(), touchPoint.x, touchPoint.y)) return;
@@ -570,26 +579,28 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
 
 void Core::onTouchEnded(Touch* touch, Event *unused_event)
 {
+ {auto p=touch->getLocation();if(AdaptiveUi::pointer(2,touch->getID(),p.x,p.y))return;}
+
  // A menu press may open an overlay that owns its release/cancellation.
  // Always release the camera's matching finger before that overlay returns.
  const bool lobbyCameraConsumed=LobbyCamTouchEnded(touch->getID());
-	{auto buttonPoint=touch->getLocation();UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
-	{auto p=touch->getLocation();if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(NicknameUi::touch(2,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(SocialHubTouch(2,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(2,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(RailStoryTouch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
-	{auto p=touch->getLocation();if(EquipmentSalvageTouch(2,touch->getID(),p.x,p.y)||GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(CastleMenuTouch(2,touch->getID(),p.x,p.y))return;}
- {auto p=touch->getLocation();if(EquipmentMenuV2Touch(2,touch->getID(),p.x,p.y))return;}
+	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
+	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(NicknameUi::touch(2,touch->getID(),p.x,p.y))return;}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SocialHubTouch(2,touch->getID(),p.x,p.y))return;if(AsyncSiegeTouch(2,touch->getID(),p.x,p.y))return;if(GrowthJourneyTouch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(RailStoryTouch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(MergeRouletteTouch(2,touch->getID(),p.x,p.y))return;}
+	{auto p=AdaptiveUi::controlPoint(touch);if(EquipmentSalvageTouch(2,touch->getID(),p.x,p.y)||GameDetailTouch(2,touch->getID(),p.x,p.y)||EquipDetailStatsTouch(2,touch->getID(),p.x,p.y))return;}
+ {auto p=AdaptiveUi::controlPoint(touch);if(CastleMenuTouch(2,touch->getID(),p.x,p.y))return;}
+ {auto p=AdaptiveUi::controlPoint(touch);if(EquipmentMenuV2Touch(2,touch->getID(),p.x,p.y))return;}
 	rapidSwipe = false;
 
 	//두 번째 손가락을 뗀 것이면 일반 터치의 뗌으로 치지 않는다.
 	if (lobbyCameraConsumed)
 		return;
 
-	auto touchPoint = touch->getLocation();
+	auto touchPoint = AdaptiveUi::controlPoint(touch);
 
 	endTouchX = touchPoint.x;
 	endTouchY = touchPoint.y;
@@ -647,7 +658,7 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 					curMenu == MENU_CASTLE ||
 					curMenu == MENU_SHOP ||
 					curMenu == MENU_STARSHOP ||
-					curMenu == MENU_PLAY
+					curMenu == MENU_PLAY || (curMenu == MENU_SETTING && AdaptiveUi::centeredMenu())
 					) {
 					//튜토리얼 중에는 관성 스크롤도 걸리면 안 된다. 손을 뗀 뒤에 화면이
 					//더 밀려서 안내 대상이 스팟라이트 밖으로 나가는 것을 막는다.
@@ -672,6 +683,9 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
 						break;
 					case MENU_CASTLE:
 						// The castle body owns its measured scroll range, including facilities.
+						break;
+					case MENU_SETTING:
+						// The centered settings body measures its own clipped content.
 						break;
 					}
 					switch (curMenu) {
@@ -859,6 +873,7 @@ bool Core::init()
 	REALDY = PLAYAREA_Y;
 	STATUSWIN_Y = DY - REALDY;
 	xOffset = (DX - PLAYAREA_X) / 2;
+ AdaptiveUi::configure(true);
 
 	//화면버퍼 렌더링. 모든 드로우를 gScreenBuffer에 모아 프레임당 한 번 화면에 표시한다.
 	screenBuffer = true;
@@ -1158,6 +1173,7 @@ void HeapProbe(const char*) {}
 
 #include "UiFrameProfile.inc"
 void Core::Run(float delta) {
+ AdaptiveUi::inputCore=this;AdaptiveUi::beginFrame();
 	UiFrameProfile::Sample uiFrameSample;
 	HeapProbe("프레임 머리");
 	LobbySkyUpdate(delta);RailDayUpdate(delta);
@@ -1411,7 +1427,9 @@ void Core::Run(float delta) {
 			//한 프레임의 모든 드로우를 화면버퍼에 모은 뒤 한 번만 화면에 표시한다.
 			HeapProbe("그리기 직전");
 			BeginScreenBuffer();
+			AdaptiveUi::drawBackdrop();
 			PaintClet(0, DY, DX, DY);
+			AdaptiveUi::drawSwitch();
 			uiFrameSample.Mark("paint");
 			EndScreenBuffer();
 			uiFrameSample.Mark("end-buffer");
@@ -1458,11 +1476,13 @@ void DoubleBuffering(int drawHandleIdx)
 
 }
 
+bool PhoneViewportCaptureDraw();
 void PaintClet(int x, int y, int w, int h)
 {
+    if(PhoneViewportCaptureDraw())return;
 
 	// Separate TURNRPG loop: never run Play()/GridTest or realtime combat beneath it.
-	if (getenv("CS_MERGE_REVIEW") && drawHandle==MD_TITLE && !MergeRouletteActive()) {
+	if (getenv("CS_MERGE_REVIEW") && !getenv("CS_ALL_MENU_REVIEW") && drawHandle==MD_TITLE && !MergeRouletteActive()) {
 		if (getenv("CS_MERGE_SIEGE_REVIEW")) MergeRouletteBeginSiege();
 		else if((getenv("CS_DEFENSE_REVIEW")||getenv("CS_DEFENSE_SAMPLE"))&&!getenv("CS_TURN_MODE")){
             MergeRouletteSetDefenseEventAvailable(0,true);MergeRouletteBeginDefenseEvent(0);

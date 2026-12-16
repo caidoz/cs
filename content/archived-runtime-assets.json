@@ -18634,6 +18634,30 @@
       "original_sha256": "f5b5d9fe96b500b6540d8a7a75ef8305c0b1b9dd8fc2d17a9cb9ee2577004021",
       "encoded_sha256": "021966e055197b0fd7a77907b9a23b19143c62a28d0940955dff07ce90ee3e23",
       "reason": "TURRET_LASER_IMG and TURRET_MISSILE_IMG have no drawing callers; production uses turret_attack frame sets."
+    },
+    {
+      "source": "content/fonts/promotion/Pretendard-Bold.otf",
+      "target": "fonts/Pretendard-Bold.otf",
+      "original_source": "content/fonts/promotion/Pretendard-Bold.otf",
+      "encoding": "original",
+      "original_sha256": "2e91915fab54df71cc9598ebf608b2bdb54c6fe3c066ac61dff0bc44fca71cc7",
+      "reason": "Unused in-game font; preserved for historical reference or offline promotional tooling."
+    },
+    {
+      "source": "content/fonts/promotion/Pretendard-LICENSE.txt",
+      "target": "fonts/Pretendard-LICENSE.txt",
+      "original_source": "content/fonts/promotion/Pretendard-LICENSE.txt",
+      "encoding": "original",
+      "original_sha256": "82e9c8a4b203261f10ddba1296422d64914ff3d4b7bd8a12896d03f0f088d70a",
+      "reason": "Unused in-game font; preserved for historical reference or offline promotional tooling."
+    },
+    {
+      "source": "content/fonts/archive-20261216/font.ttf",
+      "target": "fonts/font.ttf",
+      "original_source": "content/fonts/archive-20261216/font.ttf",
+      "encoding": "original",
+      "original_sha256": "8ee70cfb3228fc1a70bf72354fe167593f9d5c192f17359e11105af2e7dcf4bc",
+      "reason": "Unused in-game font; preserved for historical reference or offline promotional tooling."
     }
   ]
 }

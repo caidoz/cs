@@ -12,7 +12,7 @@ void stopLoop(){
   if(trace()){std::printf("TURRET SFX stop loop=%d age=%d\n",loop,lastAge);std::fflush(stdout);}}
  audio=-1;loop=TurretAudio::Silent;
 }
-void sync(){
+void syncBed(){
  const auto bed=TurretAudio::bed(sequence);
  if(!option.se||bed.loop==TurretAudio::Silent){stopLoop();return;}
  if(audio>=0&&AudioEngine::getState(audio)==AudioEngine::AudioState::ERROR){audio=-1;loop=TurretAudio::Silent;}
@@ -34,15 +34,15 @@ void BeginTurretSfx(const TurretAttack::Sequence& q){
  ++NewSfx::requests;sequence=q;live=true;lastAge=q.age;seen=now();
  if(q.age>=0&&q.age<q.release&&q.type!=TurretAttack::Stone)DispatchGameSfxGain(TurretAudio::energy(q)?M_LASER2:M_RELOAD,.40f);
  if(trace()){std::printf("TURRET SFX begin castle=%d kind=%d age=%d release=%d end=%d\n",q.castle,(int)q.type,q.age,q.release,q.end());std::fflush(stdout);}
- sync();
+ syncBed();
 }
 void AdvanceTurretSfx(const TurretAttack::Sequence& q){
  using namespace TurretSfx;
  if(!q.running()){StopTurretSfx();return;}
- if(!live){sequence=q;lastAge=q.age;seen=now();live=true;sync();return;} // Resume a bed without replaying past launches.
+ if(!live){sequence=q;lastAge=q.age;seen=now();live=true;syncBed();return;} // Resume a bed without replaying past launches.
  if(q.castle!=sequence.castle||q.release!=sequence.release||q.type!=sequence.type||q.age<lastAge){BeginTurretSfx(q);return;}
  const unsigned launches=TurretAudio::crossed(q,lastAge);
- sequence=q;lastAge=q.age;seen=now();sync();
+ sequence=q;lastAge=q.age;seen=now();syncBed();
  for(int i=0;i<q.count;++i)if(launches&(1u<<i)){
   const auto kind=q.projectile(i);
   const int cue=kind==TurretAttack::Stone?M_SWORDSTRONG:kind==TurretAttack::Laser||kind==TurretAttack::Magnetic?M_LASER:kind==TurretAttack::Rapid?M_GUN:M_GUNSTRONG;

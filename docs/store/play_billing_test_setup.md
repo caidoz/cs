@@ -11,7 +11,7 @@
 | 판매 스위치 | `Classes/Config/ShopConfig.h` — Android만 `SHOP_STORE_CONNECTED/SHOP_RECEIPTS_VERIFIED=1`, Win32·iOS는 0 |
 
 - 가격·이름은 Play가 준 값만 쓴다. 상품이 Play에 등록·활성화되지 않으면 가격이 비어 있어 **판매 단추가 열리지 않는다**(안전한 기본값).
-- 소비: `coin_*`, `pass_*`는 소비(재구매 가능). `starter`, `growth_*`, `grid_32`는 승인만(1회).
+- 소비: `coin_*`, `pass_*`는 소비(재구매 가능). `starter`, `growth_*`, `grid`는 승인만(1회).
 - 서버가 지급을 끝내기 전에는 소비·승인하지 않는다. 앱이 죽어도 Play가 다음 실행에 같은 구매를 다시 내놓고, 서버는 같은 거래를 한 번만 지급한다.
 
 ## 해야 할 콘솔 작업

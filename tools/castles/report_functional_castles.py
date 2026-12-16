@@ -6,7 +6,7 @@ out=root/'reports/art_direction/functional_castles.html'
 parts=['<!doctype html><meta charset="utf-8"><title>Functional castle review</title>',
  '<style>body{background:#172531;color:#eee;font:16px sans-serif;margin:24px}section{display:flex;gap:12px;overflow:auto}figure{margin:8px;flex:none}img{width:320px;height:auto}a{color:#90dfd2}</style>',
  '<h1>생산 시설 · NPC · 대포 시험 발사</h1>',
- '<p>저등급 식량·공방 → 고등급 문화·럭셔리. 식량은 에너지 회복 속도, 그 외 시설은 골드 생산량에 연결됩니다.</p>']
+ '<p>자연 회복은 기본 10분당 1개로 고정됩니다. 최대 번개 방 효과는 레벨당 +3개이며 이월 합산 +60개까지 적용됩니다.</p>']
 for height in (850,1136,1280,1408):
  folder=root/f'output/functional-castles-{height}'
  parts.append(f'<h2>640 × {height}</h2><section>')

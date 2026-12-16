@@ -49,7 +49,7 @@ float storeOverviewScale(){return storeOverview()?castleZoom/PortraitGame::battl
 
 float scale(){return DX/640.f;}
 float actorZoom(){return PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.05f*storeOverviewScale();}
-int floorY(){return ground+(int)(12*scale());}
+int floorY(){return ground+(int)(20*scale());}
 int screenX(float x){return heroX+(int)(x*lane);}
 long long epochDay(){return (long long)(std::time(nullptr)/86400);}
 
@@ -165,7 +165,7 @@ Look makeLook(int type,float height,float widest){
 // fit-to-window cap (large attack bounds and small screens must not shrink them).
 bool raidBossType(int npc){
  if(npc<TOTALCHAR||npc>=NPC_CAPTAIN)return true;
- if(IsBigMonster(npc))return true;
+ if(RegionalEncounter::bossOnly(npc))return true;
  const int base=TOTALCHAR+(npc-TOTALCHAR)%51;
  for(const auto& roster:kRegionRoster)for(int boss:roster.boss)if(base==boss)return true;
  return false;
@@ -180,21 +180,8 @@ int raidMinionType(int region,int slot){
 }
 Look battleLook(int type,bool boss){
  Look v=makeLook(type,1,1);if(v.cmf<0)return v;
- const auto& profile=raidMotionProfile(v.npc);
- const auto* body=cmfMotionImgSize[v.cmf]+profile.idle*4;
- v.zoom=actorZoom()*.75f;   //졸병은 히어로보다 한 단 작게
- // A multipart core is only one small piece, not the whole boss silhouette.
- // Fitting that core to 260px enlarged C43/C48 to several screen heights.
- if(boss){
-  v.zoom=std::max(actorZoom()*2.f,260*scale()/std::max(1,(int)body[3]));
-  if(NativeRig::special(v.npc)){
-   // These room-scale CMFs are assembled from several separately anchored
-   // objects. Normalize the entire creature, rather than enlarging its tiny core.
-   // Keep it visibly larger than the hero and readable above the shop on short screens.
-   const float height=std::max(160*scale(),std::min(400*scale(),DY-ground-120*scale()));
-   v.zoom=std::min(actorZoom()*2.f,height/std::max(profile.height,profile.width*.55f));
-  }
- }
+ const int base=NativeRig::species(v.npc);
+ v.zoom=NormalEncounterGroups::monsterZoom(base>=0&&base<enemyZoom_COUNT?enemyZoom[base]:1.f,boss?3:0)*scale()*storeOverviewScale();
  return v;
 }
 bool raidPaused=false;   //첫 안내가 떠 있는 동안 전투를 멈춘다
@@ -278,7 +265,7 @@ void start(bool resume=false){
     }
     setupHeroes();
     bossLook=battleLook(kRegionRoster[region].boss[2],true);
-    bugLook=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook:battleLook(ENEMY_CASTLE_BOSS3,false);bugLook.zoom=actorZoom()*.75f;bugLook.bug=true;
+    bugLook=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook:battleLook(ENEMY_CASTLE_BOSS3,false);bugLook.bug=true;
     state.summonerNpc=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook.npc:-1;
     for(int i=0;i<4;++i)minionLook[i]=battleLook(raidMinionType(region,i),false);
     if(raidBossStands(bossLook.npc))state.holdBoss();
@@ -625,9 +612,13 @@ void drawEnemies(){
         }else drawEnemy(v,pose.motion,center,1.f,(int)pose.lift,enemyLaneLift(*e),pose.headMotion,e->age,phase,std::max(0,pose.pattern),(float)(e->hp/(double)e->maxHp));
         SetColor(0);
         if(!e->boss&&e->hp<e->maxHp){
-            const int w=(int)(26*s),top=ground+enemyLaneLift(*e)+enemyHeight(v)+(int)(8*s);
-            mergeRect(center-w/2-1,top+1,w+2,(int)(5*s)+2,0x160C12);
-            mergeRect(center-w/2,top,std::max(1,(int)(w*(e->hp/(double)e->maxHp))),(int)(5*s),0xED6D81);
+            const int motion=v.bug||e->look==4?PO_C50_BUG0+((int)(e->age*8)%2):pose.motion;
+            const auto* b=cmfMotionImgSize[v.cmf]+motion*4;
+            float origin=floorY();
+            if(v.bug||e->look==4){} // Bug sprites stand directly on the shadow floor, not the parent boss's body anchor.
+            else if(NativeRig::special(v.npc)){float left,right,top,bottom;NativeRig::bounds(v.npc,v.cmf,left,right,top,bottom);origin-=bottom*v.zoom;}
+            else origin+=std::max(0,(int)(b[1]+b[3]))*v.zoom;
+            drawEnemyHpBar(center,enemyDrawnTop(v.npc,v.cmf,motion,origin+pose.lift,v.zoom,e->age,phase,pose.pattern,(float)(e->hp/(double)e->maxHp),v.bug||e->look==4),e->hp,e->maxHp,0xED6D81);
         }
         DrawBattleStatusHud(state.statuses(e->id),center,ground+enemyLaneLift(*e)+enemyHeight(v)+(int)pose.lift,s,(int)(state.time*60));
     }
@@ -823,6 +814,7 @@ void draw(){
     demonHeartCharge=chargingBoss&&demonRealmNpc(bossLook.npc)?std::max(0.f,std::min(1.f,1-chargingBoss->windup/BossRaidRules::BossWindup)):0;
     if(!chargingBoss||chargingBoss->windup<=0)demonHeartCharge=0;
     demonHeartKick=0;for(const auto& shot:state.shots)if(shot.source==BossRaid::HeartSource)demonHeartKick=std::max(demonHeartKick,std::max(0.f,1-shot.age/.18f));
+    {AdaptiveUi::WorldScope adaptiveWorld((float)ground,(float)DY);
     portraitNight(ground,castleZoom,0);
     //위층을 보는 동안에는 전장 전체를 내려 그린다. 아래 화면은 그대로다.
     const int lift=(int)raidCamera;
@@ -846,7 +838,7 @@ void draw(){
         ground+=lift;hull.y+=lift;raidCastleHull=hull;for(auto& m:members)m.foot+=lift;
         UnSectionClip(false);l.ground=ground;
     }
-    demonRealmFront();
+    demonRealmFront();}
     const BossRaid::Enemy* boss=state.boss();
     if(boss&&boss->windup>0&&(ticks/6)%2==0){
         //성이 화면을 크게 차지하므로 경고는 보스 막대 아래 가운데에 띄운다.

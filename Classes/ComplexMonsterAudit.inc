@@ -11,12 +11,20 @@ void complexMonsterAudit(){
    auto& profile=BossRaidScene::raidMotionProfile(npc);
    reviewEnemyNpc=npc;run=Run();run.enemyHp=run.enemyMax=1000000;run.configureMonster(npc);beginEnemyTurn();
    bool turnOk=!enemyTurn.motion.empty(),raidOk=!profile.patterns.empty();
+   if(FograCombat::fogra(npc)){
+    turnOk=!FograCombat::frames.empty();
+    for(const auto& f:FograCombat::frames){for(const auto& p:{f.body,f.satellite[0],f.satellite[1]})turnOk=turnOk&&p.motion>=0&&p.motion<cmf_m_cnt[cmf]&&std::isfinite(p.x)&&std::isfinite(p.y);for(const auto& p:f.shots)turnOk=turnOk&&p.motion>=0&&p.motion<cmf_m_cnt[cmf]&&std::isfinite(p.x)&&std::isfinite(p.y);}
+   }
+   const auto regular=BossRaidScene::battleLook(npc,false),boss=BossRaidScene::battleLook(npc,true);
+   const float authored=enemyZoom[NativeRig::species(npc)]*DX/640.f*BossRaidScene::storeOverviewScale();
+   raidOk=raidOk&&std::abs(regular.zoom-DX/640.f*BossRaidScene::storeOverviewScale()*1.2f)<.0001f&&std::abs(boss.zoom-DX/640.f*BossRaidScene::storeOverviewScale()*1.5f)<.0001f;
+   turnOk=turnOk&&std::abs(monsterZoom(layout(),npc,cmf)-DX/640.f*1.2f)<.0001f;
    for(int motion:enemyTurn.motion)turnOk=turnOk&&motion>=0&&motion<cmf_m_cnt[cmf];
    for(const auto& p:profile.patterns){
     for(const auto* clip:{&p.approach,&p.attack,&p.back,&p.rest})for(const auto& frame:clip->frames)raidOk=raidOk&&frame.motion>=0&&frame.motion<cmf_m_cnt[cmf]&&std::isfinite(frame.x)&&std::isfinite(frame.y);
     for(int status:{p.native.approach,p.native.attack,p.native.back,p.native.rest})for(int frame=0;frame<20;++frame)turnOk=turnOk&&std::isfinite(NativeRig::vertical(cmf,status,frame/20.f));
    }
-   int count=1;
+   int count=FograCombat::fogra(npc)?3:1;
    if(NativeRig::special(npc)){
     focused.push_back(npc);const int root=NativeRig::idle(npc,crewPos[npc*5]);
     count=(int)NativeRig::parts(npc,cmf,root,1,-1,0).size();

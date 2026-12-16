@@ -1,8 +1,9 @@
-// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
+﻿// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 #include <chrono>
 #include <cstring>
 #include "PixelTextStyle.h"
 #include "DeviceSettings.h"
+#include "UiLayoutProbe.h"
 namespace UiControls {
 float standardTextZoom(float requested){return UiTextSizeZoom(PixelTextStyle::NearestSize(requested*(FONT_HEIGHT+_2X)/(DX/640.f)));}
 int pointer=-1;float pointerX=0,pointerY=0,originX=0,originY=0;
@@ -127,6 +128,9 @@ void UiButtonPointer(int phase,int id,float x,float y){
  if(phase==2||phase==3)UiControls::pointer=-1;
 }
 bool UiButtonPressed(int x,int top,int w,int h){
+ if(AdaptiveUi::enabled()&&!AdaptiveUi::inWorld()&&(AdaptiveUi::state().uiScale!=1||(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiOffsetX!=0))){
+  const auto& ui=AdaptiveUi::state();x=(int)(ui.uiAnchorX+(x-ui.uiAnchorX)*ui.uiScale+(AdaptiveUi::wideLobby()?ui.uiOffsetX:0));top=(int)(ui.uiAnchorY+(top-ui.uiAnchorY)*ui.uiScale);w=(int)(w*ui.uiScale);h=(int)(h*ui.uiScale);
+ }
  const auto inside=[&](float px,float py){return px>=x&&px<=x+w&&py<=top&&py>=top-h;};
  return UiControls::pointer>=0&&inside(UiControls::originX,UiControls::originY)&&inside(UiControls::pointerX,UiControls::pointerY);
 }
@@ -146,8 +150,9 @@ void UiDialogRect(int* x,int* top,int* w,int* h){
 void UiDialogButtonRect(int index,int count,int* x,int* top,int* w,int* h){
  const float s=DX/640.f;count=std::max(1,count);index=std::max(0,std::min(count-1,index));
  int dx,dtop,dw,dh;UiDialogRect(&dx,&dtop,&dw,&dh);
- const int pad=(int)(20*s),gap=(int)(20*s),bw=(dw-2*pad-gap*(count-1))/count;
- if(x)*x=dx+pad+index*(bw+gap);if(top)*top=dtop-dh+(int)(90*s);if(w)*w=bw;if(h)*h=(int)(64*s);
+ const int pad=(int)(20*s),gap=(int)(20*s),bw=std::min((int)(176*s),(dw-2*pad-gap*(count-1))/count);
+ const int left=dx+(dw-count*bw-(count-1)*gap)/2;
+ if(x)*x=left+index*(bw+gap);if(top)*top=dtop-dh+(int)(90*s);if(w)*w=bw;if(h)*h=(int)(64*s);
 }
 void DrawUiDialog(const char* title,const char* message,const char* note,int buttonCount,const char* const* labels,const int* funcs,const int* fills,const bool* enabled){
  const float s=DX/640.f;
@@ -169,8 +174,9 @@ void DrawUiDialog(const char* title,const char* message,const char* note,int but
  }
  for(int i=0;i<buttonCount;++i){
   int bx,btop,bw,bh;UiDialogButtonRect(i,buttonCount,&bx,&btop,&bw,&bh);
-  UiButtonStyle style;style.fill=fills?fills[i]:0x17444A;
-  DrawUiButton(bx,btop,bw,bh,labels&&labels[i]?labels[i]:"",funcs?funcs[i]:0,false,enabled?enabled[i]:true,style);
+  UiAction::Button action;action.surface=UiAction::PopupAction;action.fill=i==0?RaisedButton::Blue:RaisedButton::Yellow;
+  action.text=labels&&labels[i]?labels[i]:"";action.command=funcs?funcs[i]:0;action.enabled=enabled?enabled[i]:true;
+  DrawUiActionButton(bx,btop,bw,bh,action);
  }
  SetAlpha(alpha);
 }
@@ -207,8 +213,8 @@ void DrawUiNetworkError(bool connecting,int retryCommand){
  DrawUiDialog(u8"알림",connecting?u8"서버에 연결하고 있습니다":u8"서버에 연결하지 못했습니다. 다시 시도해 주세요.",nullptr,1,labels,commands,fills,enabled);
 }
 namespace UiControls {
-// Compatibility name only: pixel captions intentionally have no outline/shadow.
-void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color){
+// Button and ordinary captions share the same single-pass regular font.
+void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color,bool stroke=false){
   const std::string localized=GameLocalization::render(value);value=localized.c_str();
   const bool numeric=value&&value[0]&&std::strspn(value,"0123456789,~./%+- ")==std::strlen(value);
   if(numeric)z=std::min(z,std::max(1,pw)/std::max(1.f,UiControls::width(value)));
@@ -296,9 +302,17 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  }
  const auto& b=button;
  if(w<=0||h<=0)return;
+ const int requestedWidth=w,requestedHeight=h;
+ if(UiLayoutProbe::enabled()&&gRenderTarget==gScreenBuffer){
+  float px=(float)x,py=(float)top;AdaptiveUi::point(px,py);
+  const float z=AdaptiveUi::scale();
+  const float vw=std::max(0,std::min(x+w,clipX2)-std::max(x,clipX));
+  const float vh=std::max(0,std::min(top,clipY)-std::max(top-h,clipY2));
+  UiLayoutProbe::items().push_back({px,py,w*z,h*z,vw*z,vh*z,button.command,(int)button.surface,button.enabled,button.text?button.text:""});
+ }
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
- const float s=DX/640.f;
- const bool raised=b.surface==UiAction::Raised;
+ const float s=DX/640.f*(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiScale==1?AdaptiveUi::lobbyUiScale():AdaptiveUi::enabled()&&!AdaptiveUi::inWorld()&&drawHandle==MD_PLAY&&popUpCnt==0?std::max(1.f,AdaptiveUi::minimumTouch()/64.f):1.f);
+ const bool raised=b.surface==UiAction::Raised||b.surface==UiAction::PopupAction;
  const bool flat=b.surface==UiAction::SelectionTab||b.surface==UiAction::Secondary;
  if(b.surface==UiAction::LobbyNavigation)h=UiAction::Sizing::navigationHeight(h,b.selected);
  const std::string amount=b.amount>=0?UiAction::Sizing::amount(b.amount):b.text?b.text:"";
@@ -313,8 +327,14 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
    preferred=std::max((int)std::round(w/s),std::max(128,needed));
   }
   const auto r=UiAction::Sizing::bounds(x,top,w,h,role,s,preferred);x=r.x;top=r.top;w=r.w;h=r.h;
+  // A caller that reserved a full touch-sized tool must not be shrunk back
+  // to the legacy 40px icon target by the shared role adapter.
+  if(AdaptiveUi::enabled()&&role==UiAction::ToolSize){
+   const int edge=(int)std::ceil(AdaptiveUi::minimumTouch());
+   if(requestedWidth>=edge&&requestedHeight>=edge){x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;}
+  }
  }else if(b.surface==UiAction::PopupClose){
-  const int edge=UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
+  const int edge=AdaptiveUi::centeredMenu()?std::max(UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),std::min(w,h)):UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
  }
  if((raised||flat)&&text[0]){
   const int inset=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s);
@@ -333,7 +353,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
  const int down=pressed&&raised?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
  SetColor(0);grayScale=b.enabled?0:32;
- if(b.surface==UiAction::Raised)UiControls::raised(x,top,w,h,b.fill,b.enabled,pressed,b.selected);
+ if(raised)UiControls::raised(x,top,w,h,b.fill,b.enabled,pressed,b.selected);
  else if(flat){
   const bool selected=b.surface==UiAction::SelectionTab&&b.selected;
   const int edge=std::max(1,(int)(2*s)),radius=std::max(2,(int)(4*s));
@@ -366,7 +386,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
- const int textInk=b.surface==UiAction::SelectionTab&&b.selected?PixelTextStyle::Dark:b.surface==UiAction::Raised?PixelTextStyle::On(RaisedButton::palette(b.fill,b.enabled).face):PixelTextStyle::Light;
+ const int textInk=b.surface==UiAction::SelectionTab&&b.selected?PixelTextStyle::Dark:raised?PixelTextStyle::On(RaisedButton::palette(b.fill,b.enabled).face):PixelTextStyle::Light;
  const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,textInk);};
  const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){DrawUiOutlinedIcon(art,ix,iy,n,b.enabled);if(&art==&b.primary)DrawUiClaimableFrame(ix,iy,n,n,b.claimable&&b.enabled);};
  if(b.surface==UiAction::Shortcut){

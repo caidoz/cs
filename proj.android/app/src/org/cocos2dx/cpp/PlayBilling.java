@@ -41,11 +41,11 @@ public final class PlayBilling {
     private static final String[] IDS = {
         "coin_01", "coin_02", "coin_03", "coin_04", "coin_05", "coin_06",
         "starter", "pass_adventure", "pass_collection", "pass_boss",
-        "growth_robin", "growth_diana", "growth_maxx", "grid_32",
+        "growth_robin", "growth_diana", "growth_maxx", "grid",
     };
     // 한 번만 사는 것은 소비하지 않고 승인만 한다. 나머지는 소비해 다시 살 수 있게 한다.
     private static final Set<String> KEEP = new HashSet<>(Arrays.asList(
-        "starter", "growth_robin", "growth_diana", "growth_maxx", "grid_32"));
+        "starter", "growth_robin", "growth_diana", "growth_maxx", "grid"));
 
     private static final Object LOCK = new Object();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());

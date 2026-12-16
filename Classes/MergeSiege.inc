@@ -92,9 +92,19 @@ constexpr int ReachFrames=16;
 SiegeTurnPresentation::State presentation;
 bool endingTurn=false;long long pendingEndDamage=0;
 SiegeTurnPresentation::Plan panelPlan(){
- const auto b=PortraitGame::battle(DX,DY,std::max(1,refRows),run.shape.width);
+ if(AdaptiveUi::wideSiege()){
+  const auto& shape=swapped?run.shape:foe.shape;
+  const auto b=PortraitGame::battle(DX,DY,shape.height,shape.width);
+  SiegeTurnPresentation::Plan p;p.actions={24.f,(float)b.actionTop,592.f,(float)b.actionHeight};
+  p.reel={(DX-b.slotWidth)*.5f,(float)b.slotTop,(float)b.slotWidth,(float)b.slotHeight};
+  p.board={(DX-shape.width*b.cell)*.5f,(float)b.boardTop,(float)(shape.width*b.cell),(float)(shape.height*b.cell)};p.bottom=p.board;p.compact=false;return p;
+ }
+ // Before the turn swap, this is the opponent's panel, whose paid capacity
+ // can differ from the captain's. Never borrow the other side's geometry.
+ const auto& shape=AdaptiveUi::enabled()&&!swapped?foe.shape:run.shape;
+ const auto b=PortraitGame::battle(DX,DY,std::max(1,refRows),shape.width);
  const int arena=b.boardTop+(int)(54*b.scale);
- return SiegeTurnPresentation::plan(DX,DY,run.shape.width,std::max(1,refRows),b.cell,b.boardTop,arena,b.slotWidth,b.slotHeight);
+ return SiegeTurnPresentation::plan(DX,DY,AdaptiveUi::uprightGrid()?shape.height:run.shape.width,AdaptiveUi::uprightGrid()?shape.width:std::max(1,refRows),b.cell,b.boardTop,arena,b.slotWidth,b.slotHeight);
 }
 float boardArrival=-1.f;
 void beginBoardArrival(){if(boardArrival<0)boardArrival=MergeCastleTransition::Duration;}
@@ -256,10 +266,11 @@ Box actionBox(int kind){
     const auto p=panelPlan();
     const auto row=swapped&&phase!=3?presentation.actions(p,DY):p.actions;
     const float gap=(int)(12*DX/640.f),w=(row.w-2*gap)/3;
-    const int index=kind==ChoiceCannon?0:kind==ChoiceAttack?1:2;
+    const int index=AdaptiveUi::wideSiege()?(kind==ChoiceCannon?2:kind==ChoiceAttack?1:0):(kind==ChoiceCannon?0:kind==ChoiceAttack?1:2);
     return {(int)std::lround(row.x+index*(w+gap)),(int)std::lround(row.y),(int)std::lround(w),(int)std::lround(row.h)};
 }
 void drawActions(){
+    if(AdaptiveUi::wideSiege())return; // Each persistent side owns its bottom action row.
     const auto p=panelPlan();
     if(!swapped&&p.compact)return;
     if(swapped&&presentation.stage==SiegeTurnPresentation::Hidden&&phase!=3)return;
@@ -470,7 +481,7 @@ void drawFoe(const Layout& l,int ex,int ey){
     //DrawPlayer 의 dirF 는 몸만 돌리고 무기 그림은 객체의 dirX/dirF 를 본다 - 둘 다 맞춘다.
     foeHero.dirX=foeHero.dirF=swapped?RIGHT:LEFT;
     //다이애나의 쉬는 동작은 16장이 매 틱 바뀌어 떨려 보인다. 반 속도로 돌린다.
-    const int motion=heroNeutralMotion(foeHero,2),direction=swapped?RIGHT:LEFT;
+    const int motion=heroStatusMotion(foeHero,heroNeutralMotion(foeHero,2),false),direction=swapped?RIGHT:LEFT;
     drawGuardCrew(ex,ey,z,direction);
     const bool defenderMine=swapped,fallen=down(defenderMine);
     std::fill(defenderPartyVisible,defenderPartyVisible+3,false);
@@ -480,14 +491,15 @@ void drawFoe(const Layout& l,int ex,int ey){
             std::memcpy(member.equip,combatHeroEquipment(h,true),sizeof(member.equip));
             for(int e=0;e<TOTALEQUIP;++e)member.equipImg[e]=member.equip[e].type==EMPTY?0:member.equip[e].detail+1;
             if(cmfLoaded[h]!=h)CmfRead(h,h);
-            const int x=ex+(direction==RIGHT?-1:1)*(int)(64*h*s);
+            const int x=ex+(direction==RIGHT?-1:1)*(int)(MergeCombat::HeroRearSpacing*h*s);
             const int idle=GetHeroLoopMotion(h,HEROLOOP_NEUTRAL,ticks/6);
             DrawPlayer(&member,idle>=0?idle:0,x,ey,direction,z,0,false,true);
             defenderPartyVisible[h]=true;
         }
     }
+    drawDownedHero(foeHero,fallen,defenderMine?0:1,ex,ey,direction,z);
     if(!fallen){
-        const int oldGray=grayScale;if(foeHero.debuf[SLOW]>0)grayScale=24;
+        const int oldGray=grayScale;if(foeHero.debuf[SLOW]>0)grayScale=32;
         DrawPlayer(&foeHero,motion,ex,ey,direction,z,0,false,true);
         grayScale=oldGray;
         defenderPartyVisible[ROBIN]=true;
@@ -514,13 +526,15 @@ void drawBoardAt(const Run& r,int bx,int by,int cell){
     const int gap=std::max(1,cell/32);int count=0,ordinal=0;
     for(int row=0;row<r.shape.height;++row)for(int col=0;col<r.shape.width;++col)count+=r.shape.contains(col,row);
     for(int row=0;row<r.shape.height;++row)for(int col=0;col<r.shape.width;++col)if(r.shape.contains(col,row)){
-        Box tile={bx+col*cell,by-row*cell,cell,cell};float angle=0;
+        const auto pose=CombatGridProjection::display(AdaptiveUi::uprightGrid(),r.shape.width,col,row,1,1);
+        Box tile={bx+pose.x*cell,by-pose.y*cell,cell,cell};float angle=0;
         if(gridArrivalPose(tile,angle,l,ordinal++,count,clock))portraitTile(inset(tile,gap),angle);
     }
     enemyBoardTint=tint;
     for(const Block& b:r.board){
         const float age=clock<0||clock>=MergeCastleTransition::Duration?1.f:clock-gridCardLand(r,b);if(age<0)continue;
-        drawBlock(b,gridCardPop({bx+b.x*cell,by-b.y*cell,Wide(b)*cell,Tall(b)*cell},age));
+        const auto pose=CombatGridProjection::display(AdaptiveUi::uprightGrid(),r.shape.width,b.x,b.y,Wide(b),Tall(b));
+        drawBlock(b,gridCardPop({bx+pose.x*cell,by-pose.y*cell,pose.w*cell,pose.h*cell},age));
     }
     gearTableOverride=keep;
 }
@@ -537,12 +551,28 @@ void drawIdleSideReel(const Box& box,bool enemy){
     gearTableOverride=keep;slotRim(box);drawingEnemyReel=wasEnemy;drawingFriendlyReel=wasFriendly;
 }
 void drawFriendlyReel(){
+    if(AdaptiveUi::wideSiege())return;
     if(!swapped)return;
     const auto own=PortraitGame::battle(DX,DY,foe.shape.height,foe.shape.width);
     const Box reel={(DX-own.slotWidth)/2,own.slotTop,own.slotWidth,own.slotHeight};
     drawIdleSideReel(reel,false);friendlyReelDrawn=reel;
 }
 void drawFoeBoard(const Layout& l){
+    if(AdaptiveUi::wideSiege()){
+        AdaptiveUi::SiegeSideScope side(!swapped);
+        const auto own=PortraitGame::battle(DX,DY,foe.shape.height,foe.shape.width);
+        const int bw=own.cell*foe.shape.width,bh=own.cell*foe.shape.height,bx=(DX-bw)/2;
+        const Box reel={(DX-own.slotWidth)/2,own.slotTop,own.slotWidth,own.slotHeight};
+        drawIdleSideReel(reel,!swapped);
+        portraitSkin(0,{bx-8,own.boardTop+8,bw+16,bh+16});drawBoardAt(foe,bx,own.boardTop,own.cell);
+        Box cannon=l.cannon,attack=l.attack,spin=l.spin;
+        cannon.x=DX-cannon.x-cannon.w;attack.x=DX-attack.x-attack.w;spin.x=DX-spin.x-spin.w;
+        choice(cannon,ChoiceCannon,false);choice(attack,ChoiceAttack,false);choice(spin,ChoiceSpin,false);
+        const int keep=heartDisplay,spent=spentHeart;const float blink=heartBlink;
+        heartDisplay=foe.battleEnergy;spentHeart=-1;heartBlink=0;drawPortraitEnergy(l);
+        heartDisplay=keep;spentHeart=spent;heartBlink=blink;
+        return;
+    }
     friendlyReelDrawn={0,0,0,0};
     panelBox={0,0,0,0};expanded=false;
     const auto p=panelPlan();
@@ -558,7 +588,7 @@ void drawFoeBoard(const Layout& l){
         // Keep the player's stopped reel and formation in their own position.
         // The opponent board is drawn afterward and covers the friendly board
         // only while physically using that same lower position for combat.
-        const int bw=l.cell*foe.shape.width,bh=l.cell*foe.shape.height,bx=(DX-bw)/2,top=own.boardTop;
+        const int bw=l.cell*(AdaptiveUi::uprightGrid()?foe.shape.height:foe.shape.width),bh=l.cell*(AdaptiveUi::uprightGrid()?foe.shape.width:foe.shape.height),bx=(DX-bw)/2,top=own.boardTop;
         portraitSkin(0,{bx-8,top+8,bw+16,bh+16});drawBoardAt(foe,bx,top,l.cell);
     }
 }
@@ -583,6 +613,17 @@ void drawBanner(const Layout& l){
 }
 void drawHud(const Layout& l){drawFoeBoard(l);}
 void drawProfiles(const Layout& l){
+    if(AdaptiveUi::wideSiege()){
+        for(int side=0;side<2;++side){
+            AdaptiveUi::SiegeSideScope pane(side!=0);
+            const int top=DY-8;
+            DrawRenewalPanel(24,top,592,44,side?0x351E25:0x172C37,side?0xB54D54:0x526875);
+            DrawUserProfile(side?(SavedSiege::active?SavedSiege::picture:std::string()):SocialAuth::profilePicture,
+                side?(SavedSiege::active?SavedSiege::name:std::string(u8"연습 상대")):robin.nickname,
+                side?572:24,top,44,side?36:76,top,480,44,UiTextSizeZoom(PixelTextStyle::Small));
+        }
+        return;
+    }
     const float s=l.scale;
     const int size=(int)(44*s),gap=(int)(8*s);
     for(int side=0;side<2;++side){
@@ -636,6 +677,7 @@ void drawHand(const Layout& l){
 // The gameplay, flight origins and drag planner all consume this same pose.
 bool topBoardPanel(){return !Siege::panelPlan().compact;}
 void siegeOpponentLayout(Layout& l){
+ if(AdaptiveUi::wideSiege())return;
  const auto p=Siege::panelPlan();
  const auto reel=Siege::phase==3?p.reel:Siege::presentation.reel(p,DY);
  const auto board=Siege::phase==3?p.board:Siege::presentation.board(p,DY);

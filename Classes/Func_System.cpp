@@ -4338,6 +4338,7 @@ void SetPlayerHero(int hero)
 void LoadOption(void)
 {
 	option=OPTION();option.language=0;
+	const bool firstRun=!cocos2d::FileUtils::getInstance()->isFileExist(cocos2d::FileUtils::getInstance()->getWritablePath()+OPTIONFILE);
 	option.bgm=true;option.se=true;option.effect=true;
 	option.maxInven=STARTINVENTORY;option.gameSpeed=FPS;option.pushAlarm=0;
 #ifdef CRYPT
@@ -4346,9 +4347,14 @@ void LoadOption(void)
 	LoadFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
 #endif
 
-// Start in Korean even when an older option file saved another language.
-// The language picker can still change the language during this session.
-option.language=0;
+// 첫 실행(옵션 파일 없음)은 기기 언어를 따른다. 그 뒤로는 사용자가 고른 언어가 저장돼 유지된다.
+// 지원하지 않는 언어는 영어, 한국어 기기는 한국어다. 언어 선택 메뉴로 언제든 바꿀 수 있다.
+if(firstRun){
+	const char* iso=cocos2d::Application::getInstance()->getCurrentLanguageCode();
+	const struct{const char* iso;unsigned char language;}map[]={{"ko",0},{"en",1},{"ja",2},{"zh",3},{"es",5},{"pt",6},{"fr",7},{"de",8},{"th",9},{"id",10},{"in",10},{"vi",11}};
+	option.language=1;
+	for(const auto& entry:map)if(iso&&strncmp(iso,entry.iso,2)==0){option.language=entry.language;break;}
+}
 option.gameMode=(unsigned char)GameModePolicy::persistent(option.gameMode);
 
 #ifdef TOUCH_ADVANCE

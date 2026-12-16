@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 BASE=ROOT/'content/store/ko-KR/service-launch-v2'
 OUT=BASE/'videos/layout-v3';OUT.mkdir(exist_ok=True)
 ART=BASE/'crowd-inputs'
-FONT=ROOT/'Resources/fonts/Pretendard-Bold.otf'
+FONT=ROOT/'content/fonts/promotion/Pretendard-Bold.otf'
 NEO=ROOT/'Resources/fonts/neodgm.ttf'
 chapters=[('merge','합쳐라.','한계를 넘어.','작은 검 하나가, 전설의 무기가 된다.',4),('growth','방 하나부터,','거대한 요새까지.','짓고, 키우고, 끝까지 살아남아라.',40.2),('raid','끝까지 가라.','거대한 적에\n맞서라.','영웅을 모아, 거대한 적에 맞서라.',72)]
 def font(n):return ImageFont.truetype(str(FONT),n)

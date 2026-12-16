@@ -1,4 +1,6 @@
-﻿# Castle Survivor 메뉴 리뉴얼 기획 V1
+> Superseded 2026-12-15: regeneration stays fixed; effect 11 now adds flat capacity, capped at +60. See [current specification](energy-capacity-20261215.md).
+
+# Castle Survivor 메뉴 리뉴얼 기획 V1
 
 작성: 2026-11-07. 이 문서는 최초 메뉴 기획과 이미지 시안의 기준이다. 이후 구현 요청으로 네이티브 메뉴를 개편했으며 실제 적용 범위와 검증은 `CASTLE_SURVIVOR_MENU_RENEWAL_IMPLEMENTATION.md`에 기록했다. 세이브 구조와 경제 밸런스는 유지한다.
 

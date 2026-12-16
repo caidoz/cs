@@ -20,7 +20,7 @@ static void button(int command,const std::string& label,int x,int top,int w,int 
 static void input(int top,const char* placeholder){
  const float s=scale();DrawRenewalPanel(32*s,top,400*s,48*s,0xDFE5DC,0x6D7D7A);
  if(!editor){editor=cocos2d::ui::EditBox::create(cocos2d::Size(380*s,44*s),cocos2d::ui::Scale9Sprite::create());if(editor){editor->setInputMode(cocos2d::ui::EditBox::InputMode::SINGLE_LINE);editor->setInputFlag(cocos2d::ui::EditBox::InputFlag::SENSITIVE);editor->setReturnType(cocos2d::ui::EditBox::KeyboardReturnType::DONE);editor->setMaxLength(24);editor->setFont("fonts/unifont-16.0.01.otf",24*s);editor->setFontColor(cocos2d::Color3B(51,51,51));editor->setPlaceHolder(placeholder);editor->setPlaceholderFont("fonts/unifont-16.0.01.otf",22*s);editor->setPlaceholderFontColor(cocos2d::Color3B(90,100,95));curScene->addChild(editor,10000);editor->setText(search.c_str());}}
- if(editor){editor->setPlaceHolder(GameLocalization::render(placeholder).c_str());editor->setPosition(cocos2d::Vec2(232*s,top-24*s));editor->setEnabled(enabled());}
+ if(editor){editor->setPlaceHolder(GameLocalization::render(placeholder).c_str());editor->setPosition(cocos2d::Vec2(232*s+AdaptiveUi::state().layout.controlsX,top-24*s));editor->setEnabled(enabled());}
 }
 static void load(){
  if(!SocialHub::online())return;

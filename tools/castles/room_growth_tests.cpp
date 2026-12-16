@@ -54,5 +54,7 @@ int main(){
   for(int i=0;i<10;++i)for(int j=0;j<5;++j)assert(p.parts[i][j]<=5&&p.rooms[i][j]<=5);
  }
  assert(Bonus(p,18,Income)>=30&&Bonus(p,18,TurretDamage)>0&&Bonus(p,18,BombardCrew)>0);
+ assert(CapacityBonus(-1)==0&&CapacityBonus(15)==15&&CapacityBonus(60)==60&&CapacityBonus(1295)==60);
+ assert(EnergyCapacity==11&&Bonus(p,18,EnergyCapacity)==60);
  puts("PASS 19 castles / 192 independent rooms / migration, inheritance without stat loss, costs, role isolation and save layout");
 }

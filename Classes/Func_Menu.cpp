@@ -2,9 +2,11 @@
 #include "SocialAuth.h"
 #pragma once
 #include "Core.h"
+#include "AdaptiveLayout.h"
 #include "Func_MergeRoulette.h"
 #include "Func.h"
 #include "Text.h"
+#include "SupportCode.h"
 #include "Config/ShopConfig.h"
 #include "Data/MergeTreeData.h"
 #include "BoardModel.h"
@@ -2858,8 +2860,11 @@ void OptionHelpDraw(int x, int y, float zoom)
 		"확인 후 순차적으로 답변드리겠습니다."
 	};
 
-	static const char* const need[4] = {
-		"게임 닉네임", "사용자 ID", "사용 기기 및 OS 버전", "문의 내용 및 관련 스크린샷"
+	//사용자 ID 줄에는 내 문의 코드를 바로 적어 준다(로그인 전에는 빈 채로 둔다).
+	const std::string idLine = SupportCode::Encode(gNetUserId).empty() ?
+		std::string("사용자 ID") : "사용자 ID  " + SupportCode::Encode(gNetUserId);
+	const char* const need[4] = {
+		"게임 닉네임", idLine.c_str(), "사용 기기 및 OS 버전", "문의 내용 및 관련 스크린샷"
 	};
 
 	const float w = (float)POPUPWINDOWSIZE_X * zoom;
@@ -4978,7 +4983,8 @@ void CrewMenuDraw(int x, int y, float zoom)
 {
  if(drawHandle==MD_LOBBY)y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
  int i,j;
- const float WINX=DX*zoom;
+ if(AdaptiveUi::centeredMenu())x=AdaptiveUi::menuLeft();
+ const float WINX=(AdaptiveUi::centeredMenu()?AdaptiveUi::menuWidth():DX)*zoom;
  const int bottom=drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:12;
  const float WINY=Max(1.f,(float)y-bottom);
  int itemType,itemDetail,itemGrade,itemLv,itemStar;long itemCnt;
@@ -4992,14 +4998,15 @@ void CrewMenuDraw(int x, int y, float zoom)
   SetSpotlight(x+54,y-28,28*pulse,48*pulse,.25f);
   DrawHand(x+54-imgArray[IMG_HAND1*4+2]*2,y-28+imgArray[IMG_HAND1*4+3]*2,robin.playtime/MOTIONDIV,2.f);
  }
- const int sceneHeight=(int)Min(224*zoom,Max(136*zoom,WINY*.26f));
- DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
+ const int sceneHeight=AdaptiveUi::enabled()?0:(int)Min(224*zoom,Max(136*zoom,WINY*.26f));
+ if(AdaptiveUi::enabled()){AdaptiveUi::PreviewScope room(0,(float)DY,(float)DX,(float)DY);DrawCrewMenuIllustration(0,DY,DX,DY,zoom);}
+ else DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
  // The lobby shortcut and the equipment tab explain the same shared board.
  DrawRenewalPanel(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),(int)(30*zoom),0x14212B,0x536571);
  char formation[120];snprintf(formation,sizeof(formation),u8"공용 진형 %d칸 · 전투 중 동료 배치",16+4*Max(0,Min(4,ProgressionGridLevel())));
  SetFontColor(COLOR_WHITE);FittedTextStrSolid(formation,x+(int)WINX/2,y-(int)(72*zoom),(int)WINX-(int)(40*zoom),(int)(24*zoom),UiTextSizeZoom(PixelTextStyle::Small)*zoom,CENTER,false);
- const float listOffset=80+sceneHeight/zoom;
- SetSectionClip(0,y-listOffset*zoom,DX,WINY-(listOffset+20)*zoom,false);
+ const float listOffset=(AdaptiveUi::enabled()?116:80)+sceneHeight/zoom;
+ SetSectionClip(x,y-listOffset*zoom,(int)WINX,WINY-(listOffset+20)*zoom,false);
 
 
 	std::vector<int> itemInvenIdxList(GetMaxInven());
@@ -5012,13 +5019,13 @@ void CrewMenuDraw(int x, int y, float zoom)
 		}
 	}
 
-	int INVENTORY_COL_CNT = 4;
+	int INVENTORY_COL_CNT = AdaptiveUi::centeredMenu()?std::max(4,std::min(6,(int)(WINX/(148*zoom)))):4;
 
 	for (i = 0; i < j; i++) {
 		int col = i % INVENTORY_COL_CNT;
 		int row = i / INVENTORY_COL_CNT;
 
-		int cardX = x + (float)(INVENTORY_X + 10 + INVENTORY_GAP_X * col) * zoom;
+		int cardX = AdaptiveUi::centeredMenu()?x+20*zoom+col*((WINX-40*zoom)/INVENTORY_COL_CNT)+((WINX-40*zoom)/INVENTORY_COL_CNT-124*zoom)/2:x + (float)(INVENTORY_X + 10 + INVENTORY_GAP_X * col) * zoom;
 		int cardY = y - (float)(listOffset + 190 * row - scY[MENU_CREW]) * zoom;
 		// Keep the complete list for scrolling, but do not build offscreen cards.
 		const float cardHeight=180*zoom;
@@ -5062,11 +5069,11 @@ void CrewMenuDraw(int x, int y, float zoom)
 	}
 
 	int scrollH = WINY - (listOffset+20)*zoom;
- scT[MENU_CREW]=Max(0,((j+3)/4)*190*zoom-scrollH);
+ scT[MENU_CREW]=Max(0,((j+INVENTORY_COL_CNT-1)/INVENTORY_COL_CNT)*190*zoom-scrollH);
  scY[MENU_CREW]=Min(scT[MENU_CREW],Max(0,scY[MENU_CREW]));
 
 	DrawScroll(
-		x + (float)612 * zoom,
+		x + WINX - 28*zoom,
 		y - listOffset * zoom,
 		scrollH,
 		MENU_CREW);

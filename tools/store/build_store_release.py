@@ -8,6 +8,7 @@ import re
 import shutil
 from PIL import Image
 from playwright.sync_api import sync_playwright
+from store_image_design import PANELS, screenshot_html, prepare_design_assets
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'content/store/ko-KR/service-launch-v2'
@@ -16,14 +17,22 @@ parser.add_argument('--install-icons', action='store_true')
 parser.add_argument('--ios-captures', type=Path)
 parser.add_argument('--ipad-captures', type=Path)
 parser.add_argument('--android-captures', type=Path)
+parser.add_argument('--icon-source', type=Path)
 args = parser.parse_args()
 for folder in ('google/phone', 'apple/iphone-large', 'apple/ipad-13', 'sources', 'layouts', 'reference'):
     (OUT / folder).mkdir(parents=True, exist_ok=True)
-master = Image.open(OUT / 'castle-icon-lion-relief-v24-source.png').convert('RGB')
-master.resize((1024, 1024), Image.Resampling.LANCZOS).save(OUT / 'apple/app-icon-1024.png', optimize=True)
-master.resize((512, 512), Image.Resampling.LANCZOS).convert('RGBA').save(OUT / 'google/app-icon-512.png', optimize=True)
-for name in ('neodgm.ttf', 'neodgm-LICENSE.txt'):
-    shutil.copy2(ROOT / 'Resources/fonts' / name, OUT / 'sources' / name)
+previous = json.loads((OUT / 'manifest.json').read_text(encoding='utf-8')) if (OUT / 'manifest.json').exists() else {}
+icon_source = args.icon_source.resolve() if args.icon_source else OUT / previous.get('icon_source', 'castle-icon-gray-pixel-sd-v29-source.png')
+assert icon_source.is_relative_to(OUT), 'Keep icon master inside the store package'
+master = Image.open(icon_source).convert('RGB')
+icon_resampling = 'nearest' if 'pixel' in icon_source.stem else 'lanczos'
+icon_filter = Image.Resampling.NEAREST if icon_resampling == 'nearest' else Image.Resampling.LANCZOS
+master.resize((1024, 1024), icon_filter).save(OUT / 'apple/app-icon-1024.png', optimize=True)
+master.resize((512, 512), icon_filter).convert('RGBA').save(OUT / 'google/app-icon-512.png', optimize=True)
+for name in ('neodgm.ttf', 'neodgm-LICENSE.txt', 'Pretendard-Bold.otf', 'Pretendard-LICENSE.txt'):
+    font_root = ROOT / ('content/fonts/promotion' if name.startswith('Pretendard') else 'Resources/fonts')
+    shutil.copy2(font_root / name, OUT / 'sources' / name)
+design_assets = prepare_design_assets(ROOT, OUT)
 
 # Re-layout an existing editable native-resource composition. No illustration is
 # generated; this feature graphic is never classified as a gameplay screenshot.
@@ -52,26 +61,16 @@ def shift(match):
     return re.sub(r'left:[0-9.]+px', f'left:{new:.1f}px', tag)
 
 feature = re.sub(r'<img[^>]+>', shift, feature)
-feature = re.sub(r'<header>.*?</header>', '<header><p>CASTLE SURVIVOR</p><h1>캐슬 서바이버</h1><p class="tagline">굴리고, 합치고, 끝까지 생존.</p><p class="sub">수많은 동료와 함께하는 이동 요새</p></header>', feature, flags=re.S)
+feature = re.sub(r'<img class="unit hero"[^>]*>', '', feature)
+feature = re.sub(r'<header>.*?</header>', '<header><p>MERGE · RECRUIT · BUILD</p><h1>캐슬 서바이버</h1><p class="tagline">머지하고, 영입하고,<br>거대한 성을 세워라.</p></header>', feature, flags=re.S)
 feature = feature.replace('</style>', 'header{left:432px;top:40px;width:570px}header p{font-size:20px}header h1{font-size:58px;line-height:1.2;margin-top:18px;white-space:nowrap}header .tagline{font-size:25px;margin-top:22px;color:#ffd277}header .sub{font-size:19px;margin-top:17px;color:#9db5c1}</style>')
+feature = feature.replace('</style>', "@font-face{font-family:promo;src:url('../sources/Pretendard-Bold.otf')}body{background:#09121f}main{background:radial-gradient(ellipse at 68% 5%,#49364488,transparent 60%),linear-gradient(135deg,#172437,#09121f 65%)}header{top:55px;font-family:promo}header p{font-size:16px;letter-spacing:.12em;color:#f6c56b}header h1{font-size:65px;letter-spacing:-.065em;margin-top:16px;color:#fff6e7}header .tagline{font-size:29px;letter-spacing:-.035em;margin-top:17px}header .sub{font-size:20px;letter-spacing:-.02em;margin-top:12px}.ground{background:#b9976070}</style>")
 (OUT / 'layouts/feature-final.html').write_text(feature, encoding='utf-8')
 
 variants = [
     ('google/phone', (1080, 1920), 'android-phone', args.android_captures),
     ('apple/iphone-large', (1320, 2868), 'iphone-large', args.ios_captures),
     ('apple/ipad-13', (2064, 2752), 'ipad-13', args.ipad_captures),
-]
-copy = [
-    ('룰렛 · 합성 · 생존', '멈추면 끝이다.', '굴리고, 합치고, 살아남아라.'),
-    ('나만의 진형', '같은 장비를 합쳐', '더 강한 한 수를 준비하라.'),
-    ('영웅과 동료', '함께 싸우고, 끝까지 버텨라.', '동료의 스킬로 위기를 돌파하라.'),
-    ('성의 화력', '거대한 포격 한 방.', '밀려오는 적을 막아라.'),
-    ('최고 단계 합성', '작은 검에서, 최강의 한 자루로.', '같은 장비를 합쳐 전력을 키워라.'),
-    ('이동 요새의 성장', '작은 성으로는 버틸 수 없다.', '성을 키우고, 더 먼 곳으로.'),
-    ('공성전', '또 다른 성이, 길을 막는다.', '진형과 포격으로 맞서는 성 대 성 전투.'),
-    ('보스 레이드', '거대한 적 앞에서도, 멈추지 마라.', '영웅과 함께 보스에 맞서라.'),
-    ('생존의 시작', '작은 성 하나. 끝없는 위협.', '첫걸음부터 시작되는 요새의 여정.'),
-    ('최종 단계 요새', '마침내, 거대한 이동 요새로.', '성장한 성과 함께 끝까지 살아남아라.'),
 ]
 records = []
 with sync_playwright() as playwright:
@@ -107,28 +106,19 @@ with sync_playwright() as playwright:
             capture_folder = OUT / 'sources/captures' / variant
             capture_kind = 'Windows native renderer fixture; platform review pending'
         tablet = variant == 'ipad-13'
-        for index, (tag, title, sub) in enumerate(copy[:count], 1):
-            source = capture_folder / f'{index:02d}.png'
+        for index, panel in enumerate(PANELS[:count], 1):
+            source_index = index if capture_folder.name.startswith('platform-') else panel['source']
+            source = capture_folder / f'{source_index:02d}.png'
             if not source.exists():
                 raise FileNotFoundError(source)
             shot_ref = '../' + source.relative_to(OUT).as_posix()
-            document = f'''<!doctype html><html lang="ko"><meta charset="utf-8"><style>
-@font-face{{font-family:pixel;src:url('../sources/neodgm.ttf')}}
-*{{box-sizing:border-box}}body{{margin:0;background:#0b1428;color:#fff;font-family:pixel}}
-main{{position:relative;width:100vw;height:100vh;overflow:hidden}}
-header{{position:absolute;left:5.5%;right:5.5%;top:3.2%;z-index:2}}
-p,h1{{margin:0;font-weight:normal}}.tag{{font-size:{'2.1' if tablet else '2.6'}vw;color:#ffd277;letter-spacing:.06em}}
-h1{{font-size:{'4.1' if tablet else '4.6'}vw;line-height:1.3;margin-top:1.2vw;white-space:normal}}
-.sub{{font-size:{'2.1' if tablet else '2.7'}vw;color:#b5c6d3;margin-top:1.3vw;line-height:1.4}}
-.screen{{position:absolute;left:4.3%;right:4.3%;top:{'14' if tablet else '16'}%;bottom:2.4%;display:flex;justify-content:center;align-items:center}}
-.screen img{{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}}
-.dot{{position:absolute;bottom:1.0%;left:0;right:0;text-align:center;font-size:1.3vw;color:#73879e}}
-</style><main><header><p class="tag">캐슬 서바이버 / {tag}</p><h1>{title}</h1><p class="sub">{sub}</p></header><div class="screen"><img src="{shot_ref}"></div><div class="dot">{index:02d} / {count:02d}</div></main></html>'''
+            document = screenshot_html(panel, shot_ref, size, Image.open(source).size, index, count)
             layout = OUT / f'layouts/{variant}-{index:02d}.html'
             layout.write_text(document, encoding='utf-8')
             target = OUT / f'{folder}/{index:02d}.png'
             render(layout, target, size)
-            records.append(dict(file=target.relative_to(OUT).as_posix(), size=list(size), mode='RGB', capture=source.relative_to(OUT).as_posix(), capture_kind=capture_kind, platform_capture_replaced=capture_folder.name.startswith('platform-'), upload_review='review platform rendering and safe areas before upload', sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
+            composition = 'Uniformly enlarged actual native battle, lower controls cropped, no duplicate boss illustration, HP and damage unedited' if panel['art'] == 'boss' else 'Whole uniformly scaled native screenshot plus separate native equipment/castle/monster promotional foreground; no hero illustration; foreground may overlap lower UI'
+            records.append(dict(file=target.relative_to(OUT).as_posix(), size=list(size), mode='RGB', capture=source.relative_to(OUT).as_posix(), capture_kind=capture_kind, platform_capture_replaced=capture_folder.name.startswith('platform-'), headline=' / '.join(panel['lines']), subheading=panel['sub'], scene_evidence=panel['proof'], composition=composition, upload_review='review platform rendering and safe areas before upload', sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
     previews = ''.join(f'<figure><img src="../apple/iphone-large/{index:02d}.png"><figcaption>{index:02d}</figcaption></figure>' for index in range(1, 11))
     review = '<!doctype html><meta charset="utf-8"><style>body{margin:20px;background:#151c2c;color:white;font:18px sans-serif}header{display:flex;align-items:center;gap:22px}header img{width:130px}section{display:flex;gap:12px}figure{margin:0}figure img{width:250px}figcaption{text-align:center;padding:8px}</style><header><img src="../google/app-icon-512.png"><h2>Castle Survivor / Store export review</h2></header><section>' + previews + '</section>'
     (OUT / 'layouts/contact-sheet.html').write_text(review, encoding='utf-8')
@@ -137,17 +127,11 @@ h1{{font-size:{'4.1' if tablet else '4.6'}vw;line-height:1.3;margin-top:1.2vw;wh
     browser.close()
 
 if args.install_icons:
-    for density, size in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
-        master.resize((size, size), Image.Resampling.LANCZOS).save(ROOT / f'proj.android/app/res/mipmap-{density}/ic_launcher.png', optimize=True)
-    foreground = Image.new('RGBA', (432, 432), (0, 0, 0, 0))
-    foreground.alpha_composite(master.resize((288, 288), Image.Resampling.LANCZOS).convert('RGBA'), (72, 72))
-    foreground.save(ROOT / 'proj.android/app/res/drawable-nodpi/ic_launcher_foreground.png', optimize=True)
-    catalog = ROOT / 'proj.ios_mac/ios/Images.xcassets/AppIcon.appiconset'
-    data = json.loads((catalog / 'Contents.json').read_text(encoding='utf-8'))
-    for entry in data['images']:
-        size = round(float(entry['size'].split('x')[0]) * float(entry['scale'][:-1]))
-        master.resize((size, size), Image.Resampling.LANCZOS).save(catalog / entry['filename'], optimize=True)
+    from sync_app_icons import sync_icons
+    sync_icons(icon_source)
 
-manifest = dict(version=2, locale='ko-KR', icon='approved V24 golden lion relief; immutable original master retained', feature=dict(file='google/feature-1024x500.png', kind='staged native-asset promotional composition, not gameplay screenshot', monster_families=51, heroes=3), screenshots=records, spec_sources=['https://support.google.com/googleplay/android-developer/answer/9866151?hl=en', 'https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications', 'https://developer.apple.com/app-store/review/guidelines/#accurate-metadata'], platform_submission_verified=False, external_uploads=False)
+manifest = dict(version=3, locale='ko-KR', campaign='머지로 강해져라 / 히어로와 동료를 영입하라 / 거대한 성을 세워라', hero_illustrations=False, design_assets=design_assets, icon='golden crowned lion, purple moving castle and cannon; V24 original retained', icon_source=icon_source.relative_to(OUT).as_posix(), feature=dict(file='google/feature-1024x500.png', kind='staged native-asset promotional composition, not gameplay screenshot', monster_families=51, heroes=0), screenshots=records, spec_sources=['https://support.google.com/googleplay/android-developer/answer/9866151?hl=en', 'https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications', 'https://developer.apple.com/app-store/review/guidelines/#accurate-metadata'], platform_submission_verified=False, external_uploads=False)
+manifest['icon_resampling'] = icon_resampling
+manifest['icon'] = 'gray stone SD moving castle, emphasized dark gunmetal cannon and golden lion statue mounted above barrel, no central lion medallion; pixel-art, actual in-game architectural references; previous originals retained' if 'gray-pixel' in icon_source.stem else manifest['icon']
 (OUT / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
 print('Built ' + str(OUT))

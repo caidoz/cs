@@ -1,4 +1,4 @@
-﻿// Read-only previews use the same cost, timer and completion data as gameplay.
+// Read-only previews use the same cost, timer and completion data as gameplay.
 namespace CastleFinal {
 static std::string Duration(long long seconds){
  char out[64];seconds=Max(0LL,seconds);
@@ -19,7 +19,7 @@ static int EffectIcon(int c,int room){
 }
 static std::string Effect(int c,int room,int lv){
  char out[120];if(room<0)snprintf(out,sizeof(out),u8"포격 %d%%",CastleMenuModel::CannonTurnPercent(c,lv));
- else snprintf(out,sizeof(out),u8"%s +%d%%",CastleRoomGrowth::Names[CastleRoomGrowth::Room(c,room).effect],CastleRoomGrowth::Value(c,room,lv));return out;
+ else snprintf(out,sizeof(out),u8"%s +%d%s",CastleRoomGrowth::Names[CastleRoomGrowth::Room(c,room).effect],CastleRoomGrowth::Value(c,room,lv),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(c,room).effect));return out;
 }
 static void PartArt(int c,int room,int lv,int x,int top,int w,int h){
  if(room<0)MergeRouletteManagementTurret(c,x,top,w,h);
@@ -44,7 +44,8 @@ static void FacilityRow(int c,int room,int x,int top,int w){
  char label[160];snprintf(label,sizeof(label),u8"%s · Lv.%d",Name(c,room),lv);Text(label,x+136,top-12,w-264,.72f);
  SmallIcon(EffectIcon(c,room),x+136,top-42,24);
  char values[100];const int current=room<0?CastleMenuModel::CannonTurnPercent(c,lv):CastleRoomGrowth::Value(c,room,lv),next=room<0?CastleMenuModel::CannonTurnPercent(c,Min(5,lv+1)):CastleRoomGrowth::Value(c,room,Min(5,lv+1));
- snprintf(values,sizeof(values),"%d%% → %d%%",current,next);std::string effect=values;
+ const char* unit=room<0?"%":CastleRoomGrowth::Unit(CastleRoomGrowth::Room(c,room).effect);
+ snprintf(values,sizeof(values),"%d%s → %d%s",current,unit,next,unit);std::string effect=values;
  Text(effect.c_str(),x+166,top-44,w-298,.60f);
  if(lv<5&&!working)for(int m=0;m<2;++m)DrawUpgradeMaterialCost(CastleUpgradeMaterial(c,part,lv,m),x+136+m*123,top-76,116,24);
  if(lv<5||working)TimeRow(x+136,top-108,w-154,room<0?CastleConstruction::Turret:CastleConstruction::Room,c,lv,working);
@@ -62,7 +63,8 @@ static void OverviewStats(int x,int top,int w){
 static void ComparisonPopup(){
  const int c=castleUpgradeCastle;const bool repair=castleModal==5,actual=castleModal==4||(repair&&castleUpgradePart<CastleRepair::Turret),upgrade=castleModal==2||actual||repair;
  const int room=repair?(castleUpgradePart==CastleRepair::Turret?-1:castleUpgradePart):actual?castleUpgradePart:castleUpgradeIsRoom?castleUpgradePart:-1,lv=castleUpgradeLevel;
- const int w=Min(DX-24,608),h=Min(DY-32,720),x=(DX-w)/2,top=(DY+h)/2,bottom=top-h;
+ const auto dialog=RetroUi::Dialog(DX,DY);const bool centered=AdaptiveUi::centeredMenu();
+ const int w=centered?dialog.w:Min(DX-24,608),h=centered?dialog.h:Min(DY-32,720),x=(DX-w)/2,top=(DY+h)/2,bottom=top-h;
  ResetRectPoint();ScreenDarken(SCREENDARKEN);DrawUiPopupFrame(x,top,w,h);
  CastleLabel(repair?u8"파츠 수리":upgrade?u8"시설 강화":u8"성 증축",DX/2,top-18,w-96,.95f);
  DrawUiPopupClose(x+w-48,top-10,36);SetRectPoint(x+w-48,top-10,36,36,TOUCH_FUNC_CASTLE_NEW_CANCEL);
@@ -90,20 +92,25 @@ static void ComparisonPopup(){
 }
 void CastleMenuNewDraw(){
  using namespace CastleFinal;panelDrawSlot=0;CastleProgressEnsure();const int c=castleBrowse;
- const bool owned=CastleMenuModel::Owned(robin.castleProgress,c);const int body=BodyTop(),bottom=BodyBottom(),x=16,w=DX-48;
+ const bool owned=CastleMenuModel::Owned(robin.castleProgress,c);const int body=BodyTop(),bottom=BodyBottom(),x=AdaptiveUi::menuLeft()+16,w=AdaptiveUi::menuWidth()-48;
  scT[MENU_CASTLE]=ScrollMax();scY[MENU_CASTLE]=Min(scT[MENU_CASTLE],Max(0,scY[MENU_CASTLE]));int y=body+scY[MENU_CASTLE];
- ResetRectPoint();SetAlpha(ALPHA_MAX);Panel(0,HeaderTop(),DX,HeaderTop(),0x14212B,0x536570);SetSectionClip(12,body,DX-24,body-bottom,false);
- MergeRouletteCastleUpgradePreview(c,x+4,y-44,w-8,216);
+ ResetRectPoint();SetAlpha(ALPHA_MAX);Panel(0,HeaderTop(),DX,HeaderTop(),0x14212B,0x536570);SetSectionClip(x-4,body,w+24,body-bottom,false);
+ if(AdaptiveUi::splitControls()){
+  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;UnSectionClip(false);
+  {AdaptiveUi::WorldScope preview(DY*.28f,(float)DY);
+   MergeRouletteCastleUpgradePreview(c,20,DY-80,DX-40,(int)(DY*.72f)-80);}
+  clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
+ }else MergeRouletteCastleUpgradePreview(c,x+4,y-44,w-8,216);
  if(robin.castle+1<CastleMenuModel::VisualCount&&!castleModal){UiAction::Button expansion;expansion.text=u8"성 증축";expansion.primary.image=ICON_HAMMER;expansion.content=UiAction::IconText;expansion.command=TOUCH_FUNC_CASTLE_NEW_SELECT;expansion.fill=0xF0BF24;expansion.enabled=!CastleConstructionBusy();DrawUiActionButton(x+w-144,y-8,140,40,expansion);}
- OverviewStats(x,y-270,w);y-=PreviewHeight()+12;
+ OverviewStats(x,y-(AdaptiveUi::splitControls()?68:270),w);y-=PreviewHeight()+12;
  if(owned){
   DrawRenewalPanel(x,y,w,48,0x14222C,0x536570);SmallIcon(ICON_GOLD,x+10,y-9,28);char text[128];snprintf(text,sizeof(text),u8"%lld / 시간",CastleIncomePerHour());Text(text,x+48,y-15,w/2-52,.65f);
   UiAction::Button claim;claim.content=UiAction::IconText;claim.primary.image=ICON_GOLD;claim.text=u8"수령";claim.amount=CastleIncomeNow();claim.resource=UiAction::GoldResource;claim.command=TOUCH_FUNC_CASTLE_INCOME;claim.fill=0x76BC2B;claim.enabled=CastleIncomeNow()>0&&!SaveConflict();if(!castleModal)DrawUiActionButton(x+w/2,y-4,w/2-6,40,claim);y-=60;
   Text(u8"시설 강화",x+4,y,w-8,.8f);y-=34;FacilityRow(c,-1,x,y,w);y-=154;
   for(int room=0;room<CastleRoomGrowth::Count(c);++room){FacilityRow(c,room,x,y,w);y-=154;}
  }
- if(scT[MENU_CASTLE]>0){const int track=body-bottom,thumb=Max(36,track*track/ContentHeight());MemRect(DX-20,body,4,track,0x253640);MemRect(DX-20,body-scY[MENU_CASTLE]*(track-thumb)/scT[MENU_CASTLE],4,thumb,0x819CA8);}
- UnSectionClip(false);Panel(0,HeaderTop(),DX,54,0x14212B,0x536570);CastleLabel(PortraitCastleArt::Names[c],(DX-20)/2,HeaderTop()-15,DX-236,.85f);
- DrawMenuBackButton(12,HeaderTop()-4,TOUCH_FUNC_POPUP_CLOSE);Button("<",DX-120,HeaderTop()-3,52,48,TOUCH_FUNC_CASTLE_NEW_PREV,c>robin.castle);Button(">",DX-62,HeaderTop()-3,52,48,TOUCH_FUNC_CASTLE_NEW_NEXT,c==robin.castle&&c+1<CastleMenuModel::VisualCount);
+ if(scT[MENU_CASTLE]>0){const int track=body-bottom,thumb=Max(36,track*track/ContentHeight());MemRect(AdaptiveUi::menuRight()-20,body,4,track,0x253640);MemRect(AdaptiveUi::menuRight()-20,body-scY[MENU_CASTLE]*(track-thumb)/scT[MENU_CASTLE],4,thumb,0x819CA8);}
+ UnSectionClip(false);Panel(0,HeaderTop(),DX,54,0x14212B,0x536570);CastleLabel(PortraitCastleArt::Names[c],(DX-20)/2,HeaderTop()-15,AdaptiveUi::menuWidth()-236,.85f);
+ DrawMenuBackButton(12,HeaderTop()-4,TOUCH_FUNC_POPUP_CLOSE);Button("<",AdaptiveUi::menuRight()-120,HeaderTop()-3,52,48,TOUCH_FUNC_CASTLE_NEW_PREV,c>robin.castle);Button(">",AdaptiveUi::menuRight()-62,HeaderTop()-3,52,48,TOUCH_FUNC_CASTLE_NEW_NEXT,c==robin.castle&&c+1<CastleMenuModel::VisualCount);
  if(castleModal)ComparisonPopup();CastleMenuToast(1.f);
 }

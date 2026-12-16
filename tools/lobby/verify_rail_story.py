@@ -218,6 +218,13 @@ def ownership_snapshot():
 
 before_inspection=ownership_snapshot() if args.inspect else None
 settings_before=ownership_snapshot() if args.settings or args.localization or args.grid_catalog else None
+settings_paid_job=None
+if settings_before is not None:
+    (out/'settings-ownership-before.json').write_text(json.dumps(settings_before,indent=2),encoding='utf-8')
+    from split_dump import parse
+    values={int(d['flag_idx']):int(d['value']) for name,cols,rows in parse(account/'serverdb.dat')[1] if name=='player_flag' for raw in rows for d in [dict(zip(cols,raw.split('\t')))] if int(d['flag_kind'])==16}
+    job=struct.unpack('<6i2qi',bytes(values.get(i,0) for i in range(44)))
+    if job[0]==1 and job[1] in (1,2) and 0<=job[2]<19 and 0<=job[3]<24 and 0<=job[4]<5 and job[5]>0 and job[7]>job[6] and job[8]==0:settings_paid_job=job
 party_before=ownership_snapshot() if args.party_probe or args.raid_party or args.attack_restart else None
 if args.party_probe or args.raid_party or args.attack_restart:
     (out/'ownership-before.json').write_text(json.dumps(party_before,indent=2),encoding='utf-8')
@@ -598,8 +605,21 @@ if args.inspect:
     print('PASS real process restart preserves currency, inventory and worn identities with the validated paid turret completion' if inspection_completed_receipt else 'PASS real process restart preserves persisted currency, inventory, worn identities and progression',flush=True)
 if args.settings or args.localization or args.grid_catalog:
     settings_after=ownership_snapshot()
-    assert settings_before==settings_after,'Settings controls changed account assets or progression'
-    (out/'settings-ownership.json').write_text(json.dumps(dict(before=settings_before,after=settings_after),indent=2),encoding='utf-8')
+    expected=copy.deepcopy(settings_before)
+    # The settings driver can acknowledge a genuinely elapsed, already-paid
+    # room/turret receipt. Allow only its exact one-level change, never a wallet,
+    # inventory, equipment, or unrelated progression difference.
+    if expected!=settings_after and settings_paid_job and 'OBS settings acknowledged actual elapsed construction through Core input' in result:
+        job=settings_paid_job
+        kind=4 if job[1]==1 or job[2]<10 else 5
+        idx=(job[3]//4*5+(0,1,2,4)[job[3]%4]) if job[1]==1 else (job[2]*5+3 if job[2]<10 else (job[2]-10)*5+4)
+        prior={int(v.split('\t')[1]):int(v.split('\t')[2]) for v in expected['player_flag'] if v.split('\t')[0]==str(kind)}
+        assert prior.get(idx,0)==job[4], 'Paid construction baseline does not match its saved receipt'
+        expected['player_flag']=[v for v in expected['player_flag'] if not (v.split('\t')[0]==str(kind) and int(v.split('\t')[1])==idx)]
+        expected['player_flag'].append(f'{kind}\t{idx}\t{job[4]+1}')
+        expected['player_flag'].sort()
+    (out/'settings-ownership.json').write_text(json.dumps(dict(before=settings_before,expected=expected,after=settings_after,paid_job=settings_paid_job),indent=2),encoding='utf-8')
+    assert expected==settings_after,'Settings controls changed assets beyond any acknowledged already-paid construction'
     print('PASS settings controls preserve inventory, currency, worn identities and progression',flush=True)
 if args.party_probe or args.raid_party or args.attack_restart:
     party_after=ownership_snapshot()

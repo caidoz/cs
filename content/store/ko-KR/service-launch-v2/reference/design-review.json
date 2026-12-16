@@ -1,0 +1,269 @@
+{
+  "status": "passed",
+  "image_count": 28,
+  "hero_illustrations": false,
+  "capture_builds": {
+    "proj.win32/Debug.win32/cs.handoff-preview.exe": "925ec55545743625a07c0f48e5a51248d4c73c75af81e5ab78661bd0d1a2803a"
+  },
+  "checks": "28 layouts: copy bounds, no unexpected wrapping, all images loaded, native aspect ratio, allowed foreground assets; 30 native source hashes unchanged",
+  "scope": "Desktop composition checks only, not platform/device certification",
+  "images": [
+    {
+      "file": "google/phone/01.png",
+      "errors": [],
+      "headline": "머지로\n압도적으로 강해져라!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/wood.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "google/phone/02.png",
+      "errors": [],
+      "headline": "히어로와 동료를\n영입하라!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/armor.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "google/phone/03.png",
+      "errors": [],
+      "headline": "거대한 성을\n세워라!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/castle.png"
+      ]
+    },
+    {
+      "file": "google/phone/04.png",
+      "errors": [],
+      "headline": "룰렛을 돌려\n다음 한 수를!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/wood.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "google/phone/05.png",
+      "errors": [],
+      "headline": "성의 대포로\n묵직한 한 방!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/cannon.png"
+      ]
+    },
+    {
+      "file": "google/phone/06.png",
+      "errors": [],
+      "headline": "성을 키워\n더 먼 전장으로!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/castle.png"
+      ]
+    },
+    {
+      "file": "google/phone/07.png",
+      "errors": [],
+      "headline": "성 대 성\n전력의 승부!",
+      "aspectError": 0.00016212309814489512,
+      "props": [
+        "../sources/design/cannon.png"
+      ]
+    },
+    {
+      "file": "google/phone/08.png",
+      "errors": [],
+      "headline": "거대한 보스에\n함께 맞서라!",
+      "aspectError": 2.121354890749494e-06,
+      "props": []
+    },
+    {
+      "file": "apple/iphone-large/01.png",
+      "errors": [],
+      "headline": "머지로\n압도적으로 강해져라!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/wood.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/02.png",
+      "errors": [],
+      "headline": "히어로와 동료를\n영입하라!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/armor.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/03.png",
+      "errors": [],
+      "headline": "거대한 성을\n세워라!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/castle.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/04.png",
+      "errors": [],
+      "headline": "룰렛을 돌려\n다음 한 수를!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/wood.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/05.png",
+      "errors": [],
+      "headline": "성의 대포로\n묵직한 한 방!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/cannon.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/06.png",
+      "errors": [],
+      "headline": "성을 키워\n더 먼 전장으로!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/castle.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/07.png",
+      "errors": [],
+      "headline": "성 대 성\n전력의 승부!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/cannon.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/08.png",
+      "errors": [],
+      "headline": "거대한 보스에\n함께 맞서라!",
+      "aspectError": 8.672290484623701e-07,
+      "props": []
+    },
+    {
+      "file": "apple/iphone-large/09.png",
+      "errors": [],
+      "headline": "작은 성 하나\n생존의 시작!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/starter.png"
+      ]
+    },
+    {
+      "file": "apple/iphone-large/10.png",
+      "errors": [],
+      "headline": "나만의 진형으로\n끝까지 생존하라!",
+      "aspectError": 0.0003362669727855483,
+      "props": [
+        "../sources/design/armor.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/01.png",
+      "errors": [],
+      "headline": "머지로\n압도적으로 강해져라!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/wood.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/02.png",
+      "errors": [],
+      "headline": "히어로와 동료를\n영입하라!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/armor.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/03.png",
+      "errors": [],
+      "headline": "거대한 성을\n세워라!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/castle.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/04.png",
+      "errors": [],
+      "headline": "룰렛을 돌려\n다음 한 수를!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/wood.png",
+        "../sources/design/sword.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/05.png",
+      "errors": [],
+      "headline": "성의 대포로\n묵직한 한 방!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/cannon.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/06.png",
+      "errors": [],
+      "headline": "성을 키워\n더 먼 전장으로!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/castle.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/07.png",
+      "errors": [],
+      "headline": "성 대 성\n전력의 승부!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/cannon.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/08.png",
+      "errors": [],
+      "headline": "거대한 보스에\n함께 맞서라!",
+      "aspectError": 0,
+      "props": []
+    },
+    {
+      "file": "apple/ipad-13/09.png",
+      "errors": [],
+      "headline": "작은 성 하나\n생존의 시작!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/starter.png"
+      ]
+    },
+    {
+      "file": "apple/ipad-13/10.png",
+      "errors": [],
+      "headline": "나만의 진형으로\n끝까지 생존하라!",
+      "aspectError": 0.00012643747365881364,
+      "props": [
+        "../sources/design/armor.png",
+        "../sources/design/sword.png"
+      ]
+    }
+  ]
+}

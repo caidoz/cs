@@ -15,6 +15,7 @@ bool ready(){
 }
 //한 편의 영웅·성 칸 두 줄.
 Box sidePlates(const Layout& l,bool mine){
+    if(AdaptiveUi::wideSiege())return {(int)AdaptiveUi::siegeSideX(!mine)+24,l.arenaBottom+l.plateH+4,592,l.plateH*2+4};
     const float s=l.scale;const int w=DX/2-(int)(32*s),height=l.plateH*2+(int)(8*s);
     return {mine?(int)(24*s):DX/2+(int)(8*s),l.arenaBottom+l.plateH+(int)(6*s),w,height};
 }
@@ -32,7 +33,7 @@ void draw(){
         title=u8"공성전";text=u8"경쟁 요새와 번갈아 행동합니다.\n성문을 무너뜨리면 공성전 승리입니다.";break;
     case 1:
         lit[0]=topBoardPanel()?Box{(int)Siege::panelPlan().board.x,(int)Siege::panelPlan().board.y,(int)Siege::panelPlan().board.w,(int)Siege::panelPlan().board.h}:sidePlates(l,false);title=u8"상대 판";
-        text=u8"상대는 위쪽 붉은 룰렛에서\n바로 아래 붉은 판으로 카드를 보냅니다.";break;
+        text=AdaptiveUi::wideSiege()?u8"상대는 오른쪽 붉은 룰렛에서\n그 위의 붉은 판으로 카드를 보냅니다.":u8"상대는 위쪽 붉은 룰렛에서\n바로 아래 붉은 판으로 카드를 보냅니다.";break;
     case 2:
         lit[0]={l.cannon.x,l.cannon.y,l.spin.x+l.spin.w-l.cannon.x,l.cannon.h};
         title=u8"번개 5개로 결전";text=u8"양쪽 각각 한 판에 번개 5개입니다.\n뽑기·공격·포격에 쓰며 턴마다 차지 않습니다.";break;

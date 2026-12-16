@@ -19,7 +19,7 @@ BattleStatusView::List ObjectBattleStatuses(const OBJECT& object){
  }
  return list;
 }
-void DrawBattleStatusHud(const BattleStatusView::List& statuses,float x,float head,float scale,int clock){
+void DrawBattleStatusHud(const BattleStatusView::List& statuses,float x,float head,float scale,int clock,int maxColumns){
  using namespace BattleStatusView;
  if(statuses.empty()||x<-32*scale||x>DX+32*scale||scale<=0)return;
  const int oldColor=baseColor,oldAlpha=m_lgrpAlpha,oldGray=grayScale,oldFont=fontColor;
@@ -32,7 +32,7 @@ void DrawBattleStatusHud(const BattleStatusView::List& statuses,float x,float he
   if(motion>0)DrawEffect(motion,(int)x,(int)(head+6*scale),RIGHT,false,.65f*scale);
  }
  // Icons have their own stable head anchor; an effect never pushes them away.
- const auto tiles=layout((int)statuses.size(),x,head,DX,DY-92*scale,scale);
+ const auto tiles=layout((int)statuses.size(),x,head,DX,DY-92*scale,scale,maxColumns);
  for(size_t i=0;i<tiles.size();++i){
   const auto& e=statuses[i];const auto& t=tiles[i];
   if(e.kind<=Cursed||e.kind==Delayed){

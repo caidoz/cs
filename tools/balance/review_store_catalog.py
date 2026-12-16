@@ -3,7 +3,7 @@ from pathlib import Path
 import csv,json,re
 from decimal import Decimal
 root=Path(__file__).resolve().parents[2];out=root/'output/store-catalog-audit';out.mkdir(exist_ok=True,parents=True)
-expected=['coin_01','coin_02','coin_03','coin_04','coin_05','coin_06','starter','pass_adventure','pass_collection','pass_boss','growth_robin','growth_diana','growth_maxx','grid_32']
+expected=['coin_01','coin_02','coin_03','coin_04','coin_05','coin_06','starter','pass_adventure','pass_collection','pass_boss','growth_robin','growth_diana','growth_maxx','grid']
 prices=[1100,2200,5500,22000,55000,110000,1100,9900,14900,19900,14900,14900,14900,19900]
 usd=['0.99','1.99','4.99','19.99','49.99','99.99','0.99','8.99','12.99','17.99','12.99','12.99','12.99','17.99']
 rows=list(csv.DictReader((root/'docs/store/play_products_20261206.csv').open(encoding='utf-8-sig',newline='')))

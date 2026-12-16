@@ -35,7 +35,9 @@ def build():
     (OUT / 'reference').mkdir(exist_ok=True)
     for name in ('neodgm.ttf', 'neodgm-LICENSE.txt'):
         shutil.copy2(ROOT / 'Resources/fonts' / name, OUT / 'sources' / name)
-    icon = Image.open(SOURCE / 'castle-icon-lion-relief-v24-source.png').convert('RGB')
+    selected = json.loads((SOURCE / 'manifest.json').read_text(encoding='utf-8'))
+    icon = Image.open(SOURCE / selected['icon_source']).convert('RGB')
+    icon_filter = Image.Resampling.NEAREST if selected.get('icon_resampling') == 'nearest' else Image.Resampling.LANCZOS
     records = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -82,7 +84,7 @@ h1{{font-size:{'6.4' if tablet else '7.3'}vw;line-height:1.18;margin-top:2vw;let
                     sha256=hashlib.sha256(target.read_bytes()).hexdigest()))
         browser.close()
     for store, px in [('apple', 1024), ('onestore', 512)]:
-        icon.resize((px, px), Image.Resampling.LANCZOS).save(OUT / store / f'app-icon-{px}.png', optimize=True)
+        icon.resize((px, px), icon_filter).save(OUT / store / f'app-icon-{px}.png', optimize=True)
     for folder, size, _, count in VARIANTS:
         sheet = Image.new('RGB', (1200, 1130 if count == 10 else 1000), '#151c2c')
         draw = ImageDraw.Draw(sheet)

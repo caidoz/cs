@@ -2,6 +2,7 @@
 #include "../../Classes/Data/MergeTreeData.h"
 #include "../../Classes/MergeOwnedGearPolicy.h"
 #include "../../Classes/MergeCrewGrowth.h"
+#include "../../Classes/EncounterLoot.h"
 #include "legacy_snapshot.h"
 #include <cassert>
 #include <iostream>
@@ -521,6 +522,22 @@ int main(int argc,char**) {
             Run restored;restored.roster=&roster;assert(restored.decode(r.encode()));
             if(n%20==0) {r.board.clear();r.tray.clear();}
         }
+    }
+    {
+        Run r;r.roster=&roster;r.choosing=false;
+        Run::PendingCard gold;gold.type=42;gold.count=123456;r.earnedRewards.push_back(gold);
+        Run::PendingCard fragment;fragment.fragmentHero=1;fragment.count=5;r.earnedRewards.push_back(fragment);
+        Run loaded;loaded.roster=&roster;assert(loaded.decode(r.encode()));
+        assert(loaded.earnedRewards.size()==2&&loaded.earnedRewards[0].count==123456&&loaded.earnedRewards[1].fragmentHero==1);
+        assert(loaded.encode()==r.encode());
+        assert(!loaded.decode(r.encode()+" garbage"));
+        r.earnedRewards[0].count=-1;assert(!loaded.decode(r.encode()));
+        for(int stage=0;stage<19;++stage)for(int wave=0;wave<15;++wave)for(int roll=0;roll<100;++roll){
+            const int star=EncounterLoot::rewardStar(stage,wave,roll);
+            assert(star>=1+EncounterLoot::skin(wave)&&star<=4);
+            if(EncounterLoot::skin(wave)==0)assert(EncounterLoot::cards(wave)==1&&star==EncounterLoot::star(stage,roll));
+        }
+        std::cout<<"PASS reward ledger exact totals/fragments, invalid totals rejected; all 28500 chest rarity rolls and small chest single-item limits\n";
     }
     std::cout<<"PASS merge roulette v6: role ladders to star 6 (artillery stops at 5), random next-star crew, geometry, reel budget, row order damage, armor/chill/neck, summons from star 5, board persists, v6 save roundtrip, 5000 random operations\n";
 }

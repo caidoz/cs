@@ -77,7 +77,7 @@ void nativeSkillAnchors(){
  const float s=DX/640.f;
  nativeSkillObjectScale=PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.10f;
  const float unit=nativeSkillObjectScale;
- nativeSkillObjectFloor=-(layout().ground+12*s)/unit;
+ nativeSkillObjectFloor=-(layout().ground+20*s)/unit;
  nativeSkillObjectCeiling=-std::min(DY-140*s,layout().ground+280*s)/unit;
  OBJECT& owner=ao[PLAYER];
  //공성전의 상대 턴에는 왼쪽을 보고 쏜다. 방향이 RIGHT 로 고정돼 있으면 총탄과 검기가 반대로 날아간다.
@@ -95,17 +95,18 @@ void nativeSkillAnchors(){
  owner.x=attackX/unit;owner.y=nativeSkillObjectFloor;
  owner.motion=action.heroMotion[std::max(0,std::min(nativeSkill.cursor,(int)action.heroMotion.size()-1))];
  InitMotion(&owner);
- OBJECT& target=ao[ENEMY];target.active=true;target.dead=false;target.type=combatEnemyNpc();target.cmf=enemyData[target.type*ENEMYDATASIZE+ENEMYDATA_CMF];
+ OBJECT& target=ao[ENEMY];target.active=true;target.dead=false;target.type=combatEnemyNpc();if(run.groupCount>1)for(const auto& member:run.monsterObjects)if(member.hp>0){target.type=run.memberNpc(member.steps);break;}target.cmf=enemyData[target.type*ENEMYDATASIZE+ENEMYDATA_CMF];
  target.hp=target.maxhp=100000000;target.x=enemyBodyX/unit;target.y=-enemyBodyY/unit;
  target.cpx=-24*s/unit;target.cpy=-38*s/unit;target.cx=48*s/unit;target.cy=76*s/unit;
  // Rail bosses use their rendered native CMF body, not a 48px torso proxy.
  // On tall views that proxy can sit behind the rear gunner's muzzle even
  // while the visible giant body surrounds the actual projectile path.
- if((railBossScene()||run.groupCount>1)&&renderedEnemyMotion>=0&&renderedEnemyMotion<cmf_m_cnt[target.cmf]){
+ const bool fogra=NativeRig::species(target.type)==ENEMY_FOGRA;
+ if((railBossScene()||run.groupCount>1||fogra)&&renderedEnemyMotion>=0&&renderedEnemyMotion<cmf_m_cnt[target.cmf]){
   const short* box=cmd_m_crash[target.cmf]+renderedEnemyMotion*8;
   if(box[2]>0&&box[3]>0){
-   const float zoom=monsterZoom(layout(),target.type,target.cmf)*NormalEncounterGroups::scale(run.groupCount),ratio=zoom/unit;
-   float originY=run.groupCount>1?layout().ground+12*s:(float)combatRailY();
+   const float zoom=monsterZoom(layout(),target.type,target.cmf,target.type==combatEnemyNpc())*NormalEncounterGroups::scale(run.groupCount),ratio=zoom/unit;
+   float originY=fogra?(float)renderedEnemyY:run.groupCount>1?layout().ground+20*s:(float)combatRailY();
    if(NativeRig::special(target.type)){float left,right,top,bottom;NativeRig::bounds(target.type,target.cmf,left,right,top,bottom);originY-=bottom*zoom;}
    target.x=renderedEnemyX/unit;target.y=-originY/unit;
    target.cx=(int)(box[2]*ratio);target.cy=(int)(box[3]*ratio);
@@ -117,7 +118,7 @@ void nativeSkillAnchors(){
  // body still reaches the rail; the fixed 76px proxy omitted that hittable body.
  // A defeated siege captain exposes the hull, whose hittable body also reaches
  // the rail. A torso-only proxy above it let level bullets pass underneath.
- if(active&&!nativeTitleIsolate&&!run.field.active&&(!siegeActive||Siege::down(Siege::swapped))){const float feet=!siegeActive&&railBossScene()?combatRailY():layout().ground+12*s;target.cy=(short)std::min(32767.f,std::max((float)target.cy,-feet/unit-(target.y+target.cpy)));}
+ if(!fogra&&active&&!nativeTitleIsolate&&!run.field.active&&(!siegeActive||Siege::down(Siege::swapped))){const float feet=!siegeActive&&railBossScene()?combatRailY():layout().ground+20*s;target.cy=(short)std::min(32767.f,std::max((float)target.cy,-feet/unit-(target.y+target.cpy)));}
  // Native homing/boomerang routines also consult the selected hero slot.
  if(owner.type!=PLAYER&&owner.type<TOTALCHAR)ao[owner.type]=owner;
 }

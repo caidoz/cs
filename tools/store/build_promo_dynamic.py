@@ -7,7 +7,7 @@ BASE=ROOT/'content/store/ko-KR/service-launch-v2/videos'
 OUT=BASE/'layout-v4';OUT.mkdir(exist_ok=True)
 WORK=ROOT/'output/promo-dynamic';WORK.mkdir(exist_ok=True)
 FF=shutil.which('ffmpeg');PROBE=shutil.which('ffprobe')
-FONT=ROOT/'Resources/fonts/Pretendard-Bold.otf'
+FONT=ROOT/'content/fonts/promotion/Pretendard-Bold.otf'
 VERSION=4
 VIDEO_SOURCE=BASE/'sources/native-30.mp4'
 AUDIO_SOURCE=BASE/'sources/promo-30-audio.flac'

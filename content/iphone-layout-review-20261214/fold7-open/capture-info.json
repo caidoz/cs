@@ -1,0 +1,18 @@
+{
+  "id": "fold7-open",
+  "name": "Z Fold7 펼침·세로",
+  "width": 1968,
+  "height": 2184,
+  "nativeWidth": 884,
+  "nativeHeight": 981,
+  "source": "https://www.samsungmobilepress.com/articles/samsung-galaxy-z-fold7-raising-the-bar-for-smartphones",
+  "raw": "output\\foldable-viewport-capture\\fold7-open-1797218193733730900",
+  "group": "Fold",
+  "largeWindow": true,
+  "exeSha256": "7083ef4bf2d7c2c7ff22968e12c24d564976ebc0e12a43f7fbc95f62360c9be7",
+  "battleFixture": "Isolated local maximum castle stage 18; 32-cell layout fixture, not naturally acquired or paid entitlement proof; 4x4 comparison uses identical cell size.",
+  "battleRaw": "output\\foldable-viewport-capture\\fold7-open-1797221717649405700",
+  "battleExeSha256": "d77f4b2bb4e4f859b30093c47f24746d437f914071d03a3ce22490cadfa03d20",
+  "battleControls": "left",
+  "battlePresentation": "continuous background; centred 4-column by 4-to-8-row display projection; canonical formation unchanged"
+}

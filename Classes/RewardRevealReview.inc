@@ -9,6 +9,16 @@ bool rewardRevealReview(){
  const auto capture=[&](const char* state){char name[80];snprintf(name,sizeof(name),"reward-%02d-%s",n,state);reviewCapture(name);};
  if(phase==0){
   if(entering())return true;
+  if(sample==0){
+   std::vector<RewardPopup::Entry> totals;
+   RewardPopup::Entry gold;gold.type=ITEM_GOLD;gold.count=10;totals.push_back(gold);gold.count=25;totals.push_back(gold);
+   RewardPopup::Entry gear;gear.type=ITEM_SWORD;totals.push_back(gear);totals.push_back(gear);
+   RewardPopup::Entry crew;crew.type=ITEM_CREW;crew.count=2;totals.push_back(crew);crew.count=3;totals.push_back(crew);
+   RewardPopup::showCollection(u8"집계 검증",totals,u8"확인");
+   const bool correct=RewardPopup::entries.size()==4&&RewardPopup::entries[0].count==35&&RewardPopup::entries[1].count==1&&RewardPopup::entries[2].count==1&&RewardPopup::entries[3].count==5;
+   reviewTrace(correct?"PASS summary aggregates gold and crew but preserves individual gear":"FAIL reward aggregation");
+   RewardPopup::onClose=nullptr;RewardPopup::closeNow();
+  }
   cocos2d::Director::getInstance()->setDisplayStats(false);
   introElapsed=-1;animation=0;run.choosing=false;
   waveTransition.begin();waveTransition.age=MergeCombat::WaveTransition::DefeatFrames;

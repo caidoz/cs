@@ -1,4 +1,5 @@
 ﻿#include "Core.h"
+#include "AdaptiveLayout.h"
 #include "TitleLobbyMotion.h"
 #include "Func.h"
 #include "Data.h"
@@ -461,7 +462,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 		//Label �� 3���� visit �����ε尡 0���� Node::visit() �� �����Ƿ� Node* �� �޾� ȣ���Ѵ�.
 		cocos2d::Node* node = src;
 		const auto scenePosition=node->getPosition();node->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
-		node->visit();node->setPosition(scenePosition);
+		AdaptiveUi::visit(node);node->setPosition(scenePosition);
 	}
 	else
 		curScene->addChild(src);

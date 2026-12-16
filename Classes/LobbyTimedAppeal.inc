@@ -23,10 +23,10 @@ void draw(){
  if(active<0)return;
  age+=std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
  const float fade=std::min(1.f,age/.2f)*std::min(1.f,std::max(0.f,(2.6f-age)/.4f));
- const float s=DX/640.f;const int top=DY-(int)((CastleConstructionBusy()?160:110)*s),old=m_lgrpAlpha;
- SetAlpha((int)(old*fade));DrawRenewalPanel(112*s,top,DX-224*s,32*s,0x17242C,0xB39857);
+ const float s=DX/640.f;const int top=AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRegionTop()-40:DY-(int)((CastleConstructionBusy()?160:110)*s),old=m_lgrpAlpha;
+ SetAlpha((int)(old*fade));DrawRenewalPanel((AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2)-(DX-224*s)/2,top,DX-224*s,32*s,0x17242C,0xB39857);
  static const char* names[]={u8"요새 보급품 수령 가능",u8"일일 보급 수령 가능",u8"오늘의 출석 보상 수령 가능",u8"오늘의 무료 상자 수령 가능",u8"달성한 성장·패스 보상 수령 가능",u8"우편함에 수령할 보상이 있습니다."};
- SetFontColor(COLOR_WHITE);FittedTextStrSolid(names[active],DX/2,top-7*s,DX-248*s,24*s,.58f*s,CENTER);
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(names[active],AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2,top-7*s,DX-248*s,24*s,.58f*s,CENTER);
  SetAlpha(old);if(age>=2.6f){active=-1;age=0;}
 }
 }
