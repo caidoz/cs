@@ -12,7 +12,8 @@ int main(){
  for(int d=0;d<35;++d){auto base=kInventoryBoomerangShapes[d];auto corrected=EquipmentFootprint::of(2,d);auto expected=EquipmentFootprint::turn(EquipmentFootprint::turn({base.cols,base.rows,base.cells}));assert(corrected.cells==expected.cells);}
  auto tree=EquipmentFootprint::of(0,20);assert(tree.w==3&&tree.h==3&&tree.cells==0x722&&EquipmentFootprint::count(tree)==5);
  Run treeRun;treeRun.choosing=false;treeRun.setBattleShape(0);treeRun.board.push_back(gear(3,3,tree.cells,0,0));assert(treeRun.freeCells()==15);for(int y=1;y<3;++y)for(int x:{0,2}){auto fill=gear(1,1,0,x,y);assert(treeRun.fits(fill));treeRun.board.push_back(fill);}assert(treeRun.boardResolved()&&treeRun.freeCells()==11);
- auto boot=EquipmentFootprint::of(15,0);assert(boot.w==2&&boot.h==2&&boot.cells==0x23&&EquipmentFootprint::count(boot)==3);
+ auto boot=EquipmentFootprint::of(15,0);assert(boot.w==1&&boot.h==2&&boot.cells==0&&EquipmentFootprint::count(boot)==2);
+ for(int t=3;t<18;++t)for(int d=0;d<8;++d){auto f=EquipmentFootprint::of(t,d);assert(f.w==1&&f.cells==0&&f.h==2);}
  auto cross=EquipmentFootprint::of(2,31);assert(cross.w==3&&cross.h==3&&cross.cells==0x272&&EquipmentFootprint::count(cross)==5);
  Run r;r.choosing=false;r.setBattleShape(0);Block large=gear(3,3,0x272,0,0);r.board.push_back(large);
  assert(r.at(0,0)==-1&&r.at(1,0)==0&&r.freeCells()==15);
@@ -32,6 +33,8 @@ int main(){
  migration.attacking=true;assert(!migration.restoreFootprints(authored)&&Wide(migration.board[0])==1);migration.attacking=false;
  assert(migration.restoreFootprints(authored));assert(migration.board.size()+migration.tray.size()==2&&migration.rng==123&&migration.spins==2&&migration.lives==19&&migration.battleEnergy==3);
  for(const auto& b:migration.board)assert(migration.fits(b,-1,-1,true));auto migrated=migration.encode();Run replay;assert(replay.decode(migrated)&&replay.encode()==migrated);assert(!migration.restoreFootprints(authored));
+ Run compact;compact.choosing=false;compact.setBattleShape(0);compact.setVitals(100,0);compact.rng=456;compact.spins=3;Block worn;worn.family=Armor;worn.level=4;worn.x=1;worn.y=0;worn.ownedId=12345;worn.ownedDetail=6;worn.ownedGrade=2;worn.ownedPower=345;worn.ownedW=2;worn.ownedH=3;worn.geometryExplicit=true;SetTurns(worn,1);compact.board.push_back(worn);assert(compact.freeCells()==14);
+ const auto compactShape=[](const Block&){return EquipmentFootprint::of(6,6);};compact.attacking=true;assert(!compact.restoreFootprints(compactShape));compact.attacking=false;assert(compact.restoreFootprints(compactShape));const auto& kept=compact.board[0];assert(compact.board.size()==1&&compact.tray.empty()&&compact.freeCells()==18&&Wide(kept)==2&&Tall(kept)==1&&kept.ownedId==12345&&kept.level==4&&kept.ownedPower==345&&kept.ownedGrade==2&&compact.rng==456&&compact.spins==3&&compact.lives==100);Run compactLoaded;auto compactWire=compact.encode();assert(compactLoaded.decode(compactWire)&&compactLoaded.encode()==compactWire);
  MergeBoard::SetLegacyGearShape(0,1,1,2);Run implicit;implicit.choosing=false;implicit.setBattleShape(0);Block plain;plain.family=Sword;plain.x=plain.y=0;implicit.board.push_back(plain);implicit.crewCooldown[6]=1;implicit.setVitals(1000,0);implicit.enemyHp=implicit.enemyMax=10000;assert(implicit.attack(st));auto runtimeWire=implicit.encode();assert(runtimeWire.find("MR3 35 ")==0);Run runtimeCopy;assert(runtimeCopy.decode(runtimeWire)&&runtimeCopy.encode()==runtimeWire);
  std::cout<<"PASS 225 authored shapes, four-turn cell invariance, square holes, interlocking hit/drag/merge, paid attack/save roundtrip and combat damage\n";
 }

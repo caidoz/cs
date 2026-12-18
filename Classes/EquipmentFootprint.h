@@ -21,9 +21,8 @@ inline Shape of(int type,int detail){
  if(type==0){const auto* a=GetSwordSpriteInfo(detail);return {a->cols,a->rows,a->cells?a->cells:swordTileCells[detail]};}
  if(type==1){const auto& a=kInventoryGunShapes[detail];return {a.cols,a.rows,a.cells};}
  if(type==2){const auto& a=kInventoryBoomerangShapes[detail];Shape s={a.cols,a.rows,a.cells};return turn(turn(s));}
- if(type>=3&&type<=5)return {2,2,0};
- if(type>=6&&type<=8)return {2,detail>=6?3:2,0};
- if(type>=9&&type<=14)return {2,2,0};
- return {2,2,0x23};
+ // Existing non-weapon artwork exceeds one native cell. Keep its fixed zoom
+ // and use two occupied cells, allowing artwork to extend beyond the card.
+ return {1,2,0};
 }
 }

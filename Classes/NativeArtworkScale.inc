@@ -56,6 +56,6 @@ float room(int castle,float pixelScale,float s){
  const float clearance=std::max(1.f,lowest*pixelScale*.8f-4*s);
  return clearance/interior().height;
 }
-float gearFor(int id,float s){return gear(s)*NativeArtworkReference::GearDensity[std::max(0,std::min(224,id))];}
+float gearFor(int id,float s){const int key=std::max(0,std::min(224,id));return gear(s)*NativeArtworkReference::GearDensity[key]*(key>=105?NativeArtworkReference::NonWeaponZoom:1.f);}
 float gear(float s){return NativeArtworkReference::GearZoom*s;}
 }

@@ -8,4 +8,4 @@ for height in (850,1408):
  account=root/'output'/('irregular-combat-account-'+str(time.time_ns()));account.mkdir()
  os.environ['CS_DEBUG_LOCAL_SAVE']='1';os.environ['CS_QA_ACCOUNT_PATH']=account.as_posix()+'/'
  runtime.run(height,{'CS_IRREGULAR_COMBAT_REVIEW':'1'},'irregular-combat-'+str(height),'DONE irregular native combat review',4)
- print(f'PASS {height}: actual Core L-boot interlock/rotation, unchanged free-turn clock and exact native contact damage',flush=True)
+ print(f'PASS {height}: actual Core compact-gear/weapon-hole placement and1x2 armor rotation, unchanged free-turn clock and exact native contact damage',flush=True)
