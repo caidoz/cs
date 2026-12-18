@@ -42,7 +42,9 @@ def newuser(index,named=True):
   for row in rows:
    v=row.split('\t')
    if 'user_id' in cols:v[cols.index('user_id')]=str(uid)
-   if table=='player':v[cols.index('revision')]='0'
+   if table=='player':
+    v[cols.index('revision')]='0'
+    v[cols.index('heart')]='5000' # Explicit isolated input fixture; do not race natural recovery against ownership checks.
    if index==2 and a.solo_defender:
     if table=='player':v[cols.index('castle')]='9'
     if table=='player_flag' and v[cols.index('flag_kind')]=='6' and int(v[cols.index('flag_idx')])>9:continue
@@ -119,7 +121,9 @@ try:
    check(query('SELECT COUNT(*) FROM funnel_account')=='3','only the three isolated native accounts reach analytics')
    check(query('SELECT COUNT(*) FROM funnel_day')=='3','many native observations coalesce into one row per account/day')
    check(True,'nickname open/check/claim reaches SQL through the shipped 60-second batch')
-  native(u,'entry');check(True,'unified lobby entry auto-publishes and unavailable spin falls back without rewards')
+  api(v,'withdraw')
+  native(u,'entry');check(True,'unified lobby entry auto-publishes and no-candidate spin falls back without rewards')
+  native(v,'publish')
   if a.safety:
    api(u,'block',opponent=v['id']) # Explicit pre-existing block fixture; target selection is retired.
    native(u,'safety',v['id'])

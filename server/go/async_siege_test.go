@@ -33,7 +33,7 @@ func TestAsyncSnapshotValidation(t *testing.T) {
 		t.Fatal("owned club-only profile should be valid")
 	}
 	tests := map[string]func(*asyncProfile){
-		"shape outside entitlement": func(p *asyncProfile) { p.Board[0].X = 4 },
+		"shape outside entitlement": func(p *asyncProfile) { p.Board[0].X = 5 },
 		"overlap":                   func(p *asyncProfile) { p.Board = append(p.Board, p.Board[0]) },
 		"wrong worn type":           func(p *asyncProfile) { p.Equipment[0][0].Type = 1 },
 		"foreign automatic hero":    func(p *asyncProfile) { p.Party[1] = 20 },
@@ -78,5 +78,18 @@ func TestAsyncNativeExportFixture(t *testing.T) {
 	}
 	if !validAsyncProfile(&p) {
 		t.Fatal("native exported snapshot fails structural validation")
+	}
+}
+
+func TestAsyncAccountLevelGate(t *testing.T) {
+	for _, c := range []struct {
+		level, tutorial int
+		want            bool
+	}{
+		{0, 18, false}, {8, 18, false}, {9, 18, true}, {10, 18, true}, {99, 18, true}, {99, 17, false},
+	} {
+		if got := asyncAccountModeUnlocked(c.level, c.tutorial); got != c.want {
+			t.Fatalf("level=%d tutorial=%d got=%v want=%v", c.level, c.tutorial, got, c.want)
+		}
 	}
 }

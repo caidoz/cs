@@ -1,8 +1,8 @@
 package main
 
-// Opt-in, unranked asynchronous defense. Ownership and snapshot revisions are
-// checked against SQL. Published combat quotes remain client-calculated in this
-// phase; reported outcomes never grant currency, entitlement or ranked points.
+// Unranked asynchronous defense. Ownership and snapshot revisions are checked
+// against SQL. Expedition encounters use server-owned fees/settlement receipts;
+// legacy unpriced battles remain unpriced. Outcomes remain client-reported.
 import (
 	"context"
 	"crypto/rand"
@@ -16,14 +16,18 @@ import (
 )
 
 type asyncGear struct {
-	Type    int     `json:"type"`
-	Detail  int     `json:"detail"`
-	Grade   int     `json:"grade"`
-	Level   int     `json:"level"`
-	Enhance int     `json:"enhance"`
-	Source  int64   `json:"source"`
-	Options [][]int `json:"options"`
-	Sockets []int   `json:"sockets"`
+	NativeValue *int    `json:"native_value,omitempty"`
+	SubType     int     `json:"sub_type,omitempty"`
+	SubValue    int     `json:"sub_value,omitempty"`
+	Set         int     `json:"set,omitempty"`
+	Type        int     `json:"type"`
+	Detail      int     `json:"detail"`
+	Grade       int     `json:"grade"`
+	Level       int     `json:"level"`
+	Enhance     int     `json:"enhance"`
+	Source      int64   `json:"source"`
+	Options     [][]int `json:"options"`
+	Sockets     []int   `json:"sockets"`
 }
 type asyncCrew struct {
 	Power  int64 `json:"power"`
@@ -79,7 +83,7 @@ var errAsyncLocked = errors.New("mode_locked")
 var errAsyncName = errors.New("need_nickname")
 
 func validAsyncProfile(p *asyncProfile) bool {
-	if p.Version != 1 || p.Revision < 0 || p.Castle < 0 || p.Castle > 18 || p.Grid < 0 || p.Grid > 4 || p.Heroes < 1 || p.Heroes > 7 || p.Heroes&1 == 0 || p.Cannon < 1 || p.Cannon > 1000000000000000 || p.Bonus < 0 || p.Bonus > 10000 || p.Weapon < 1 || p.Weapon > 100000000 || p.Health < 1 || p.Health > 1000000000000000 || p.Guard < 0 || p.Guard > 1000000000000000 || len(p.Party) != 2 || len(p.Armor) != 6 || len(p.Crews) != 64 || len(p.Equipment) != 3 || len(p.Pool) < 3 || len(p.Pool) > 10 || len(p.Roster) > 64 || len(p.Board) < 1 || len(p.Board) > 32 {
+	if p.Version != 1 || p.Revision < 0 || p.Castle < 0 || p.Castle > 18 || p.Grid < 0 || p.Grid > 4 || p.Heroes < 1 || p.Heroes > 7 || p.Heroes&1 == 0 || p.Cannon < 1 || p.Cannon > 1000000000000000 || p.Bonus < 0 || p.Bonus > 10000 || p.Weapon < 1 || p.Weapon > 100000000 || p.Health < 1 || p.Health > 1000000000000000 || p.Guard < 0 || p.Guard > 1000000000000000 || len(p.Party) != 2 || len(p.Armor) != 6 || len(p.Crews) != 64 || len(p.Equipment) != 3 || len(p.Pool) < 3 || len(p.Pool) > 10 || len(p.Roster) > 64 || len(p.Board) < 1 || len(p.Board) > 36 {
 		return false
 	}
 	for h, power := range p.Party {
@@ -149,7 +153,7 @@ func validAsyncProfile(p *asyncProfile) bool {
 	crewSeen := map[int]bool{}
 	gearSeen := map[int]bool{}
 	for _, b := range p.Board {
-		if b.Family < 0 || b.Family > 9 || b.Level < 1 || b.Level > 6 || b.X < 0 || b.Y < 0 || b.W < 1 || b.H < 1 || b.X+b.W > 4+p.Grid || b.Y+b.H > 4 || b.Power < 0 || b.Power > 100000000 {
+		if b.Family < 0 || b.Family > 9 || b.Level < 1 || b.Level > 6 || b.X < 0 || b.Y < 0 || b.W < 1 || b.H < 1 || b.X+b.W > 5+p.Grid || b.Y+b.H > 4 || b.Power < 0 || b.Power > 100000000 {
 			return false
 		}
 		if b.Family < 4 {
@@ -167,7 +171,7 @@ func validAsyncProfile(p *asyncProfile) bool {
 		}
 		for y := b.Y; y < b.Y+b.H; y++ {
 			for x := b.X; x < b.X+b.W; x++ {
-				mask := uint64(1) << uint(y*(4+p.Grid)+x)
+				mask := uint64(1) << uint(y*(5+p.Grid)+x)
 				if cells&mask != 0 {
 					return false
 				}
@@ -188,9 +192,9 @@ func (s *Store) publishAsyncDefense(ctx context.Context, user int64, p asyncProf
 	}
 	defer tx.Rollback()
 	var rev int64
-	var castle, own32 int
+	var castle, own32, accountLevel int
 	var nickname string
-	if err = tx.QueryRowContext(ctx, `SELECT revision,castle,own_grid32,nickname FROM player WHERE user_id=? FOR UPDATE`, user).Scan(&rev, &castle, &own32, &nickname); err != nil {
+	if err = tx.QueryRowContext(ctx, `SELECT revision,castle,own_grid32,nickname,lv FROM player WHERE user_id=? FOR UPDATE`, user).Scan(&rev, &castle, &own32, &nickname, &accountLevel); err != nil {
 		return err
 	}
 	if rev != p.Revision {
@@ -227,7 +231,7 @@ func (s *Store) publishAsyncDefense(ctx context.Context, user int64, p asyncProf
 		}
 		return n
 	}
-	if flags[[2]int{14, 0}] < 18 || (word(20, 8) == 0 && word(20, 4) < 90*60 && word(12, 21*4) < 45) {
+	if !asyncAccountModeUnlocked(accountLevel, flags[[2]int{14, 0}]) {
 		return errAsyncLocked
 	}
 	grid := int(word(12, 0))
@@ -381,7 +385,7 @@ func (s *Store) publishAsyncDefense(ctx context.Context, user int64, p asyncProf
 	if len(raw) > 65536 {
 		return errAsyncInvalid
 	}
-	_, err = tx.ExecContext(ctx, `INSERT INTO async_siege_defense(user_id,version,castle,grid_cells,snapshot,updated_at) VALUES(?,1,?,?,?,?) ON DUPLICATE KEY UPDATE version=version+1,castle=VALUES(castle),grid_cells=VALUES(grid_cells),snapshot=VALUES(snapshot),updated_at=VALUES(updated_at)`, user, castle, 16+4*grid, string(raw), time.Now().Unix())
+	_, err = tx.ExecContext(ctx, `INSERT INTO async_siege_defense(user_id,version,castle,grid_cells,snapshot,updated_at) VALUES(?,1,?,?,?,?) ON DUPLICATE KEY UPDATE version=version+1,castle=VALUES(castle),grid_cells=VALUES(grid_cells),snapshot=VALUES(snapshot),updated_at=VALUES(updated_at)`, user, castle, 20+4*grid, string(raw), time.Now().Unix())
 	if err != nil {
 		return err
 	}
@@ -398,11 +402,15 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Action   string       `json:"action"`
-		Profile  asyncProfile `json:"profile"`
-		Opponent int64        `json:"opponent"`
-		Battle   string       `json:"battle"`
-		Result   string       `json:"result"`
+		Action         string       `json:"action"`
+		Profile        asyncProfile `json:"profile"`
+		Opponent       int64        `json:"opponent"`
+		Battle         string       `json:"battle"`
+		Result         string       `json:"result"`
+		Request        string       `json:"request"`
+		Revision       int64        `json:"revision"`
+		DefenseVersion int          `json:"defense_version"`
+		Choice         int          `json:"choice"`
 	}
 	if !decodeOperation(w, r, &req) {
 		return
@@ -423,6 +431,17 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	switch req.Action {
+	case "damage":
+		part, err := s.store.damageSiege(r.Context(), user, req.Battle, req.Choice)
+		if err != nil {
+			fail(err)
+			return
+		}
+		jsonReply(w, 200, map[string]interface{}{"part": part})
+		return
+	case "encounter", "spin":
+		s.handleSiegeEncounter(w, r, user, req.Request, req.Revision, req.Action == "spin", req.DefenseVersion)
+		return
 	case "blocked":
 		rows, err := s.store.db.QueryContext(r.Context(), `SELECT p.user_id,p.nickname,p.castle FROM player_block b JOIN player p ON p.user_id=b.target_id WHERE b.user_id=? ORDER BY b.created_at DESC,b.target_id LIMIT 20`, user)
 		if err != nil {
@@ -433,7 +452,7 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 		list := []asyncOpponent{}
 		for rows.Next() {
 			var o asyncOpponent
-			o.Grid = 16
+			o.Grid = 20
 			if err = rows.Scan(&o.ID, &o.Name, &o.Castle); err != nil {
 				fail(err)
 				return
@@ -580,7 +599,7 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			opponent.Castle = profile.Castle
-			opponent.Grid = 16 + 4*profile.Grid
+			opponent.Grid = 20 + 4*profile.Grid
 		} else if errors.Is(err, sql.ErrNoRows) {
 			err = tx.QueryRowContext(r.Context(), `SELECT d.user_id,p.nickname,d.version,d.castle,d.grid_cells,d.updated_at,d.snapshot FROM async_siege_defense d JOIN player p ON p.user_id=d.user_id WHERE d.user_id=?`, req.Opponent).Scan(&opponent.ID, &opponent.Name, &opponent.Version, &opponent.Castle, &opponent.Grid, &opponent.Updated, &raw)
 			if errors.Is(err, sql.ErrNoRows) {
@@ -613,11 +632,37 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 		s.store.socialPictures(r.Context(), identity)
 		opponent.Picture = identity[0].Picture
 		opponent.Snapshot = json.RawMessage(raw)
-		jsonReply(w, 200, map[string]interface{}{"battle": id, "opponent": opponent, "ranked": false, "result_authority": "client-reported"})
+		var fee, loot int64
+		err = s.store.db.QueryRowContext(r.Context(), `SELECT fee,quoted_loot FROM siege_settlement WHERE battle_id=?`, id).Scan(&fee, &loot)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			fail(err)
+			return
+		}
+		jsonReply(w, 200, map[string]interface{}{"battle": id, "opponent": opponent, "fee": fee, "quoted_loot": loot, "ranked": false, "result_authority": "client-reported"})
 
 	case "finish":
 		if len(req.Battle) != 32 || (req.Result != "win" && req.Result != "loss" && req.Result != "abandon") {
 			fail(errAsyncInvalid)
+			return
+		}
+		paid, amount, shielded, err := s.store.settleSiege(r.Context(), user, req.Battle, req.Result)
+		if err != nil {
+			jsonReply(w, 409, map[string]string{"error": err.Error()})
+			return
+		}
+		if paid {
+			dump, err := s.store.LoadDump(r.Context(), user)
+			if err != nil {
+				fail(err)
+				return
+			}
+			dump.Now = gameNow()
+			choices, err := s.store.siegeChoices(r.Context(), user, req.Battle)
+			if err != nil {
+				fail(err)
+				return
+			}
+			jsonReply(w, 200, map[string]interface{}{"recorded": true, "ranked": false, "reward_granted": amount > 0, "gold": amount, "shielded": shielded, "damage_choices": choices, "dump": dump.Build()})
 			return
 		}
 		result, err := s.store.db.ExecContext(r.Context(), `UPDATE async_siege_battle SET result=?,finished_at=? WHERE battle_id=? AND user_id=? AND result='open'`, req.Result, time.Now().Unix(), req.Battle, user)
@@ -666,15 +711,17 @@ func asyncModeGate(ctx context.Context, tx *sql.Tx, user int64) error {
 	if err = rows.Err(); err != nil {
 		return err
 	}
-	word := func(k, o int) int64 {
-		var n int64
-		for b := 0; b < 4; b++ {
-			n |= int64(flags[[2]int{k, o + b}]) << uint(8*b)
-		}
-		return n
+	var accountLevel int
+	if err := tx.QueryRowContext(ctx, `SELECT lv FROM player WHERE user_id=?`, user).Scan(&accountLevel); err != nil {
+		return err
 	}
-	if flags[[2]int{14, 0}] < 18 || (word(20, 8) == 0 && word(20, 4) < 5400 && word(12, 84) < 45) {
+	if !asyncAccountModeUnlocked(accountLevel, flags[[2]int{14, 0}]) {
 		return errAsyncLocked
 	}
 	return nil
+}
+
+// Saved player.lv is zero-based. Neither elapsed play nor wins bypass Lv10.
+func asyncAccountModeUnlocked(savedLevel, tutorialStep int) bool {
+	return savedLevel >= 9 && tutorialStep >= 18
 }
