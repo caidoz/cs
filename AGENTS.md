@@ -1,9 +1,15 @@
 ﻿# Resource workflow
 
+- User correction (2026-12-18, growth-star filling): visibly animate the yellow account-growth meter on star arrival. Hold each fully filled level before advancing and carry remaining stars into the next meter; pulse the existing star and delay completion until filling ends. Keep committed stars, energy rewards, saves and the ongoing F2P account unchanged. See docs/qa-growth-star-fill-20261218.md.
+
+
 - User correction (2026-12-18, readable resource header): put the displayed account level number inside the star; vertically center the yellow growth meter in the header frame. Enlarge the resource counters, keep a single line and use compact K/M/B/T notation only when a full value will not fit. Share frame, icon, touch and reward-flight coordinates via ResourceHeaderLayout.h. Large growth requirements may show current stars only while preserving the exact meter ratio; preserve profile/shop entry and every upgrade/payment receipt. See docs/qa-readable-header-20261218.md.
 
 
 - User correction (2026-12-18, compact non-weapon gear): preserve current weapon shapes/zoom and companion zoom. Non-weapon gear uses at most1x2 cells; current120 body-equipment designs use1x2 because their fixed native artwork exceeds one cell. User explicitly chose two occupied cells with overflow allowed, then approved a slight reduction for this case: a single fixed0.85 presentation multiplier for non-weapon artwork only, never per-item/window fitting or aspect distortion. Preserve owned identities, tiers and pending paid actions during idle geometry migration. See docs/qa-compact-nonweapon-20261218.md.
+
+
+- User correction (2026-12-18, boomerang costume): lower the held boomerang to the hunter hand; later catalog costumes grow progressively larger. This explicitly authorizes boomerang costume-only scaling, including its drawn flight, while retaining original aspect, board/inventory reference scales, authored footprints, stats, attack/contact timing and the running F2P account. See docs/qa-boomerang-costume-20261218.md.
 
 
 - User correction (2026-12-18, lobby utility row): the resource-collection button uses the same fixed medium width176 and utility height52 as the adjacent footwear button, even when its current amount is small. Keep drawing and touch bounds aligned through the shared button function. Label the footwear action `원정` and its preparation page `원정 준비`; preserve production/claim receipts, expedition gates/costs and account progress.

@@ -10,17 +10,19 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs.facility-focus-review.exe')
 parser.add_argument('--height', type=int, default=0)
 parser.add_argument('--stress-input', action='store_true')
+parser.add_argument('--castle',type=int,default=4)
+parser.add_argument('--part',type=int,default=2)
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[2]
 for height in ([args.height] if args.height else [850, 1408]):
-    out = root/'output/facility-focus'/str(height)
+    out = root/'output/facility-focus'/str(height)/('castle-%d-part-%d-%d'%(args.castle,args.part,time.time_ns()))
     out.mkdir(parents=True, exist_ok=True)
     trace = out/'phases.log'
     trace.write_text('')
     env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
     account=out/('account-'+str(time.time_ns()));account.mkdir()
     env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_SFX_TRACE='1')
-    env.update(CS_FACILITY_COMPLETION_REVIEW='1', CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
+    env.update(CS_FACILITY_REVIEW_CASTLE=str(args.castle),CS_FACILITY_REVIEW_PART=str(args.part),CS_FACILITY_COMPLETION_REVIEW='1', CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(height))
     if args.stress_input:
         env.update(CS_FACILITY_INPUT_STRESS='1',CS_DEBUG_LOCAL_SAVE='1',

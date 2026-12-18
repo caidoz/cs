@@ -14,7 +14,10 @@ for height in (850, 1408):
     dest.mkdir(parents=True, exist_ok=True)
     trace = dest / 'phases.log'
     trace.write_text('')
-    env = dict(os.environ, CS_EQUIP_STATS_REVIEW='1',
+    account = dest / 'account'
+    account.mkdir(exist_ok=True)
+    env = dict({k:v for k,v in os.environ.items() if not k.startswith('CS_')}, CS_EQUIP_STATS_REVIEW='1',
+               CS_DEBUG_LOCAL_SAVE='1', CS_QA_ACCOUNT_PATH=account.as_posix()+'/',
                CS_CASTLE_REVIEW_PATH=dest.as_posix()+'/',
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(height))
     startup = subprocess.STARTUPINFO()

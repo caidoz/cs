@@ -17,7 +17,7 @@ int main(){
 #if defined(NDEBUG)
  if(!CS_STORE_RELEASE||BossRaidRules::TestAlwaysOpen||BossRaidRules::open(1)||!BossRaidRules::open(3))return 2;
 #else
- if(CS_STORE_RELEASE||!BossRaidRules::TestAlwaysOpen)return 3;
+ if(CS_STORE_RELEASE||BossRaidRules::TestAlwaysOpen||BossRaidRules::open(1)||!BossRaidRules::open(3))return 3;
 #endif
  std::puts("PASS actual build profile: consent, remembered login, debug menus and raid calendar");
 }

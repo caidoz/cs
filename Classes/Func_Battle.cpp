@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+﻿#include "BoomerangCostume.h"
+#include "Core.h"
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
@@ -1490,7 +1491,7 @@ static void StageMaxBoomerangDraw(void)
     if(!sprite[img]) LoadImg(img);
     if(!sprite[img]) return;
     const int w=(int)sprite[img]->getContentSize().width,h=(int)sprite[img]->getContentSize().height;
-    const float zoom=48.0f*_2X/Max(1,Max(w,h));
+    const float zoom=48.0f*_2X/Max(1,Max(w,h))*BoomerangCostume::Scale(stageBoomerangDetail);
     const float x=xOffset+stageBoomerang.position.x-rx;
     const float y=STATUSWIN_Y+(rh-4)*TSIZE+OBJIMGGAP-ry-stageBoomerang.position.y;
     RotateImage(w,h,0,0,(int)x,(int)y,false,(float)(frame*18%360),0,ALPHA_MAX,zoom,Vec2(.5f,.5f),sprite[img],img);

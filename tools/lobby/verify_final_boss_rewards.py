@@ -6,8 +6,9 @@ parser=argparse.ArgumentParser();parser.add_argument('--exe',default='cs_final_b
 for height in (850,1408):
  out=w/str(height)/('run-'+str(time.time_ns()));out.mkdir(parents=True);trace=out/'phases.log';trace.write_text('')
  account=out/'debug-account';account.mkdir()
+ (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n',encoding='utf-8',newline='\n')
  env=dict(os.environ,CS_FINAL_BOSS_REWARD_REVIEW='1',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
- env.update(CS_SOCIAL_REVIEW_URL='',CS_QA_ACCOUNT_PATH=account.as_posix()+'/')
+ env.update(CS_SOCIAL_REVIEW_URL='',CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_DEBUG_LOCAL_SAVE='1',CS_QA_NET_POINTER_BOOT='1')
  si=subprocess.STARTUPINFO();si.dwFlags|=subprocess.STARTF_USESHOWWINDOW;si.wShowWindow=0
  with (out/'stdout.log').open('w') as log:
   p=subprocess.Popen([str(root/'proj.win32/Debug.win32'/args.exe)],cwd=root/'Resources',env=env,startupinfo=si,stdout=log,stderr=log)

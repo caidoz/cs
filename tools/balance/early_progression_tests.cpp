@@ -21,16 +21,26 @@ int main(){
  s.lastEntryCost=5;assert(refund(s)==2);
  auto persisted=s;initialize(persisted,false);assert(persisted.seconds==FreeSeconds&&persisted.lastEntryCost==5);
  State established;initialize(established,true);assert(remaining(established)==0&&entryCost(established)==5);
- for(Mode mode:{Normal,Expedition,Raid,Siege})assert(unlocked(established,mode,false,0));
+ for(Mode mode:{Normal,Expedition})assert(unlocked(established,mode,false,0));
  State newcomer;initialize(newcomer,false);
- for(Mode mode:{Expedition,Raid,Siege}){
+ for(Mode mode:{Expedition}){
   assert(!unlocked(newcomer,mode,false,1000));
   assert(!unlocked(newcomer,mode,true,waves(mode)-1));
   assert(unlocked(newcomer,mode,true,waves(mode)));
   newcomer.seconds=minutes(mode)*60;assert(unlocked(newcomer,mode,true,0));newcomer.seconds=0;
  }
+ for(Mode mode:{Raid,Siege}){
+  const int boundary=requiredAccountLevel(mode)-1;
+  for(bool legacy:{false,true})for(int wins:{0,10000})for(int seconds:{0,FreeSeconds}){
+   State account;initialize(account,legacy);account.seconds=seconds;
+   assert(!unlocked(account,mode,true,wins,boundary-1));
+   assert(unlocked(account,mode,true,wins,boundary));
+   assert(unlocked(account,mode,true,wins,99));
+   assert(!unlocked(account,mode,false,wins,99));
+  }
+ }
  const int before=newcomer.seconds;
  advance(newcomer,-100,fraction);advance(newcomer,std::numeric_limits<double>::quiet_NaN(),fraction);
  assert(newcomer.seconds==before);
- std::puts("PASS five energy from first entry, paid replay budgets, retained old-free receipts, clock-independent quote, restart state, legacy access and unchanged mode milestones");
+ std::puts("PASS paid entry/save compatibility; expedition unchanged; raid displayed Lv5 and siege Lv10 boundaries, tutorial gate, no time/win/legacy bypass");
 }

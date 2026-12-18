@@ -25,10 +25,14 @@ for cold in (False,True):
    if proc.poll() is None:proc.terminate()
    proc.wait(timeout=10)
 text=trace.read_text(encoding='utf-8')
-assert text.count('PASS real upgrade commits')==6,text
-assert text.count('PASS Core confirmation')==6,text
+assert text.count('PASS real upgrade commits')==7,text
+assert text.count('PASS Core confirmation')==7,text
 assert 'PASS cold restart' in text,text
-assert len(list(out.glob('upgrade-*-flight.png')))==6
-assert len(list(out.glob('upgrade-*-celebration.png')))==6
-(out/'summary.json').write_text(json.dumps(dict(passed=True,height=args.height,scope='Funded isolated Windows fixtures; six real upgrade transactions and Core confirmation, local cold restart'),indent=2),encoding='utf-8')
+assert text.count('PASS full meter visibly holds before level rollover')==6,text
+assert len(list(out.glob('upgrade-*-full-meter.png')))==6
+assert len(list(out.glob('upgrade-*-filling.png')))==7
+assert 'PASS multi-level full holds, exact carry-over and maximum meter' in text
+assert len(list(out.glob('upgrade-*-flight.png')))==7
+assert len(list(out.glob('upgrade-*-celebration.png')))==7
+(out/'summary.json').write_text(json.dumps(dict(passed=True,height=args.height,scope='Funded isolated Windows fixtures; seven real upgrade transactions including non-level fill and Core confirmation, local cold restart'),indent=2),encoding='utf-8')
 print('PASS '+str(out),flush=True)

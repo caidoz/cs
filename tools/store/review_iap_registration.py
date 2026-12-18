@@ -20,8 +20,8 @@ def main():
     r['description_ko']=f'공통 30일 시즌. {goals[i]} 시 유료 20단계 총보상: 다이아 {gems:,}·골드 {gold:,}·에너지 {energy}·상자 8·재료 {material}. 무료 보상 별도. 시즌 내 직접 수령하며 종료 시 미달성·미수령 보상은 소멸합니다. 구매일부터 30일이 아닙니다.'
     r['description_en']=f'Fixed 30-day season. {english[i]} unlock 20 paid tiers: {gems:,} Diamonds, {gold:,} Gold, {energy} Energy, 8 chests, {material} materials. Claim before season ends. Not 30 days from purchase.'
    if key in('grid_32','grid'):
-    r['description_ko']='전투 진형을 28칸에서 32칸으로 영구 확장합니다(4칸 추가). 앞선 20·24·28칸 확장 완료 후 구매할 수 있습니다.'
-    r['description_en']='Permanently expands the battle grid from 28 to 32 slots (+4). Requires the 20-, 24- and 28-slot expansions first.'
+    r['description_ko']='전투 진형을 32칸에서 36칸으로 영구 확장합니다(4칸 추가). 기본 20칸에서 24·28·32칸 확장 완료 후 구매할 수 있습니다.'
+    r['description_en']='Permanently expands the battle grid from 32 to 36 slots (+4). Requires the 24-, 28- and 32-slot expansions first.'
   assert identity==[tuple(r[k] for k in ('product_id','status','type','price_krw','price_usd_anchor','server_grant')) for r in rows]
   with SHEET.open('w',encoding='utf8',newline='') as f:
    writer=csv.DictWriter(f,fieldnames=fields);writer.writeheader();writer.writerows(rows)

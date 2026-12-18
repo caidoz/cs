@@ -63,6 +63,12 @@ int main() {
     }
     namespace R = BossRaidRules;
     CHECK(R::open(0) && R::daysLeft(0) == 0 && R::daysLeft(1) == 2 && R::daysLeft(2) == 1 && R::daysLeft(3) == 0);
+    CHECK(!R::open(1) && !R::open(2));
+    CHECK(R::secondsUntilInvasion(86400) == 2 * 86400);
+    CHECK(R::secondsUntilInvasion(3 * 86400 - 1) == 1);
+    CHECK(R::secondsUntilInvasion(3 * 86400) == 0);
+    CHECK(R::secondsUntilInvasion(4 * 86400 - 1) == 0);
+    CHECK(R::secondsUntilInvasion(4 * 86400) == 2 * 86400);
     { State s;s.begin({},10,10000,0);s.spawn=s.rush=100000;
       const float start=s.boss()->x;
       for(int i=0;i<600;++i)s.step(1.f/60);

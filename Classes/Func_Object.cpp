@@ -4,6 +4,7 @@
 #include "Data/SwordSprites.h"
 #include "Data/RobinSwordTrack.h"
 #include "Data/DianaGunData.h"
+#include "BoomerangCostume.h"
 
 // Object 그리기 관련
 void GetMotionPtr(OBJECT* pObj)
@@ -1052,7 +1053,10 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
 				kDynamicBoomerangPart[3] = (unsigned short)texH;
 				ucPtr = kDynamicBoomerangPart;
 
-				const float halfW = texW * 0.5f;
+				const int boomerangDetail=Max(0,Min(34,imgFile-COSTUME_WEAPON_MAXX_IMG-1));
+                magnify*=BoomerangCostume::Scale(boomerangDetail);
+
+                const float halfW = texW * 0.5f;
 				const float halfH = texH * 0.5f;
 
 				if (fixedImg == IMG_C2_83) {
@@ -1071,7 +1075,7 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
                     const int index=Max(0,Min(34,imgFile-COSTUME_WEAPON_MAXX_IMG-1));
                     const bool quarter=partsRotation==90||partsRotation==270;
                     const float localX=*(cPtr+1)+(quarter?30.f:35.f);
-                    const float localY=*(cPtr+2)+(quarter?35.f:30.f);
+                    const float localY=*(cPtr+2)+(quarter?35.f:30.f)+BoomerangCostume::HandLowering;
                     const float rad=CC_DEGREES_TO_RADIANS(rotation);
                     const float hx=(dirF==RIGHT?-1.f:1.f)*(localX+centerX)*zoom;
                     const float hy=(localY+centerY)*zoom;

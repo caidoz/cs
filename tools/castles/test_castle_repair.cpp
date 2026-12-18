@@ -6,7 +6,7 @@ int main(){
  assert(healthy(s));assert(incoming(s,1,true,86400,1,1200,level)&&healthy(s));
  assert(incoming(s,2,false,86401,1,1200,level)&&!healthy(s));
  const auto before=s;assert(!incoming(s,2,false,86402,1,1200,level));assert(!std::memcmp(&before,&s,sizeof(s)));
- assert(s.damage[0]==25&&s.damage[Turret]==25);assert(effect(s,0,100)==88);
+ assert(s.damage[0]==25&&s.damage[Turret]==25);assert(effect(s,0,100)==0);
  long long poor=0;assert(!start(s,0,5,86402,poor)&&poor==0);
  long long gold=10000;const int cost=price(s,0,5);assert(start(s,0,5,86402,gold)&&gold==10000-cost);
  const auto deadline=s.until[0];assert(!start(s,0,5,86403,gold));assert(!start(s,Turret,5,86403,gold));

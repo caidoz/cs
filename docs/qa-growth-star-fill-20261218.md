@@ -1,0 +1,9 @@
+# Growth-star fill animation ? 2026-12-18
+
+AccountUpgradePresentation.inc now plays a display-only timeline after the existing star flight: each level fills over0.72s, holds its full meter for0.20s, then carries remaining stars into the next level. The star pulses around its existing center and the moving fill tip glows. Completion opens0.18s after the final fill finishes; its existing confirmation is available0.20s later. The common header, profile hit target and flight destination are retained.
+
+Upgrade transactions, authored star quantities, level-up energy and persisted totals are unchanged. Presentation still pauses outside safe lobby/menu screens, and cold restart displays committed values without replaying or granting rewards. No production deployment or F2P-account migration is involved.
+
+Validation uses the actual Debug native application and Core touch input on separate prepared local accounts. Seven real upgrade paths cover equipment enhancement, hero training, three construction types, physical merging and a non-level-up construction. Captures include flight, filling, six full-meter holds and completion. Timeline boundary checks cover three consecutive level crossings, exact carry-over and maximum level. Confirmation/repeated release and cold restart must keep the committed wallet/stars/energy unchanged.
+
+Passed Debug Win32 build and native reviews at640x850 (`output/upgrade-stars-1797587368301495600/`) and640x1408 (`output/upgrade-stars-1797587411966023400/`). Each passed seven upgrade transactions, six full-meter holds, actual Core acknowledgement and cold restart. Raster checks show non-level growth expands from14 to32?33 yellow pixels during filling, and the boundary capture fills all70 inner pixels. These are prepared isolated QA accounts, not naturally earned progression or mobile-device certification.
