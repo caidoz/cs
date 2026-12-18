@@ -1,4 +1,4 @@
-﻿// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
+// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 #include <chrono>
 #include <cstring>
 #include "PixelTextStyle.h"
@@ -217,7 +217,7 @@ namespace UiControls {
 // Button and ordinary captions share the same single-pass regular font.
 void outlinedText(const char* value,int px,int py,int pw,int ph,float z,int color,bool stroke=false){
   const std::string localized=GameLocalization::render(value);value=localized.c_str();
-  const bool numeric=value&&value[0]&&std::strspn(value,"0123456789,~./%+- ")==std::strlen(value);
+  const bool numeric=value&&value[0]&&std::strspn(value,"0123456789,~./%+- KMBT")==std::strlen(value);
   if(numeric)z=std::min(z,std::max(1,pw)/std::max(1.f,UiControls::width(value)));
   auto lines=numeric?std::vector<std::string>{value}:UiControls::lines(value,std::max(1,pw),z);if(lines.empty())return;
   z=std::min(z,ph/(std::max(1.f,(float)lines.size())*UiControls::font().height));

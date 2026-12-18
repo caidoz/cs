@@ -1,4 +1,5 @@
 ﻿#include "NativeArtworkScale.h"
+#include "ResourceHeaderLayout.h"
 #include "RetroUiLayout.h"
 #include "AdaptiveLayout.h"
 #include "CombatGridProjection.h"
@@ -1800,8 +1801,8 @@ namespace LobbyCastleDamage {void drawDamage(int c,const Box& hull);}
 bool adaptiveCloseBattle();
 #include "MergeCastleLobbyRebuild.inc"
 //상단 자원 띠의 아이콘 자리(0 골드, 1 다이아, 2 번개). 띠를 그리는 쪽과 날아오는 동전이 같이 쓴다.
-Box portraitTopbarGlyph(int slot){const float s=DX/640.f;const int x[3]={184,316,416};
-    Box b={(int)(x[slot]*s),DY-(int)(10*s)-(int)(16*s),(int)(24*s),(int)(24*s)};
+Box portraitTopbarGlyph(int slot){const float s=DX/640.f;
+    Box b={(int)(ResourceHeaderLayout::glyphX(slot)*s),DY-(int)(ResourceHeaderLayout::Top*s)-(int)(16*s),(int)(24*s),(int)(24*s)};
     if(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiScale==1){const float k=AdaptiveUi::headerUiScale();b.x=(int)(AdaptiveUi::headerInfoOffset()+b.x*k);b.y=DY-(int)((DY-b.y)*k);b.w=(int)(b.w*k);b.h=(int)(b.h*k);}return b;}
 #include "CastleVaultCollect.inc"   //성 금고 수거 단추와 재화 날아가기
 Box entryChoiceBox(int part){

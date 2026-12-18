@@ -1,4 +1,5 @@
 #include "AccountUpgradeStars.h"
+#include "ResourceHeaderLayout.h"
 #include "AccountLevelModel.h"
 #include "AdaptiveLayout.h"
 #include "CoreClass.h"
@@ -45,19 +46,18 @@ void AccountUpgradeDraw(float delta){
  const int oldAlpha=m_lgrpAlpha;SetAlpha(32);SetColor(0);
  // Shared star meter keeps its existing profile entry and reward-flight destination.
  {AdaptiveUi::HeaderScope header;
- const int x=(int)(12*s),top=DY-(int)(10*s),w=(int)(164*s),h=(int)(56*s);
+ const int x=(int)(12*s),top=DY-(int)(10*s),w=(int)(ResourceHeaderLayout::Cells[0].w*s),h=(int)(ResourceHeaderLayout::Height*s);
  MemRect(x+3*s,top-3*s,w-6*s,h-6*s,0x10252D);
  if(!event)SetRectPoint(x,top,w,h,TOUCH_FUNC_POPUP_LVUPREWARD);
- DrawIcon(ICON_STAR,(int)(19*s),top-(int)(10*s),28*s/(float)ITEMICONSIZE,COLOR_WHITE,false,false,true);
- char label[96];snprintf(label,sizeof(label),"Lv.%d",level+1);
- DrawUiTextBox(label,(int)(52*s),top-(int)(3*s),(int)(118*s),(int)(21*s),0xFFE071,UiTextSizeZoom(PixelTextStyle::Small)*s);
- const float pulse=event&&age>.62f&&age<1.4f?std::sin((age-.62f)*32)*std::exp(-(age-.62f)*5):0;
- const int bx=(int)(52*s),by=top-(int)(27*s)+(int)(2*s*pulse),bw=(int)(118*s),bh=(int)(23*s);
+ DrawIcon(ICON_STAR,(int)(ResourceHeaderLayout::StarX*s),top-(int)(ResourceHeaderLayout::StarDrop*s),ResourceHeaderLayout::StarSize*s/(float)ITEMICONSIZE,COLOR_WHITE,false,false,true);
+ char label[96];snprintf(label,sizeof(label),"%d",level+1);
+ DrawUiOutlinedText(label,(int)(17*s),top-(int)(15*s),(int)(38*s),(int)(26*s),24,0x333333);
+ const int bx=(int)(ResourceHeaderLayout::BarX*s),by=top-(int)(ResourceHeaderLayout::BarDrop*s),bw=(int)(ResourceHeaderLayout::BarWidth*s),bh=(int)(ResourceHeaderLayout::BarHeight*s);
  MemRect(bx,by,bw,bh,0x493F24);MemRect(bx+2,by-2,(int)((bw-4)*std::min(1.,current/(double)need)),bh-4,0xFFD447);
  if(maximum)snprintf(label,sizeof(label),"MAX");
- else if(need<100000)snprintf(label,sizeof(label),"%lld/%lld",current,need);
+ else if(need<1000)snprintf(label,sizeof(label),"%lld/%lld",current,need);
  else snprintf(label,sizeof(label),"%s",UiAction::Sizing::amount(current).c_str());
- DrawUiTextBox(label,bx,by,bw,bh,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small)*s);
+ DrawUiOutlinedText(label,bx,by,bw,bh,24,0xFFFFFF);
  }
 
  if(!event){SetAlpha(oldAlpha);return;}
@@ -65,8 +65,10 @@ void AccountUpgradeDraw(float delta){
   const int count=std::min(10,std::max(3,event->stars/3));
   for(int i=0;i<count;++i){const float t=(age-i*.035f)/.65f;if(t<0||t>1)continue;const float u=ease(t);
    const float sx=event->x*DX+(i%3-1)*16*s,sy=event->y*DY+(i/3)*12*s;
-   const float tx=33*s,ty=DY-34*s,px=sx+(tx-sx)*u+std::sin(t*3.14159265f)*50*s,py=sy+(ty-sy)*u;
-   DrawIcon(ICON_STAR,px-12*s,py+12*s,.5f*s,COLOR_WHITE,false,false,true);
+   float tx=ResourceHeaderLayout::StarCenterX*s,ty=DY-(ResourceHeaderLayout::Top+ResourceHeaderLayout::StarCenterDrop)*s;
+   if(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiScale==1){const float k=AdaptiveUi::headerUiScale();tx=AdaptiveUi::headerInfoOffset()+tx*k;ty=DY-(DY-ty)*k;}
+   const float px=sx+(tx-sx)*u+std::sin(t*3.14159265f)*50*s,py=sy+(ty-sy)*u;
+   DrawIcon(ICON_STAR,px-ITEMICONSIZE*.25f*s,py+ITEMICONSIZE*.25f*s,.5f*s,COLOR_WHITE,false,false,true);
   }
   SetFontColor(0xF2D17C);char text[64];snprintf(text,sizeof(text),u8"성장 별 +%d",event->stars);CenterTextStrSolid(text,event->x*DX,event->y*DY-40*s,.75f*s);
  }

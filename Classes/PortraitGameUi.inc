@@ -160,8 +160,7 @@ void drawPortraitLobby(const Layout& l){
 void drawPortraitTopbar(){
  AdaptiveUi::HeaderScope adaptiveHeader;
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
- const int frameX[4]={12,180,312,412},frameW[4]={164,128,96,96};
- for(int i=0;i<4;++i)portraitSkin(4,{(int)(frameX[i]*s),top,(int)(frameW[i]*s),h});
+ for(int i=0;i<4;++i){const auto f=ResourceHeaderLayout::Cells[i];portraitSkin(4,{(int)(f.x*s),top,(int)(f.w*s),h});}
  char n[64];
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
  settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
@@ -176,17 +175,22 @@ void drawPortraitTopbar(){
  // The second tool row shares space with menu close controls. It belongs to
  // the unobstructed lobby; never cover a construction comparison's close X.
  if(!popUpCnt&&!RewardPopup::open())Mailbox::drawHeader(settingsX,top-(int)(64*s)-toolDrop,(int)(56*s));
- const int glyphs[3]={6,7,3},left[3]={210,342,442},width[3]={74,42,42};
+ const int glyphs[3]={6,7,3};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
  for(int i=0;i<3;++i){
   const Box b=portraitTopbarGlyph(i);UiAction::Icon art;art.tag=glyphs[i];
   art.paint=[](int x,int top,int n,int tag){portraitGlyph(tag,{x,top,n,n});};
   DrawUiOutlinedIcon(art,b.x,b.y,b.w);
   if(i==2)std::snprintf(n,sizeof(n),"%lld/%d",values[i],GetInitHeart());
-  else std::snprintf(n,sizeof(n),"%s",UiAction::Sizing::amount(values[i]).c_str());
+  else {
+   std::snprintf(n,sizeof(n),"%s",UiAction::Sizing::amount(values[i]).c_str());
+   const int width=ResourceHeaderLayout::amountWidth(i)*s;
+   const float size=UiTextSizeZoom(PixelTextStyle::Large);
+   if(StringWidth(n,size)>width){std::snprintf(n,sizeof(n),"%lld",values[i]);if(StringWidth(n,size)>width)portraitShortAmount(n,sizeof(n),values[i]);}
+  }
   const bool recovering=i==2&&robin.heart<GetInitHeart();
-  DrawUiOutlinedText(n,(int)(left[i]*s),top-(int)(16*s),(int)(width[i]*s),(int)(24*s),18);
-  const int plusX=frameX[i+1]+frameW[i+1]-22;
+  DrawUiOutlinedText(n,(int)(ResourceHeaderLayout::amountX(i)*s),top-(int)(ResourceHeaderLayout::AmountDrop*s),(int)(ResourceHeaderLayout::amountWidth(i)*s),(int)(ResourceHeaderLayout::AmountHeight*s),ResourceHeaderLayout::AmountPixels);
+  const auto frame=ResourceHeaderLayout::Cells[i+1];const int plusX=frame.x+frame.w-22;
   portraitSkin(0,{(int)(plusX*s),top-(int)(17*s),(int)(20*s),(int)(22*s)});
   DrawUiOutlinedText("+",(int)(plusX*s),top-(int)(17*s),(int)(20*s),(int)(22*s),22,0xFFE39A);
   if(recovering){
@@ -196,12 +200,11 @@ void drawPortraitTopbar(){
    const long long elapsed=robin.heartTimeStamp>0&&robin.heartTimeStamp<=now?now-robin.heartTimeStamp:0;
    const long long remaining=std::max(0LL,((missing+amount-1)/amount)*interval-elapsed);
    std::snprintf(n,sizeof(n),u8"완충 %02lld:%02lld:%02lld",remaining/3600,(remaining/60)%60,remaining%60);
-   DrawUiOutlinedText(n,(int)(412*s),top-(int)(58*s),(int)(96*s),(int)(18*s),14,0xB7CFDE);
+   DrawUiOutlinedText(n,(int)(380*s),top-(int)(58*s),(int)(128*s),(int)(18*s),14,0xB7CFDE);
   }
  }
- const int xs[4]={12,180,312,412},ws[4]={164,128,96,96};
  const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
- for(int i=0;i<4;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
+ for(int i=0;i<4;++i){const auto f=ResourceHeaderLayout::Cells[i];SetRectPoint(f.x*s,top,f.w*s,h,actions[i]);}
 }
 
 //wheelTravel 가 0 이상이면 그만큼 굴러간 각도로 바퀴를 돌린다(제목 화면). 음수면 그대로 선 바퀴.
