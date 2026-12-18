@@ -1,13 +1,14 @@
 """Native225-design rotation proof; diagnostic crops never modify source resources."""
 from pathlib import Path
-import os,time,csv,json
+import os,time,csv,json,argparse
 import numpy as np
 from PIL import Image
 import verify_runtime as runtime
 root=Path(__file__).resolve().parents[2];runtime.EXE=root/'proj.win32/Debug.win32/cs.exe'
+parser=argparse.ArgumentParser();parser.add_argument("--modes",nargs="+",choices=("normal","projected","half"),default=("normal","projected","half"));args=parser.parse_args()
 results=[]
 for height in (850,1408):
- for mode in ("normal","projected","half"):
+ for mode in args.modes:
   projected=mode=="projected"
   account=root/'output'/('irregular-art-account-'+str(time.time_ns()));account.mkdir()
   os.environ['CS_DEBUG_LOCAL_SAVE']='1';os.environ['CS_QA_ACCOUNT_PATH']=account.as_posix()+'/'

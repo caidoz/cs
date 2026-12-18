@@ -1,5 +1,7 @@
 # Authored equipment restoration ? 2026-12-18
 
+Latest user correction: fixed companion zoom1.215, five-cell tree, boomerang180-degree base orientation and native-rarity rims supersede the corresponding older results below. See qa-card-followup-20261218.md.
+
 The October 25 simplification removed authored equipment masks and collapsed equipment into rectangles. This restoration uses the retained original sword, gun and boomerang data and original body-equipment geometry. See qa-board-shape-history-20261218.md for historical commits.
 
 ## Result

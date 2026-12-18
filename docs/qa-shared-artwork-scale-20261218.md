@@ -1,5 +1,7 @@
 # Shared native artwork scale, 2026-12-18
 
+Latest user correction: fixed companion zoom1.215, five-cell tree, boomerang180-degree base orientation and native-rarity rims supersede the corresponding older results below. See qa-card-followup-20261218.md.
+
 User-approved calibration (equipment density correction below): one common authored-cell scale for ALL equipment; one common 1x2 companion reference; one common interior scale per castle based on its lowest room. Future discretionary recalibration requires explicit permission.
 
 Authored constants: Classes/Data/NativeArtworkScaleReference.h. Runtime never recalibrates from catalog, actor identity, pose, population or viewport. Resolution scaling remains the existing logical-pixel transform.

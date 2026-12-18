@@ -85,7 +85,7 @@ void DrawIllustratedCardFrame(int x,int top,int w,int h,int rank,bool selected,i
  }else if(iw>16*p&&ih>20*p){MemRect(x+inset+iw/8,top-h+inset+ih/4,iw*3/4,2*p,motif);}
  // The narrow top highlight reads as a solid bar rather than a hairline.
  const int rail=Max(radius,edge*2);
- if(w>2*rail)MemRect(x+rail,top-p,w-2*rail,p,0xD8D0B9);
+ if(w>2*rail)MemRect(x+rail,top-p,w-2*rail,p,borderTint>=0?border:0xD8D0B9);
  const int count=QuietCard::Rank(rank),tick=Max(2,Min(5,w/24));
  if(w>60*p)for(int k=0;k<count;++k)MemRect(x+w-Max(inset,radius)-(k+1)*(tick+2*p),top-h+inset+3*p,tick,2*p,border);
  if(material){
@@ -1069,6 +1069,7 @@ void LoadSpriteFromTexture(int textureIdx)
 	ApplyRasterFilter(renderSprite[getSpriteIdx],getSpriteTexture);
 	renderSprite[getSpriteIdx]->setOpacity((int)(m_lgrpAlpha * EMPTY / 32));
 	renderSprite[getSpriteIdx]->setFlippedX(false);
+	renderSprite[getSpriteIdx]->setFlippedY(false);
 	renderSprite[getSpriteIdx]->setRotation(0);
 	renderSprite[getSpriteIdx]->setAnchorPoint(Vec2(0, 1.0f));
 
@@ -1409,7 +1410,9 @@ static void RotateImageAxes(int w, int h, int xs, int ys, int x, int y, bool fli
 		SetAlpha(m_lgrpAlpha - LIGHTENALPHA);
 	}
 	renderSprite[getSpriteIdx]->setOpacity((int)(m_lgrpAlpha * EMPTY / 32));
-	renderSprite[getSpriteIdx]->setFlippedX(flipX);
+	const bool nativeHalfTurn=WeaponArtworkView::Id(srcIdx)>=70;
+	renderSprite[getSpriteIdx]->setFlippedX(flipX!=nativeHalfTurn);
+	renderSprite[getSpriteIdx]->setFlippedY(nativeHalfTurn);
 	renderSprite[getSpriteIdx]->setScaleX(zoom*axisX);
 	renderSprite[getSpriteIdx]->setScaleY(zoom*axisY);
 	renderSprite[getSpriteIdx]->setAnchorPoint(anchorPoint);
@@ -1477,6 +1480,7 @@ bool DrawItemSeriesInBox(int icon,int x,int y,int w,int h,int alpha,bool rotate)
 }
 
 bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate) {
+    rotate+=EquipmentFootprint::artworkTurns(type);
     const int id=GridItems::FromItem(type,detail);
     if(id<0 || w<=0 || h<=0)return false;
     // Grid and icon textures are separate assets with matching item designs.
@@ -2004,7 +2008,9 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
 	}
 
 	renderSprite[getSpriteIdx]->setOpacity((int)(m_lgrpAlpha * EMPTY / 32));
-	renderSprite[getSpriteIdx]->setFlippedX(flipX);
+	const bool nativeHalfTurn=WeaponArtworkView::Id(srcIdx)>=70;
+	renderSprite[getSpriteIdx]->setFlippedX(flipX!=nativeHalfTurn);
+	renderSprite[getSpriteIdx]->setFlippedY(nativeHalfTurn);
 
 	renderSprite[getSpriteIdx]->setScaleX(zoomX);
 	renderSprite[getSpriteIdx]->setScaleY(zoomY);

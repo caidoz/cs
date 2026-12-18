@@ -1492,8 +1492,11 @@ void drawLever(const Layout& l) {
     uiArt(MergeCastleArt::Lever,b);
 }
 bool entering();
-//테두리와 바닥색은 별(합성 단계)을 따른다. 합치면 색이 바뀐다 - 소유 장비의 등급색을 쓰면 합쳐도 그대로였다.
-int gridRarity(const Block& b){return QuietCard::Rank(b.level);}
+// Rim follows native inventory rarity; the badge alone shows board merge tier.
+int gridRarity(const Block& b){
+ if(b.family<Roles)return QuietCard::Rank(b.crew>=0&&b.crew<64?MergeTrees::Star(b.crew):1);
+ const ITEM item=blockGearItem(b);return QuietCard::Rank(GetItemStar(item.type,item.detail,item.grade));
+}
 #include "RouletteRewardFx.inc"
 void portraitRankBadge(int level,const Box& box,int rarity){
  const float s=DX/640.f;
@@ -1555,6 +1558,7 @@ void drawBlock(const Block& b,const Box& box,bool ghost=false,const Run* cooldow
     if(footprint.cells){for(int y=footprint.h-1;y>=0;--y){bool found=false;for(int x=footprint.w-1;x>=0;--x)if(EquipmentFootprint::at(footprint,x,y)){
      badgeBox={box.x+box.w*x/footprint.w,box.y-box.h*y/footprint.h,box.w/footprint.w,box.h/footprint.h};found=true;break;
     }if(found)break;}}
+    footprintOutline(b,box,gridRankColor(rarity),std::max(2,(int)(2*DX/640.f)));
     portraitRankBadge(lv,badgeBox,rarity);
     const Run& shown=cooldownState?*cooldownState:run;
     if(b.family>=0&&b.family<Roles&&b.crew>=0&&b.crew<64){
@@ -6139,6 +6143,7 @@ void MergeRouletteDraw() {
     #include "IrregularArtworkReview.inc"
 #include "SharedScaleReview.inc"
     #include "CrewRechargeCardReview.inc"
+    #include "CardCorrectionReview.inc"
     #include "CardShadowReview.inc"
     #include "NeutralMotionReview.inc"
     if(review&&getenv("CS_STORE_VIDEO_REVIEW")&&!storeVideoDrawing){storeVideoReview(layout());return;}
@@ -6370,8 +6375,10 @@ void MergeRouletteDraw() {
             for(int flip=0;flip<2;++flip){
                 RotateImage((int)legacy.width,(int)legacy.height,0,0,280+flip*170,y-h/2,flip!=0,0,0,32,1.f,Vec2(.5f,.5f),sprite[img],img);
                 const auto* drawn=renderSprite[getSpriteIdx];const auto box=drawn->getContentSize();
+                valid=valid&&drawn->isFlippedY()==(type==2)&&drawn->isFlippedX()==((flip!=0)!=(type==2));
                 valid=valid&&std::abs(drawn->getScaleX()-drawn->getScaleY())<.0001f&&std::abs(drawn->getScaleX()-NativeArtworkScale::gearFor(id)*.5f)<.0001f;
             }
+            if(type==2){SetAlpha(0);for(int pose=0;pose<4;++pose)for(int mirror=0;mirror<2;++mirror){DrawImageScale((int)legacy.width,(int)legacy.height,0,0,320,y,mirror!=0,pose*90,0,0,0,1.f,1.f,sprite[img],img);const auto* node=renderSprite[getSpriteIdx];valid=valid&&node->isFlippedY()&&node->isFlippedX()==(mirror==0);}SetAlpha(32);}
             char text[32];std::snprintf(text,sizeof(text),"%d:%02d",type,detail+1);label(text,40,y-12,.4f,0xFFFFFF);
         }
         if(!holdReview&&++hold>8){

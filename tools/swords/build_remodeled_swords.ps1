@@ -1,4 +1,4 @@
-param([string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path)
+﻿param([string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path)
 
 # Rebuild the 35 inventory/held sprites from the approved concept atlas.
 # Tile pixels and hand anchors share one coordinate system with SwordSprites.h.
@@ -174,10 +174,12 @@ try {
     $header.Add('static const SwordSpriteInfo kSwordSprites[36] = {')
     $header.Add('    {0, 0, 0, 0, 0, 0, 0},')
     foreach ($record in $records) {
+        # Board occupancy is five cells; retain the full tree artwork/alpha mask.
+        $boardCells = if ($record.id -eq 21) { 0x722 } else { $record.cells }
         $at = ($record.id - 1) * 2
         $px = $record.pivotX.ToString('0.0', [cultureinfo]::InvariantCulture)
         $py = $record.pivotY.ToString('0.0', [cultureinfo]::InvariantCulture)
-        $header.Add("    {swordTileSize[$at], swordTileSize[$($at+1)], $($record.width), $($record.height), ${px}f, ${py}f, $($record.cells)}, // w0_$($record.id)")
+        $header.Add("    {swordTileSize[$at], swordTileSize[$($at+1)], $($record.width), $($record.height), ${px}f, ${py}f, $boardCells}, // w0_$($record.id)")
     }
     $header.Add('};')
     $header.Add('inline const SwordSpriteInfo* GetSwordSpriteInfo(int detail) {')

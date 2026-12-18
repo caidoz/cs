@@ -2,6 +2,7 @@
 // Calibrated once from the approved 225 source PNGs, 2026-12-18.
 // Do not regenerate/recalibrate without user approval.
 namespace NativeArtworkReference {
+constexpr float CrewZoom=1.215f; // User restored previous common zoom; overflow is allowed.
 constexpr float CrewWidth=128.f,CrewHeight=128.f;
 constexpr int CrewReference=43;
 constexpr float InteriorWidth=704.f,InteriorHeight=316.f;

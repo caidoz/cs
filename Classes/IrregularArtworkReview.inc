@@ -15,7 +15,7 @@ if(review&&std::getenv("CS_IRREGULAR_ART_REVIEW")){
    char note[96];snprintf(note,sizeof(note),"%d:%02d %dx%d / %d cells / %d deg",type,detail+1,display.w,display.h,EquipmentFootprint::count(display),turn*90);label(note,x+110,top+20,.36f,0xFFFFFF);
    valid=DrawGridItemInBox(type,detail,x,top,w,h,32,turn)&&valid;
    const auto* node=renderSprite[getSpriteIdx];const float zoom=NativeArtworkScale::gearFor(id,DX/640.f);
-   valid=valid&&node->getTexture()==sprite[GRID_ITEM_FIRST_IMG+id]->getTexture()&&std::abs(node->getScaleX()-zoom)<.00001f&&std::abs(node->getScaleY()-zoom)<.00001f&&std::abs(node->getRotation()-turn*90.f)<.001f;
+   valid=valid&&node->getTexture()==sprite[GRID_ITEM_FIRST_IMG+id]->getTexture()&&std::abs(node->getScaleX()-zoom)<.00001f&&std::abs(node->getScaleY()-zoom)<.00001f&&std::abs(node->getRotation()-(turn+EquipmentFootprint::artworkTurns(type))*90.f)<.001f;
    if(csv)fprintf(csv,"%d,%d,%d,%d,%d,%d,%.9f\n",id,turn,x,top,w,h,zoom);
   }
  }

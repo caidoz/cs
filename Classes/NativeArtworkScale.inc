@@ -48,7 +48,7 @@ bool auditReferences(){
  printf("NATIVE_REFERENCE crew=%g,%g,%d,%d interior=%g,%g,%d,%d\n",c.width,c.height,c.widest,c.tallest,r.width,r.height,r.widest,r.tallest);
  return c.width==crew().width&&c.height==crew().height&&r.width==interior().width&&r.height==interior().height;
 }
-float crewBox(float width,float height){const auto& ref=crew();return std::min(width/ref.width,height/ref.height);}
+float crewBox(float width,float height){return NativeArtworkReference::CrewZoom;}
 float crewCard(float s){return crewBox(52.f,95.f)*s;}
 float room(int castle,float pixelScale,float s){
  const float lowest=(float)NativeArtworkReference::LowestRoomHeight[std::max(0,std::min(18,castle))];

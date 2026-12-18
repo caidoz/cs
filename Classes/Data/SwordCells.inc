@@ -24,7 +24,7 @@ static const unsigned short swordTileCells[35] = {
 	0x000,	//w0_18  1x4 4칸  O O O O
 	0x000,	//w0_19  2x3 6칸  OO OO OO
 	0x000,	//w0_20  2x3 6칸  OO OO OO
-	0x2722,	//w0_21  3x4 6칸  .O. OOO .O. .O.
+	0x722,	//w0_21   3x3 5 cells: OOO .O. .O.
 	0x000,	//w0_22  2x3 6칸  OO OO OO
 	0x000,	//w0_23  2x3 6칸  OO OO OO
 	0x000,	//w0_24  2x3 6칸  OO OO OO

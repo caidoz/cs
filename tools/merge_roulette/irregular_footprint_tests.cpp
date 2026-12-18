@@ -9,6 +9,9 @@ int main(){
   for(int k=0;k<4;++k){auto c=EquipmentFootprint::turn(b);assert(EquipmentFootprint::count(c)==n);for(int y=0;y<b.h;++y)for(int x=0;x<b.w;++x)assert(EquipmentFootprint::at(b,x,y)==EquipmentFootprint::at(c,b.h-1-y,x));b=c;}
   assert(a.w==b.w&&a.h==b.h&&a.cells==b.cells);
  }
+ for(int d=0;d<35;++d){auto base=kInventoryBoomerangShapes[d];auto corrected=EquipmentFootprint::of(2,d);auto expected=EquipmentFootprint::turn(EquipmentFootprint::turn({base.cols,base.rows,base.cells}));assert(corrected.cells==expected.cells);}
+ auto tree=EquipmentFootprint::of(0,20);assert(tree.w==3&&tree.h==3&&tree.cells==0x722&&EquipmentFootprint::count(tree)==5);
+ Run treeRun;treeRun.choosing=false;treeRun.setBattleShape(0);treeRun.board.push_back(gear(3,3,tree.cells,0,0));assert(treeRun.freeCells()==15);for(int y=1;y<3;++y)for(int x:{0,2}){auto fill=gear(1,1,0,x,y);assert(treeRun.fits(fill));treeRun.board.push_back(fill);}assert(treeRun.boardResolved()&&treeRun.freeCells()==11);
  auto boot=EquipmentFootprint::of(15,0);assert(boot.w==2&&boot.h==2&&boot.cells==0x23&&EquipmentFootprint::count(boot)==3);
  auto cross=EquipmentFootprint::of(2,31);assert(cross.w==3&&cross.h==3&&cross.cells==0x272&&EquipmentFootprint::count(cross)==5);
  Run r;r.choosing=false;r.setBattleShape(0);Block large=gear(3,3,0x272,0,0);r.board.push_back(large);

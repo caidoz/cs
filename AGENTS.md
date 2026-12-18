@@ -1,5 +1,8 @@
 ﻿# Resource workflow
 
+- User correction (2026-12-18, board follow-up): companions use the previous fixed zoom1.215, including board/reels, with overflow allowed; never fit them down to the card. Whole-tree sword detail20 occupies exactly five cells in3x3 (OOO/.O./.O., mask0x722). Boomerang base artwork and corresponding masks are turned180 degrees, preserving native attachment/contact geometry. Board rims follow the item's native catalog rarity as inventory cards do; merge tier remains the separate star badge. This supersedes the smaller reference-fitted crew zoom and seven-cell tree restoration.
+
+
 - User correction (2026-12-18, authored equipment restoration): retain dedicated grid artwork and native aspect ratios. Equipment footprints come from the original per-identity sword/gun/boomerang masks and body-equipment geometry, including usable holes. Gear supports four synchronized image/mask rotations, persisted in MR3 v35; old queued actions finish with frozen old geometry before safe idle migration. Use the fixed common equipment scale after authored-cell export-density normalization, never per-window fitting. Preserve entitled board capacity and retain opening overflow in the existing tray; the old rectangular 20-cell maximum proof is superseded. The restored tree-sword board footprint supersedes the previous 1x3 footprint exception, preserving its square source and grip. Further discretionary scale changes require user permission. See docs/qa-irregular-equipment-restoration-20261218.md.
 
 
