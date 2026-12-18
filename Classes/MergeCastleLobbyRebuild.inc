@@ -353,11 +353,11 @@ void classicLobbyNavIcon(int index,const Box& b){
 }
 void drawLobbyStartButton(const Box& b){
  const int quote=EarlyBattleEntryCost();char cost[16];if(quote)std::snprintf(cost,sizeof(cost),"%d",quote);else std::snprintf(cost,sizeof(cost),u8"무료");
- auto ui=sortieButton(u8"전투 시작",ICON_EVENT_2SWORD,quote,RaisedButton::Green);ui.text=cost;
+ auto ui=sortieButton(u8"\uc804\ud22c \uc2dc\uc791",ICON_EVENT_2SWORD,quote,RaisedButton::Green);ui.text=cost;
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
- ui=sortieButton(u8"빠른 탐색",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
+ ui=sortieButton(u8"\uc6d0\uc815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
 }

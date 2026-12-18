@@ -126,6 +126,7 @@ inline void drawButton(){
  UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.amount=p.gold;
  ui.command=TOUCH_FUNC_CASTLE_INCOME;
  ui.sizeRole=UiAction::LobbyUtilitySize;
+ ui.widthRole=UiAction::MediumWidth; // Match the adjacent expedition button, even for small current amounts.
  ui.claimable=ready;
  ui.title=u8"자원 수령";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};

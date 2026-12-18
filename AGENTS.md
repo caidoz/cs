@@ -1,5 +1,8 @@
 ﻿# Resource workflow
 
+- User correction (2026-12-18, lobby utility row): the resource-collection button uses the same fixed medium width176 and utility height52 as the adjacent footwear button, even when its current amount is small. Keep drawing and touch bounds aligned through the shared button function. Label the footwear action `원정` and its preparation page `원정 준비`; preserve production/claim receipts, expedition gates/costs and account progress.
+
+
 - User correction (2026-12-18, board follow-up): companions use the previous fixed zoom1.215, including board/reels, with overflow allowed; never fit them down to the card. Whole-tree sword detail20 occupies exactly five cells in3x3 (OOO/.O./.O., mask0x722). Boomerang base artwork and corresponding masks are turned180 degrees, preserving native attachment/contact geometry. Board rims follow the item's native catalog rarity as inventory cards do; merge tier remains the separate star badge. This supersedes the smaller reference-fitted crew zoom and seven-cell tree restoration.
 
 

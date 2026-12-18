@@ -1911,7 +1911,7 @@ void drawEntryChoice(){
     const auto yy=[&](int offset){return p.y-(int)(offset*s);};
     DrawUiPopupFrame(p.x,p.y,p.w,p.h);
     const auto entryCaption=[&](const char* value,int top,int width,int height,int color){SetFontColor(color);FittedTextStrSolid(value,DX/2,top,width,(int)(height*s),s,CENTER,true);};
-    label(lobbyExpeditionMode?u8"탐색 준비":u8"전투 준비",DX/2,yy(20),1.05f,0xFFF0CD);
+    label(lobbyExpeditionMode?u8"\uc6d0\uc815 \uc900\ube44":u8"전투 준비",DX/2,yy(20),1.05f,0xFFF0CD);
     {const Box c=entryChoiceBox(3);DrawUiPopupClose(c.x,c.y,c.w);}
     Run saved;const int wave=entryResume(&saved)?saved.wave:0;
     char text[128];
@@ -1963,7 +1963,7 @@ void drawEntryChoice(){
         auto ui=sortieButton(title,icon,cost,color);ui.text=amount;
         DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
     };
-    if(lobbyExpeditionMode)mode(2,u8"탐색 시작",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
+    if(lobbyExpeditionMode)mode(2,u8"\uc6d0\uc815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),RaisedButton::Blue);
     else mode(1,u8"전투 시작",ICON_EVENT_2SWORD,RaisedButton::Green);
     if(!message.empty())entryCaption(message.c_str(),yy(571),p.w-(int)(44*s),24,0xFFE0A0);
 }
@@ -7629,7 +7629,7 @@ bool CollectionImpactReviewChecks(int step){
  const auto same=[&](){bool ok=gold==robin.gold&&heart==robin.heart;for(int f=0;f<4;++f)ok=ok&&stock[f]==GetItemCount(MaterialFamilyType(f),0,0);return ok;};
  if(step==0){const bool ok=MaterialVaultRewardReview()&&collection&&age==0&&!ready();snapshot();age=starts[1]+CollectionRewardMotion::Drop;return ok;}
  if(step==1){const bool ok=same()&&collection;finishReveal();return ok&&ready();}
- if(step==2){closeNow();robin.heart=20;const bool ok=runExpedition()&&collection&&age==0&&!ready()&&robin.heart==10;snapshot();age=starts[1]+CollectionRewardMotion::Drop;return ok;}
+ if(step==2){closeNow();robin.heart=20;const bool ok=runExpedition()&&collection&&age==0&&!ready()&&robin.heart==10;if(!ok||starts.size()<2)return false;snapshot();age=starts[1]+CollectionRewardMotion::Drop;return ok;}
  if(step==3){const bool ok=same()&&!runExpedition();closeNow();std::vector<Entry> list(6);
   list[0].type=ITEM_GOLD;list[0].count=99999;list[1].type=ITEM_IRON;list[1].detail=0;list[1].count=9999;
   list[2].type=ITEM_IRON;list[2].detail=5;list[3].type=ITEM_ESSENCE;list[3].detail=18;
