@@ -9,7 +9,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
-parser.add_argument('--exe', default='cs_complex_monsters.exe')
+parser.add_argument('--exe', default='cs.exe')
 parser.add_argument('--label',default='')
 args = parser.parse_args()
 assert not args.label or all(c.isalnum() or c=='-' for c in args.label)
@@ -21,7 +21,7 @@ for height in (850, 1408):
     trace.unlink(missing_ok=True)
     env = {key: value for key, value in os.environ.items() if not key.startswith('CS_')}
     env.update(CS_MERGE_REVIEW='1', CS_UI_BUTTON_REVIEW='1', CS_MERGE_REVIEW_HEIGHT=str(height),
-               CS_MERGE_REVIEW_PATH=dest.as_posix() + '/',CS_QA_ACCOUNT_PATH=account.as_posix()+'/')
+               CS_MERGE_REVIEW_PATH=dest.as_posix() + '/',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=account.as_posix()+'/')
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
@@ -56,13 +56,12 @@ for height in (850, 1408):
                                 continue
                             if name == 'buttons-currency-limits':
                                 continue
-                            for row in (1, 3, 5, 7):
-                                for col in range(3):
-                                    x, top = 16 + col * 208, 62 + row * 94
-                                    h = (28 if row < 4 else 40) if name == 'buttons-compact' else 54
-                                    crop = img.convert('RGB').crop((x+8, top+8, x+184, top+h-6))
-                                    pixels = (crop.getpixel((x,y)) for y in range(crop.height) for x in range(crop.width))
-                                    assert all(max(p)-min(p) <= 2 for p in pixels), (height, name, row, col, 'colored disabled pixels')
+                            stage={'buttons-enabled-disabled':0,'buttons-pressed':1,'buttons-compact':2}[name]
+                            for face in csv.DictReader((dest/f'bounds-{stage}.csv').open()):
+                                if int(face['enabled']):continue
+                                x,top,w,h=(int(face[k]) for k in ('x','top','w','h'))
+                                crop=img.convert('RGB').crop((x+5,height-top+5,x+w-5,height-top+h-5))
+                                assert all(max(p)-min(p)<=2 for p in crop.getdata()),(height,name,face,'colored disabled pixels')
                     else:
                         print(f'PASS {height}: layouts, colors, grayscale, currency limits, exact input and text ink centers', flush=True)
                         break

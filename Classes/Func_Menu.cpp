@@ -1,4 +1,5 @@
-﻿#include "RetroUiLayout.h"
+﻿#include "NativeArtworkScale.h"
+#include "RetroUiLayout.h"
 #include "SocialAuth.h"
 #pragma once
 #include "Core.h"
@@ -9,6 +10,8 @@
 #include "SupportCode.h"
 #include "Config/ShopConfig.h"
 #include "Data/MergeTreeData.h"
+#include "Data/CrewSkillTurns.h"
+#include "Data/CombatEffectTiming.h"
 #include "BoardModel.h"
 #include "QuietCardStyle.h"
 #include "RaisedButtonStyle.h"
@@ -134,7 +137,7 @@ void HeroSelectButtonList(int x, int y, float zoom, int selected, bool touchActi
 	if (horizontal == true) {
 		for (i = 0; i < TOTALCHAR; i++) {
 			if(PixelEquipmentUi()) DrawPixelPanel((int)(x+i*(HEROBUTTON_X+4*_2X)*zoom),(int)y,(int)(HEROBUTTON_X*zoom),(int)(HEROBUTTON_Y*zoom),selected==i?0x205363:0x102638,selected==i?0xEDBB58:0x43859B); else DrawFrame(x + i * (float)(HEROBUTTON_X + 4 * _2X) * zoom, y + (selected == i ? (float)4 * _2X * zoom : 0), (float)HEROBUTTON_X * zoom, (float)HEROBUTTON_Y * zoom, FRAME_SHOPBALLOON);
-			DrawPlayer(&ao[i], (i == selected ? frame / 4 % 4 : 0), x + i * (float)(HEROBUTTON_X + 4 * _2X) * zoom + (float)(HEROBUTTON_X / 2) * zoom, y + (selected == i ? (float)4 * _2X * zoom : 0) - (float)(HEROBUTTON_Y - 8 * _2X) * zoom, RIGHT, zoom, false, false, true);
+			DrawPlayer(&ao[i], (i == selected ? std::max(0,GetHeroNeutralMotion(ao[i].cmf,frame)) : 0), x + i * (float)(HEROBUTTON_X + 4 * _2X) * zoom + (float)(HEROBUTTON_X / 2) * zoom, y + (selected == i ? (float)4 * _2X * zoom : 0) - (float)(HEROBUTTON_Y - 8 * _2X) * zoom, RIGHT, zoom, false, false, true);
 			if (i != selected && touchActive == true)
 				SetRectPoint(x + i * (float)(HEROBUTTON_X + 4 * _2X) * zoom, y + (selected == i ? (float)4 * _2X * zoom : 0), (float)HEROBUTTON_X * zoom, (float)HEROBUTTON_Y * zoom, TOUCH_FUNC_SELECT_HERO + i);
 		}
@@ -142,7 +145,7 @@ void HeroSelectButtonList(int x, int y, float zoom, int selected, bool touchActi
 	else {
 		for (i = 0; i < TOTALCHAR; i++) {
 			DrawFrame(x - (selected == i ? (float)4 * _2X * zoom : 0), y - i * (float)(HEROBUTTON_Y + 8 * _2X) * zoom, (float)HEROBUTTON_X * zoom, (float)HEROBUTTON_Y * zoom, FRAME_SHOPBALLOON);
-			DrawPlayer(&ao[i], (i == selected ? frame / 4 % 4 : 0), x - (selected == i ? (float)4 * _2X * zoom : 0) + (float)(HEROBUTTON_X / 2) * zoom, y - i * (float)(HEROBUTTON_Y + 8 * _2X) * zoom - (float)(HEROBUTTON_Y - 8 * _2X) * zoom, LEFT, zoom, false, false, true);
+			DrawPlayer(&ao[i], (i == selected ? std::max(0,GetHeroNeutralMotion(ao[i].cmf,frame)) : 0), x - (selected == i ? (float)4 * _2X * zoom : 0) + (float)(HEROBUTTON_X / 2) * zoom, y - i * (float)(HEROBUTTON_Y + 8 * _2X) * zoom - (float)(HEROBUTTON_Y - 8 * _2X) * zoom, LEFT, zoom, false, false, true);
 			if (i != selected && touchActive == true)
 				SetRectPoint(x - (selected == i ? (float)4 * _2X * zoom : 0), y - i * (float)(HEROBUTTON_Y + 8 * _2X) * zoom, (float)HEROBUTTON_X * zoom, (float)HEROBUTTON_Y * zoom, TOUCH_FUNC_SELECT_HERO + i);
 		}
@@ -1156,6 +1159,7 @@ static void DrawEquipPreview(float px, float py, float pw, float ph)
 	}
 }
 
+#include "EquipmentCardPresentation.h"
 #include "EquipmentDetailStats.h"
 #include "EquipmentSalvageUi.inc"
 #include "GameDetailSheet.inc"
@@ -1185,7 +1189,7 @@ void EquipDetailDraw(ITEM* it)
 	DrawItemCard(itemType, itemDetail, itemGrade, itemLv, it->count,
 		false, Loc((float)ED_CARD_X), LocY((float)ED_ROW_Y), false,
 		(float)ED_ROW_H3 / 340.0f * sCdU,
-		true, false, false, false, 0);
+		true, false, false, false, 0,true,it->cooldown);
 
 	//카드 밑 이름표
 	{
@@ -1439,7 +1443,7 @@ void ItemDetailDraw(ITEM* it, int x, int y, float zoom, bool equipped, bool only
 	//	for (i = 0; i < it->count; i++)
 	//}
 	memset(&itemName, 0, sizeof(itemName));
-	sprintf(itemName, "||[%s]  %s  |b%s %d", textId[TEXT_NORMAL + it->grade], it->name, textId[TEXT_ALPHA_LV], (int)(it->cooldown + 1));
+	sprintf(itemName, "||[%s]  %s  |b+%d", textId[TEXT_NORMAL + it->grade], it->name, (int)it->cooldown);
 	itemName[1] = itemColorText[it->grade];
 	DrawTextStr(itemName, x + (float)44 * _2X * zoom, y - (float)16 * _2X * zoom, zoom);
 
@@ -4977,7 +4981,10 @@ static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  if(command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE)DrawUiRedDot(x+width-9,top-9,UiItemHasAttention(command-TOUCH_FUNC_ITEMDETAIL));
 }
 
+#include "CrewPreset.h"
+#include "ProgressionEconomy.h"
 #include "CrewRoomResidents.inc"
+#include "CrewPresetMenu.inc"
 
 void CrewMenuDraw(int x, int y, float zoom)
 {
@@ -4998,14 +5005,10 @@ void CrewMenuDraw(int x, int y, float zoom)
   SetSpotlight(x+54,y-28,28*pulse,48*pulse,.25f);
   DrawHand(x+54-imgArray[IMG_HAND1*4+2]*2,y-28+imgArray[IMG_HAND1*4+3]*2,robin.playtime/MOTIONDIV,2.f);
  }
- const int sceneHeight=AdaptiveUi::enabled()?0:(int)Min(224*zoom,Max(136*zoom,WINY*.26f));
- if(AdaptiveUi::enabled()){AdaptiveUi::PreviewScope room(0,(float)DY,(float)DX,(float)DY);DrawCrewMenuIllustration(0,DY,DX,DY,zoom);}
- else DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
- // The lobby shortcut and the equipment tab explain the same shared board.
- DrawRenewalPanel(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),(int)(30*zoom),0x14212B,0x536571);
- char formation[120];snprintf(formation,sizeof(formation),u8"공용 진형 %d칸 · 전투 중 동료 배치",16+4*Max(0,Min(4,ProgressionGridLevel())));
- SetFontColor(COLOR_WHITE);FittedTextStrSolid(formation,x+(int)WINX/2,y-(int)(72*zoom),(int)WINX-(int)(40*zoom),(int)(24*zoom),UiTextSizeZoom(PixelTextStyle::Small)*zoom,CENTER,false);
- const float listOffset=(AdaptiveUi::enabled()?116:80)+sceneHeight/zoom;
+ const int sceneHeight=(int)(208*zoom);
+ DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom,true);
+ DrawCrewPresetPlatforms(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
+ const float listOffset=292;
  SetSectionClip(x,y-listOffset*zoom,(int)WINX,WINY-(listOffset+20)*zoom,false);
 
 
@@ -5191,7 +5194,7 @@ void DrawItemCard(
 	int cardTouchFunc,
 	int selectedFrame,
 	int backFrame,
-	bool cardFrame)
+	bool cardFrame,int enhancement)
 {
 	if(!cardFrame){DrawRewardIconCard(itemType,itemDetail,itemGrade,itemCnt,x,y,(int)(240*zoom),(int)(332*zoom),false);return;}
 	int i;
@@ -5252,7 +5255,7 @@ void DrawItemCard(
 		if (itemType == ITEM_CREW) {
 			int crewCmf = enemyData[crewData[itemDetail * CREWDATASIZE + CREWDATA_TYPE] * ENEMYDATASIZE + ENEMYDATA_CMF];
 			int crewType = crewData[itemDetail * CREWDATASIZE + CREWDATA_TYPE];
-			DrawCmfDetailShadow(crewCmf, crewPos[crewType * 5 + 0] + (ani == true ? (frame / 4 / MOTIONDIV) % crewPos[crewType * 5 + 1] : 0),
+			DrawCmfDetailShadow(crewCmf, (ani ? GetNpcNeutralMotion(crewType,frame) : crewPos[crewType*5]),
 				x + (float)120 * zoom,
 				y - (float)240 * zoom, 
 				RIGHT, enemyZoom[crewType] * 2.2f * zoom);
@@ -5260,7 +5263,7 @@ void DrawItemCard(
 		else {
 			// All item icons share a 32px logical canvas. Reserve the same
 			// 160px artwork area as currency rewards, independent of equipment type.
-			const float iconZoom=160.f*zoom/ITEMICONSIZE;
+			const float iconZoom=EquipmentCardPresentation::artworkSide(240.f*zoom)/ITEMICONSIZE;
 			DrawIcon(
 				GetItemIcon(itemType, itemDetail, itemGrade),
 				x + (float)40 * zoom,
@@ -5373,6 +5376,7 @@ void DrawItemCard(
 	}
 
 
+    if(!empty&&itemType>=ITEM_SWORD&&itemType<=ITEM_BOOTS&&enhancement>=0)DrawEquipmentEnhancementBadge(enhancement,x+(int)(8*zoom),y-(int)(332*zoom)+(int)(26*(zoom/.42f)),zoom/.42f);
 	if (cardTouchFunc) {
 		SetRectPoint(x + (float)equipBgData[(itemStar - 1) * 6 + 4] * zoom,
 			y - (float)equipBgData[(itemStar - 1) * 6 + 5] * zoom,
@@ -5907,21 +5911,15 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 	//"지금 끼고 있는 것"이 제일 먼저 보여야 한다.
 	// Selected/equipped items use the same rounded frame as the other menus.
 
- const float iconZoom=Min(w*.76f,(h-30.f)*.9f)/ITEMICONSIZE;
+ const float iconZoom=Min(EquipmentCardPresentation::artworkSide((float)w),(h-30.f)*.9f)/ITEMICONSIZE;
 	//바가 빠진 자리까지 써서, 별 아래 남은 칸의 가운데에 둔다.
  const int icon=GetItemIcon(it->type,it->detail,it->grade),n=(int)(ITEMICONSIZE*iconZoom);
- const int ix=x+(w-n)/2,iy=y-(h+18)/2+n/2;
+ const int ix=x+(w-n)/2,iy=y-(h-2)/2+n/2;
  ShadowImage(24*_2X,16*_2X,1*_2X,1*_2X,ix+(ITEMICONSIZE/2-12*_2X)*iconZoom,iy+(-ITEMICONSIZE+10*_2X)*iconZoom,SHADOW_IMG,iconZoom);
  if(!DrawItemSeriesInBox(icon,ix,iy,n,n,m_lgrpAlpha))DrawIcon(icon,ix,iy,iconZoom,false,false,false,true);
  (void)zoom;
 
-	//강화 레벨. 장비는 cooldown 칸에 들어간다(ITEM 주석 참고).
-	if (it->cooldown > 0) {
-		SetFontColor(COLOR_WHITE);
-		sprintf(str, "강화 +%d", it->cooldown);
-		//위쪽은 별 줄이 쓰므로 왼쪽 아래에 적는다.
-		LineTextStrSolid(str, x + 3 * _2X, y - h + 15 * _2X, w, -1, -1, 0.5f * zoom);
-	}
+    DrawEquipmentEnhancementBadge(it->cooldown,x+3,y-h+27,1.f);
 
 	if (wearer >= 0) {
 		SetFontColor(COLOR_YELLOW);
@@ -6988,6 +6986,8 @@ void GachaRatesDraw(int boxDetail){
  float py=top+18-scY[MENU_SHOP]/sCdU;
  // Summary is per equipment/companion card, excluding the independent gold roll.
  CdBody(u8"카드 1장 기준 · 동료 60% / 장비 40%",545,py,1.25f,CENTER,0xD2E7E1);py+=60;
+ CdBody(robin.crewChestUnlock.legacyCatalog?u8"동료: 기존 등장 범위 유지 · 획득한 히어로 기준":u8"동료: 완공된 성 단계와 획득한 히어로 기준",545,py,1.15f,CENTER,0xD2E7E1);py+=60;
+ CdBody(u8"미해금 동료 제외 · 아래 확률은 현재 등장 후보 기준",545,py,1.15f,CENTER,0xD2E7E1);py+=60;
  int summaryCount=0;
  for(int star=6;star>=1;--star){
   double chance=0;for(const auto& c:candidates)if(c.grade+1==star)chance+=c.chance;if(chance<=0)continue;
@@ -7153,6 +7153,7 @@ void ShopDraw(int x,int y,float zoom)
 	DrawMenuReferencePanel(x,y,width,(int)(58*zoom),0,0x10383D,0x49777A);
 	SetFontColor(COLOR_WHITE);
 	if(ProgressionUi::view>=0&&ProgressionUi::view<3)ProgressionUi::text(u8"패스",x+width/2,y-16*zoom,width-140,1.0f*zoom);
+	else if(ProgressionUi::view==12)ProgressionUi::text(u8"몬스터 도감",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else if(ProgressionUi::view==7)ProgressionUi::text(u8"출석",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else CenterText(TEXT_MENU_SHOP,x+width/2,y-16*zoom,1.25f*zoom);
 	DrawMenuBackButton(x+12,y-4,TOUCH_FUNC_POPUP_CLOSE);

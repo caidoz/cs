@@ -20,7 +20,7 @@ bool GrowthJourneyNativeReview(const char* path){
  const auto tapAt=[&](float x,float y,bool down=true,bool up=true,int finger=977){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch t;t.setTouchInfo(finger,x,DY-y);if(down)core->onTouchBegan(&t,nullptr);if(up)core->onTouchEnded(&t,nullptr);return true;};
  const auto tap=[&](int command){for(auto r:targets)if(r.cmd==command)return tapAt(r.x+r.w/2,r.top-r.h/2);return false;};
  const auto capture=[&](const char* name){pending=true;cocos2d::utils::captureScreen([trace](bool ok,const std::string&){pending=false;trace(ok?"PASS journey capture":"FAIL journey capture");},std::string(path)+name+".png");};
- if(done||pending)return true;
+ if(done||pending||AdaptiveUi::popupAnimating())return true;
  if(++frames>15000){check(false,"journey native fixture timeout");return true;}
  if(phase==0){
   if(final){std::ifstream f(std::string(path)+"expected-assets.txt");std::getline(f,expected);check(QAAccountSnapshot()==expected,"cold assets exactly match committed journey result");
@@ -45,6 +45,16 @@ bool GrowthJourneyNativeReview(const char* path){
  }
  if(phase==22){if(!tap(10+mode))return true;phase=3;return true;}
  if(phase==3){if(!check(inRun&&run.mode==mode,"Core begins or resumes the selected independent challenge"))return true;
+  if(getenv("CS_GROWTH_JOURNEY_LAYOUT")){
+   // Prepared visual state only: no inventory grants, rewards or journal edits.
+   run.begin(mode,4,today(),1);run.cardCount=6;run.hp=84;run.wave=1;run.foeHp=900;run.turn=19;
+   const int gear[]={ITEM_HELM,ITEM_ARMOR,ITEM_GREAVES,ITEM_KILT,ITEM_GUNTLET,ITEM_SWORD},crew[]={3,6,10,11,17,19};
+   for(int n=0;n<6;++n){auto& card=run.cards[n];card.type=mode==0?gear[n]:ITEM_CREW;card.detail=mode==0?std::min(2,itemStartCnt[card.type+1]-itemStartCnt[card.type]-1):crew[n];card.grade=0;card.power=8+4*GetItemStar(card.type,card.detail,card.grade);}
+   const int board[]={0,1,2,3,1,4,3,-1,-1,-1,-1,-1},levels[]={3,3,0,3,2,0,0,0,0,0,0,0};
+   for(int n=0;n<12;++n){run.board[n]=board[n];run.levels[n]=levels[n];}
+   trace("OBS prepared tier-five visual fixture; no inventory, currency or victory granted");
+   if(paused)tap(2);phase=90;placed=frames+3;return true;
+  }
   if(!check(GrowthJourneyCombatRunning()&&MergeRouletteMusicScene()==GameBgm::Stage,"independent challenge keeps the shared combat BGM scene while paused or running"))return true;
   for(int n=0;n<run.cardCount;++n)if(!check(mode==0?run.cards[n].type!=ITEM_CREW:run.cards[n].type==ITEM_CREW,"challenge pool respects actual gear-only or crew-only ownership"))return true;
   if(reload){if(!check(paused,"cold challenge resumes paused without simulating input"))return true;tap(2);phase=5;return true;}
@@ -63,6 +73,8 @@ bool GrowthJourneyNativeReview(const char* path){
   check(paused&&!held.size(),"Core pause and production suspend clear held shooter controls");capture("challenge-suspend");phase=6;return true;
  }
  if(phase==6){trace("DONE journey checkpoint");done=true;return true;}
+ if(phase==90&&frames>=placed){capture("challenge-layout");phase=91;return true;}
+ if(phase==91){trace("DONE journey layout");done=true;return true;}
  if(phase==5){
   if(run.status==2){trace("OBS actual challenge lost with unchanged stats; no victory or reward claimed");capture("challenge-loss");check(false,"tracking and placement controller completes actual challenge without stat injection");return true;}
   if(run.status==1){if(heldControl>=0){for(auto r:targets)if(r.cmd==heldControl)tapAt(r.x+r.w/2,r.top-r.h/2,false,true);heldControl=-1;}capture("challenge-victory");phase=7;return true;}

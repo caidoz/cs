@@ -77,7 +77,7 @@ inline long long healing(Pattern p,long long hp,long long max){
 inline long long damage(Pattern p,int turn,long long value,bool fire,bool pierce){
  if(value<=0)return 0;
  if(closed(p,turn)&&!pierce)return 1;
- if(p==Timber&&fire)return value*250/100;
+ // Element weaknesses are resolved exclusively by CombatElement::matchup.
  if(p==Armor&&!pierce)return std::max(1LL,value*60/100);
  if(p==Exposure)return value*(turn%3==2?170:75)/100;
  return value;
@@ -86,7 +86,7 @@ inline const char* hint(Pattern p,int turn){
  switch(p){
  case Shell:return closed(p,turn)?u8"껍질 방어: 피해 1 · 방어 무시 또는 껍질 개방을 노리세요":u8"껍질 개방! 연속으로 강한 공격을 집중하세요";
  case Regrowth:return u8"체력 절반 이하 매 행동 12% 회복 · 강한 한 방으로 마무리";
- case Timber:return u8"높은 체력·강타 · 불칼과 화염 공격 피해 2.5배";
+ case Timber:return u8"대지 속성·높은 체력 · 번개 공격 피해 2배";
  case Windup:return turn%3==2?u8"강타 임박! 방어를 확보하세요":u8"3행동마다 강타 · 준비 중 공격을 집중하세요";
  case Armor:return u8"중장갑 · 방어 무시 공격으로 돌파하세요";
  case Exposure:return turn%3==2?u8"약점 노출! 지금 강한 공격을 집중하세요":u8"3행동마다 약점 노출 · 공격을 준비하세요";

@@ -28,10 +28,10 @@ void EarlyProgressionActivity(){earlyIdle=0;}
 void EarlyProgressionFlush(){if(earlyClockDirty&&GameSaveAllowed()){NetMarkDirty();earlyClockDirty=false;}}
 int EarlyBattleEntryCost(){EarlyProgressionEnsure();return EarlyProgression::entryCost(robin.earlyProgression);}
 bool EarlyModeUnlocked(EarlyProgression::Mode mode){
- EarlyProgressionEnsure();return EarlyProgression::unlocked(robin.earlyProgression,mode,robin.railStory>=18,robin.progression[Progression::WaveWins]);
+ EarlyProgressionEnsure();return EarlyProgression::unlocked(robin.earlyProgression,mode,robin.railStory>=18,robin.progression[Progression::WaveWins],robin.lv);
 }
 const char* EarlyModeRequirement(EarlyProgression::Mode mode){
- return mode==EarlyProgression::Expedition?u8"기본 안내 완료 후 20분 플레이 또는 15전투 승리":mode==EarlyProgression::Raid?u8"기본 안내 완료 후 45분 플레이 또는 30전투 승리":u8"기본 안내 완료 후 90분 플레이 또는 45전투 승리";
+ return mode==EarlyProgression::Expedition?u8"기본 안내 완료 후 20분 플레이 또는 15전투 승리":mode==EarlyProgression::Raid?u8"기본 안내 완료 후 성주 레벨 5 달성":u8"기본 안내 완료 후 성주 레벨 10 달성";
 }
 void EarlyProgressionUpdate(float delta){
  // Core calls this after boot. Level zero is a valid loaded fresh account.
@@ -2051,6 +2051,7 @@ int GetSlotCrewCnt(void)
 
 void NewGame(void)
 {
+ AccountUpgradeReset();
  GameSetAccountReady(false);
 	InventoryClearOverflow();
 	int i, j, k;
@@ -2062,6 +2063,7 @@ void NewGame(void)
 	// the value in place: no large stack temporary and no save-layout change.
 	robin.~ROBINDATA();
 	new (&robin) ROBINDATA();
+ CrewChestUnlock::fresh(robin.crewChestUnlock);
  EarlyProgression::initialize(robin.earlyProgression,false);earlyFraction=earlyIdle=0;earlyClockDirty=false;
 
 	CastleTutorialNewGame();
@@ -2185,6 +2187,7 @@ void NewGame(void)
 	robin.heartPassTs = 0;
 	robin.growthPassTs = 0;
 	for(int i=0;i<3;++i)robin.dailySupplyClaimDay[i]=0;
+    robin.monsterJournal=MonsterJournal::State();
 	memset(robin.progression,0,sizeof(robin.progression));memset(robin.progressionOwned,0,sizeof(robin.progressionOwned));
 
 	robin.heart = GetInitHeart();
@@ -4122,6 +4125,7 @@ bool GameSaveAllowed(void)
 void SaveGame(void)
 {
     if(!GameSaveAllowed())return;
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
 	int i;
 
 	running = false;
@@ -4210,6 +4214,7 @@ void LoadGame(void)
 	//for (i = 0; i < GetMaxInven(); i++)
 	//	memcpy(&robin.inven[i], saveMem + i * sizeof(ITEM), sizeof(ITEM));
 	memcpy((char*)&robin, saveMem, sizeof(ROBINDATA));
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
  GameSetAccountReady(true);
 	// The castle cap limits natural recovery, not already granted mail/shop energy.
 	// Loading must preserve banked rewards above that recovery cap.

@@ -1,13 +1,16 @@
 // One native attack animation per active part weapon, never more than three.
 void beginEnemyTurn(){
-    FograCombat::enabled=false;
-    ++damageNumberGroup;
+    FograCombat::enabled=false;resetNativeEnemyProjectiles();
+    if(!run.counterContacts.active()||!damageNumberGroup)++damageNumberGroup;
     MonsterBoard::closeInspection();
     MonsterBoard::ensure();enemyTurn=EnemyTurn();enemyTurn.started=true;
+    enemyTurn.visualClock=run.counterContacts.active()?run.counterContacts.clock:renderedEnemyVisualClock;
     enemyTurn.damage=run.counterDamage();enemyTurn.rawDamage=run.counterHit();enemyTurn.healing=run.monsterHealing();
     const int npc=combatEnemyNpc(),cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
     const auto l=run.monsterLoadout();enemyTurn.hits=std::max(1,std::min(3,l.weaponCount));
     const bool boss=RegionalEncounter::boss(run.wave);
+    run.nativeBossSlot=boss?nativeEnemyPattern(npc,cmf,run.monsterActionTurn).index:-1;
+    enemyTurn.rawDamage=run.counterHit();enemyTurn.damage=run.counterDamage();
     if(boss)enemyTurn.hits=1; // One whole native pattern per boss turn, not every weapon pattern.
     if(cmf>=0&&cmf<MAXCMF){
         if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
@@ -47,6 +50,49 @@ void beginEnemyTurn(){
     if(enemyTurn.impacts.empty())enemyTurn.impacts.push_back(enemyTurn.phases.impact());
     else for(int& frame:enemyTurn.impacts)frame+=approach;
     enemyTurn.time.begin(enemyTurn.phases.end(),enemyTurn.impacts.front(),0,1);
+    if(boss){
+        std::vector<int> contacts;
+        for(int i=0;i<(int)enemyTurn.motion.size();++i){const int m=enemyTurn.motion[i];if(m>=0&&m<cmf_m_cnt[cmf]){const short* box=cmd_m_crash[cmf]+m*8;if(box[6]>0&&box[7]>0)contacts.push_back(approach+i);}}
+        // Ranged native patterns own their attack window rather than a melee box.
+        if(contacts.empty())for(int i=(int)enemyTurn.motion.size()/3;i<(int)enemyTurn.motion.size()*2/3;++i)contacts.push_back(approach+i);
+        scheduleEnemyContacts(contacts);
+    }
+    planNativeEnemyProjectiles(npc,cmf);
     prepareBossCamera();
-    if(review){char line[200];snprintf(line,sizeof(line),"MONSTER_PATTERN npc=%d turn=%d boss=%d pattern=%d status=%d clips=%d",npc,run.monsterActionTurn,boss,enemyTurn.pattern.index,enemyTurn.pattern.attack,enemyTurn.hits);reviewTrace(line);}
+    if(review){char line[220];snprintf(line,sizeof(line),"MONSTER_PATTERN npc=%d turn=%d boss=%d pattern=%d status=%d clips=%d contacts=%d",npc,run.monsterActionTurn,boss,enemyTurn.pattern.index,enemyTurn.pattern.attack,(int)enemyTurn.weaponActions.size(),enemyTurn.hits);reviewTrace(line);}
+}
+void advanceEnemyContactBudget(){
+    enemyTurn.time.advance();nativeEnemyProjectileAudio();
+    while(enemyTurn.hitsShown<enemyTurn.hits&&enemyTurn.time.elapsed>=enemyTurn.impacts[enemyTurn.hitsShown]){
+        const bool fogra=FograCombat::fogra(combatEnemyNpc())&&FograCombat::enabled;
+        if(!run.counterContacts.active()){
+            if(!run.beginCounterContacts(enemyTurn.impacts,fogra?(FograCombat::hitMask?~0u:0):~0u,fogra?FograCombat::powerPct:100))break;
+            run.counterContacts.clock=enemyTurn.visualClock;
+            run.counterContacts.originX=enemyTurn.contactOriginX;run.counterContacts.originY=enemyTurn.contactOriginY;
+        }
+        const auto before=run.counterContacts;
+        const long long hp=run.lives,castle=run.castleHealth,guard=run.guard,enemy=run.monsterHealth();const int prior=run.debuffFresh,turn=run.monsterActionTurn;
+        const long long rawBefore=EnemyStrike::Budget::prefix(before.raw,before.delivered,before.count),rawAfter=EnemyStrike::Budget::prefix(before.raw,before.delivered+1,before.count);
+        const bool landed=fogra?FograCombat::at(enemyTurn.impacts[enemyTurn.hitsShown]).targets!=0:nativeEnemyProjectileLanded(enemyTurn.hitsShown);
+        const long long blocked=landed?std::min(guard,before.blockedPrefix(before.landedRaw+rawAfter-rawBefore)-before.blockedPrefix(before.landedRaw)):0;
+        if(!run.deliverCounterContact(landed))break;
+        const long long damage=hp-run.lives+castle-run.castleHealth;
+        for(int k=0;k<5;++k)if((run.debuffFresh&~prior)&(1<<k))combatStatusNotice(k,allyBodyX,allyBodyY+92*DX/640.f);
+        const int stop=cuteHitStop;floatingAbsorbed(blocked);floatingDamage(damage,false);cuteHitStop=stop;
+        if(damage>0||blocked>0){allyFlash=8;cuteHitBurst((float)allyBodyX,(float)allyBodyY,blocked>0?0x9ED6FF:0xFFB18D,.65f,blocked>0?ImpactKind::Guard:ImpactKind::Blunt,true);}
+        const int hit=++enemyTurn.hitsShown;if((damage>0||blocked>0)&&(hit==1||hit%3==0))PlayMusic(M_KUNG);
+        enemyTurn.healing+=std::max(0LL,run.monsterHealth()-enemy);heroHpHold=-1;
+        if(review){char trace[400];snprintf(trace,sizeof(trace),"ENEMY_CONTACT npc=%d turn=%d hit=%d/%d frame=%d damage=%lld blocked=%lld hp_before=%lld hp_after=%lld castle_before=%lld castle_after=%lld raw_total=%lld resolved=%d",run.monsterNpc,turn,hit,enemyTurn.hits,enemyTurn.time.elapsed,damage,blocked,hp,run.lives,castle,run.castleHealth,before.raw,run.counterResolved?1:0);reviewTrace(trace);}
+        if(review&&getenv("CS_ENEMY_MULTIHIT_REVIEW")){
+            long long shown=0;int pulseHits=0;
+            for(const auto& number:combatNumbers)if(number.group==damageNumberGroup&&number.target==2){shown=-std::stoll(number.text);pulseHits=number.hits;}
+            char trace[180];snprintf(trace,sizeof(trace),"ENEMY_CONTACT_NUMBER group=%llu hits=%d total=%lld",damageNumberGroup,pulseHits,shown);reviewTrace(trace);
+        }
+        if(review&&getenv("CS_ENEMY_MULTIHIT_REVIEW")&&run.counterContacts.active()){
+            const auto wire=run.encode();Run restored;
+            reviewTrace(restored.decode(wire)&&restored.encode()==wire?"PASS ENEMY_CONTACT_SAVE pending strikes roundtrip":"FAIL ENEMY_CONTACT_SAVE pending strikes");
+        }
+        if(review&&getenv("CS_ENEMY_MULTIHIT_REVIEW")&&hit==enemyTurn.hits)reviewCapture("enemy-contact-last");
+        save();
+    }
 }

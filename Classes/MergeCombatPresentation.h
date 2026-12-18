@@ -4,11 +4,27 @@
 #include <cmath>
 
 namespace MergeCombat {
+inline std::vector<int> contactFrames(const std::vector<int>& native,int wanted){
+    std::vector<int> out;if(native.empty())return out;
+    const int count=std::max(1,std::min(std::min(120,wanted),(int)native.size()));
+    for(int i=0;i<count;++i)out.push_back(native[count==1?0:(native.size()-1)*i/(count-1)]);
+    return out;
+}
 constexpr float HeroForwardOffset=32.f;
+constexpr float BattleStartRetreat=32.f;
 constexpr float HeroRearSpacing=80.f;
 inline int meleeAttackX(int home,int target,int frame,int duration,int direction,float scale){
     const float approach=std::max(0.f,std::min(1.f,std::min(frame/12.f,(duration-frame)/12.f)));
     return home+(int)((target-home-32.f*scale*direction)*approach);
+}
+inline bool starterAttack(int attack){return attack==2||attack==4;}
+inline int starterAttackX(int home,int target,int frame,int duration,int direction,float scale,int attack=2){
+    return meleeAttackX(home,target+(attack==4?(int)(32.f*scale*direction):0),frame,duration,direction,scale);
+}
+inline float starterAttackLift(int attack,int frame,int duration,float scale){
+    if(attack!=4||frame<0||duration<=0)return 0;
+    const float t=frame/(float)duration;
+    return t<.5f?std::max(0.f,std::sin(t*6.2831853f))*64.f*scale:0;
 }
 inline int partySkillX(int home,int target,int member,int frame,int start,int duration,int direction,float scale){
     const float idle=home-direction*HeroRearSpacing*member*scale;
@@ -171,10 +187,7 @@ struct WaveTransition {
         return offscreen+(home-offscreen)*ease;
     }
 };
-// 다음 적 등장: 오른쪽 화면 밖에서 걸어 들어오지 않고, 옛 실시간 판의 소환(REGENMOVE/REGENDRAW)처럼
-// 제자리에서 마왕의 심장 아래로 솟아오른다. 투명하던 몸이 또렷해지며 위로 튀어 오르고(zoom 이 부풀었다가
-// 착지하며 살짝 줄어든다), 좌우를 빠르게 뒤집다가 착지하며 히어로 쪽을 본다. 머리 위 심장은
-// summonMotion(심장 3장 -> 불꽃 8장)을 등장 길이에 맞춰 한 번 돈다.
+// Monsters materialize on their fixed foot anchor; only opacity and the native heart animate.
 struct SummonPose {
     float lift=0;        // 발이 바닥에서 떠오른 높이(640 폭 기준 픽셀, 화면 배율 s 를 곱해 쓴다)
     float zoomMul=1;     // 몬스터 배율에 곱하는 값
@@ -187,15 +200,8 @@ inline SummonPose summonPose(int frame,int frames) {
     SummonPose p;
     if(frames<=0||frame>=frames)return p;
     const float t=std::max(0.f,std::min(1.f,frame/(float)std::max(1,frames-1)));
-    const float jump=std::max(0.f,std::min(1.f,std::sin(3.14159265f*t)));
-    float bounce=0;
-    if(t>.75f){const float tb=std::min(1.f,(t-.75f)/.25f);bounce=std::sin(3.14159265f*tb)*(1-tb);}
-    p.lift=(float)(64.f*std::pow(jump,.5f)-14.f*bounce);              // 32*_2X 점프, 7*_2X 착지 바운스
-    const float zDown=t>.82f?std::min(1.f,(float)std::pow((t-.82f)/.18f,.7f)):0.f;
-    p.zoomMul=std::max(1.f,(float)(1+.35f*std::pow(jump,.3f)-.18f*zDown));
-    p.alpha=std::max(1,std::min(32,(int)(32*std::min(1.f,t*1.6f))));
-    const int flip=frame<frames/4?(frame/2)%2:frame<frames/2?frame%2:(frame/2)%2;
-    p.flipped=flip!=0;
+    const float ease=t*t*(3.f-2.f*t);
+    p.alpha=12+(int)(20*ease); // Start translucent, then reveal the original colors.
     p.heartMotion=std::min(29,frame*30/frames);
     p.landed=false;
     return p;

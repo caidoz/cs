@@ -272,3 +272,6 @@ void NetApplyHeroEffects(void);
 // Headless development check of the actual dump encoder and decoder.
 bool NetCastleProtocolSelfTest(void);
 bool NetInventoryProtocolSelfTest(void);
+
+bool NetMonsterJournalRoundtripSelfTest();
+bool NetCrewChestRoundtripSelfTest();

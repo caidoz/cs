@@ -884,3 +884,5 @@ void SocialProfilePhotoDraw(const std::string& url,int x,int top,int size){
 }
 
 int SocialProfilePhotoState(const std::string& url){auto i=ProfilePhotos::cache.find(url);if(i==ProfilePhotos::cache.end())return 0;return i->second.texture?1:i->second.pending?0:-1;}
+
+#include "AccountUpgradePresentation.inc"

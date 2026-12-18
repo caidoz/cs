@@ -65,7 +65,7 @@ static bool raidPartyTour(){
     std::ofstream f(std::string(directory)+"raid-reward-account.txt");f<<QAAccountSnapshot()<<"|raidproof="<<robin.castleRepair.raidProofDay<<'\n';
     trace("PASS actual raid reward granted before immediate termination");return true;
    }
-   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14){tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});return false;}
+   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame){tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});return false;}
    if(RewardPopup::ready()&&!rewardSeen){rewardSeen=true;capture("qa-raid-proof-reward");return false;}
    if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
   }

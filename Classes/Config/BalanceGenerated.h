@@ -195,16 +195,40 @@
 //Flat room energy capacity bonus limit; saved effect 11 remains compatible
 #define HEART_ROOM_CAPACITY_MAX              60
 
-//Fogra native laser pattern damage versus the full ordinary counter budget
-#define FOGRA_LASER_DAMAGE_PCT               300
+//Fogra native laser damage versus reduced boss basic budget; sync boss-attack-patterns.tsv
+#define FOGRA_LASER_DAMAGE_PCT               1000
 
-//Fogra radial body fan pattern damage versus the full ordinary counter budget
+//Fogra native body fan damage versus reduced boss basic budget; sync boss-attack-patterns.tsv
 #define FOGRA_FAN_DAMAGE_PCT                 125
 
-//Fogra satellite barrage pattern damage versus the full ordinary counter budget
-#define FOGRA_SATELLITE_DAMAGE_PCT           100
+//Fogra native satellite barrage versus reduced boss basic budget; sync boss-attack-patterns.tsv
+#define FOGRA_SATELLITE_DAMAGE_PCT           300
 
 //Native three-shot satellite bursts per satellite in its dedicated barrage turn
 #define FOGRA_SATELLITE_VOLLEYS              6
+
+//Native boss basic attack budget; special pattern multipliers apply relative to this
+#define BOSS_NATIVE_BASIC_PCT                35
+
+//Account growth stars per successful equipment enhancement
+#define ACCOUNT_STAR_EQUIPMENT_BASE          3
+
+//Additional stars per equipment rarity
+#define ACCOUNT_STAR_EQUIPMENT_RARITY        2
+
+//Account growth stars per successful hero training
+#define ACCOUNT_STAR_HERO_BASE               10
+
+//Account growth stars per completed room or turret upgrade
+#define ACCOUNT_STAR_CASTLE_ROOM             8
+
+//Base stars per completed castle expansion
+#define ACCOUNT_STAR_CASTLE_EXPANSION        30
+
+//Free basic material production interval in seconds (previously 600)
+#define MATERIAL_PRODUCTION_SECONDS          3600
+
+//Free basic material storage cap in production intervals; retain eight hours
+#define MATERIAL_PRODUCTION_TICKS            8
 
 #endif

@@ -1,6 +1,8 @@
 ﻿#include "Core.h"
 #include "Func.h"
 #include "Cmf.h"
+#include "Data/EnemyData.h"
+#include "Data/UIData.h"
 
 //60fps 확장 데이터는 원본 한 프레임을 두 칸으로 늘렸다. 두 칸의 이동량을
 //기준 프레임(첫 칸)에 모두 모으고 보간 프레임(둘째 칸)은 움직이지 않게 한다.
@@ -111,4 +113,27 @@ int GetHeroLoopMotion(int cmfSlot, int chain, int frameIdx)
 		frameIdx = -frameIdx;
 
 	return cmfHeroLoop[idx][chain * HEROLOOP_FRAME + frameIdx % HEROLOOP_FRAME];
+}
+
+int GetHeroNeutralMotion(int cmfSlot,int frameIdx)
+{
+ // Two 60 Hz ticks per pose retain every tween at the normal 30 fps draw rate.
+ return GetHeroLoopMotion(cmfSlot,HEROLOOP_NEUTRAL,std::max(0,frameIdx)/2);
+}
+int GetNpcNeutralMotion(int npc,int frameIdx,int fallbackHold)
+{
+ if(npc<0||npc>=enemyData_COUNT/ENEMYDATASIZE||npc>=crewPos_COUNT/5)return 0;
+ const int cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+ if(cmf<0||cmf>=MAXCMF)return crewPos[npc*5];
+ if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+ const int status=enemyAttackPattern[npc*ATTACKPATTERNTOTALDATASIZE];
+ if(status>=0&&status<MAXSTATUS){
+  const auto* clip=cmf_status_data[cmf][status];
+  if(clip&&clip[0]>0&&clip[0]*3+2<=1024){
+   const int motion=clip[2+std::max(0,frameIdx)%clip[0]];
+   if(motion>=0&&motion<cmf_m_cnt[cmf])return motion;
+  }
+ }
+ const int count=std::max(1,(int)crewPos[npc*5+1]);
+ return crewPos[npc*5]+(std::max(0,frameIdx)/std::max(1,fallbackHold))%count;
 }

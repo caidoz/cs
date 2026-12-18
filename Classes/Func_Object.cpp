@@ -1029,6 +1029,15 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
 			break;
 		}
 
+        // Native hero motions also contain the common dust sprite. Match the
+        // explicit foot-dust opacity instead of drawing an opaque/additive puff.
+        if(pObj->cmf>=ROBIN&&pObj->cmf<=MAXX&&imgFile==COMMON_CMF_IMG){
+            const auto* part=cmd_i_offset[pObj->cmf]+fixedImg*4;
+            const auto* dust=objOff+IMG_OBJ_73*4;
+            if(part[0]==dust[0]&&part[1]==dust[1]&&part[2]==dust[2]&&part[3]==dust[3]){
+                tempAlpha=std::min(tempAlpha,12);pxl=0;
+            }
+        }
 		// 맥스 부메랑 동적 크기(35종) 및 단일화 지원:
 		// 세로 단일 이미지로 통일된 35종 부메랑은 손 장착(IMG_C2_82)과
 		// 비행(IMG_C2_83) 모두 실제 텍스처 전체 영역을 동적으로 참조한다.
@@ -1105,18 +1114,28 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
 				const float localX = *(cPtr + 1) + (dirF == 0 ? handBoxX : (30.0f - handBoxX));
 				const float localY = *(cPtr + 2) + 20.0f;
 				const float rad = CC_DEGREES_TO_RADIANS(rotation);
-				const float handX = (dirF == 0 ? localX + centerX : -(localX + centerX)) * zoom * extra;
-				const float handY = (localY + centerY) * zoom * extra;
+				// extra is a head-only enlargement flag and is still zero here.
+				// Weapon attachment must retain the animated CMF hand displacement.
+				const float handX = (dirF == 0 ? localX + centerX : -(localX + centerX)) * zoom;
+				const float handY = (localY + centerY) * zoom;
 				const float cx = x + handX * cos(rad) - handY * sin(rad) + imgOffsetX;
 				//중립 자세도 손 위치를 그대로 기준으로 삼는다. 예전의 +8 보정은
 				//큰 총일수록 총 전체를 우하단으로 밀어 손이 몸통을 잡아 보였다.
 				const float cy = y - handX * sin(rad) - handY * cos(rad) + imgOffsetY
-					- (neutral ? 3.0f * zoom * extra : 0.0f);
+					- (neutral ? 3.0f * zoom : 0.0f);
+				if(getenv("CS_GUN_HAND_REVIEW"))if(const char* path=getenv("CS_MERGE_REVIEW_PATH")){
+					FILE* log=fopen((std::string(path)+"gun-hand.log").c_str(),"a");if(log){fprintf(log,"GUN motion=%d detail=%d dir=%d part=%d local=%.3f,%.3f hand=%.3f,%.3f actor=%d,%d draw=%.3f,%.3f zoom=%.3f\n",motion,gunIdx,dirF,fixedImg,localX+centerX,localY+centerY,handX,handY,x,y,cx,cy,zoom);fclose(log);}
+				}
 				const float ax = (float)gun.gripX / (float)gun.width;
 				const float ay = 1.0f - (float)gun.gripY / (float)gun.height;
 				RotateImage(gun.width, gun.height, 0, 0, (int)cx, (int)cy, dirX,
 					totalAngle, pxl, tempAlpha, magnify,
 					Vec2(dirX ? 1.0f - ax : ax, ay), sprite[imgFile], imgFile);
+				if(getenv("CS_GUN_HAND_ALL_REVIEW"))if(const char* path=getenv("CS_MERGE_REVIEW_PATH")){
+					const auto* drawn=renderSprite[getSpriteIdx];const auto pos=drawn->getPosition(),anchor=drawn->getAnchorPoint();const auto rect=drawn->getTextureRect();const auto texture=drawn->getTexture()->getContentSizeInPixels();
+					const bool valid=std::abs(pos.x-(int)cx)<.01f&&std::abs(pos.y-(int)cy)<.01f&&std::abs(anchor.x-(dirX?1.f-ax:ax))<.0001f&&std::abs(anchor.y-ay)<.0001f&&rect.getMaxX()<=texture.width+.01f&&rect.getMaxY()<=texture.height+.01f&&ax>=0&&ax<=1&&ay>=0&&ay<=1;
+					FILE* log=fopen((std::string(path)+"gun-render.log").c_str(),"a");if(log){fprintf(log,"%s gun=%d dir=%d motion=%d part=%d\n",valid?"PASS":"FAIL",gunIdx,dirF,motion,fixedImg);fclose(log);}
+				}
 				cPtr += 4;
 				i--;
 				continue;
@@ -2762,6 +2781,12 @@ void VanishDraw(OBJECT* pObj)
 void RegenDraw(OBJECT* pObj)
 {
 	int obj = GetObjFromPtr(pObj);
+    if(pObj->type>=ENEMY_SNAIL&&pObj->type<NPC_CREW){
+        const int duration=obj==SOLDIER?Max(2,FPS*9/20+8):FPS/2;
+        const float t=pObj->active?Max(0.f,Min(1.f,pObj->frame/(float)Max(1,duration-1))):0.f;
+        const int alpha=m_lgrpAlpha;SetAlpha(12+(int)(20*t*t*(3-2*t)));
+        DrawCmf(pObj,false,pObj->defaultZoom,false);SetAlpha(alpha);return;
+    }
 	//전투신 처음의 등장신에서는 
 	if (obj < SOLDIER + 1) {
 		//���⼭ �ĸ鿡 �׷��ִ� ����Ʈ�� ������ �׷��ְ�

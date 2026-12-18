@@ -5,10 +5,15 @@
 #include "Data.h"
 #include "Config/ShopConfig.h"
 #include "EncounterLoot.h"
+#include "Data/MergeTreeData.h"
 #include <algorithm>
 #include <vector>
 
 #include <memory>
+bool CrewChestAvailable(int crew){
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
+ return CrewChestUnlock::castleAllows(robin.crewChestUnlock,crew,robin.castle)&&MergeCrewAvailable(crew);
+}
 int GetRewardBoxIndex(int boxDetail)
 {
 	switch (boxDetail)
@@ -142,6 +147,10 @@ bool IsDuplicateBoxCard(
 	return false;
 }
 
+static int BoxEquipmentHero(){
+ int owned[3],count=0;for(int h=0;h<3;++h)if(IsGetHero(h))owned[count++]=h;
+ return count>1?owned[Random(count)]:ROBIN;
+}
 int MakeBoxEquipType()
 {
 	static const int equipType[6] =
@@ -154,8 +163,7 @@ int MakeBoxEquipType()
 		ITEM_GREAVES
 	};
 
-	return equipType[
-		Random(6)];
+	return equipType[Random(6)]+BoxEquipmentHero();
 }
 //--------------------------------------------------------
 // 지정한 별 개수에 해당하는 detail 중 무작위 선택
@@ -199,7 +207,7 @@ static int GetRandomBoxDetailByStar(
 
 		//고유 동료: 주인 히어로를 아직 못 얻었으면 뽑히지 않는다.
 		if (itemType == ITEM_CREW &&
-			!MergeCrewAvailable(detailType))
+			!CrewChestAvailable(detailType))
 		{
 			continue;
 		}
@@ -279,6 +287,7 @@ static int GetBoxDetailCount(
 		return TOTAL_GREAVES;
 	}
 
+	if(itemType>=ITEM_GUN&&itemType<=ITEM_BOOTS)return itemStartCnt[itemType+1]-itemStartCnt[itemType];
 	return 0;
 }
 
@@ -314,23 +323,26 @@ int GetBoxCandidateDetailByStar(int itemType, int star, int candidateIndex)
 std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  if(tier<0||tier>=6)return {};
  static int levels[6]={-1,-1,-1,-1,-1,-1},heroMasks[6]={-1,-1,-1,-1,-1,-1};
+ static int castles[6]={-1,-1,-1,-1,-1,-1},legacy[6]={-1,-1,-1,-1,-1,-1};
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
  int heroMask=0;for(int hero=0;hero<3;++hero)if(IsGetHero(hero))heroMask|=1<<hero;
  static std::vector<SHOP_BOX_CANDIDATE> cached[6];
- if(levels[tier]==robin.lv&&heroMasks[tier]==heroMask&&!cached[tier].empty())return cached[tier];
+ if(levels[tier]==robin.lv&&heroMasks[tier]==heroMask&&castles[tier]==robin.castle&&legacy[tier]==robin.crewChestUnlock.legacyCatalog&&!cached[tier].empty())return cached[tier];
  std::vector<SHOP_BOX_CANDIDATE> out;
  const auto& rule=ShopTreasure::LootFor(tier);
- static const int types[]={ITEM_CREW,ITEM_SWORD,ITEM_HELM,ITEM_ARMOR,ITEM_GUNTLET,ITEM_KILT,ITEM_GREAVES};
+ std::vector<int> types={ITEM_CREW};
+ for(int h=0;h<3;++h)if(IsGetHero(h))for(int slot=0;slot<6;++slot)types.push_back(slot?3+(slot-1)*3+h:h);
  static const int crewStars[6][6]={{70,30,0,0,0,0},{45,40,15,0,0,0},{25,40,25,10,0,0},{15,25,30,20,10,0},{8,17,25,25,18,7},{3,10,20,27,25,15}};
  for(int group=0;group<2;++group){
   const int* weights=group?rule.stars:crewStars[tier]; // Equipment gates do not nerf companions.
   std::vector<SHOP_BOX_CANDIDATE> stars[6];int gradeTotal=0;
   for(int star=1;star<=6;++star){
    if(weights[star-1]<=0)continue;
-   for(int t=group?1:0;t<(group?7:1);++t){
+   for(int t=group?1:0;t<(group?(int)types.size():1);++t){
     const int count=GetBoxCandidateCountByStar(types[t],star);
     for(int i=0;i<count;++i){
      const int d=GetBoxCandidateDetailByStar(types[t],star,i);
-     if(types[t]==ITEM_CREW&&!MergeCrewAvailable(d))continue;
+     if(types[t]==ITEM_CREW&&!CrewChestAvailable(d))continue;
      stars[star-1].push_back({types[t],d,star-1,0,0});
     }
    }
@@ -352,14 +364,14 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  // make the draw disagree with the table. Every eligible variant retains a ticket.
  int total=0;for(auto& c:out){c.weight=std::max(1,(int)(c.chance*10000+.5));total+=c.weight;}
  for(auto& c:out)c.chance=total?100.*c.weight/total:0;
- levels[tier]=robin.lv;heroMasks[tier]=heroMask;cached[tier]=out;return out;
+ levels[tier]=robin.lv;heroMasks[tier]=heroMask;castles[tier]=robin.castle;legacy[tier]=robin.crewChestUnlock.legacyCatalog;cached[tier]=out;return out;
 }
 bool GenerateShopBoxReward(int tier,int cardCount){
  if(tier<0||tier>=6)return false;
  const auto& rule=ShopTreasure::LootFor(tier);const auto pool=ShopBoxCandidates(tier);
  int total=0;for(const auto& c:pool)total+=c.weight;if(!total)return false;
  memset(boxCardItem[0],0,sizeof(boxCardItem[0]));boxCardItemCnt[0]=0;gachaLuckyBox=false;
- const int cards=cardCount<0?BoxRandomRange(rule.cardsMin,rule.cardsMax):Max(1,Min(GACHA_MAX_REWARD_CARD-1,cardCount));
+ const int cards=cardCount<0?BoxRandomRange(rule.cardsMin,rule.cardsMax):Max(1,Min(rule.cardsMax,cardCount));
  for(int i=0;i<cards;++i){
   int roll=Random(total);const SHOP_BOX_CANDIDATE* pick=&pool.back();
   for(const auto& c:pool){if(roll<c.weight){pick=&c;break;}roll-=c.weight;}
@@ -384,7 +396,8 @@ bool ShopBoxLootReview(){
    ok=ok&&c.chance>0&&GetItemStar(c.type,c.detail,c.grade)==c.grade+1;
   }
   ok=ok&&sum>99.999&&sum<100.001&&highest>=2&&highWeight>lowWeight&&row.goldMin>=previousGold&&row.goldMax>row.goldMin;
-  if(tier==0)ok=ok&&highest==2&&one>69.99&&one<70.01;
+  if(tier==0){bool crewTwo=false;for(const auto& c:pool)if(c.type==ITEM_CREW&&c.grade==1)crewTwo=true;
+   const double expected=crewTwo?70.:88.;ok=ok&&highest==2&&one>expected-.02&&one<expected+.02;}
   previousGold=row.goldMax;
   for(int n=0;n<300;++n){
    ok=GenerateShopBoxReward(tier)&&ok;int cards=0,gold=0;
@@ -415,6 +428,7 @@ bool IsBoxLockedItem(
 	int itemDetail,
 	int itemGrade)
 {
+	if (itemType == ITEM_CREW) return !CrewChestAvailable(itemDetail);
 	if (itemType != ITEM_SWORD)
 		return false;
 
@@ -509,11 +523,12 @@ void MakeBoxCrewReward(
 		//------------------------------------------------
 		// 최종 방어용 기존 선택
 		//------------------------------------------------
-		detail =
-			MakeItemDetail(
-				ITEM_CREW,
-				robin.lv +
-				boxIndex);
+		// A locked rarity cannot bypass the castle/hero gate via fallback.
+		for(int lower=targetStar-1;lower>=1&&detail<0;--lower){
+		 detail=GetRandomBoxDetailByStar(ITEM_CREW,lower-1,lower,detailCount);
+		 if(detail>=0)grade=lower-1;
+		}
+		if(detail<0)return;
 	}
 
 	ITEM* item =
@@ -1205,7 +1220,7 @@ static int FindUnownedBoxDetailByStar(
 		}
 
 		if (itemType == ITEM_CREW &&
-			!MergeCrewAvailable(detail))
+			!CrewChestAvailable(detail))
 		{
 			continue;
 		}
@@ -1404,178 +1419,17 @@ bool GenerateCastleBoxReward(
 
 	//----------------------------------------------------
 	// 럭키 상자 판정
-	//----------------------------------------------------
-	gachaLuckyBox =
-		Random(100) <
-		boxData->luckyRate;
-
-	//----------------------------------------------------
-	// 기본 카드 수
-	//----------------------------------------------------
-	int cardCount =
-		BoxRandomRange(
-			boxData->minCard,
-			boxData->maxCard);
-
-	//----------------------------------------------------
-	// 럭키 시 카드 한 장 추가
-	//----------------------------------------------------
-	if (gachaLuckyBox)
-	{
-		cardCount =
-			Min(
-				GACHA_MAX_REWARD_CARD,
-				cardCount + 1);
-	}
-
-	cardCount =
-		Min(
-			cardCount,
-			GACHA_MAX_REWARD_CARD);
-
-	//----------------------------------------------------
-	// 골드 등장 여부
-	//----------------------------------------------------
-	bool makeGold =
-		boxData->goldMax > 0 &&
-		Random(100) <
-		boxData->goldRate;
-
-	//----------------------------------------------------
-	// 카드가 2장인데 골드가 나오면
-	// 하트 + 골드만 남으므로 최소 3장으로 보정
-	//----------------------------------------------------
-	if (makeGold &&
-		cardCount < 3)
-	{
-		cardCount =
-			Min(
-				3,
-				GACHA_MAX_REWARD_CARD);
-	}
-
-	//----------------------------------------------------
-	// 기존 보상 초기화
-	//----------------------------------------------------
-	memset(
-		&boxCardItem[0],
-		0,
-		sizeof(boxCardItem[0]));
-
-	boxCardItemCnt[0] =
-		0;
-
-	int writeIndex =
-		0;
-
-	//----------------------------------------------------
-	// 하트는 항상 한 장
-	//----------------------------------------------------
-	if (writeIndex <
-		cardCount)
-	{
-		MakeBoxHeartReward(
-			writeIndex,
-			boxData,
-			gachaLuckyBox);
-
-		writeIndex++;
-	}
-
-	//----------------------------------------------------
-	// 골드는 goldRate 확률로 한 장
-	//----------------------------------------------------
-	if (makeGold &&
-		writeIndex <
-		cardCount)
-	{
-		MakeBoxGoldReward(
-			writeIndex,
-			boxData,
-			gachaLuckyBox);
-
-		writeIndex++;
-	}
-
-	//----------------------------------------------------
-	// 나머지는 동료 또는 장비
-	//----------------------------------------------------
-	while (writeIndex <
-		cardCount)
-	{
-		int totalTypeRate =
-			boxData->crewRate +
-			boxData->equipRate;
-
-		//------------------------------------------------
-		// 비정상 데이터 방어
-		//------------------------------------------------
-		if (totalTypeRate <= 0)
-		{
-			CCLOG(
-				"GenerateCastleBoxReward FAILED: invalid type rate boxIndex=%d",
-				boxIndex);
-
-			return false;
-		}
-
-		int typeRoll =
-			Random(
-				totalTypeRate);
-
-		if (typeRoll <
-			boxData->crewRate)
-		{
-			MakeBoxCrewReward(
-				writeIndex,
-				boxIndex);
-		}
-		else
-		{
-			MakeBoxEquipReward(
-				writeIndex,
-				boxIndex);
-		}
-
-		writeIndex++;
-	}
-
-	boxCardItemCnt[0] =
-		writeIndex;
-
-	//----------------------------------------------------
-	// 럭키 카드 한 장 승급
-	//----------------------------------------------------
-	if (gachaLuckyBox)
-	{
-		UpgradeLuckyBoxCard(
-			boxCardItemCnt[0]);
-	}
-
-	//----------------------------------------------------
-	// 표시 순서 : 하트 -> 골드 -> 동료 -> 장비
-	//----------------------------------------------------
-	OrderBoxReward(
-		boxCardItemCnt[0]);
-
-	//----------------------------------------------------
-	// 신규 카드 확인
-	//----------------------------------------------------
-	CheckNewBoxReward(
-		boxCardItemCnt[0]);
-
-	//----------------------------------------------------
-	// 확인 로그
-	//----------------------------------------------------
-	CCLOG(
-		"GenerateCastleBoxReward: detail=%d boxIndex=%d lucky=%d cards=%d gold=%d",
-		boxDetail,
-		boxIndex,
-		gachaLuckyBox,
-		boxCardItemCnt[0],
-		makeGold);
-
-	return boxCardItemCnt[0] > 0;
+ // Legacy gameplay chest entry uses the same one-card rule. Gold is separate.
+ memset(boxCardItem[0],0,sizeof(boxCardItem[0]));boxCardItemCnt[0]=0;
+ gachaLuckyBox=Random(100)<boxData->luckyRate;
+ const int total=boxData->crewRate+boxData->equipRate;if(total<=0)return false;
+ if(Random(total)<boxData->crewRate)MakeBoxCrewReward(0,boxIndex);
+ else MakeBoxEquipReward(0,boxIndex);
+ boxCardItemCnt[0]=1;
+ if(gachaLuckyBox)UpgradeLuckyBoxCard(1);
+ MakeBoxGoldReward(1,boxData,gachaLuckyBox);boxCardItemCnt[0]=2;
+ OrderBoxReward(boxCardItemCnt[0]);CheckNewBoxReward(boxCardItemCnt[0]);
+ return true;
 }
 
 int GetWeightedNormalizedReward(
@@ -1688,15 +1542,21 @@ bool GenerateEncounterBoxReward(int detail,int castle,int wave){
  for(int n=0;n<EncounterLoot::cards(wave);++n){
   ITEM it={};it.lv=1;it.count=1;
   const int category=EncounterLoot::category(Random(100));
-  if(category==2){it.type=MaterialFamilyType(Random(4));it.detail=0;it.count=1+Random(1+castle/7);}
-  else{
-   const int slot=Random(6);it.type=category==1?ITEM_CREW:slot==0?curHero:3+(slot-1)*3+curHero;
+  {
+   const int slot=Random(6),equipmentHero=category==1?-1:BoxEquipmentHero();it.type=category==1?ITEM_CREW:slot==0?equipmentHero:3+(slot-1)*3+equipmentHero;
    const int star=EncounterLoot::rewardStar(castle,wave,Random(100));std::vector<int> choices;
    const int total=it.type==ITEM_CREW?gTotalCrew:itemStartCnt[it.type+1]-itemStartCnt[it.type];
-   for(int d=0;d<total;++d)if(GetItemStar(it.type,d,0)==star&&(it.type!=ITEM_CREW||MergeCrewAvailable(d)))choices.push_back(d);
+   for(int d=0;d<total;++d)if(GetItemStar(it.type,d,0)==star&&(it.type!=ITEM_CREW||CrewChestAvailable(d)))choices.push_back(d);
+   // A milestone chest keeps its advertised rarity when the companion at
+   // that rarity is still locked. Use equipment of the same rolled star.
+   if(choices.empty()&&it.type==ITEM_CREW){
+    const int fallbackHero=BoxEquipmentHero();it.type=slot==0?fallbackHero:3+(slot-1)*3+fallbackHero;
+    for(int d=0;d<itemStartCnt[it.type+1]-itemStartCnt[it.type];++d)if(GetItemStar(it.type,d,0)==star)choices.push_back(d);
+   }
    // A class with no card at this rarity falls back down, never upgrades the roll.
-   for(int lower=star-1;choices.empty()&&lower>=1;--lower)for(int d=0;d<total;++d)
-    if(GetItemStar(it.type,d,0)==lower&&(it.type!=ITEM_CREW||MergeCrewAvailable(d)))choices.push_back(d);
+   const int fallbackTotal=it.type==ITEM_CREW?gTotalCrew:itemStartCnt[it.type+1]-itemStartCnt[it.type];
+   for(int lower=star-1;choices.empty()&&lower>=1;--lower)for(int d=0;d<fallbackTotal;++d)
+    if(GetItemStar(it.type,d,0)==lower&&(it.type!=ITEM_CREW||CrewChestAvailable(d)))choices.push_back(d);
    if(choices.empty()){it.type=ITEM_IRON;it.detail=0;}else it.detail=choices[Random((int)choices.size())];
   }
   boxCardItem[0][boxCardItemCnt[0]++]=it;
@@ -1711,7 +1571,7 @@ bool EncounterLootNativeReview(){
    for(int k=0;k<boxCardItemCnt[0];++k){const auto& it=boxCardItem[0][k];
     const bool gear=it.type>=ITEM_SWORD&&it.type<=ITEM_BOOTS,crew=it.type==ITEM_CREW;
     const bool material=it.type==ITEM_IRON||it.type==ITEM_LEATHER||it.type==ITEM_CLOTH||it.type==ITEM_WOOD;
-    ok=ok&&(gear||crew||material)&&it.lv==1&&it.count>=1;
+    ok=ok&&(gear||crew)&&it.lv==1&&it.count==1;
     if(gear||crew)ok=ok&&GetItemStar(it.type,it.detail,it.grade)>=1&&GetItemStar(it.type,it.detail,it.grade)<=4&&it.count==1;
     if(gear)ok=ok&&it.type%3==h;
     if(material)ok=ok&&it.detail==0&&it.count<=3;
@@ -1719,7 +1579,53 @@ bool EncounterLootNativeReview(){
   }
  }
  ok=ok&&!GenerateEncounterBoxReward(BOX_REWARD1,0,0)&&boxCardItemCnt[0]==0;
+ for(int tier=0;tier<8;++tier)for(int trial=0;trial<50;++trial){
+  ok=GenerateCastleBoxReward(BOX_REWARD0+tier)&&ok;int cards=0,gold=0;
+  for(int n=0;n<boxCardItemCnt[0];++n){const auto& it=boxCardItem[0][n];
+   if(it.type==ITEM_GOLD){++gold;ok=ok&&it.count>0;}
+   else {++cards;ok=ok&&(it.type==ITEM_CREW||(it.type>=ITEM_SWORD&&it.type<=ITEM_BOOTS))&&it.count==1;}
+  }
+  ok=ok&&cards==1&&gold==1&&boxCardItemCnt[0]==2;
+ }
  curHero=oldHero;return ok&&robin.gold==gold&&robin.heart==energy;
+}
+bool CrewChestLootReview(){
+ std::unique_ptr<ROBINDATA> original(new ROBINDATA(robin));
+ ITEM reward[GACHA_MAX_REWARD_CARD];memcpy(reward,boxCardItem[0],sizeof(reward));const int rewardCount=boxCardItemCnt[0];
+ const bool lucky=gachaLuckyBox;const int hero=curHero;bool ok=true;
+ robin.heroFragmentVersion=1;robin.heroFragments[1]=robin.heroFragments[2]=100;
+ CrewChestUnlock::fresh(robin.crewChestUnlock);
+ const auto validReward=[&](){for(int n=0;n<boxCardItemCnt[0];++n)if(boxCardItem[0][n].type==ITEM_CREW&&!CrewChestAvailable(boxCardItem[0][n].detail))return false;return true;};
+ int previous=0;
+ for(int castle=0;castle<19;++castle){
+  robin.castle=castle;int unlocked=0;
+  for(int c=0;c<64;++c){ok=ok&&(CrewChestAvailable(c)==(CrewChestUnlock::RequiredCastle[c]<=castle));if(CrewChestAvailable(c))++unlocked;}
+  ok=ok&&unlocked>previous;previous=unlocked;
+  for(int tier=0;tier<6;++tier){
+   const auto pool=ShopBoxCandidates(tier);double chance=0;bool crew=false,gear=false;
+   for(const auto& c:pool){chance+=c.chance;if(c.type==ITEM_CREW){crew=true;ok=ok&&CrewChestAvailable(c.detail);}else gear=true;}
+   ok=ok&&crew&&gear&&chance>99.999&&chance<100.001;
+   for(int draw=0;draw<50;++draw)ok=GenerateShopBoxReward(tier)&&validReward()&&ok;
+  }
+  for(int h=0;h<3;++h){curHero=h;for(int wave=0;wave<15;++wave)for(int draw=0;draw<10;++draw){
+   ok=GenerateEncounterBoxReward(BOX_REWARD0+EncounterLoot::skin(wave),castle,wave)&&validReward()&&ok;
+   for(int n=0;n<boxCardItemCnt[0];++n){const auto& it=boxCardItem[0][n];if(it.type==ITEM_CREW||(it.type>=ITEM_SWORD&&it.type<=ITEM_BOOTS))ok=ok&&GetItemStar(it.type,it.detail,it.grade)>=1+EncounterLoot::skin(wave);}
+  }}
+ }
+ // Revisit an earlier castle at the same player level to catch stale caches.
+ robin.castle=0;for(const auto& c:ShopBoxCandidates(5))if(c.type==ITEM_CREW)ok=ok&&c.detail<8;
+ robin.heroFragments[1]=robin.heroFragments[2]=0;
+ for(const auto& c:ShopBoxCandidates(5))if(c.type==ITEM_CREW)ok=ok&&MergeTrees::OwnerHero(c.detail)==ROBIN;
+ // Legacy fallback also observes the gate when a rolled rarity has no candidate.
+ for(int n=0;n<100;++n){MakeBoxCrewReward(0,7);ok=ok&&boxCardItem[0][0].type==ITEM_CREW&&CrewChestAvailable(boxCardItem[0][0].detail);}
+ robin.crewChestUnlock={};CrewChestUnlock::migrate(robin.crewChestUnlock);
+ for(int c=0;c<64;++c)ok=ok&&(CrewChestAvailable(c)==(MergeTrees::OwnerHero(c)==ROBIN));
+ robin.heroFragments[1]=robin.heroFragments[2]=100;
+ for(int c=0;c<64;++c)ok=ok&&CrewChestAvailable(c);
+ // Rolling candidates must never grant inventory, consume money or change hero ownership.
+ ok=ok&&robin.gold==original->gold&&robin.coin==original->coin&&robin.heart==original->heart&&robin.count==original->count;
+ robin=*original;curHero=hero;memcpy(boxCardItem[0],reward,sizeof(reward));boxCardItemCnt[0]=rewardCount;gachaLuckyBox=lucky;
+ return ok;
 }
 bool GrantChestItems(const ITEM* items,int count){
  if(!items||count<1)return false;

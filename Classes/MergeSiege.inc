@@ -56,7 +56,19 @@ long long sideHp(bool mine){return std::max(0LL,(long long)(mine?(swapped?run.en
 long long heroHp(bool mine){return std::max(0LL,sideHp(mine)-(mine?castleMax:foeCastleMax));}
 long long castleHp(bool mine){return std::min(mine?castleMax:foeCastleMax,sideHp(mine));}
 bool down(bool mine){return heroHp(mine)<=0;}
-void markFallen(){run.resting=down(!swapped);foe.resting=down(swapped);if(run.resting)run.guard=0;if(foe.resting)foe.guard=0;}
+unsigned fallenHeroes[2]={0,0};
+unsigned presentMask(bool mine){unsigned m=1;for(int h=1;h<3;++h)if(combatHeroAvailable(h,mine==swapped))m|=1u<<h;return m;}
+unsigned livingMask(bool mine){return SiegeFormation::living(heroHp(mine),mine?heroMax:foeHeroMax,presentMask(mine))&~fallenHeroes[mine?0:1];}
+int heroSeat(bool mine,int h){return SiegeFormation::seat(livingMask(mine),h);}
+int livingCount(bool mine){return SiegeFormation::count(livingMask(mine));}
+int multiplier(){return SiegeFormation::damageMultiplier(turnNo);}
+void markFallen(){
+ for(bool mine:{true,false})fallenHeroes[mine?0:1]|=presentMask(mine)&~SiegeFormation::living(heroHp(mine),mine?heroMax:foeHeroMax,presentMask(mine));
+ run.livingHeroMask=livingMask(!swapped);foe.livingHeroMask=livingMask(swapped);
+ run.resting=!run.livingHeroMask;foe.resting=!foe.livingHeroMask;
+ run.siegeDamageMultiplier=foe.siegeDamageMultiplier=multiplier();
+ if(!(run.livingHeroMask&1))run.guard=0;if(!(foe.livingHeroMask&1))foe.guard=0;
+}
 void drawFallen(int x,int ground){
     const float s=DX/640.f;const int y=ground+(int)(4*s),n=(int)(8*s);
     mergeRect(x-n/2,y+(int)(42*s),n,(int)(40*s),0xB8C2CC);mergeRect(x-(int)(15*s),y+(int)(32*s),(int)(30*s),n,0xB8C2CC);
@@ -77,7 +89,7 @@ int pressFrames=18,dragDuration=44,mergesThisTurn=0,mergeBudget=4;
 bool dragTray=false,dragDiscard=false,dragRebuild=false;int rebuildDiscardsThisTurn=0;
 void think(){thinkRemaining=mind.between(280,820)/1000.f;}
 ChoiceKind chooseAction(){
-    const long long incoming=SiegeOpponent::incomingDamage(foe,foeStats,swapped?playerCannonDamage:foeCannonDamage,run,stats);
+    const long long incoming=SiegeOpponent::incomingDamage(foe,foeStats,(swapped?playerCannonDamage:foeCannonDamage)*multiplier(),run,stats);
     const auto decision=SiegeOpponent::decide(run,stats,cannonShell(),incoming,mind);
     if(review){char out[180];snprintf(out,sizeof(out),"OBS opponent decision turn=%d style=%d action=%d reason=%s",turnNo,(int)mind.style,(int)decision.action,decision.reason);reviewTrace(out);}
     return decision.action==SiegeOpponent::Grow?ChoiceSpin:decision.action==SiegeOpponent::Cannon?ChoiceCannon:ChoiceAttack;
@@ -157,7 +169,7 @@ void dressFoe(){
     for(int g=0;g<GearCount;++g)foeCostumeLevels[g]=0;
 }
 void reset(){
-    budgetDecided=false;
+    budgetDecided=false;fallenHeroes[0]=fallenHeroes[1]=0;
     parkedReelKnown[0]=parkedReelKnown[1]=false;friendlyReelDrawn={0,0,0,0};
     foe=Run();phase=0;swapped=false;timer=turnNo=spinsDone=0;foeDamage=0;step=Idle;actedThisTurn=false;
     dragFrom=-1;dragFrame=0;handVisible=expanded=false;boardArrival=-1.f;
@@ -181,6 +193,7 @@ void begin(){
         MergeRouletteBegin(false);
     }
     if(!active)return;
+    run.unlimitedActions=true;
     playerCannonDamage=foeCannonDamage=cannonShell(); // Freeze both practice profiles at entry.
     run.field=FieldBattle::State();   //공성전은 성 대 성이다. 거리 눈금을 쓰지 않는다.
     reset();
@@ -197,13 +210,15 @@ void begin(){
     foe.stage=castle;foe.setBattleShape(castle,ProgressionGridLevel());   //두 판의 칸 수와 모양이 같다
     refRows=std::max(run.shape.height,foe.shape.height);
     foe.start(pool,treeWeights);
+    foe.unlimitedActions=true;
+    if(!review){asyncFormation(run);asyncFormation(foe);run.tray.clear();foe.tray.clear();hasReelSymbols=false;}
     mind.begin(foe.rng^0x9E3779B9u);
     //리뷰: 상대의 첫 차례에 끌어 합치기가 반드시 나오게 같은 블록을 하나 더 놓는다.
     if(review&&!foe.board.empty()){foe.tray.push_back(foe.board.front());foe.autoPlace(0);}
     // The opponent's intro draws these exact opening cards. Seed its parked
     // reel before the first swap, rather than reconstructing anonymous role
     // symbols after the player's intro has already finished.
-    parkedReelKnown[1]=foe.board.size()>=3;
+    parkedReelKnown[1]=review&&foe.board.size()>=3;
     if(parkedReelKnown[1])std::copy(foe.board.begin(),foe.board.begin()+3,parkedReelSymbols[1]);
     // Health comes from each account's own armor, castle and facilities.
     // No opponent power, opening draw, cannon quote or target hit count enters this calculation.
@@ -288,7 +303,7 @@ bool settleBudget(){
     if(swapped)return false;
     const auto verdict=SiegeVitals::budget(run.lives,run.maxLives,run.enemyHp,run.enemyMax,run.battleEnergy,foe.battleEnergy);
     if(verdict==SiegeVitals::Ongoing)return false;
-    budgetDecided=run.lives>0&&run.enemyHp>0;
+    budgetDecided=false;
     phase=2;timer=0;handVisible=false;run.lost=verdict==SiegeVitals::DefenderWin;
     return true;
 }
@@ -299,7 +314,7 @@ bool settleBudget(){
 void startFoeTurn(){
     rebuildDiscardsThisTurn=0;dragRebuild=false;
     foe.lives=run.enemyHp;markFallen();   //상대 성 체력을 상대 런에도 맞춰 둔다
-    if(foe.battleEnergy<=0){
+    if(!foe.hasBattleEnergy()){
         if(!settleBudget()){run.enemyGuard=run.enemyGuardMax=guardOf(foe,foeStats);syncTurnEnergy();showTurn(true);}
         return;
     }
@@ -360,13 +375,13 @@ bool advance(float dt){
     ++timer;++bannerAge;markFallen();
     if(phase==4){if(!introActive()){swapSides();introElapsed=0.f;phase=3;showTurn(false);}return false;}
     if(phase==3){if(!introActive()){swapSides();phase=0;showTurn(true);}return false;}
-    if(phase==0&&run.battleEnergy<=0&&!run.attacking&&!spinFlying()&&!pendingPass){startFoeTurn();return true;}
+    if(phase==0&&!run.hasBattleEnergy()&&!run.attacking&&!spinFlying()&&!pendingPass){startFoeTurn();return true;}
     if(phase!=1)return false;
     const Layout l=layout();
     switch(step){
     case Idle:{
         if(spinFlying()||animation>0||run.attacking)return false;
-        if(run.battleEnergy<=0&&!actedThisTurn){requestEndFoeTurn(0);return true;}
+        if(!run.hasBattleEnergy()&&!actedThisTurn){requestEndFoeTurn(0);return true;}
         thinkRemaining-=std::min(.1f,std::max(0.f,dt));if(thinkRemaining>0)return false;
         if(arrangePending())return false;
         int from,tx,ty;
@@ -468,8 +483,8 @@ void drawGuardCrew(int ex,int ey,float z,int dir){
         if(cmf<0||cmf>=MAXCMF)continue;
         if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
         const auto pos=MergeCombat::formationPosition(block.x,block.y,Wide(block),Tall(block),foe.shape.width,foe.shape.height,
-            DX,ex,ey,s,dir==RIGHT?1:-1,combatHeroAvailable(MAXX,true)?2:combatHeroAvailable(DIANA,true)?1:0);
-        const int x=(int)pos.x,y=(int)pos.y,idle=crewIdleMotion(block.crew,ticks/6+k*3);
+            DX,ex,ey,s,dir==RIGHT?1:-1,livingCount(swapped)-1);
+        const int x=(int)pos.x,y=(int)pos.y,idle=crewIdleMotion(block.crew,ticks+k*18);
         drawDeckShadow(cmf,x,y,z);
         DrawCmfDetail(cmf,idle>=0?idle:crewPos[npc*5],x,y,dir,z,0,false);
     }
@@ -481,20 +496,25 @@ void drawFoe(const Layout& l,int ex,int ey){
     //DrawPlayer 의 dirF 는 몸만 돌리고 무기 그림은 객체의 dirX/dirF 를 본다 - 둘 다 맞춘다.
     foeHero.dirX=foeHero.dirF=swapped?RIGHT:LEFT;
     //다이애나의 쉬는 동작은 16장이 매 틱 바뀌어 떨려 보인다. 반 속도로 돌린다.
-    const int motion=heroStatusMotion(foeHero,heroNeutralMotion(foeHero,2),false),direction=swapped?RIGHT:LEFT;
+    const int motion=heroStatusMotion(foeHero,heroNeutralMotion(foeHero),false),direction=swapped?RIGHT:LEFT;
     drawGuardCrew(ex,ey,z,direction);
-    const bool defenderMine=swapped,fallen=down(defenderMine);
+    const bool defenderMine=swapped;const unsigned alive=livingMask(defenderMine);const bool fallen=!(alive&1);
     std::fill(defenderPartyVisible,defenderPartyVisible+3,false);
     if(sideHp(defenderMine)>0){
-        for(int h=2;h>=1;--h)if(combatHeroAvailable(h,true)){
+        for(int h=2;h>=1;--h)if(alive&(1u<<h)){
             OBJECT member=foeHero;member.type=member.cmf=h;
             std::memcpy(member.equip,combatHeroEquipment(h,true),sizeof(member.equip));
             for(int e=0;e<TOTALEQUIP;++e)member.equipImg[e]=member.equip[e].type==EMPTY?0:member.equip[e].detail+1;
             if(cmfLoaded[h]!=h)CmfRead(h,h);
-            const int x=ex+(direction==RIGHT?-1:1)*(int)(MergeCombat::HeroRearSpacing*h*s);
-            const int idle=GetHeroLoopMotion(h,HEROLOOP_NEUTRAL,ticks/6);
+            const int x=ex+(direction==RIGHT?-1:1)*(int)(MergeCombat::HeroRearSpacing*heroSeat(defenderMine,h)*s);
+            const int idle=GetHeroNeutralMotion(h,ticks);
             DrawPlayer(&member,idle>=0?idle:0,x,ey,direction,z,0,false,true);
             defenderPartyVisible[h]=true;
+            if(h==SiegeFormation::front(alive)){
+                const auto body=heroTorsoPoint(member,idle>=0?idle:0,x,ey,direction,z);
+                enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;
+                enemyStatusHeadX=x;enemyStatusHeadY=ey+BattleStatusHeadOffset(member,idle>=0?idle:0,z);
+            }
         }
     }
     drawDownedHero(foeHero,fallen,defenderMine?0:1,ex,ey,direction,z);
@@ -506,11 +526,11 @@ void drawFoe(const Layout& l,int ex,int ey){
         const auto body=heroTorsoPoint(foeHero,motion,ex,ey,direction,z);
         enemyBodyX=(int)body.x;enemyBodyY=(int)body.y;
         enemyStatusHeadX=ex;enemyStatusHeadY=ey+BattleStatusHeadOffset(foeHero,motion,z);
-    }else{
+    }else if(!alive){
         drawFallen(ex,ey);
         //영웅이 쓰러진 뒤의 공격은 성을 친다. 내 성은 화면 밖이라 쓰러진 자리로 받는다.
         if(!defenderMine){const Box hull=portraitCastleBox(l);enemyBodyX=std::min(DX-(int)(60*s),hull.x+(int)(70*s));enemyBodyY=ey+(int)(110*s);}
-        else{enemyBodyX=ex;enemyBodyY=ey+(int)(40*s);}
+        else{const Box hull=portraitCastleBox(l);enemyBodyX=DX-std::min(DX-(int)(60*s),hull.x+(int)(70*s));enemyBodyY=ey+(int)(110*s);}
     }
     enemyBodyKnown=true;
     //머리와 피해 숫자 위. 발밑은 아래 수치 칸과 겹친다. 차례 알림이 지나가는 동안은 겹치므로 숨긴다.
@@ -534,7 +554,7 @@ void drawBoardAt(const Run& r,int bx,int by,int cell){
     for(const Block& b:r.board){
         const float age=clock<0||clock>=MergeCastleTransition::Duration?1.f:clock-gridCardLand(r,b);if(age<0)continue;
         const auto pose=CombatGridProjection::display(AdaptiveUi::uprightGrid(),r.shape.width,b.x,b.y,Wide(b),Tall(b));
-        drawBlock(b,gridCardPop({bx+pose.x*cell,by-pose.y*cell,pose.w*cell,pose.h*cell},age));
+        drawBlock(b,gridCardPop({bx+pose.x*cell,by-pose.y*cell,pose.w*cell,pose.h*cell},age),false,&r);
     }
     gearTableOverride=keep;
 }
@@ -611,7 +631,17 @@ void drawBanner(const Layout& l){
     label(bannerMine?"MY TURN":"ENEMY TURN",x,y-(int)(17*s),1.35f,bannerMine?0xFFF2B8:0xFFB4AC);
     SetAlpha(previous);
 }
-void drawHud(const Layout& l){drawFoeBoard(l);}
+void drawHud(const Layout& l){
+ drawFoeBoard(l);
+ if(multiplier()>1){
+  const float s=l.scale;char text[96];
+  std::snprintf(text,sizeof(text),u8"%d\ud134 \u00b7 \ud53c\ud574 %d\ubc30",turnNo,multiplier());
+  const int y=std::min(DY-(int)(150*s),l.ground+(int)(180*s));
+  const bool pulse=(turnNo-1)%5==0&&bannerAge<BannerEnd;
+  if(pulse){const int w=(int)((210+30*std::sin(bannerAge*.15f))*s);mergeRect(DX/2-w/2,y+24*s,w,44*s,0x722C22);}
+  label(text,DX/2,y,1.f,pulse?0xFFF0B0:0xFFB287);
+ }
+}
 void drawProfiles(const Layout& l){
     if(AdaptiveUi::wideSiege()){
         for(int side=0;side<2;++side){
@@ -632,11 +662,7 @@ void drawProfiles(const Layout& l){
         DrawRenewalPanel(x,top,w,size,0x172C37,0x526875);
         DrawUserProfile(side?(SavedSiege::active?SavedSiege::picture:std::string()):SocialAuth::profilePicture,
             side?(SavedSiege::active?SavedSiege::name:std::string(u8"\uc5f0\uc2b5 \uc0c1\ub300")):robin.nickname,
-            x,top,size,x+size+gap,top,w-(int)(46*s)-size-gap,size,UiTextSizeZoom(PixelTextStyle::Small));
-        const int energy=side?(swapped?run.battleEnergy:foe.battleEnergy):(swapped?foe.battleEnergy:run.battleEnergy);
-        const int right=x+w;
-        portraitGlyph(3,{right-(int)(42*s),top-(int)(12*s),(int)(18*s),(int)(20*s)});
-        DrawUiTextBox(std::to_string(energy).c_str(),right-(int)(22*s),top,(int)(22*s),size,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
+            x,top,size,x+size+gap,top,w-size-gap,size,UiTextSizeZoom(PixelTextStyle::Small));
     }
 }
 //---- 끝 ----
@@ -644,20 +670,29 @@ void drawProfiles(const Layout& l){
 //이기거나 지면 공용 팝업 하나로 알리고 로비로 돌아간다. 마지막 타격이 보이도록 잠깐 뒤에 뜬다.
 int resultFinger=-1;bool resultPressed=false;
 bool resultShown(){return siegeActive&&(phase==2||run.lost)&&timer>=70;}
-Box resultButton(){int x,top,w,h;UiDialogButtonRect(0,1,&x,&top,&w,&h);return {x,top,w,h};}
+Box resultButton(int index=0){int x,top,w,h;UiDialogButtonRect(index,std::max(1,AsyncSiege::damageCardCount()),&x,&top,&w,&h);return {x,top,w,h};}
 void drawResult(){
     if(!resultShown())return;
     if(SavedSiege::active&&!SavedSiege::reported){AsyncSiege::finish(run.lost?"loss":"win");SavedSiege::reported=true;}
+      if(SavedSiege::active&&AsyncSiege::damageCardCount()>0){
+       static const char* cards[3]={u8"카드 1",u8"카드 2",u8"카드 3"};
+       DrawUiDialog(u8"상대 구조물 파손",u8"뒤집힌 카드 한 장을 골라 구조물을 파손합니다.",AsyncSiege::notice.c_str(),AsyncSiege::damageCardCount(),cards,nullptr,nullptr,nullptr);return;
+      }
     static const char* labels[1]={u8"요새로"};static const int fills[1]={0x196345};
     char body[96];std::snprintf(body,sizeof(body),run.lost?"%d턴 만에 성에서 밀려났습니다.":u8"%d턴 만에 경쟁 요새를 함락시켰습니다.",turnNo);
-    if(budgetDecided)std::snprintf(body,sizeof(body),run.lost?u8"번개 소진 · 남은 체력 비율로 방어 성공\n동률은 방어자가 승리합니다.":u8"번개 소진 · 남은 체력 비율로 승리했습니다.");
     ResetRectPoint();
-    DrawUiDialog(run.lost?"패배":u8"공성전 승리!",body,SavedSiege::active?u8"저장 진형 대전 · 비랭킹 · 보상 없음":u8"연습 상대 · 보상은 없습니다.",1,labels,nullptr,fills,nullptr);
+      DrawUiDialog(run.lost?"패배":u8"공성전 승리!",body,SavedSiege::active?(AsyncSiege::settlementPending()?u8"서버에서 전투 결과를 정산하고 있습니다.":AsyncSiege::notice.c_str()):u8"연습 상대 · 보상은 없습니다.",1,labels,nullptr,fills,nullptr);
 }
 //결과 창이 떠 있는 동안의 입력은 전부 여기서 받는다.
 bool resultTouch(int touchPhase,int id,float x,float y){
     if(!siegeActive||!(phase==2||run.lost))return false;
     if(!resultShown())return true;
+      if(SavedSiege::active&&(AsyncSiege::settlementPending()||AsyncSiege::busy))return true;
+      if(SavedSiege::active&&AsyncSiege::damageCardCount()>0){
+       static int card=-1;
+       if(touchPhase==0){resultFinger=id;card=-1;for(int n=0;n<AsyncSiege::damageCardCount();++n)if(resultButton(n).has(x,y))card=n;}
+       if(id==resultFinger&&(touchPhase==2||touchPhase==3)){const int chosen=card;card=resultFinger=-1;if(touchPhase==2&&chosen>=0&&resultButton(chosen).has(x,y))AsyncSiege::chooseDamage(chosen);}return true;
+      }
     if(touchPhase==0){resultFinger=id;resultPressed=resultButton().has(x,y);return true;}
     if(id==resultFinger&&(touchPhase==2||touchPhase==3)){
         const bool go=touchPhase==2&&resultPressed&&resultButton().has(x,y);

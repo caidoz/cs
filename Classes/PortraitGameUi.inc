@@ -66,7 +66,11 @@ void portraitStat(const Box& b,int kind,long long value,long long maximum,bool e
  // Status symbols overlap the frame in front, rather than shrinking inside it.
  //공성전의 상대는 사람이다. 아군과 같은 하트를 쓰고, 칸의 붉은 테두리로 적임을 알린다(붉은 판과 같은 표시).
  if(siegeActive&&enemy){const int alpha=m_lgrpAlpha;SetAlpha(32);MemRectFrameThick(d.x,d.y,d.w,d.h,0xE8453C,std::max(2,(int)(3*s)));SetAlpha(alpha);}
- if(enemy&&kind==2&&!siegeActive){portraitDemonHeartIcon(icon);drawnEnemyHeartIcon=icon;}
+ if(enemy&&kind==2&&!siegeActive){
+  portraitDemonHeartIcon(icon);drawnEnemyHeartIcon=icon;
+  const int badge=std::max(10,(int)(14*s));
+  DrawIcon(CombatElement::icon(CombatElement::affinity(combatEnemyNpc())),icon.x,icon.y-icon.h+badge,badge/(float)ITEMICONSIZE,false,false,false,true);
+ }
  else portraitGlyph(kind==0?1:kind==1?4:kind==2?5:9,icon);
  //눈금 전투는 아군 칸 위에 성문 칸이 있어 바뀐 몫을 그 위에서 띄운다. 성문의 피해는 성 앞의 피해 숫자가 알린다.
  const int above=siegeActive||(!enemy&&fieldBattleView())?b.h+(int)(8*s):0;
@@ -109,6 +113,7 @@ void drawPortraitEnemyHealth(const Layout& l){
  }else portraitStat(right,2,std::max(0LL,run.monsterHealth()),run.monsterMaxHealth(),true);
 }
 void drawPortraitEnergy(const Layout& l){
+ if(siegeActive){drawnBattleEnergyBounds={0,0,0,0};return;}
  const float s=l.scale;const Box b=l.heart;
  drawnBattleEnergyBounds={b.x,b.y,b.w-(int)(68*s),b.h};
  portraitGlyph(3,{b.x-(int)(32*s),b.y,(int)(26*s),(int)(26*s)});
@@ -155,15 +160,23 @@ void drawPortraitLobby(const Layout& l){
 void drawPortraitTopbar(){
  AdaptiveUi::HeaderScope adaptiveHeader;
  const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
- portraitSkin(4,{(int)(12*s),top,(int)(496*s),h});
- DrawUserProfile(SocialAuth::profilePicture,robin.nickname,(int)(20*s),top-(int)(6*s),(int)(44*s),(int)(70*s),top,(int)(104*s),(int)(30*s),UiTextSizeZoom(PixelTextStyle::Small));
- char n[64];std::snprintf(n,sizeof(n),"Lv.%d",robin.lv+1);
- DrawUiOutlinedText(n,(int)(70*s),top-(int)(30*s),(int)(104*s),(int)(24*s),22);
+ const int frameX[4]={12,180,312,412},frameW[4]={164,128,96,96};
+ for(int i=0;i<4;++i)portraitSkin(4,{(int)(frameX[i]*s),top,(int)(frameW[i]*s),h});
+ char n[64];
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
  settings.primary.paint=[](int x,int top,int n,int){portraitGlyph(8,{x,top,n,n});};
  DrawUiActionButton((int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(0):572)*s),top,(int)(56*s),h,settings);
- Mailbox::drawHeader((int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(1):520)*s),top-(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolDrop(1):8)*s),(int)((AdaptiveUi::enabled()?56:40)*s));
- const int glyphs[3]={6,7,3},left[3]={184,344,448},width[3]={112,58,60};
+ const int settingsX=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(0):572)*s);
+ const int toolDrop=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolDrop(1):0)*s);
+ const int shieldX=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(1):512)*s);
+ // Keep the original silver shield artwork; solid=0 removes the added white rim.
+ SetRectPoint(shieldX,top-toolDrop,(int)(56*s),h,1900000790);
+ DrawIcon(ICON_SHIELD,shieldX+(int)(10*s),top-toolDrop-(int)(10*s),36*s/(float)ITEMICONSIZE,0,false,false,1.f);
+
+ // The second tool row shares space with menu close controls. It belongs to
+ // the unobstructed lobby; never cover a construction comparison's close X.
+ if(!popUpCnt&&!RewardPopup::open())Mailbox::drawHeader(settingsX,top-(int)(64*s)-toolDrop,(int)(56*s));
+ const int glyphs[3]={6,7,3},left[3]={210,342,442},width[3]={74,42,42};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
  for(int i=0;i<3;++i){
   const Box b=portraitTopbarGlyph(i);UiAction::Icon art;art.tag=glyphs[i];
@@ -172,7 +185,10 @@ void drawPortraitTopbar(){
   if(i==2)std::snprintf(n,sizeof(n),"%lld/%d",values[i],GetInitHeart());
   else std::snprintf(n,sizeof(n),"%s",UiAction::Sizing::amount(values[i]).c_str());
   const bool recovering=i==2&&robin.heart<GetInitHeart();
-  DrawUiOutlinedText(n,(int)(left[i]*s),top,(int)(width[i]*s),recovering?(int)(34*s):h,24);
+  DrawUiOutlinedText(n,(int)(left[i]*s),top-(int)(16*s),(int)(width[i]*s),(int)(24*s),18);
+  const int plusX=frameX[i+1]+frameW[i+1]-22;
+  portraitSkin(0,{(int)(plusX*s),top-(int)(17*s),(int)(20*s),(int)(22*s)});
+  DrawUiOutlinedText("+",(int)(plusX*s),top-(int)(17*s),(int)(20*s),(int)(22*s),22,0xFFE39A);
   if(recovering){
    const long long missing=GetInitHeart()-robin.heart;
    const int amount=std::max(1,GetHeartAmount()),interval=std::max(1,CastleEnergyRecoverySeconds());
@@ -180,10 +196,10 @@ void drawPortraitTopbar(){
    const long long elapsed=robin.heartTimeStamp>0&&robin.heartTimeStamp<=now?now-robin.heartTimeStamp:0;
    const long long remaining=std::max(0LL,((missing+amount-1)/amount)*interval-elapsed);
    std::snprintf(n,sizeof(n),u8"완충 %02lld:%02lld:%02lld",remaining/3600,(remaining/60)%60,remaining%60);
-   DrawUiOutlinedText(n,(int)(406*s),top-(int)(34*s),(int)(102*s),(int)(20*s),14,0xB7CFDE);
+   DrawUiOutlinedText(n,(int)(412*s),top-(int)(58*s),(int)(96*s),(int)(18*s),14,0xB7CFDE);
   }
  }
- const int xs[4]={12,144,302,406},ws[4]={128,156,100,102};
+ const int xs[4]={12,180,312,412},ws[4]={164,128,96,96};
  const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
  for(int i=0;i<4;++i)SetRectPoint(xs[i]*s,top,ws[i]*s,h,actions[i]);
 }

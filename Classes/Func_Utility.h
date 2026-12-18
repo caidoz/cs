@@ -1,5 +1,6 @@
 ﻿#include <string>
 #pragma once
+#include "AccountUpgradeStars.h"
 
 #ifndef _FUNC_UTILITY_H_
 #define _FUNC_UTILITY_H_

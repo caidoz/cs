@@ -249,14 +249,14 @@ static bool QARewardRestart(const char* path){
   const auto state=[&](){return snapshot()+"|production="+std::to_string(robin.castleIncomeTs)+","+std::to_string(robin.castleRepair.materialIncomeTs);};
   if(step==5&&!reload){check(NetDailySupplySelfTest(),"native protocol restores independent gold clock and preserves legacy clock when flags are absent");for(int type:{ITEM_IRON,ITEM_LEATHER,ITEM_CLOTH,ITEM_WOOD})GetItem(type,1,0,0,100,false);
    if(capped)for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type==ITEM_WOOD&&robin.inven[i].detail==0)robin.inven[i].count=MAXNUM-1;
-   robin.castleIncomeTs=robin.castleRepair.materialIncomeTs=MC_knlCurrentTimeStamp()-650;SaveGame();NetSuspend();}
+   robin.castleIncomeTs=MC_knlCurrentTimeStamp()-650;robin.castleRepair.materialIncomeTs=MC_knlCurrentTimeStamp()-MaterialEconomy::ProductionSeconds-50;SaveGame();NetSuspend();}
   if(step==20&&reload){std::ofstream actual(std::string(path)+"production-actual.txt");actual<<state()<<'\n';std::ifstream f(std::string(path)+"production-expected.txt");std::string expected;std::getline(f,expected);check(!expected.empty()&&state()==expected,"production balances materials and both clocks survive immediate termination");CastleReviewTrace("DONE reward cold restart");done=true;}
   if(step==49&&!reload){before=state();gold=robin.gold;goldStamp=robin.castleIncomeTs;materialStamp=robin.castleRepair.materialIncomeTs;}
   if(step==50&&!reload)check(tap(TOUCH_FUNC_CASTLE_INCOME),"Core attempts actual mixed castle production collection");
   if(step==51&&!reload){
    if(capped)check(state()==before&&!SharedRewardOpen(),"last material stack capacity rejects entire production and preserves both clocks");
    else{check(robin.gold==gold+CastleIncomePerHour()*(robin.castleIncomeTs-goldStamp)/3600&&GetItemCount(ITEM_IRON,0,0)==102&&GetItemCount(ITEM_WOOD,0,0)==102&&GetItemCount(ITEM_LEATHER,0,0)==101&&GetItemCount(ITEM_CLOTH,0,0)==101,"actual collection grants exact gold and all four real materials");
-    check(robin.castleRepair.materialIncomeTs==materialStamp+600&&SharedRewardOpen(),"production retains partial progress and opens one shared reward reveal");}
+    check(robin.castleRepair.materialIncomeTs==materialStamp+MaterialEconomy::ProductionSeconds&&SharedRewardOpen(),"production retains partial progress and opens one shared reward reveal");}
    std::ofstream f(std::string(path)+"production-expected.txt");f<<state()<<'\n';CastleReviewTrace("DONE reward claim checkpoint");done=true;
   }
   return true;

@@ -7,7 +7,7 @@ static bool marathonFreeRewards(){
  if(stepVisibleDrag())return false;
  if(hold>0){--hold;return false;}hold=8;
  if(RewardPopup::open()){
-  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
+  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
   else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
  }
  if(phase==0){gems=robin.coin;pass=scrolls=attendanceWait=0;if(resumePromptOpen){tapBox(resumeChoiceBox(0));return false;}if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}if(ProgressionHasClaimable(7)){
@@ -92,7 +92,7 @@ static bool marathonFreeRewards(){
   const int level=ProgressionGridLevel();if(level<3&&robin.coin>=Progression::gridCost(level)){
    if(tap(TOUCH_FUNC_SHOP)){phase=80;scrolls=0;return false;}
   }
-  char out[180];snprintf(out,sizeof(out),"OBS real free diamond collection delta=%lld balance=%lld grid_cells=%d; no premium currency or cash entitlement injected",robin.coin-gems,robin.coin,16+4*level);trace(out);phase=0;return true;
+  char out[180];snprintf(out,sizeof(out),"OBS real free diamond collection delta=%lld balance=%lld grid_cells=%d; no premium currency or cash entitlement injected",robin.coin-gems,robin.coin,20+4*level);trace(out);phase=0;return true;
  }
  if(phase==80){tap(TOUCH_FUNC_SHOP_MAIN_TAB+1);phase=8;return false;}
  if(phase==8){const int level=ProgressionGridLevel();if(tap(TOUCH_FUNC_PROGRESSION+150+level)){phase=9;return false;}if(++scrolls>24){trace("FAIL affordable grid preview not reachable");return true;}queueVisibleDrag({DX/2,DY/2,24,24},{DX/2,DY/2+160,24,24},[](){});return false;}
@@ -146,7 +146,7 @@ static bool marathonTour(){
  if(phase==4){if(!tap(TOUCH_FUNC_POPUP_CASTLEMENU)){trace("FAIL maximum castle final menu inaccessible");return true;}phase=5;return false;}
  if(phase==5){
   bool all=true;int rooms=0;for(int c=0;c<19;++c){all=all&&CastleMenuModel::Owned(robin.castleProgress,c)&&CastleMenuModel::ActualRoomsReady(robin.castleProgress,c);rooms+=CastleMenuModel::ActualRoomCount(c);}
-  char out[160];snprintf(out,sizeof(out),"OBS final maximum ownership castles=19 rooms=%d turrets=19 all_level_five=%d diamonds=%lld grid_cells=%d",rooms,all,robin.coin,16+4*ProgressionGridLevel());trace(out);
+  char out[160];snprintf(out,sizeof(out),"OBS final maximum ownership castles=19 rooms=%d turrets=19 all_level_five=%d diamonds=%lld grid_cells=%d",rooms,all,robin.coin,20+4*ProgressionGridLevel());trace(out);
   capture("qa-max-castle-facilities");trace(all?"PASS maximum castle and current final boss verified through actual Core attacks and rewards":"FAIL maximum castle contains unfinished levels");return true;
  }
  return false;

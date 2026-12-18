@@ -4,6 +4,8 @@
 #include "Data.h"
 #include "AccountLevelModel.h"
 #include "HeroFragmentGrowth.h"
+#include "SavedDefenseContext.h"
+static bool CombatOwnsStatue(int index){return gSavedDefenseContext?index>=0&&index<256&&gSavedDefenseContext->statues[index]:robin.statue[index];}
 #include "EnemyStatusIdentity.h"
 static bool ReadyHotKeySlot(const OBJECT& object,int slot){return slot>=0&&slot<MAXHOTKEY&&object.hotKey[slot].frame==0;}
 
@@ -571,23 +573,23 @@ void RefreshStat_Sub(OBJECT* pObj)
 		//@@ 상마다 보정해주기
 		switch (PS_FIRE + i) {
 		case PS_FIRE:
-			if (robin.statue[ITEM_STATUE_FLAME])
+			if (CombatOwnsStatue(ITEM_STATUE_FLAME))
 				pObj->ps[PS_FIRE + i] = Min(200, pObj->ps[PS_FIRE + i] + 10);
 			break;
 		case PS_FROST:
-			if (robin.statue[ITEM_STATUE_ICE])
+			if (CombatOwnsStatue(ITEM_STATUE_ICE))
 				pObj->ps[PS_FIRE + i] = Min(200, pObj->ps[PS_FIRE + i] + 10);
 			break;
 		case PS_THUNDER:
-			if (robin.statue[ITEM_STATUE_THUNDER])
+			if (CombatOwnsStatue(ITEM_STATUE_THUNDER))
 				pObj->ps[PS_FIRE + i] = Min(200, pObj->ps[PS_FIRE + i] + 10);
 			break;
 		case PS_HOLY:
-			if (robin.statue[ITEM_STATUE_SUN])
+			if (CombatOwnsStatue(ITEM_STATUE_SUN))
 				pObj->ps[PS_FIRE + i] = Min(200, pObj->ps[PS_FIRE + i] + 10);
 			break;
 		case PS_DARK:
-			if (robin.statue[ITEM_STATUE_DIMENSION])
+			if (CombatOwnsStatue(ITEM_STATUE_DIMENSION))
 				pObj->ps[PS_FIRE + i] = Min(200, pObj->ps[PS_FIRE + i] + 10);
 			break;
 		}
@@ -977,7 +979,7 @@ void AccountLevelGain(int getExp,bool persist)
  robin.lv=AccountLevel::advance(before,robin.exps);
  if(robin.lv>before){
   const long long energy=robin.heart;
-  robin.heart=std::max(energy,std::min((long long)GetInitHeart(),energy+5LL*(robin.lv-before)));
+  robin.heart=std::min(1000000000000LL,energy+5LL*(robin.lv-before));
   PlayMusic(M_LEVELUP);
  }
  if(persist)SaveGame();
@@ -1414,6 +1416,7 @@ RESULT:
 
 void AttackRobin(int obj, int dest)
 {
+ if(nativeSkillObjectReplay){if(nativeSkillObjectHit)nativeSkillObjectHit(obj);return;}
 	long long int i, damage = 0, gap, ad = 0;
 	const signed short* usPtr;
 	int attackAttr = 0;
@@ -4043,6 +4046,7 @@ int EnemyCheck(int obj)
 //몬스터나 타일이 플레이어를 공격하는
 void AttackPlayerCheck(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay){if(nativeSkillObjectHit)nativeSkillObjectHit(GetObjFromPtr(pObj));return;}
 	int i, j;
 	int obj = GetObjFromPtr(pObj);
 
@@ -4277,6 +4281,7 @@ void AttackPlayerCheck(OBJECT* pObj)
 //몬스터나 타일이 플레이어를 공격하는
 void AttackBoxCheck(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay)return;
 
 	if (AttackCrash(pObj, &ao[NEUTRAL]) && ao[NEUTRAL].status == BOXSTATUS_CLOSED) {
 		ao[NEUTRAL].motion = BOXSTATUS_OPENING;

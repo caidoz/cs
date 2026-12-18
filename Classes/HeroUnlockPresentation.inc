@@ -52,7 +52,7 @@ void draw(){
  if(cmfLoaded[hero]!=hero)CmfRead(hero,hero);
  const float t=std::min(1.f,age/75.f),ease=1-std::pow(1-t,3.f);
  const int y=p.top-(int)(p.h*.61f);
- const int motion=GetHeroLoopMotion(hero,age<75?HEROLOOP_WALK:HEROLOOP_NEUTRAL,age/4);
+ const int motion=(age<75?GetHeroLoopMotion(hero,HEROLOOP_WALK,age/4):GetHeroNeutralMotion(hero,age));
  DrawPlayer(&member,std::max(0,motion),DX/2+(int)((1-ease)*180*s),y,RIGHT,(3.8f+.3f*std::sin(t*3.14159265f))*s,0,false,true);
  label(HeroDisplayName(hero),DX/2,y-42*s,1.1f,0xFFFFFF);
  label(u8"검사와 함께 전투에 자동 참전합니다",DX/2,y-94*s,.55f,0xFFFFFF);

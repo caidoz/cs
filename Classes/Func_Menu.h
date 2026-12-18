@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #ifndef _FUNC_MENU_H_
 #define _FUNC_MENU_H_
 void DrawShopPackageArt(int entry,int x,int top,int size);
@@ -210,7 +210,7 @@ void DrawItemCard(
 	int cardTouchFunc,
 	int selectedFrame,
 	int backFrame,
-	bool cardFrame=true);
+	bool cardFrame=true,int enhancement=-1);
 
 void CastleMenuOpen(void);
 void CastleMenuFocusFacility(int room);
@@ -260,6 +260,8 @@ void ProgressionBossWin();
 bool HeroFragmentSourcesNativeReview();
 void ProgressionWaveWin();
 void ProgressionOpen(int view);
+void MonsterJournalOpen();
+bool MonsterJournalCommand(int command);
 int ProgressionActiveView();
 const char* ProgressionNoticeForReview();
 bool ProgressionBack();
@@ -307,3 +309,6 @@ bool CastleConstructionTransactionReview();
 bool CastleConstructionReviewPrepare(int kind,int castle,bool committed,int part=0);
 
 void DrawCastleRepairPart(int castle,int part,int x,int top,int width,int height);
+
+bool CrewPresetCommand(int func);
+int CrewPresetCollectedCount();

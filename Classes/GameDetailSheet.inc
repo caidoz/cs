@@ -156,7 +156,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   add(out,u8"골드 생산",number(CastleIncomePerHour())+u8" / 시간 · 현재 사용 성 기준");
   add(out,u8"수령 가능 골드",number(CastleIncomeNow()));return out;
  }
- const int cells=16+4*Max(0,Min(4,ProgressionGridLevel())),cols=cells/4;
+ const int cells=20+4*Max(0,Min(4,ProgressionGridLevel())),cols=cells/4;
  if(mode==2){
   add(out,u8"레이드 성 체력",u8"대장 체력·성 방어로 입장 시 산정",0xF1CE75);
   add(out,u8"체력 계산",u8"대장 체력 × 10 × 성 방어 보너스");
@@ -197,10 +197,10 @@ void GameDetailDraw(int k,ITEM* it,int who){
  SetAlpha(23);MemRect(x+px(148),banner,w-px(148),px(102),0x121C27);SetAlpha(32);
  std::string name,meta,sub;
  if(k==DetailCrew||k==DetailGear){
-  DrawItemCard(it->type,it->detail,it->grade,it->lv,it->count,false,x+px(12),banner-px(4),false,.28f*s,false,0,0,0,0);
+  DrawItemCard(it->type,it->detail,it->grade,it->lv,it->count,false,x+px(12),banner-px(4),false,.28f*s,false,0,0,0,0,true,k==DetailGear?it->cooldown:-1);
   if(k==DetailCrew){name=TEXTPTR(TEXT_MONSTERNAME_START+crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE]);meta=std::string(MergeTrees::RoleName[MergeTrees::Role(it->detail)])+u8" · "+traitName(it->detail);}
   else {name=TEXTPTR(TEXT_ITEMNAME_START+GetItemName(it->type,it->detail,it->grade));meta=EquipDetailStats::equipped(it)?u8"현재 히어로 착용 중":u8"보유 장비 · 미착용";}
-  sub=number(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 Lv."+number(it->lv);
+  sub=number(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 +"+number(it->cooldown);
  }else if(k==DetailHero){
   DrawPlayer(&ao[PLAYER],0,x+px(62),banner-px(94),RIGHT,1.1f*s,false,false,true);
   name=HeroDisplayName(curHero);meta=u8"장비 확인 · 전투 대장은 검사";sub=u8"전투력 "+number(GetCombatPower(&ao[PLAYER]));

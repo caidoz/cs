@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 //---- 보스 습격의 3칸 룰렛 상점 (엔진을 모른다) ----
 //
 //히어로 혼자 시작한다. 맞힐 때마다 코인이 쌓이고, 3칸에 나온 동료·장비 가운데
@@ -134,6 +134,9 @@ struct Shop {
         s.heroDamage = baseDamage;
         for (int h = 0; h < (int)s.party.size() && h < Heroes; ++h) {
             BossRaid::Hero& one = s.party[h];
+            const Item& weapon=gear[slotOf(h,Weapon)];const Item& armor=gear[slotOf(h,Armor)];
+            if(weapon.valid())one.weaponElement=CombatElement::equipment(weapon.id/1000,weapon.id%1000);
+            if(armor.valid())one.armorElement=CombatElement::equipment(armor.id/1000,armor.id%1000);
             if(!(heroMask&(1<<h))){one.hp=one.hpMax=one.damage=0;one.busy=0;continue;}
             one.every = C::HeroEveryOf[h] * (100 - gearPct(slotOf(h, Gloves), C::GlovePct)) / 100.f;
             one.damage = std::max(1LL, (long long)(heroDps() * C::HeroEveryOf[h] * C::HeroSharePct / 100.0 * (100 + gearPct(slotOf(h, Weapon), C::WeaponPct)) / 100.0));
@@ -391,6 +394,12 @@ inline std::string save(const BossRaid::State& s, const Shop& p, const Meta& m) 
     for (const auto& i : p.trials) detail::put(o, i);
     o << "STATUS1 " << s.shots.size() << '\n';
     for(const auto& q:s.shots)o<<q.id<<' '<<q.affliction<<'\n';
+    o << "ATTR1 " << s.poisonClock << ' ' << s.party.size() << '\n';
+    for(const auto& h:s.party){o<<h.weaponElement<<' '<<h.armorElement<<' '<<h.immuneMask<<' '<<h.resistPct;for(auto n:h.debuff)o<<' '<<n;o<<'\n';}
+    o<<s.shots.size()<<'\n';for(const auto& q:s.shots)o<<q.id<<' '<<q.element<<'\n';
+    if(std::any_of(s.shots.begin(),s.shots.end(),[](const BossRaid::Shot& q){return q.source==BossRaid::EnemyBurstSource;})){
+        o<<"BURST1 "<<s.shots.size()<<'\n';for(const auto& q:s.shots)o<<q.id<<' '<<q.burst<<' '<<q.attackSlot<<' '<<q.attackTurn<<' '<<q.firstContact<<'\n';
+    }
     o << "END\n";
     return o.str();
 }
@@ -458,6 +467,21 @@ inline bool load(const std::string& text, BossRaid::State& state, Shop& shop, Me
         size_t count=0;if(!(in>>count)||count!=s.shots.size())return false;
         for(size_t i=0;i<count;++i){int id=0,kind=-1;if(!(in>>id>>kind)||id!=s.shots[i].id||(kind!=-1&&!BattleStatusView::dotKind(kind)))return false;
             if(kind>=0&&s.shots[i].source!=BossRaid::PeriodicSource)return false;s.shots[i].affliction=kind;}
+        if(!(in>>tag))return false;
+    }
+    if(tag=="ATTR1"){
+        size_t count=0;if(!(in>>s.poisonClock>>count)||!std::isfinite(s.poisonClock)||s.poisonClock<0||s.poisonClock>=1||count!=s.party.size())return false;
+        for(auto& h:s.party){if(!(in>>h.weaponElement>>h.armorElement>>h.immuneMask>>h.resistPct)||h.weaponElement<0||h.weaponElement>=CombatElement::Count||h.armorElement<0||h.armorElement>=CombatElement::Count||h.immuneMask<0||h.immuneMask>31||h.resistPct<0||h.resistPct>100)return false;
+            for(auto& n:h.debuff)if(!(in>>n)||!std::isfinite(n)||n<0||n>6)return false;}
+        if(!(in>>count)||count!=s.shots.size())return false;
+        for(auto& q:s.shots){int id=0;if(!(in>>id>>q.element)||id!=q.id||q.element<0||q.element>=CombatElement::Count)return false;}
+        if(!(in>>tag))return false;
+    }
+    if(tag=="BURST1"){
+        size_t contacts=0;if(!(in>>contacts)||contacts!=s.shots.size())return false;
+        for(auto& q:s.shots){int id=0;if(!(in>>id>>q.burst>>q.attackSlot>>q.attackTurn>>q.firstContact)||id!=q.id||q.burst<0||q.attackSlot< -1||q.attackSlot>2||q.attackTurn<0||q.attackTurn>1000000)return false;
+            if(q.source==BossRaid::EnemyBurstSource){if(q.burst<1||q.attackSlot<0||!std::isfinite(q.age)||!std::isfinite(q.flight)||q.flight<=0)return false;}
+            else if(q.burst||q.attackSlot!=-1||q.attackTurn||q.firstContact)return false;}
         if(!(in>>tag))return false;
     }
     if(tag!="END")return false;

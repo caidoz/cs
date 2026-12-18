@@ -11,7 +11,7 @@ bool LobbyTimedCompletionNativeReview(const char* path){
   CastleCompletionScene::restoreFacility();CastleCompletionScene::age=-1;CastleCompletionScene::repairPart=-1;
   const bool made=CastleConstructionReviewPrepare(CastleConstruction::Room,4,true,2);
   CastleRepairUpdate();
-  const long long now=MC_knlCurrentTimeStamp();robin.castleIncomeTs=now-601;robin.castleRepair.materialIncomeTs=now-601;
+  const long long now=MC_knlCurrentTimeStamp();robin.castleIncomeTs=now-601;robin.castleRepair.materialIncomeTs=now-MaterialEconomy::ProductionSeconds-1;
   robin.castleRepair.until[0]=-(now-20);robin.castleRepair.damage[0]=0;
   robin.castleRepair.until[CastleRepair::Turret]=now-10;robin.castleRepair.damage[CastleRepair::Turret]=25;
   CastleRepairUpdate();gold=robin.gold;gems=robin.coin;energy=robin.heart;

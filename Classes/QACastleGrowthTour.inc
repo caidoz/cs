@@ -19,7 +19,7 @@ static bool castleGrowthTour(){
  const auto check=[](bool ok,const char* pass,const char* fail){trace(ok?pass:fail);return ok;};
  if(RewardPopup::open()){
   if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
-  else if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
+  else if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
   return false;
  }
  if((phase==0||phase==1)&&popUpCnt&&curMenu!=MENU_CASTLE){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}
@@ -56,7 +56,9 @@ static bool castleGrowthTour(){
   }
   if(room==-2||(jobs>=2&&!debugExpansion&&!allAffordable)){if(debugExpansion){if(!check(CastleMenuModel::ActualRoomsReady(robin.castleProgress,c),"PASS all expansion prerequisites reached through actual construction","FAIL debug funded prerequisites not reached"))return true;if(marathon&&c==18){phase=0;jobs=0;trace("PASS maximum castle all rooms and turret reach level five through Core transactions");return true;}phase=12;return false;}if(earnedExpansion&&c+1<CastleMenuModel::VisualCount&&CastleMenuModel::ActualRoomsReady(robin.castleProgress,c)&&CastleMenuModel::Unlocked(robin.castleProgress,c+1)&&robin.gold>=CastleMenuModel::GoldPrice(c+1)&&CastleRepair::healthy(robin.castleRepair)){phase=12;return false;}trace(room==-2?"OBS no further affordable castle upgrade; no resources injected":"PASS two actual castle construction cycles complete");phase=11;return false;}attempts=0;phase=6;return false;}
  if(phase==6){const int command=room<0?TOUCH_FUNC_CASTLE_NEW_UPGRADE:TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+room;
-  if(!tap(command)){if(++attempts>4+2*CastleMenuModel::ActualRoomCount(robin.castle)){trace("FAIL affordable facility unreachable through actual scrolling");capture("qa-unreachable-facility");return true;}queueVisibleDrag({DX/2,DY/2,32,32},{DX/2,DY/2+140,32,32});return false;}
+  Box hit;const bool found=RailStory::find(command,&hit);const int actual=found?GetTouchFunc(hit.x+hit.w/2,hit.y-hit.h/2):0;
+  if(found){char line[220];snprintf(line,sizeof(line),"OBS facility pointer room=%d level=%d command=%d actual=%d box=%d,%d,%d,%d modal=%d",room,level,command,actual,hit.x,hit.y,hit.w,hit.h,CastleMenuBlockPending(room));trace(line);}
+  if(!found||actual!=command||!tap(command)||!CastleMenuBlockPending(room)){if(++attempts>4+2*CastleMenuModel::ActualRoomCount(robin.castle)){trace("FAIL affordable facility unreachable through actual scrolling");capture("qa-unreachable-facility");return true;}queueVisibleDrag({DX/2,DY/2,32,32},{DX/2,DY/2+140,32,32});return false;}
   gold=robin.gold;for(int m=0;m<2;++m){materials[m]=CastleUpgradeMaterial(robin.castle,room<0?CastleRepair::Turret:room,level,m);owned[m]=GetItemCount(materials[m].type,materials[m].detail,0);}phase=7;return false;}
  if(phase==7){if(!check(robin.gold==gold&&!CastleConstructionBusy(),"PASS actual facility comparison does not spend","FAIL comparison spends early"))return true;capture("qa-real-facility-quote");phase=8;return false;}
  if(phase==8){if(!check(tap(TOUCH_FUNC_CASTLE_NEW_CONFIRM),"PASS actual construction confirmation receives release","FAIL affordable construction confirmation absent"))return true;phase=9;return false;}

@@ -53,11 +53,12 @@ bool DrawBootsInBoxRot(int type, int detail, int x, int y, int w, int h, int alp
 bool DrawPantsInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawGloveInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawArmorInBox(int type, int detail, int x, int y, int w, int h, int alpha);
-bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,bool rotate=false);
+bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate=0);
 bool DrawItemSeriesInBox(int icon, int x, int y, int w, int h, int alpha, bool rotate=false);
 void DrawImage(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoom, cocos2d::Sprite * src, int srcIdx);
 void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoomX, float zoomY, cocos2d::Sprite* src, int srcIdx);
 void ShadowImage(int, int, int, int, int, int, int, float);
+void ShadowImageAxes(int, int, int, int, int, int, int, float, float);
 void ProcessWave(void);
 void Waterize(int, int, int, int);
 void ZoomImage(int, int, int);
@@ -181,7 +182,8 @@ int UiWrappedTextHeight(const char* text,int width,float zoom);
 // Shared input, popup panels and dialogs. UiButtonControls.inc.
 void UiButtonPointer(int phase,int id,float x,float y);
 bool UiButtonPressed(int x,int top,int w,int h);
-void DrawUiPanel(int x,int top,int w,int h,int fill,int edge);
+enum UiPanelStyle { PopupPanel, ContentPanel };
+bool DrawUiPanel(int x,int top,int w,int h,int fill,int edge,UiPanelStyle style=PopupPanel);
 // Existing cached rounded information surface, independent of button styling.
 bool DrawRenewalPanel(int x,int top,int w,int h,int fill,int edge);
 void DrawUiPopupFrame(int x,int top,int w,int h);
@@ -230,6 +232,7 @@ void DrawRewardCardRange(int type, int grade, int detail, long long startCnt, lo
 void DrawRewardCard(int type, int detail, int grade, int lv, long long count, int x, int y, bool ani, float zoom, int cardFrame, bool newItem, bool showValue, int curStar, int maxStar, bool shadow, int openFrame);
 float GetEquipIconWidth(int itemType, int itemDetail, int itemGrade, float zoom);
 void DrawEquipIcon(int itemType, int itemDetail, int itemGrade, int x, int y, float zoom, bool iconAni);
+void DrawEquipmentEnhancementBadge(int enhancement,int x,int top,float scale=1.f);
 void DrawItemValue(int itemType, int itemDetail, int itemGrade, int itemLv, int x, int y, int align, int plusLv, float zoom, float numWidth);
 void DrawRouletteCard(int actionCardIdx, int str, int x, int y, float zoom, int alpha, bool ani, int owner, int lockOpenFrame);
 void HitCountCheck(OBJECT* pObj);

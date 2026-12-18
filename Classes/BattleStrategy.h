@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <algorithm>
 #include "Config/BalanceGenerated.h"
 #include "Data/AllyBalanceData.h"
@@ -38,6 +38,7 @@ inline int incomingPct(int k,int turn,bool cannon,bool dot,int expose){
  if((k==Window||k==Adaptive)&&turn%3==2)p=p*130/100;
  return p;
 }
+inline bool cleanser(int crew){return crew>=0&&crew<64&&AllyBalance::Profiles[crew].action==AllyBalance::Action::Cleanse;}
 inline bool healer(int crew){if(crew<0||crew>=64)return false;const auto a=AllyBalance::Profiles[crew].action;return a==AllyBalance::Action::Heal||a==AllyBalance::Action::Repair||a==AllyBalance::Action::PrototypeCleric;}
 inline bool shielder(int crew){if(crew<0||crew>=64)return false;const auto a=AllyBalance::Profiles[crew].action;return a==AllyBalance::Action::Shield||a==AllyBalance::Action::Fortify;}
 inline bool engineer(int crew){return crew>=0&&crew<64&&AllyBalance::Profiles[crew].action==AllyBalance::Action::PrototypeSmith;}

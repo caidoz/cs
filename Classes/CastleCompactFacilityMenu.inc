@@ -84,6 +84,11 @@ static void ComparisonPopup(){
   MergeRouletteOriginalPreview(next,x+36,top-102,w-72,Max(100,h-370));TimeRow(x+28,bottom+220,w-56,CastleConstruction::Expansion,robin.castle,0,false);
   if(!CastleMenuModel::Unlocked(robin.castleProgress,next))Text(u8"모든 방·포탑 Lv.5 달성 후 증축 가능합니다.",x+28,bottom+177,w-56,.65f,0xE4B16B);
   else if(!CastleRepair::healthy(robin.castleRepair))Text(u8"손상된 파츠를 먼저 수리해 주세요.",x+28,bottom+177,w-56,.65f,0xE4B16B);
+  CrewChestUnlock::migrate(robin.crewChestUnlock);
+  int added=0;for(int crew=0;crew<64;++crew)if(CrewChestUnlock::RequiredCastle[crew]==next)++added;
+  char unlocks[128];if(robin.crewChestUnlock.legacyCatalog)snprintf(unlocks,sizeof(unlocks),u8"기존 동료의 상자 등장 범위 유지");
+  else snprintf(unlocks,sizeof(unlocks),u8"동료 %d종 해금 · 해당 히어로 획득 필요",added);
+  Text(unlocks,x+28,bottom+142,w-56,.65f,0xB0E787);
  }
  const bool enough=!SaveConflict()&&robin.gold>=castleUpgradePrice&&(repair?!CastleRepairBusy():!CastleConstructionBusy()&&(upgrade?CastleUpgradeMaterialsReady(c,Part(room),lv):CastleMenuModel::Unlocked(robin.castleProgress,robin.castle+1)&&CastleRepair::healthy(robin.castleRepair)));
  UiAction::Button confirm;confirm.content=UiAction::IconText;confirm.primary.image=ICON_GOLD;confirm.resource=UiAction::GoldResource;confirm.amount=castleUpgradePrice;
@@ -104,8 +109,6 @@ void CastleMenuNewDraw(){
  if(robin.castle+1<CastleMenuModel::VisualCount&&!castleModal){UiAction::Button expansion;expansion.text=u8"성 증축";expansion.primary.image=ICON_HAMMER;expansion.content=UiAction::IconText;expansion.command=TOUCH_FUNC_CASTLE_NEW_SELECT;expansion.fill=0xF0BF24;expansion.enabled=!CastleConstructionBusy();DrawUiActionButton(x+w-144,y-8,140,40,expansion);}
  OverviewStats(x,y-(AdaptiveUi::splitControls()?68:270),w);y-=PreviewHeight()+12;
  if(owned){
-  DrawRenewalPanel(x,y,w,48,0x14222C,0x536570);SmallIcon(ICON_GOLD,x+10,y-9,28);char text[128];snprintf(text,sizeof(text),u8"%lld / 시간",CastleIncomePerHour());Text(text,x+48,y-15,w/2-52,.65f);
-  UiAction::Button claim;claim.content=UiAction::IconText;claim.primary.image=ICON_GOLD;claim.text=u8"수령";claim.amount=CastleIncomeNow();claim.resource=UiAction::GoldResource;claim.command=TOUCH_FUNC_CASTLE_INCOME;claim.fill=0x76BC2B;claim.enabled=CastleIncomeNow()>0&&!SaveConflict();if(!castleModal)DrawUiActionButton(x+w/2,y-4,w/2-6,40,claim);y-=60;
   Text(u8"시설 강화",x+4,y,w-8,.8f);y-=34;FacilityRow(c,-1,x,y,w);y-=154;
   for(int room=0;room<CastleRoomGrowth::Count(c);++room){FacilityRow(c,room,x,y,w);y-=154;}
  }

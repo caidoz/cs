@@ -336,7 +336,7 @@ void drawSymbol(const BossShop::Item& item,const Box& w){
 }
 int idleMotion(int crew){
     const int npc=crewData[crew*CREWDATASIZE+CREWDATA_TYPE];
-    return crewPos[npc*5]+(ticks/10+crew)%std::max(1,(int)crewPos[npc*5+1]);
+    return GetNpcNeutralMotion(npc,ticks+crew*10);
 }
 //발판 위(또는 날아가는 중)의 몸. 크기는 기본 전투의 판에 선 크기다. 동료는 숨 쉬며 서고 장비는 살짝 떠 있다.
 void drawObject(const BossShop::Item& item,const Box& art,bool idle){
@@ -346,7 +346,7 @@ void drawObject(const BossShop::Item& item,const Box& art,bool idle){
         return;
     }
     const int size=std::min((int)(40*s),std::min(art.w,art.h)),bob=idle?(int)(std::sin(ticks*.09f+item.id)*3*s):0;
-    if(idle)iconGround(art,size*3/4,0,true);
+    if(idle)cardGround(art);
     DrawIcon(GetItemIcon(item.id/1000,item.id%1000,GRADE_NORMAL),art.x+(art.w-size)/2,art.y-(art.h-size)/2+(int)(2*s)+bob,
         size/(float)ITEMICONSIZE,false,false,false,true);
 }

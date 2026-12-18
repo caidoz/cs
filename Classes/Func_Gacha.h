@@ -252,6 +252,7 @@ struct SHOP_BOX_CANDIDATE {int type,detail,grade,weight;double chance;};
 std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier);
 bool GenerateShopBoxReward(int tier,int cardCount=-1);
 bool ShopBoxLootReview();
+bool CrewChestLootReview();
 int BoxRandomRange(int minValue, int maxValue);
 int RollBoxGrade(
 	const int gradeRate[BOX_GRADE_COUNT],
@@ -270,6 +271,7 @@ static int GetBoxDetailCount(
 	int itemType);
 //상자에서 절대 안 나오는 장비인가(6 성 검). 목록에 자물쇠를 붙인다.
 bool IsBoxLockedItem(int itemType, int itemDetail, int itemGrade);
+bool CrewChestAvailable(int crew); // Castle chest catalog plus the existing hero requirement.
 
 void MakeBoxCrewReward(
 	int cardIndex,

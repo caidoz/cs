@@ -14,18 +14,20 @@ int main() {
 		assert(BlockCellsOf(LINEAGE_CREW, lv) == 2 && BlockWOf(LINEAGE_CREW, lv) == 1 && BlockHOf(LINEAGE_CREW, lv) == 2);
 		assert(BlockCellsOf(LINEAGE_SWORD, lv) == 1 && BlockCellsOf(LINEAGE_ARMOR, lv) == 1);
 		assert(BlockCards(lv) == (1 << (lv - 1)));
-		assert(CrewMul(lv) == (1 << (lv - 1)));
-		assert(GearMulOf(0, lv) == (1LL << (lv - 1)));	//칸이 안 늘면 동료와 같은 ×2
+		const double expected[] = {0, 1, 1.5, 2.25, 3.375, 5.0625, 7.59375};
+		assert(CrewMul(lv) == expected[lv]);
+		assert(BlockDamageOf(LINEAGE_CREW, lv, 320) == (long long)(320 * expected[lv]));
+		assert(GearMulOf(0, lv) == expected[lv]);	//칸이 안 늘면 동료와 같은 ×2
 	}
 	//검 사다리처럼 채우면(1×2·1×2·1×3·1×3·1×3·1×4) 칸이 느는 단만 ×3 이다.
 	SetGearShape(0, 1, 1, 2); SetGearShape(0, 2, 1, 2); SetGearShape(0, 3, 1, 3);
 	SetGearShape(0, 4, 1, 3); SetGearShape(0, 5, 1, 3); SetGearShape(0, 6, 1, 4);
 	assert(BlockWOf(LINEAGE_SWORD, 3) == 1 && BlockHOf(LINEAGE_SWORD, 3) == 3 && BlockCellsOf(LINEAGE_SWORD, 6) == 4);
 	assert(BlockCellsOf(LINEAGE_ARMOR, 6) == 1);	//다른 줄은 그대로
-	assert(GearMulOf(0, 1) == 1 && GearMulOf(0, 2) == 2 && GearMulOf(0, 3) == 6 && GearMulOf(0, 4) == 12 && GearMulOf(0, 5) == 24 && GearMulOf(0, 6) == 72);
+	assert(GearMulOf(0, 1) == 1 && GearMulOf(0, 2) == 1.5 && GearMulOf(0, 3) == 3 && GearMulOf(0, 4) == 4.5 && GearMulOf(0, 5) == 6.75 && GearMulOf(0, 6) == 13.5);
 	//합칠수록 칸당 화력이 는다
 	for (int lv = 2; lv <= 6; lv++) {
-		assert(GearMulOf(0, lv) * BlockCellsOf(LINEAGE_SWORD, lv - 1) > GearMulOf(0, lv - 1) * BlockCellsOf(LINEAGE_SWORD, lv));
+		assert(GearMulOf(0, lv) * BlockCellsOf(LINEAGE_SWORD, lv - 1) >= GearMulOf(0, lv - 1) * BlockCellsOf(LINEAGE_SWORD, lv));
 		assert(CrewMul(lv) > CrewMul(lv - 1));
 	}
 	assert(BlockCellsOf(LINEAGE_CREW, 0) == 0 && BlockCellsOf(LINEAGE_SWORD, 7) == 0);
@@ -145,14 +147,14 @@ int main() {
 		Place(c, 1, 2, 1, 0);	//고무 Lv2: 100×2=200 ×1.2 = 240, 다음 ×2
 		Place(c, 2, 3, 2, 0);	//검 Lv3: 50×9=450 ×1.2 ×2 = 1080
 		AttackPlan p; PlanAttack(c, p);
-		assert(p.count == 3 && p.hit[0] == 100 && p.hit[1] == 240 && p.hit[2] == 1080);
-		assert(p.damage == 1420);
+		assert(p.count == 3 && p.hit[0] == 100 && p.hit[1] == 180 && p.hit[2] == 480);
+		assert(p.damage == 760);
 		Board e; Reset(e, L, 3);
 		Place(e, 2, 3, 0, 0);	//검 맨몸 450
 		Place(e, 1, 2, 3, 0);	//고무 200, 다음 ×2
 		Place(e, 0, 1, 4, 0);	//표식 100 ×2 = 200
 		AttackPlan q; PlanAttack(e, q);
-		assert(q.damage == 850 && p.damage > q.damage);
+		assert(q.damage == 550 && p.damage > q.damage);
 	}
 
 	//---- 장비 블록: 목걸이·갑옷, 적 턴, 판 유지 ----
@@ -169,7 +171,7 @@ int main() {
 		Place(c, 2, 2, 5, 0);	//빙결 Lv2: 적 공격 절반, 피해 100×2
 		AttackPlan p; PlanAttack(c, p);
 		assert(p.heartsGained == 2 && p.spinsGained == 1 && p.guards == 1 && p.enemyAttackHalved && p.enemyTurnsSkipped == 0);
-		assert(p.damage == 200);
+		assert(p.damage == 150);
 		assert(EnemyTurn(c, p, true) == 0 && c.lives == 3);		//보스 2 → 절반 1 → 보호 1 → 0
 		AttackPlan none = {}; none.guards = 0;
 		assert(EnemyTurn(c, none, true) == 2 && c.lives == 1);
@@ -208,10 +210,10 @@ int main() {
 		//표식 Lv4 800 (+80%) → 표식 Lv2 200×1.8=360 (+40% → 120%)
 		//→ 고무 Lv4 800×2.2=1760, 다음 ×3 → 고무 Lv2 200×2.2×3=1320, 다음 ×2
 		//→ 검 Lv4 50×27=1350 ×2.2 ×2 = 5940 → 검 Lv2 150×2.2=330
-		assert(mx == 800 + 360 + 1760 + 1320 + 5940 + 330);
+		assert(mx == 337 + 270 + 741 + 990 + 1760 + 220);
 		assert(MaxPotential(L, 0) == 0);
 	}
 
-	std::cout << "PASS board model: crew 1x2 at every star (x2), gear grows one cell per level (x3), hands, place/move/merge, row-major fire order, expose->inspire->sword, gear blocks, board persists, forced attack, max potential\n";
+	std::cout << "PASS board model: crew 1x2 at every star (x1.5), growing gear steps (x2), hands, place/move/merge, row-major fire order, expose->inspire->sword, gear blocks, board persists, forced attack, max potential\n";
 	return 0;
 }

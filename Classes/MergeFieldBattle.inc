@@ -319,7 +319,7 @@ void fieldDrawEnemies(const Layout& l){
         FieldSprite& v=fieldSprite(l,*e);
         if(v.cmf<0)continue;
         const int frames=std::max(1,(int)crewPos[v.npc*5+1]);
-        int motion=crewPos[v.npc*5]+(ticks/6+e->id)%frames,shift=0,lift=0;
+        int motion=GetNpcNeutralMotion(v.npc,ticks+e->id*6),shift=0,lift=0;
         const bool striking=fieldFx.started&&!fieldFx.done&&fieldFx.age>=FieldStrike&&fieldFx.age<FieldRockLand&&
             (std::find(fieldFx.melee.begin(),fieldFx.melee.end(),e->id)!=fieldFx.melee.end()||
              std::find(fieldFx.siege.begin(),fieldFx.siege.end(),e->id)!=fieldFx.siege.end());

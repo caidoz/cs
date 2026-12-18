@@ -3,6 +3,7 @@
 #include "GameSfx.h"
 #include "Nickname.h"
 #include "GameDetailSheet.h"
+#include "AsyncSiege.h"
 #include "Func_MergeRoulette.h"
 #include "Func.h"
 #include "Data.h"
@@ -2870,6 +2871,7 @@ bool gTouchRectLocked = false;
 
 void ResetRectPoint(void)
 {
+ UiAction::inputBounds().clear();
 	gTouchRectLocked = false;
 	// Command IDs are sparse; reset the live rectangle count, not their numeric range.
 	touchIndex = 0;
@@ -2911,6 +2913,7 @@ bool IsTouchFuncEnabled(int func)
 
 void SetRectPoint(int rx, int ry, int width, int height, int func)
 {
+ if(!UiAction::remapInput(rx,ry,width,height))return;
 
 	//팝업이 잠갔으면 더 받지 않는다.
 	if (gTouchRectLocked)
@@ -3005,7 +3008,7 @@ void touchFunc(int func)
 	//다음 프레임까지 기다릴 이유가 없어서다.
 	if(func>=TOUCH_FUNC_SELECT_HERO && func<TOUCH_FUNC_SELECT_HERO+TOTALCHAR) { systemKey=AVK_SELECT_HERO+func-TOUCH_FUNC_SELECT_HERO; return; }
 	if(func>=TOUCH_FUNC_EQUIPMENT_V2_CATEGORY && func<TOUCH_FUNC_EQUIPMENT_V2_CATEGORY_END) { menuX=func-TOUCH_FUNC_EQUIPMENT_V2_CATEGORY;scY[MENU_COLLECTIONS]=0;systemKey=0;return; }
-	if(ProgressionTouch(func)||ShopCatalogTouch(func)) {systemKey=0;return;}
+	if(MonsterJournalCommand(func)||CrewPresetCommand(func)||ProgressionTouch(func)||ShopCatalogTouch(func)) {systemKey=0;return;}
 	if (func == TOUCH_FUNC_GRIDTEST_TOGGLE) {
 		GridTestToggle();
 		systemKey = 0;
@@ -3337,6 +3340,10 @@ void touchFunc(int func)
 			break;
 		case TOUCH_FUNC_CALENDAR://
 			systemKey = AVK_CALENDAR;
+			break;
+		case 1900000790: // Header PVP protection shortcut.
+			AsyncSiegeOpen();
+			systemKey = 0;
 			break;
 		case TOUCH_FUNC_SETTING://
 			systemKey = AVK_SETTING;

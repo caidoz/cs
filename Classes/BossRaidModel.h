@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 //---- 보스 습격의 규칙 (엔진을 모른다) ----
 //
 //턴도 판도 없다. 동료와 히어로는 저마다의 쿨타임이 차면 쏘고, 거대 보스 하나가
@@ -12,6 +12,8 @@
 #include "BalancePacing.h"
 #include "BattleStrategy.h"
 #include "BattleStatusView.h"
+#include "BossAttackRules.h"
+#include "CounterStrikeBudget.h"
 #include "Data/BossRaidRules.h"
 #include "Data/BossRaidWaves.h"
 
@@ -22,8 +24,9 @@ enum EventType { Fire, Hit, Death, Spawn, Windup, CastleHit, HeroHit, HeroDown, 
 constexpr int HeartSource=-2;
 constexpr int PeriodicSource=-4; // Scheduled status ticks share the existing saved shot journal.
 constexpr int CannonSource=-3;   //성의 대포
+constexpr int EnemyBurstSource=-5; // Saved enemy contacts; never friendly projectiles.
 //source: 동료 번호(0..) 또는 히어로(-1). 적의 행동이면 적 번호.
-struct Event { int type = 0, source = 0, target = 0; long long amount = 0; };
+struct Event { int type = 0, source = 0, target = 0; long long amount = 0; int group=0; };
 struct Enemy {
     int id = 0; bool boss = false; int look = 0,lane=0,attacks=0;
     float age=0;
@@ -31,13 +34,15 @@ struct Enemy {
     long long hp = 1, maxHp = 1;
     bool walking = false;
 };
-struct Shot { int id = 0, source = 0, target = 0; float age = 0, flight = 1; long long damage = 0; int affliction=-1; };
+struct Shot { int id = 0, source = 0, target = 0; float age = 0, flight = 1; long long damage = 0; int affliction=-1; int element=0;int burst=0,attackSlot=-1,attackTurn=0;bool firstContact=false; };
 //히어로 셋(총력전). 제 기본 공격이 닿는 곳까지 뛰어가서 친다. x 는 적과 같은 자리 값이다.
 struct Hero {
     float x = 0, home = 0, reach = .09f, every = 1.2f, delay = .15f, lasts = .5f;   //delay = 맞는 순간, lasts = 동작 길이
     float timer = 0, busy = 0;
     long long hp = 1, hpMax = 1, damage = 1;
     bool running = false; int facing = 1;
+    int weaponElement=0,armorElement=0,immuneMask=0,resistPct=0;
+    float debuff[5]={};
 };
 //쏜 이(Event·Shot 의 source)가 히어로일 때: -10 - 히어로 번호. (-1 = 옛 단일 히어로, -2 = 마왕의 심장)
 constexpr int HeroSourceBase = -10;
@@ -72,6 +77,14 @@ struct State {
     float spawnGap = 0;                //0 보다 크면 정해진 3파 대신 이 간격으로 하나씩 계속 온다
     //0 보다 크면 한 판은 보스 하나 + 졸병 minionTotal 의 한 웨이브다. 모두 잡아야 이긴다.
     int minionTotal = 0;
+    int bossNpc=-1,minionNpc[5]={-1,-1,-1,-1,-1};
+    float poisonClock=0;
+    void cleanseParty(){for(auto& h:party)for(auto& n:h.debuff)n=0;}
+    int nativePatternMask=7; // Re-derived from the playable CMF profile.
+    BossAttack::Pattern bossPattern(int turn)const{
+        int available[3],count=0;for(int i=0;i<3;++i)if((nativePatternMask&(1<<i))&&BossAttack::get(bossNpc,0,i).slot==i)available[count++]=i;
+        return BossAttack::get(bossNpc,turn,count?available[std::max(0,turn)%count]:-1);
+    }
     int summonerNpc=-1; // C50: spawned bugs are targetable enemies, never transient shots.
     void summonBug(float x,long long health){
         int count=0;for(const auto& e:enemies)count+=!e.boss&&e.look==4&&e.hp>0;
@@ -175,7 +188,7 @@ struct State {
         const double pct=(1+f.star)*std::min(1.0,(STRAT_RAID_HEAL_RATE_PCT/.2)/std::max(0.01,rate))*.2;
         const long long old=castle;castle=std::min(castleMax,castle+std::max(1LL,(long long)(castleMax*pct/100)));
         long long amount=castle-old;
-        for(auto& h:party)if(h.hp>0){const long long before=h.hp;h.hp=std::min(h.hpMax,h.hp+std::max(1LL,(long long)(h.hpMax*pct/100)));amount+=h.hp-before;}
+        for(auto& h:party)if(h.hp>0){const long long before=h.hp;h.hp=std::min(h.hpMax,h.hp+std::max(1LL,(long long)(h.hpMax*pct/100/(h.debuff[4]>0?2:1))));amount+=h.hp-before;}
         sumParty();if(amount>0)events.push_back({Restored,f.crew,0,amount});
     }
     void step(float dt) {
@@ -183,6 +196,12 @@ struct State {
         events.clear();
         if (over() || dt <= 0) return;
         const int beforePulse=(int)(time/12.f);time += dt;
+        poisonClock+=dt;
+        const int poisonTicks=(int)poisonClock;poisonClock-=poisonTicks;
+        for(int i=0;i<(int)party.size();++i){auto& h=party[i];
+            if(h.hp>0&&h.debuff[2]>0&&poisonTicks>0){const int ticks=std::min(poisonTicks,(int)std::ceil(h.debuff[2]));const long long damage=std::min(h.hp,std::max(1LL,h.hpMax*3/100)*ticks);h.hp-=damage;events.push_back({HeroHit,0,i,damage});if(h.hp==0)events.push_back({HeroDown,0,i,0});}
+            for(auto& n:h.debuff)n=std::max(0.f,n-dt);
+        }
         if(strategyActive()&&(int)(time/12.f)>beforePulse){
             if(strategyKind()==BattleStrategy::Attrition)hitCastle(0,std::max(1LL,castleMax*35/10000));
             if(strategyKind()==BattleStrategy::Summoner&&((int)(time/12.f)%3)==0&&bossAlive())summonBug(.9f,std::max(1LL,minionHp/2));
@@ -240,10 +259,18 @@ struct State {
                     e.windup -= dt;
                     if (e.windup <= 0) {
                         e.windup = 0; e.attack = bossEvery;
-                        ++e.attacks;
-                        const long long damage=std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0
-                            *(strategyActive()?BattleStrategy::attackPct(strategyKind(),strategyTurn()):100)/100.0*(100-crewGuard())/100.0*(100-crewChill())/100.0));
-                        if(waveRegion==13){
+                        const auto pattern=bossPattern(e.attacks);++e.attacks;
+                        const long long damage=bossNpc>=3&&pattern.powerPct==0?0:std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)bossPct * rage() * (100.0 - bossGuard) / 10000.0
+                            *(strategyActive()?BattleStrategy::attackPct(strategyKind(),strategyTurn()):100)/100.0*(100-crewGuard())/100.0*(100-crewChill())/100.0*(bossNpc>=3?BOSS_NATIVE_BASIC_PCT*pattern.powerPct/10000.0:1.0)));
+                        if(bossNpc>=3&&pattern.hits>1&&damage>0){
+                            const int group=nextShot;
+                            for(int i=0;i<pattern.hits;++i){Shot contact;contact.id=nextShot++;contact.source=EnemyBurstSource;contact.target=e.id;
+                                contact.damage=EnemyStrike::Budget::prefix(damage,i+1,pattern.hits)-EnemyStrike::Budget::prefix(damage,i,pattern.hits);
+                                contact.flight=waveRegion==13?.65f:.01f;contact.age=-i*.045f;
+                                contact.burst=group;contact.attackSlot=pattern.slot;contact.attackTurn=e.attacks-1;contact.firstContact=i==0;shots.push_back(contact);
+                            }
+                            if(waveRegion==13)events.push_back({HeartFire,e.id,0,damage,group});
+                        }else if(waveRegion==13){
                             Shot bolt;bolt.id=nextShot++;bolt.source=HeartSource;bolt.target=e.id;bolt.damage=damage;bolt.flight=.65f;shots.push_back(bolt);
                             events.push_back({HeartFire,e.id,0,damage});
                         }else hitCastle(e.id,damage);
@@ -277,7 +304,7 @@ struct State {
             if(!party.empty()){
                 if(victim<0){hitCastle(e.id, std::max(1LL, (long long)(enemyHealthBasis(castleMax,true) * (double)minionCastlePct / 100)));continue;}
                 Hero& h=party[victim];
-                const long long hit = std::min(h.hp, std::max(1LL, (long long)(enemyHealthBasis(h.hpMax,false,victim) * (double)minionHeroPct / 100)));
+                const long long hit = std::min(h.hp, std::max(1LL, (long long)(enemyHealthBasis(h.hpMax,false,victim) * (double)minionHeroPct / 100*CombatElement::matchup(CombatElement::affinity(minionNpc[std::max(0,std::min(4,e.look))]),h.armorElement)/100)));
                 if(hit<=0)continue;
                 h.hp-=hit;
                 events.push_back({ HeroHit, e.id, victim, hit });
@@ -312,6 +339,7 @@ struct State {
             if (!target) target = nearestMinion(R::SpawnX);
             if (!target) { f.timer = 0; continue; }
             if(waveRegion>=0&&BattleStrategy::healer(f.crew))restoreCrew(f);
+            if(BattleStrategy::cleanser(f.crew))cleanseParty();
             const bool support=BattleStrategy::healer(f.crew)||BattleStrategy::shielder(f.crew)||BattleStrategy::engineer(f.crew);
             const long long amount=f.damage*(support?STRAT_UTILITY_HIT_PCT:100)/100;
             if(strategyActive()&&BattleStrategy::dotCrew(f.crew)){
@@ -342,10 +370,11 @@ struct State {
         for (auto& shot : shots) {
             shot.age += dt;
             if (shot.age < shot.flight || won) continue;
+            if(shot.source==EnemyBurstSource){hitCastle(shot.target,shot.damage,shot.firstContact,shot.attackSlot,shot.attackTurn,shot.burst);continue;}
             if(shot.source==HeartSource){hitCastle(shot.target,shot.damage);continue;}
             const bool volley=shot.source>=0&&shot.source<(int)fighters.size()&&fighters[shot.source].crew>=0&&fighters[shot.source].crew<64&&BattleStrategy::areaCrew(fighters[shot.source].crew);
             if ((shot.source == CannonSource && cannonArea)||volley) {
-                for (auto& e : enemies) if (onScreen(e)) strike(shot.source, e, volley?shot.damage*STRAT_RAID_AREA_PCT/100:shot.damage);
+                for (auto& e : enemies) if (onScreen(e)) strike(shot.source, e, volley?shot.damage*STRAT_RAID_AREA_PCT/100:shot.damage,shot.element);
                 continue;
             }
             Enemy* target = find(shot.target);
@@ -354,7 +383,7 @@ struct State {
             if (!target) target = nearestMinion(R::SpawnX);
             if (!target) target = boss();
             if (!target) continue;
-            strike(shot.source, *target, shot.damage);
+            strike(shot.source, *target, shot.damage,shot.element);
         }
         shots.erase(std::remove_if(shots.begin(), shots.end(), [](const Shot& s) { return s.age >= s.flight; }), shots.end());
         enemies.erase(std::remove_if(enemies.begin(), enemies.end(), [](const Enemy& e) { return e.hp <= 0; }), enemies.end());
@@ -379,7 +408,7 @@ struct State {
         for (const auto& h : party) { hero += std::max(0LL, h.hp); heroMax += h.hpMax; }
     }
 private:
-    void strike(int source, Enemy& target, long long damage) {
+    void strike(int source, Enemy& target, long long damage,int element=0) {
         if(strategyActive()&&target.boss){
             bool dot=source==PeriodicSource;int expose=0;
             if(source>=0&&source<(int)fighters.size()){
@@ -389,6 +418,8 @@ private:
             if(strategyKind()==BattleStrategy::Carapace)damage=std::min(damage,std::max(1LL,target.maxHp/20));
 
         }
+        const int npc=target.boss?bossNpc:minionNpc[std::max(0,std::min(4,target.look))];
+        damage=damage*CombatElement::percent(npc,element)/100;
         const long long dealt = std::min(target.hp, damage);
         if (dealt <= 0) return;
         target.hp -= dealt;
@@ -403,6 +434,7 @@ private:
         namespace R = BossRaidRules;
         Hero& h = party[index];
         h.running = false;
+        if(h.debuff[3]>0)return;
         if (h.hp <= 0) { h.busy = 0; return; }
         if (h.timer > 0) h.timer -= dt;
         const float formationLimit=index>0&&partySpacing>0?party[0].x-partySpacing*index:partyLimit;
@@ -437,7 +469,8 @@ private:
         if (h.timer > 0) return;
         //동작이 간격보다 길면 그만큼 한 번에 더 세다. 초당 화력은 동작 길이와 상관없다.
         const double longer = std::max(1.0, h.lasts / (double)std::max(.1f, h.every));
-        shoot(heroSource(index), target->id, std::max(1LL, (long long)(h.damage * longer)), h.delay);
+        const int penalty=(h.debuff[0]>0?80:100)*(h.debuff[1]>0?75:100)/100;
+        shoot(heroSource(index), target->id, std::max(1LL, (long long)(h.damage * longer))*penalty/100, h.delay);
         h.busy = h.lasts; h.timer = h.every;
     }
     void addMinion(float x, float speed, long long health,int look=-1) {
@@ -448,15 +481,21 @@ private:
         enemies.push_back(e);
         events.push_back({ Spawn, e.id, 0, 0 });
     }
-    void hitCastle(int source, long long amount) {
+    void hitCastle(int source, long long amount,bool applyStatus=true,int nativeSlot=-1,int attackTurn=-1,int group=0) {
+        const Enemy* attacker=nullptr;for(const auto& e:enemies)if(e.id==source&&e.boss)attacker=&e;
+        if(applyStatus&&(attacker||nativeSlot>=0)&&amount>0&&bossNpc>=3){const int turn=attackTurn>=0?attackTurn:attacker?std::max(0,attacker->attacks-1):0;const auto p=nativeSlot>=0?BossAttack::get(bossNpc,turn,nativeSlot):bossPattern(turn);
+            for(auto& h:party)if(h.hp>0&&p.status>=0&&!(h.immuneMask&(1<<p.status))&&(((turn+1)*37+bossNpc*13)%100)<p.chancePct*(100-h.resistPct)/100)
+                h.debuff[p.status]=std::max(h.debuff[p.status],p.status==3?1.f:p.turns*3.f);
+        }
         const long long hit = std::min(castle, amount);
         if (hit <= 0) return;
         castle -= hit;
-        events.push_back({ CastleHit, source, 0, hit });
+        events.push_back({ CastleHit, source, 0, hit,group });
     }
     void shoot(int source, int target, long long damage, float flight) {
         Shot s;
         s.id = nextShot++; s.source = source; s.target = target; s.damage = damage; s.flight = flight;
+        if(source<=HeroSourceBase&&heroOf(source)<(int)party.size())s.element=party[heroOf(source)].weaponElement;
         shots.push_back(s);
         events.push_back({ Fire, source, target, damage });
     }

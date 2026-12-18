@@ -357,7 +357,7 @@ void drawLobbyStartButton(const Box& b){
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
- ui=sortieButton(u8"보급 기습",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
+ ui=sortieButton(u8"빠른 탐색",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
 }

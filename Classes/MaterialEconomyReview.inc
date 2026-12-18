@@ -41,13 +41,13 @@ static bool MaterialEconomyReview(const char* path){
   CastleReviewTrace(ok&&pendingTurret?"PASS turret material and gold debit once":"FAIL turret materials");
  }
  if(tick==70){
-  clear();const auto now=MC_knlCurrentTimeStamp();robin.gold=0;robin.castleIncomeTs=now-30;robin.castleRepair.materialIncomeTs=now-601;
+  clear();const auto now=MC_knlCurrentTimeStamp();robin.gold=0;robin.castleIncomeTs=now-30;robin.castleRepair.materialIncomeTs=now-MaterialEconomy::ProductionSeconds-1;
   ITEM preview[4];bool ok=CastleMaterialIncomeNow(preview,4)==4;const auto gold=CastleIncomeNow(),got=CastleIncomeTake();
   ok=ok&&got>=gold&&robin.gold==got&&GetItemCount(ITEM_IRON,0,0)==2&&GetItemCount(ITEM_WOOD,0,0)==2&&GetItemCount(ITEM_CLOTH,0,0)==1;
   CastleIncomeTake();ok=ok&&GetItemCount(ITEM_IRON,0,0)==2;
   robin.castleRepair.materialIncomeTs=MC_knlCurrentTimeStamp()-300;const auto stamp=robin.castleRepair.materialIncomeTs;robin.castleIncomeTs=MC_knlCurrentTimeStamp()-30;CastleIncomeTake();
   ok=ok&&robin.castleRepair.materialIncomeTs==stamp&&GetItemCount(ITEM_IRON,0,0)==2;
-  robin.castleRepair.materialIncomeTs=MC_knlCurrentTimeStamp()-86400;ok=ok&&CastleMaterialIncomeNow(preview,4)==4&&preview[0].count==96;
+  robin.castleRepair.materialIncomeTs=MC_knlCurrentTimeStamp()-86400;ok=ok&&CastleMaterialIncomeNow(preview,4)==4&&preview[0].count==16;
   CastleReviewTrace(ok?"PASS production exact rewards partial carry eight-hour cap and no duplication":"FAIL material production");
   while(popUpCnt)ClosePopUp();GotoLobby();
  }

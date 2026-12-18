@@ -43,7 +43,9 @@ bool CastleConstructionCommit(){
  if(!valid||wallet!=0)return false;
  robin.castleProgress=copy;job.committed=1;robin.castle=CastleMenuModel::Current(copy);
  castleBrowse=robin.castle;gMobileCastleVisual=robin.castle;
- CastleProductionRebase(oldIncome,oldEnergy,oldCap);CastleSaveChanges();Funnel::Mark(Funnel::ConstructionComplete);if(job.kind==CastleConstruction::Expansion)Funnel::Mark(Funnel::CastleExpanded);return true;
+ const int kind=job.kind==CastleConstruction::Expansion?AccountUpgrade::CastleExpansion:job.kind==CastleConstruction::Turret?AccountUpgrade::CastleTurret:AccountUpgrade::CastleRoom;
+ AccountUpgradeAward(kind,1,job.kind==CastleConstruction::Expansion?robin.castle:job.level+1,u8"성 업그레이드 완료",job.kind==CastleConstruction::Expansion?u8"새로운 성 증축 완료":u8"시설의 능력이 강화되었습니다");
+ CastleProductionRebase(oldIncome,oldEnergy,oldCap);CastleSaveChanges();NetCheckpoint();Funnel::Mark(Funnel::ConstructionComplete);if(job.kind==CastleConstruction::Expansion)Funnel::Mark(Funnel::CastleExpanded);return true;
 }
 void CastleConstructionAcknowledge(){
  if(!CastleConstructionBusy()||!robin.castleConstruction.committed)return;

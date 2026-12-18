@@ -196,7 +196,7 @@ const char* ProgressionNoticeForReview(){return ProgressionUi::notice.c_str();}
 void ProgressionOpen(int view){
  if(view==6)Funnel::Mark(Funnel::GridDetail);else if((view>=0&&view<6)||view==9)Funnel::Mark(Funnel::ProductDetail);
  if(ProgressionUi::view<0&&view>=0){ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
- ProgressionUi::view=std::max(-1,std::min(11,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
+ ProgressionUi::view=std::max(-1,std::min(12,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
  if(view==6)ProgressionUi::gridPreviewLevel=std::min(4,ProgressionGridLevel()+1);
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
@@ -204,13 +204,16 @@ void ProgressionOpen(int view){
 }
 bool ProgressionBack(){
  if(ProgressionUi::view<0)return false;
+ if(ProgressionUi::view==12){ProgressionOpen(-1);return false;}
  ProgressionOpen(-1);
  scY[MENU_SHOP]=ProgressionUi::catalogReturnY;scT[MENU_SHOP]=ProgressionUi::catalogReturnLimit;
  return true;
 }
+#include "MonsterJournalMenu.inc"
 void ProgressionDraw(){
  using namespace ProgressionUi;refresh(); // ShopDraw already registered the page's back button.
  const int x=24,w=DX-48,top=DY-136,bottom=MergeRouletteBottomNavHeight()+24;
+ if(view==12){MonsterJournalMenu::draw(x,top,w,bottom);return;}
  DrawUiPopupFrame(x,top,w,std::max(400,top-bottom));button(u8"목록",x+12,top-12,88,0);
  char line[180];
  if(view<3){

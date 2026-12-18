@@ -58,7 +58,7 @@ bool QAF2PExtrasFrame(){
    if(JourneyUi::page!=n){QAF2PJourneyCommand(5);return true;}
    previousGold=robin.coin;QAF2PJourneyCommand(20+n);QAF2PTrace("OBS actual journey reward milestone="+std::to_string(n)+" gems="+std::to_string(robin.coin-previousGold));return true;
   }
-  if(mode<0)for(int m=0;m<3;++m)if(!attempted[m]&&GrowthJourney::unlocked(robin.growthJourney,m)&&robin.growthJourney.rewardDay[m]<Progression::day(MC_knlCurrentTimeStamp())){mode=m;attempts=0;break;}
+  if(mode<0)for(int m=0;m<3;++m)if(JourneyUi::visibleMode(m)&&!attempted[m]&&GrowthJourney::unlocked(robin.growthJourney,m)&&robin.growthJourney.rewardDay[m]<Progression::day(MC_knlCurrentTimeStamp())){mode=m;attempts=0;break;}
   if(mode>=0){
    const int wanted=GrowthJourney::tier(robin.growthJourney,mode);
    if(JourneyUi::chosenTier[mode]!=wanted){QAF2PJourneyCommand(70+mode);return true;}

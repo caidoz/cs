@@ -71,8 +71,12 @@ int BC_mathCos1024(int degree)
 	}
 }
 
+// Scoped native projectile replay never consumes the gameplay random stream.
+bool nativeProjectileRandomActive=false;
+unsigned nativeProjectileRandomState=1;
 int Random(int limit)
 {
+ if(nativeProjectileRandomActive){auto& state=nativeProjectileRandomState;state^=state<<13;state^=state>>17;state^=state<<5;return state%Max(1,limit);}
 	int number;
 
 	if (limit <= 0)

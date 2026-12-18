@@ -1,0 +1,52 @@
+species	element	basis	native_enum	name	major_regions
+3	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SNAIL	가시껍질달팽이	0
+4	6	earth silhouette	ENEMY_TREE	늪의 주인	0
+5	0	EnemyData.cpp enemyAttr base affinity	ENEMY_ONEEYE	아이볼	not in active regional roster
+6	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SKELETON	칠흑의 기사	3,4,9,10,12,13
+7	0	EnemyData.cpp enemyAttr base affinity	ENEMY_LIZARD	사하긴병사	2
+8	0	EnemyData.cpp enemyAttr base affinity	ENEMY_JELLYFISH	맹독해파리	2,6
+9	0	EnemyData.cpp enemyAttr base affinity	ENEMY_KNIGHT	타락한 기사	4,12,13
+10	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SLIME	슬라임	3,6
+11	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SLING	평원의 도적	1,4,5,9
+12	0	EnemyData.cpp enemyAttr base affinity	ENEMY_BOAR	거친발멧돼지	1,4,5,9,11
+13	1	EnemyData.cpp enemyAttr base affinity	ENEMY_FLAME	분노의 정령	5
+14	1	EnemyData.cpp enemyAttr base affinity	ENEMY_PHOENIX	마성의 불새	5,11
+15	2	EnemyData.cpp enemyAttr base affinity	ENEMY_FACE	결빙의 석상	6
+16	2	EnemyData.cpp enemyAttr base affinity	ENEMY_SNOWMAN	스노우맨	6
+17	2	EnemyData.cpp enemyAttr base affinity	ENEMY_ICESUN	아이스마스크	6
+18	3	EnemyData.cpp enemyAttr base affinity	ENEMY_LIGHTNING	스파크	7,8
+19	3	EnemyData.cpp enemyAttr base affinity	ENEMY_THUNDER	다크미스트	7,10
+20	3	EnemyData.cpp enemyAttr base affinity	ENEMY_CRYSTAL	스파크플랜트	7,8,14
+21	4	EnemyData.cpp enemyAttr base affinity	ENEMY_FAIRY	라이트스피릿	8,14
+22	4	EnemyData.cpp enemyAttr base affinity	ENEMY_CIRCLE	딜루전소울	8,10,14
+23	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SPIDER	스트라이더	1,3,9,11
+24	6	earth silhouette	ENEMY_GOLEM	주인잃은 골렘	1,3,9
+25	5	EnemyData.cpp enemyAttr base affinity	ENEMY_DARKGIANT	그레이트아머	4,9
+26	5	EnemyData.cpp enemyAttr base affinity	ENEMY_DARKDRAGON	우로보로스	1
+27	0	EnemyData.cpp enemyAttr base affinity	ENEMY_DRAGON1	탐욕의 살육자	5,11
+28	0	EnemyData.cpp enemyAttr base affinity	ENEMY_DRAGON2	드래곤좀비	11,12
+29	0	EnemyData.cpp enemyAttr base affinity	ENEMY_GHOST	떠도는 영혼	2,6,10,12
+30	0	EnemyData.cpp enemyAttr base affinity	ENEMY_PUMPKIN	무혼의 기사	10,12
+31	0	EnemyData.cpp enemyAttr base affinity	ENEMY_CASTLE1	어둠의 마도사	10,12,13
+32	0	EnemyData.cpp enemyAttr base affinity	ENEMY_CASTLE2	공허한 갑주	4,9,13
+33	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SPACE1	안드로볼	2,7,8,14
+34	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SPACE2	메탈가우스	7,14
+35	3	EnemyData.cpp enemyAttr base affinity	ENEMY_FROG	토드뮤턴트	0,2
+36	1	EnemyData.cpp enemyAttr base affinity	ENEMY_LARVA	아르곤	1,3
+37	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SALAMANDER	카툼	1,5,11
+38	6	earth silhouette	ENEMY_GIANT	고대의 수호자	4,8
+39	1	EnemyData.cpp enemyAttr base affinity	ENEMY_IFRIT	이프리트	5
+40	2	EnemyData.cpp enemyAttr base affinity	ENEMY_MAMMOTH	프로스트	6
+41	3	EnemyData.cpp enemyAttr base affinity	ENEMY_MACHINE	라이오너	3,7
+42	4	EnemyData.cpp enemyAttr base affinity	ENEMY_ANGEL	호루스	8,14
+43	0	EnemyData.cpp enemyAttr base affinity	ENEMY_KIMERA	마도합성수	3,7,10
+44	0	EnemyData.cpp enemyAttr base affinity	ENEMY_SHIP	고대의 방주	not in active regional roster
+45	5	EnemyData.cpp enemyAttr base affinity	ENEMY_FOGRA	아리만	2
+46	0	EnemyData.cpp enemyAttr base affinity	ENEMY_BAHAMUT	티어맷	2,11,14
+47	5	EnemyData.cpp enemyAttr base affinity	ENEMY_DEATH	죽음의 신	12
+48	0	EnemyData.cpp enemyAttr base affinity	ENEMY_CASTLE_BOSS1	데브리온	13
+49	4	EnemyData.cpp enemyAttr base affinity	ENEMY_CASTLE_BOSS2	엘케인맨티스	13
+50	5	EnemyData.cpp enemyAttr base affinity	ENEMY_CASTLE_BOSS3	테트라쉐도우	not in active regional roster
+51	5	EnemyData.cpp enemyAttr base affinity	ENEMY_CASTLE_BOSS4	다크나이트	13
+52	4	EnemyData.cpp enemyAttr base affinity	ENEMY_LABETH	라베스	not in active regional roster
+53	5	EnemyData.cpp enemyAttr base affinity	ENEMY_ELKEIN	엘케인	not in active regional roster

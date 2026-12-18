@@ -62,6 +62,14 @@ void DrawBattleStatusHud(const BattleStatusView::List& statuses,float x,float he
    }
    DrawUiOutlinedIcon(art,(int)(t.x-t.size/2),(int)(t.y+t.size/2),(int)t.size);
   }
+  if(e.unit==Turns){
+   const int right=(int)(t.x+t.size/2+scale),top=(int)(t.y-t.size/2+10*scale);
+   const float zoom=10*scale/80.f;
+   const int width=(int)(GetNumDx2(e.value,0,0,false,zoom,false)+2*scale);
+   MemRect(right-width,top,width,(int)(10*scale),0x14212B);
+   if(!sprite[NUM2_IMG])LoadImg(NUM2_IMG);
+   DrawNum2(e.value,right,top,RIGHT,0,0,false,zoom,false);
+  }
  }
  grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);SetFontColor(oldFont);
 }

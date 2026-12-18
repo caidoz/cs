@@ -11956,6 +11956,8 @@ void RegenMove(OBJECT* pObj)
 {
 	int i, j;
 	int obj = GetObjFromPtr(pObj);
+    const bool monsterAppearance=pObj->type>=ENEMY_SNAIL&&pObj->type<NPC_CREW;
+    if(monsterAppearance){pObj->x=pObj->nx;pObj->y=pObj->ny;pObj->zoom=pObj->defaultZoom;}
 	const int regenMotionFrame =
 		(obj == SOLDIER) ? Max(2, FPS * 9 / 20 + 8) : FPS / 2;
 
@@ -12016,7 +12018,7 @@ void RegenMove(OBJECT* pObj)
 		//여기서 부활전에 슬롯머신에서 점프하면서 커지면서 좌우로 왔다갔다하는 식의 것을 그대로 zoom, y, dirX를 조절한다.
 		//참고로 여기 ny는 시작포인트.
 		if (pObj->frame < regenMotionFrame) {
-			if (obj < PLAYERALL) {
+			if (obj < PLAYERALL && !monsterAppearance) {
 				// 0) 최초 프레임에서 기본값 저장
 				static int   baseDir = 1;
 
@@ -12083,7 +12085,7 @@ void RegenMove(OBJECT* pObj)
 			pObj->zoom = pObj->defaultZoom;
 			pObj->x = pObj->nx;
 			pObj->y = pObj->ny;
-			pObj->dirX = pObj->dirF = RIGHT;
+			pObj->dirX = pObj->dirF = monsterAppearance&&obj>=ENEMY?LEFT:RIGHT;
 			// SOLDIER 칸에는 히어로뿐 아니라 SUMMON 몬스터도 들어온다.
 			// 몬스터 CMF 번호가 TOTALCHAR보다 작다는 이유로 PLAYERMOVE에
 			// 들어가면 소환 직후 제자리에 멈춘다. 타입을 먼저 보고 전용 AI로 보낸다.

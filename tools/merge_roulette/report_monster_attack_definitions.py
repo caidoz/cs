@@ -22,7 +22,7 @@ def patterns(r):
 report=[]
 for r in rows:
  n=int(r['id']);p=profiles[mapping[n-3][0]];declared=patterns(r);notes=[]
- if n%51==45:notes.append('Current controller adds satellite barrage as a third turn: laser / body fan / satellite barrage. Coefficients 300/125/100 percent; fan 12 shots, satellites 36 shots. Prior profile/cycle measurements below predate this change. Laser physical contact and 3x budget verified; barrage emitted 36 and contacted all three hero targets, but short-screen camera framing retest remains pending.')
+ if n%51==45:notes.append('Current controller cycles laser / body fan / satellite barrage. Independent pattern coefficients are 1000/125/300 percent of the reduced native boss basic budget. See content/boss-attack-patterns.tsv and docs/보스_공격별_최종정의_20261216.md for current strength/status definitions. The profile/cycle measurements below are historical and predate the third controller turn.')
  if n==23:notes.append('SPIDERDRAW native effect callback is not executed by the generic arena CMF renderer; animation is not proof of a working beam/AOE.')
  if n==46:notes.append('Runtime override: BAHAMUT_FIRE / BAHAMUT_BULLET / BAHAMUT_ATTACK, 3; source table alone lists 1.')
  if n==44:notes.append('Unused event controller; actual Core audit found no playable generic attack. Native profile count 1 is an idle fallback, NOT a playable attack.')
@@ -35,7 +35,7 @@ for r in rows:
 result=dict(scope='Read-only snapshot of the current working tree. Source table definitions are distinct from native CMF profile counts and observed actual Core cycles. Includes 51 base species and 357 palette IDs; not a claim that all effects/controllers work.',
  source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),native_evidence=str(native_file.relative_to(ROOT)),
  base_species=51,palette_ids=len(report),source_count_distribution=dict(Counter(len(patterns(r)) for r in base)),
- damage_semantics='MonsterParts power_pct is a normalized per-part budget weight, not an independent pattern damage multiplier. Boss counter uses one common budget per turn. ap*_4 is native-table hit metadata, distinct from one budget settlement and per-part action hits.',rows=report)
+ damage_semantics='MonsterParts power_pct remains a normalized per-part budget weight. BossAttackRules now applies independent native-pattern power/status from content/boss-attack-patterns.tsv over BOSS_NATIVE_BASIC_PCT. ap*_4 is native-table hit metadata, distinct from one budget settlement and per-part action hits.',rows=report)
 (OUT/'definitions.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 with (OUT/'all-357.csv').open('w',encoding='utf-8-sig',newline='') as f:
  writer=csv.DictWriter(f,fieldnames=list(rows[0])+['registered_patterns','native_profile_count','actual_core_cycle','part_action_values']);writer.writeheader()
@@ -60,8 +60,8 @@ for x in report[:51]:
  for note in x['notes']:lines.append('- 확인/제한: '+note)
  lines.append('')
 lines+=['## 별도 컨트롤러와 현재 미완료 항목','',
- '- 포그라: 원본 본체 2패턴(레이저/방사탄)과 별도 위성 발사 컨트롤러가 있다. 현재 본체 2개만 턴 순환에 들어가고, 위성은 각 본체 공격 뒤 보조 3발씩 발사한다. 독립적인 위성 난사 턴은 아직 없다.',
- '- 포그라 레이저: 현재 본체/위성 소스 적중 마스크의 공통 피해 예산을 한 번 정산한다. 화면 맨 아래까지 이어지는 빔, 일치하는 충돌 영역, 높은 레이저 전용 피해를 구현 완료한 상태가 아니다.',
+ '- 포그라: 상공 레이저 / 본체 방사탄 / 독립 위성 난사를 세 턴으로 순환한다. 기존 프로파일·순환 캡처 수치는 과거 증거이며 현재 세 턴 정의와 구별한다.',
+ '- 포그라 레이저: native 빔 접촉 마스크가 있는 경우에만 공통 피해 예산을 한 번 정산한다. 최신 강도와 상태이상은 `boss-attack-patterns.tsv`와 `BossAttackRules.h`, 최신 검증은 `docs/combat-attributes-boss-patterns-20261216.md`를 따른다.',
  '- 위성 몸통을 무조건 공격 판정으로 쓰면 안 된다. 현재 포그라 아레나 경로는 위성 그림 자체를 overlap 대상으로 쓰지 않고 발사탄만 검사한다. 다른 복합 보스의 원본 보조 오브젝트 컨트롤러 전체에 대한 무공격 상태 검증은 별도로 필요하다.',
  '- 스파이더: 표에는 하단 레이저 1개가 등록되어 있다. 다른 자세/원본 SPIDERDRAW 효과가 있다는 사실과 현재 표에서 선택되는 공격 수를 구분해야 한다. 원본 레이저 효과/광역 피해 복구는 별도 미완료 항목이다.',
  '- 바하무트: 일반 표 1개와 달리 런타임 전용 코드가 FIRE/BULLET/ATTACK 3개를 순환한다.',

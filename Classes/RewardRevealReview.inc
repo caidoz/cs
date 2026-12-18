@@ -2,7 +2,7 @@
 bool rewardRevealReview(){
  const char* demoCount=std::getenv("CS_REWARD_REVEAL_DEMO");
  if(!review||(!std::getenv("CS_REWARD_REVEAL_REVIEW")&&!demoCount))return false;
- static int sample=0,phase=0;static bool capturedFirstFlight=false,capturedRibbon=false,capturedDeal=false,skipped=false,capturedDrop=false,capturedOpen=false;
+ static int sample=0,phase=0;static bool capturedFirstFlight=false,capturedRibbon=false,capturedDeal=false,skipped=false,capturedDrop=false,capturedOpen=false,capturedRare=false;
  if(sample>=4)return true;
  if(reviewCapturePending)return true;
  const int counts[4]={1,3,12,30};const int n=demoCount?std::max(1,std::min(30,std::atoi(demoCount))):counts[sample];
@@ -39,7 +39,7 @@ bool rewardRevealReview(){
   RewardReveal::Layout l(DX,DY,n),one(DX,DY,1);
   reviewTrace(l.zoom==one.zoom&&l.w==one.w&&l.h==one.h?"PASS fixed card size independent of count":"FAIL count-dependent scale");
   if(n==30)reviewTrace((DY>1000?l.maximum==0:l.maximum>0)?"PASS height-dependent scrolling":"FAIL responsive scrolling");
-  capturedFirstFlight=capturedRibbon=capturedDeal=skipped=capturedDrop=capturedOpen=false;phase=1;return true;
+  capturedFirstFlight=capturedRibbon=capturedDeal=skipped=capturedDrop=capturedOpen=capturedRare=false;phase=1;return true;
  }
  if(demoCount){
   // Interactive preview: leave reveal/skip/scroll/confirm to the user.
@@ -49,10 +49,16 @@ bool rewardRevealReview(){
   return true;
  }
  if(phase==1){
-  if(!RewardPopup::chestOpened&&RewardPopup::ticks()>=RewardPopup::DropFrames+14){const int y=(int)(GachaChestBaseY()+112*DX/640.f);RewardPopup::touch(DX/2,y,0,97);RewardPopup::touch(DX/2,y,2,97);return true;}
+  if(n==12&&!capturedRare&&RewardPopup::chestOpened&&RewardPopup::ticks()>=RewardPopup::cardFlipEnd(5)+8){
+   capturedRare=true;capture("rare-reveal");
+   reviewTrace(RewardPopup::valuable(RewardPopup::entries[5])&&RewardPopup::revealed[5]?"PASS one chest tap automatically reaches rare face reveal":"FAIL rare automatic reveal");return true;
+  }
+  if(!RewardPopup::chestOpened&&RewardPopup::ticks()>=RewardPopup::ChestReadyFrame){const int y=(int)(GachaChestBaseY()+112*DX/640.f);RewardPopup::touch(DX/2,y,0,97);RewardPopup::touch(DX/2,y,2,97);return true;}
   if(n==3&&!capturedFirstFlight&&RewardPopup::ticks()>=RewardPopup::CardStart+3){
    capturedFirstFlight=true;capture("first-flight");
-   reviewTrace(!RewardPopup::cards.empty()&&RewardPopup::cards[0].image?"PASS complete crew card front exists during its first flight":"FAIL delayed crew card front");return true;
+   reviewTrace(!RewardPopup::cards.empty()&&RewardPopup::cards[0].image&&sprite[CARDBACK_IMG]&&RewardPopup::cards[0].image->getTexture()==sprite[CARDBACK_IMG]->getTexture()?"PASS native card back is visible before the face turn":"FAIL premature front face");
+   bool sequential=true;for(size_t k=1;k<RewardPopup::starts.size();++k)sequential=sequential&&RewardPopup::starts[k]-RewardPopup::starts[k-1]>=RewardPopup::BackFrames+RewardPopup::FlipFrames;
+   reviewTrace(sequential?"PASS cards turn one at a time":"FAIL overlapping face turns");return true;
   }
   if(n==1&&!capturedDrop&&RewardPopup::ticks()>=12){capturedDrop=true;capture("chest-drop");return true;}
   if(n==1&&!capturedOpen&&RewardPopup::ticks()>=RewardPopup::OpenFrame+4){

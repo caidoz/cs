@@ -2393,7 +2393,7 @@ void UpdateStageRealtime(void)
 	else if (foe < 0 && hero->attack == false) {
 		//칠 상대가 없으면 PvpHeroStep 이 첫 줄에서 돌아가 자세가 굳는다.
 		//그동안은 여기서 숨을 쉬게 한다.
-		const int loop = GetHeroLoopMotion(hero->cmf, HEROLOOP_NEUTRAL, hero->frame);
+		const int loop = GetHeroNeutralMotion(hero->cmf,hero->frame);
 
 		hero->motion = (loop < 0) ? PO_C0_N0 + frame / MOTIONDIV % 4 : loop;
 	}

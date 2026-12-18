@@ -20,9 +20,10 @@ int main(){
   Stats st;for(int c=0;c<64;++c){st.crew[c].power=100;st.crew[c].trait=(Trait)MergeTrees::Trait(c);}
   r.board={card(33,3),card(26,2),card(25,1)};assert(r.attack(st));
   const auto untouched=r.encode();assert(MergeStatusView::enemy(r,st,-1).empty());
+  assert(r.encode()==untouched&&r.step());
   auto visible=MergeStatusView::enemy(r,st,0);assert(has(visible,Exposed)&&!has(visible,Burning)&&!has(visible,Chilled));
-  visible=MergeStatusView::enemy(r,st,1);assert(has(visible,Burning));
-  visible=MergeStatusView::enemy(r,st,2);assert(has(visible,Chilled));assert(r.encode()==untouched);
+  assert(r.step());visible=MergeStatusView::enemy(r,st,1);assert(has(visible,Burning));
+  assert(r.step());const auto beforeView=r.encode();visible=MergeStatusView::enemy(r,st,2);assert(has(visible,Delayed));assert(r.encode()==beforeView);
   r.attacking=false;r.shots.clear();r.dot=10;r.dotTurns=2;
   visible=MergeStatusView::enemy(r,st,-1);assert(visible.size()==1&&has(visible,OngoingDamage));
   r.enemyHp=0;assert(MergeStatusView::enemy(r,st,9).empty());

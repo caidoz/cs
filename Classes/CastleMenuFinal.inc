@@ -25,7 +25,7 @@ static int HeaderTop(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int BodyTop(){return HeaderTop()-54;}
 static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int PreviewHeight(){return AdaptiveUi::splitControls()?128:320;}
-static int InteriorGalleryOffset(){return PreviewHeight()+12+60+34+154;}
+static int InteriorGalleryOffset(){return PreviewHeight()+12+34+154;}
 static int InteriorGalleryHeight(){return CastleRoomGrowth::Count(castleBrowse)*154;}
 static int ContentHeight(){return castleBrowse>robin.castle?PreviewHeight()+16:InteriorGalleryOffset()+InteriorGalleryHeight()+16;}
 static int ScrollMax(){return Max(0,ContentHeight()-(BodyTop()-BodyBottom()));}
@@ -96,7 +96,7 @@ bool CastleMenuTouch(int phase,int id,float x,float y){
 }
 void CastleMenuTurretReviewPosition(int c,bool focus){
  castleBrowse=Min(18,Max(0,c));castleModal=0;
- scY[MENU_CASTLE]=focus?Min(CastleFinal::ScrollMax(),CastleFinal::PreviewHeight()+72):0;
+ scY[MENU_CASTLE]=focus?Min(CastleFinal::ScrollMax(),CastleFinal::PreviewHeight()+12):0;
 }
 bool CastleMenuRatioScrollReview(){
  const int saved=scY[MENU_CASTLE],dir=scDir,key=isTouchKey;const bool locked=gTouchRectLocked;
@@ -114,7 +114,7 @@ bool CastleMenuRatioScrollReview(){
 }
 
 bool CastleMenuBlockPending(int room){
- return castleModal==2&&castleUpgradeIsRoom==(room>=0)&&castleUpgradePart==(room<0?3:room);
+ return (castleModal==2||castleModal==4)&&castleUpgradeIsRoom==(room>=0)&&castleUpgradePart==(room<0?3:room);
 }
 bool CastleMenuActualRoomReviewChecks(){
  const auto saved=robin.castleProgress;const auto gold=robin.gold;const int castle=robin.castle,browse=castleBrowse;

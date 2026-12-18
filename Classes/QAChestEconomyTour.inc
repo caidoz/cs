@@ -33,7 +33,7 @@ static bool chestEconomyTour(){
    trace("PASS paid equipment quantities match complete reward cards");
   }
   char out[220];snprintf(out,sizeof(out),"OBS paid bronze round=%d price=%lld reward_gold=%lld gear=%d cards=%d gold_after_grant=%lld",round+1,price,rewardGold,gear,(int)RewardPopup::entries.size(),robin.gold);trace(out);capture("qa-paid-bronze-granted");afterReveal=robin.gold;phase=5;return false;}
- if(phase==5){if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
+ if(phase==5){if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
   if(!check(robin.gold==afterReveal,"PASS chest reveal never grants again","FAIL chest reveal duplicates gold"))return true;
   if(!tap(TOUCH_FUNC_COLLECTIONS)){if(popUpCnt&&tap(TOUCH_FUNC_POPUP_CLOSE)&&++attempts<10)return false;trace("FAIL inventory navigation absent");return true;}attempts=0;trace("PASS actual inventory navigation");phase=6;return false;}
  if(phase==6){saleGold=quote();if(!check(tap(TOUCH_FUNC_EQUIPTAB_SELL),"PASS purchased gear sale preview opens","FAIL purchased gear sale input"))return true;quoteCaptured=false;phase=7;return false;}

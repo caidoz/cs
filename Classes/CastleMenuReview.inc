@@ -1,4 +1,4 @@
-﻿#ifdef GAMEDEBUG
+#ifdef GAMEDEBUG
 // Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
 #include "Data/InventoryCannonSprites.h"
 #include "GoldAmountFormat.h"
@@ -18,6 +18,7 @@ static void CastleReviewClick(int command) {
     CastleReviewTrace("FAIL touch area missing");
 }
 #include "MenuRenewalReview.inc"
+#include "MonsterJournalReview.inc"
 #include "LobbyMenusPerfReview.inc"
 #include "CastleFourFacilityReview.inc"
 #include "CastleTurretProgressionReview.inc"
@@ -33,6 +34,7 @@ static void CastleReviewClick(int command) {
 #include "RailDayReview.inc"
 bool RailStoryNativeReview(const char* path);
 bool CastleCompletionNativeReview(const char* path);
+bool CrewChestUnlockNativeReview(const char* path);
 bool GrowthJourneyNativeReview(const char* path);
 bool LobbyTimedCompletionNativeReview(const char* path);
 bool CastleFacilityCompletionNativeReview(const char* path);
@@ -56,6 +58,9 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(AccountUpgradeNativeReview(path))return;
+    if(CrewChestUnlockNativeReview(path))return;
+    if(MonsterJournalNativeReview(path))return;
     if(AllMenuLayoutReview(path))return;
     if(AdaptiveLayoutReview(path))return;
     if(InputStressReview(path))return;
@@ -340,10 +345,19 @@ static void CastleMenuReviewStep()
     }
     if(getenv("CS_CREW_DETAIL_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
-        if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);ITEM item={};item.type=ITEM_CREW;item.detail=0;item.lv=1;item.count=1;item.id=710000;robin.inven[100]=item;}
+        if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);ITEM item={};item.type=ITEM_CREW;item.detail=getenv("CS_CREW_DETAIL_CASE")?Max(0,Min(gTotalCrew-1,atoi(getenv("CS_CREW_DETAIL_CASE")))):0;item.lv=1;item.count=1;item.id=710000;robin.inven[100]=item;}
         if(tick==2&&getenv("CS_CREW_ROOM_REVIEW")){for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<gTotalCrew;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}}
         if(tick==20){touchFunc(TOUCH_FUNC_POPUP_CREWLIST);PlayKey(PLAYER);systemKey=0;}
         if(tick==35){menuItem=100;menuDepth=getenv("CS_CREW_ROOM_REVIEW")?0:1;}
+        if(getenv("CS_CREW_PRESET_REVIEW")){
+         if(tick==36){robin.progression[7]=64;robin.heroFragments[1]=robin.heroFragments[2]=100;}
+         const auto click=[](int command){for(int n=touchIndex-1;n>=0;--n)if(touchRect[n][4]==command){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(core){cocos2d::Touch touch;touch.setTouchInfo(993,touchRect[n][0]+touchRect[n][2]/2,DY-touchRect[n][1]+touchRect[n][3]/2);core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);}return;}CastleReviewTrace("FAIL preset touch area missing");};
+         if(tick==44||tick==54||tick==64)click(TOUCH_FUNC_CREW_PRESET+(tick-44)/10);
+         if(tick==48||tick==58||tick==68)click(TOUCH_FUNC_ITEMDETAIL+100+(tick-48)/10);
+         if(tick==69){const int packed=robin.progression[31];CastleReviewTrace((packed&127)==1&&((packed>>7)&127)==2&&((packed>>14)&127)==3?"PASS three presets via actual Core pointer":"FAIL preset selection");}
+         if(tick==110){robin.castle=9;}
+         if(tick==140){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"DONE crew preset upgraded room":"FAIL preset capture");},std::string(path)+"crew-preset-upgraded.png");}
+        }
         if(tick==70){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?(getenv("CS_CREW_ROOM_REVIEW")?"PASS first crew room capture":"DONE crew detail capture"):"FAIL capture");},std::string(path)+"crew-detail.png");}
         if(tick==670&&getenv("CS_CREW_ROOM_REVIEW")){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"DONE crew room capture":"FAIL capture");},std::string(path)+"crew-room-later.png");}
         return;

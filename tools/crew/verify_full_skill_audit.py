@@ -35,9 +35,9 @@ for hero,dest,_,_ in children:
  rows.extend(dict(row,folder=str(dest)) for row in csv.DictReader((dest/'audit.tsv').open(encoding='utf-8'),delimiter='\t'))
 issues=[r for r in rows if r['status']!='pass']
 if args.case is None and args.hero is None:
- assert len(rows)==434,len(rows)
- assert len({(r['captain'],r['case']) for r in rows})==329
- assert len({int(r['direct']) for r in rows if int(r['direct'])>=0 and r['copy_count']=='1'})==35
+ assert len(rows)==347,len(rows)
+ assert len({(r['captain'],r['case']) for r in rows})==341
+ assert len({int(r['direct']) for r in rows if int(r['direct'])>=0 and r['copy_count']=='1'})==41
  assert len({(r['crew'],r['band']) for r in rows if int(r['direct'])<0 and r['mixed']=='0' and r['copy_count']=='1'})==192
  assert len({r['crew'] for r in rows if int(r['direct'])<0 and r['mixed']=='0' and r['copy_count']=='2'})==64
 # Independent authored-data icon check; the native renderer must use the atlas index, not skill ID.

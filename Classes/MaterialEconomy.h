@@ -4,7 +4,7 @@
 // Existing material families only; runtime adapters map these to ITEM_* IDs.
 namespace MaterialEconomy {
 enum Family {Iron,Leather,Cloth,Wood};
-enum {ProductionSeconds=600,ProductionTicks=48};
+enum {ProductionSeconds=MATERIAL_PRODUCTION_SECONDS,ProductionTicks=MATERIAL_PRODUCTION_TICKS};
 static_assert(CASTLE_STARTER_MATERIAL_PCT>0&&CASTLE_STARTER_MATERIAL_PCT<=100,"Starter material percentage must be within 1..100");
 struct Stack {int family=Iron,detail=0,count=0;};
 struct Quote {long long gold=0;Stack materials[2];};

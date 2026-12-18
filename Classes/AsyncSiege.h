@@ -2,12 +2,20 @@
 #include <string>
 #include <vector>
 namespace AsyncSiege {
-struct Opponent {long long id=0,updated=0;int version=0,castle=0,grid=16;std::string name;};
+struct Opponent {long long id=0,updated=0;int version=0,castle=0,grid=20;std::string name;};
 extern bool busy,registered;
 extern bool blockedList;
 extern bool practiceAvailable;
 bool preparing();
+bool walletInFlight();
+bool beginEncounterRequest(bool forced=false);
+void completeEncounter();
+bool settlementPending();
+int damageCardCount();
+bool chooseDamage(int index);
+extern long long entryFee,quotedLoot;
 extern int result;
+extern int opponentCastle;
 extern std::string notice,battle,snapshot,opponentName,opponentPicture,pendingBattle;
 extern long long pendingOpponent;
 extern std::vector<Opponent> opponents;
@@ -25,4 +33,6 @@ bool AsyncSiegeTouch(int phase,int id,float x,float y);
 bool AsyncSiegeBack();
 bool AsyncSiegeIsOpen();
 bool AsyncSiegeReviewPractice();
+void AsyncSiegeEncounterOpen();
+bool MergeRouletteContinueNormalSortie();
 bool MergeRoulettePracticeActive();

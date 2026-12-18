@@ -91,15 +91,15 @@ inline int switchHeight(){return (int)std::ceil(std::max(48.f,minimumTouch()));}
 inline bool switchContains(float x,float y){const auto& l=state().layout;return x>=l.worldX+16&&x<=l.worldX+176&&y<=l.height-16&&y>=l.height-16-switchHeight();}
 inline float lobbyUiScale(){return enabled()?std::min(2.f,std::max(1.35f,minimumTouch()/64.f)):1.f;}
 inline float headerUiScale(){return state().layout.headerScale>0?state().layout.headerScale:enabled()?std::min((state().layout.width-24)/640.f,std::max(1.45f,minimumTouch()/56.f)):1.f;}
-inline float headerInfoOffset(){return enabled()?state().layout.width*.5f-260*headerUiScale():0.f;}
-inline bool headerToolsStacked(){const float k=headerUiScale(),w=state().layout.width;return enabled()&&w*.5f+248*k+16>w-28-112*k;}
+inline float headerInfoOffset(){return enabled()?std::min(state().layout.width*.5f-260*headerUiScale(),state().layout.width-24-636*headerUiScale()):0.f;}
+inline bool headerToolsStacked(){return false;}
 inline float headerToolX(int slot){const float k=headerUiScale();const float right=state().layout.width-12-56*k;const float left=right-((slot==1&&!headerToolsStacked())?56*k+16:0);return (left-headerInfoOffset())/k;}
 inline float headerToolDrop(int slot){return slot==1&&headerToolsStacked()?56+16/headerUiScale():0.f;}
 inline int lobbyButtonHeight(int base){return (int)std::ceil(std::max(base*lobbyUiScale(),enabled()?minimumTouch():0.f));}
 inline int lobbyNavTop(){return lobbyButtonHeight(74)+12;}
 inline int lobbyActionTop(){return lobbyNavTop()+24+lobbyButtonHeight(64);}
 inline int lobbyRegionTop(){return (int)(state().layout.height-(66*headerUiScale()+18));}
-inline int lobbyRailTop(){const float k=headerUiScale();const float tools=66*k+(headerToolsStacked()?56*k+16:0);return (int)(state().layout.height-std::max(100*k+32,tools+32));}
+inline int lobbyRailTop(){const float k=headerUiScale();const float tools=130*k;return (int)(state().layout.height-std::max(100*k+32,tools+32));}
 inline int lobbyEventSlots(){const float k=lobbyUiScale();const float available=lobbyRailTop()-3*(lobbyButtonHeight(110)+16)-24*k-32;return std::max(1,std::min(3,(int)(available/(108*k))));}
 inline int lobbyRailBottom(){return lobbyRailTop()-(int)((24+108*lobbyEventSlots())*lobbyUiScale());}
 inline int lobbyShortcutTop(int row){return lobbyRailBottom()-16-row*(lobbyButtonHeight(96)+16);}

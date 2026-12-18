@@ -69,10 +69,11 @@ void drawLobbyButton(){
     if(!lobbyAllowed())return;
     const float s=scale();const Box b=lobbyBox();
     const int lift=lobbyFinger>=0?(int)(3*s):0;
-    const long long now=(long long)std::time(nullptr),period=BossRaidRules::PeriodDays*86400LL;
-    const long long remaining=period-now%period;checkSave();
+    const long long now=(long long)std::time(nullptr);
+    const long long remaining=BossRaidRules::secondsUntilInvasion(now);checkSave();
     char text[96];
     if(savePending)std::snprintf(text,sizeof(text),u8"보복 토벌\n이어 싸우기");
+    else if(remaining==0)std::snprintf(text,sizeof(text),u8"보스 습격\n격퇴하기");
     else std::snprintf(text,sizeof(text),u8"보복 토벌\n%d일 %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
     UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=text;ui.iconSize=64;ui.textZoom=.58f;
     ui.primary.tag=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
@@ -83,7 +84,7 @@ void drawLobbyButton(){
      const int npc=kRegionRoster[region].boss[2],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
      if(cmf>=0&&cmf<MAXCMF){
       if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
-      const int motion=crewPos[npc*5]+(ticks/10)%std::max(1,(int)crewPos[npc*5+1]);
+      const int motion=GetNpcNeutralMotion(npc,ticks);
       const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
       const float zoom=std::min(48.f*s/std::max(1,(int)bounds[2]),50.f*s/std::max(1,(int)bounds[3]));
       DrawCmfDetail(cmf,motion,cx,cy,LEFT,zoom,0,true);
@@ -266,8 +267,17 @@ void start(bool resume=false){
     setupHeroes();
     bossLook=battleLook(kRegionRoster[region].boss[2],true);
     bugLook=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook:battleLook(ENEMY_CASTLE_BOSS3,false);bugLook.bug=true;
+    state.bossNpc=bossLook.npc;
+    for(int h=0;h<(int)state.party.size()&&h<3;++h){
+        auto& one=state.party[h];const OBJECT& actor=actors[h].body;
+        one.weaponElement=CombatElement::equipment(actor.equip[EQUIP_WEAPON].type,actor.equip[EQUIP_WEAPON].detail);
+        one.armorElement=CombatElement::equipment(actor.equip[EQUIP_ARMOR].type,actor.equip[EQUIP_ARMOR].detail);
+        one.immuneMask=0;for(int k=0;k<5;++k)if(actor.immune[k])one.immuneMask|=1<<k;
+        one.resistPct=(int)std::max(0LL,std::min(100LL,(long long)actor.ps[PS_DEBUFREGIST]));
+    }
+    state.nativePatternMask=0;for(int turn=0;turn<3;++turn){const int slot=nativeEnemyPattern(bossLook.npc,bossLook.cmf,turn).index;if(slot>=0)state.nativePatternMask|=1<<slot;}
     state.summonerNpc=NativeRig::species(bossLook.npc)==ENEMY_CASTLE_BOSS3?bossLook.npc:-1;
-    for(int i=0;i<4;++i)minionLook[i]=battleLook(raidMinionType(region,i),false);
+    for(int i=0;i<4;++i){minionLook[i]=battleLook(raidMinionType(region,i),false);state.minionNpc[i]=minionLook[i].npc;}state.minionNpc[4]=bugLook.npc;
     if(raidBossStands(bossLook.npc))state.holdBoss();
     armCannon();resetCannon();raidCamera=0;cameraFinger=-1;
     open=true;reelAge=0;Funnel::Mark(Funnel::RaidStart);
@@ -479,10 +489,11 @@ void handle(const BossRaid::Event& ev){
         BossRaid::Enemy* e=state.find(ev.source);
         if(e&&e->boss){
             const bool heart=state.waveRegion==13;
-            damageNumber(ev.amount,x,y+30*s,heart?0xEDACFF:0xFF8A7A);
+            if(ev.group){const auto previous=damageNumberGroup;damageNumberGroup=(1ull<<63)|(unsigned)ev.group;accumulateCombatDamage(ev.amount,2,x,y+30*s,heart?0xEDACFF:0xFF8A7A);damageNumberGroup=previous;enemyFx[ev.source].strike=.35f;}
+            else damageNumber(ev.amount,x,y+30*s,heart?0xEDACFF:0xFF8A7A);
             cuteHitBurst(x,y,heart?0xC88AFF:0xFFB18D,heart?2.3f:1.7f,heart?ImpactKind::Energy:ImpactKind::Blast);
-            if(heart)cuteHitStop=std::max(cuteHitStop,4);
-            cuteCamera(.04f,x,y);PlayMusic(M_BANG);windupShown=0;
+            if(heart&&!ev.group)cuteHitStop=std::max(cuteHitStop,4);
+            cuteCamera(.04f,x,y);if(!ev.group||soundClock<=0){PlayMusic(M_BANG);soundClock=3;}windupShown=0;
         }else{
             enemyFx[ev.source].strike=.35f;cuteHitBurst(x,ground+30*s,0xFFC9A0,.6f);
             damageNumber(ev.amount,x,ground+60*s,0xFFB3A6);
@@ -618,7 +629,7 @@ void drawEnemies(){
             if(v.bug||e->look==4){} // Bug sprites stand directly on the shadow floor, not the parent boss's body anchor.
             else if(NativeRig::special(v.npc)){float left,right,top,bottom;NativeRig::bounds(v.npc,v.cmf,left,right,top,bottom);origin-=bottom*v.zoom;}
             else origin+=std::max(0,(int)(b[1]+b[3]))*v.zoom;
-            drawEnemyHpBar(center,enemyDrawnTop(v.npc,v.cmf,motion,origin+pose.lift,v.zoom,e->age,phase,pose.pattern,(float)(e->hp/(double)e->maxHp),v.bug||e->look==4),e->hp,e->maxHp,0xED6D81);
+            drawEnemyHpBar(center,enemyDrawnTop(v.npc,v.cmf,motion,origin+pose.lift,v.zoom,e->age,phase,pose.pattern,(float)(e->hp/(double)e->maxHp),v.bug||e->look==4),e->hp,e->maxHp,0xED6D81,v.npc);
         }
         DrawBattleStatusHud(state.statuses(e->id),center,ground+enemyLaneLift(*e)+enemyHeight(v)+(int)pose.lift,s,(int)(state.time*60));
     }
@@ -635,7 +646,7 @@ void drawCastle(const Layout& l){
         const Member& m=members[i];
         if(cmfLoaded[m.cmf]!=m.cmf)CmfRead(m.cmf,m.cmf);
         //움직임을 멈추고 적을 향해 선다. 쏘는 동안만 공격 자세를 낸다.
-        int motion=crewPos[m.npc*5];
+        int motion=GetNpcNeutralMotion(m.npc,ticks);
         if(m.swing>0&&!m.attack.empty())motion=m.attack[std::min((int)m.attack.size()-1,(int)((1.f-m.swing/MemberSwingTime)*m.attack.size()))];
         const int x=(int)m.x+(m.swing>0?(int)(std::sin((1.f-m.swing/MemberSwingTime)*3.14159265f)*4*s):0);
         DrawCmfDetailShadow(m.cmf,motion,x,(int)m.foot,RIGHT,m.zoom);
@@ -680,6 +691,8 @@ void drawHeroes(){
             if(run_>=0)motion=run_;
         }
         DrawPlayer(&body,motion,x,y,one.facing<0?LEFT:RIGHT,actorZoom(),0,false,true);
+        BattleStatusView::List ailments;for(int k=0;k<5;++k)if(one.debuff[k]>0)BattleStatusView::add(ailments,BattleStatusView::legacyKind(k),(int)std::ceil(one.debuff[k]),BattleStatusView::Seconds);
+        DrawBattleStatusHud(ailments,x,y+BattleStatusHeadOffset(body,motion,actorZoom()),s,ticks);
     }
     for(int h=0;h<(int)state.party.size()&&h<BossShop::Heroes;++h)drawHeroShots(h);
 }
@@ -687,8 +700,8 @@ void drawShots(){
     const float s=scale()*storeOverviewScale();
     if(!sprite[CREWBULLET_IMG])LoadImg(CREWBULLET_IMG);
     for(const auto& shot:state.shots){
-        if(shot.source==BossRaid::PeriodicSource)continue;
-        if(shot.source==BossRaid::HeartSource){
+        if(shot.source==BossRaid::PeriodicSource||shot.age<0)continue;
+        if(shot.source==BossRaid::HeartSource||(shot.source==BossRaid::EnemyBurstSource&&state.waveRegion==13)){
             float tx=0,ty=0;castlePoint(tx,ty);
             const float t=std::max(0.f,std::min(1.f,shot.age/shot.flight));
             const int img=MONSTER_IMG+CMF_NPC_HEART;if(!sprite[img])LoadImg(img);

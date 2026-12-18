@@ -36,11 +36,11 @@ void draw(){
         text=AdaptiveUi::wideSiege()?u8"상대는 오른쪽 붉은 룰렛에서\n그 위의 붉은 판으로 카드를 보냅니다.":u8"상대는 위쪽 붉은 룰렛에서\n바로 아래 붉은 판으로 카드를 보냅니다.";break;
     case 2:
         lit[0]={l.cannon.x,l.cannon.y,l.spin.x+l.spin.w-l.cannon.x,l.cannon.h};
-        title=u8"번개 5개로 결전";text=u8"양쪽 각각 한 판에 번개 5개입니다.\n뽑기·공격·포격에 쓰며 턴마다 차지 않습니다.";break;
+        title=u8"행동 횟수 무제한";text=u8"공성전은 번개를 소비하지 않습니다.\n뽑기·공격·포격 중 하나로 턴을 진행합니다.";break;
     case 3:
         lit[0]=l.board;title=u8"합성";text=u8"합성에는 턴을 쓰지 않습니다.\n합성 후 행동을 선택하십시오.";break;
     default:
-        lit[0]=sidePlates(l,true);title=u8"승패";text=u8"번개가 모두 소진되면 남은 체력 비율로 판정합니다.\n동률은 방어 성공입니다.";break;
+        lit[0]=sidePlates(l,true);title=u8"승패";text=u8"상대의 체력을 실제로 모두 깎으면 승리합니다.\n행동 횟수나 남은 체력 비율로 끝나지 않습니다.";break;
     }
     session.draw(lit,count,title,text,true);
 }

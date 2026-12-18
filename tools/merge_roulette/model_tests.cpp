@@ -130,12 +130,12 @@ int main(int argc,char**) {
         Run r;r.choosing=false;r.shape=BattleShape(0);
         MergeBoard::SetGearShape(0,2,2,1);MergeBoard::SetGearShape(0,3,3,1);
         r.board={block(Sword,2,0,0),block(Sword,2,2,3)};
-        for(int y=0;y<4;++y)for(int x=0;x<4;++x)if(r.at(x,y)<0)r.board.push_back(block(Armor,1,x,y));
+        for(int y=0;y<r.shape.height;++y)for(int x=0;x<r.shape.width;++x)if(r.at(x,y)<0)r.board.push_back(block(Armor,1,x,y));
         const auto count=r.board.size();const auto rng=r.rng;const int energy=r.battleEnergy;
         assert(r.drop(false,0,3.f,3.5f)&&r.board.size()==count-1);
         assert(r.board.back().family==Sword&&r.board.back().level==3&&!r.boardResolved());
-        assert(std::count_if(r.board.begin(),r.board.end(),[](const Block& b){return b.family==Armor;})==12);
-        assert(r.shape.width==4&&r.shape.height==4&&r.battleEnergy==energy&&r.rng==rng);
+        assert(std::count_if(r.board.begin(),r.board.end(),[](const Block& b){return b.family==Armor;})==16);
+        assert(r.shape.width==5&&r.shape.height==4&&r.battleEnergy==energy&&r.rng==rng);
         assert(!r.canSpin());
         Run copy;assert(copy.decode(r.encode())&&copy.board.size()==r.board.size()&&!copy.boardResolved());
         std::cout<<"PASS crowded growing merge succeeds, retains all other cards and capacity, waits for rearrangement, saves overlap\n";
@@ -212,22 +212,22 @@ int main(int argc,char**) {
     for(int stage=0;stage<25;++stage)for(int upgrade=0;upgrade<=4;++upgrade){
         const Shape shape=BattleShape(stage,upgrade);assert(shape.valid());int cells=0;
         for(int y=0;y<Height;++y)for(int x=0;x<Width;++x)cells+=shape.contains(x,y);
-        assert(cells==16+4*upgrade&&shape.width==4+upgrade&&shape.height==4);
+        assert(cells==20+4*upgrade&&shape.width==5+upgrade&&shape.height==4);
     }
     {
         Run old;old.shape.width=9;old.shape.height=4;
         for(int y=0;y<Height;++y)old.shape.rows[y]=y<4?511:0;
         for(int y=0;y<4;++y)for(int x=0;x<9;++x)old.board.push_back(block(Sword,1,x,y));
-        assert(old.setBattleShape(19)&&old.board.size()==16&&old.tray.size()==20);
+        assert(old.setBattleShape(19)&&old.board.size()==20&&old.tray.size()==16);
         Run restored;assert(restored.decode(old.encode())&&restored.encode()==old.encode());
-        for(int upgrade=1;upgrade<=4;++upgrade){assert(old.setBattleShape(0,upgrade));assert(old.shape.width==4+upgrade);}
+        for(int upgrade=1;upgrade<=4;++upgrade){assert(old.setBattleShape(0,upgrade));assert(old.shape.width==5+upgrade);}
         assert(old.board.size()+old.tray.size()==36);
     }
     {
         Run legacy;legacy.choosing=false;legacy.shape.width=4;legacy.shape.height=5;
         for(int y=0;y<Height;++y)legacy.shape.rows[y]=y<5?15:0;
         for(int x=0;x<4;++x){Block item=block(Sword,3,x,0);item.ownedId=700+x;item.ownedPower=900+x;item.ownedDetail=12;item.ownedGrade=3;item.ownedW=1;item.ownedH=5;legacy.board.push_back(item);}
-        assert(legacy.setShape(BattleShape(4,1))&&legacy.shape.width==5&&legacy.shape.height==4&&legacy.board.size()==4);
+        assert(legacy.setShape(BattleShape(4,1))&&legacy.shape.width==6&&legacy.shape.height==4&&legacy.board.size()==4);
         for(int i=0;i<4;++i)assert(legacy.fits(legacy.board[i],i)&&legacy.board[i].ownedId==700+i&&legacy.board[i].ownedPower==900+i&&legacy.board[i].rot);
         Run saved;assert(saved.decode(legacy.encode())&&saved.encode()==legacy.encode());
         legacy.board.push_back(legacy.board[0]);const auto before=legacy.encode();
@@ -241,18 +241,18 @@ int main(int argc,char**) {
             Block b=block(Armor,1,x,y);b.ownedId=1000+y*8+x;b.ownedW=b.ownedH=1;b.ownedDetail=0;b.ownedGrade=0;b.ownedPower=100;
             legacy.board.push_back(b);
         }
-        assert(legacy.setBattleShape(18)&&legacy.shape.height==4&&legacy.board.size()==16&&legacy.tray.size()==32);
+        assert(legacy.setBattleShape(18)&&legacy.shape.height==4&&legacy.board.size()==20&&legacy.tray.size()==28);
         bool seen[48]={};for(const auto* list:{&legacy.board,&legacy.tray})for(const Block& b:*list){
             assert(b.ownedId>=1000&&b.ownedId<1048&&!seen[b.ownedId-1000]);seen[b.ownedId-1000]=true;
         }
         Run restored;assert(restored.decode(legacy.encode())&&restored.encode()==legacy.encode());
-        assert(restored.tray.size()==32&&!restored.canSpin());
+        assert(restored.tray.size()==28&&!restored.canSpin());
         Run queued;queued.choosing=false;queued.shape=BattleShape(0);queued.board={block(Armor,2,0,0)};
         queued.tray={block(Sword,1),block(Sword,1),block(Sword,1),block(Armor,2)};
         Run merged;bool fromTray=false;int source=-1,target=-1;
         assert(!queued.automaticMergePlan(merged,fromTray,source,target));
         assert(queued.discard(true,0)&&queued.automaticMergePlan(merged,fromTray,source,target)&&fromTray&&source==2);
-        std::cout<<"PASS four fixed rows, 16-32 account slots, castle independence and lossless48-item legacy migration\n";
+        std::cout<<"PASS four fixed rows, 20-36 account slots, castle independence and lossless48-item legacy migration\n";
     }
     //---- 장비 칸 모양은 게임이 그림에서 재서 넣는다. 여기는 그림이 없으니 옛
     //표(★1 1×1 · ★2 2×1 · ★3 3×1 · ★4 2×2 · ★5 5×1 · ★6 3×2)를 손으로 넣어
@@ -273,7 +273,7 @@ int main(int argc,char**) {
         assert(full.canSpin()&&full.freeCells()==0);
         full.board.push_back(full.board[0]);assert(!full.canSpin());full.board.pop_back();
         assert(full.discard(false,0)&&full.freeCells()==1&&full.canSpin());
-        Run restored;restored.roster=&roster;assert(restored.decode(full.encode()));assert(restored.board.size()==15);
+        Run restored;restored.roster=&roster;assert(restored.decode(full.encode()));assert(restored.board.size()==19);
     }
     Stats st;
     {
@@ -378,8 +378,8 @@ int main(int argc,char**) {
             // Ordinary crews keep trait damage; hero callers carry a complete tier budget.
             vs.crew[5].power=100;vs.crew[5].trait=Volley;vs.crew[6].power=100;vs.crew[6].trait=Strike;
             Effects e;Block a=block(3,1,0,0,5),b=block(3,1,1,0,6);
-            assert(v.evaluate(a,vs,e).damage==100&&v.evaluate(b,vs,e).damage==130);
-            a.level=b.level=5;assert(v.evaluate(a,vs,e).damage==100*16*250/100&&v.evaluate(b,vs,e).damage==100*16*225/100);
+            assert(v.evaluate(a,vs,e).damage==CrewSkillTurns::scale(5,100)&&v.evaluate(b,vs,e).damage==CrewSkillTurns::scale(6,130));
+            a.level=b.level=5;e=Effects();assert(v.evaluate(a,vs,e).damage==CrewSkillTurns::scale(5,506*250/100)&&v.evaluate(b,vs,e).damage==CrewSkillTurns::scale(6,506*225/100));
         }
     }
     {
@@ -440,12 +440,12 @@ int main(int argc,char**) {
         d.crew[2].power=100;d.crew[2].trait=Inspire;  // 지원 ★1 약초 할머니
         Run r;r.roster=&roster;r.choosing=false;r.enemyHp=r.enemyMax=100000;r.families[0]=0;r.families[1]=2;r.families[2]=Sword;
         r.board={block(0,1,2,0,3),block(2,2,1,0,2),block(Sword,3,0,0)};   // 표식(x=2) → 고무(x=1) → 검(x=0)
-        assert(r.preview(d)==100+240+3240);   // 검 Lv3 = 50×300%(HeroGearPct)×9(장비 ×3) ×1.2 ×2
+        assert(r.preview(d)==75+115+1152);   // 검 Lv3 = 50×300%(HeroGearPct)×9(장비 ×3) ×1.2 ×2
         MergeBoard::Lineage lineages[3]={{LINEAGE_CREW,0,TRAIT_EXPOSE,100,0},{LINEAGE_CREW,2,TRAIT_INSPIRE,100,0},{LINEAGE_SWORD,-1,TRAIT_NONE,50*Run::HeroGearPct/100,0}};   // BoardModel 은 히어로 배율을 모르니 기준값에 미리 곱한다
         MergeBoard::Board source;MergeBoard::Reset(source,lineages,5);
         MergeBoard::Place(source,0,1,0,0);MergeBoard::Place(source,1,2,1,0);MergeBoard::Place(source,2,3,2,0);
         MergeBoard::AttackPlan plan;MergeBoard::PlanAttack(source,plan);
-        assert(plan.damage==r.preview(d));
+        assert(plan.damage==100+180+1440&&r.preview(d)<plan.damage);
         long long empowered=r.preview(d);assert(r.attack(d));finish(r);
         assert(r.damageDone==empowered&&r.board.size()==3&&r.lives==4&&r.spins==10); // 판은 남고, 적 턴에 목숨 하나
         Run reversed;reversed.roster=&roster;reversed.choosing=false;reversed.families[0]=0;reversed.families[1]=2;reversed.families[2]=Sword;

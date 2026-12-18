@@ -10,12 +10,12 @@ static const Rule Rules[19]={
  {{36,42,20,2}},{{34,43,21,2}},{{32,44,22,2}},{{30,45,23,2}}};
 inline int stage(int c){return std::max(0,std::min(18,c));}
 inline int star(int c,int roll){roll=std::max(0,std::min(99,roll));for(int i=0;i<4;++i){roll-=Rules[stage(c)].stars[i];if(roll<0)return i+1;}return 4;}
-inline int cards(int wave){return (wave+1)%5==0?2:1;}
+inline int cards(int /*wave*/){return 1;}
 // Deterministic chest appearance by encounter position, never a second rarity
 // lottery. Item stars come from the castle row above, independently of skin.
 inline int skin(int wave){return wave>=14?2:(wave+1)%5==0?1:0;}
 // Milestone chests advertise a real minimum rarity, not only a different skin.
 inline int rewardStar(int castle,int wave,int roll){return std::max(1+skin(wave),star(castle,roll));}
-// Gear / companion / existing material, in that order.
-inline int category(int roll){return roll<65?0:roll<90?1:2;}
+// One equipment or companion card; currencies are separate.
+inline int category(int roll){return roll<72?0:1;}
 }

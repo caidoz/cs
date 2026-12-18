@@ -233,7 +233,7 @@ static void EquipmentMenuV2Draw()
  const float roomScale=Max((DX-24)/2.f,(float)roomH);
  const int heroFeet=bodyTop-roomH/2-(int)(.26f*roomScale);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
- DrawPlayer(hero,frame/8%4,center,heroFeet,RIGHT,1.9f,false,false,true);
+ DrawPlayer(hero,std::max(0,GetHeroNeutralMotion(hero->cmf,frame)),center,heroFeet,RIGHT,1.9f,false,false,true);
  for(int i=0;i<EQUIP_NECK;++i){
   int sx=i<3?60:DX-60-slot, sy=bodyTop-12-(i%3)*((preview-156)/3);
   const ITEM& it=hero->equip[i];
@@ -242,8 +242,9 @@ static void EquipmentMenuV2Draw()
   if(valid)DrawQuietCardFrame(sx,sy,slot,slot,it.grade+1,menuX==i,it.type);
   else {MemRect(sx,sy,slot,slot,0x101923);MemRectFrame(sx,sy,slot,slot,0x556473);}
   if(valid){
-   float z=1.0f;
+   float z=EquipmentCardPresentation::artworkSide((float)slot)/ITEMICONSIZE;
    DrawIcon(GetItemIcon(it.type,it.detail,it.grade),sx+slot/2-ITEMICONSIZE*z/2,sy-slot/2+ITEMICONSIZE*z/2,z,false,false,false,true);
+   DrawEquipmentEnhancementBadge(it.cooldown,sx+3,sy-slot+25,.85f);
   }
   const int idx=valid?OwnedIndex(it):-1;
   DrawUiRedDot(sx+slot-9,sy-9,idx>=0&&UiItemHasAttention(idx));

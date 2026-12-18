@@ -6,12 +6,25 @@ static int previous=-1,wait=0;static std::set<int> captured;
 static bool completionChecked=false;
 static bool starterOnly(){int gear=0,crew=0;for(int i=0;i<GetMaxInven();++i){const auto& it=robin.inven[i];if(it.type==EMPTY||it.count<=0)continue;if(it.type==ITEM_CREW)crew+=it.count;else if(IsEquipItemType(it.type))++gear;}const auto& worn=robin.charData[ROBIN].equip[EQUIP_WEAPON];if(directory){FILE* f=fopen((std::string(directory)+"phases.log").c_str(),"a");if(f){fprintf(f,"OBS starter gear=%d crew=%d saved_weapon=%d/%d id=%lld story=%d\n",gear,crew,worn.type,worn.detail,worn.id,robin.railStory);fclose(f);}}return gear==1&&crew==0&&worn.type==ITEM_SWORD&&worn.detail==ITEM_SWORD_STICK&&worn.id>0;}
 static void trace(const char* line){if(!directory)return;FILE* f=fopen((std::string(directory)+"phases.log").c_str(),"a");if(f){fprintf(f,"%s\n",line);fclose(f);}}
-static void capture(const char* name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;trace(ok?"PASS story capture":"FAIL story capture");},std::string(directory)+name+".png");}
+static void capture(const char* name){mustRefresh=true;pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;trace(ok?"PASS story capture":"FAIL story capture");},std::string(directory)+name+".png");}
 static bool tapBox(const Box& box){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch touch;touch.setTouchInfo(993,box.x+box.w*.5f,DY-box.y+box.h*.5f);
  if(getenv("CS_QA_PVP_PLAY")&&!active){const auto point=touch.getLocation();char out[200];snprintf(out,sizeof(out),"OBS Core PVP pointer expected=%.1f,%.1f actual=%.1f,%.1f",box.x+box.w*.5f,box.y-box.h*.5f,point.x,point.y);trace(out);}
  core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);return true;}
 static Box visibleCell(int index,const Layout& l){for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x)if(run.at(x,y)==index)return {l.board.x+x*l.cell,l.board.y-y*l.cellH,l.cell,l.cellH};return {0,0,0,0};}
-static bool tap(int command){Box box;if(!RailStory::find(command,&box))return false;const float x=box.x+box.w*.5f,y=box.y-box.h*.5f;
+static bool tap(int command){Box box;if(!RailStory::find(command,&box))return false;
+ float x=box.x+box.w*.5f,y=box.y-box.h*.5f;
+ // A content card can contain a separate action. Hit the requested command,
+ // never assume its enclosing rectangle's centre is unobstructed.
+ const int centreCommand=GetTouchFunc((int)x,(int)y);
+ if(centreCommand!=command){
+  bool found=false;const float samples[]={.5f,.15f,.85f,.3f,.7f};
+  for(float row:samples){for(float col:samples){
+   const float px=box.x+box.w*col,py=box.y-box.h*row;
+   if(GetTouchFunc((int)px,(int)py)==command){x=px;y=py;found=true;break;}
+  }if(found)break;}
+  if(!found)return false;
+  char note[160];snprintf(note,sizeof(note),"OBS QA exposed pointer target=%d centre_command=%d hit_command=%d",command,centreCommand,GetTouchFunc((int)x,(int)y));trace(note);
+ }
  if(robin.railStory==RailStoryModel::EquipmentCard&&command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE){
   Core* layer=nullptr;for(auto node:curScene->getChildren())if((layer=dynamic_cast<Core*>(node)))break;
   if(!layer)return false;
@@ -52,7 +65,13 @@ static bool frozenNormalHold(int kind,const char* setting){
  if(elapsed<seconds)return false;
  trace(kind==0?"PASS normal pause hold preserves combat and owned assets":"PASS normal defeat hold preserves combat and owned assets");state.finished=true;return true;
 }
+static bool pvpPlayTour();
 static bool normalEncounter(){
+ static bool campaignSiege=false;
+ if(getenv("CS_QA_NATIVE_CLOCK")&&(siegeActive||campaignSiege)){
+  campaignSiege=true;
+  return pvpPlayTour();
+ }
  static bool entered=false,chest=false,finished=false,lossSeen=false;static int actions=0,spins=0,merges=0,attacks=0,shells=0,cooldown=0,cleared=0,observedWave=-1;
  static long long initialGold=0,initialEnergy=0;static auto began=std::chrono::steady_clock::now();
  if(stepVisibleDrag())return false;
@@ -73,7 +92,7 @@ static bool normalEncounter(){
   if(getenv("CS_QA_REWARD_CHECKPOINT")){
    const char* boundary=getenv("CS_QA_REWARD_BOUNDARY");
    if(boundary&&std::string(boundary)!="closed"){
-    if(!RewardPopup::chestOpened){if(RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});return false;}
+    if(!RewardPopup::chestOpened){if(RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});return false;}
     const int at=std::string(boundary)=="opening"?RewardPopup::OpenFrame+4:std::string(boundary)=="card"?RewardPopup::CardStart+8:RewardPopup::summaryStart()+8;
     if(RewardPopup::age<at)return false;
     char message[160];snprintf(message,sizeof(message),"OBS actual reward interruption boundary=%s age=%d cards=%d ready=%d",boundary,RewardPopup::age,(int)RewardPopup::entries.size(),RewardPopup::ready());trace(message);
@@ -84,8 +103,8 @@ static bool normalEncounter(){
     std::ofstream f(std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"live-reward-account.txt");f<<QAAccountSnapshot()<<'\n';finished=true;return true;
    }
    capture("qa-reward-checkpoint");finished=true;return false;}
-  if(!chest){chest=true;char line[200];std::snprintf(line,sizeof(line),"OBS normal victory wave=%d spins=%d merges=%d attacks=%d cannon=%d seconds=%.1f cards=%d hp=%lld/%lld",observedWave,spins,merges,attacks,shells,std::chrono::duration<float>(std::chrono::steady_clock::now()-began).count(),(int)RewardPopup::entries.size(),run.lives,run.maxLives);trace(line);char image[64];snprintf(image,sizeof(image),"qa-normal-reward-%02d",observedWave);capture(image);return false;}
-  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
+  if(!chest){for(const auto& item:RewardPopup::entries){char detail[180];snprintf(detail,sizeof(detail),"OBS actual encounter reward type=%d detail=%d count=%lld fragment_hero=%d",item.type,item.detail,item.count,item.fragmentHero);trace(detail);}chest=true;char line[200];std::snprintf(line,sizeof(line),"OBS normal victory wave=%d spins=%d merges=%d attacks=%d cannon=%d seconds=%.1f cards=%d hp=%lld/%lld",observedWave,spins,merges,attacks,shells,std::chrono::duration<float>(std::chrono::steady_clock::now()-began).count(),(int)RewardPopup::entries.size(),run.lives,run.maxLives);trace(line);char image[64];snprintf(image,sizeof(image),"qa-normal-reward-%02d",observedWave);capture(image);return false;}
+  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
  }
  if(chest){char line[200];std::snprintf(line,sizeof(line),"OBS normal confirmed wave=%d gold_delta=%lld energy_after=%lld active=%d account_stage=%d",observedWave,robin.gold-initialGold,robin.heart,active,robin.stage);trace(line);trace("PASS first normal encounter completes through real actions and reward confirmation");++cleared;
   if(cleared>=target||!active){if(!active)trace("PASS sortie completes and returns to lobby after reward");finished=true;cooldown=90;return false;}
@@ -240,7 +259,8 @@ static bool normalEncounter(){
 bool RailStoryNativeReview(const char* directory){
  if(!getenv("CS_RAIL_STORY_REVIEW"))return false;
  using namespace RailStoryReview;RailStoryReview::directory=directory;
- if(done||pending)return true;
+ if(done)return true;
+ if(pending){mustRefresh=true;return true;}
  if(started&&getenv("CS_QA_CASTLE_SMOKE_DEMO")){
   static int frame=0;++frame;
   if(frame==1){const char* account=getenv("CS_QA_ACCOUNT_PATH");
@@ -268,6 +288,7 @@ bool RailStoryNativeReview(const char* directory){
  if(getenv("CS_QA_PVP_CAPTAIN")){if(pvpCaptainTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_HERO_GRID")){if(heroGridTour()){trace("DONE rail story review");done=true;}return true;}
  if(getenv("CS_QA_HERO_ACQUISITION")){if(heroAcquisitionTour()){trace("DONE rail story review");done=true;}return true;}
+ if(started&&AccountUpgradeActive()&&!CastleConstructionPresentationActive()){tap(1900001180);return true;}
  if(started&&HeroUnlockPresentation::open()){
   if(HeroUnlockPresentation::age==90)capture(HeroUnlockPresentation::hero==DIANA?"qa-gunner-unlocked":"qa-hunter-unlocked");
   if(HeroUnlockPresentation::age>=100)tap(HeroUnlockPresentation::Confirm);return true;
@@ -345,7 +366,7 @@ bool RailStoryNativeReview(const char* directory){
   if(RewardPopup::collection&&wait==90){char state[160];snprintf(state,sizeof(state),"OBS guided collection age=%d end=%d ready=%d box=%d,%d,%d,%d draw=%d",RewardPopup::age,RewardPopup::endFrame(),RewardPopup::ready(),RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh,drawHandle);trace(state);capture("guided-support-input-state");return true;}
   if(RewardPopup::collection&&RewardPopup::age>20){const int shot=step==RailStoryModel::CastlePart?114:113;
    if(!captured.count(shot)){captured.insert(shot);capture(shot==114?"separate-construction-support":"separate-recruitment");trace("PASS tutorial support is an explicit collection separate from the monster chest");return true;}}
-  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
+  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
   else if(RewardPopup::ready()){const bool guided=RewardPopup::collection;tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});if(guided)trace(!RewardPopup::open()?"PASS guided support confirmation owns Core release during camera return":"FAIL guided support confirmation swallowed");}
   return true;
  }

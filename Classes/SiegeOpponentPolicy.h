@@ -14,13 +14,13 @@ struct Mind {
 };
 struct Hit {bool legal=false,lethal=false;long long health=0,shield=0;};
 inline long long equipmentGuard(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats){
- if(state.heroDown())return 0;
+ if(!state.heroAlive(0))return 0;
  long long value=state.baseArmor;
  for(const auto& card:state.board)if(MergeRoulette::DefensiveGear(card.family))value+=state.armorOf(card,stats);
  return SiegeVitals::protection(value);
 }
 inline Hit forecast(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats,long long shell,bool cannon){
- Hit hit;if(state.battleEnergy<=0||!state.boardResolved())return hit;
+ Hit hit;if(!state.hasBattleEnergy()||!state.boardResolved())return hit;
  auto copy=state;hit.legal=cannon?copy.fireCannon(stats,shell):copy.attack(stats);
  if(!hit.legal)return hit;
  while(copy.step()){}
@@ -40,7 +40,7 @@ struct Decision {Action action;const char* reason;};
 // Call after visible merge/tray handling. Discarding a battle card is free;
 // this only proposes one public defensive card, never persistent equipment.
 inline int makeRoomForGrowth(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats,long long shell,long long incoming){
- if(state.battleEnergy<=1||!state.boardResolved()||!state.canSpin()||freeCells(state)>=2||incoming>=state.lives)return -1;
+ if((!state.unlimitedActions&&state.battleEnergy<=1)||!state.boardResolved()||!state.canSpin()||freeCells(state)>=2||incoming>=state.lives)return -1;
  const auto hit=forecast(state,stats,shell,false),cannon=forecast(state,stats,shell,true);
  if(!hit.legal||!cannon.legal||hit.lethal||cannon.lethal||std::max(hit.health,cannon.health)*20>=state.enemyHp)return -1;
  int selected=-1,bestCost=1000000;
@@ -55,7 +55,7 @@ inline int makeRoomForGrowth(const MergeRoulette::Run& state,const MergeRoulette
 }
 inline Decision decide(const MergeRoulette::Run& state,const MergeRoulette::Stats& stats,long long shell,long long incoming,Mind& mind){
  const auto attack=forecast(state,stats,shell,false),cannon=forecast(state,stats,shell,true);
- const bool invest=state.battleEnergy>1&&mind.growthActions<3&&mind.consecutiveGrowth<2&&state.canSpin();
+ const bool invest=(state.unlimitedActions||(state.battleEnergy>1&&mind.growthActions<3))&&mind.consecutiveGrowth<2&&state.canSpin();
  if(attack.legal&&attack.lethal)return {Attack,"finish-formation"};
  if(cannon.legal&&cannon.lethal)return {Cannon,"finish-cannon"};
  const long long best=std::max(attack.health,cannon.health);

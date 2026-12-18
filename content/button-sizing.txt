@@ -1,3 +1,12 @@
+2026-12-18 latest user correction (supersedes older sizing below):
+640px logical coordinates. Ordinary button height48, fixed widths96/176/304.
+Content determines the smallest fitting pattern; caller width/height describe a placement slot, never permission to stretch the face. Optional Small/Medium/Large width roles belong to the common renderer.
+Only actual long resource prices may exceed304; show the full amount and never abbreviate it. Ordinary long captions wrap inside the fixed height.
+Explicit exceptions retained: compact card price32; icon tool40; header tool56; authored lobby utility52; lobby navigation/shortcut artwork.
+All rendering and hit geometry: DrawUiActionButton / UiButtonSizing.h. Panels: DrawUiPanel(style=PopupPanel|ContentPanel). Existing adapters retain artwork/cache without parallel implementations.
+
+Historical rules follow:
+
 버튼 크기 규칙 / 640px 논리 해상도 / 2026-12-01
 
 적용 위치: Classes/UiButtonSizing.h → DrawUiActionButton

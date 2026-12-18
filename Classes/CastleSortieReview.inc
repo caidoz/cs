@@ -6,6 +6,10 @@ bool castleSortieFlowReview(){
  if(phase==0){
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;campReviewScenario=2;robin.heart=20;
   starterInteriorReveal=0;resumePromptOpen=entryChoiceOpen=false;robin.castleProgress.owned=1;robin.castle=gMobileCastleVisual=0;
+  // This explicit deployment fixture needs an owned preset now that ordinary
+  // new games correctly start with weapons only. Never grant it in gameplay.
+  GetItem(ITEM_CREW,1,3,GRADE_NORMAL,1,false);
+  robin.progression[CrewPreset::StateIndex]=CrewPreset::set(0,0,3);
   MergeRouletteLobbySceneDraw();tap(lobbyStart(layout()));tap(entryChoiceBox(1));energy=robin.heart;
   reviewTrace(lobbyDepartureAge==0&&energy==20?"PASS sortie starts through actual lobby confirmation without early charge":"FAIL sortie confirmation");
   phase=1;active=true;drawHandle=MD_PLAY;return true;

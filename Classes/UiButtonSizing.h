@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -7,12 +7,15 @@
 namespace UiAction {
 // All values below are logical pixels at a 640-pixel viewport width.
 enum SizeRole { AutoSize, CompactSize, PriceSize, StandardSize, PrimarySize, ToolSize, HeaderToolSize, LobbyUtilitySize };
+enum WidthRole { ContentWidth, SmallWidth, MediumWidth, LargeWidth };
+
 enum Resource { NoResource, GoldResource, GemResource, EnergyResource };
 namespace Sizing {
 constexpr int Grid=8,MinWidth=80,MinHeight=32,Padding=16,Gap=8;
-constexpr int PriceHeight=40,StandardHeight=48,PrimaryHeight=64;
+constexpr int PriceHeight=48,StandardHeight=48,PrimaryHeight=48;
 constexpr int LobbyUtilityHeight=52; // User-authored +4px utility row exception.
-constexpr int PriceMaxWidth=200,CurrencyIcon=30,ActionIcon=36,PrimaryIcon=44;
+constexpr int SmallWidthPixels=96,MediumWidthPixels=176,LargeWidthPixels=304;
+constexpr int PriceMaxWidth=304,CurrencyIcon=30,ActionIcon=36,PrimaryIcon=44;
 constexpr int ToolEdge=40,CloseEdge=44,CloseMark=28,TitleHeight=24,TitleGap=8;
 constexpr int ShortcutHeight=96;
 constexpr int CompactFont=18,StandardFont=22,PrimaryFont=28;
@@ -30,12 +33,22 @@ inline int height(SizeRole role,int requested){
  if(role==PriceSize)return PriceHeight;
  if(role==StandardSize)return StandardHeight;
  if(role==PrimarySize)return PrimaryHeight;
- return grid(std::max(MinHeight,requested));
+ (void)requested;return StandardHeight;
 }
-inline int font(int h){return h<=MinHeight?CompactFont:h>=PrimaryHeight?PrimaryFont:StandardFont;}
-inline int actionIcon(int h){return h>=PrimaryHeight?PrimaryIcon:ActionIcon;}
+inline int font(int h){return h<=MinHeight?CompactFont:h>=64?PrimaryFont:StandardFont;}
+inline int actionIcon(int h){return h>=64?PrimaryIcon:ActionIcon;}
+// Only actual currency content may exceed the largest standard pattern.
+inline int width(int needed,WidthRole role=ContentWidth,bool longCurrency=false){
+ if(role==SmallWidth)return SmallWidthPixels;
+ if(role==MediumWidth)return MediumWidthPixels;
+ if(role==LargeWidth)return LargeWidthPixels;
+ if(needed<=SmallWidthPixels)return SmallWidthPixels;
+ if(needed<=MediumWidthPixels)return MediumWidthPixels;
+ if(needed<=LargeWidthPixels||!longCurrency)return LargeWidthPixels;
+ return grid(needed);
+}
 inline int resourceWidth(int characters,int digitWidth=11){
- return std::min(PriceMaxWidth,grid(std::max(MinWidth,2*Padding+CurrencyIcon+Gap+characters*digitWidth)));
+ return width(2*Padding+CurrencyIcon+Gap+characters*digitWidth,ContentWidth,true);
 }
 inline std::string amount(long long value){
  std::string digits=std::to_string(std::max(0LL,value));
@@ -50,10 +63,10 @@ inline bool parseAmount(const char* text,long long& value){
  return digit;
 }
 struct Bounds {int x,top,w,h;};
-inline Bounds bounds(int x,int top,int w,int h,SizeRole role,float scale,int preferredWidth=0){
+inline Bounds bounds(int x,int top,int w,int h,SizeRole role,float scale,int preferredWidth=0,WidthRole widthRole=ContentWidth,bool longCurrency=false){
  const int logicalH=(int)std::round(h/scale);
  const int outH=px(height(role,logicalH),scale);
- const int logicalW=role==HeaderToolSize?56:role==ToolSize?ToolEdge:grid(std::max(MinWidth,preferredWidth?preferredWidth:(int)std::round(w/scale)));
+ const int logicalW=role==HeaderToolSize?56:role==ToolSize?ToolEdge:width(preferredWidth?preferredWidth:(int)std::round(w/scale),widthRole,longCurrency);
  const int outW=px(logicalW,scale);
  return {x+(w-outW)/2,top+(outH-h)/2,outW,outH};
 }

@@ -14,7 +14,7 @@ static void CrewPortrait(int detail,int x,int foot,int height){
  const int type=crewData[detail*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[type*ENEMYDATASIZE+ENEMYDATA_CMF],motion=crewPos[type*5];
  if(cmf<0||!cmd_m_cnt[cmf]||!cmfMotionImgSize[cmf])return;
  
- const float z=height/(float)Max(1,(int)cmfMotionImgSize[cmf][motion*4+3]);
+ const float z=height/NativeArtworkScale::crew().height;
  const int bottom=cmfMotionImgSize[cmf][motion*4+1]+cmfMotionImgSize[cmf][motion*4+3];
  DrawCmfDetailShadow(cmf,motion,x,foot+(int)(bottom*z),RIGHT,z);
 }
@@ -26,7 +26,7 @@ static void RenewalCrewDraw(){
  DrawMenuRoomBackdrop(0,body,DX,preview-120,1,0);
  //발밑은 옅은 그림자. 테두리 있는 판은 빈 게이지 칸처럼 보였다.
  {const int alpha=m_lgrpAlpha;SetAlpha(11);MemRect(50,foot+16,96,8,0x000000);MemRect(62,foot+19,72,14,0x000000);SetAlpha(alpha);}
- DrawPlayer(&ao[PLAYER],frame/8%4,98,foot+12,RIGHT,2.0f,false,false,true);
+ DrawPlayer(&ao[PLAYER],std::max(0,GetHeroNeutralMotion(ao[PLAYER].cmf,frame)),98,foot+12,RIGHT,2.0f,false,false,true);
  std::vector<int> items(GetMaxInven());int count=0,ownedKinds=0;bool seen[64]={};
  for(int i=0;i<GetMaxInven();++i){const auto& it=robin.inven[i];
   if(it.type!=ITEM_CREW||it.lv<=0||it.detail<0||it.detail>=64)continue;
@@ -43,7 +43,7 @@ static void RenewalCrewDraw(){
   if(menuDepth==0)SetRectPoint(x,y,pitch-8,slotH,TOUCH_FUNC_MENUX_1+i);
  }
  DrawPixelPanel(32,top-preview+4,DX-64,80,0x123D43,0xF2C17D);
- char text[100];SetFontColor(0xF2E7CB);sprintf(text,"보유 동료 %d종 · 공용 진형 %d칸",ownedKinds,16+4*Max(0,Min(4,ProgressionGridLevel())));
+ char text[100];SetFontColor(0xF2E7CB);sprintf(text,"보유 동료 %d종 · 공용 진형 %d칸",ownedKinds,20+4*Max(0,Min(4,ProgressionGridLevel())));
  CenterTextStrSolid(text,DX/2,top-preview-12,1.f);
  SetFontColor(0xAEC4B9);CenterTextStrSolid("동료는 전투 중 뽑아 진형에 배치합니다",DX/2,top-preview-46,.62f);
  Tabs(top-preview-86);

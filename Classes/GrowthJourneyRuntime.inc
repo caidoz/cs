@@ -1,6 +1,8 @@
 ﻿// Included by Core.cpp. Persistent progression and independent challenge journals.
 #include "JourneyChallengeModel.h"
 #include "ProgressionEconomy.h"
+#include "RaidRegionScenery.h"
+#include "Text.h"
 #include <map>
 #include <memory>
 namespace JourneyUi {
@@ -19,7 +21,9 @@ static std::map<int,int> held;
 static int today(){return Progression::day(MC_knlCurrentTimeStamp());}
 static void recordWin(){if(run.status==1){run.day=std::max(run.day,today());GrowthJourneyRecordActivity();}}
 static bool validCatalog(const JourneyChallenge::Run& value){for(int n=0;n<value.cardCount;++n){const auto& card=value.cards[n];if(value.mode==0&&(card.type<0||card.type>=ITEM_NECK||card.detail>=itemStartCnt[card.type+1]-itemStartCnt[card.type]))return false;}return true;}
-static const char* modeName(int mode){return mode==0?u8"장비만 던전":mode==1?u8"동료만 던전":u8"질주하는 성";}
+// Temporarily disconnected from player screens; stable mode/save IDs remain.
+static bool visibleMode(int mode){return mode>=0&&mode<GrowthJourney::CastleShooter;}
+static const char* modeName(int mode){return mode==0?u8"장비 합성 도전":mode==1?u8"동료 합성 도전":u8"질주하는 성";}
 static const char* milestoneName(int n){const char* names[]={u8"첫 진형 확장 자금",u8"거너 합류",u8"두 번째 진형 확장 자금",u8"세 번째 진형 확장 자금",u8"부메랑헌터 합류"};return names[n];}
 static void text(const std::string& value,int x,int top,int w,int h,PixelTextStyle::Size role=PixelTextStyle::Medium){DrawUiTextBox(value.c_str(),x,top,w,h,0xFFFFFF,UiTextSizeZoom(role));}
 static void button(int cmd,const std::string& value,float x,float top,float w,float h,bool enabled=true,bool claim=false){
@@ -58,6 +62,7 @@ static bool claim(int n){
  return true;
 }
 static void begin(int mode){
+ if(!visibleMode(mode))return;
  if(!GrowthJourney::unlocked(robin.growthJourney,mode)||today()<=0)return;
  if(robin.journeyChallenge[0]){JourneyChallenge::Run saved;if(saved.decode(robin.journeyChallenge)&&validCatalog(saved)){if(saved.mode!=mode)return;run=saved;checkpointAge=run.age;inRun=true;paused=true;held.clear();return;}notice=u8"저장된 도전을 읽지 못했습니다.";return;}
  run.begin(mode,std::min(chosenTier[mode],GrowthJourney::tier(robin.growthJourney,mode)),today(),(unsigned)(MC_knlCurrentTimeStamp()^(mode+1)*2654435761u));
@@ -84,13 +89,15 @@ static void act(int cmd){
  if(cmd==5){page=(page+1)%GrowthJourney::Milestones;return;}
  if(cmd==6){robin.journeyChallenge[0]=0;notice=u8"저장된 도전을 종료했습니다.";checkpoint();return;}
  if(cmd>=10&&cmd<13){begin(cmd-10);return;}
- if(cmd>=70&&cmd<73){const int mode=cmd-70;chosenTier[mode]=(chosenTier[mode]+1)%(GrowthJourney::tier(robin.growthJourney,mode)+1);return;}
+ if(cmd>=70&&cmd<73){const int mode=cmd-70;if(!visibleMode(mode))return;chosenTier[mode]=(chosenTier[mode]+1)%(GrowthJourney::tier(robin.growthJourney,mode)+1);return;}
  if(cmd>=20&&cmd<25){claim(cmd-20);return;}
  if(cmd>=50&&cmd<53){selected=cmd-50;return;}
  if(cmd>=100&&cmd<112){if(run.place(selected,cmd-100))checkpoint();return;}
  if(cmd==40){if(run.attack()){recordWin();checkpoint();}return;}
 }
+#include "JourneyChallengePresentation.inc"
 static void drawRun(){
+ if(run.mode!=2&&!paused&&!run.status){drawFormationRun();return;}
  const float s=DX/640.f;const auto panel=RetroUi::Dialog(DX,DY);const float top=panel.top;
  char line[160];std::snprintf(line,sizeof(line),u8"%s · %d단계",modeName(run.mode),run.tier+1);text(line,16*s,top-12*s,608*s,42*s,PixelTextStyle::Large);
  std::snprintf(line,sizeof(line),u8"내구도 %d · %s %d",std::max(0,run.hp),run.mode==2?u8"격파":u8"웨이브",run.mode==2?run.wave:std::min(3,run.wave+1));text(line,20*s,top-60*s,600*s,36*s);
@@ -115,18 +122,6 @@ static void drawRun(){
   for(auto b:run.shots)if(b.alive)MemRect((b.x-3)*s,ground+b.y*s,6*s,14*s,0xFFE07A);
   UnSectionClip(false);
   button(60,u8"왼쪽",24*s,top-604*s,180*s,56*s);button(61,u8"점프",230*s,top-604*s,180*s,56*s);button(62,u8"오른쪽",436*s,top-604*s,180*s,56*s);
- }else{
-  const int npc=20+run.wave*7,cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];DrawCmfDetailShadow(cmf,0,470*s,top-210*s,LEFT,.42f*s);
-  DrawCmfDetailShadow(ao[ROBIN].cmf,0,100*s,top-210*s,RIGHT,.55f*s);
-  if(run.mode==1)for(int n=0;n<std::min(4,run.cardCount);++n){const int crew=run.cards[n].detail,npc=crewData[crew*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];DrawCmfDetailShadow(cmf,0,(160+n*58)*s,top-210*s,RIGHT,.28f*s);}
-  std::snprintf(line,sizeof(line),u8"적 HP %d · 공격력 %d · 행동 %d/48",std::max(0,run.foeHp),run.power(),run.turn);text(line,24*s,top-215*s,592*s,40*s,PixelTextStyle::Small);
-  for(int i=0;i<12;++i){const float x=(32+(i%4)*146)*s,y=top-(268+(i/4)*76)*s;button(100+i,"",x,y,138*s,68*s);
-   if(run.board[i]>=0){const auto c=run.cards[run.board[i]];DrawIcon(GetItemIcon(c.type,c.detail,c.grade),x+8*s,y-8*s,.8f*s,false,false,false,true);std::snprintf(line,sizeof(line),"+%d",1<<run.levels[i]);text(line,x+54*s,y-10*s,80*s,42*s);}
-  }
-  for(int i=0;i<3;++i){const float x=(32+i*196)*s,y=top-506*s;const int n=run.choice(i);button(50+i,selected==i?u8"선택됨":u8"선택",x,y,184*s,64*s);
-   if(n>=0){auto c=run.cards[n];DrawIcon(GetItemIcon(c.type,c.detail,c.grade),x+8*s,y-8*s,.8f*s,false,false,false,true);}
-  }
-  button(40,u8"진형 공격",32*s,top-594*s,576*s,64*s,run.power()>0,true);
  }
  button(1,u8"일시정지",440*s,top-102*s,176*s,42*s);
 }
@@ -142,7 +137,7 @@ void GrowthJourneyOpen(){if(robin.railStory<18)return;GrowthJourney::initialize(
 bool GrowthJourneyHasClaimable(){for(int n=0;n<GrowthJourney::Milestones;++n)if(GrowthJourney::claimable(robin.growthJourney,n))return true;return false;}
 bool GrowthJourneyDraw(){
  using namespace JourneyUi;if(!open)return false;
- targets.clear();ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101820);const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
+ targets.clear();ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101820);const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);if(!inRun||paused||run.status||run.mode==2)DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
  if(inRun){
   if(!paused&&!run.status&&run.mode==2){const float dt=cocos2d::Director::getInstance()->getDeltaTime();if(running&&std::isfinite(dt)&&dt>0&&dt<.25f){accumulator+=dt;int move=0;bool jump=false;for(auto p:held){move+=p.second==60?-1:p.second==62?1:0;jump|=p.second==61;}while(accumulator>=1.f/60){run.step(std::max(-1,std::min(1,move)),jump);accumulator-=1.f/60;}if(run.status==1)recordWin();if(run.age-checkpointAge>=300||run.status){checkpoint();checkpointAge=run.age;}}}
   drawRun();return true;
@@ -151,7 +146,7 @@ bool GrowthJourneyDraw(){
  button(1,u8"닫기",460*s,r.top-10*s,136*s,40*s);
  char line[180];std::snprintf(line,sizeof(line),u8"플레이 %d일 · 일반전/도전 승리로 하루 인정",robin.growthJourney.activeDays);text(line,28*s,r.top-60*s,584*s,48*s,PixelTextStyle::Small);
  JourneyChallenge::Run saved;const bool hasSaved=robin.journeyChallenge[0]!=0,validSaved=hasSaved&&saved.decode(robin.journeyChallenge)&&validCatalog(saved);
- for(int m=0;m<3;++m){const bool ready=GrowthJourney::unlocked(robin.growthJourney,m);std::snprintf(line,sizeof(line),u8"%s · %d일차",modeName(m),GrowthJourney::modeDay(m));text(line,32*s,r.top-(120+m*76)*s,278*s,36*s,PixelTextStyle::Small);
+ for(int m=0;m<3;++m){if(!visibleMode(m))continue;const bool ready=GrowthJourney::unlocked(robin.growthJourney,m);std::snprintf(line,sizeof(line),u8"%s · %d일차",modeName(m),GrowthJourney::modeDay(m));text(line,32*s,r.top-(120+m*76)*s,278*s,36*s,PixelTextStyle::Small);
   std::snprintf(line,sizeof(line),u8"%d단계",chosenTier[m]+1);button(70+m,line,318*s,r.top-(116+m*76)*s,88*s,48*s,ready);
   button(10+m,ready?(validSaved&&saved.mode==m?u8"도전 이어하기":u8"도전 시작"):u8"잠김",420*s,r.top-(116+m*76)*s,180*s,48*s,ready&&(!hasSaved||(validSaved&&saved.mode==m)));
  }

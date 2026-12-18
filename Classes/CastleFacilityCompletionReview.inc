@@ -2,6 +2,8 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  if(!getenv("CS_FACILITY_COMPLETION_REVIEW"))return false;
  static bool initialized=false,pending=false,done=false,opened=false;
  static int scenario=0,shot=0,rest=0;static long long gold=0;
+ const int reviewCastle=getenv("CS_FACILITY_REVIEW_CASTLE")?std::max(0,std::min(18,atoi(getenv("CS_FACILITY_REVIEW_CASTLE")))):4;
+ const int reviewPart=getenv("CS_FACILITY_REVIEW_PART")?std::max(0,std::min(CastleRoomGrowth::Count(reviewCastle)-1,atoi(getenv("CS_FACILITY_REVIEW_PART")))):2;
  if(pending||done)return true;
  const auto trace=[&](const char* text){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<text<<'\n';};
  const auto pointer=[&](int phase,int id,float x,float y){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return;cocos2d::Touch input;input.setTouchInfo(id,x,DY-y);if(phase==0)core->onTouchBegan(&input,nullptr);else if(phase==1)core->onTouchMoved(&input,nullptr);else if(phase==2)core->onTouchEnded(&input,nullptr);else core->onTouchCancelled(&input,nullptr);};
@@ -9,7 +11,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  const auto prepare=[&](){
   CastleCompletionScene::restoreFacility();CastleCompletionScene::age=-1;
   const int kind=scenario?CastleConstruction::Turret:CastleConstruction::Room;
-  trace(CastleConstructionReviewPrepare(kind,4,true,2)?"PASS paid facility completes before presentation":"FAIL facility completion fixture");
+  trace(CastleConstructionReviewPrepare(kind,reviewCastle,true,reviewPart)?"PASS paid facility completes before presentation":"FAIL facility completion fixture");
   gold=robin.gold;robin.castleIncomeTs=MC_knlCurrentTimeStamp()+3600;robin.castleRepair.materialIncomeTs=robin.castleIncomeTs;
   starterInteriorReveal=0;starterInteriorFinger=-1;portraitCameraFinger=-1;portraitCameraY=0;
   active=true;drawHandle=MD_PLAY;trace(!CastleCompletionScene::draw()&&!CastleCompletionScene::open()?"PASS facility focus waits for safe lobby entry":"FAIL facility focus interrupted battle");active=false;drawHandle=MD_LOBBY;
@@ -29,7 +31,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
    const float wantedY=(DY-std::min((float)DY,850*s))*.5f+480*s;
    bool ok=z>1.3f&&std::abs((b.x+b.w*.5f)*z+dx-DX*.5f)<1&&std::abs((b.y-b.h*.5f)*z+dy-wantedY)<1&&robin.gold==gold;
    float hx=7,hy=9;TransformConversationScenePoint(hx,hy);ok=ok&&hx==7&&hy==9;
-   ok=ok&&(scenario?robin.castleConstruction.part==CastleRepair::Turret&&CastleMenuModel::TurretLevel(robin.castleProgress,4)==1:robin.castleConstruction.part==2&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,4,2)==1&&starterInteriorReveal==1);
+   ok=ok&&(scenario?robin.castleConstruction.part==CastleRepair::Turret&&CastleMenuModel::TurretLevel(robin.castleProgress,reviewCastle)==1:robin.castleConstruction.part==reviewPart&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,reviewCastle,reviewPart)==1&&starterInteriorReveal==1);
    trace(ok?"PASS camera centers and magnifies exact upgraded world facility without spending":"FAIL world facility focus");
    if(getenv("CS_FACILITY_INPUT_STRESS")){
     const float zoom=CastleCompletionScene::facilityZoom,dx=CastleCompletionScene::facilityDx,dy=CastleCompletionScene::facilityDy;

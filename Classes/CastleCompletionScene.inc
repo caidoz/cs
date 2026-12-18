@@ -9,6 +9,29 @@ unsigned celebrationSounds=0;
 int repairPart=-1;long long repairReceipt=0;
 float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
 bool open(){return age>=0;}
+// The paid construction receipt survives reload, so the reveal never grants
+// inventory and cannot replay once that receipt has been acknowledged.
+void drawCrewUnlocks(int castle,float top,float s){
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
+ if(robin.crewChestUnlock.legacyCatalog)return;
+ std::vector<int> ids;for(int c=0;c<64;++c)if(CrewChestUnlock::RequiredCastle[c]==castle)ids.push_back(c);
+ if(ids.empty())return;
+ const int width=(int)(Min(592.f,32.f+ids.size()*128.f)*s),left=(DX-width)/2;
+ MemRect(left,top,width,248*s,0x10222D);MemRectFrame(left,top,width,248*s,0x627884);
+ SetFontColor(0xFFE074);char title[96];snprintf(title,sizeof(title),u8"새 동료 %d종 해금",(int)ids.size());
+ FittedTextStrSolid(title,DX/2,top-10*s,width-24*s,32*s,UiTextSizeZoom(PixelTextStyle::Medium)*s,CENTER);
+ for(int n=0;n<(int)ids.size();++n){
+  const int crew=ids[n],cx=left+width*(2*n+1)/(2*ids.size());
+  MemRectFrame(cx-52*s,top-44*s,104*s,112*s,0x627884);
+  const int star=GetItemStar(ITEM_CREW,crew,0),npc=crewData[crew*CREWDATASIZE+CREWDATA_TYPE];
+  DrawStar(ICON_STAR,cx,top-54*s,star,star,star,CENTER,false,.55f*s);
+  campCrewSprite(crew,crewIdleMotion(crew,ticks),cx,top-150*s,74*s,RIGHT);
+  SetFontColor(COLOR_WHITE);FittedTextStrSolid(textId[TEXT_MONSTERNAME_START+npc],cx,top-160*s,116*s,28*s,UiTextSizeZoom(PixelTextStyle::Small)*s,CENTER);
+  SetFontColor(CrewChestAvailable(crew)?0xB0E787:0xE4B16B);
+  FittedTextStrSolid(CrewChestAvailable(crew)?u8"등장 가능":u8"히어로 필요",cx,top-192*s,116*s,28*s,UiTextSizeZoom(PixelTextStyle::Small)*s,CENTER);
+ }
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(u8"동료는 상자를 열어 획득할 수 있습니다",DX/2,top-224*s,width-16*s,24*s,UiTextSizeZoom(PixelTextStyle::Small)*s,CENTER);
+}
 #include "CastleRevealCurtain.inc"
 #include "CastleFacilityCompletion.inc"
 bool safe(){const auto& job=robin.castleConstruction;const bool tutorialFacility=robin.railStory==RailStoryModel::CastleConfirm&&job.version&&job.kind==CastleConstruction::Room&&job.part==0&&job.committed;return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
@@ -76,7 +99,7 @@ bool draw(){
   if(t<=0)continue;
   const int direction=x<gate.x?LEFT:RIGHT;
   if(i==0)campHeroSprite(x,y,76*s,false,direction,true,t<1);
-  else {const int id=crew[i-1].id;campCrewSprite(id,t<1?crewWalkMotion(id,ticks/4):crewIdleMotion(id,ticks/8),x,y,(count>24?34:52)*s,direction);}
+  else {const int id=crew[i-1].id;campCrewSprite(id,t<1?crewWalkMotion(id,ticks/4):crewIdleMotion(id,ticks),x,y,(count>24?34:52)*s,direction);}
  }
  if(age>=2&&age<12){char countText[8];snprintf(countText,sizeof(countText),"%d",std::max(1,10-(int)(age-2)));
   SetFontColor(0xFFE074);FittedTextStrSolid(countText,DX/2,sceneY(.57f),180*s,100*s,3.4f*s,CENTER);}
@@ -101,6 +124,7 @@ bool draw(){
  else if(age<12)snprintf(text,sizeof(text),u8"새 요새 공개까지  %d",std::max(1,10-(int)(age-2)));
  else snprintf(text,sizeof(text),u8"증축 완공 · %s",PortraitCastleArt::Names[job.castle+1]);
  SetFontColor(age<12?0xFFF1CF:0xFFE074);FittedTextStrSolid(text,DX/2,sceneY(.89f),DX-40*s,42*s,.95f*s,CENTER);
+ if(age>=15&&job.committed)drawCrewUnlocks(job.castle+1,sceneY(.53f),s);
  if(age>=19){DrawUiButton(DX/2-110*s,80*s,220*s,48*s,u8"요새로",1900000300,false,true);}
  mustRefresh=true;++frame;return true;
 }

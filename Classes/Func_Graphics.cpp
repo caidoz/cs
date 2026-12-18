@@ -1,4 +1,4 @@
-#include "CastleRoomGrowth.h"
+﻿#include "CastleRoomGrowth.h"
 #include "Core.h"
 #include "AdaptiveLayout.h"
 #include "Data/ChestCatalog.h"
@@ -13,6 +13,7 @@
 #include "NativeGearIcons.h"
 #include "ItemSeriesCatalog.h"
 #include "GridItemCatalog.h"
+#include "NativeArtworkScale.h"
 #include "ItemSeriesArt.h"
 #include "ApprovedRuntimeImages.h"
 #include <unordered_map>
@@ -991,6 +992,7 @@ static void AuditRuntimeImage(const std::string& name, bool loaded)
 }
 
 #include "WeaponArtworkView.h"
+#include "NativeArtworkScale.inc"
 bool RuntimeImageAvailable(int index){return index>=0&&index<TOTALIMG&&RuntimeImageApproved(GetResourceName(RES_IMG,index));}
 void LoadImg(int index)
 {
@@ -1348,9 +1350,8 @@ static void RotateImageAxes(int w, int h, int xs, int ys, int x, int y, bool fli
         const auto& old=WeaponArtworkView::Legacy[id];const auto tex=src->getTexture()->getContentSizeInPixels();
         xs=(int)std::round(xs*tex.width/old.w);ys=(int)std::round(ys*tex.height/old.h);
         w=(int)std::round(w*tex.width/old.w);h=(int)std::round(h*tex.height/old.h);
-        const float zx=GridItems::WeaponCellSize*GridItems::WeaponColumns(type,detail)/tex.width;
-        const float zy=GridItems::WeaponCellSize*GridItems::WeaponRows(type,detail)/tex.height;
-        axisX*=zx;axisY*=zy;
+        const float nativeScale=NativeArtworkScale::gearFor(id)*.5f;
+        axisX*=nativeScale;axisY*=nativeScale;
     }
 
     if(srcIdx>=ITEM_SERIES_FIRST_IMG&&srcIdx<=ITEM_SERIES_LAST_IMG){
@@ -1441,20 +1442,18 @@ void DrawSwordAtHand(int detail, float x, float y, float rotation, bool flipX, f
 {
 	const SwordSpriteInfo* info = GetSwordSpriteInfo(detail);
 	if (!info || zoom <= 0 || alpha <= 0) return;
-    // Share the inventory texture and its logical cell canvas. No held-only art,
-    // per-detail zoom correction, or extra aspect-ratio adjustment is involved.
+    // Share native artwork with uniform scale, retaining the normalized grip pivot.
     const int img=GRID_ITEM_FIRST_IMG+GridItems::FromItem(ITEM_SWORD,detail);
     if(!sprite[img])LoadImg(img);
     if(!sprite[img])return;
     const auto size=sprite[img]->getContentSize();
     if(size.width<=0||size.height<=0)return;
-    const float width=GridItems::WeaponCellSize*GridItems::WeaponColumns(ITEM_SWORD,detail);
-    const float height=GridItems::WeaponCellSize*GridItems::WeaponRows(ITEM_SWORD,detail);
+    const float nativeScale=NativeArtworkScale::gearFor(GridItems::FromItem(ITEM_SWORD,detail))*.5f;
     const float anchorX=info->pivotX/info->width,anchorY=info->pivotY/info->height;
     RotateImageAxes((int)size.width,(int)size.height,0,0,(int)x,(int)y,
         flipX,rotation,effect,alpha,zoom,
         Vec2(flipX?1.f-anchorX:anchorX,1.f-anchorY),sprite[img],img,
-        width/size.width,height/size.height);
+        nativeScale,nativeScale);
 }
 
 //---- 눕힌 검을 칸에 맞춰 그린다 ----
@@ -1471,13 +1470,13 @@ bool DrawItemSeriesInBox(int icon,int x,int y,int w,int h,int alpha,bool rotate)
     if(alpha<=0)return true;
     const auto& a=ItemSeries::Artwork[id];
     if(a.w<=0 || a.h<=0)return false;
-    const float z=Min(w/(float)(rotate?a.h:a.w),h/(float)(rotate?a.w:a.h));
+    const float z=Min(w,h)/(float)ItemSeries::Size;
     if(rotate)RotateImage(a.w,a.h,a.x,a.y,x+w/2,y-h/2,false,90,0,alpha,z,Vec2(.5f,.5f),sprite[img],img);
     else DrawImage(a.w,a.h,a.x,a.y,x+(int)((w-a.w*z)*.5f),y-(int)((h-a.h*z)*.5f),false,0,0,0,alpha,z,sprite[img],img);
     return true;
 }
 
-bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,bool rotate) {
+bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate) {
     const int id=GridItems::FromItem(type,detail);
     if(id<0 || w<=0 || h<=0)return false;
     // Grid and icon textures are separate assets with matching item designs.
@@ -1487,18 +1486,25 @@ bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,boo
     if(alpha<=0)return true;
     const auto size=sprite[img]->getContentSize();
     if(size.width<=0 || size.height<=0)return false;
-    // Weapon artwork occupies its declared cells, even when its legacy source
-    // canvas is square. Never let the narrow column shrink a two-cell blade.
-    if(type>=ITEM_SWORD&&type<=ITEM_BOOMERANG){
-        const float zx=(rotate?h:w)/size.width,zy=(rotate?w:h)/size.height;
-        if(rotate){
-            RotateImageAxes((int)size.width,(int)size.height,0,0,x+w/2,y-h/2,false,90,0,alpha,1.f,Vec2(.5f,.5f),sprite[img],img,zx,zy);
-        }else DrawImageScale((int)size.width,(int)size.height,0,0,x,y,false,0,0,0,alpha,zx,zy,sprite[img],img);
-        return true;
-    }
-    const float z=Min(w/(rotate?size.height:size.width),h/(rotate?size.width:size.height));
-    if(rotate)RotateImage((int)size.width,(int)size.height,0,0,x+w/2,y-h/2,false,90,0,alpha,z,Vec2(.5f,.5f),sprite[img],img);
-    else DrawImage((int)size.width,(int)size.height,0,0,x+(int)((w-size.width*z)*.5f),y-(int)((h-size.height*z)*.5f),false,0,0,0,alpha,z,sprite[img],img);
+    // Preserve every original artwork aspect ratio; the board footprint is independent.
+    const float z=NativeArtworkScale::gearFor(id,DX/640.f);
+    // One centre anchor and raster route for every orientation. Corner snapping
+    // must not change texture sampling when the same artwork rotates.
+    const int cx=x+w/2,cy=y-h/2;
+    const auto sourcePoint=[&](float px,float py){const float dx=(px-cx)/z,dy=(py-cy)/z;switch((rotate%4+4)%4){
+     case 1:return Vec2(size.width*.5f-dy,size.height*.5f-dx);
+     case 2:return Vec2(size.width*.5f-dx,size.height*.5f+dy);
+     case 3:return Vec2(size.width*.5f+dy,size.height*.5f+dx);
+     default:return Vec2(size.width*.5f+dx,size.height*.5f-dy);
+    }};
+    float left=size.width,right=0,top=size.height,bottom=0;
+    for(int corner=0;corner<4;++corner){const auto uv=sourcePoint((float)(corner&1?clipX2:clipX),(float)(corner&2?clipY2:clipY));left=std::min(left,uv.x);right=std::max(right,uv.x);top=std::min(top,uv.y);bottom=std::max(bottom,uv.y);}
+    const int sx=std::max(0,(int)std::ceil(left-.0001f)),sy=std::max(0,(int)std::ceil(top-.0001f));
+    const int sw=std::min((int)size.width,(int)std::floor(right+.0001f))-sx,sh=std::min((int)size.height,(int)std::floor(bottom+.0001f))-sy;
+    if(sw<=0||sh<=0)return true;
+    // Crop UVs against the existing clip, retaining the original full-image centre
+    // and exact uniform zoom. A scrolling menu must not leak rotated art.
+    RotateImage(sw,sh,sx,sy,cx,cy,false,90.f*rotate,0,alpha,z,Vec2((size.width*.5f-sx)/sw,1.f-(size.height*.5f-sy)/sh),sprite[img],img);
     return true;
 }
 
@@ -1696,9 +1702,8 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
         const auto& old=WeaponArtworkView::Legacy[id];const auto tex=src->getTexture()->getContentSizeInPixels();
         xs=(int)std::round(xs*tex.width/old.w);ys=(int)std::round(ys*tex.height/old.h);
         w=(int)std::round(w*tex.width/old.w);h=(int)std::round(h*tex.height/old.h);
-        const float zx=GridItems::WeaponCellSize*GridItems::WeaponColumns(type,detail)/tex.width;
-        const float zy=GridItems::WeaponCellSize*GridItems::WeaponRows(type,detail)/tex.height;
-        zoomX*=zx;zoomY*=zy;
+        const float nativeScale=NativeArtworkScale::gearFor(id)*.5f;
+        zoomX*=nativeScale;zoomY*=nativeScale;
     }
 
     if(srcIdx>=ITEM_SERIES_FIRST_IMG&&srcIdx<=ITEM_SERIES_LAST_IMG){
@@ -1945,8 +1950,12 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
 		float bottom = floorf(fy - (float)h * zoomY + 0.5f);
 
 		if (right - left >= 1.0f && top - bottom >= 1.0f) {
-			zoomX = (right - left) / (float)w;
-			zoomY = (top - bottom) / (float)h;
+			// Uniform artwork keeps its authored aspect and shared source-pixel scale.
+			// Explicitly stretched UI tiles still snap both edges to close seams.
+			if (fabsf(zoomX - zoomY) > 0.000001f) {
+				zoomX = (right - left) / (float)w;
+				zoomY = (top - bottom) / (float)h;
+			}
 			fx = left;
 			fy = top;
 		}
@@ -2065,11 +2074,11 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
 	SetAlpha(tempAlpha);
 }
 
-void ShadowImage(int w, int h, int xs, int ys, int x, int y, int res, float magnify)
+void ShadowImageAxes(int w, int h, int xs, int ys, int x, int y, int res, float magnifyX, float magnifyY)
 {
 	cocos2d::Sprite* src;
 
-	if (m_lgrpAlpha == 0 || magnify <= 0 || w <= 0 || h <= 0)
+	if (m_lgrpAlpha == 0 || magnifyX <= 0 || magnifyY <= 0 || w <= 0 || h <= 0)
 		return;
 
 	//x += offX;
@@ -2078,18 +2087,18 @@ void ShadowImage(int w, int h, int xs, int ys, int x, int y, int res, float magn
 	//타격 줌
 	if (HitZoomOn()) {
 		HitZoomPoint(&x, &y);
-		magnify *= hitZoom;
+		magnifyX *= hitZoom; magnifyY *= hitZoom;
 	}
 	float drawX=(float)x,drawY=(float)y;
 	float sourceX=(float)xs,sourceY=(float)ys,sourceW=(float)w,sourceH=(float)h;
 #ifdef CLIPPING
 	// Intersect in screen pixels, then convert the clipped edges to source pixels.
 	// Comparing unscaled w/h sampled beyond the shadow cell on small reel symbols.
-	const float left=Max(drawX,(float)clipX),right=Min(drawX+w*magnify,(float)clipX2);
-	const float top=Min(drawY,(float)clipY),bottom=Max(drawY-h*magnify,(float)clipY2);
+	const float left=Max(drawX,(float)clipX),right=Min(drawX+w*magnifyX,(float)clipX2);
+	const float top=Min(drawY,(float)clipY),bottom=Max(drawY-h*magnifyY,(float)clipY2);
 	if(right<=left || top<=bottom)return;
-	sourceX+=(left-drawX)/magnify;sourceY+=(drawY-top)/magnify;
-	sourceW=(right-left)/magnify;sourceH=(top-bottom)/magnify;
+	sourceX+=(left-drawX)/magnifyX;sourceY+=(drawY-top)/magnifyY;
+	sourceW=(right-left)/magnifyX;sourceH=(top-bottom)/magnifyY;
 	drawX=left;drawY=top;
 #endif
 
@@ -2101,7 +2110,8 @@ void ShadowImage(int w, int h, int xs, int ys, int x, int y, int res, float magn
 	src = renderSprite[getSpriteIdx];
 
 	src->setBlendFunc(BLEND_SHADOW);
-	src->setScale(magnify);
+	src->setScaleX(magnifyX);
+	src->setScaleY(magnifyY);
 	src->setTextureRect(Rect(sourceX, sourceY, sourceW, sourceH));
 	src->setPosition(Vec2(drawX, drawY));
 	if (baseColor)//if (baseColor != 0x000000 && !baseColor)
@@ -2116,6 +2126,11 @@ void ShadowImage(int w, int h, int xs, int ys, int x, int y, int res, float magn
 
 
 	AfterSpriting(src);
+}
+
+void ShadowImage(int w,int h,int xs,int ys,int x,int y,int res,float magnify)
+{
+ ShadowImageAxes(w,h,xs,ys,x,y,res,magnify,magnify);
 }
 
 
@@ -4126,7 +4141,7 @@ void DrawDiorama(int x, int y, int type, float zoom)
 		//남아 아무 데서도 안 쓰이고 있었고, 그래서 몬스터가 소환될 때 심장이
 		//안 그려졌다.
 		for (i = SOLDIER; i < NEUTRAL; i++) {
-			if (ao[i].active && ao[i].drawHandler == REGENDRAW && ao[i].type != NPC_SHIP) {
+			if (ao[i].active && ao[i].drawHandler == REGENDRAW && ao[i].type != NPC_SHIP && !(ao[i].type>=ENEMY_SNAIL&&ao[i].type<NPC_CREW)) {
 				//소환 연출로 덧그리는 마왕의 심장. 몬스터 배율을 그대로 쓰면
 				//몬스터를 덮을 만큼 커서 소환 대상이 안 보인다.
 				float heartZoom = ao[i].zoom * dioramaZoom * SUMMONHEARTZOOM;
@@ -6879,6 +6894,17 @@ void DrawEquipIcon(int itemType, int itemDetail, int itemGrade, int x, int y, fl
 
 	icon = ICON_GOLD;
 	DrawIcon(icon, x, y, zoom, false, false, false, true);
+}
+
+void DrawEquipmentEnhancementBadge(int enhancement,int x,int top,float scale){
+ if(enhancement<0||scale<=0)return;
+ char label[32];snprintf(label,sizeof(label),"+%d",enhancement);
+ const float z=UiTextSizeZoom(PixelTextStyle::Small)*scale;
+ const int pad=Max(1,(int)(2*scale)),height=Max(1,(int)(24*scale));
+ const int width=(int)std::ceil(StringWidth(label,z))+pad*2;
+ const int alpha=m_lgrpAlpha,color=fontColor;
+ SetAlpha(alpha*18/32);MemRect(x,top,width,height,0x09131E);SetAlpha(alpha);
+ SetFontColor(0xFFFFFF);DrawTextStrSystem(label,x+pad,top-Max(1,(int)scale),z,LEFT,false);SetFontColor(color);
 }
 
 void DrawItemValue(int itemType, int itemDetail, int itemGrade, int itemLv, int x, int y, int align, int plusLv, float zoom, float numWidth)

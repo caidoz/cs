@@ -22,6 +22,8 @@
 #include "CastleRepairModel.h"
 #include "CastleConstructionModel.h"
 #include "EarlyProgression.h"
+#include "MonsterJournal.h"
+#include "CrewChestUnlock.h"
 #include "GrowthJourney.h"
 #include "Data/CastlePartData.h"	//성 파츠 표(castlePartLv 가 쓴다)
 #include "ui/UIWebView.h"
@@ -785,6 +787,11 @@ typedef struct _robin {
     char journeyChallenge[GrowthJourney::JournalSize]={}; // kind 22; separate from MR3/BR7.
     bool railStoryDeferredSupplies=false; // Append-only; kind 14 idx 10. Legacy first chests already paid support.
 
+    unsigned char monsterJournalLegacyPadding[7]={}; // Do not reuse the old raw struct's tail padding.
+    MonsterJournal::State monsterJournal; // Append-only; player_flag kind 23.
+    unsigned char crewChestLegacyPadding[8]={}; // Never reuse an older raw save's tail padding.
+    CrewChestUnlock::State crewChestUnlock; // Append-only; player_flag kind 24.
+
 	template <class Archive>
 	void serialize(Archive & ar)
 	{
@@ -887,7 +894,8 @@ typedef struct _robin {
             earlyProgression.regionClears,earlyProgression.lastEntryCost,
             growthJourney.version,growthJourney.activeDays,growthJourney.lastActiveDay,growthJourney.claims,
             growthJourney.rewardDay,growthJourney.bestTier,growthJourney.reserved,journeyChallenge,
-            railStoryDeferredSupplies
+            railStoryDeferredSupplies,monsterJournal.kills,monsterJournal.claims,
+            crewChestUnlock.version,crewChestUnlock.legacyCatalog
 		);
 	}
 } ROBINDATA;

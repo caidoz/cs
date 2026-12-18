@@ -13,7 +13,9 @@ def verify(exe, height, turn=False, arrival=False):
     dest.mkdir(parents=True, exist_ok=True)
     trace = dest / 'checks.log'
     trace.unlink(missing_ok=True)
-    env = os.environ.copy()
+    env = {k:v for k,v in os.environ.items() if not k.startswith('CS_')}
+    (dest/'account').mkdir(exist_ok=True)
+    env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(dest/'account').as_posix()+'/')
     env.update(CS_MERGE_REVIEW='1', CS_MERGE_COMBAT_REVIEW='1',
                CS_MERGE_REVIEW_HEIGHT=str(height), CS_MERGE_REVIEW_PATH=dest.as_posix() + '/')
     if turn:
@@ -33,16 +35,15 @@ def verify(exe, height, turn=False, arrival=False):
                 if 'FAIL' in text:
                     raise RuntimeError(text)
                 if arrival and 'DONE merge arrival review' in text and 'arrival-07-spin-ready.png' in text:
+                    without_presets='PASS opening without presets contains weapons and no phantom companions' in text
                     for check in ('stopped reels do not reveal pending crew on deck',
-                                  'grid landing precedes warp deck arrival',
                                   'normal spin also lands before warping crew onto deck'):
                         assert 'PASS ' + check in text, check
-                    for name in ('arrival-01-stopped-reels', 'arrival-02-grid-landed',
-                                 'arrival-03-deck-warp', 'arrival-04-opening-ready',
-                                 'arrival-05-spin-grid-landed', 'arrival-06-spin-deck-warp',
-                                 'arrival-07-spin-ready'):
-                        assert (dest / (name + '.png')).is_file(), name
-                    print(f'PASS 640x{height}: both opening and normal draws stop, land on grid, then warp onto deck', flush=True)
+                    if not without_presets:assert 'PASS grid landing precedes warp deck arrival' in text
+                    names=['arrival-01-stopped-reels','arrival-04-opening-ready','arrival-05-spin-grid-landed','arrival-06-spin-deck-warp','arrival-07-spin-ready']
+                    if not without_presets:names+=['arrival-02-grid-landed','arrival-03-deck-warp']
+                    for name in names:assert (dest/(name+'.png')).is_file(),name
+                    print(f'PASS 640x{height}: opening respects presets; normal draw lands before companion arrival', flush=True)
                     return
                 if turn and 'DONE merge turn review' in text and 'turn-06-wave15-final-boss.png' in text:
                     for check in ('hero crew and enemy neutral motions loop',

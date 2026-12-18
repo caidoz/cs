@@ -169,7 +169,7 @@ void defenseDrawEnemies(const Layout& l){
  for(auto it=defense.enemies.rbegin();it!=defense.enemies.rend();++it){
   const auto& e=*it;if(e.hp<=0)continue;const int cmf=enemyData[e.npc*ENEMYDATASIZE+ENEMYDATA_CMF];
   if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
-  int motion=crewPos[e.npc*5]+(ticks/6)%std::max(1,(int)crewPos[e.npc*5+1]);
+  int motion=GetNpcNeutralMotion(e.npc,ticks);
   const int status=e.x>.661f?1:2;
   if(status<MAXSTATUS){const short* poses=cmf_status_data[cmf][status];if(poses&&poses[0]>0)motion=poses[2+(ticks/5)%poses[0]];}
   if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[e.npc*5];

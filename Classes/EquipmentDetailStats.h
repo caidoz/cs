@@ -5,6 +5,7 @@
  const std::string amount=std::to_string(owned)+" / "+std::to_string(need.count);
  DrawUiOutlinedText(amount.c_str(),x+size+8,top,w-size-12,h,Max(14,Min(18,h-4)),owned>=need.count?0xFFFFFF:0xFF9287);
 }
+#include "CombatElementRules.h"
 namespace EquipDetailStats {
 struct Row {int icon;std::string text,value;};
 static int selected=-1,finger=-1,left=0,top=0,width=0,height=0;
@@ -37,6 +38,12 @@ std::vector<Row> rows(ITEM* it){
   char amount[64];snprintf(amount,sizeof(amount),"+%lld",value);
   out.push_back({image,title,amount});
  }
+ const int element=CombatElement::equipment(it->type,it->detail);
+ out.push_back({CombatElement::icon(element),u8"기본 속성",CombatElement::name(element)});
+ if(element!=CombatElement::Physical){
+  const std::string opposite=CombatElement::name(CombatElement::opposed(element));
+  out.push_back({CombatElement::icon(CombatElement::opposed(element)),slot==EQUIP_WEAPON?u8"상극 대상 피해":slot==EQUIP_ARMOR?u8"착용 시 약점":u8"상극 속성",opposite+(slot==EQUIP_WEAPON?u8" ×2":slot==EQUIP_ARMOR?u8" 공격에 받는 피해 ×2":"")});
+ }
  SetItemString_Gem(it);
  for(int n=0;n<12;++n)if(it->option[n][0]!=EMPTYINT&&optionStr[n][0])out.push_back({icon(it->option[n][0]),optionStr[n],""});
  for(int n=0;n<6;++n)if(gemStr[n][0])out.push_back({n<5?SKILLICON_QUEST_FIRE+n:ICON_SHIELD,gemStr[n],""});
@@ -62,9 +69,9 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  using namespace EquipDetailStats;
  const int idx=index(it);if(idx!=selected){selected=idx;scroll=0;finger=-1;}
  auto stats=rows(it);const bool worn=equipped(it);const long long enhanceCost=EquipmentEnhanceCost(it);
- stats.push_back({ICON_HAMMER,u8"강화 단계",std::string("+")+std::to_string(it->cooldown)+" / "+std::to_string(itemUpgradeHammer_COUNT)});
+ stats.push_back({ICON_HAMMER,u8"강화 단계",std::string("+")+std::to_string(it->cooldown)+" / +"+std::to_string(itemUpgradeHammer_COUNT)});
  if(enhanceCost>=0){ITEM next=*it;++next.cooldown;const auto nextRows=rows(&next);
-  if(!nextRows.empty())stats.push_back({nextRows[0].icon,u8"강화 후 "+nextRows[0].text,nextRows[0].value});
+  if(!nextRows.empty())stats.push_back({nextRows[0].icon,std::string("+")+std::to_string(next.cooldown)+u8" 강화 후 "+nextRows[0].text,nextRows[0].value});
   stats.push_back({ICON_HAMMER,u8"필요 해머 / 보유",std::to_string(enhanceCost)+" / "+std::to_string(robin.hammer)});
  }
  if(enhanceCost>=0){
@@ -90,6 +97,7 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  const int shadowAlpha=m_lgrpAlpha;SetAlpha(10);MemRect(DX/2-54,foot+22,108,8,0x000000);MemRect(DX/2-40,foot+25,80,14,0x000000);SetAlpha(shadowAlpha);
  const float iz=Min(2.8f,(art-42)/(float)ITEMICONSIZE);
  DrawIcon(GetItemIcon(it->type,it->detail,it->grade),DX/2-ITEMICONSIZE*iz/2,foot+ITEMICONSIZE*iz+18,iz,false,false,false,true);
+ DrawEquipmentEnhancementBadge(it->cooldown,DX/2+48,foot+44,.9f);
  const char* name=textId[GetItemName(it->type,it->detail,it->grade)+TEXT_ITEMNAME_START];
  SetFontColor(0xFFF0C9);FittedTextStrSolid(name,DX/2,foot-14,popup.w-48,32,1.f,CENTER,false);
  const int footer=upper-dialogH+76;
@@ -136,7 +144,7 @@ bool EquipmentDetailStatsReview(int step){
  if(step==0){
   bool exact=false;for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==TOUCH_FUNC_EQUIP_INVENTORY+20)exact=true;
   const auto data=rows(it);
-  return exact&&!equipped(it)&&data.size()==13&&data[0].value=="+100";
+  return exact&&!equipped(it)&&data.size()>=14&&data[0].value=="+100"&&data[1].icon==CombatElement::icon(CombatElement::equipment(it->type,it->detail));
  }
  if(step==1){
   if(limit<=0)return true;

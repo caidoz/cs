@@ -31,7 +31,7 @@ static bool economicBoundariesTour(){
  if(phase==8){if(!check(tap(TOUCH_FUNC_SHOP_IAP_CONFIRM),"PASS real purchase obtains sale-boundary equipment","FAIL funded boundary purchase absent"))return true;phase=9;return false;}
  if(phase==9){if(!RewardPopup::open()){trace("FAIL boundary purchase has no reward scene");return true;}long long gold=0;for(const auto& e:RewardPopup::entries)if(e.type==ITEM_GOLD)gold+=e.count;
   if(!check(robin.gold==beforePurchase-ShopTreasure::Price(0)+gold,"PASS boundary setup purchase spends exact real price","FAIL setup purchase quote"))return true;earned+=robin.gold-beforePurchase;++purchases;phase=10;return false;}
- if(phase==10){if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
+ if(phase==10){if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
   if(!EquipmentSaleQuote()){if(purchases>=8){trace("FAIL no real sellable gear obtained within eight paid purchases");return true;}phase=7;return false;}phase=11;return false;}
  if(phase==11){if(navigate(TOUCH_FUNC_COLLECTIONS))phase=12;return false;}
  if(phase==12){quote=EquipmentSaleQuote(&quantity);before=boundaryInventory();kept=boundaryInventory(true);setGold(GOLD_MAX);if(!check(tap(TOUCH_FUNC_EQUIPTAB_SELL),"PASS capped wallet sale preview opens","FAIL capped sale preview"))return true;phase=13;return false;}

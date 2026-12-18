@@ -108,8 +108,8 @@ inline bool collect(){
   std::vector<RewardPopup::Entry> summary;RewardPopup::Entry gold;gold.type=ITEM_GOLD;gold.count=got;if(got>0)summary.push_back(gold);
   for(int m=0;m<materialCount;++m){RewardPopup::Entry e;e.type=materialRewards[m].type;e.detail=materialRewards[m].detail;e.count=materialRewards[m].count;summary.push_back(e);}
   for(const auto& f:flights)if(f.type!=ITEM_GOLD){RewardPopup::Entry e;e.type=f.type;e.detail=f.detail;e.grade=f.grade;e.lv=f.lv;e.count=f.count;summary.push_back(e);}
-  RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::showCollection(u8"요새 보급품",summary,u8"\ud655\uc778");
-  RewardPopup::summaryNote=u8"재료는 10분마다 생산 · 최대 8시간 보관";
+  RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::showCollection(u8"성 생산 자원",summary,u8"\ud655\uc778");
+  RewardPopup::summaryNote=u8"재료는 1시간마다 생산 · 최대 8시간 보관";
  }
  // Supply is reviewed in the reward popup; nothing flies to navigation/HUD.
  flights.clear();age=-1;gLobbyGoldInFlight=0;
@@ -127,7 +127,7 @@ inline void drawButton(){
  ui.command=TOUCH_FUNC_CASTLE_INCOME;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  ui.claimable=ready;
- ui.title=u8"보급";
+ ui.title=u8"자원 수령";
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;
  DrawUiActionButton(d.x,d.y,d.w,d.h,ui);

@@ -135,8 +135,9 @@ bool UiButtonPressed(int x,int top,int w,int h){
  return UiControls::pointer>=0&&inside(UiControls::originX,UiControls::originY)&&inside(UiControls::pointerX,UiControls::pointerY);
 }
 // Popup panels remain independent from action-button surfaces.
-void DrawUiPanel(int x,int top,int w,int h,int fill,int edge){
- (void)fill;(void)edge;DrawUiPopupFrame(x,top,w,h);
+bool DrawUiPanel(int x,int top,int w,int h,int fill,int edge,UiPanelStyle style){
+ if(style==ContentPanel)return UiContentSurface(x,top,w,h,fill,edge);
+ UiPopupSurface(x,top,w,h);return true;
 }
 //---- 단순 팝업(확인 / 예·아니오) ----
 //
@@ -152,7 +153,7 @@ void UiDialogButtonRect(int index,int count,int* x,int* top,int* w,int* h){
  int dx,dtop,dw,dh;UiDialogRect(&dx,&dtop,&dw,&dh);
  const int pad=(int)(20*s),gap=(int)(20*s),bw=std::min((int)(176*s),(dw-2*pad-gap*(count-1))/count);
  const int left=dx+(dw-count*bw-(count-1)*gap)/2;
- if(x)*x=left+index*(bw+gap);if(top)*top=dtop-dh+(int)(90*s);if(w)*w=bw;if(h)*h=(int)(64*s);
+ if(x)*x=left+index*(bw+gap);if(top)*top=dtop-dh+(int)(90*s);if(w)*w=bw;if(h)*h=(int)(UiAction::Sizing::StandardHeight*s);
 }
 void DrawUiDialog(const char* title,const char* message,const char* note,int buttonCount,const char* const* labels,const int* funcs,const int* fills,const bool* enabled){
  const float s=DX/640.f;
@@ -174,7 +175,7 @@ void DrawUiDialog(const char* title,const char* message,const char* note,int but
  }
  for(int i=0;i<buttonCount;++i){
   int bx,btop,bw,bh;UiDialogButtonRect(i,buttonCount,&bx,&btop,&bw,&bh);
-  UiAction::Button action;action.surface=UiAction::PopupAction;action.fill=i==0?RaisedButton::Blue:RaisedButton::Yellow;
+  UiAction::Button action;action.widthRole=UiAction::MediumWidth;action.surface=UiAction::PopupAction;action.fill=i==0?RaisedButton::Blue:RaisedButton::Yellow;
   action.text=labels&&labels[i]?labels[i]:"";action.command=funcs?funcs[i]:0;action.enabled=enabled?enabled[i]:true;
   DrawUiActionButton(bx,btop,bw,bh,action);
  }
@@ -302,16 +303,9 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  }
  const auto& b=button;
  if(w<=0||h<=0)return;
- const int requestedWidth=w,requestedHeight=h;
- if(UiLayoutProbe::enabled()&&gRenderTarget==gScreenBuffer){
-  float px=(float)x,py=(float)top;AdaptiveUi::point(px,py);
-  const float z=AdaptiveUi::scale();
-  const float vw=std::max(0,std::min(x+w,clipX2)-std::max(x,clipX));
-  const float vh=std::max(0,std::min(top,clipY)-std::max(top-h,clipY2));
-  UiLayoutProbe::items().push_back({px,py,w*z,h*z,vw*z,vh*z,button.command,(int)button.surface,button.enabled,button.text?button.text:""});
- }
+ const int requestedX=x,requestedTop=top,requestedWidth=w,requestedHeight=h;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
- const float s=DX/640.f*(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiScale==1?AdaptiveUi::lobbyUiScale():AdaptiveUi::enabled()&&!AdaptiveUi::inWorld()&&drawHandle==MD_PLAY&&popUpCnt==0?std::max(1.f,AdaptiveUi::minimumTouch()/64.f):1.f);
+ const float s=DX/640.f;
  const bool raised=b.surface==UiAction::Raised||b.surface==UiAction::PopupAction;
  const bool flat=b.surface==UiAction::SelectionTab||b.surface==UiAction::Secondary;
  if(b.surface==UiAction::LobbyNavigation)h=UiAction::Sizing::navigationHeight(h,b.selected);
@@ -320,13 +314,13 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  UiAction::SizeRole role=b.sizeRole;
  if(role==UiAction::AutoSize&&b.content==UiAction::IconText&&!text[0]&&w<=UiAction::Sizing::MinWidth*s)role=UiAction::ToolSize;
  if(raised||flat){
-  int preferred=b.resource!=UiAction::NoResource?std::max(std::min(UiAction::Sizing::PriceMaxWidth,(int)std::round(w/s)),UiAction::Sizing::resourceWidth(std::max(b.resource==UiAction::GoldResource?6:b.resource==UiAction::EnergyResource?3:5,(int)amount.size()))):0;
-  if(b.content==UiAction::SplitIcons){
-   const int logicalH=UiAction::Sizing::height(role,(int)std::round(h/s));
-   const int needed=2*UiAction::Sizing::Padding+UiAction::Sizing::actionIcon(logicalH)+UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap+(int)std::ceil(UiControls::width(text)*UiAction::Sizing::font(logicalH)/(FONT_HEIGHT+_2X));
-   preferred=std::max((int)std::round(w/s),std::max(128,needed));
-  }
-  const auto r=UiAction::Sizing::bounds(x,top,w,h,role,s,preferred);x=r.x;top=r.top;w=r.w;h=r.h;
+  const bool currency=b.resource!=UiAction::NoResource;
+  const int logicalH=UiAction::Sizing::height(role,(int)std::round(h/s));
+  const int fontPixels=currency?UiAction::Sizing::PriceNumberFont:UiAction::Sizing::font(logicalH);
+  const int iconPixels=currency?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon(logicalH);
+  const int artwork=b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?iconPixels+UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap:iconPixels+UiAction::Sizing::Gap;
+  const int preferred=2*UiAction::Sizing::Padding+artwork+(int)std::ceil(UiControls::width(text)*fontPixels/(FONT_HEIGHT+_2X));
+  const auto r=UiAction::Sizing::bounds(x,top,w,h,role,s,preferred,b.widthRole,currency);x=r.x;top=r.top;w=r.w;h=r.h;
   // A caller that reserved a full touch-sized tool must not be shrunk back
   // to the legacy 40px icon target by the shared role adapter.
   if(AdaptiveUi::enabled()&&role==UiAction::ToolSize){
@@ -336,20 +330,38 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  }else if(b.surface==UiAction::PopupClose){
   const int edge=AdaptiveUi::centeredMenu()?std::max(UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),std::min(w,h)):UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
  }
- if((raised||flat)&&text[0]){
-  const int inset=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s);
-  const int action=UiAction::Sizing::px(b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s)),s);
-  const int extra=b.content==UiAction::Text?0:b.content==UiAction::SplitIcons?action+UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon+2*UiAction::Sizing::Gap,s):action+UiAction::Sizing::px(UiAction::Sizing::Gap,s);
-  const float minimum=UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s;
-  const int rows=(int)UiControls::lines(text,std::max(1,w-2*inset-extra),minimum).size();
-  const int needed=UiAction::Sizing::px(UiAction::Sizing::grid((int)std::ceil(rows*UiControls::font().height*minimum/s+(h<=32*s?8:12))),s);
-  if(needed>h){top+=(needed-h)/2;h=needed;}
- }
  const int pad=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s),gap=UiAction::Sizing::px(UiAction::Sizing::Gap,s);
  const int vpad=std::max(1,std::min((int)(role==UiAction::HeaderToolSize?2*s:h<=32*s?4*s:6*s),h/6));
  const int baseSize=(raised||flat)?(role==UiAction::HeaderToolSize?52:role==UiAction::ToolSize?24:b.resource!=UiAction::NoResource?UiAction::Sizing::CurrencyIcon:UiAction::Sizing::actionIcon((int)std::round(h/s))):b.iconSize;
  const int size=std::max(1,std::min((int)(baseSize*s),h-2*vpad));
  const int second=std::min(size,UiAction::Sizing::px(UiAction::Sizing::CurrencyIcon,s));
+ // Normalize legacy input rectangles too, including adapters with command=0.
+ if(raised||flat){
+  const auto screenRect=[&](int rx,int ry,int rw,int rh){
+   int l=std::max(rx,clipX),t=std::min(ry,clipY),r=std::min(rx+rw,clipX2),b=std::max(ry-rh,clipY2);
+   if(AdaptiveUi::enabled()&&!AdaptiveUi::inWorld()){
+    const auto& ui=AdaptiveUi::state();
+    l=(int)std::floor(ui.uiAnchorX+(l-ui.uiAnchorX)*ui.uiScale+ui.uiOffsetX);
+    r=(int)std::ceil(ui.uiAnchorX+(r-ui.uiAnchorX)*ui.uiScale+ui.uiOffsetX);
+    t=(int)std::ceil(ui.uiAnchorY+(t-ui.uiAnchorY)*ui.uiScale);
+    b=(int)std::floor(ui.uiAnchorY+(b-ui.uiAnchorY)*ui.uiScale);
+   }
+   return UiAction::Sizing::Bounds{l,t,r-l,t-b};
+  };
+  const auto slot=screenRect(requestedX,requestedTop,requestedWidth,requestedHeight),face=screenRect(x,top,w,h);
+  for(int i=0;i<touchIndex;++i)if(touchRect[i][0]==slot.x&&touchRect[i][1]==slot.top&&touchRect[i][2]==slot.w&&touchRect[i][3]==slot.h){
+   touchRect[i][0]=face.x;touchRect[i][1]=face.top;touchRect[i][2]=face.w;touchRect[i][3]=face.h;
+   if(!b.enabled)touchRect[i][4]=0;
+  }
+  UiAction::inputBounds().push_back({{requestedX,requestedTop,requestedWidth,requestedHeight},{x,top,w,h},b.enabled});
+ }
+ if(UiLayoutProbe::enabled()&&gRenderTarget==gScreenBuffer){
+  float px=(float)x,py=(float)top;AdaptiveUi::point(px,py);
+  const float z=AdaptiveUi::scale();
+  const float vw=std::max(0,std::min(x+w,clipX2)-std::max(x,clipX));
+  const float vh=std::max(0,std::min(top,clipY)-std::max(top-h,clipY2));
+  UiLayoutProbe::items().push_back({px,py,w*z,h*z,vw*z,vh*z,button.command,(int)button.surface,button.enabled,button.text?button.text:""});
+ }
  const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
  const int down=pressed&&raised?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
  SetColor(0);grayScale=b.enabled?0:32;

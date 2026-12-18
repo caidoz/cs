@@ -8,15 +8,19 @@
 namespace BossRaidRules {
 
 enum { PeriodDays = 3 };
-//시험: 주기와 상관없이 언제든 들어간다. 정식 운영에서는 false 로 두고 입장 기록을 저장해야 한다.
-#if defined(NDEBUG) && !defined(_DEBUG)
+// Debug and release both obey the invasion calendar. Isolated explicit review
+// fixtures may enter their prepared scene without changing this gameplay rule.
 constexpr bool TestAlwaysOpen = false;
-#else
-constexpr bool TestAlwaysOpen = true;
-#endif
 //epochDay = 1970-01-01 부터 센 날. 0 이면 오늘 온다.
 inline int daysLeft(long long epochDay) { return (int)((PeriodDays - epochDay % PeriodDays) % PeriodDays); }
 inline bool open(long long epochDay) { return TestAlwaysOpen || daysLeft(epochDay) == 0; }
+// The icon and entry gate share the same three-day calendar boundary.
+// A scheduled invasion remains open for its existing calendar day.
+inline long long secondsUntilInvasion(long long epochSeconds) {
+    const long long day = epochSeconds / 86400;
+    if (open(day)) return 0;
+    return daysLeft(day) * 86400LL - epochSeconds % 86400;
+}
 
 //---- 체력 (초당 화력의 몇 초어치) ----
 constexpr float BossSeconds = 45.f;

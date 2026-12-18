@@ -15,7 +15,7 @@
 #include "Data/AllyBalanceData.h"
 //검이 쓰는 칸. SwordSprites.h 는 도구가 통째로 덮어쓰므로 거기 두면
 //다시 뽑을 때마다 사라진다(실제로 두 번 사라졌다).
-#include "Data/SwordCells.inc"
+// Sword cell data is shared through EquipmentFootprint.h.
 #include "Data/InventoryCannonSprites.h"
 #include "CastleArtilleryModel.h"
 #include "BattleMenuLayout.h"
@@ -1930,9 +1930,8 @@ static int GridPartCellCount(const GridPart* p)
 // Variants 01-10: 1x2, 11-25: 1x3, 26-35: 1x4.
 static void GridWeaponShape(GridPart* p)
 {
- const int detail=Max(0,Min(34,p->detail));
- p->w=GridItems::WeaponColumns(p->type,detail);
- p->h=GridItems::WeaponRows(p->type,detail);p->cells=0;
+ const auto shape=EquipmentFootprint::of(p->type,p->detail);
+ p->w=shape.w;p->h=shape.h;p->cells=(unsigned short)shape.cells;
 }
 
 //---- 상점 표를 지금 히어로의 줄로 바꾼다 ----
@@ -1985,13 +1984,8 @@ static GridPart GridPartRotated(const GridPart& p)
 	r.w = p.h;
 	r.h = p.w;
 	r.rot = !p.rot;
-	if (p.cells != 0) {
-		r.cells = 0;
-		for (int row = 0; row < p.h; ++row)
-			for (int col = 0; col < p.w; ++col)
-				if (GridPartCell(&p, col, row))
-					r.cells |= (1u << (col * 4 + (p.h - 1 - row)));
-	}
+ const auto shape=EquipmentFootprint::turn({p.w,p.h,p.cells},!p.rot);
+ r.cells=(unsigned short)shape.cells;
 	return r;
 }
 
@@ -5099,6 +5093,8 @@ static void GridGearPart(const ITEM* it, GridPart* out)
 	//
 	//여기 갑옷(ARMOR/VEST/COAT)만 따로 보는 switch 가 있었는데, 하는 일이
 	//h=1 을 h=1 로 덮는 것이었다. 갑옷이 1x2 이던 시절의 자국이다.
+ if(it->type>=ITEM_HELM&&it->type<=ITEM_BOOTS){const auto shape=EquipmentFootprint::of(it->type,it->detail);out->w=shape.w;out->h=shape.h;out->cells=(unsigned short)shape.cells;}
+
 }
 //---- 합성 판의 장비를 인벤토리 그림으로 ----
 //
@@ -5114,22 +5110,22 @@ static void GridGearPart(const ITEM* it, GridPart* out)
 //있어서 투구 ★2 가 두 칸을 먹고 그림은 한 칸에 떠 있었다. 칸 모양은
 //GridGearPart 한 곳에서만 나온다(CLAUDE.md §9-3) - 여기서 그 값을 판에
 //넘긴다. 검은 번호에 따라 1×2·1×3·1×4, 부메랑 2×2, 나머지 장비는 1×1.
-void MergeBoardGearShape(const ITEM* it, int* w, int* h)
+void MergeBoardGearShape(const ITEM* it, int* w, int* h,unsigned* cells)
 {
-	int cw = 1, ch = 1;
+	int cw = 1, ch = 1;unsigned mask=0;
 
 	if (it && it->type != EMPTY) {
 		GridPart part;
 
 		GridGearPart(it, &part);
 		cw = Max(1, (int)part.w);
-		ch = Max(1, (int)part.h);
+		ch = Max(1, (int)part.h);mask=part.cells;
 	}
 	if (w) *w = cw;
-	if (h) *h = ch;
+	if (h) *h = ch;if(cells)*cells=mask;
 }
 
-void MergeBoardDrawGear(const ITEM* it, int x, int y, int w, int h, int alpha, bool backing)
+void MergeBoardDrawGear(const ITEM* it, int x, int y, int w, int h, int alpha, bool backing,bool rotated)
 {
 	if (!it || it->type == EMPTY)
 		return;
@@ -5147,7 +5143,7 @@ void MergeBoardDrawGear(const ITEM* it, int x, int y, int w, int h, int alpha, b
 	//
 	//그려 달라는 칸의 모양만 본다. 칸이 가로로 길면 누운 그림을, 세로로
 	//길면 선 그림을 준다. 정사각은 돌려도 같으니 그대로 둔다.
-	if (part.w != part.h && (w > h) != (part.w > part.h))
+	if (rotated || (part.w != part.h && (w > h) != (part.w > part.h)))
 		part = GridPartRotated(part);
 
  // The combat board already owns a star-level pad. Render only the item there,
@@ -8380,10 +8376,11 @@ bool CompactEquipmentReview(int page)
  for(int kind=0;kind<3;++kind) for(int detail=0;detail<35;++detail) {
   ITEM it={};it.type=types[kind];it.detail=detail;
   GridPart p;GridGearPart(&it,&p);
-  ok=ok&&p.w==(kind==2&&detail>=10?2:1)&&p.h==(kind==2?2:detail<10?2:detail<25?3:4)&&GridPartCellCount(&p)==p.w*p.h;
+  const auto authored=EquipmentFootprint::of(types[kind],detail);
+  ok=ok&&p.w==authored.w&&p.h==authored.h&&p.cells==authored.cells&&GridPartCellCount(&p)==EquipmentFootprint::count(authored);
   GridPart rotated=GridPartRotated(p),restored=GridPartRotated(rotated);
-  ok=ok&&rotated.h==p.w&&rotated.w==p.h&&GridPartCellCount(&rotated)==p.w*p.h;
-  ok=ok&&restored.w==p.w&&restored.h==p.h&&!restored.rot;
+  ok=ok&&rotated.h==p.w&&rotated.w==p.h&&GridPartCellCount(&rotated)==GridPartCellCount(&p);
+  ok=ok&&restored.w==p.w&&restored.h==p.h&&restored.cells==p.cells&&!restored.rot;
   if(kind!=page) continue;
   const int x=12+(detail%7)*89,y=DY-60-(detail/7)*228;
   char label[32];sprintf(label,"%02d / %dx%d",detail+1,p.w,p.h);
@@ -8396,8 +8393,8 @@ bool CompactEquipmentReview(int page)
   ITEM_GREAVES,ITEM_SHOES,ITEM_BOOTS,ITEM_RING,ITEM_SHIELD,ITEM_RECIPE};
  for(int type:armorTypes) for(int detail=0;detail<8;++detail) {
   ITEM it={};it.type=type;it.detail=detail;GridPart p;GridGearPart(&it,&p);
-  const int height=1;
-  ok=ok&&p.w==1&&p.h==height&&GridPartCellCount(&p)==height;
+  const auto authored=type<=ITEM_BOOTS?EquipmentFootprint::of(type,detail):EquipmentFootprint::Shape();
+  ok=ok&&p.w==authored.w&&p.h==authored.h&&p.cells==authored.cells;
  }
  if(page==3) for(int i=0;i<18;++i) {
   ITEM it={};it.type=armorTypes[i];GridPart p;GridGearPart(&it,&p);
@@ -11546,7 +11543,7 @@ void CastleCrewDrawAt(float left, float top, float w, float h, float scale,
 		if(sdRoom && !CastleParts::IndividualArtEnabled()) hero->y=hero->ny=heroY-8.0f*_2X*hero->zoom;
 
 		if (!battle) {
-			const int loop = GetHeroLoopMotion(hero->cmf, HEROLOOP_NEUTRAL, frame);
+			const int loop = GetHeroNeutralMotion(hero->cmf,frame);
 			hero->motion = (loop < 0) ? PO_C0_N0 + (frame / 6) % 4 : loop;
 			hero->dirX = hero->dirF = RIGHT;
 		}

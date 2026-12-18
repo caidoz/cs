@@ -1,0 +1,34 @@
+#include "../../Classes/MergeRouletteModel.h"
+#include <cassert>
+#include <iostream>
+using namespace MergeRoulette;
+Block gear(int w,int h,unsigned cells,int x,int y){Block b;b.family=Sword;b.level=1;b.x=x;b.y=y;b.visualW=w;b.visualH=h;b.cells=cells;b.geometryExplicit=true;return b;}
+int main(){
+ for(int t=0;t<18;++t)for(int d=0;d<(t<3?35:8);++d){
+  auto a=EquipmentFootprint::of(t,d),b=a;assert(a.w>=1&&a.w<=4&&a.h>=1&&a.h<=4);int n=EquipmentFootprint::count(a);assert(n>0);
+  for(int k=0;k<4;++k){auto c=EquipmentFootprint::turn(b);assert(EquipmentFootprint::count(c)==n);for(int y=0;y<b.h;++y)for(int x=0;x<b.w;++x)assert(EquipmentFootprint::at(b,x,y)==EquipmentFootprint::at(c,b.h-1-y,x));b=c;}
+  assert(a.w==b.w&&a.h==b.h&&a.cells==b.cells);
+ }
+ auto boot=EquipmentFootprint::of(15,0);assert(boot.w==2&&boot.h==2&&boot.cells==0x23&&EquipmentFootprint::count(boot)==3);
+ auto cross=EquipmentFootprint::of(2,31);assert(cross.w==3&&cross.h==3&&cross.cells==0x272&&EquipmentFootprint::count(cross)==5);
+ Run r;r.choosing=false;r.setBattleShape(0);Block large=gear(3,3,0x272,0,0);r.board.push_back(large);
+ assert(r.at(0,0)==-1&&r.at(1,0)==0&&r.freeCells()==15);
+ r.tray.push_back(gear(1,1,0,-1,-1));assert(r.drop(true,0,.5f,.5f));assert(r.board.size()==2&&r.board[0].level==1&&r.board[1].level==1);assert(r.boardResolved()&&r.at(0,0)==1);
+ for(auto xy: {std::pair<int,int>{2,0},{0,2},{2,2}}){auto small=gear(1,1,0,xy.first,xy.second);assert(r.fits(small));r.board.push_back(small);}
+ assert(r.boardResolved()&&r.freeCells()==11);
+ auto collision=gear(1,1,0,1,1);assert(!r.fits(collision));
+ Run locked;locked.choosing=false;locked.tray.push_back(gear(1,1,0,-1,-1));locked.attacking=true;assert(!locked.autoPlace(0));locked.attacking=false;locked.lost=true;assert(!locked.autoPlace(0));
+ Run origin;origin.choosing=false;origin.setBattleShape(0);origin.board.push_back(gear(1,1,0,0,0));origin.tray.push_back(gear(2,2,0x23,-1,-1));
+ assert(origin.place(true,0,0,0,false)&&origin.board.size()==2&&origin.board[0].level==1&&origin.board[1].level==1&&origin.boardResolved());
+ Run automatic;automatic.choosing=false;automatic.setBattleShape(0);automatic.board.push_back(gear(1,1,0,0,0));automatic.tray.push_back(gear(2,2,0x23,-1,-1));assert(automatic.autoPlace(0)&&automatic.board.size()==2&&automatic.board[1].x==0&&automatic.board[1].y==0);
+ auto wire=r.encode();assert(wire.find("MR3 35 ")==0);Run loaded;assert(loaded.decode(wire)&&loaded.encode()==wire&&loaded.boardResolved()&&loaded.at(0,0)==1);
+ Run square;square.choosing=false;square.setBattleShape(0);square.board.push_back(gear(2,2,0x32,0,0));assert(square.at(0,1)==-1&&square.at(0,0)==0);assert(square.rotate(0));assert(square.at(0,0)==-1&&square.at(1,1)==0);assert(square.rotate(0));assert(QuarterTurns(square.board[0])==2&&square.at(1,0)==-1);assert(square.rotate(0));assert(QuarterTurns(square.board[0])==3&&square.at(1,1)==-1);assert(square.rotate(0));assert(QuarterTurns(square.board[0])==0&&square.at(0,1)==-1);
+ Stats st;st.weapon=100;r.enemyHp=r.enemyMax=100000;r.setVitals(10000,1000);long long damage=r.preview(st);assert(damage>0&&r.attack(st));auto paid=r.encode();Run pending;assert(pending.decode(paid)&&pending.encode()==paid);assert(pending.board.size()==5&&pending.shots.size()==r.shots.size());while(pending.step()){}pending.finish();assert(pending.enemyHp<100000);
+ Run migration;migration.choosing=false;migration.setBattleShape(0);migration.board={gear(1,2,0,4,2),gear(1,1,0,0,0)};migration.rng=123;migration.spins=2;migration.setVitals(100,0);migration.lives=19;migration.battleEnergy=3;
+ auto authored=[](const Block&){return EquipmentFootprint::Shape{3,3,0x272};};
+ migration.attacking=true;assert(!migration.restoreFootprints(authored)&&Wide(migration.board[0])==1);migration.attacking=false;
+ assert(migration.restoreFootprints(authored));assert(migration.board.size()+migration.tray.size()==2&&migration.rng==123&&migration.spins==2&&migration.lives==19&&migration.battleEnergy==3);
+ for(const auto& b:migration.board)assert(migration.fits(b,-1,-1,true));auto migrated=migration.encode();Run replay;assert(replay.decode(migrated)&&replay.encode()==migrated);assert(!migration.restoreFootprints(authored));
+ MergeBoard::SetLegacyGearShape(0,1,1,2);Run implicit;implicit.choosing=false;implicit.setBattleShape(0);Block plain;plain.family=Sword;plain.x=plain.y=0;implicit.board.push_back(plain);implicit.crewCooldown[6]=1;implicit.setVitals(1000,0);implicit.enemyHp=implicit.enemyMax=10000;assert(implicit.attack(st));auto runtimeWire=implicit.encode();assert(runtimeWire.find("MR3 35 ")==0);Run runtimeCopy;assert(runtimeCopy.decode(runtimeWire)&&runtimeCopy.encode()==runtimeWire);
+ std::cout<<"PASS 225 authored shapes, four-turn cell invariance, square holes, interlocking hit/drag/merge, paid attack/save roundtrip and combat damage\n";
+}

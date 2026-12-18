@@ -1,14 +1,14 @@
 # 실제 게임 무과금 진행 검증 — 2026-12-15
 
-**현재 상태: running**
+**현재 상태: paused_after_native_phase_for_build**
 
 승리를 가정한 기존 228일 경제 계산과 분리한 실제 Windows Debug 게임 실행이다. 그 계산은 실제 완주 결과로 사용하지 않는다.
 
-- 실제 일반 전투 승리 1559개 / 패배 4개. 실제 일일 도전 승리 49개.
-- 현재 성 6, 골드 52,455, 다이아 2,000, 에너지 115.
-- 실제 조각: 주장 103, 거너 101, 헌터 101. 진형 24칸. 활동일 24일.
-- 가속 실행 중 실제 게임 시간 713.48분. 실행 도구를 포함한 실제 벽시계 1147.80분.
-- 게임 시계의 달력 경과 23.006일. 진행 일괄 번호 24 / 접속 1.
+- 실제 일반 전투 승리 3737개 / 패배 7개. 실제 일일 도전 승리 140개.
+- 현재 성 10, 골드 444,465, 다이아 4,000, 에너지 197.
+- 실제 조각: 주장 107, 거너 232, 헌터 229. 진형 28칸. 활동일 57일.
+- 가속 실행 중 실제 게임 시간 1854.03분. 실행 도구를 포함한 실제 벽시계 2972.06분.
+- 게임 시계의 달력 경과 55.511일. 진행 일괄 번호 56 / 접속 2.
 
 ## 무료 보상 수령
 
@@ -16,10 +16,10 @@
 
 | 종류 | 실제 수령 영수증 |
 |---|---:|
-| 출석 | 24 |
-| 일일 무료 상자 | 24 |
-| 무료 일일 공급 | 24 |
-| 무료 패스 단계 | 58 |
+| 출석 | 57 |
+| 일일 무료 상자 | 57 |
+| 무료 일일 공급 | 57 |
+| 무료 패스 단계 | 96 |
 
 튜토리얼에서 받은 무료 상자와 전투 상자·지역 조각·생산·성장 여정 보상은 같은 실제 계정에 보존한다. 열린 일일 도전은 실제로 싸워 이긴 경우에만 수령한다. 현금 구매·광고 보상 대역·장비/재화 지급 픽스처는 사용하지 않는다.
 
@@ -29,24 +29,24 @@
 
 | 최근 단계 | 결과 | 게임 시간 | 실제 승/패 | 골드 변화 |
 |---|---|---:|---:|---:|
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 52,152 → 52,737 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 52,737 → 53,322 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 53,322 → 53,907 |
-| 24일-1회 combat | complete | 25.5초 | 1/0 | 53,907 → 55,032 |
-| 24일-1회 claims | complete | 2.7초 | 0/0 | 55,032 → 55,032 |
-| 24일-1회 extras | complete | 17.1초 | 0/0 | 55,032 → 55,185 |
-| 24일-1회 claims | complete | 2.7초 | 0/0 | 55,185 → 55,185 |
-| 24일-1회 merge | complete | 15.0초 | 0/0 | 55,185 → 47,235 |
-| 24일-1회 loadout | complete | 5.7초 | 0/0 | 47,235 → 47,235 |
-| 24일-1회 growth | complete | 0.0초 | 0/0 | 47,235 → 47,235 |
-| 24일-1회 combat | complete | 19.5초 | 1/0 | 47,235 → 47,820 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 47,820 → 48,405 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 48,405 → 48,990 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 48,990 → 49,575 |
-| 24일-1회 combat | complete | 21.0초 | 1/0 | 49,575 → 50,700 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 50,700 → 51,285 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 51,285 → 51,870 |
-| 24일-1회 combat | complete | 11.1초 | 1/0 | 51,870 → 52,455 |
+| 56일-1회 claims | complete | 2.7초 | 0/0 | 402,374 → 402,374 |
+| 56일-1회 merge | complete | 13.4초 | 0/0 | 402,374 → 402,374 |
+| 56일-1회 loadout | complete | 151.8초 | 0/0 | 402,374 → 402,374 |
+| 56일-1회 growth | complete | 36.3초 | 0/0 | 402,374 → 401,645 |
+| 56일-2회 claims | complete | 21.6초 | 0/0 | 401,645 → 401,945 |
+| 56일-2회 extras | complete | 110.3초 | 0/0 | 401,945 → 437,089 |
+| 56일-2회 claims | complete | 2.7초 | 0/0 | 437,089 → 437,089 |
+| 56일-2회 merge | complete | 16.6초 | 0/0 | 437,089 → 436,889 |
+| 56일-2회 loadout | complete | 151.8초 | 0/0 | 436,889 → 436,889 |
+| 56일-2회 growth | complete | 34.2초 | 0/0 | 436,889 → 436,165 |
+| 56일-2회 combat | complete | 27.7초 | 1/0 | 436,165 → 437,090 |
+| 56일-2회 combat | complete | 34.3초 | 1/0 | 437,090 → 438,015 |
+| 56일-2회 combat | complete | 39.0초 | 1/0 | 438,015 → 438,940 |
+| 56일-2회 combat | complete | 49.7초 | 1/0 | 438,940 → 439,865 |
+| 56일-2회 combat | complete | 232.9초 | 1/0 | 439,865 → 441,690 |
+| 56일-2회 combat | complete | 95.2초 | 1/0 | 441,690 → 442,615 |
+| 56일-2회 combat | complete | 48.7초 | 1/0 | 442,615 → 443,540 |
+| 56일-2회 combat | complete | 44.9초 | 1/0 | 443,540 → 444,465 |
 
 시간 기록 유실 단계는 소요 시간 합산에서 제외했다. 누적 플레이 시간은 하한값이다. 실제 저장 및 완료 로그는 보존했다.
 
@@ -55,10 +55,30 @@
 
 - output\rail-story\f2p-native-full-20261215\00031-day001-claims: QA helper discarded the already paid run; exact flag-kind-9 restoration recorded separately, not a battle defeat.
 - output\rail-story\f2p-native-full-20261215\00368-day006-claims: FAIL affordable grid preview not reachable
-- output\rail-story\f2p-native-full-20261215\00411-day007-extras: 
-- output\rail-story\f2p-native-full-20261215\00882-day011-combat: 
-- output\rail-story\f2p-native-full-20261215\01224-day014-combat: 
-- output\rail-story\f2p-native-full-20261215\02192-day023-combat: 
+- output\rail-story\f2p-native-full-20261215\00411-day007-extras:
+- output\rail-story\f2p-native-full-20261215\00882-day011-combat:
+- output\rail-story\f2p-native-full-20261215\01224-day014-combat:
+- output\rail-story\f2p-native-full-20261215\02192-day023-combat:
+- output\rail-story\f2p-native-full-20261215\03963-day037-extras:
+- output\rail-story\f2p-native-full-20261215\03992-day037-extras:
+- output\rail-story\f2p-native-full-20261215\03998-day037-growth: FAIL affordable facility unreachable through actual scrolling
+- output\rail-story\f2p-native-full-20261215\04116-day038-combat: FAIL tactical cannon Core input or energy debit
+- output\rail-story\f2p-native-full-20261215\04342-day040-combat:
+- output\rail-story\f2p-native-full-20261215\04545-day042-combat:
+- output\rail-story\f2p-native-full-20261215\04669-day043-combat:
+- output\rail-story\f2p-native-full-20261215\05277-day049-combat:
+- output\rail-story\f2p-native-full-20261215\05283-day049-claims:
+- output\rail-story\f2p-native-full-20261215\05286-day049-claims:
+- output\rail-story\f2p-native-full-20261215\05295-day049-combat:
+- output\rail-story\f2p-native-full-20261215\05315-day049-claims:
+- output\rail-story\f2p-native-full-20261215\05317-day049-extras:
+- output\rail-story\f2p-native-full-20261215\05319-day049-extras:
+- output\rail-story\f2p-native-full-20261215\05538-day052-claims:
+- output\rail-story\f2p-native-full-20261215\05612-day054-loadout:
+- output\rail-story\f2p-native-full-20261215\05617-day054-loadout:
+- output\rail-story\f2p-native-full-20261215\05665-day055-growth: FAIL affordable construction confirmation absent
+- output\rail-story\f2p-native-full-20261215\05716-day056-merge:
+- output\rail-story\f2p-native-full-20261215\05721-day056-loadout: FAIL owned hero equipment selector absent
 
 ## 재현 조건과 범위
 

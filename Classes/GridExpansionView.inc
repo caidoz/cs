@@ -2,7 +2,7 @@
 int gridPreviewLevel=1;
 constexpr int GridOfferHeight=214;
 void gridPreview(int owned,int target,int x,int top,int width,int height){
- DrawFormationGridPreview(4+target,x,top,width,height);
+ DrawFormationGridPreview(5+target,x,top,width,height);
 }
 void gridOffer(int x,int top,int w){
  const int level=ProgressionGridLevel(),target=std::min(4,level+1),left=x+218;
@@ -10,7 +10,7 @@ void gridOffer(int x,int top,int w){
  if(target==4)DrawIapProductArtwork(IAP_GRID_32,x+40,top-24,148);
  else gridPreview(level,target,x+18,top-32,176,132);
  text(u8"전투 진형 확장",left+(w-236)/2,top-18,w-236,.62f);
- char caption[160];snprintf(caption,sizeof(caption),GameLocalization::text(u8"진형 %d칸 → %d칸"),16+4*level,16+4*target);
+ char caption[160];snprintf(caption,sizeof(caption),GameLocalization::text(u8"진형 %d칸 → %d칸"),20+4*level,20+4*target);
  text(level==4?u8"확장 완료":caption,left+(w-236)/2,top-62,w-236,.43f);
  text(u8"계정에 영구 적용",left+(w-236)/2,top-98,w-236,.43f);
  UiAction::Button b;b.surface=UiAction::Secondary;b.text=u8"확장 보기";b.command=command(149+target);
@@ -20,7 +20,7 @@ void gridExpansionView(int x,int top,int w,int bottom){
  const int level=ProgressionGridLevel(),target=std::max(1,std::min(4,gridPreviewLevel));
  text(u8"전투 진형 확장",DX/2,top-24,w-220,.75f);
  const int upper=top-100;
- char capacity[160];snprintf(capacity,sizeof(capacity),GameLocalization::text(u8"진형 %d칸 → %d칸"),target<=level?16+4*target:12+4*target,16+4*target);
+ char capacity[160];snprintf(capacity,sizeof(capacity),GameLocalization::text(u8"진형 %d칸 → %d칸"),target<=level?20+4*target:16+4*target,20+4*target);
  text(target<=level?u8"이미 확장한 공간입니다":capacity,DX/2,upper,w-32,.70f);
  gridPreview(target-1,target,x+32,upper-48,w-64,132);
  text(u8"계정에 영구 적용",DX/2,upper-198,w-32,.43f);
@@ -28,7 +28,7 @@ void gridExpansionView(int x,int top,int w,int bottom){
  for(int step=0;step<=4;++step){
   const int left=x+16+step*(cw+gap),stageTop=upper-246;
   DrawRenewalPanel(left,stageTop,cw,142,0x0F1C25,step==target?0xE6C56A:0x526B7B);
-  char caption[80];snprintf(caption,sizeof(caption),GameLocalization::text(u8"진형 %d칸"),16+4*step);
+  char caption[80];snprintf(caption,sizeof(caption),GameLocalization::text(u8"진형 %d칸"),20+4*step);
   text(caption,left+cw/2,stageTop-8,cw-8,.43f);
   gridPreview(step,step,left+6,stageTop-44,cw-12,54);
   UiAction::Button stage;stage.surface=UiAction::SelectionTab;stage.selected=step==target;stage.enabled=step>0;

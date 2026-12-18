@@ -21,6 +21,35 @@ sys.path.insert(0, str(ROOT / 'tools/balance'))
 from qa_state_io import write_json
 
 
+def show_native_window(pid, day, kind):
+    """Bring only this campaign's actual game into view; preserve its viewport."""
+    import ctypes
+    from ctypes import wintypes
+    user = ctypes.windll.user32
+    user.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+    callback_type = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    user.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.UINT]
+    user.SetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPCWSTR]
+    user.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    user.SetForegroundWindow.argtypes = [wintypes.HWND]
+    found = []
+
+    @callback_type
+    def visit(hwnd, unused):
+        owner = wintypes.DWORD()
+        user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user.IsWindowVisible(hwnd):
+            user.ShowWindow(hwnd, 9)
+            user.SetWindowPos(hwnd, None, 10, 10, 0, 0, 0x0001 | 0x0004 | 0x0040)
+            user.SetWindowTextW(hwnd, f'Castle Survivor - F2P day {day} / {kind}')
+            user.SetForegroundWindow(hwnd)
+            found.append(int(hwnd))
+        return True
+
+    user.EnumWindows(visit, 0)
+    return bool(found)
+
+
 def snapshot(account):
     if not (account / 'serverdb.dat').exists():
         return dict(player={}, flags={}, inventory=[], heroes=[], run='', sha256=None)
@@ -119,6 +148,8 @@ def main():
     p.add_argument('--minutes', type=int, default=30)
     p.add_argument('--visits', type=int, default=2)
     p.add_argument('--resume', action='store_true')
+    p.add_argument('--visible', action='store_true', help='Show the actual native game window during each serial campaign phase.')
+    p.add_argument('--capture-running-dust', action='store_true', help='Capture the first two real combat phases for foot-dust diagnosis; never changes the account or battle.')
     p.add_argument('--phase-timeout', type=int, default=1200)
     p.add_argument('--height', type=int, default=850)
     a = p.parse_args()
@@ -165,6 +196,11 @@ def main():
         # Preserve the original evidence and distinguish input/clock revisions.
         for row in state['phases']:
             row.setdefault('executable_sha256', state['executable_sha256'])
+            # Existing receipt migrations are immutable phase evidence. Avoid
+            # rereading thousands of before/after files on every cold resume.
+            receipt_fields = ('attendance_claims', 'free_chest_claims', 'supply_claims', 'free_pass_claims')
+            if 'pointer_log_counts' in row and all(key in row for key in receipt_fields):
+                continue
             phase = ROOT / row['path']
             before, after = json.loads((phase / 'before.json').read_text()), json.loads((phase / 'after.json').read_text())
             row.setdefault('pointer_log_counts', {k: row[k] for k in ('attendance_claims', 'free_chest_claims', 'supply_claims', 'free_pass_claims')})
@@ -176,7 +212,7 @@ def main():
     prior_wall = state['actual_wall_seconds']
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-    startup.wShowWindow = 0
+    startup.wShowWindow = 5 if a.visible else 0
     env_base = {k: v for k, v in os.environ.items() if not k.startswith(('CS_', 'INSAM_'))}
     env_base.update(PYTHONIOENCODING='utf-8', CS_DEBUG_LOCAL_SAVE='1', CS_SOCIAL_REVIEW_URL='',
         CS_RAIL_STORY_REVIEW='1', CS_TUTORIAL_REVIEW='1', CS_BATTLE_MENU_REVIEW='1',
@@ -189,7 +225,9 @@ def main():
         state['updated_utc'] = dt.datetime.now(dt.timezone.utc).isoformat()
         write_json(state_file, state)
 
+    dust_capture_phases = 0
     def run(kind):
+        nonlocal dust_capture_phases
         number = len(state['phases'])
         phase = out / f'{number:05d}-day{state["day"]:03d}-{kind}'
         phase.mkdir(exist_ok=False)
@@ -218,6 +256,9 @@ def main():
         elif kind == 'combat':
             env.update(CS_QA_NORMAL_ENCOUNTER='1', CS_QA_ENCOUNTERS='1', CS_QA_PLAY_POLICY=state.get('next_policy', 'growth'),
                        CS_QA_DIFFICULTY_AUDIT='1', CS_QA_REGION_FRAGMENT_AUDIT='1')
+            if a.capture_running_dust and dust_capture_phases < 2:
+                env['CS_QA_RUNNING_DUST_CAPTURE'] = '1'
+                dust_capture_phases += 1
         else:
             raise ValueError(kind)
         began = time.monotonic()
@@ -229,8 +270,11 @@ def main():
                 creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
             save(active=dict(kind=kind, phase=str(phase.relative_to(ROOT)), pid=process.pid))
             text = ''
+            window_shown = False
             try:
                 while time.monotonic() - began < a.phase_timeout:
+                    if a.visible and not window_shown:
+                        window_shown = show_native_window(process.pid, state['day'], kind)
                     text = trace.read_text(encoding='utf-8', errors='replace') if trace.exists() else ''
                     if 'FAIL' in text:
                         status = 'harness_or_game_failure'
@@ -273,6 +317,8 @@ def main():
             path=str(phase.relative_to(ROOT)), game_seconds=round(seconds, 3),
             wall_seconds=round(time.monotonic() - began, 3),
             victories=text.count('OBS normal victory'), defeats=text.count('OBS first normal encounter lost'),
+            pvp_matches=text.count('OBS actual PVP match='),
+            pvp_scope='Native surprise practice on isolated local campaign; no real registered opponent or economic rewards' if 'OBS campaign sudden PVP' in text else None,
             challenge_wins=text.count('OBS actual daily challenge won'), challenge_losses=text.count('OBS actual daily challenge lost'),
             free_pass_claims=text.count('PASS actual free pass reward'),
             free_chest_claims=text.count('PASS marathon actual daily free chest claim'),

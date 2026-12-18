@@ -7,6 +7,7 @@
 #include "MergeRouletteModel.h"
 #include "ProgressionEconomy.h"
 #include "SocialAuth.h"
+#include "AsyncSiege.h"
 #include <thread>
 #include <atomic>
 #include <climits>
@@ -336,6 +337,8 @@ static void NetBuildDump(std::string& out)
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
  EarlyProgressionEnsure();
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
+ for(int n=0;n<CrewChestUnlock::WireSize;++n){PutNum(gNetUserId);PutNum(24);PutNum(n);PutNum(CrewChestUnlock::byte(robin.crewChestUnlock,n));RowEnd();}
  GrowthJourney::initialize(robin.growthJourney);
  for(int n=0;n<(int)sizeof(robin.growthJourney);++n){PutNum(gNetUserId);PutNum(21);PutNum(n);PutNum(((const unsigned char*)&robin.growthJourney)[n]);RowEnd();}
  for(int n=0;n<GrowthJourney::JournalSize-1&&robin.journeyChallenge[n];++n){PutNum(gNetUserId);PutNum(22);PutNum(n);PutNum((unsigned char)robin.journeyChallenge[n]);RowEnd();}
@@ -355,6 +358,7 @@ static void NetBuildDump(std::string& out)
  PutNum(gNetUserId);PutNum(14);PutNum(9);PutNum(robin.railStoryRoomLevel);RowEnd();
  PutNum(gNetUserId);PutNum(14);PutNum(10);PutNum(robin.railStoryDeferredSupplies?1:0);RowEnd();
  for(int n=0;n<(int)sizeof(robin.castleRepair);++n){PutNum(gNetUserId);PutNum(13);PutNum(n);PutNum(((const unsigned char*)&robin.castleRepair)[n]);RowEnd();}
+    for(int n=0;n<MonsterJournal::WireSize;++n){PutNum(gNetUserId);PutNum(23);PutNum(n);PutNum(MonsterJournal::byte(robin.monsterJournal,n));RowEnd();}
 	for(int n=0;n<128;++n){PutNum(gNetUserId);PutNum(12);PutNum(n);PutNum(((unsigned int)robin.progression[n/4]>>(8*(n%4)))&255);RowEnd();}
 	// kind 11: three claim-day integers encoded as bytes for the existing flag schema.
 	for(int n=0;n<12;++n){PutNum(gNetUserId);PutNum(11);PutNum(n);PutNum(((unsigned int)robin.dailySupplyClaimDay[n/4]>>(8*(n%4)))&255);RowEnd();}
@@ -930,6 +934,8 @@ static void NetApplyDump(NetTableMap& tables)
 	memset(robin.progression,0,sizeof(robin.progression));memset(robin.progressionOwned,0,sizeof(robin.progressionOwned));
  robin.earlyProgression=EarlyProgression::State();
  robin.growthJourney=GrowthJourney::State();memset(robin.journeyChallenge,0,sizeof(robin.journeyChallenge));
+ robin.monsterJournal=MonsterJournal::State();
+ robin.crewChestUnlock=CrewChestUnlock::State();
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
@@ -1002,6 +1008,7 @@ static void NetApplyDump(NetTableMap& tables)
 		unsigned long long incomeClock=0,incomeCarry=0;unsigned incomeClockBytes=0,incomeCarryBytes=0;
  unsigned earlyBytes=0;int earlyValues[5]={};
  GrowthJourney::State journey;unsigned long long journeyBytes=0;
+ unsigned crewChestBytes=0;
 
 		for (r = 0; r < t.rows.size(); r++) {
 			int kind = (int)RowNum(t.rows[r], cK, -1);
@@ -1013,6 +1020,8 @@ static void NetApplyDump(NetTableMap& tables)
 
 			switch (kind) {
             case 21: if(idx<(int)sizeof(journey)&&val>=0&&val<=255){((unsigned char*)&journey)[idx]=(unsigned char)val;journeyBytes|=1ULL<<idx;}break;
+            case 23: MonsterJournal::read(robin.monsterJournal,idx,val);break;
+            case 24: if(idx<CrewChestUnlock::WireSize&&val>=0&&val<=255){CrewChestUnlock::read(robin.crewChestUnlock,idx,val);crewChestBytes|=1u<<idx;}break;
             case 22: if(idx<GrowthJourney::JournalSize-1&&val>0&&val<=127)robin.journeyChallenge[idx]=(char)val;break;
             case 20: if(idx<20&&val>=0&&val<=255){earlyValues[idx/4]|=(unsigned int)val<<(8*(idx%4));earlyBytes|=1u<<idx;}break;
 			case 18: if(idx<16&&val>=0&&val<=255){if(idx<8){incomeClock|=(unsigned long long)val<<(8*idx);incomeClockBytes|=1u<<idx;}else{incomeCarry|=(unsigned long long)val<<(8*(idx-8));incomeCarryBytes|=1u<<(idx-8);}}break;
@@ -1040,6 +1049,7 @@ static void NetApplyDump(NetTableMap& tables)
 			}
 		}
         if(journeyBytes==((1ULL<<sizeof(journey))-1)&&GrowthJourney::valid(journey))robin.growthJourney=journey;
+        if(crewChestBytes!=3)robin.crewChestUnlock=CrewChestUnlock::State();
         if(earlyBytes==((1u<<20)-1)&&earlyValues[0]==EarlyProgression::Version&&earlyValues[1]>=0&&earlyValues[1]<=EarlyProgression::FreeSeconds&&earlyValues[2]>=0&&earlyValues[2]<=1&&earlyValues[3]>=0&&(earlyValues[4]==0||earlyValues[4]==5)){
          auto& early=robin.earlyProgression;early.version=earlyValues[0];early.seconds=earlyValues[1];early.legacy=earlyValues[2];early.regionClears=earlyValues[3];early.lastEntryCost=earlyValues[4];
         }
@@ -1462,6 +1472,8 @@ static void NetApplyDump(NetTableMap& tables)
 			gHeroEffectLoaded = true;
 		}
 	}
+ MonsterJournal::normalize(robin.monsterJournal);
+ CrewChestUnlock::migrate(robin.crewChestUnlock);
  // Only a complete account dump may enable subsequent background saves.
  if(tables.find("player")!=tables.end()&&!tables["player"].rows.empty())GameSetAccountReady(true);
 }
@@ -1521,6 +1533,36 @@ bool NetDailySupplySelfTest(void){
   for(int i=0;i<32;++i)ok=ok&&robin.progression[i]==0;
  }
  robin=*saved;delete saved;InventoryRestoreOverflow(overflow);return ok;
+}
+bool NetMonsterJournalRoundtripSelfTest(){
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ for(int i=0;i<51;++i){robin.monsterJournal.kills[i]=123456+i;robin.monsterJournal.claims[i]=i%16;}
+ const auto expected=robin.monsterJournal;std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
+ bool ok=NetParseDump(dump,tables,&user,&revision);
+ if(ok){
+  robin.monsterJournal={};NetApplyDump(tables);
+  for(int i=0;i<51;++i)ok=ok&&robin.monsterJournal.kills[i]==expected.kills[i]&&robin.monsterJournal.claims[i]==expected.claims[i];
+  auto& flags=tables["player_flag"];const int k=ColIdx(flags,"flag_kind");
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==23;}),flags.rows.end());
+  NetApplyDump(tables);for(int i=0;i<51;++i)ok=ok&&robin.monsterJournal.kills[i]==0&&robin.monsterJournal.claims[i]==0;
+ }
+ robin=*saved;InventoryRestoreOverflow(overflow);return ok;
+}
+bool NetCrewChestRoundtripSelfTest(){
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ CrewChestUnlock::fresh(robin.crewChestUnlock);const auto gold=robin.gold,energy=robin.heart;
+ std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
+ bool ok=NetParseDump(dump,tables,&user,&revision);
+ if(ok){
+  robin.crewChestUnlock={};NetApplyDump(tables);
+  ok=ok&&robin.crewChestUnlock.version==1&&!robin.crewChestUnlock.legacyCatalog&&robin.gold==gold&&robin.heart==energy;
+  auto& flags=tables["player_flag"];const int kind=ColIdx(flags,"flag_kind");
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,kind,0)==24;}),flags.rows.end());
+  NetApplyDump(tables);ok=ok&&robin.crewChestUnlock.version==1&&robin.crewChestUnlock.legacyCatalog==1&&robin.gold==gold&&robin.heart==energy;
+  NetBuildDump(dump);ok=NetParseDump(dump,tables,&user,&revision)&&ok;
+  robin.crewChestUnlock={};NetApplyDump(tables);ok=ok&&robin.crewChestUnlock.legacyCatalog==1;
+ }
+ robin=*saved;InventoryRestoreOverflow(overflow);return ok;
 }
 bool NetCastleRepairRoundtripSelfTest(){
  const auto construction=robin.castleConstruction;const auto expected=robin.castleRepair;const auto gold=robin.gold;HeroFragmentsEnsure();const int fragmentVersion=robin.heroFragmentVersion,unlockSeen=robin.heroUnlockSeen&6;int fragments[3];memcpy(fragments,robin.heroFragments,sizeof(fragments));
@@ -2866,6 +2908,7 @@ bool NetRequest(int reqType)
  if(reqType==NETREQ_LOGIN)Funnel::Mark(Funnel::LoginBegin);
  if(reqType==NETREQ_SAVE&&!GameSaveAllowed())return false;
 	if(Mailbox::claimInFlight()&&(reqType==NETREQ_SAVE||reqType==NETREQ_PURCHASE))return false;
+	if(AsyncSiege::walletInFlight()&&(reqType==NETREQ_SAVE||reqType==NETREQ_PURCHASE))return false;
 	if (sReq != NETREQ_NONE)
 		return false;
 

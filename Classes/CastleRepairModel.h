@@ -27,7 +27,7 @@ inline bool completed(const State& s,int part){return part>=0&&part<Parts&&s.unt
 inline bool acknowledge(State& s,int part,int64_t receipt){if(!completed(s,part)||s.until[part]!=receipt)return false;s.until[part]=0;return true;}
 inline bool damaged(const State& s,int part){return part>=0&&part<Parts&&s.damage[part]>0;}
 inline bool healthy(const State& s){for(auto d:s.damage)if(d)return false;return true;}
-inline int effect(const State& s,int part,int value){return damaged(s,part)?value*(100-s.damage[part]/2)/100:value;}
+inline int effect(const State& s,int part,int value){return damaged(s,part)?0:value;}
 inline int price(const State& s,int part,int level){
  if(!damaged(s,part))return 0;
  const int base=(part==Turret?300*(s.castle+1):120+20*s.castle)*(std::max(0,std::min(5,level))+1);

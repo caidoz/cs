@@ -8,6 +8,8 @@ static bool pvpPlayTour(){
  static int forecastKind=-1,forecastTurn=0;static std::string forecastRun,forecastStats,forecastFoeRun,forecastFoeStats;
  static bool entryProbeStarted=false,entryProbeDone=false;
  static SiegeOpponent::Mind playerMind;
+ const char* accountPath=getenv("CS_QA_ACCOUNT_PATH");
+ const bool campaign=getenv("CS_QA_NATIVE_CLOCK")&&getenv("CS_QA_NORMAL_ENCOUNTER")&&accountPath&&std::string(accountPath).find("/output/rail-story/f2p-native-")!=std::string::npos;
  const bool tactical=getenv("CS_QA_PVP_POLICY")&&std::string(getenv("CS_QA_PVP_POLICY"))=="tactical";
  if(forecastPending&&active&&siegeActive&&(Siege::swapped||!run.attacking)){
   const long long actual=forecastHp-Siege::sideHp(false);
@@ -23,14 +25,14 @@ static bool pvpPlayTour(){
   trace("PASS actual PVP action HP matches the exact public-board forecast");
  }
  static std::set<int> shown;static auto began=std::chrono::steady_clock::now();
- const auto withoutEnergy=[](){auto v=QAAccountSnapshot();size_t a=v.find(',');a=v.find(',',a+1);const auto b=v.find(',',a+1);v.replace(a+1,b-a-1,"natural-energy");return v;};
+ const auto withoutEnergy=[](){auto v=QAAccountSnapshot();size_t a=v.find(',');a=v.find(',',a+1);const auto b=v.find(',',a+1);v.replace(a+1,b-a-1,"natural-energy");if(SavedSiege::active&&AsyncSiege::entryFee>0)v.replace(0,v.find(','),"server-settled-gold");return v;};
  if(stepVisibleDrag())return false;if(hold-->0)return false;hold=10;
  if(phase==0){
-  const char* path=getenv("CS_QA_ACCOUNT_PATH");if(!path||std::string(path).find("debug-pvp-play-account")==std::string::npos){trace("FAIL real PVP requires isolated named account");return true;}
+  const char* path=getenv("CS_QA_ACCOUNT_PATH");if(!path||(!campaign&&std::string(path).find("debug-pvp-play-account")==std::string::npos)){trace("FAIL real PVP requires isolated named account");return true;}
   if(robin.railStory!=18){trace("FAIL real PVP account must finish opening");return true;}
-  if(getenv("CS_ASYNC_SIEGE_REVIEW")&&SavedSiege::active&&siegeActive&&active){
+  if(((getenv("CS_ASYNC_SIEGE_REVIEW")&&SavedSiege::active)||campaign)&&siegeActive&&active){
    playerMind.begin(1009u);assets=withoutEnergy();began=std::chrono::steady_clock::now();phase=2;
-   trace("PASS actual authenticated saved defense enters native siege; practice generator is replaced");return false;
+   trace(campaign?"OBS campaign sudden PVP uses its actual native battle; tracked separately from normal progression":"PASS actual authenticated saved defense enters native siege; practice generator is replaced");return false;
   }
   GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;phase=1;return false;
  }
@@ -177,8 +179,9 @@ static bool pvpPlayTour(){
     trace("PASS idle PVP result preserves settled combat and owned assets");
    }
    const bool win=Siege::phase==2&&!run.lost;
-   if(spins+attacks+cannons>5||spins+attacks+cannons+mineEnergy!=5){trace("FAIL real Core actions exceed the five-point duel budget");return true;}
-   trace("PASS real Core duel uses at most five paid actions per side without turn, boots or kill refills");
+   if(!run.unlimitedActions||!Siege::foe.unlimitedActions){trace("FAIL PVP unlimited action mode missing");return true;}
+   if((win?Siege::sideHp(false):Siege::sideHp(true))>0){trace("FAIL PVP ended before actual defeated-side HP depletion");return true;}
+   trace("PASS unlimited PVP ends through actual defeated-side HP depletion");
    char out[280];snprintf(out,sizeof(out),"OBS actual PVP match=%d castle=%d win=%d turns=%d player_spins=%d attacks=%d cannon=%d merges=%d discards=%d seconds=%.1f remaining_hp=%lld",match,robin.castle,win,Siege::turnNo,spins,attacks,cannons,merges,discards,std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count(),Siege::sideHp(true));trace(out);
    trace(withoutEnergy()==assets?"PASS real PVP outcome preserves owned assets without practice rewards":"FAIL real PVP changes owned assets");capture(("qa-real-pvp-result-"+std::to_string(match)).c_str());phase=3;return false;
   }
@@ -249,7 +252,7 @@ static bool pvpPlayTour(){
   }
   return false;
  }
- if(phase==3){tapBox(Siege::resultButton());phase=4;return false;}
+ if(phase==3){if(AsyncSiege::settlementPending()||AsyncSiege::busy)return false;if(AsyncSiege::damageCardCount()>0){tapBox(Siege::resultButton(0));return false;}tapBox(Siege::resultButton());phase=4;return false;}
  if(phase==4){
   if(active||drawHandle!=MD_LOBBY)return false;trace("PASS actual PVP match finishes and returns through Core result button");
   const int count=getenv("CS_QA_PVP_MATCHES")?std::max(1,atoi(getenv("CS_QA_PVP_MATCHES"))):1;

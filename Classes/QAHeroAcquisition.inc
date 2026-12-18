@@ -26,7 +26,7 @@ static bool heroAcquisitionTour(){
  if(phase==7){if(!check(tap(TOUCH_FUNC_PROGRESSION+120),"Core claims actual daily free chest","daily free chest target absent"))return true;phase=8;return false;}
  if(phase==8){const int grant=HeroFragmentPacing::dailyChest(hero);if(!check(IsGetHero(hero)&&HeroFragmentCount(hero)==99+grant&&!ProgressionHasClaimable(8),"daily chest grants configured fragments and automatically unlocks hero","fragment source or automatic unlock mismatch"))return true;char observation[160];snprintf(observation,sizeof(observation),"OBS hero acquisition hero=%d before=99 grant=%d after=%d",hero,grant,HeroFragmentCount(hero));trace(observation);settled=QAAccountSnapshot();phase=9;return false;}
  if(phase==9){
-  if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
+  if(RewardPopup::open()){if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;}
   if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}phase=10;return false;
  }
  if(phase==10){if(!HeroUnlockPresentation::open()||HeroUnlockPresentation::age<110)return false;

@@ -28,8 +28,10 @@ void drawFacility(){
   starterInteriorReveal=facilityInterior+(1-facilityInterior)*reveal;
  }
  SetConversationSceneTransform(facilityZoom,facilityDx,facilityDy);
+ SetConversationSceneViewportClip(AdaptiveUi::sceneLeft(),AdaptiveUi::sceneTop(DY),AdaptiveUi::sceneWidth(),AdaptiveUi::sceneTop(DY)-AdaptiveUi::sceneBottom(0));
  drawWorld(l,false);
  SetConversationSceneTransform(1,0,0);
+ UnSectionClip(false);
  // Camera never applies to the resource HUD or completion captions.
  drawPortraitTopbar();ResetRectPoint();
  const float show=ease((age-.55f)/.4f)*(1-ease((age-3.8f)/.6f));

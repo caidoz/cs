@@ -26,7 +26,7 @@ inline Profile profile(int hero,int attack){
  if(p.utility())p.color=p.kind==Heal?0x89F1B5:0x89CCFF;
  return p;
 }
-inline int nativeSkill(int hero,int attack){const int slot=attack-11;return slot<0||slot>=(hero==2?11:12)?-1:(hero==0?18:hero==1?48:79)+slot;}
+inline int nativeSkill(int hero,int attack){if(hero>=0&&hero<3&&(attack==2||attack==4))return hero*30+(attack==2?0:4);const int slot=attack-11;return slot<0||slot>=(hero==2?11:12)?-1:(hero==0?18:hero==1?48:79)+slot;}
 inline float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
 inline float spring(float t){return t>=1?0.f:std::sin(t*12.f)*std::exp(-t*5.f);}
 inline long long share(long long total,int i,int count){return count<=0?0:total/count+(i<total%count?1:0);}

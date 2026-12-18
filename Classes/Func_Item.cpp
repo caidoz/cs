@@ -3,6 +3,8 @@
 #include "HeroRegionFragmentLedger.h"
 #include "HeroFragmentPacing.h"
 #include "HeroFragmentGrowth.h"
+#include "SavedDefenseContext.h"
+const SavedDefenseContext* gSavedDefenseContext=nullptr;
 #include "HeroLevelModel.h"
 #include "Core.h"
 #include "Func_MergeRoulette.h"
@@ -1604,10 +1606,10 @@ int MergeItems(bool doMerge)
 			for (int h = 0; h < TOTALPLAYER; h++)
 				if (refreshed[h] && ao[h].type >= ROBIN && ao[h].type < TOTALCHAR)
 					RefreshStat(&ao[h]);
-
+        AccountUpgradeAward(AccountUpgrade::Equipment,GetItemStar(head->type,head->detail,head->grade),enhancement,u8"장비 합성 완료",u8"상위 장비를 획득했습니다");
 	}
 
-	if(doMerge&&done)SaveGame();
+	if(doMerge&&done){SaveGame();NetCheckpoint();}
 	return done;
 }
 
@@ -1710,6 +1712,7 @@ void ItemToggleLock(int invenIdx)
 //표(CastlePartData.h)가 혼자 안다.
 int CastleBonusOf(int effectType)
 {
+	if(gSavedDefenseContext)return 0; // Retired raw castlePartLv is not part of server saves.
 	int sum = 0;
 
 	for (int i = 0; i < CastlePartCnt(robin.castle); i++) {
@@ -1723,6 +1726,7 @@ int CastleBonusOf(int effectType)
 }
 
 int CastleEffectiveRoomBonus(const CastleMenuModel::Progress& p,int c,int effect){
+ if(gSavedDefenseContext)return gSavedDefenseContext->room(effect);
  if(&p!=&robin.castleProgress||c!=robin.castle||robin.castleRepair.version!=1||robin.castleRepair.castle!=c)return CastleRoomGrowth::Bonus(p,c,effect);
  if(p.version<4||!CastleMenuModel::Owned(p,c))return 0;
  int total=CastleMenuModel::RoomCarry(p,effect);
@@ -2226,6 +2230,8 @@ bool UpgradeHeroFragments(int hero){
  for(int i=0;i<TOTALPLAYER;++i)if(ao[i].lv>0&&ao[i].type==hero&&(i==PLAYER||i==hero)){
   ao[i].exps=robin.charData[hero].exps;ao[i].lv=lv+1;RefreshStat(&ao[i]);
  }
+ char growth[80];snprintf(growth,sizeof(growth),"Lv.%d -> Lv.%d",lv,lv+1);
+ AccountUpgradeAward(AccountUpgrade::Hero,1,lv+1,u8"히어로 성장 완료",growth);
  UiAttentionInvalidate();SaveGame();NetCheckpoint();PlayMusic(M_LEVELUP);return true;
 }
 int HeroFragmentDailyAmount(int hero){return hero<0?0:IsGetHero(hero)?HERO_GROWTH_DAILY_FRAGMENTS:HeroFragmentPacing::dailyChest(hero);}
@@ -2360,6 +2366,8 @@ bool EnhanceEquipmentInventory(int index){
   if(robin.charData[h].equip[s].id==it.id)robin.charData[h].equip[s].cooldown=it.cooldown;
  if(it.id)for(int h=0;h<PLAYERALL;++h){bool changed=false;for(int s=0;s<TOTALEQUIP;++s)
   if(ao[h].equip[s].id==it.id){ao[h].equip[s].cooldown=it.cooldown;changed=true;}if(changed)RefreshStat(&ao[h]);}
+ char growth[80];snprintf(growth,sizeof(growth),u8"장비 강화 +%d",it.cooldown);
+ AccountUpgradeAward(AccountUpgrade::Equipment,GetItemStar(it.type,it.detail,it.grade),it.cooldown,u8"장비 강화 완료",growth);
  SaveGame();NetCheckpoint();return true;
 }
 

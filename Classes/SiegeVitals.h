@@ -19,9 +19,8 @@ inline long long artillery(long long actual,int stage){
 }
 enum Verdict { Ongoing,AttackerWin,DefenderWin };
 inline Verdict budget(long long mine,long long myMax,long long enemy,long long enemyMax,int myEnergy,int enemyEnergy){
+ (void)myMax;(void)enemyMax;(void)myEnergy;(void)enemyEnergy;
  if(mine<=0)return DefenderWin;if(enemy<=0)return AttackerWin;
- if(myEnergy>0||enemyEnergy>0)return Ongoing;
- // Compare the real surviving health; never invent a finishing hit. A tie is a defense.
- return mine/(long double)std::max(1LL,myMax)>enemy/(long double)std::max(1LL,enemyMax)?AttackerWin:DefenderWin;
+ return Ongoing;
 }
 }

@@ -20,7 +20,8 @@ int main(){
   assert(cannon.materials[0].count==(c==0?(iron*CASTLE_STARTER_MATERIAL_PCT+99)/100:iron));
   assert(cannon.materials[0].count>0&&q.materials[1].count>0);
  }
- assert(ticks(-1)==0&&ticks(599)==0&&ticks(600)==1&&ticks(28800)==48&&ticks(864000)==48);
- assert(production(Iron,48).count==96&&production(Cloth,48).count==48);
+ assert(ticks(-1)==0&&ticks(3599)==0&&ticks(3600)==1&&ticks(28800)==8&&ticks(864000)==8);
+ assert(ticks(600)==0&&ticks(3601)==1&&ProductionSeconds*ProductionTicks==28800);
+ assert(production(Iron,48).count==16&&production(Cloth,48).count==8);
  for(int t=0;t<8;++t){assert(expedition(Iron,t).count==8*(t+1));assert(expedition(Leather,t).count==4*(t+1));}
 }

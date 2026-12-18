@@ -23,6 +23,18 @@ for height in (850, 1408):
             blade_height = 32 * (2 if detail < 10 else 3 if detail < 25 else 4)
             top = 70 + row * 145
             inventory = np.array(image.crop((98, top-2, 134, top+blade_height+2)), dtype=float)
+            if detail==20:
+                # Tree sword intentionally retains its square held silhouette;
+                # inventory keeps the existing one-column board footprint.
+                held=np.array(image.crop((240,top-2,360,top+blade_height+2)),dtype=float)
+                bg=np.array([38,53,56],dtype=float)
+                def bounds(pixels):
+                    yy,xx=np.where(np.max(np.abs(pixels-bg),axis=2)>24)
+                    assert len(xx)>0
+                    return xx.max()-xx.min()+1,yy.max()-yy.min()+1
+                iw,ih=bounds(inventory);hw,hh=bounds(held)
+                assert 2.5<hw/iw<3.5 and abs(hh-ih)<=3,(height,detail,iw,ih,hw,hh)
+                continue
             # Attachment coordinates round to integer screen pixels. Allow that
             # translation, but require the rendered artwork and proportions to match.
             errors = []
@@ -31,4 +43,4 @@ for height in (850, 1408):
                     held = np.array(image.crop((278+dx, top-2+dy, 314+dx, top+blade_height+2+dy)), dtype=float)
                     errors.append(np.abs(inventory-held).mean())
             assert min(errors) < 6, (height, detail+1, min(errors))
-    print(f'PASS 640x{height}: all 35 inventory/held sword silhouettes and colours match', flush=True)
+    print(f'PASS 640x{height}: 34 inventory/held swords match; tree retains square held proportions', flush=True)

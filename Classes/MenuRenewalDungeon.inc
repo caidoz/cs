@@ -19,7 +19,7 @@ static void MenuRenewalDungeonDraw(bool behindModal=false){
  const int scene=MENU_RENEWAL_DUNGEON_IMG;if(!sprite[scene])LoadImg(scene);
  if(sprite[scene]){const auto sz=sprite[scene]->getContentSize();
   const float z=Max(DX/sz.width,artH/sz.height);const int sw=Min((int)sz.width,(int)(DX/z)),sh=Min((int)sz.height,(int)(artH/z));
-  DrawImageScale(sw,sh,(sz.width-sw)/2,(sz.height-sh)/2,0,artTop,false,0,0,0,0,DX/(float)sw,artH/(float)sh,sprite[scene],scene);}
+  DrawImageScale(sw,sh,(sz.width-sw)/2,(sz.height-sh)/2,(DX-(int)(sw*z))/2,artTop-(artH-(int)(sh*z))/2,false,0,0,0,0,z,z,sprite[scene],scene);}
  MergeRouletteOriginalPreview(robin.castle,8,artTop-artH/3,DX*38/100,artH*58/100);
  DrawPlayer(&ao[PLAYER],0,DX*45/100,artTop-artH*75/100,RIGHT,1.35f,false,false,true);
  DrawIcon(ICON_EVENT_LOCK,DX*69/100,artTop-artH*48/100,1.4f,false,false,false,true);
@@ -32,7 +32,8 @@ static void MenuRenewalDungeonDraw(bool behindModal=false){
   DrawPixelPanel(20,y,DX-40,rowH-10,0x123D43,0xF2C17D);
   if(i==1)DrawMenuRoomBackdrop(DX/2,y-6,DX/2-26,rowH-22,0,0);
   else if(sprite[scene]){const auto sz=sprite[scene]->getContentSize();
-   DrawImageScale((int)sz.width/2,(int)sz.height/3,(int)sz.width/2,i==0?0:(int)sz.height/2,DX/2,y-6,false,0,0,0,0,(DX/2-26)/(sz.width/2),(rowH-22)/(sz.height/3),sprite[scene],scene);}
+   const int sw=(int)sz.width/2,sh=(int)sz.height/3,bw=DX/2-26,bh=rowH-22;const float z=Min(bw/(float)sw,bh/(float)sh);
+   DrawImageScale(sw,sh,(int)sz.width/2,i==0?0:(int)sz.height/2,DX/2+(bw-(int)(sw*z))/2,y-6-(bh-(int)(sh*z))/2,false,0,0,0,0,z,z,sprite[scene],scene);}
   SetFontColor(0xFFF0C9);DrawTextStrSystem(names[i],42,y-10,.95f,LEFT,false);
   DrawIcon(ICON_EVENT_LOCK,44,y-rowH+24,.5f,false,false,false,true);
   SetFontColor(0xF1D8AB);DrawTextStrSystem("준비 중",72,y-rowH+22,.58f,LEFT,false);

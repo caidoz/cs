@@ -1,4 +1,4 @@
-﻿// Real Core navigation over every authored rail entry; never claims or buys.
+// Real Core navigation over every authored rail entry; never claims or buys.
 #include "Data/LobbyLiveOps.h"
 #include "Text.h"
 #include <fstream>
@@ -32,12 +32,12 @@ static void LiveOpsReadonlyReviewStep(Core* core){
   if(!rect(index)){rect(-1);delay=12;return;}phase=2;delay=16;return;
  }
  const auto& entry=LobbyLiveOps::At(column,index);
- const bool liveEvent=column==0&&index<=4;
+ const bool liveEvent=column==0&&(index<=4||entry.route==LobbyLiveOps::Monsters);
  const bool liveProduct=column==1&&LobbyLiveOps::ActualProduct(index);
  const bool monthly=column==1&&(index==3||index==4);
  if(phase==2){
   bool correct=true;
-  if(liveEvent)correct=index==4?JourneyUi::open:popUpCnt>0&&ProgressionActiveView()==(index==0?7:index-1);
+  if(liveEvent)correct=index==4?JourneyUi::open:popUpCnt>0&&ProgressionActiveView()==(entry.route==LobbyLiveOps::Monsters?12:index==0?7:index-1);
   else if(liveProduct)correct=popUpCnt>0&&((index==12||index==13)?ProgressionActiveView()<0:ProgressionActiveView()==(index==0?9:index==5?0:3));
   else correct=MergeRouletteLiveOpsPreviewOpen();
   trace("OBS rail entry "+std::to_string(column)+":"+std::to_string(index)+" id="+entry.id+" progression="+std::to_string(ProgressionActiveView()));

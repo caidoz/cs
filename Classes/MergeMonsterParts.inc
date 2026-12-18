@@ -105,7 +105,10 @@ bool tapPanel(float x,float y){
 long long counterPreview(){return attacking()?enemyTurn.rawDamage:run.counterHit();}
 void summary(char* text,size_t size){
     const auto& a=shownAction();const auto l=run.monsterLoadout();
-    std::snprintf(text,size,u8"%s · 총 피해 %lld · 공격 %d개 · 부위 %d",a.name,counterPreview(),l.weaponCount,partCount());
+    if(run.bossPatternActive()){
+        const auto p=run.bossPattern();
+        std::snprintf(text,size,u8"%s · %s · %g배 · %s %d%%",CombatElement::name(CombatElement::affinity(builtNpc)),BossAttack::label(builtNpc,run.monsterActionTurn,run.nativeBossSlot),p.powerPct/100.0,BossAttack::statusName(p.status),p.chancePct);
+    }else std::snprintf(text,size,u8"%s · %s · 피해 %lld · 공격 %d개",CombatElement::name(CombatElement::affinity(builtNpc)),a.name,counterPreview(),l.weaponCount);
 }
 void detail(char* text,size_t size){
     if(selected<0||selected>=(int)parts.size()){

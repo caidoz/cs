@@ -24,31 +24,34 @@ typedef int (*RandomFn)(int bound);	//0 <= r < bound
 //  있었다 - 칸과 그림이 다른 표를 봤다. 칸 모양은 그림이 정한다(GridGearPart,
 //  CLAUDE.md §9-3). 판은 순수 모델이라 그림을 모르므로 게임이 런을 열 때
 //  SetGearShape 로 채운다. 채우기 전은 전부 1×1 - 테스트가 그 값을 쓴다.
-//  그래서 커지는 것은 무기뿐이다(검 1×2 → 1×3 → 1×4, 부메랑 2×2). 투구·갑옷·
-//  목걸이는 ★ 이 올라도 1×1 에 테두리 색과 코스튬만 바뀐다.
-//  세기: 칸이 느는 단은 ×3(1+1 이 2칸이 되니 3배여야 칸당 화력이 는다),
-//  칸이 그대로인 단은 ×2(동료와 같다). GearMulOf 가 단마다 가른다.
-struct GearShapeTable { signed char w[BOARD_GEAR_SLOTS][BLOCK_LV_MAX + 1]; signed char h[BOARD_GEAR_SLOTS][BLOCK_LV_MAX + 1]; };
-inline void ResetGearShapes(GearShapeTable& t) { for (int s = 0; s < BOARD_GEAR_SLOTS; s++) for (int l = 0; l <= BLOCK_LV_MAX; l++) { t.w[s][l] = (signed char)(l >= 1 ? 1 : 0); t.h[s][l] = (signed char)(l >= 1 ? 1 : 0); } }
+// Weapon footprints come from native artwork. Crew stays 1x2 at every star.
+// Growing gear steps use x2; unchanged-footprint steps use x1.5.
+struct GearShapeTable { signed char w[BOARD_GEAR_SLOTS][BLOCK_LV_MAX + 1]; signed char h[BOARD_GEAR_SLOTS][BLOCK_LV_MAX + 1]; unsigned cells[BOARD_GEAR_SLOTS][BLOCK_LV_MAX + 1]={}; };
+inline void ResetGearShapes(GearShapeTable& t) { for (int s = 0; s < BOARD_GEAR_SLOTS; s++) for (int l = 0; l <= BLOCK_LV_MAX; l++) { t.w[s][l] = (signed char)(l >= 1 ? 1 : 0); t.h[s][l] = (signed char)(l >= 1 ? 1 : 0); t.cells[s][l]=0; } }
 inline GearShapeTable& GearShapes() { static GearShapeTable t; static bool init = false; if (!init) { init = true; ResetGearShapes(t); } return t; }
 inline void ResetGearShapes() { ResetGearShapes(GearShapes()); }
-inline void SetGearShape(int slot, int level, int w, int h) { if (slot < 0 || slot >= BOARD_GEAR_SLOTS || level < 1 || level > BLOCK_LV_MAX || w < 1 || h < 1) return; GearShapes().w[slot][level] = (signed char)w; GearShapes().h[slot][level] = (signed char)h; }
+inline void SetGearShape(int slot, int level, int w, int h,unsigned cells=0) { if (slot < 0 || slot >= BOARD_GEAR_SLOTS || level < 1 || level > BLOCK_LV_MAX || w < 1 || h < 1) return; GearShapes().w[slot][level] = (signed char)w; GearShapes().h[slot][level] = (signed char)h; GearShapes().cells[slot][level]=cells; }
 inline int GearW(int slot, int level) { return (slot < 0 || slot >= BOARD_GEAR_SLOTS || level < 1 || level > BLOCK_LV_MAX) ? 0 : GearShapes().w[slot][level]; }
 inline int GearH(int slot, int level) { return (slot < 0 || slot >= BOARD_GEAR_SLOTS || level < 1 || level > BLOCK_LV_MAX) ? 0 : GearShapes().h[slot][level]; }
-inline int GearCells(int slot, int level) { return GearW(slot, level) * GearH(slot, level); }
+inline unsigned GearMask(int slot,int level){return slot<0||slot>=BOARD_GEAR_SLOTS||level<1||level>BLOCK_LV_MAX?0:GearShapes().cells[slot][level];}
+inline GearShapeTable& LegacyGearShapes(){static GearShapeTable t;return t;}
+inline bool& HasLegacyGearShapes(){static bool on=false;return on;}
+inline void SetLegacyGearShape(int slot,int level,int w,int h){auto& t=LegacyGearShapes();t.w[slot][level]=(signed char)w;t.h[slot][level]=(signed char)h;HasLegacyGearShapes()=true;}
+inline int GearCells(int slot, int level) { unsigned m=GearMask(slot,level);if(!m)return GearW(slot,level)*GearH(slot,level);int n=0;while(m){n+=m&1;m>>=1;}return n; }
 //종류(LineageKind)로 묻는 호출부: 장비 종류는 LINEAGE_SWORD 부터 차례로 표의 줄이다.
 inline int BlockWOf(int kind, int level) { return kind == LINEAGE_CREW ? (level >= 1 && level <= BLOCK_LV_MAX ? 1 : 0) : GearW(kind - LINEAGE_SWORD, level); }
 inline int BlockHOf(int kind, int level) { return kind == LINEAGE_CREW ? (level >= 1 && level <= BLOCK_LV_MAX ? 2 : 0) : GearH(kind - LINEAGE_SWORD, level); }
-inline int BlockCellsOf(int kind, int level) { return BlockWOf(kind, level) * BlockHOf(kind, level); }
+inline int BlockCellsOf(int kind,int level){return kind==LINEAGE_CREW?BlockWOf(kind,level)*BlockHOf(kind,level):GearCells(kind-LINEAGE_SWORD,level);}
+inline bool CellOf(int kind,int level,int x,int y){int w=BlockWOf(kind,level),h=BlockHOf(kind,level);if(x<0||y<0||x>=w||y>=h)return false;unsigned mask=kind==LINEAGE_CREW?0:GearMask(kind-LINEAGE_SWORD,level);return !mask||(mask&(1u<<((h-1-y)*4+x)));}
 //Lv n 하나를 만드는 데 드는 Lv1 장수 = 2^(n-1)
 inline int BlockCards(int level) { return level < 1 ? 0 : 1 << (level - 1); }
-//한 방의 배수. 동료 ×2(1+1 → 1칸). 장비는 칸이 느는 단만 ×3, 그대로인 단은 ×2.
-inline long long CrewMul(int level) { return level < 1 ? 0 : 1LL << (level - 1); }
-inline long long GearMulOf(int slot, int level) { if (level < 1) return 0; long long m = 1; for (int i = 2; i <= level; i++) m *= GearCells(slot, i) > GearCells(slot, i - 1) ? 3 : 2; return m; }
-inline long long LevelMulOf(int kind, int level) { return kind == LINEAGE_CREW ? CrewMul(level) : GearMulOf(kind - LINEAGE_SWORD, level); }
+// Merge power: same-size steps x1.5; growing gear steps x2. Keep fractions until damage calculation.
+inline double CrewMul(int level) { if (level < 1) return 0; double m = 1; for (int i = 2; i <= level; i++) m *= 1.5; return m; }
+inline double GearMulOf(int slot, int level) { if (level < 1) return 0; double m = 1; for (int i = 2; i <= level; i++) m *= GearCells(slot, i) > GearCells(slot, i - 1) ? 2.0 : 1.5; return m; }
+inline double LevelMulOf(int kind, int level) { return kind == LINEAGE_CREW ? CrewMul(level) : GearMulOf(kind - LINEAGE_SWORD, level); }
 //호환용
 
-inline long long BlockDamageOf(int kind, int level, long long base) { return base * LevelMulOf(kind, level); }
+inline long long BlockDamageOf(int kind, int level, long long base) { return (long long)(base * LevelMulOf(kind, level)); }
 //표식: 이후 타격 +20/40/60/80/100/120 %
 inline int ExposePct(int level) { static const int p[BLOCK_LV_MAX + 1] = { 0, 20, 40, 60, 80, 100, 120 }; return (level < 1 || level > BLOCK_LV_MAX) ? 0 : p[level]; }
 //고무: 다음 블록 ×2/2/3/3/4/4
@@ -116,7 +119,7 @@ inline void Occupancy(const Board& b, int grid[BOARD_H][BOARD_W], int ignoreA = 
 		int kind = b.lineage[k.lineage].kind;
 		for (int dy = 0; dy < BlockHOf(kind, k.level); dy++)
 			for (int dx = 0; dx < BlockWOf(kind, k.level); dx++)
-				grid[k.y + dy][k.x + dx] = i;
+				if(CellOf(kind,k.level,dx,dy))grid[k.y + dy][k.x + dx] = i;
 	}
 }
 
@@ -126,7 +129,7 @@ inline bool FitsKind(const Board& b, int kind, int level, int x, int y, int igno
 	int grid[BOARD_H][BOARD_W];
 	Occupancy(b, grid, ignoreA, ignoreB);
 	for (int dy = 0; dy < h; dy++) for (int dx = 0; dx < w; dx++)
-		if (grid[y + dy][x + dx] >= 0) return false;
+		if (CellOf(kind,level,dx,dy)&&grid[y + dy][x + dx] >= 0) return false;
 	return true;
 }
 //계열 번호로 종류를 찾아 판정한다.

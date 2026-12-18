@@ -121,6 +121,8 @@ void drawCastleResidents(const Layout& l,int castle,const Box& hull){
  const bool open=portraitHullImage(castle)==PORTRAIT_INTERIOR_FIRST_IMG+castle&&lobbyDepartureAge<0;
  //둥근 창으로 보는 동안에는 열림 값이 0 이지만 창 안은 실내이므로 또렷하게 그린다.
  const float shown=open||lens?1.f:std::max(0.f,std::min(1.f,starterInteriorReveal));
+ const float residentZoom=NativeArtworkScale::room(castle,k,s);
+ const float referenceHeight=NativeArtworkScale::interior().height*residentZoom;
  const int alpha=m_lgrpAlpha,cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
  for(const auto& r:rooms){
   const int n=(int)r.who.size();if(!n)continue;
@@ -129,7 +131,7 @@ void drawCastleResidents(const Layout& l,int castle,const Box& hull){
   const float left=r.x+4*s,usable=std::max(slot,r.w-8*s);
   const float floor=r.top-r.h+r.h*.05f+2*s;
   const float rise=std::min(15*s,r.h*.15f);
-  const float height=std::min(46*s,r.h*.55f)*std::max(.8f,std::min(1.f,slot/(30*s)));
+  const float height=referenceHeight;
   for(int row=used-1;row>=0;--row){   //뒷줄부터
    const int inRow=std::min(r.cols,n-row*r.cols);const float pitch=usable/inRow;
    for(int col=0;col<inRow;++col){
@@ -144,7 +146,7 @@ void drawCastleResidents(const Layout& l,int castle,const Box& hull){
     const float phase=ticks*.018f+id*1.7f;
     const int walk=roam>3*s?crewWalkMotion(id,ticks/7+id*3):-1;
     if(walk>=0)x+=roam*std::sin(phase);
-    const int idle=crewIdleMotion(id,ticks/8+id*3);
+    const int idle=crewIdleMotion(id,ticks+id*24);
     int motion=walk>=0?walk:idle>=0?idle:crewPos[npc*5];
     if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
     const int dir=walk>=0?(std::cos(phase)>=0?RIGHT:LEFT):(id%2?LEFT:RIGHT);
@@ -153,8 +155,7 @@ void drawCastleResidents(const Layout& l,int castle,const Box& hull){
      const float dx=x-starterInteriorTouchX,dy=foot+height*.5f-starterInteriorTouchY;
      if(dx*dx+dy*dy>radius*radius)continue;
     }
-    const auto* stand=cmfMotionImgSize[cmf]+crewPos[npc*5]*4;
-    const float z=std::min(height/std::max(42,(int)stand[3]),r.h*.8f/std::max(1,(int)stand[3]));
+    const float z=residentZoom;
     clipX=std::max(cx,(int)r.x);clipX2=std::min(cx2,(int)(r.x+r.w));
     clipY=std::min(cy,(int)r.top);clipY2=std::max(cy2,(int)(r.top-r.h));
     if(clipX2>clipX&&clipY>clipY2&&(int)(alpha*shown)>0){SetAlpha((int)(alpha*shown));DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,z);++campResidentDrawn;}
@@ -168,7 +169,7 @@ void campCrewSprite(int id,int motion,float x,float foot,float height,int dir,bo
  const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];if(cmf<0||cmf>=MAXCMF)return;
  if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
  if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
- const auto* b=cmfMotionImgSize[cmf]+motion*4;const float z=height/std::max(1,(int)b[3]);
+ const float z=height/NativeArtworkScale::interior().height;
  if(shadow)DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,z);else DrawCmfDetail(cmf,motion,(int)x,(int)foot,dir,z,0,false);
 }
 void campHeroSprite(float x,float foot,float height,bool running,int dir,bool shadow=true,bool walking=true,int who=-1){
@@ -177,7 +178,10 @@ void campHeroSprite(float x,float foot,float height,bool running,int dir,bool sh
  if(resident.cmf<0||resident.cmf>=MAXCMF)return;if(cmfLoaded[resident.cmf]!=resident.cmf)CmfRead(resident.cmf,resident.cmf);
  int motion=running?GetHeroLoopMotion(resident.cmf,HEROLOOP_RUN,ticks/2):GetHeroLoopMotion(resident.cmf,HEROLOOP_WALK,ticks/5);
  if(motion<0||titleCampOnly||(!running&&!walking))motion=heroNeutralMotion(resident);
- const auto* b=cmfMotionImgSize[resident.cmf]+motion*4;DrawPlayer(&resident,motion,(int)x,(int)foot,dir,height/std::max(1,(int)b[3]),0,false,shadow);
+ // Keep one actor scale while its authored body/weapon bounds animate.
+ const float zoom=height/NativeArtworkScale::interior().height;
+ if((running||walking)&&shadow&&!titleCampOnly&&heroGroundGait(resident.cmf,motion))drawRunningDust((int)x,(int)foot,dir,zoom,ticks);
+ DrawPlayer(&resident,motion,(int)x,(int)foot,dir,zoom,0,false,shadow);
  campDrawnHeroMask|=1u<<resident.type;
 }
 //---- 출정 탑승: 뛰어와서, 뛰어올라, 성문으로 들어간다 ----
@@ -304,7 +308,7 @@ void drawPortraitLobbyCamp(const Layout& l){
    const int dir=departing?b.dir:walking?(campOutsideVelocity(l,actor)<0?LEFT:RIGHT):(x<fireX?RIGHT:LEFT);
    if(b.gate)throughGate();
    SetAlpha((int)(32*b.alpha));
-   campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks/8+i*3),x,y+(departing&&!walking&&b.ground?std::abs(std::sin(ticks*.6f))*3*s:0),63*s*b.size,dir,b.ground);
+   campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks+i*24),x,y+(departing&&!walking&&b.ground?std::abs(std::sin(ticks*.6f))*3*s:0),63*s*b.size,dir,b.ground);
    SetAlpha(32);restore();
    campPatrolX[i]=x;campPatrolY[i]=y;++campOutsideCount;campDrawnCrew[campDrawnCrewCount++]=id;
   }

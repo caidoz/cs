@@ -1,0 +1,272 @@
+type	detail	element	basis	native_enum
+0	0	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_STICK
+0	1	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_LONG
+0	2	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_CUTTER
+0	3	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_RUIN
+0	4	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_SEEKER
+0	5	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DOUBLE
+0	6	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_ELVEN
+0	7	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_ROYAL
+0	8	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_GHOST
+0	9	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_GHOST2
+0	10	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_FRAME
+0	11	2	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_ICE
+0	12	3	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_THUNDER
+0	13	6	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_EARTH
+0	14	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_LAEVATEINN
+0	15	3	native storm/lightning sword identity or visible railgun energy	ITEM_SWORD_STORMBRINGER
+0	16	3	native storm/lightning sword identity or visible railgun energy	ITEM_SWORD_CALADBOLG
+0	17	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_BALMUNG
+0	18	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_HRUNTING
+0	19	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_GIANT
+0	20	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_MISTILTEINN
+0	21	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_EXCALIBUR
+0	22	4	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_HOLY
+0	23	5	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DARK
+0	24	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_LEO
+0	25	5	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DEATH
+0	26	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DRAGONCLOW
+0	27	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DRAGONTOOTH
+0	28	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DRAGONGOD
+0	29	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DRAGONSLAYER
+0	30	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_ULTIMATE
+0	31	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_DIMENSIONAL
+0	32	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_HEAVEN
+0	33	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_STARDUST
+0	34	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_SWORD_KING
+1	0	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_PISTOL
+1	1	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_DERRINGER
+1	2	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_FLINT_PINCHER
+1	3	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_REVOLVER
+1	4	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_PEACEMAKER
+1	5	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_HUNTING_MAGNUM
+1	6	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_MAGNUM
+1	7	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_DUAL_TRIGGER
+1	8	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_SAWED_OFF
+1	9	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_AUTOGUN45MM
+1	10	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_ROYAL_MUSKET
+1	11	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_DUELLING
+1	12	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_JEWELGUN
+1	13	2	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_FROST_RAY
+1	14	3	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_VOLTIC_BLASTER
+1	15	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_EXPLOSION
+1	16	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_ECLIPSE_RIFLE
+1	17	4	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_LUMINOUS_CANNON
+1	18	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_CROSSFIRE
+1	19	5	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_ABYSS_BAZOOKA
+1	20	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_BEHEMOTH_LAUNCHER
+1	21	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_INFERNO
+1	22	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_TESTAMENT
+1	23	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_RAGNAROK
+1	24	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_DRAGON_BREATH
+1	25	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_APOCALYPSE
+1	26	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_LEVIATHAN
+1	27	3	native storm/lightning sword identity or visible railgun energy	ITEM_GUN_VALKYRIE
+1	28	5	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_HADES
+1	29	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_DIMENSION
+1	30	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_SUPERNOVA
+1	31	4	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_JUDGMENT
+1	32	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_ASTRAL
+1	33	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_SINGULARITY
+1	34	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_GUN_GODSLAYER
+2	0	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_BOOMERANG
+2	1	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_BONE
+2	2	6	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_FLINT
+2	3	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_VOYAGER
+2	4	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_WINDCUTTER
+2	5	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_FALCON
+2	6	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_WINDWALKER
+2	7	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_CROSSBLADE
+2	8	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_BARBEDFANG
+2	9	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_DOUBLECROSS
+2	10	5	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_SHADOWCHAKRAM
+2	11	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_FLAMEWING
+2	12	3	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_THUNDERMASTER
+2	13	2	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_FROSTFANG
+2	14	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_VENOMSPIKE
+2	15	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_SOULCHASER
+2	16	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_BLOODREAPER
+2	17	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_MYSTICRUNE
+2	18	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_GRYPHONWING
+2	19	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_PHOENIXTAIL
+2	20	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_DRAGONCREST
+2	21	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_MEGATRIAL
+2	22	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_CHAOSSPIRAL
+2	23	6	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_TITANBREAKER
+2	24	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_VALKYRIE
+2	25	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_VOIDVORTEX
+2	26	1	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_SOLARFLARE
+2	27	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_LUNARECLIPSE
+2	28	3	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_TEMPESTSTORM
+2	29	5	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_ABYSSUS
+2	30	4	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_SERAPHIMWING
+2	31	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_GENESISCROSS
+2	32	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_ARMAGEDDON
+2	33	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_CHRONOSSPIRE
+2	34	0	native ItemDef enum, Text item name and existing weapon affinity data	ITEM_BOOMERANG_DEUS_EX_MACHINA
+3	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_BRONZE
+3	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_BASINET
+3	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_DROW
+3	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_SPIKEHEAD
+3	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_GLADITOR
+3	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_GIANT
+3	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_RUINED
+3	7	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HELM_TITANIUM
+4	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_COWBOY
+4	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_RIDINGGOGGLE
+4	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_BERET
+4	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_WESTERNROMANCE
+4	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_SCOUT
+4	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_SNIPERGOGGLE
+4	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_ELVENCAP
+4	7	4	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_HAT_DRAGONSKULL
+5	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_FEATHER
+5	1	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_BEASTMANE
+5	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_EXPLORERHAT
+5	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_ACECAP
+5	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_LIONMANE
+5	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_GREAVE
+5	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_DEATH
+5	7	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_CAP_TROLLHEAD
+6	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_BRONZE
+6	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_SCALE
+6	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_BANDED
+6	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_SKULL
+6	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_PLATE
+6	5	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_RUNIC
+6	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_MYTHRIL
+6	7	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMOR_DRAGONSKIN
+7	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_WESTERN
+7	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_LEOPARD
+7	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_SILK
+7	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_PIRATE
+7	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_BALL
+7	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_STAR
+7	6	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_SPATIOTEMPORAL
+7	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_VEST_QUEEN
+8	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_SIMPLE
+8	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_PADDING
+8	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_LEATHER
+8	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_CUREBOIL
+8	4	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_BEAST
+8	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_GRIZZLY
+8	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_CROCODYLE
+8	7	4	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_COAT_HYDRASCALE
+9	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_IRON
+9	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_CHAIN
+9	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_MONSTER
+9	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_KNIGHT
+9	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_EAGLECLAW
+9	5	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_SINE
+9	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_JUSTICEHAND
+9	7	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GUNTLET_HOLYHAND
+10	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_LEATHER
+10	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_DESERT
+10	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_EXPLORER
+10	3	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_RAIDERS
+10	4	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_NOBLESS
+10	5	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_DEVIL
+10	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_DIGNITY
+10	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_ARMLET_HERO
+11	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_TRAVELER
+11	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_DUALTIE
+11	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_LINEN
+11	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_RUNE
+11	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_FAIRY
+11	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_ROCKET
+11	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_LACEMITTEN
+11	7	4	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GLOVE_GLORY
+12	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_CHAIN
+12	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_DUALCHAIN
+12	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_BATTLE
+12	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_NIGHTMARE
+12	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_BATTLEFIELD
+12	5	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_DWARVEN
+12	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_DURAHAN
+12	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_KILT_EARTHQUAKE
+13	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_BROCADE
+13	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_CARPSKIN
+13	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_VELVET
+13	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_NOBLE
+13	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_GENERAL
+13	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_GLORY
+13	6	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_CHAOS
+13	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SKIRT_HERO
+14	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_RIDING
+14	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_VINTAGEJEAN
+14	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_BLAZE
+14	3	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_ASSASSIN
+14	4	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_TEMPEST
+14	5	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_SCARLETLEGGINGS
+14	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_HEAVEN
+14	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_PANTS_SATANIC
+15	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_TRAINER
+15	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_CHAIN
+15	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_KNIGHT
+15	3	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_FROZEN
+15	4	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_GOLEM
+15	5	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_GIANT
+15	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_GHOST
+15	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_GREAVES_LEGEND
+16	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_CLEAN
+16	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_CHASER
+16	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_LEATHER
+16	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_ROCKY
+16	4	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_CARVING
+16	5	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_NETHERWORLD
+16	6	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_INCARNATION
+16	7	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_SHOES_HEAVENS
+17	0	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_SUEDE
+17	1	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_WESTERN
+17	2	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_RIDING
+17	3	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_RICH
+17	4	2	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_OGRE
+17	5	0	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_DARK
+17	6	1	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_MIRACLE
+17	7	6	reviewed native pixel-art final-preview silhouette and native item identity	ITEM_BOOTS_DESTINY
+18	0	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK0
+18	1	1	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK1
+18	2	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK2
+18	3	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK3
+18	4	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK4
+18	5	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK5
+18	6	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK6
+18	7	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK7
+18	8	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK8
+18	9	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK9
+18	10	1	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK10
+18	11	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK11
+18	12	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK12
+18	13	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK13
+18	14	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK14
+18	15	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK15
+18	16	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK16
+18	17	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK17
+18	18	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK18
+18	19	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK19
+18	20	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK20
+18	21	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK21
+18	22	3	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK22
+18	23	5	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK23
+18	24	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK24
+18	25	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK25
+18	26	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK26
+18	27	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_NECK27
+19	0	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING0
+19	1	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING1
+19	2	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING2
+19	3	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING3
+19	4	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING4
+19	5	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING5
+19	6	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING6
+19	7	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING7
+19	8	6	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING8
+19	9	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING9
+19	10	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING10
+19	11	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING11
+19	12	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING12
+19	13	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING13
+19	14	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING14
+19	15	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING15
+19	16	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING16
+19	17	0	native weapon mapping / native equipment silhouette; neutral default	ITEM_RING17

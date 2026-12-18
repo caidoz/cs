@@ -1,0 +1,173 @@
+{
+  "scope": "Restore dedicated native grid armor originals; undo icon-derived square baking; original files remain intact.",
+  "assets": [
+    {
+      "id": 129,
+      "source": "asset_library/reference/Resources/res/item_armor_robin0.png",
+      "target": "asset_library/production/grid_items-grid129.png",
+      "before_sha256": "958c6b46166a6e5c745e6f766573cfe84759e46bddbf458743206492ef6b1dc4",
+      "restored_sha256": "cc1c6bb654102c443e0f7e052a2e3dceb413441842850c8ab609892d7005a07e"
+    },
+    {
+      "id": 130,
+      "source": "asset_library/reference/Resources/res/item_armor_robin1.png",
+      "target": "asset_library/production/grid_items-grid130.png",
+      "before_sha256": "e04a1da4fa26faf3f7c136bbd3ceab2a1fdb75e4f39ee4b89f76d7ed660d1324",
+      "restored_sha256": "6a95935c2fb4aa66020d71a460489fc3f4be53747c408835883a2ab025114fb1"
+    },
+    {
+      "id": 131,
+      "source": "asset_library/reference/Resources/res/item_armor_robin2.png",
+      "target": "asset_library/production/grid_items-grid131.png",
+      "before_sha256": "e3bf2f53a42c9c9ff1faf681401a8e41ce85746633eabf0aeefeb1aca3a52b40",
+      "restored_sha256": "800bdc5270000bd806b9414db620b3b844a8c4018882af54629a2b9d41fe94d7"
+    },
+    {
+      "id": 132,
+      "source": "asset_library/reference/Resources/res/item_armor_robin3.png",
+      "target": "asset_library/production/grid_items-grid132.png",
+      "before_sha256": "c786afa2be9bc7c6f213f67eff8b4da8b8a70b5d145602edaf064709af30037b",
+      "restored_sha256": "9f219044dfee509066a3cb4d281fab75e28760fb942f2232c017c8d6a315eb7b"
+    },
+    {
+      "id": 133,
+      "source": "asset_library/reference/Resources/res/item_armor_robin4.png",
+      "target": "asset_library/production/grid_items-grid133.png",
+      "before_sha256": "dce03e5cc29a30d936825c83f41a0d9ee1e06168d172b6a108ce9b8af8a1daee",
+      "restored_sha256": "8f9dec17aaa4ca711bde40893ec8c104c55c70933510d1882b2f361fa7aedb90"
+    },
+    {
+      "id": 134,
+      "source": "asset_library/reference/Resources/res/item_armor_robin5.png",
+      "target": "asset_library/production/grid_items-grid134.png",
+      "before_sha256": "d5c4ed3b77c3a5c2faa17f3adc482e29dc95cc38dae442f7268e31688e202045",
+      "restored_sha256": "a77ebe59aacd757f1d0e864467487b93246c1977397b07f9c90e54bece0319ff"
+    },
+    {
+      "id": 135,
+      "source": "asset_library/reference/Resources/res/item_armor_robin6.png",
+      "target": "asset_library/production/grid_items-grid135.png",
+      "before_sha256": "d51fdeea6201ada7cddd841326e455532f320797cdb015b362f7c4bf99e2f1fb",
+      "restored_sha256": "9a0d6848663dc89516e2a68098a0232dabb8779f38c647f2c369778e8311550b"
+    },
+    {
+      "id": 136,
+      "source": "asset_library/reference/Resources/res/item_armor_robin7.png",
+      "target": "asset_library/production/grid_items-grid136.png",
+      "before_sha256": "12793772d91205d3c0f49f1ae5403b80b9a3d57ae4f1bbb5b5116e7029674179",
+      "restored_sha256": "46e782d837ca3b9975c8eec7f1673c20735ce697a57c69865591a817d30d3310"
+    },
+    {
+      "id": 137,
+      "source": "asset_library/reference/Resources/res/item_vest_diana0.png",
+      "target": "asset_library/production/grid_items-grid137.png",
+      "before_sha256": "809d2b40d0d7cda35e4af14535b21670b5eebcfdddf6506c51a7c0824acb3f97",
+      "restored_sha256": "45fd7f0036203950eb0884a9eadcd5747f3f8df8b4bc6e4f8674460a16dd49b3"
+    },
+    {
+      "id": 138,
+      "source": "asset_library/reference/Resources/res/item_vest_diana1.png",
+      "target": "asset_library/production/grid_items-grid138.png",
+      "before_sha256": "b0d6bbab857ce1fbe6cc3f345f5c19e7de8fdf02a318b7c5d0f5dfd6ea74855f",
+      "restored_sha256": "e194e639bac8300a5ad1d63dc7372556c0c01823b033ecd41f2951a2a556b080"
+    },
+    {
+      "id": 139,
+      "source": "asset_library/reference/Resources/res/item_vest_diana2.png",
+      "target": "asset_library/production/grid_items-grid139.png",
+      "before_sha256": "a4eb2ac2c93ab6dd70441034f98e8ab5ffac98e5322e6c61aec56f87166d48e8",
+      "restored_sha256": "c07687a7e4839e89ba19fb7a4f616473977b897ac7a94d5490b91c8cf942396a"
+    },
+    {
+      "id": 140,
+      "source": "asset_library/reference/Resources/res/item_vest_diana3.png",
+      "target": "asset_library/production/grid_items-grid140.png",
+      "before_sha256": "53ec8379d7d94deffa39a266e796f7a94b726078589c923141281180e2d65a0a",
+      "restored_sha256": "c8450558b653da3486604007106391371b4538d8e24df0fd4e442e7dd371ec42"
+    },
+    {
+      "id": 141,
+      "source": "asset_library/reference/Resources/res/item_vest_diana4.png",
+      "target": "asset_library/production/grid_items-grid141.png",
+      "before_sha256": "15861cd47d113449c01d89ca516b3dd834ecfa4fdf4babb7d81b0e7487a52f31",
+      "restored_sha256": "875ea283936925333341c150f9aa7f9c5abf4651e594bc62c6ad63fb9cbd9f95"
+    },
+    {
+      "id": 142,
+      "source": "asset_library/reference/Resources/res/item_vest_diana5.png",
+      "target": "asset_library/production/grid_items-grid142.png",
+      "before_sha256": "400d654408ba352a230b7ddd31dbf94d997387687061df3df7c55efdd9304207",
+      "restored_sha256": "57ff3850caff3062ce9d7ab53e4b26f8b30f255df8603b9eda39159c7b48b4b2"
+    },
+    {
+      "id": 143,
+      "source": "asset_library/reference/Resources/res/item_vest_diana6.png",
+      "target": "asset_library/production/grid_items-grid143.png",
+      "before_sha256": "1f9468cc3a685fe68037c93c226154d00f96f332a59ec4893b048a2d45a50ab9",
+      "restored_sha256": "8e2a93c658094fac404bd1ee6646990de243299eed1282da6d0d974e8b8f9fac"
+    },
+    {
+      "id": 144,
+      "source": "asset_library/reference/Resources/res/item_vest_diana7.png",
+      "target": "asset_library/production/grid_items-grid144.png",
+      "before_sha256": "938928c08937bcd6b0ac46d45ab67a7cff10dd4bceca259d5dad19b8263bf668",
+      "restored_sha256": "538289eb789f39914ab3d2befcbcc88fc05fa17bd5a3d15aa2a3cca46cf61185"
+    },
+    {
+      "id": 145,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx0.png",
+      "target": "asset_library/production/grid_items-grid145.png",
+      "before_sha256": "fbcc39f8fa32d88d9da9db3601f7df8cbd09f3e415e9ae0d321bf39774b72a09",
+      "restored_sha256": "59245c2eb351d1fdb5fa95818bd1433c6a0cac60ec9666b445d251e4ca1f5e69"
+    },
+    {
+      "id": 146,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx1.png",
+      "target": "asset_library/production/grid_items-grid146.png",
+      "before_sha256": "456e7ee7422bd2bedc62ed460d663b230081862373934af95ab3cca17fd409f9",
+      "restored_sha256": "8dd898f73132aecbbc1e9e93409e1c281e80b79af39ac596bd3660c260d46cf8"
+    },
+    {
+      "id": 147,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx2.png",
+      "target": "asset_library/production/grid_items-grid147.png",
+      "before_sha256": "f8b7963f7b0b7d2cb88462975f35209cdfe72c4d186f614cd6a3067b05cb7678",
+      "restored_sha256": "7cda1af12080fc0b04fbd085af527a94a55ad4a1f4a50bbf2d4f77230339ea7c"
+    },
+    {
+      "id": 148,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx3.png",
+      "target": "asset_library/production/grid_items-grid148.png",
+      "before_sha256": "fc5dcc168f7d6d2997b3f9cb7ce75154b8929e4c53df1429343416a22242e6d4",
+      "restored_sha256": "89ae2bec10651d5acebd337165a21772d855b3124927eb8f7044654ebc3d63fe"
+    },
+    {
+      "id": 149,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx4.png",
+      "target": "asset_library/production/grid_items-grid149.png",
+      "before_sha256": "d4b306a45f1b062e1a5775e695b5f84c221d9a28ad2cad1de4e78d37290cc105",
+      "restored_sha256": "4ebf61c369a2141a6ddf229b2e03b75d7ddd1381451f8b633e4276cb910c1afa"
+    },
+    {
+      "id": 150,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx5.png",
+      "target": "asset_library/production/grid_items-grid150.png",
+      "before_sha256": "d7f1b75b331422529d2440a47e6e17c6070847cfa31c23d140c39265d7b6da7c",
+      "restored_sha256": "67f7f410a1f0280cf656090a6f0461cf63f69d35c3d941754ac6c6ca335fa791"
+    },
+    {
+      "id": 151,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx6.png",
+      "target": "asset_library/production/grid_items-grid151.png",
+      "before_sha256": "8690c3f9bbbd22871d5641b5514216178c2cc38ef2952d8da80da20c64f037a4",
+      "restored_sha256": "70426d6dc56e65a25737afdc84f7e4c78d0a79701fb7a195e7619f36998ae46b"
+    },
+    {
+      "id": 152,
+      "source": "asset_library/reference/Resources/res/item_coat_maxx7.png",
+      "target": "asset_library/production/grid_items-grid152.png",
+      "before_sha256": "6b93cb29170dca2db6882943311f0106519ad941c1f7a2ce239c0309433ab592",
+      "restored_sha256": "6f3927e5ec08dd3bcf4e6ca626de48e41ac2e83d57077b89eff6240615ba49bb"
+    }
+  ]
+}

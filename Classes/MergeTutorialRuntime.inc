@@ -80,10 +80,10 @@ const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오
 const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
-    {u8"룰렛",u8"룰렛으로 동료들을 무장하십시오.\n한 번에 번개 1칸이 듭니다."},
+    {u8"룰렛",u8"룰렛을 돌려\n전투 보드를 채워보세요."},
     {u8"반격",u8"행동하면 몬스터가 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
-    {u8"공격",u8"몬스터를 공격해 주십시오.\n판의 블록이 모두 출격합니다."},
+    {u8"공격",u8"몬스터를 공격해 주십시오.\n전투 보드의 블록이 출격합니다."},
     {u8"번개 충전",u8"몬스터를 처치하면 번개가 찹니다.\n이번엔 대포로 공격해 보십시오."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
     {u8"첫 고비를 넘겼어요",u8"몬스터를 물리쳤습니다.\n필요한 물자가 든 상자를 여세요."},
@@ -178,7 +178,7 @@ std::chrono::steady_clock::time_point hintSince;
 bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     const Box nav=lobbyBottomNav();
     if(hint==HintVault){target=CastleVault::box();text=u8"요새의 보급품을 챙겨 주세요";return CastleIncomeNow()>0;}
-    if(hint==HintExpedition){target=lobbyModeBox(l,1);text=u8"「보급 기습」은 즉시 전리품을 얻어요";return MergeExpedition::affordable(robin.heart);}
+    if(hint==HintExpedition){target=lobbyModeBox(l,1);text=u8"「빠른 탐색」은 즉시 전리품을 얻어요";return MergeExpedition::affordable(robin.heart);}
     if(hint==HintEquip){
         target={nav.x+nav.w/5,nav.y,nav.w/5,nav.h};text=u8"창고의 장비를 끼면 강해져요";
         for(int i=0;i<GetMaxInven();++i){const ITEM& it=robin.inven[i];if(it.type==EMPTY||!IsEquipItemType(it.type)||it.lv<=0)continue;
@@ -252,7 +252,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         const bool terminal=step()==Goal;
         const int chestKey=step()*4+3;
         if(reviewActed!=chestKey){
-            if(RewardPopup::ticks()<RewardPopup::DropFrames+14)return false;
+            if(RewardPopup::ticks()<RewardPopup::ChestReadyFrame)return false;
             trace(run.wave==reviewBaseWave+(terminal?2:1)?terminal?"PASS cannon kill reaches its reward chest":"PASS first formation kill reaches its reward chest":"FAIL tutorial chest wave");
             {Run restored;trace(restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial==terminal&&!restored.pendingRewards.empty()?"PASS tutorial reward journal retains exact continuation and rewards":"FAIL missing tutorial chest journal");}
             capture(terminal?"tutorial-cannon-kill-chest":"tutorial-first-kill-chest");reviewActed=chestKey;reviewWait=100;return false;

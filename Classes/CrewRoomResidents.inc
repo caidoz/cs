@@ -29,7 +29,7 @@ static int pose(int cmf,int npc,bool walking,int tick){
   if(found->second>=0){const auto* script=cmf_status_data[cmf][found->second];const int m=script[2+tick%script[0]];if(m>=0&&m<cmf_m_cnt[cmf])return m;}
   if(cmf_m_cnt[cmf]>6)return 4+(tick/10)%3;
  }
- const int m=idle+(tick/8)%count;
+ const int m=GetNpcNeutralMotion(npc,tick,8);
  return m>=0&&m<cmf_m_cnt[cmf]?m:0;
 }
 static std::vector<int> owned(){
@@ -41,8 +41,10 @@ static std::vector<int> owned(){
  std::sort(result.begin(),result.end());return result;
 }
 }
-static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zoom){
+static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zoom,bool presetStage=false){
+ if(presetStage&&robin.castle>0){DrawHeroCastleBackdrop(x,top,width,height,Min(9,((int)robin.castle+1)/2));return;}
  DrawMenuRoomBackdrop(x,top,width,height,robin.castle,0);
+ if(presetStage)return;
  const auto residents=CrewRoomResidents::owned();
  if(getenv("CS_CREW_ROOM_REVIEW")){
   static bool checked=false;if(!checked){checked=true;bool valid=(int)residents.size()==gTotalCrew,animated=false;
@@ -51,6 +53,7 @@ static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zo
   }
  }
  const int lanes=Min(4,Max(1,((int)residents.size()+11)/12));
+ const float residentZoom=Max(1.f,height-69*zoom)/NativeArtworkScale::interior().height;
  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
  SetSectionClip(x,top,width,height,false);
  // Back rows first so nearer residents overlap naturally.
@@ -60,9 +63,7 @@ static void DrawCrewMenuIllustration(int x,int top,int width,int height,float zo
   if(cmf<0||cmf>=MAXCMF)continue;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
   const auto patrol=CrewRoomResidents::patrol(c,frame);
   const int motion=CrewRoomResidents::pose(cmf,npc,patrol.walking,frame+c*19);
-  int tallest=1,widest=1;
-  for(int m=0;m<Min(7,cmf_m_cnt[cmf]);++m){const auto* b=cmfMotionImgSize[cmf]+m*4;tallest=Max(tallest,(int)b[3]);widest=Max(widest,(int)b[2]);}
-  const float size=(44-lane*2)*zoom,z=Min(size/tallest,52*zoom/widest);
+  const float z=residentZoom;
   const float left=x+(34+(c*17)%72)*zoom,right=x+width-(34+(c*29)%72)*zoom;
   const int center=(int)(left+(right-left)*patrol.position),feet=top-height+(int)((14+lane*17)*zoom);
   DrawCmfDetailShadow(cmf,motion,center,feet,patrol.direction,z);

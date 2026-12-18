@@ -89,15 +89,30 @@ void nativeSkillAnchors(){
  const bool normalMelee=active&&!nativeTitleIsolate&&!run.field.active&&action.caster.type==ROBIN&&!action.visual.utility();
  const int partyHero=action.caster.type!=hero.type&&action.caster.type>=DIANA&&action.caster.type<=MAXX&&combatHeroAvailable(action.caster.type)?action.caster.type:-1;
  const int direction=siegeActive&&Siege::swapped?-1:1;
+ const int partySeat=siegeActive&&partyHero>=1?Siege::heroSeat(!Siege::swapped,partyHero):partyHero;
  const int home=combatHeroHomeX(layout());
  const bool partySkill=partyHero>=1&&action.caster.attack>=ATTACK_SKILL&&!action.visual.utility();
- const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partySkill?MergeCombat::partySkillX(home,enemyBodyX,partyHero,action.time.elapsed,action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(MergeCombat::HeroRearSpacing*partyHero*s):allyBodyX;
- owner.x=attackX/unit;owner.y=nativeSkillObjectFloor;
+ const int attackX=normalMelee?MergeCombat::meleeAttackX(home,enemyBodyX,action.time.elapsed-action.heroStart,action.heroPlayback,direction,s):partySkill?MergeCombat::partySkillX(home,enemyBodyX,partySeat,action.time.elapsed,action.heroStart,action.heroPlayback,direction,s):partyHero>=1?home-direction*(int)(MergeCombat::HeroRearSpacing*partySeat*s):allyBodyX;
+ const bool starter=MergeCombat::starterAttack(action.caster.attack);
+ const int starterHome=partyHero>=1?home-direction*(int)(MergeCombat::HeroRearSpacing*partySeat*s):home;
+ const int elapsed=action.time.elapsed-action.heroStart;
+ owner.x=(starter?MergeCombat::starterAttackX(starterHome,enemyBodyX,elapsed,action.heroPlayback,direction,s,action.caster.attack):attackX)/unit;
+ owner.y=nativeSkillObjectFloor-(starter?MergeCombat::starterAttackLift(action.caster.attack,elapsed,action.heroPlayback,s)/unit:0);
+
  owner.motion=action.heroMotion[std::max(0,std::min(nativeSkill.cursor,(int)action.heroMotion.size()-1))];
  InitMotion(&owner);
  OBJECT& target=ao[ENEMY];target.active=true;target.dead=false;target.type=combatEnemyNpc();if(run.groupCount>1)for(const auto& member:run.monsterObjects)if(member.hp>0){target.type=run.memberNpc(member.steps);break;}target.cmf=enemyData[target.type*ENEMYDATASIZE+ENEMYDATA_CMF];
  target.hp=target.maxhp=100000000;target.x=enemyBodyX/unit;target.y=-enemyBodyY/unit;
  target.cpx=-24*s/unit;target.cpy=-38*s/unit;target.cx=48*s/unit;target.cy=76*s/unit;
+ // A castle is a structure, not an invisible standing hero at the impact point.
+ // Use its actual mirrored hull for native melee/projectile contacts.
+ if(siegeActive&&!Siege::livingMask(Siege::swapped)){
+  Box hull=portraitCastleBox(layout());if(Siege::swapped)hull.x=DX-hull.x-hull.w;
+  target.x=hull.x/unit;target.y=-hull.y/unit;target.cpx=target.cpy=0;
+  target.cx=(short)std::max(1.f,std::min(32767.f,hull.w/unit));
+  target.cy=(short)std::max(1.f,std::min(32767.f,hull.h/unit));
+ }
+
  // Rail bosses use their rendered native CMF body, not a 48px torso proxy.
  // On tall views that proxy can sit behind the rear gunner's muzzle even
  // while the visible giant body surrounds the actual projectile path.

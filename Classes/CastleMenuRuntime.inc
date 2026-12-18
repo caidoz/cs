@@ -4,6 +4,7 @@
 #include "Data/InventoryCannonSprites.h"
 #include "Data/CastleUpgradeBlocks.h"
 #include "CastleRoomGrowth.h"
+#include "SavedDefenseContext.h"
 namespace {
 int castleBrowse=0,castlePage=0,castleCategory=0,castleRow=0,castleModal=0;
 bool castleUpgradeIsRoom=false;
@@ -52,6 +53,7 @@ int CastleVisualPartLevel(int c,int i) {
  CastleProgressEnsure();return c>=0&&c<CastleMenuModel::VisualCount&&i>=0&&i<5?(i==3?CastleMenuModel::TurretLevel(robin.castleProgress,c):robin.castleProgress.parts[CastleMenuModel::Clamp(c)][i]):0;
 }
 int CastleTeamBonus(int kind) {
+    if(gSavedDefenseContext)return gSavedDefenseContext->team(kind);
     CastleProgressEnsure(); const auto& p=robin.castleProgress; int c=CastleMenuModel::Clamp(robin.castle);
     const int rooms=CastleEffectiveRoomBonus(p,robin.castle,kind==0?CastleRoomGrowth::HeroAttack:kind==1?CastleRoomGrowth::HeroHealth:CastleRoomGrowth::HeroDefense);
     return rooms+(kind==0?CastleMenuModel::Attack(p,c)+CastleMenuModel::All(p,c):

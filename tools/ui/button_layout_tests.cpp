@@ -6,10 +6,25 @@
 #include <iostream>
 int main(){
  using namespace UiAction;
- assert(Sizing::resourceWidth(6)==136&&Sizing::resourceWidth(10)==184&&Sizing::resourceWidth(30)==200);
+ assert(Sizing::resourceWidth(6)==176&&Sizing::resourceWidth(10)==304&&Sizing::resourceWidth(30)>320);
  assert(Sizing::amount(50000)=="50,000"&&Sizing::amount(99990000)=="99,990,000");
  long long value=0;assert(Sizing::parseAmount("99,990,000",value)&&value==99990000);
  assert(!Sizing::parseAmount("999999999999999999999999",value)&&!Sizing::parseAmount("1/3",value));
+ // Content chooses a fixed pattern; a full-width layout slot is not a size request.
+ for(int needed:{0,60,96,97,176,177,304,400,1200}){
+  int w=Sizing::width(needed);assert(w==96||w==176||w==304);assert(w<=320);
+ }
+ for(int requested:{20,32,40,48,54,64,120,600})
+  for(SizeRole role:{AutoSize,PriceSize,StandardSize,PrimarySize})assert(Sizing::height(role,requested)==48);
+ assert(Sizing::height(CompactSize,100)==32);
+ assert(Sizing::width(400,ContentWidth,true)==400);
+ for(float scale:{.75f,1.f,1.5f}){
+  auto b=Sizing::bounds(0,200,(int)(600*scale),(int)(180*scale),AutoSize,scale,70);
+  assert(b.w==Sizing::px(96,scale)&&b.h==Sizing::px(48,scale));
+ }
+ inputBounds().push_back({{0,200,600,100},{252,174,96,48},true});
+ int x=0,y=200,w=600,h=100;assert(remapInput(x,y,w,h));assert(x==252&&y==174&&w==96&&h==48);
+ inputBounds().back().enabled=false;x=0;y=200;w=600;h=100;assert(!remapInput(x,y,w,h));inputBounds().clear();
  const int selectedHeight=Sizing::navigationHeight(74,true),selectedIcon=Sizing::navigationIcon(116,selectedHeight,true);
  assert(Sizing::navigationIcon(116,74,false)==60&&selectedIcon==62);
  assert(selectedHeight==90&&selectedIcon>Sizing::navigationIcon(116,74,false));

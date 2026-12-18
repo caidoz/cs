@@ -131,6 +131,8 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 
  EarlyProgressionActivity();
 
+ {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(0,touch->getID(),p.x,p.y))return true;}
+
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	int i;
 	auto touchPoint = AdaptiveUi::controlPoint(touch);
@@ -207,6 +209,8 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
 void Core::onTouchMoved(Touch* touch, Event* unused_event)
 {
  {auto p=touch->getLocation();if(AdaptiveUi::pointer(1,touch->getID(),p.x,p.y))return;}
+
+ {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(1,touch->getID(),p.x,p.y))return;}
 
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(1,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
@@ -481,6 +485,8 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
  // A menu press may open an overlay that owns its release/cancellation.
  // Always release the camera's matching finger before that overlay returns.
  const bool lobbyCameraConsumed=LobbyCamTouchEnded(touch->getID());
+ {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(3,touch->getID(),p.x,p.y))return;}
+
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
@@ -584,6 +590,8 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
  // A menu press may open an overlay that owns its release/cancellation.
  // Always release the camera's matching finger before that overlay returns.
  const bool lobbyCameraConsumed=LobbyCamTouchEnded(touch->getID());
+ {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(2,touch->getID(),p.x,p.y))return;}
+
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
 	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
@@ -2880,6 +2888,7 @@ void PaintClet(int x, int y, int w, int h)
 		touchedFrame++;
 
 	//통신 중이라는 표시. 가장 마지막에 그려서 무엇에도 가리지 않게 한다.
+	AccountUpgradeDraw(cocos2d::Director::getInstance()->getDeltaTime());
 	NetIndicatorDraw();
 
 	VersionDraw();

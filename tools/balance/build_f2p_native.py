@@ -75,6 +75,14 @@ merge += '''
 bool QAF2PStepDrag(){return RailStoryReview::stepVisibleDrag();}
 bool QAF2PCommonModal(){
  if(CastleConstructionPresentationActive()){if(CastleCompletionScene::age>=19)RailStoryReview::tap(1900000300);return true;}
+ if(AccountUpgradeActive()){
+  // The equipment guide locks the underlying touch table. The upgrade overlay
+  // still receives Core pointer input through its own visible confirm bounds.
+  const float s=DX/640.f;
+  RailStoryReview::tapBox({(int)(80*s),DY/2-(int)(125*s),(int)(480*s),(int)(64*s)});
+  if(!AccountUpgradeActive())RailStoryReview::trace("OBS actual upgrade presentation acknowledged through Core input");
+  return true;
+ }
  if(HeroUnlockPresentation::open()){if(HeroUnlockPresentation::age>=100)RailStoryReview::tap(HeroUnlockPresentation::Confirm);return true;}
  if(RewardPopup::open()){
   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::DropFrames+14)RailStoryReview::tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});

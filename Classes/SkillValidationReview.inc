@@ -17,7 +17,7 @@ void drawSkillValidationLabel(){
 void skillAuditBegin(){
  if(!skillValidationEnabled())return;
  SkillValidationEvent e;e.index=action.index;e.crew=run.shots[action.index].block.crew;e.request=action.skill;e.native=action.heroVisual;
- e.hp=run.enemyHp;e.allyHp=run.lives;e.expected=MonsterParts::incomingDamage(run.shots[action.index].damage,run.monsterLoadout());
+ e.hp=run.enemyHp;e.allyHp=run.lives;Run quote=run;quote.planContact(action.index);e.expected=quote.contactDamage;
  e.summonsBefore=(int)run.summons.size();e.summonsExpected=run.shots[action.index].summonTurns>0?1:0;
  if(e.native){
   e.skill=action.caster.currentSkill;e.actor=action.caster.type;e.attack=action.caster.attack;e.utility=action.visual.utility();
@@ -110,7 +110,7 @@ void skillValidationReview(const Layout& l){
   }
  }
  if(action.index>=0||run.nextShot!=(int)run.shots.size()||skillValidationEvents.empty()||!skillValidationEvents.back().finished)return;
- const auto& c=skillValidationCases[skillValidationIndex];bool ok=run.battleEnergy==4&&(int)skillValidationEvents.size()==(int)run.shots.size()&&hero.type==skillValidationCaptain&&curHero==skillValidationCaptain;
+ const auto& c=skillValidationCases[skillValidationIndex];int casts=0;for(const auto& shot:run.shots)if(shot.skillActive)++casts;bool ok=run.battleEnergy==4&&(int)skillValidationEvents.size()==casts&&hero.type==skillValidationCaptain&&curHero==skillValidationCaptain;
  long long sum=0;
  for(const auto& e:skillValidationEvents){
   bool pass=e.finished&&e.damage==e.expected&&e.commits==1&&e.contacts>0&&e.effect&&e.motion;

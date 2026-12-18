@@ -1,5 +1,6 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
+#include <vector>
 #include "UiButtonSizing.h"
 
 // The only action-button renderer is DrawUiActionButton. Icon painters may draw
@@ -19,6 +20,7 @@ struct Button {
  Surface surface=Raised;
  TitleAlign titleAlign=TitleCenter;
  SizeRole sizeRole=AutoSize;
+ WidthRole widthRole=ContentWidth;
  Resource resource=NoResource;
  long long amount=-1;
  const char* title=nullptr; // Separate label ABOVE the button, never in its face.
@@ -29,6 +31,16 @@ struct Button {
  bool enabled=true,selected=false,pressed=false,claimable=false;
 };
 #pragma pack(pop)
+// Legacy adapters may register input before or after painting. Both use the final face.
+struct InputBounds {Sizing::Bounds slot,face;bool enabled;};
+inline std::vector<InputBounds>& inputBounds(){static std::vector<InputBounds> value;return value;}
+inline bool remapInput(int& x,int& top,int& w,int& h){
+ for(auto i=inputBounds().rbegin();i!=inputBounds().rend();++i)
+  if(i->slot.x==x&&i->slot.top==top&&i->slot.w==w&&i->slot.h==h){
+   x=i->face.x;top=i->face.top;w=i->face.w;h=i->face.h;return i->enabled;
+  }
+ return true;
+}
 struct Placement {int primary,secondary,text,width;};
 inline Placement place(Content type,int width,int size,int textWidth,int pad,int gap){
  if(type==Text)return {0,0,pad,std::max(0,width-2*pad)};

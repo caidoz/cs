@@ -1,7 +1,7 @@
 #pragma once
 // The first four events open live progression views. Other event proposals remain previews.
 namespace LobbyLiveOps {
-enum Route { Expedition, Castle, Crew, Equipment, Shop, Journey };
+enum Route { Expedition, Castle, Crew, Equipment, Shop, Journey, Monsters };
 struct Entry {const char *id,*name,*shortName,*cycle,*condition,*goal,*reward,*terms;int icon;Route route;};
 static const Entry Events[]={
  {"welcome","30일 출석","30일 출석","30회 수령 후 반복","기본 해금","하루 한 칸씩 순서대로 수령","골드 · 다이아 · 에너지 / 30일차 다이아 300","빠진 날에도 유지 · 하루 1회 · KST 자정 초기화",11,Shop},
@@ -20,7 +20,8 @@ static const Entry Events[]={
  {"exchange","축제 교환소","축제 교환","14일 행사 + 정산 3일","축제 개최 시","행사 임무의 인장으로 교환","골드 / 번개 / 보석 · 품목별 한도","인장은 행사 한정 · 준비 중",2,Shop},
  {"weekend","주말 보급 작전","주말 보급","토·일 · 2일","첫 출정 완료","매일 원정 3회 완주","골드 1,000 · 번개 5 / 일","접속만으로 자원 배율 변경 없음",3,Expedition},
  {"anniversary","왕국 기념 축제","기념 축제","기념일 · 14일","운영 일정 공개 후","14일 출석 · 축제 임무","보석 300 · 골드 10,000","기념일 일정 / 보상 기능 준비 중",11,Expedition},
- {"collab","이세계 원정","특별 원정","테마 행사 · 14일","성 5 · 운영 일정 공개 후","전용 원정 · 출석 · 교환 임무","행사 확정 시 공개","협업 계약 / 전용 콘텐츠 준비 중",6,Expedition}
+ {"collab","이세계 원정","특별 원정","테마 행사 · 14일","성 5 · 운영 일정 공개 후","전용 원정 · 출석 · 교환 임무","행사 확정 시 공개","협업 계약 / 전용 콘텐츠 준비 중",6,Expedition},
+ {"monsters",u8"몬스터 도감",u8"몬스터 도감",u8"상시",u8"기본 해금",u8"몬스터 처치",u8"골드 · 다이아",u8"종별 달성 보상",6,Monsters},
 };
 static const Entry Packages[]={
  {"starter","초심자 패키지",u8"첫 출정","계정 1회","첫 출정 완료","입문용 보급 묶음","보석 2,000 · 에너지 300","1,100원 · 판매 준비 중",11,Shop},
@@ -46,9 +47,10 @@ inline int Count(int column){return column?sizeof(Packages)/sizeof(Entry):sizeof
 inline const Entry& At(int column,int index){return column?Packages[index]:Events[index];}
 // Keep authored indices/atlas slots stable. Unfinished proposals stay in development.
 inline bool ActualProduct(int index){return index==0||index==5||index==12||index==13||index==14;}
-inline int DisplayCount(int column,bool production){return production?(column?7:5):Count(column);}
+inline int DisplayCount(int column,bool production){return production?(column?7:6):Count(column);}
 inline int DisplayIndex(int column,int index,bool production){
  if(index<0||index>=DisplayCount(column,production))return -1;
+ if(production&&!column&&index==5)return Count(0)-1;
  if(!production||!column)return index;
  const int live[]={0,3,4,5,12,13,14}; // Preserve existing monthly-benefit inspection/claims.
  return live[index];

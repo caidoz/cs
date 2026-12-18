@@ -404,6 +404,24 @@
       ]
     },
     {
+      "source": "%d마리",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "%d마리%s",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "%d번 성 / %d층 / %s",
       "locations": [
         {
@@ -1654,6 +1672,33 @@
         {
           "path": "Classes/ShopRuntime.inc",
           "line": 186
+        }
+      ]
+    },
+    {
+      "source": "30일 출석",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "30일차 수령 다음 날 새 출석 시작",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "30회 수령 후 반복",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
         }
       ]
     },
@@ -10914,6 +10959,15 @@
       ]
     },
     {
+      "source": "「빠른 탐색」은 즉시 전리품을 얻어요",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "「장착하기」를 눌러 주십시오.\n장비 능력이 전투에 반영됩니다.",
       "locations": [
         {
@@ -14888,6 +14942,15 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 3348
+        }
+      ]
+    },
+    {
+      "source": "골드 · 다이아 · 에너지 / 30일차 다이아 300",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
         }
       ]
     },
@@ -19391,6 +19454,15 @@
       ]
     },
     {
+      "source": "내려찍기",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "내부",
       "locations": [
         {
@@ -20020,6 +20092,15 @@
         {
           "path": "Classes/CastleModularDebug.h",
           "line": 1284
+        }
+      ]
+    },
+    {
+      "source": "누적 처치 %d마리",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
         }
       ]
     },
@@ -21808,6 +21889,15 @@
       ]
     },
     {
+      "source": "대시 어택",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "대식가인 만큼 겁도 많다. 말썽꾸러기들에게 매번 당하지만 꿋꿋이 먹보의 길을 걷는다.",
       "locations": [
         {
@@ -22459,6 +22549,15 @@
         {
           "path": "Classes/Func_Menu.cpp",
           "line": 5720
+        }
+      ]
+    },
+    {
+      "source": "도감 보상을 받았습니다",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
         }
       ]
     },
@@ -30361,6 +30460,15 @@
       ]
     },
     {
+      "source": "모험에서 처치할 때마다 기록 · 종별 달성 보상",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "모험으로 이동",
       "locations": [
         {
@@ -30486,6 +30594,15 @@
         {
           "path": "Classes/GrowthJourneyRuntime.inc",
           "line": 158
+        }
+      ]
+    },
+    {
+      "source": "몬스터 도감",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
         }
       ]
     },
@@ -35253,6 +35370,15 @@
       ]
     },
     {
+      "source": "보상을 보관했습니다. 저장을 재시도합니다",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "보상을 수령했습니다.",
       "locations": [
         {
@@ -35262,6 +35388,15 @@
         {
           "path": "Classes/MailboxProtocol.inc",
           "line": 102
+        }
+      ]
+    },
+    {
+      "source": "보상을 지급하지 못해 탐색을 취소했습니다.",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
         }
       ]
     },
@@ -37579,11 +37714,29 @@
       ]
     },
     {
+      "source": "빠른 탐색",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "빠빠델레",
       "locations": [
         {
           "path": "Classes/Text.h",
           "line": 7334
+        }
+      ]
+    },
+    {
+      "source": "빠진 날에도 유지 · 하루 1회 · KST 자정 초기화",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
         }
       ]
     },
@@ -40333,6 +40486,15 @@
         {
           "path": "Classes/EquipmentDetailStats.h",
           "line": 74
+        }
+      ]
+    },
+    {
+      "source": "성 생산 자원",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
         }
       ]
     },
@@ -55999,6 +56161,15 @@
       ]
     },
     {
+      "source": "자원 수령",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "자이언트세콰이아",
       "locations": [
         {
@@ -58272,6 +58443,15 @@
         {
           "path": "Classes/MergeCastleLobbyRebuild.inc",
           "line": 351
+        }
+      ]
+    },
+    {
+      "source": "전투 없이 즉시 골드와 장비를 획득합니다",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
         }
       ]
     },
@@ -66333,6 +66513,33 @@
       ]
     },
     {
+      "source": "탐색 보상",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "탐색 시작",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "탐색 준비",
+      "locations": [
+        {
+          "path": "tools/settings/apply_monster_journal_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
       "source": "탐욕의 살육자",
       "locations": [
         {
@@ -70600,6 +70807,24 @@
         {
           "path": "Classes/AttendanceCalendarView.inc",
           "line": 47
+        }
+      ]
+    },
+    {
+      "source": "하루 한 칸 · 빠진 날에도 다음 보상부터",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "source": "하루 한 칸씩 순서대로 수령",
+      "locations": [
+        {
+          "path": "tools/settings/attendance_cycle_copy.py",
+          "line": 1
         }
       ]
     },

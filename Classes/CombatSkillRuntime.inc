@@ -64,15 +64,22 @@ long long applySkillHealing(long long amount){
  if(healed>0){combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
  cuteBurst((float)allyBodyX,(float)allyBodyY,0x80F0B0,1.f,true);PlayMusic(M_POWERUP);return healed;
 }
+void clearCombatAilments(){
+ run.cleanseHero();
+ std::memset(hero.debuf,0,sizeof(hero.debuf));
+ std::memset(hero.debufRemainTurn,0,sizeof(hero.debufRemainTurn));
+ std::memset(hero.debufOwner,0,sizeof(hero.debufOwner));
+}
 void applySkillUtility(){
  const int id=action.caster.currentSkill;const int value=id>=0?skillData[id*SKILLDATASIZE+SKILLDATA_VALUE]:25;
  const auto kind=action.visual.kind;
+ if(action.index>=0&&action.index<(int)run.shots.size()&&run.cleanserShot(run.shots[action.index]))clearCombatAilments();
  if(kind==CombatSkill::Heal&&run.monsterNpc>=0&&!run.field.active&&action.index>=0&&BattleStrategy::healer(run.shots[action.index].block.crew)){cuteBurst(allyBodyX,allyBodyY,0x80F0B0,1.f,true);return;}
  if(kind==CombatSkill::Heal)applySkillHealing(CombatSkill::healing(run.lives,run.maxLives,value>0?value:25));
  else{
   const int buff=GetPersistentBuffBySkill(id);
   if(buff>=0)ActivateBuff(&hero,buff,std::max(1,value));
-  if(kind==CombatSkill::Cleanse){std::memset(hero.debuf,0,sizeof(hero.debuf));for(auto& n:run.heroDebuff)n=0;run.debuffFresh=0;}
+  if(kind==CombatSkill::Cleanse)clearCombatAilments();
   cuteBurst(allyBodyX,allyBodyY,action.visual.color,.85f,true);PlayMusic(M_POWERUP);
  }
 }
@@ -124,6 +131,10 @@ void advanceCombatContacts(int before){
   }
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
+  }
+  if(i==0&&run.cleanserShot(run.shots[action.index])){
+   clearCombatAilments();cuteBurst(allyBodyX,allyBodyY,0x89F1B5,.85f,true);
+   combatStatusNotice(6,(float)allyBodyX,(float)(allyBodyY+60*DX/640.f));
   }
   if(action.heroVisual&&action.visual.utility())applySkillUtility();
   else{

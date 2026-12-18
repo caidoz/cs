@@ -38,16 +38,16 @@ int main(){
  {Stats starter;auto r=fight(0,4);auto opened=r;opened.monsterActionTurn=2;r.enemyHp=r.enemyMax=hit(opened)+1;assert(r.passTurn(starter));r.spendBattleEnergy();while(r.step()){}r.finish();assert(r.passTurn(starter));r.spendBattleEnergy();while(r.step()){}r.finish();for(int i=0;i<2;++i){assert(!r.shellClosed()&&r.fireCannon(1000));r.spendBattleEnergy();while(r.step()){}r.finish();}assert(r.wave==5&&r.battleEnergy>=1);}
 
  auto plain=fight(0,0);assert(!plain.shellClosed()&&hit(plain)>1);
- auto tree=fight(0,2);assert(hit(tree,true)==hit(tree)*250/100);
+ auto tree=fight(0,2);assert(hit(tree,true)==hit(tree));assert(hit(tree,false,false,CombatElement::Thunder)==hit(tree)*2);
  auto green=fight(0,9);green.enemyHp=green.enemyMax/2;assert(green.monsterHealing()==12000);
  green.enemyDebuff[2]=2;assert(green.monsterHealing()==6000);green.enemyDebuff[4]=2;assert(green.monsterHealing()==0);green.enemyHp=0;assert(green.monsterHealing()==0);
  assert(CombatElement::skillPierces(1,12)&&!CombatElement::skillPierces(0,12)&&!CombatElement::skillPierces(2,12));
- assert(CombatElement::skillElement(1,13)==CombatElement::Fire&&CombatElement::skillElement(0,13)==CombatElement::Physical);
+ assert(CombatElement::skillElement(1,13)==CombatElement::Physical&&CombatElement::skillElement(0,13)==CombatElement::Physical);
  assert(CombatElement::percent(ENEMY_SNOWMAN,CombatElement::Fire)==200);
  assert(CombatElement::percent(ENEMY_IFRIT,CombatElement::Frost)==200);
- assert(CombatElement::percent(ENEMY_FROG,CombatElement::Thunder)==175);
+ assert(CombatElement::percent(ENEMY_FROG,CombatElement::Thunder)==100);
  assert(CombatElement::percent(ENEMY_SNAIL,CombatElement::Physical)==100);
- assert(CombatElement::weapon(0,10)==CombatElement::Fire&&CombatElement::weapon(1,13)==CombatElement::Frost&&CombatElement::weapon(2,11)==CombatElement::Thunder);
+ assert(CombatElement::weapon(0,10)==CombatElement::Fire&&CombatElement::weapon(1,13)==CombatElement::Frost&&CombatElement::weapon(2,12)==CombatElement::Thunder);
  Stats st;st.weapon=50;st.weaponDetail[0]=10;
  {auto r=fight(0,4);r.board={weapon()};Stats proc=st;proc.weaponPiercePct=100;proc.weaponProc[1]=100;proc.weaponStunPct=100;const auto wire=r.encode();const auto quote=r.preview(proc);assert(r.encode()==wire&&r.attack(proc));assert(r.shots[0].piercing&&r.shots[0].element==CombatElement::Frost&&r.shots[0].status==3);while(r.step()){}assert(100000-r.monsterHealth()==quote);}
 

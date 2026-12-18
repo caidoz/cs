@@ -26,7 +26,7 @@ void advanceCastleSorties(int steps){
   CastleSortie a={b,i,-1,0};if(found>=0){used[found]=true;a=castleSorties[found];a.block=b;a.index=i;}
   const bool merged=deckMerge.time.running()&&deckMerge.result.crew==b.crew&&deckMerge.result.x==b.x&&deckMerge.result.y==b.y;
   if(merged)a.age=CastleSortieFrames;
-  else if(gridBlockLanded(i)){
+  else if(gridBlockLanded(i)||(i>=3&&introElapsed>=3.6f)){
    if(a.age<0){a.age=0;a.delay=stagger++*10;}
    else a.age=std::min(CastleSortieFrames+a.delay,a.age+steps);
   }
@@ -37,6 +37,10 @@ void advanceCastleSorties(int steps){
 }
 int castleSortieAge(int index){for(const auto& a:castleSorties)if(a.index==index)return a.age<0?-1:std::max(0,a.age-a.delay);return CastleSortieFrames;}
 struct SortiePose {float x,y;bool visible,running;int direction;};
+bool castleSortieOnFoot(int age){
+ const float t=age/(float)CastleSortieFrames;
+ return (t>=.18f&&t<.34f)||(t>=.58f&&t<1.f);
+}
 SortiePose castleSortiePose(const Box& door,float targetX,float targetY,float scale,int age){
  const float t=std::max(0.f,std::min(1.f,age/(float)CastleSortieFrames));
  const float fromX=door.x+door.w*.5f,fromY=door.y-door.h,side=targetX>=fromX?1.f:-1.f;

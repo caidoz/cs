@@ -61,7 +61,7 @@ try:
         rows += [{k: int(v) for k, v in row.items()}
                  for row in csv.DictReader((folder/'strength.tsv').open(), delimiter='\t')]
     plan = list(csv.DictReader((ROOT/'content/crew_skill_loadout.tsv').open(encoding='utf-8-sig'), delimiter='\t'))
-    assert len(rows) == (len(plan) if args.loadout else 35), len(rows)
+    assert len(rows) == (len(plan) if args.loadout else 41), len(rows)
     assert all(r['energy'] == 4 for r in rows), rows
     if args.loadout:
         assert all(r['contacts'] > 0 and r['damage'] == r['single_quote'] > 0 for r in rows), rows
