@@ -1,0 +1,772 @@
+[
+  {
+    "type": 2,
+    "id": 1,
+    "grid_id": 70,
+    "cols": 1,
+    "rows": 2,
+    "cells": 17,
+    "occupied_cells": 2,
+    "growth_rank": 1,
+    "width": 37,
+    "height": 74,
+    "authored_bounds": [
+      30,
+      36
+    ],
+    "source_aspect": 0.822429906542056,
+    "authored_aspect": 0.8333333333333334,
+    "grip": [
+      0.41891891891891897,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 2,
+    "grid_id": 71,
+    "cols": 1,
+    "rows": 2,
+    "cells": 17,
+    "occupied_cells": 2,
+    "growth_rank": 2,
+    "width": 37,
+    "height": 74,
+    "authored_bounds": [
+      32,
+      32
+    ],
+    "source_aspect": 1.0,
+    "authored_aspect": 1.0,
+    "grip": [
+      0.5,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 3,
+    "grid_id": 72,
+    "cols": 1,
+    "rows": 2,
+    "cells": 17,
+    "occupied_cells": 2,
+    "growth_rank": 3,
+    "width": 37,
+    "height": 74,
+    "authored_bounds": [
+      34,
+      32
+    ],
+    "source_aspect": 1.0740740740740742,
+    "authored_aspect": 1.0625,
+    "grip": [
+      0.5,
+      0.5067567567567568
+    ]
+  },
+  {
+    "type": 2,
+    "id": 4,
+    "grid_id": 73,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 4,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      58,
+      66
+    ],
+    "source_aspect": 0.8738738738738738,
+    "authored_aspect": 0.8787878787878788,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 5,
+    "grid_id": 74,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 5,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      61,
+      66
+    ],
+    "source_aspect": 0.9292035398230089,
+    "authored_aspect": 0.9242424242424242,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 6,
+    "grid_id": 75,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 6,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      63,
+      61
+    ],
+    "source_aspect": 1.027027027027027,
+    "authored_aspect": 1.0327868852459017,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 7,
+    "grid_id": 76,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 7,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      64,
+      65
+    ],
+    "source_aspect": 0.9910714285714286,
+    "authored_aspect": 0.9846153846153847,
+    "grip": [
+      0.41216216216216217,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 8,
+    "grid_id": 77,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 8,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      64,
+      67
+    ],
+    "source_aspect": 0.9485294117647058,
+    "authored_aspect": 0.9552238805970149,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 9,
+    "grid_id": 78,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 9,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      65,
+      63
+    ],
+    "source_aspect": 1.0384615384615385,
+    "authored_aspect": 1.0317460317460319,
+    "grip": [
+      0.4932432432432432,
+      0.46621621621621623
+    ]
+  },
+  {
+    "type": 2,
+    "id": 10,
+    "grid_id": 79,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 10,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      66,
+      66
+    ],
+    "source_aspect": 0.9925373134328358,
+    "authored_aspect": 1.0,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 11,
+    "grid_id": 80,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 11,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      53,
+      69
+    ],
+    "source_aspect": 0.762589928057554,
+    "authored_aspect": 0.7681159420289855,
+    "grip": [
+      0.5067567567567568,
+      0.45270270270270274
+    ]
+  },
+  {
+    "type": 2,
+    "id": 12,
+    "grid_id": 81,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 12,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      58,
+      69
+    ],
+    "source_aspect": 0.8444444444444444,
+    "authored_aspect": 0.8405797101449275,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 13,
+    "grid_id": 82,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 13,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      42,
+      69
+    ],
+    "source_aspect": 0.6014492753623188,
+    "authored_aspect": 0.6086956521739131,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 14,
+    "grid_id": 83,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 14,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      56,
+      70
+    ],
+    "source_aspect": 0.8071428571428572,
+    "authored_aspect": 0.8,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 15,
+    "grid_id": 84,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 15,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      61,
+      70
+    ],
+    "source_aspect": 0.875,
+    "authored_aspect": 0.8714285714285714,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 16,
+    "grid_id": 85,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 16,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      45,
+      70
+    ],
+    "source_aspect": 0.6458333333333334,
+    "authored_aspect": 0.6428571428571429,
+    "grip": [
+      0.45270270270270274,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 17,
+    "grid_id": 86,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 17,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      58,
+      71
+    ],
+    "source_aspect": 0.8169014084507042,
+    "authored_aspect": 0.8169014084507042,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 18,
+    "grid_id": 87,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 18,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      59,
+      71
+    ],
+    "source_aspect": 0.825503355704698,
+    "authored_aspect": 0.8309859154929577,
+    "grip": [
+      0.4932432432432432,
+      0.3851351351351351
+    ]
+  },
+  {
+    "type": 2,
+    "id": 19,
+    "grid_id": 88,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 19,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      56,
+      72
+    ],
+    "source_aspect": 0.7847222222222222,
+    "authored_aspect": 0.7777777777777778,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 20,
+    "grid_id": 89,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "growth_rank": 20,
+    "width": 74,
+    "height": 74,
+    "authored_bounds": [
+      59,
+      72
+    ],
+    "source_aspect": 0.8194444444444444,
+    "authored_aspect": 0.8194444444444444,
+    "grip": [
+      0.4932432432432432,
+      0.4932432432432432
+    ]
+  },
+  {
+    "type": 2,
+    "id": 21,
+    "grid_id": 90,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 21,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      84
+    ],
+    "source_aspect": 0.8356164383561644,
+    "authored_aspect": 0.8333333333333334,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 22,
+    "grid_id": 91,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 22,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      88
+    ],
+    "source_aspect": 0.7928994082840237,
+    "authored_aspect": 0.7954545454545454,
+    "grip": [
+      0.46621621621621623,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 23,
+    "grid_id": 92,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 23,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      84
+    ],
+    "source_aspect": 0.8362573099415205,
+    "authored_aspect": 0.8333333333333334,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 24,
+    "grid_id": 93,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 24,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      88
+    ],
+    "source_aspect": 0.7953216374269005,
+    "authored_aspect": 0.7954545454545454,
+    "grip": [
+      0.4932432432432432,
+      0.5630630630630631
+    ]
+  },
+  {
+    "type": 2,
+    "id": 25,
+    "grid_id": 94,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 25,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      88
+    ],
+    "source_aspect": 0.7953216374269005,
+    "authored_aspect": 0.7954545454545454,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 26,
+    "grid_id": 95,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 26,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      82
+    ],
+    "source_aspect": 0.8505747126436781,
+    "authored_aspect": 0.8536585365853658,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 27,
+    "grid_id": 96,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 27,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      81
+    ],
+    "source_aspect": 0.8604651162790697,
+    "authored_aspect": 0.8641975308641975,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 28,
+    "grid_id": 97,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 28,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      84
+    ],
+    "source_aspect": 0.8284023668639053,
+    "authored_aspect": 0.8333333333333334,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 29,
+    "grid_id": 98,
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "occupied_cells": 6,
+    "growth_rank": 29,
+    "width": 74,
+    "height": 111,
+    "authored_bounds": [
+      70,
+      82
+    ],
+    "source_aspect": 0.8502415458937198,
+    "authored_aspect": 0.8536585365853658,
+    "grip": [
+      0.4932432432432432,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 30,
+    "grid_id": 99,
+    "cols": 3,
+    "rows": 3,
+    "cells": 1911,
+    "occupied_cells": 9,
+    "growth_rank": 30,
+    "width": 111,
+    "height": 111,
+    "authored_bounds": [
+      105,
+      102
+    ],
+    "source_aspect": 1.0338164251207729,
+    "authored_aspect": 1.0294117647058822,
+    "grip": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 31,
+    "grid_id": 100,
+    "cols": 3,
+    "rows": 3,
+    "cells": 1911,
+    "occupied_cells": 9,
+    "growth_rank": 31,
+    "width": 111,
+    "height": 111,
+    "authored_bounds": [
+      101,
+      106
+    ],
+    "source_aspect": 0.9523809523809523,
+    "authored_aspect": 0.9528301886792453,
+    "grip": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 32,
+    "grid_id": 101,
+    "cols": 3,
+    "rows": 3,
+    "cells": 1911,
+    "occupied_cells": 9,
+    "growth_rank": 32,
+    "width": 111,
+    "height": 111,
+    "authored_bounds": [
+      104,
+      107
+    ],
+    "source_aspect": 0.9704433497536946,
+    "authored_aspect": 0.9719626168224299,
+    "grip": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 33,
+    "grid_id": 102,
+    "cols": 3,
+    "rows": 3,
+    "cells": 1911,
+    "occupied_cells": 9,
+    "growth_rank": 33,
+    "width": 111,
+    "height": 111,
+    "authored_bounds": [
+      105,
+      107
+    ],
+    "source_aspect": 0.9804878048780488,
+    "authored_aspect": 0.9813084112149533,
+    "grip": [
+      0.5,
+      0.6081081081081081
+    ]
+  },
+  {
+    "type": 2,
+    "id": 34,
+    "grid_id": 103,
+    "cols": 3,
+    "rows": 3,
+    "cells": 1911,
+    "occupied_cells": 9,
+    "growth_rank": 34,
+    "width": 111,
+    "height": 111,
+    "authored_bounds": [
+      106,
+      108
+    ],
+    "source_aspect": 0.9804878048780488,
+    "authored_aspect": 0.9814814814814815,
+    "grip": [
+      0.5,
+      0.5
+    ]
+  },
+  {
+    "type": 2,
+    "id": 35,
+    "grid_id": 104,
+    "cols": 3,
+    "rows": 3,
+    "cells": 1911,
+    "occupied_cells": 9,
+    "growth_rank": 35,
+    "width": 111,
+    "height": 111,
+    "authored_bounds": [
+      109,
+      101
+    ],
+    "source_aspect": 1.0829015544041452,
+    "authored_aspect": 1.0792079207920793,
+    "grip": [
+      0.5,
+      0.5360360360360361
+    ]
+  }
+]

@@ -504,6 +504,18 @@ static void CastleMenuReviewStep()
         if(tick==480){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS growth subscription reward cards capture":"FAIL growth subscription capture");},std::string(path)+"monthly-growth.png");}
         if(tick==496)CastleReviewTrace("DONE progression review");return;
     }
+    if(getenv("CS_SHOP_TAB_REVIEW")){
+        static int tick=0;static bool pending=false;if(pending)return;++tick;
+        const int tab=atoi(getenv("CS_SHOP_TAB_REVIEW"));
+        if(tick==1){robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt>0)ClosePopUp();}
+        if(tick==20){CastleReviewClick(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+        if(tick==35)ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+tab);
+        if(tick>=60&&tick<420&&(tick-60)%30==0){const int k=(tick-60)/30;scY[MENU_SHOP]=std::min(scT[MENU_SHOP],k*(int)(DY*0.7f));scDir=SCROLL_NOTHING;scAccelY=0;}
+        if(tick>=70&&tick<430&&(tick-70)%30==0){const int k=(tick-70)/30;char name[64];sprintf(name,"shop-tab%d-%02d.png",tab,k);pending=true;
+            cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS shop tab capture":"FAIL shop tab capture");},std::string(path)+name);}
+        if(tick==440)CastleReviewTrace("DONE shop tab review");
+        return;
+    }
     if(getenv("CS_SHOP_CURRENCY_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(tick==1){robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt>0)ClosePopUp();}

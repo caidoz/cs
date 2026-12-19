@@ -690,13 +690,15 @@ struct Run {
     // Validate first: a failed merge/move never loses or changes either block.
     //놓는다. 같은 종류·같은 단계 위에 놓으면 합치고, 못 합치는 자리면 겹쳐서라도 놓는다
     //(allowOverlap). 자동 배치(autoPlace)만 빈 자리에만 놓는다.
-    bool place(bool fromTray,int index,int x,int y,bool allowOverlap=true) {
+    bool place(bool fromTray,int index,int x,int y,bool allowOverlap=true,int intendedTarget=-1) {
         if(choosing || attacking || lost) return false;
         std::vector<Block>& source=fromTray?tray:board;
         if(index<0 || index>=(int)source.size()) return false;
         Block moving=source[index]; moving.x=x; moving.y=y;
-        int target=-1;
-        for(int n=(int)board.size()-1;n>=0;--n)if((fromTray||n!=index)&&OverlapCells(moving,board[n])){target=n;break;}
+        int target=intendedTarget;
+        if(target>=0){
+            if(target>=(int)board.size()||(!fromTray&&target==index)){lastFail="spot";return false;}
+        }else for(int n=(int)board.size()-1;n>=0;--n)if((fromTray||n!=index)&&OverlapCells(moving,board[n])){target=n;break;}
         if(target>=0) {
             Block combined;
             const Block& t=board[target];
@@ -825,7 +827,10 @@ struct Run {
         //거기를 겨눴는데 안 되면 그 까닭을 그대로 돌려준다. 몰래 다른 칸에
         //옮겨 놓지도 않는다 - 합치려고 끈 것이 엉뚱한 데 가 있으면 더
         //헷갈린다.
-        if(target>=0) return place(fromTray,index,board[target].x,board[target].y);
+        // The visible drop already selected the target by occupied silhouette.
+        // Its origin can be an empty hole, or another card can occupy that hole.
+        // Preserve this target instead of reselecting by origin-aligned overlap.
+        if(target>=0) return place(fromTray,index,board[target].x,board[target].y,false,target);
 
         const int wantX=(int)std::floor(centerX-(mw-1)/2),wantY=(int)std::floor(centerY-(mh-1)/2);
         if(place(fromTray,index,wantX,wantY)) return true;

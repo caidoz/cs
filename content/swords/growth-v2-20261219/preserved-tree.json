@@ -1,0 +1,23 @@
+{
+  "sprite": {
+    "id": 21,
+    "shape": "Ttree",
+    "cols": 3,
+    "rows": 3,
+    "cells": 1826,
+    "width": 96,
+    "height": 96,
+    "pivotX": 47.5,
+    "pivotY": 88.5
+  },
+  "runtime_entry": {
+    "source": "asset_library/production/runtime-f9269618850db374b4bae2d64416dbc7db3397d4f78a2b2826c5e511662bb59f.webp",
+    "target": "res/grid_items-grid20.png",
+    "original_source": "asset_library/production/grid_items-grid20.png",
+    "encoding": "webp-lossless",
+    "rgba_sha256": "24684c1cd9413707e83bf1de47f05a34f61f684f3989fedf0185ff2a3c9e3993",
+    "original_sha256": "32779839894d20c1a5368aea0d57675fc5b55965d75ece940218974db0461f1a",
+    "encoded_sha256": "22fa3715327c794023d1b8f666040b7cfebbc46d7423e2357408ca8706edf01b"
+  },
+  "reason": "User correction: keep original tree artwork, grip and scale exactly."
+}

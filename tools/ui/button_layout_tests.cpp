@@ -22,6 +22,13 @@ int main(){
   auto b=Sizing::bounds(0,200,(int)(600*scale),(int)(180*scale),AutoSize,scale,70);
   assert(b.w==Sizing::px(96,scale)&&b.h==Sizing::px(48,scale));
  }
+ // Icon-only battle actions must keep the authored slot, regardless of content width.
+ for(float scale:{.75f,1.f,1.5f})for(int logicalH:{64,80}){
+  const int x=Sizing::px(24,scale),top=Sizing::px(76,scale),w=Sizing::px(189,scale),h=Sizing::px(logicalH,scale);
+  const auto battle=Sizing::bounds(x,top,w,h,BattleActionSize,scale,76);
+  assert(battle.x==x&&battle.top==top&&battle.w==w&&battle.h==h);
+  assert(Sizing::height(BattleActionSize,logicalH)==logicalH);
+ }
  inputBounds().push_back({{0,200,600,100},{252,174,96,48},true});
  int x=0,y=200,w=600,h=100;assert(remapInput(x,y,w,h));assert(x==252&&y==174&&w==96&&h==48);
  inputBounds().back().enabled=false;x=0;y=200;w=600;h=100;assert(!remapInput(x,y,w,h));inputBounds().clear();

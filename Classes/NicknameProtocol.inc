@@ -1,9 +1,25 @@
 #include "Nickname.h"
+#include "NicknamePolicy.h"
 namespace Nickname {
 bool busy=false,openRequested=false;int result=0;std::string name;
 bool request(const char* action,const std::string& value){
  if(busy)return false;
  result=0;
+#ifdef GAMEDEBUG
+ // Explicit isolated local simulator accounts have no remote nickname service.
+ // Keep registration and validation, scoped to this account's existing save.
+ const char* localAccount=getenv("CS_QA_ACCOUNT_PATH");
+ if(!UsingServer()&&getenv("CS_DEBUG_LOCAL_SAVE")&&localAccount&&std::string(localAccount).find("/output/")!=std::string::npos){
+  const std::string operation=action;
+  if(operation=="status"){name=robin.nickname;result=name.empty()?4:3;return true;}
+  if(operation=="suggest"){name="TestCaptain";result=1;return true;}
+  if(operation!="check"&&operation!="claim"){result=-2;return false;}
+  if(NicknamePolicy::validate(value)!=NicknamePolicy::Valid){result=-2;return true;}
+  name=value;
+  if(!robin.nickname.empty()&&robin.nickname!=value){result=2;return true;}
+  result=operation=="claim"?3:1;return true;
+ }
+#endif
  if(!UsingServer()||sLocalLogin||sToken.empty()){result=-1;return false;}
  auto* req=new(std::nothrow) network::HttpRequest();if(!req){result=-1;return false;}
  rapidjson::StringBuffer buffer;rapidjson::Writer<rapidjson::StringBuffer> w(buffer);

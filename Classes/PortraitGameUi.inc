@@ -22,7 +22,7 @@ void portraitStat(const Box& b,int kind,long long value,long long maximum,bool e
  MergeCombat::StatPulse& pulse=statPulses[enemy?1:0][kind];
  const int owner=siegeActive?(Siege::swapped?2:1):0;
  //새로 나온 적은 체력이 "회복"한 것이 아니다.
- pulse.observe(value,maximum,owner,ticks,enemy&&kind==2&&!siegeActive&&(maximum!=pulse.maximum||(pulse.target==0&&value>0)));
+ pulse.observe(value,maximum,owner,ticks,enemy&&kind==2&&!siegeActive&&(enemyArrivalFill()<1.f||maximum!=pulse.maximum||(pulse.target==0&&value>0)));
  const float flash=pulse.flash(ticks),pop=pulse.pop(ticks);
  const int tone=pulse.delta<0?0xFF5A48:0x6CFFA6;
  Box d=b;d.x+=(int)(pulse.shake(ticks)*7*s);d.y+=(int)(pulse.hop(ticks)*6*s);
@@ -109,8 +109,8 @@ void drawPortraitEnemyHealth(const Layout& l){
   // Castle health is visible from entry, beside enemy health instead of above actors.
   const int gap=std::max(2,(int)(4*s)),castleWidth=(right.w-gap)/3;
   portraitStat({right.x,right.y,castleWidth,right.h},3,run.castleHealth,run.castleHealthMax,false);
-  portraitStat({right.x+castleWidth+gap,right.y,right.w-castleWidth-gap,right.h},2,std::max(0LL,run.monsterHealth()),run.monsterMaxHealth(),true);
- }else portraitStat(right,2,std::max(0LL,run.monsterHealth()),run.monsterMaxHealth(),true);
+  portraitStat({right.x+castleWidth+gap,right.y,right.w-castleWidth-gap,right.h},2,displayedEnemyHealth(),run.monsterMaxHealth(),true);
+ }else portraitStat(right,2,displayedEnemyHealth(),run.monsterMaxHealth(),true);
 }
 void drawPortraitEnergy(const Layout& l){
  if(siegeActive){drawnBattleEnergyBounds={0,0,0,0};return;}

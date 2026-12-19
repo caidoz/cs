@@ -1,4 +1,4 @@
-int motifReviewStage=0;
+﻿int motifReviewStage=0;
 bool portraitReviewEnabled(){return review&&std::getenv("CS_PORTRAIT_REVIEW");}
 void portraitReviewFixture(){
  if(!portraitReviewEnabled())return;static bool initialized=false;if(initialized)return;initialized=true;
@@ -118,6 +118,53 @@ bool portraitReviewLobby(){
   char name[48];snprintf(name,sizeof(name),"calm-camp-%02d",sample);reviewCapture(name);++sample;
   if(sample==3)reviewTrace("DONE calm camp review");
   return true;
+ }
+ if(std::getenv("CS_LOBBY_HERO_SCALE_REVIEW")){
+  static int phase=0;if(reviewCapturePending||phase>=3)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;lobbyDepartureAge=-1;starterInteriorReveal=0;
+  campNativeReviewStage=0;run.stage=robin.castle=0;MergeRouletteLobbySceneDraw();
+  const float scale=DX/640.f;bool valid=true;
+  for(int h=0;h<3;++h){
+   campHeroSprite((140+180*h)*scale,320*scale,88*scale,phase==2,RIGHT,false,phase==1,h);
+   const float expected=88*scale/campHeroReferenceHeight(h);
+   valid=valid&&std::abs(campHeroZoomSeen[h]-expected)<.00001f;
+  }
+  for(int id=0;id<64;++id){
+   const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE];
+   const int motion=phase==1?crewWalkMotion(id,ticks):crewIdleMotion(id,ticks);
+   const int previousAlpha=m_lgrpAlpha;SetAlpha(0);
+   campCrewSprite(id,motion,0,0,63*scale,RIGHT,false);SetAlpha(previousAlpha);
+   valid=valid&&std::abs(campCrewZoomSeen[id]-63*scale/campCrewReferenceHeight(id))<.00001f;
+  }
+  reviewTrace(valid?"PASS outdoor heroes and companions retain their own fixed references independently of room scales":"FAIL outdoor actor baseline scale");
+  char name[64];snprintf(name,sizeof(name),"lobby-hero-restored-%d",phase);reviewCapture(name);
+  active=true;drawHandle=MD_PLAY;if(++phase==3)reviewTrace("DONE restored lobby hero scale review");return true;
+ }
+ if(std::getenv("CS_BOARDING_SCALE_REVIEW")){
+  static int castle=0,phase=0;if(reviewCapturePending||castle>=19)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;starterInteriorFinger=-1;
+  campNativeReviewStage=castle;run.stage=castle;robin.castle=castle;campReviewScenario=2;
+  const float moments[3]={.20f,.46f,.72f};
+  lobbyDepartureAge=-1;MergeRouletteLobbySceneDraw();captureLobbyDeparture();
+  lobbyDepartureAge=moments[phase];MergeRouletteLobbySceneDraw();
+  const Layout l=layout();const Box hull=portraitCastleBox(l),gate=campGateBox(l);
+  const float pixelScale=hull.w/(2.f*std::max(1,PortraitCastleArt::Sizes[castle].w));
+  const float floor=NativeArtworkScale::room(castle,pixelScale,l.scale);
+  bool valid=true;
+  for(int f=0;f<=1000;++f){
+   const auto b=campBoard(f/1000.f,gate.x+180*l.scale,l.ground+20*l.scale,gate.x+gate.w*.5f,gate.y-gate.h,l.scale);
+   for(int h=0;h<3;++h){const float reference=campHeroReferenceHeight(h);
+    valid=valid&&b.size==1.f&&campBoardActorHeight(l,88,reference)*b.size/reference+.00001f>=floor;
+   }
+   for(int id=0;id<64;++id){const float reference=campCrewReferenceHeight(id);
+    valid=valid&&b.size==1.f&&campBoardActorHeight(l,63,reference)*b.size/reference+.00001f>=floor;
+   }
+  }
+  reviewTrace(valid?"PASS boarding heroes and crew never shrink below this castle room zoom":"FAIL boarding room zoom floor");
+  if(castle==0||castle==9||castle==18){char name[64];snprintf(name,sizeof(name),"boarding-scale-%02d-%d",castle+1,phase);reviewCapture(name);}
+  active=true;drawHandle=MD_PLAY;
+  if(++phase==3){phase=0;++castle;}
+  if(castle==19)reviewTrace("DONE boarding room scale review");return true;
  }
  if(std::getenv("CS_NATIVE_CAMP_REVIEW")){
   static int stage=0,phase=0,start=0,emitted=0;static float firstX=0,maxX=0;

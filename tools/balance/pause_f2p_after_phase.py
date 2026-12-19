@@ -8,10 +8,12 @@ from ctypes import wintypes
 import json
 import shutil
 import time
+from pathlib import Path
 from run_f2p_native_campaign import ROOT, snapshot, receipts, write_json, live_report
 
-p=argparse.ArgumentParser();p.add_argument('--controller',type=int,required=True);a=p.parse_args()
-out=ROOT/'output/rail-story/f2p-native-full-20261215';state_path=out/'state.json'
+p=argparse.ArgumentParser();p.add_argument('--controller',type=int,required=True);p.add_argument('--output',type=Path);a=p.parse_args()
+out=(a.output or ROOT/'output/rail-story/f2p-native-full-20261215').resolve();state_path=out/'state.json'
+assert out.is_relative_to(ROOT/'output/rail-story') and out.name.startswith('f2p-native-')
 kernel=ctypes.WinDLL('kernel32',use_last_error=True);nt=ctypes.WinDLL('ntdll')
 kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD];kernel.OpenProcess.restype=wintypes.HANDLE
 kernel.TerminateProcess.argtypes=[wintypes.HANDLE,wintypes.UINT];kernel.CloseHandle.argtypes=[wintypes.HANDLE]
@@ -23,7 +25,7 @@ terminated=False;began=time.monotonic()
 try:
  assert nt.NtSuspendProcess(controller)==0
  state=json.loads(state_path.read_text(encoding='utf-8'));active=state.get('active')
- assert state['status']=='running' and active and active['phase'].startswith('output\\rail-story\\f2p-native-full-')
+ assert state['status']=='running' and active
  phase=ROOT/active['phase'];assert phase.parent==out
  write_json(phase/'controller-before-handoff.json',state)
  trace=''

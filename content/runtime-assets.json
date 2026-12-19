@@ -7209,76 +7209,76 @@
       "encoded_sha256": "28bb344ebc6b6c989a5db024e1d52b3723227df7d4922a3172c5d64121ae8c41"
     },
     {
-      "source": "asset_library/production/runtime-f9c54eb521847878c267e74c1abf61caa55db90df7d001f5e8e2e092992257b5.webp",
       "target": "res/grid_items-grid0.png",
-      "original_source": "asset_library/production/grid_items-grid0.png",
+      "source": "asset_library/production/runtime-af6dfd4257877e1971db37dccd58b4642185ebbae189af8d56370f622bc485a9.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid0.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "7844782c67904245fd4bf758b4df938810813ecbe209c83e55681d1068c3b890",
-      "original_sha256": "31bd014ee6d5386e9dacee717db28d73d544e3d693e7e864f11ab7db24e856da",
-      "encoded_sha256": "e63468b415a56fa8b6dcfc7497a6b9c9d2b67088c3f38e789f0d8f43fc97ed7e"
+      "rgba_sha256": "fa261fd75cb49d65714e41eb65b816c3f36bcf17b1cb399db768f5c48abd61fb",
+      "original_sha256": "aea11f85bd90e0507401c62f254b382b798afac35abccf6c9898ce90de4c97b5",
+      "encoded_sha256": "eef9e6b9e94e12478fbf86ef0c36e0546098e056ca5c26fb1c32691dac8bf151"
     },
     {
-      "source": "asset_library/production/runtime-0746eb90ca29d0d534551535374670c6d56b3ddb4d8f3d4b51d8b8b60b22c43c.webp",
       "target": "res/grid_items-grid1.png",
-      "original_source": "asset_library/production/grid_items-grid1.png",
+      "source": "asset_library/production/runtime-843ca372292307ed44941c75e416076b23c55910629ead8414ded00ca9823f8d.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid1.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "8f1288deee80c7d17301632b422f727cb3bfa7c755b238bd1b6cd066516d01bf",
-      "original_sha256": "dde14d7d53d98e7a21dd1f7e2ee9b32a846a6024a5ba62d21bcf24d76132f077",
-      "encoded_sha256": "029f40ed5115f8dc13d0891a31620e928fd6c222aa08079071f5515b625a183c"
+      "rgba_sha256": "ebfee602a51f9f07c2a1dc19b2d1534f3c701d2346ee7b2df05be5017cbed6ba",
+      "original_sha256": "56cb7b1b0fba5880ad4e0b6592b8264e7a0e5530181999751515bce8e93ff2ba",
+      "encoded_sha256": "8c2a529e275aaf7a0cc8ebc37fba2339ffb7e58126a8a105056bfa66e84ee47e"
     },
     {
-      "source": "asset_library/production/runtime-eb70195e4d38a4fc9aa1b46ae7cfef2ba7a2f493c2298901de619f1bb0cc777b.webp",
       "target": "res/grid_items-grid10.png",
-      "original_source": "asset_library/production/grid_items-grid10.png",
+      "source": "asset_library/production/runtime-749e7e7015be4df958f68de0fca38198cd40672f763fb0d9c5efd95ffd25965e.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid10.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "46b746490e3f7c86ee374c685e80d3cbd2790d44f35bb18b14e3c312c897f692",
-      "original_sha256": "fdf7fb6ed870712f688a16b20df6892597b0ebbc40364300e0d7bd321d2c98f2",
-      "encoded_sha256": "62bbef950464b097821a5d0208533ef41c2e60df6dfce0bdba2a1e6c29831e8e"
+      "rgba_sha256": "d8b9074af93c03b959796846abd9db45a1c892d79770060bc225a92e29a606da",
+      "original_sha256": "47bc244e2b077271e5e4e07ac8b219bbc7f4263e610b7b4b70bcdefff88ba73e",
+      "encoded_sha256": "c75837dd19e69fa94a9105ba19e8277a6746a49d53045847d8e2ea62cd5888a6"
     },
     {
-      "source": "asset_library/production/runtime-6c032bfde315fb98fd0e5206bc8aa4b9bef0d2524f30853dcef68f6924ab3c07.webp",
       "target": "res/grid_items-grid100.png",
-      "original_source": "asset_library/production/grid_items-grid100.png",
+      "source": "asset_library/production/runtime-61ec771461b972fb747443676b8266a0f76b7f61be8f809a54f1d4ab8bdff9e7.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid100.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "14c72183ea8e2621f5002a2f2fcf0a4a6e1fc9118467124dd617d27913e0aa26",
-      "original_sha256": "769735292087747e779bf82298f5c38b7dcb082730e61de6b23f666064adcdee",
-      "encoded_sha256": "b51dc29dd67cfd1f9b28ec245e26ff729bdbab66a7523c7b9fe106080cf53142"
+      "rgba_sha256": "40fca29e5345847a81805cf2eaa5f78814f6ba446684192d051c1f5dbc803224",
+      "original_sha256": "f64bea351e8535555fef5802711f2f93513b05677fea3f923974057c96cd328b",
+      "encoded_sha256": "634af7699254875d2e780e21199daf54d031dc76b664e6ea048cab61c911d05b"
     },
     {
-      "source": "asset_library/production/runtime-0d1ea05f942e73097fdfeb80a66dc586f9a4bf7c44db102f5a85dc9f8511c950.webp",
       "target": "res/grid_items-grid101.png",
-      "original_source": "asset_library/production/grid_items-grid101.png",
+      "source": "asset_library/production/runtime-746894e17add499fce768974a1e68930f1054af95476c7ad04042ae923b50f11.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid101.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "6593d63585775392b30be03c2b917791153695318cc9ab359b2d32292fdb8e33",
-      "original_sha256": "31672d42958fd5e05198da6b8fdf308ff05c8e696ddf9c774104092618614983",
-      "encoded_sha256": "97c6526f2bd48fb67d1117bc9d604c4361ceb218f16e29c650358d39b6bdb982"
+      "rgba_sha256": "46ba85a262b764bd6807d9ea977ed734e306262db564fcb070ce0ee95d9f8ad5",
+      "original_sha256": "22c6e6a9a4099bdd3ce79c5e143433d07af6ac777b0b83327856d87de5c40458",
+      "encoded_sha256": "cf46babc9092c9f312d6f571dfda8b4bcd058b0f2b51cd926638cc9d69ec1e8a"
     },
     {
-      "source": "asset_library/production/runtime-97788a117620be0fc8c4d49fd448e540b9f4fc0c5ed2eb516025f40b50709a57.webp",
       "target": "res/grid_items-grid102.png",
-      "original_source": "asset_library/production/grid_items-grid102.png",
+      "source": "asset_library/production/runtime-e5e6a635550b12c213e4689156edce22ab3fb0aeddef9eedc32673014796ced6.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid102.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e1c25775a71340335ceaac6718354366dba4bd32eaf4366213ddd91e2d382930",
-      "original_sha256": "25aa020a98dc1c27b7442c1277c1a7a9891b5727d2201d10e9198471cebfc41f",
-      "encoded_sha256": "b596219df9577a87341b4ecbc96adbe3a168aacde4b9b23d3c3b3f1c7f9a5cab"
+      "rgba_sha256": "b0544e621590d1a1913241ea8d91de747b6c999d2faff8028f450b24e2b45a53",
+      "original_sha256": "4f27ed7e928cb8941425b45bdbb0f8f27d9f06f7907342a8ced16331782e0f36",
+      "encoded_sha256": "6e968cf32437c98c415d91d4e4deded43e3f4b6e9b7192df10bcce938c5ec410"
     },
     {
-      "source": "asset_library/production/runtime-d66d7824dac5f3907cb8cb4de6c7a7a0a8e64d6ebab5d7541b984334c0a142be.webp",
       "target": "res/grid_items-grid103.png",
-      "original_source": "asset_library/production/grid_items-grid103.png",
+      "source": "asset_library/production/runtime-ac2b08e6027f809b13ddfeaaa2b6c3f33f8aee8577d32b19caac30fee480b186.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid103.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "14569715441ff49e98807cfba10d7f690fc0ecefa1a00dfa7cc4a671fde86e90",
-      "original_sha256": "7ba3a1254ffa1b116222e058a6ceb0d76f76a43036fe0ed0e5ca27827a3a0ac5",
-      "encoded_sha256": "5df1371b34f56bca6dcd382653dac64ee6f4e9812b2f5b343a2766342d290bec"
+      "rgba_sha256": "ba2e5fb9c75f1544df385218b98434cad1cc0fa333aaffd799111787aa8c4937",
+      "original_sha256": "7865bda98150000cf03d6e5fe640111bf79e929b87586ccd334cebfebedbeb10",
+      "encoded_sha256": "ffc84978c874d7fdec6d8233356725dd73bd4767eb3b44dec1b33c03297ce2d7"
     },
     {
-      "source": "asset_library/production/runtime-7c2f70772e7423f39ba12293d020fc6bb6851f72690cf1f683ebcb3b874766a5.webp",
       "target": "res/grid_items-grid104.png",
-      "original_source": "asset_library/production/grid_items-grid104.png",
+      "source": "asset_library/production/runtime-e8e394636eca8c2f168e76a9adac37e2fdb49ccfad5cfc5a447948d2b78acf4b.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid104.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "98af7a2fd99d1de9da027492e677a8815c86e614945ef832142111694e30ca67",
-      "original_sha256": "31cb421e32971fa5b40f7e740f3516be514b1420bd92b91c7a2113f7ed15a00c",
-      "encoded_sha256": "7f3d67c2d964712d24e3365de68b360afc2e5c569778de765ee5141d149e0798"
+      "rgba_sha256": "fb53848bb4bf43faf41f78f5a0047c7a0de32e6b0b820873c9472c84c4ad1d1b",
+      "original_sha256": "1f5c2dfe31e77799c7a5b8ee951a2f3d79ad2f91077a9d878ab4b84bbb17ae47",
+      "encoded_sha256": "252941c7552a9f388b3f197178cba1fd77e47b648b48e49de325009ca498746b"
     },
     {
       "source": "asset_library/production/runtime-5bb6667b5b6ceff81cf667f55ad70a9bba15718014ca9f613e7edae90226821d.webp",
@@ -7326,13 +7326,13 @@
       "encoded_sha256": "ff0c6c3e840aee74b9c6ac6b46c42b94a0956b11ef27b2575ddc2551c22a5421"
     },
     {
-      "source": "asset_library/production/runtime-7fe50d0242f94dacd74108fb1cbd0754f2a2aa5ae95dce944ff1b5b47bb6329c.webp",
       "target": "res/grid_items-grid11.png",
-      "original_source": "asset_library/production/grid_items-grid11.png",
+      "source": "asset_library/production/runtime-bcd131a73dccbf8a3f484b0329c820e6e83b446ec42baec32f6f973bae8f9390.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid11.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f169c7b08a4abbbc32965dc5dd002182fc066d5e00eedee47b84cc4c068b68bc",
-      "original_sha256": "1695043ea7ab693b122824876e702f84aa1a487f3b7e8bbeb5845235950d7fc5",
-      "encoded_sha256": "895d1a4ff4594afc95a8ef259eb0b1cc62440bed50c1d9bff5feeafd6453a893"
+      "rgba_sha256": "d4c05683043a9a5e8b34c8636b323c4ac0e2bf5c11d226a365a1516e70d8b909",
+      "original_sha256": "82782a1e8839634bf296fc8ee362d638e08a58652d52fcda41602d53d45e9a46",
+      "encoded_sha256": "da1ba7f67011c89c176982a8a6e067225ad46ed7027d1081f2829bfb774f6af4"
     },
     {
       "source": "asset_library/production/runtime-11beb209453b19b94a07b2b43252fcc0be97cea4b9f4879667e6ec5ad0f319c9.webp",
@@ -7425,13 +7425,13 @@
       "encoded_sha256": "2ef62912fbe53289f2390e2a20e4941fa634ef846b3517e50a7cb0ff09801146"
     },
     {
-      "source": "asset_library/production/runtime-681d4376f713e300082a9c0b9762e7def3257e1c430ac7cb0deacb1c787baaca.webp",
       "target": "res/grid_items-grid12.png",
-      "original_source": "asset_library/production/grid_items-grid12.png",
+      "source": "asset_library/production/runtime-42273da64826988a5484fc0be419170db04e667ac4833b426d83b1dfc9950416.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid12.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "82392a0a7c0a203b4f1a5da50893378017b5dbc320e45bad9cf91300f7701c3a",
-      "original_sha256": "ac73015b67ca58599ba372a86ae30a890e84a6eddfc0b392a23f2be2ac5b4154",
-      "encoded_sha256": "2eec347afaa527e7fe44249a107bc27a4ceacafd20f1cc8169637730f6518667"
+      "rgba_sha256": "35d7b1cc3e002900dad95ab6857c797b3e8a0276b85c661e9272f509f212e582",
+      "original_sha256": "67960106a3fa72108d16686d2c9085fd336f00a2a509a5b27d4ee9d1aa57f18c",
+      "encoded_sha256": "0ecfb44dc3566cf6fb3421850486d91cae2ba52cd8215edeacea343c3b4f69c5"
     },
     {
       "source": "asset_library/production/runtime-328e29e99ea25b46886fd35aeebde9aa0e2ebe71c5c7075c5ede676607e1fa5d.webp",
@@ -7524,13 +7524,13 @@
       "encoded_sha256": "a395c857d1417af42fb7576d915b9d164bbd00fd21ce12bd364074ebf239e2a6"
     },
     {
-      "source": "asset_library/production/runtime-023fd4d570789432f4a76792b0a7353fe6cc547e0b33e299475096a548387c13.webp",
       "target": "res/grid_items-grid13.png",
-      "original_source": "asset_library/production/grid_items-grid13.png",
+      "source": "asset_library/production/runtime-5a73745b6c54c3d4af4ca15c7770a381b8c973e7b2db470bac4f9afc76bdbb46.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid13.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "19170738a05c3ebb177929fb60b89da2b6b89a5a5af6c16ad20a4cd827bcd31c",
-      "original_sha256": "bebbf81da6f76a02849be36d2e9b369a6eac1a1bb35b6131197eb51fa894bba1",
-      "encoded_sha256": "fe49e1c53a65b61405852d5334b68cf13997d92071e644417a3cf83a44feed91"
+      "rgba_sha256": "161f98d14a4426674486d8208a11bada57b06f297f01796dd5f8d2f2a810c49b",
+      "original_sha256": "e8836d263f2427fe4e92ecdcf74e32a2065e711809efd441a94e8dad13e87304",
+      "encoded_sha256": "b9525f12d522b2cd6c137a60ff72d0c747713ccac06a762449db1c1f77137357"
     },
     {
       "source": "asset_library/production/runtime-9ad1fd69f5b8d553704004ac448b5517ce02d892e51c0452a82c924d1ddddf6b.webp",
@@ -7623,13 +7623,13 @@
       "encoded_sha256": "bb02fcf9ca24f2b3521149687c30989585f2b5b4fd96fdbd60ae99aa9308681b"
     },
     {
-      "source": "asset_library/production/runtime-41ebc3d0f414c4b0e74b7341e53e7ffc3e4d7dac107a794dfdc87d8897ae3842.webp",
       "target": "res/grid_items-grid14.png",
-      "original_source": "asset_library/production/grid_items-grid14.png",
+      "source": "asset_library/production/runtime-685bab546c006ccf2c48e55ed3d4da9038f82be3e1f6fca7bf3af4b33d5a2552.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid14.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "91927d2a70624e2a9cd613c24051c529bdc5eb8e4a989977146a2bde9c45ca6e",
-      "original_sha256": "c9ea18ccd91c837b7472e1e1e94983c2a0a5d9cf928567530b054243f608894f",
-      "encoded_sha256": "72526852982db4c96fdff572dd543709cea848b278d1432aa2a6dce1742b2018"
+      "rgba_sha256": "0779dd1479ac7e7bec44321b7c86db95d2cbd74da8b33b7f80bb35dd40c26d82",
+      "original_sha256": "61f90ec91e41a356041d099db84fa9b66746cdb7fe8114a38029fa81076aa269",
+      "encoded_sha256": "b9e5e44c294b7e600c916b1357cb0d439075456e467881d2fb71d6faecfbcc67"
     },
     {
       "source": "asset_library/production/runtime-e17c664a53741439330fbfbde8186db0f3b63774f408cd530464ec907aa84cd5.webp",
@@ -7722,13 +7722,13 @@
       "encoded_sha256": "c22b6262f8d4e7e8e1127c5ff3cd00d397591af0f04a2ee4d1239c17ea49ed4f"
     },
     {
-      "source": "asset_library/production/runtime-763318acf17d90e597c8220f051121c9390d6573ec52e3ab55088d85cdf1fc92.webp",
       "target": "res/grid_items-grid15.png",
-      "original_source": "asset_library/production/grid_items-grid15.png",
+      "source": "asset_library/production/runtime-2d0149961cc07e725d4ca4f1d07a283b8de5078b4f462cd190937b27c0ee40c6.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid15.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f3cb7745318622d41203e6894ec5003460ba6963d8f3387ca75d7037c5f84a4e",
-      "original_sha256": "c396b0a1d2aa5c353bc43ad44269f131e7345d22c0f90515342189a080945452",
-      "encoded_sha256": "76ed4764a51a2d6d618a0c3f3bbeff5cef142594703b644d1be1a620509c6ed0"
+      "rgba_sha256": "872b72fc161bf5dc9107937ffeb0ed980b45fa7fe1d3258d02a6dd0f4560a8bb",
+      "original_sha256": "0927ce20a7d9849269e221e6a4622753d9915de5c2d6c07239d30e4f9e009dd1",
+      "encoded_sha256": "b532df5724bbced4fb2cd7e8fae82e49a8e33af9888fe7457ff5d86bf250b10a"
     },
     {
       "source": "asset_library/production/runtime-1ca7d4f036525bc7616b23f44b801d1428f536a7a7dc1bbe4b877736e04d1062.webp",
@@ -7821,13 +7821,13 @@
       "encoded_sha256": "eda3cef5a06b5917213137dc611a530f17bb6e7d8c1b8940d3286d777afab7ca"
     },
     {
-      "source": "asset_library/production/runtime-57838b8ce283a945200b30c06e821df417cb8a0f41052b83dd20bc8720d64e4a.webp",
       "target": "res/grid_items-grid16.png",
-      "original_source": "asset_library/production/grid_items-grid16.png",
+      "source": "asset_library/production/runtime-6a6f1e38d330a593580a9cbc4d2cef09c50cad6b87cfe0e79eae50dece8c488c.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid16.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "4b563d3be129f8718de701a22377862088fe35c60828f9fc7e2b1f398db8bd55",
-      "original_sha256": "f10f0628ffa8f76657960f6f2e1fd5e9115cacd9c5c9cf46bfbc01ea54009837",
-      "encoded_sha256": "484e5d2198c0bf3749ddf3a0a3a7802d2b797e0e10647e0a3ffa762a486094c9"
+      "rgba_sha256": "9ca14be4bc40441ef36d025730a95f67be82ed4ceba4ab17be08a3383c2b3878",
+      "original_sha256": "dc17db7cd04e5443794a17d30b05bb4253e201e1f423cf2c74101e05efa1c77e",
+      "encoded_sha256": "e6c1db3e7079f86c5f00a427b15a2e303c3d6f8769c264996acb2520d29314d3"
     },
     {
       "source": "asset_library/production/runtime-8b27fcadda5307552988eaed39a8f38e18f0a88d074f2367c02388530f744633.webp",
@@ -7920,13 +7920,13 @@
       "encoded_sha256": "8117e84cb9f1aa1e81368978e46afb51eacec44d5ac54864251591c962177988"
     },
     {
-      "source": "asset_library/production/runtime-7c162ce3de701dd79172c3fdcfe808cde6d39d93a203e1e6d65d75c20ce31043.webp",
       "target": "res/grid_items-grid17.png",
-      "original_source": "asset_library/production/grid_items-grid17.png",
+      "source": "asset_library/production/runtime-a54bc18921d4b9c36e03937c751136ea5cb8952827fedc66ea346ed2336a1bcc.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid17.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "218230b214491c24ac4146f97d5de96af5445ea2f9ea38a8712c1a2605625f05",
-      "original_sha256": "4bda8e4d3a17c0a331bc76acd05a305bfbbbad4905c6084bfb858801b8618843",
-      "encoded_sha256": "affd9f02fb21e0703470b7f1668ceef3bcbd6734e712e947818167f4346ebdcf"
+      "rgba_sha256": "c4e48a671890e52e8c097c98749ddfc965d0309c82f6c92eb88467ee53861f30",
+      "original_sha256": "9082a152b857521ffe7ecc3cdb157fec4f9e906176b6a912166e3ad3fc9677bd",
+      "encoded_sha256": "5b85ea819fc15ce829616153da939d8b550736f2fd81ebdce8ecb841cef80670"
     },
     {
       "source": "asset_library/production/runtime-5c9eb1ad97f89674b706aae4c6085e69db6c530f3ec2479c60b68be14203307d.webp",
@@ -8019,13 +8019,13 @@
       "encoded_sha256": "22c8705167ab0a2241c1a425dab448afb88c93e0584e3450f1fda6f59d225691"
     },
     {
-      "source": "asset_library/production/runtime-6881ae10d806a2274643ff310de465dafa5a2e848f59b40d2c0f4348d0b60a42.webp",
       "target": "res/grid_items-grid18.png",
-      "original_source": "asset_library/production/grid_items-grid18.png",
+      "source": "asset_library/production/runtime-3c54872729e1c27616bf0c91af32b0b3135ad91427057f79abbcb9288bfe08e1.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid18.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "fdf0c101827013ebc5234d8847a046f36a9b759f72da02a9478f5fa5ac563df1",
-      "original_sha256": "d094aaf27ab7f3d88556640ed400a55d28ce04b8b540be3bd2b8bd514d46f3f6",
-      "encoded_sha256": "9489cfd286c2d8be716c8058ed045f37ef43f3a64a076834baebe4ba6583d155"
+      "rgba_sha256": "bc2d7410c5e4100a25a03431144a034d88b304f710a6d110e5b6cb82ff083ea3",
+      "original_sha256": "5df37f562cb79499bd10db6ae4b6c17d7dd56d303f1effb4d68154eb430af28e",
+      "encoded_sha256": "7837d3328d6b7c53c54f305a5e482f58fe660a454c4f22e5b206e3b8a5e46893"
     },
     {
       "source": "asset_library/production/runtime-91a84d23fc4ee743cb48c34a36d2a280e4f07583a3b57dce8e34075962cd16af.webp",
@@ -8118,13 +8118,13 @@
       "encoded_sha256": "c57cfa529efe8dbd9f368f8cd394b936b3315c1a45d10ec41ff81614cd036704"
     },
     {
-      "source": "asset_library/production/runtime-2612b2bb871ba293c02bc4bf64ba1ae3ec4674d47d3ee673796b62ea3253dab4.webp",
       "target": "res/grid_items-grid19.png",
-      "original_source": "asset_library/production/grid_items-grid19.png",
+      "source": "asset_library/production/runtime-326a33544dbe1184cee653063348374debc34502a65c62d6beabb0b41e6ce7d8.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid19.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "6c53008e834d99ac7ed1a67963e8e218eac1369847af4f8d5dd7ac9178635cfe",
-      "original_sha256": "7d4d0c6ed06ce1212315f531424bd518d50718223db07c3c0d1f9a0655b87c50",
-      "encoded_sha256": "3260539b28105cc624d6d22a2164e32ed9bc47f8241ccbdf511c7c5f780f561a"
+      "rgba_sha256": "a3523e29432323a1d5c9bdefff797879ac48c8223a75575e9d6b961ef0b39ac9",
+      "original_sha256": "7c9d6bd6ff35ef4f52a871f31033f52aa81af111d42352fb47564aadb9fab7be",
+      "encoded_sha256": "506933bdfe83090a0d4306da71827b6154f37d2443b8e9752f6271e95e9c55b0"
     },
     {
       "source": "asset_library/production/runtime-4fd57c01affc1164b18ea10c328ea8bcce24f7edffc240ee21dc333e0de1937d.webp",
@@ -8217,13 +8217,13 @@
       "encoded_sha256": "cbc4eb87589d73f03ffe89edb789f6467eea153839dcea3fe605801393f610e9"
     },
     {
-      "source": "asset_library/production/runtime-de881b14671776314b4da73842a61e33eae4eaa7d8d7bb3976bdd24ebbb878c4.webp",
       "target": "res/grid_items-grid2.png",
-      "original_source": "asset_library/production/grid_items-grid2.png",
+      "source": "asset_library/production/runtime-c7b29da9848315654a53dbb820a5e51af318ae1f9fee08be6aee5bb46de77b3a.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid2.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "559898f9bf622cdb9d7e01e8f6b0edf8bd5276d680eab8f0530dad20ae3f0fdb",
-      "original_sha256": "fd9366d49e4b3181b2ae784aa25b7f34928a975e9fbe09cd6f190e1cf0033148",
-      "encoded_sha256": "3c39f06ac02ccda4da30837de68077aaed62de27c0a734bf252359dd13b8f0c3"
+      "rgba_sha256": "6ba6b86de868d2efe5b92ebb44e53f38eea8f21687e25d291e01e34b05380f4b",
+      "original_sha256": "c0b2b954cd2e0eeaaa5d82dfde616cfa39fb4b2cd5b6a81bc34e60b11c850f62",
+      "encoded_sha256": "c84a43d964db1f35039596f2e8b76c6618dc0a0b45ca9a33d3250a275fad8428"
     },
     {
       "source": "asset_library/production/runtime-f9269618850db374b4bae2d64416dbc7db3397d4f78a2b2826c5e511662bb59f.webp",
@@ -8325,13 +8325,13 @@
       "encoded_sha256": "f83a5629dedd8dc0cb2942b0dc932853815f08f484bd495bb631458e42b67863"
     },
     {
-      "source": "asset_library/production/runtime-1845c6ba0c99ad40f353fcf4924d8e74676b9607ac58116c260201f291eab25c.webp",
       "target": "res/grid_items-grid21.png",
-      "original_source": "asset_library/production/grid_items-grid21.png",
+      "source": "asset_library/production/runtime-9c9d3a7c148d59e333e0f6ee1f897078f4622f78bc3e9a1cc5883ddd6e8fda73.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid21.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "128ee0ff56228344d25119d2abfa0302dd409a21245232c1bc5f24721ae02e15",
-      "original_sha256": "230e1220dff5269f18e0772967f54951278bda71fc539aaff0fc6151933bb8d3",
-      "encoded_sha256": "90f92543c80ba39bb95d4aa7761f9184db9f508bfc8940dc68e2bee602e3ea2a"
+      "rgba_sha256": "ce805e61e3cb6a83fce1c49f837db304361d51eb0fe933d38aa654257a2ff515",
+      "original_sha256": "0d7f619703a08f09065675404bbc7210de033b27e19af32399e0d418e0179259",
+      "encoded_sha256": "2470b6f4782d58ff53405f1dcdf5bc7380877ed2919ddfdc1dfea45f4d1abad6"
     },
     {
       "source": "asset_library/production/runtime-2fd1eb1cd49a8b340e492e696f0535e260da0d775f0c3d025aef99d5f60719fd.webp",
@@ -8424,13 +8424,13 @@
       "encoded_sha256": "d0deaad72b13068ae5063d913f2ef6dbb05a8a307b5d86f99fab8dece33818e9"
     },
     {
-      "source": "asset_library/production/runtime-ef803bbaff3e5741bb68f9aba87fae9661d2144ccd9214c453af368f373b8071.webp",
       "target": "res/grid_items-grid22.png",
-      "original_source": "asset_library/production/grid_items-grid22.png",
+      "source": "asset_library/production/runtime-f6d0f9d8bdc82e7411e9cf2602f2b533936ea7f395416cc3974de555ae3bbf61.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid22.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "0e4355f23548f8fb10bdda6a5fcb5d1d8189c6e76e1bcbc64cc61827bc3fdd28",
-      "original_sha256": "5950fd292172309c1bbe17ea324d120ac956577228f0689d268b38cecf7a72d0",
-      "encoded_sha256": "ecdd0f85d2dbb70bc03e7e8d184538b7970f04633f3da9f7a69eec9b7dd833d4"
+      "rgba_sha256": "4ec8416a0902690351e10460deb671ccc66ddfc3bf5feb20730b98752e074287",
+      "original_sha256": "c99fe4ffc1f0e0a026db73479ca9a6ae70528f48c798ebed501295d4c5b392fa",
+      "encoded_sha256": "58e7ad466bb7aa431a096f8d81e725ce71a8894f25c1b7faad905c8ba9acb2c3"
     },
     {
       "source": "asset_library/production/runtime-24cfecf1baf3b7a9b5a839272978d58b04cf40c18ab763ca8ddbb2eb75520e86.webp",
@@ -8478,760 +8478,760 @@
       "encoded_sha256": "21d2b78a4392a41e795a3a18272c7a8b8f96d53ff4f01f23d2b992549e0587f9"
     },
     {
-      "source": "asset_library/production/runtime-87ae29737c10b5486543dc581db629da7c9d433170f529e5748f3a28aee29d0a.webp",
       "target": "res/grid_items-grid23.png",
-      "original_source": "asset_library/production/grid_items-grid23.png",
+      "source": "asset_library/production/runtime-866f7afeb7cdc4ee2a969f15039d4b90502bc4d331209869328e548006fe51a5.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid23.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "952b3e8b72be0470216164c2732531cf5c5b040e3cef14195360dd8c2f527934",
-      "original_sha256": "9020ee4e976c4d53ac8b78013ff8b91f162d81a19e59f3830e801feb91006c75",
-      "encoded_sha256": "f06127fad780a9a35bfd9e30f42d40b333496d134a49ff314d3da1b421a70ad1"
+      "rgba_sha256": "a5e5c223f1322c93f44f435e45775cf40ab54f61b143de54cd149cbaf9ae9df2",
+      "original_sha256": "e4dff0629079a382eafbbceb133217e529e5bc20a02407659abffbd628c310ba",
+      "encoded_sha256": "8b0f143d379966a7b6205b5b1cd841d8199d2248858aa89c08e29a2809914530"
     },
     {
-      "source": "asset_library/production/runtime-0ec4f4b1dc12964dfb146d859005dacfe8761639393037f83789895127ea4f6d.webp",
       "target": "res/grid_items-grid24.png",
-      "original_source": "asset_library/production/grid_items-grid24.png",
+      "source": "asset_library/production/runtime-64d8bf9d6762e09f89cc00124e6a3858db423d51d3955a91040d6fb2550b242c.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid24.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f930937f43ce74483add14654593df73304465fcda9cca296dbb8b44302e8d6e",
-      "original_sha256": "38af6b7ea724c29a7247c1fada1f071c14fcf5cd827512659f4a667b517562e0",
-      "encoded_sha256": "b58a7ada0c5080902624aa0c50b433f96961849257f69d0ca73d77fb310f0afa"
+      "rgba_sha256": "bb87ba33843a16468ffdc7c5f4ceb77a153585583569261e4bf4e15ea835ea58",
+      "original_sha256": "dda977fd9de8f8142d45c9ab75e0965c0b0c66e4d22f531c0bf07d6d67be4045",
+      "encoded_sha256": "f8c55d663c7accdacc3898af404961b8e80b3232ac143347604778d6b96f2d9a"
     },
     {
-      "source": "asset_library/production/runtime-dea0845cf56f8f5d4228e6c03192fca3aff931a5ba12a77f32caae212acf7bcb.webp",
       "target": "res/grid_items-grid25.png",
-      "original_source": "asset_library/production/grid_items-grid25.png",
+      "source": "asset_library/production/runtime-ea9812019748a7f503ebbe013e08f41d7eb125e3ed02be07227526b07f78572f.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid25.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "ead1facb1f097888390d41274412d86596970d4540fb5125e84cb309a04b3591",
-      "original_sha256": "9103c4a745a36137f72b516ae9dc9fe82daa0d36e323eaff0adf82457caa3729",
-      "encoded_sha256": "f3a464dd4944213d4679450c18c1681c1ec6ac7dfa251e033dcc7f92d817e76a"
+      "rgba_sha256": "fdee1ab5e8a22af2048e8aa159b74734227fc4ad563614bca701ed1a4f2d89ac",
+      "original_sha256": "be8084799f6e48cf563f5f55aa7ff7e53024ba327714719cd460b10ee973834c",
+      "encoded_sha256": "9b9f9b1a6d06b3d4b335f1681698a7eab3d9ef7f634c1b59286fa9093c752577"
     },
     {
-      "source": "asset_library/production/runtime-23b6992c14289b20970502c1c5bb413764aa44658c5105a731e8828a073ebf02.webp",
       "target": "res/grid_items-grid26.png",
-      "original_source": "asset_library/production/grid_items-grid26.png",
+      "source": "asset_library/production/runtime-e7f342379a11a16c25ff044ad3c1e57e87408a698ce6cb5af3ebbafbf08068de.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid26.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "520417a6267f01b378471a66dcac532ceea1096485712eb0d50ef575379bfdc6",
-      "original_sha256": "5f328aab5d4923ebc37b896828355dcdb1eb69d3c8cc35cffbe3539464994f49",
-      "encoded_sha256": "8cc0b7807128cc9fe5ca551b7b6cb0f166b64e8e445a7c3febc2b96209bd41bd"
+      "rgba_sha256": "22a3a894d0e44364d56c71c9137671a7d1137b593998649d5e17ac0f79d97dee",
+      "original_sha256": "93faf9947f7be54d4aa6f08c056bc32f0030e8be4df89a5025810f07718a84f4",
+      "encoded_sha256": "1e661bca884aa1088e571ec7a8a982c1c7b55a96fadfe49bdc1a52d58e19fcb0"
     },
     {
-      "source": "asset_library/production/runtime-b8f097da6be9469bbadd9bcc828626c366fe8a1f40116f13c0d36e1d27caa09b.webp",
       "target": "res/grid_items-grid27.png",
-      "original_source": "asset_library/production/grid_items-grid27.png",
+      "source": "asset_library/production/runtime-9a4f1bfd5427851020ade3c7da56017e5d329ae168d34f71fc9e06686d0a6efb.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid27.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "1a4e843f2e1a889bc99c927d74128e1750877f973b0f4e4125cd0e2d8aedb53e",
-      "original_sha256": "ebd6986298785a8f3e11497759fbd27a24a3fb30609e3c9e4672e2e1885bb73c",
-      "encoded_sha256": "3cf7159e21d8edea8ec37567f6ef81d1dc351d0d837424b083f3207922e04706"
+      "rgba_sha256": "29003a8cfcb3ff49f47d21698507271a51c0c38e8ad504ae8dbfcbd36209652e",
+      "original_sha256": "94e70c1157a83524b4902f707e9e2cfa2e3f5ea0da996b24c28a85561705095e",
+      "encoded_sha256": "648592c226c48c8f4a2bee9bbdd5ec90fee2e9c3c9d380b2b8093826715aeba6"
     },
     {
-      "source": "asset_library/production/runtime-3b042abec3f8950842084b77c59fc3592ee75271b5dda82bf6d5307a138b2ce6.webp",
       "target": "res/grid_items-grid28.png",
-      "original_source": "asset_library/production/grid_items-grid28.png",
+      "source": "asset_library/production/runtime-157cefd3858fc4de5bad9447e83d885788dd11e55616d8915b8f99fc66f72669.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid28.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "9cb10e6aa78dfc42be15525413345efd2c1a52ca847d0d226b44e2adb33cb5b2",
-      "original_sha256": "52a7b81db611332598ba8d022fabbaa665c99505442aa3008bfaf5d124a7e7ef",
-      "encoded_sha256": "ee209bac643dad7ee67f67cf0bab78c88a541d0cc3b0ee0d499c7e589910b11d"
+      "rgba_sha256": "a3f9b508dacdb6757803a1524ce85c5dff9b8442f295aa0ecb16cbf75d983048",
+      "original_sha256": "4fc55d2ccd0610c18c86dae6696fce7c2dfee4fcce32394a91c3bd31f22d444b",
+      "encoded_sha256": "b86000ce2f40a395934a92fc7d63a66f7c5eea50baf62ca5bce8969744cfd57c"
     },
     {
-      "source": "asset_library/production/runtime-d0383af108a34a062648ec7a7a5442866d19ecff759858819af05f96f225ae65.webp",
       "target": "res/grid_items-grid29.png",
-      "original_source": "asset_library/production/grid_items-grid29.png",
+      "source": "asset_library/production/runtime-e8c19213a9b3bac338edb8d1f0b2ce4d0931f5821269da5a41476ade5d83f669.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid29.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "be00d4fcae96666f51e59a17ad6c5ca2bd847aee0c53a95988897d4e6cbb84ab",
-      "original_sha256": "1508de165a0f522224b0fff420f781c3bc19bdc3d11cc7c7e838c9bd387555b8",
-      "encoded_sha256": "0fad13e01adcba704543e313cb1451b93c51d998b5d10cc50bd720364d1a8cc0"
+      "rgba_sha256": "729411e6404409bc8a0b4110dfe1c2bbfd6823212f6d281b9bd2a2231a3606ee",
+      "original_sha256": "d9853eb0f08dc580ee7f187f7a4b5caf722d715614bb96370ccb31d8bba67f54",
+      "encoded_sha256": "ab25c0dab070ef087e649c316ab49981861d63c4043f904cebe0f994cfa1df8d"
     },
     {
-      "source": "asset_library/production/runtime-6ad389e94a9b9032e80055385583918893464836e35b30742afad4a5cb50d87b.webp",
       "target": "res/grid_items-grid3.png",
-      "original_source": "asset_library/production/grid_items-grid3.png",
+      "source": "asset_library/production/runtime-37def2236fbbdb1304c93c5f5c133bd56fa7c9c5b86539246195f33a346da32b.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid3.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3d0d4d2964a826110f9bfdeacb57cee89cbdec2179aa77eb66530391ce8ebab2",
-      "original_sha256": "50b8c228fce7305153164c3a78d356b398df4e6386f64f9993dc96c12b5a0ccd",
-      "encoded_sha256": "ea2bf466a4514b5f8eab3bdd5569724d78782fa1768425c74b1ad6062f35dfb8"
+      "rgba_sha256": "9a963b03376965e5bafb91ec3e93773ff7626053f029b4619ca72cc6f4e8fab4",
+      "original_sha256": "de6bfc919d2e1233721865d61a6ca43bed677b46fc881c17888b4e11c07dbe7d",
+      "encoded_sha256": "fe28d6267f82a0469023017c64dab2db1cadeb620b10d51efd9a134bfbbb3403"
     },
     {
-      "source": "asset_library/production/runtime-ad152038634d5eef37e663125e8ea54fff3487dfe29cc18b9bf56940d8b9770e.webp",
       "target": "res/grid_items-grid30.png",
-      "original_source": "asset_library/production/grid_items-grid30.png",
+      "source": "asset_library/production/runtime-26168f7b4e818425d90f4421abed967dd73e2433426b91d8c889222e4f162394.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid30.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "57f6c52816439789d3ee8d73380f49aea5cafdc9b7d8fb6afbf84f0c1ce60d4a",
-      "original_sha256": "78a63cf7163a677289a0638fb51abbd2bd8c67be6472d1efbbee9d9b1042b543",
-      "encoded_sha256": "b3bef5eb9030590c482e6e0a3de764346f674932ccd83aac60e0ac251618ab79"
+      "rgba_sha256": "a089337f58d1131603b07fc6287784e7eb8407edddd7bad907bc541a847e7261",
+      "original_sha256": "32290669177dbab47d5b0c2e9525b808e04b49886775f5ffc3ca8ef69a110a5b",
+      "encoded_sha256": "f0b6df5a321f9241dab6afb7fa969008f4f4bf0c60c74bbed76189420affdc04"
     },
     {
-      "source": "asset_library/production/runtime-56520582b9ece6ed02a35c45209945a7097e881b95b25fe201140c77c0c7a83a.webp",
       "target": "res/grid_items-grid31.png",
-      "original_source": "asset_library/production/grid_items-grid31.png",
+      "source": "asset_library/production/runtime-5f59cc85a50e4a00b2d82cfd8895445ad7a190f41b7865112e0db90478a4d7e4.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid31.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "2a5e88d66f05cc44b61b2371b12bf82b735b7660813304ccb7030b72e8e5ad24",
-      "original_sha256": "5f38ef2e26b0f2a78a518c00b5fe12e6bc63c424033618af250499addc3cbf81",
-      "encoded_sha256": "ba32fb65fb29427fee5680f4ff650a19e3d685c784b56d1dcc10fd3d0e412af8"
+      "rgba_sha256": "acf89e692f714f723cdaffc640ddf32735c931e84d7354ee1377dd36cb1b2087",
+      "original_sha256": "33e088e29b5b32f90b9cf501d89743c467ac95c98f183fb101b62c2f360e8fd0",
+      "encoded_sha256": "80161fe6797638645db368d08a149e166efa8788c95580c2c3abb689347e9b1e"
     },
     {
-      "source": "asset_library/production/runtime-590a3b22b7da4407d4818a36deae258e68e1fe4be52d0d15d967affabf55cdcc.webp",
       "target": "res/grid_items-grid32.png",
-      "original_source": "asset_library/production/grid_items-grid32.png",
+      "source": "asset_library/production/runtime-e90c8762b56eeec56f32e8cd90c6537bc005e1e59ae3d61c75ee9f3605334995.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid32.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "0a972e0c137b614be0c559915f733d08cf6decdbb26ac6eef2df4642f82d7632",
-      "original_sha256": "0584466bd351c15aa3400a17c19645a02861127710fc82ece7b740af90b9b565",
-      "encoded_sha256": "c5b697d719cb45d735cc84a19c1107f9c94349081dd2df7865ad3d88771e058b"
+      "rgba_sha256": "97b8a979c681af1776e3bf8c54c07496ddb58c8669144d3ee1fe1a57a954923e",
+      "original_sha256": "4590e2338bd147ed53326a4dc64b3d4ceab318e76093012d9ddaabb2e4db6a19",
+      "encoded_sha256": "368a837f49b1c4c73ac22eb4ea7d624402f3abcdbb77a8123baf67b8a78a1f5d"
     },
     {
-      "source": "asset_library/production/runtime-d9f91a3157c2dffbabbd29116727b71a57769bd6d1aed801bc707bde1f782b89.webp",
       "target": "res/grid_items-grid33.png",
-      "original_source": "asset_library/production/grid_items-grid33.png",
+      "source": "asset_library/production/runtime-ca38d7a283e4efb40fcd3bc9aa52a441cdd1f29bfedda577e90d654020b92f64.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid33.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e38aabd51a2a4709af0a1bdf5359f9162adf5e0a265bc1674e3903d9a9300d4f",
-      "original_sha256": "4df480001ce01d4f8f6c1e187bb1716a864b4d695896a0aee1f2c35b59933e1c",
-      "encoded_sha256": "3b8d1fd5ee54676142579d1fa3d1fd10371587dbdbc43cf9a585b3143b0b59b3"
+      "rgba_sha256": "66682791e85e6eaee4e4f29f7b2f1ab26ab7875e0a1c9ed2876195cb8d8ccb12",
+      "original_sha256": "d4cd5c693bb540c36fd5a13ed29e0709a0f1b4bd96fcb0af5158aeaf71714f34",
+      "encoded_sha256": "0ca97ff6546dfac6f6c75b700f24a3daed4214dc9bd7f387ad262969e96148f0"
     },
     {
-      "source": "asset_library/production/runtime-6b85d7358e30e95ccd2a396e18e9041a01f6f464b9f645ee69e6049ed87b1391.webp",
       "target": "res/grid_items-grid34.png",
-      "original_source": "asset_library/production/grid_items-grid34.png",
+      "source": "asset_library/production/runtime-8585c3f1f596125fd6098869f32cd2980efc0c1fe1a84d7d714acc4b8c7b78d2.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid34.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "02fa21a27e8163aeb99f1f9fb5c61471c3cc470c373a8885c8651334e0d54557",
-      "original_sha256": "560597f7d42b59fd3e04e0e36b80564a921c9290e4ad60fbabc338b936020574",
-      "encoded_sha256": "3006bdde2902bbe22589448fc46d659196ae51dac7f84e1f5b1d2f345faef35c"
+      "rgba_sha256": "7d332977ec94d08b7441d0ed5bdb9caa0dc1292b913bc86c0526160fb42fde9e",
+      "original_sha256": "186ad526ea3dee42d2de57a1a23aacb2f71741e9a0683b6fe36d9c94cc9c5514",
+      "encoded_sha256": "d3a995465f581009013d5e783e49b95772d1b2de4a08ca609a45a1e4f7d93cdc"
     },
     {
-      "source": "asset_library/production/runtime-67575dc44ab07c7fbe858a4d8cf253f8dd3473924167ecf174b292e2ab21d5a1.webp",
       "target": "res/grid_items-grid35.png",
-      "original_source": "asset_library/production/grid_items-grid35.png",
+      "source": "asset_library/production/runtime-f570f6b5a461d9f600465db41fa93282b6c029980e4ba03f56846aaa7847fcb7.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid35.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "a3ac8546eb57f550eed6cdc128bbbe0a92cb587a1caf0674ff8f3749cc427525",
-      "original_sha256": "07e3bc86e95a49e4787ffc1ea3cb810a4ea93a0a9b486d94e2bf8ed871fd7ba7",
-      "encoded_sha256": "9ada8a2d4ce09a0058067902682d658871faa58efdfce72cebee0b2abf8b29ec"
+      "rgba_sha256": "af2354fc2280f92b34f161feebf450554798c33f1a12872f2fe8a07f25048496",
+      "original_sha256": "c5a4a5628b0c3c384e043ea8cbdefd88478c647b3514542d8f8882bfc9d8414e",
+      "encoded_sha256": "e187579519f92d4d4417938af39b9d725aab4538a6140c89e8485f08698608cd"
     },
     {
-      "source": "asset_library/production/runtime-943d6351072a55624197e0359635a86274ba65cd178859a3053bf27549f8409c.webp",
       "target": "res/grid_items-grid36.png",
-      "original_source": "asset_library/production/grid_items-grid36.png",
+      "source": "asset_library/production/runtime-a39d053aea261eaad1140ac98c0766cfc1e58beee77f9b4e657966ba7083801a.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid36.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "4ff90a40d34ae4802274fbdb16125d8b5249fa176f9682a264579a1cb7383bd6",
-      "original_sha256": "6366db60aa71c44e97a743eeee1c10053da155c9b1454f5f8f1448f02f98dc01",
-      "encoded_sha256": "cfd5461d09a58f6b596122833aaeebf17bf8fd6ae93fbdc2a0db654760601f52"
+      "rgba_sha256": "60035aa16f772dee807a06b0ad7dc7e23914c9f54ae575a95d5ad49353381b68",
+      "original_sha256": "c50a9e9771cd070e39871f4280695075a6178c49ff242384cbe3ab819a633d30",
+      "encoded_sha256": "3e751a31fb66c07e1ad7d62d9edd93bc6186f5904371854ab5a228aa6f1ff213"
     },
     {
-      "source": "asset_library/production/runtime-7703e1fbc237d8fb365c0821b76a9cf48e8de813b612e5c7d5758c0745add697.webp",
       "target": "res/grid_items-grid37.png",
-      "original_source": "asset_library/production/grid_items-grid37.png",
+      "source": "asset_library/production/runtime-eb833a79b1d641dbc09eaa996d93c24f7db32739afdaeee100801d8cc1709395.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid37.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "149d84441420e1b9c07e3b6d91b3d7dcaa5d22fe99c96e3896ab568c67126661",
-      "original_sha256": "bf611293fb15d67c1d3d164335d09eb307a1729a73b0199e8858dd2863f2bbf9",
-      "encoded_sha256": "ec4d3bdf8c83b105d369fd2437676f258e9cea4f66f469530a494ca6bd4773fd"
+      "rgba_sha256": "acc0efe750f1a845a12974ee376df2d24b20addc62302549d0e1819b8a048403",
+      "original_sha256": "322b081f495dd4a14d89e259e829b97d07fb1a83505645b72fbfe42ccf28ba81",
+      "encoded_sha256": "9f914e648f8dee96b67ac3043e72a68b001d0b12fd01089c8d07698359a5aaf3"
     },
     {
-      "source": "asset_library/production/runtime-9d350a4a06fd015b6e723682406892609ec08a7cacb0c77c5dc090a8b9c67aed.webp",
       "target": "res/grid_items-grid38.png",
-      "original_source": "asset_library/production/grid_items-grid38.png",
+      "source": "asset_library/production/runtime-a8569d60287cbf7a7b21a1681647f7af71e6bcafd73ebff49540a18108adceab.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid38.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "c20885e2cb650b60324a6edbfadcffe2284ee8e5c807449d7977d6c2063048eb",
-      "original_sha256": "c8a0572cc83364ebc79f81463382b3f0b1fe3ef18ab8403df514ce8bb7e8978e",
-      "encoded_sha256": "d279844bb35e0f36c503ba5b0be08d49304319e64b136a148f4bac5b35c775c8"
+      "rgba_sha256": "a0d7f852ce91104eaf54377b7a483fcdb2b834a4aa76452d7b6a1ca3950c1f72",
+      "original_sha256": "0c48c1873d8f2890ca4b6577f39dff9a38b58cd12d1eaeecc2e90d12f0a60eda",
+      "encoded_sha256": "0ad8da56fa33ab2bd86ff0b739645475b176afa8a1052a51a5b8daf016d646ab"
     },
     {
-      "source": "asset_library/production/runtime-cb160f5d3e0b793751651ff82f6d6e690e625b4bd8003c7bc1cf274118f3a9d6.webp",
       "target": "res/grid_items-grid39.png",
-      "original_source": "asset_library/production/grid_items-grid39.png",
+      "source": "asset_library/production/runtime-c697e826ed724d4993b049c4c20104f3aa6da8897ebcff098545578d8e79a0b5.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid39.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "aac4646774e5f7a5e323e6fccad7dbed2b43682301106516970a2651a9647f0f",
-      "original_sha256": "41822aa0cdd97a437e3c5e2eaee0a9184ba609f95a9551f8a95b555ca3280546",
-      "encoded_sha256": "7ec9e9369a8645074012891a1f354015168c0ddb00c9c64030b296294b2f900d"
+      "rgba_sha256": "92647bd50d0968087d32d8b5ed09a9460af9e66f77071140b5aa8fd163e97335",
+      "original_sha256": "76b2ec79d39598e209ccb235a57cc3f09134f4fd9ff711c2bcaf8c32e247ae7d",
+      "encoded_sha256": "0d8d844c9574345868e0ec2e292d0e183da29248b27e618dde7907a5b6810e5b"
     },
     {
-      "source": "asset_library/production/runtime-3e308c0c745ee854f525a747884ea29b37694e3047bc2af7766dd1f26fcf702d.webp",
       "target": "res/grid_items-grid4.png",
-      "original_source": "asset_library/production/grid_items-grid4.png",
+      "source": "asset_library/production/runtime-9b64890f5178219a596eaac460113514968c37aaebabef5111496b358a8472b0.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid4.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f276718dbd3d4e78569d0fe92fa545c5dcb3ae9f7f07eae2a3bf4a0dc0545f6c",
-      "original_sha256": "cfdb4032e844481ffcc61a371a672018ad97803403273f6f50f2ad12879b647c",
-      "encoded_sha256": "e3fbc9e04690f495075f41575ddd149fad768138cfcf9f3f5d1e6f7f662e6ac4"
+      "rgba_sha256": "a4a3d969d39f0165e87a51fb9c43f12f396a03fe8c82184f679f48ca9f276672",
+      "original_sha256": "42144227ad4a568320d14c4173c39452763d214ade413149c7734559aa687040",
+      "encoded_sha256": "91631b051db3e8449a0af2632de65b22560105d8b14ad0dc9c13c04e6d6db1e3"
     },
     {
-      "source": "asset_library/production/runtime-a56a0266f099cd17c0d11b17fe2f184f5d72e53ae8d312d8acc5c208bfe9eee5.webp",
       "target": "res/grid_items-grid40.png",
-      "original_source": "asset_library/production/grid_items-grid40.png",
+      "source": "asset_library/production/runtime-3d6eb037a06950e2498a1e82c95a0350e1ee5ddecd72cad2c2e345e57990d976.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid40.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e53e15f7983c87c5526fb5e31ffc7b2a9117cbbe0f5bd1cb2f5fe98bd0e980de",
-      "original_sha256": "f974afe1d770b24aee13a7011fe65bfbf66b42f34e2862141c78cb4ea2c7454b",
-      "encoded_sha256": "e2702287dd3859fd3065eec8bb233025b1e294fbb7ad836546c3f72e28df73a8"
+      "rgba_sha256": "b62fa833866fef2068c1116c96542ea7b3a3da460b1937d4d22785ab6536dbf2",
+      "original_sha256": "d3696d14e4987b81ddfbdf8644064905b4306275b0d297e99d9ddfe050589aa3",
+      "encoded_sha256": "c748e6f3665998bed8bf585ded84ec09fd59fc00b38f58ecc505566fcecfa6f9"
     },
     {
-      "source": "asset_library/production/runtime-e22e30622689c4a5aa597a0ac0a54530818ffc6baa7e7aede14ff741a4cd6479.webp",
       "target": "res/grid_items-grid41.png",
-      "original_source": "asset_library/production/grid_items-grid41.png",
+      "source": "asset_library/production/runtime-86773a583e65cd5eff53b1bb8f0212c295c7e3a49c725534dde59dd6deb4039c.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid41.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "eed986da9e7d282e9addfcc2c233094f41a64ce0a4bccf5bdc4d5e0473d4b0b5",
-      "original_sha256": "45b2ca486849bf0e87778ef88d86963a10af7aa24478eb74f952721223f70bb5",
-      "encoded_sha256": "1e251326997d4271d10bb2fa3753e9e397e261d58d2e7ae95892b930b7fd9e04"
+      "rgba_sha256": "929c87bf66f5ac84f057094cf96bc9fdfbe50a27abeae31418a8a93b47ae880c",
+      "original_sha256": "f3e5d03d3e2f2c43c92d363b7d0c2cc262ab6ac757c6ac03ce69c13bb1c2ff40",
+      "encoded_sha256": "0ab520b96a027907eb3a57e8394e0e29cd0ba0844f54c096cc9c2845426616f6"
     },
     {
-      "source": "asset_library/production/runtime-3c90b56c2499f3f24acbda88d775e2228b289d9bc629583ba1d2922dea0f2f85.webp",
       "target": "res/grid_items-grid42.png",
-      "original_source": "asset_library/production/grid_items-grid42.png",
+      "source": "asset_library/production/runtime-8c1b2f7227a92876c1b3afe31ed03e98998d30255b97b543f3eddbe1790ffa40.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid42.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "37a799ce78dd432def83e61e772c50185c4a1f899446cd853c835d1e76273853",
-      "original_sha256": "4dcb1f007ad6dcd43c27093ee85dea90632fd3d769ef69da6922605676d3d128",
-      "encoded_sha256": "0156bf9aafa896c5347eba916bdde1bb0ce02cfbb7a1e216e6838ad807a164df"
+      "rgba_sha256": "9030f4bb5072e85259d45aac1e0dce88185c0e0c76af0e01ef497a35ce790613",
+      "original_sha256": "692db4209b1949d50aa30a78ca834d0be59d607fe5e461b8c63f5f0dc670620f",
+      "encoded_sha256": "8af68a3a8c799ac98f27ec260286332caf5187277cba5483d86b3f670bfe0d58"
     },
     {
-      "source": "asset_library/production/runtime-c32ae62d9700ea3ab0f4d9348fa34b8318f920252970510600b5f0abdae1734d.webp",
       "target": "res/grid_items-grid43.png",
-      "original_source": "asset_library/production/grid_items-grid43.png",
+      "source": "asset_library/production/runtime-7fadc6a7607b26426ee466bd4150c1647f3540ad1f76f5d835132a686ce14fd7.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid43.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "4dd28d81604aafb12d16779a7ff5a6faae20b96b89f7dc3de44eee0afb40f588",
-      "original_sha256": "cb810cde8a1cdc88bea5127835789d6e5f099b28a74098367e725c6a5f75384d",
-      "encoded_sha256": "a193bf925a04cec201d8dd7d93eb360fed54dc8df968968e281be9caed786572"
+      "rgba_sha256": "6f37184134afabfad46d5cd7f2252d276ffa57f0a09d87b51e5416c7f14d517c",
+      "original_sha256": "3114d51990f4dda3315cf733225a66a3bd17d0058c5303d02277b1cddaa9e66d",
+      "encoded_sha256": "d25bd92a8f0198b8e4942359d5cc6652ab085fa75a99e43f0c62808865c82cad"
     },
     {
-      "source": "asset_library/production/runtime-1dea8b20ee1da4264342b0cd3f33ee74a6be8405dd78cf67c63c06049c0955e3.webp",
       "target": "res/grid_items-grid44.png",
-      "original_source": "asset_library/production/grid_items-grid44.png",
+      "source": "asset_library/production/runtime-2029e834c8fd4a9c84220ca42dcb64e3b2100e360cadecf0a06b122ed5f8204c.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid44.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "9bf8619ee0baf53a545a7b6b9108af143a5d46d8560d17b30aaf184c0d657c75",
-      "original_sha256": "c652687176bb5b44ea5754f1ae33a450b6bcba3782891bf1f95cffbdb4c8108e",
-      "encoded_sha256": "5898c88753f665fa7b0f9cd736b12e7644c31bf4b8ace35879e33a2b4ac4900b"
+      "rgba_sha256": "02b1b65ac17e11930bc791f4278777f8efeda478856e6dbea2ffd614cbc3bb19",
+      "original_sha256": "62e6734def17569f2b5a479ccb5b05a01859eb9cdec1dfba404f85052196a763",
+      "encoded_sha256": "5a3ba76b4f2a82294a9ebea9b5fe6a075863c783e048efd56e062a6e32f98cea"
     },
     {
-      "source": "asset_library/production/runtime-2ee79cebb2540e2f65374fc3eb1bd82ae6cf6ddd2f7b790e440e629d87fe94af.webp",
       "target": "res/grid_items-grid45.png",
-      "original_source": "asset_library/production/grid_items-grid45.png",
+      "source": "asset_library/production/runtime-3654ee368046bc78e9a006a096b646ac16c0b6a3c71bf028cc8c7a46c3f1f310.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid45.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "fd0fb5ed19f98913aa38757e406a5a19f4b8eb79b1e1c78b776f10c527ec2432",
-      "original_sha256": "11810bb3aae2ffde726d27532c263f0638cd57a37eae040e439ce1dd60763015",
-      "encoded_sha256": "032c41ca405ff2fbb81f9fd253cb7ee600eb117b61a3baeea770a4defb52e5d8"
+      "rgba_sha256": "9c203089c99c63ff122d5af34f86e4f4c8548b85a55a350b0f4c845bba65d128",
+      "original_sha256": "e8522904e817d9c53d96a544b4cc56d9ca20e8c9149afbcd81f3af8cd2e9ff45",
+      "encoded_sha256": "7d73f1763d5d78ae61b89ac682f34b532ab23c49659ba342e66c7c42411d7586"
     },
     {
-      "source": "asset_library/production/runtime-a0ab78c676b603f901397096fb4da2ef7976ac40aae6bbb631ebece365127b42.webp",
       "target": "res/grid_items-grid46.png",
-      "original_source": "asset_library/production/grid_items-grid46.png",
+      "source": "asset_library/production/runtime-99bff544750aa51ccd05a2992014071647275d1b96f54bd4f17c8e6e1f2a17a9.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid46.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e311b8a884914738747390aa679bd7c303bdeb96d67325936357fbdb715ea945",
-      "original_sha256": "6974b1ac29abae0d7371edcf527f2d8311a1ade56a1e883009a253dbfcc5965f",
-      "encoded_sha256": "ea2a411af61f20f5d6ccd612281ebc19d814c42e948b3e34b4c40fd6a4a73792"
+      "rgba_sha256": "af7259266e56399c118a8085ea318f554db9482766b1ee691157725a8e3845f5",
+      "original_sha256": "eca399af0fa74b022bf51f0d5a01f78898cfe0e2d22cc71ab0e23db40321af31",
+      "encoded_sha256": "6924e4549c5a903afe46f632e148c77350f079d854c5631dda52dc7a1a8499fb"
     },
     {
-      "source": "asset_library/production/runtime-ac813a572972454f73413efcb7d28220e5baddf5fd5d0bb3694064b83096f71a.webp",
       "target": "res/grid_items-grid47.png",
-      "original_source": "asset_library/production/grid_items-grid47.png",
+      "source": "asset_library/production/runtime-b70fb0f5080652a3551815c8fbdd85b2f49a52b3352a93128e5423e3cb72102a.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid47.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "35c2ee9f0ef822fcefcea05812474381336df51b30ea825bce6ff6ff5235df82",
-      "original_sha256": "d67175954ec4f6c15c79efe02f2d169d83d7d9ba33c4c150da8b8bcdb49cfbe2",
-      "encoded_sha256": "fa919cf3c61a0404d48ee5e42484cb24bdc8e671635e9a74b5abb327dc5ea18c"
+      "rgba_sha256": "f35806d30e4e29652d8a90052312c730dd8416b046e087c6bf0dd8d887f24ed3",
+      "original_sha256": "645757e9bcda181ab49356273571997d7085e9407451f9f89c22bfc5169fb49a",
+      "encoded_sha256": "f0c3780dce1b95259a8741dc34eceed7c1cffd5e87b5fd7aeb4ece5a7ffb48a8"
     },
     {
-      "source": "asset_library/production/runtime-63effe33e4ab9571392d845c93069b91cd4668902e25e783bda42dc46f501c3c.webp",
       "target": "res/grid_items-grid48.png",
-      "original_source": "asset_library/production/grid_items-grid48.png",
+      "source": "asset_library/production/runtime-ba767a3282fc8457a333fb74890eb890f79dcb5c633bdd318dd09790779c2aeb.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid48.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "d8b785a4b264e8d8fa09c379783e35681d6900fc57b41e735f438a8e73c9ea08",
-      "original_sha256": "1425a7b8f9b2ae2ce3115fb5827659528852b766b8d8025fe6d890a252c2e564",
-      "encoded_sha256": "afb607fb7a4c2a039e9a87a47083a75483bb74692a152154c8805aa1b40ec366"
+      "rgba_sha256": "d267d0432f2f470dbb465788fb45551411c9f8eefdd9392a53d3cc313216f1b7",
+      "original_sha256": "0737edb7085178c126bcf2b9f9945bed2f92c7823b8cd47804504bbea42dcf8b",
+      "encoded_sha256": "aa25d746d09cf17a656cb38105572b24ac209435cd903f2df32053eb9a1c9a4a"
     },
     {
-      "source": "asset_library/production/runtime-06ab83dd7cd0a814315acc2482ab4d6eb7c6ceeb5bbcaa54aa9691d30aaee471.webp",
       "target": "res/grid_items-grid49.png",
-      "original_source": "asset_library/production/grid_items-grid49.png",
+      "source": "asset_library/production/runtime-90ed50a9414bb9b930ea114728ae8c99282c02aacd5b4c76f8c58610e72eeb03.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid49.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "53c37a6eaa54bcc02e4a432422fa9879b04cc153b3fe15ec4fb4ea1e1e662ee0",
-      "original_sha256": "875781c8039dc85025ee69422be3cb5d237306b240fb1025932be94479f4a686",
-      "encoded_sha256": "82d7ad57edd01040f748511ddafd2cd63e8789a0a25980336428cb171b222b03"
+      "rgba_sha256": "edebbcf1bea25bb375e1772b14c258fdcc2cc6fb953dfb2c39406c216233d9c8",
+      "original_sha256": "a4e4f438604881d4a922c87cd5df25847a220f6f07690da68d33dbfc9f0fb5ff",
+      "encoded_sha256": "ea01a201916a85c0b076f48cb4351f3fc3d5805d4d0f64794e0363d42cbacd48"
     },
     {
-      "source": "asset_library/production/runtime-f27f806f5f7b0a69bec18362df76a19777b3360172e729970c5ac6a81aa0a268.webp",
       "target": "res/grid_items-grid5.png",
-      "original_source": "asset_library/production/grid_items-grid5.png",
+      "source": "asset_library/production/runtime-e3b00da54060bbf4d3ce6519eff1168ed36a2a15ccf57167c1a0f9deb44cc435.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid5.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "bd7984bae0724f13ee496aad3bbe8d4c85fb911013033d5fc9576a3327a13c0c",
-      "original_sha256": "c760110be97c2b5c2d05deb8b23264030e90decfd8f3b011b2f88c4f449559c4",
-      "encoded_sha256": "1cdf9dd6b8434fa063ace3e43ebec57a1013fa6ae8e28f4c0225084ada878619"
+      "rgba_sha256": "7d1284ec3c4397b6639bce52e3dc8424dc3f31715d8788eb120e4d29e20f55f4",
+      "original_sha256": "e5f4263963d0f949045c0ed1494dea4b8c04cac9e25ab62b9cf3f8bb303be612",
+      "encoded_sha256": "3ca68cf26c83a5c380c40519c20e6096748abd9de94a43b79794423ca01d7425"
     },
     {
-      "source": "asset_library/production/runtime-f3f677b02156fef2d42b2a7edcedf7b9fee5cb7f6dea611b52c9899d695a4831.webp",
       "target": "res/grid_items-grid50.png",
-      "original_source": "asset_library/production/grid_items-grid50.png",
+      "source": "asset_library/production/runtime-372c7bcd5f050e132f9a021ca42de741869a5b8778569be066092a76e84e2ba1.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid50.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "46dcaa9aebb7887ca6365aeb0ac19978c0099396aa698067eae7e35e94a0f936",
-      "original_sha256": "bc5b682ec90edc75b01b6a67291c205f42ccea5298f4be1df4e8858f7ba92ae8",
-      "encoded_sha256": "7580f545beed618124fbc78166cb1b48715d97b897fc7acc4e5fcd606bddf6f1"
+      "rgba_sha256": "488412b50a61b252205217922f534a63ec2d225341bba131e584e4d1253ccc93",
+      "original_sha256": "4fdb75243e7274f29d31af6cc0a80a38fd7f678fa7fd150fbd25018500e3db40",
+      "encoded_sha256": "3b7f31f0c141f4749e40bc04abed09a7294fc737477f32ad2434c7ef56748507"
     },
     {
-      "source": "asset_library/production/runtime-ab2f953c2fbd75e75a6a2e5aae9a009a46468df14f14604d0e004f9975c27d69.webp",
       "target": "res/grid_items-grid51.png",
-      "original_source": "asset_library/production/grid_items-grid51.png",
+      "source": "asset_library/production/runtime-a89ab8627794dbca9cb10be296bf32221d0c0dc005f88f5d3f519bdebd5b854c.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid51.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3ef38d5e8e456c309dfabe3e3d2e0f809374e76683b568ec1b166bbbf20f8815",
-      "original_sha256": "000cf6f450f971ff88db4b4792c5a62a6bae5b97a214ed63b12008568d258ebc",
-      "encoded_sha256": "73aa0101be50df59d0885e2d44da2fbd2f50b7b3918b705ec039ffed0c6e2941"
+      "rgba_sha256": "3c6496af83c54d0de1fb4de8f5cf6191cf4353d69f29fd829e0225fbeba05d74",
+      "original_sha256": "bd886d4e9cb11e7420231a0468db0f3a78c68cbd2631400ebd3fb12154e1d223",
+      "encoded_sha256": "dcd3feba8c53373143e6e539ae730f0dad2bfa0268f711c8f566390056b8bf27"
     },
     {
-      "source": "asset_library/production/runtime-cc65bd941fe2f0fc123e5d5cc84764efa058d8600e88a85c7f1ef924d024687a.webp",
       "target": "res/grid_items-grid52.png",
-      "original_source": "asset_library/production/grid_items-grid52.png",
+      "source": "asset_library/production/runtime-f6c31ca0a0f7b04eef6f4fa4253e9aac02bdda4da24c9c992e4b70c3f4bd4933.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid52.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "61135f1be87fe756d861814b61d754296fae2b670a37129dda716168274b42b7",
-      "original_sha256": "4262aa6c6184a44863df2c7190c35f75a5f2914610dcd5b011b687c775270d20",
-      "encoded_sha256": "00fbda805a1ac012dbf9209f86d74faa33e6e9e18509088332edd193a59411c0"
+      "rgba_sha256": "58c08d42196f3538ba520c4222a568145daae871c16d08a6530a3a5622e97217",
+      "original_sha256": "fc5561ea612ee52467bc8cb1733ceee2f85d9d3357284766ae1cbcd979ce36d4",
+      "encoded_sha256": "488a96fdcfa1851af5e7d15d1db561752114aff704f208bfbb60c3b4a6d02638"
     },
     {
-      "source": "asset_library/production/runtime-d686e2df4aeda92f5930ee0037253e826b5bf4ec06a9690b9a1a667416ee6a87.webp",
       "target": "res/grid_items-grid53.png",
-      "original_source": "asset_library/production/grid_items-grid53.png",
+      "source": "asset_library/production/runtime-92a4ff3484de387e78b603dba5e8f21baea59fbbd6617f3d3362d0a8456a8f0e.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid53.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "83619608d37eb170a77c2ff2d44e0b7feafbc2749267a8d4a39bd6567a2440a6",
-      "original_sha256": "289016d790fe7e8a3a64fcb2449526c754d4e977d9955a21b1e2cf65f1a25c76",
-      "encoded_sha256": "7cfee5e15cca808043210b9c8538da8b2867226268b812aac1c098b49f150d2e"
+      "rgba_sha256": "56014b4b45abb2d6c1451668138f356404c17233c51af52b265b9e69cb87e2ae",
+      "original_sha256": "cfa25a84b1c60b6b28009ad56b858b28cb7c8e29f223a984c758731c670e6d4b",
+      "encoded_sha256": "2f39f83edfd8fa02da7b7c12dec75624b50af3c250476c4836bfb24b936a930c"
     },
     {
-      "source": "asset_library/production/runtime-f9b91cb399830fe6fbe8ce8d3ed6b060deb324517c68f43e677d3cd0dee12bee.webp",
       "target": "res/grid_items-grid54.png",
-      "original_source": "asset_library/production/grid_items-grid54.png",
+      "source": "asset_library/production/runtime-db29b540ea890b80718b580b061a6c28de9fed4e51fd0cd7b48c62a6bdb6c151.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid54.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f3351269e405b8eed29b258bed6d17f3f21591f68b57824451c48ba75b1a0436",
-      "original_sha256": "1b992aa2397a804faa35bec5c716efa2a989afaa8050d5cbb1b0413d79762cf8",
-      "encoded_sha256": "6804b55ed6108d1625fd004bc11cb63487f47883e4bbf52d8ae620c839210f6e"
+      "rgba_sha256": "397c55d1dd1e67dec846d5267d37aedd1a0daaf60386bdd18d5d127affe5b70d",
+      "original_sha256": "d0c0592b81478833a4160cda78e8f1a7b120cdceef77ea12993ac022b7ad936e",
+      "encoded_sha256": "5221d9f061499690b8e193e75945203405c0f4329ccf33b5c3338852d860d63b"
     },
     {
-      "source": "asset_library/production/runtime-4bb54d38adf42c287de671effe00174d0e5716f0c8a4a0631be348470a9b4cc0.webp",
       "target": "res/grid_items-grid55.png",
-      "original_source": "asset_library/production/grid_items-grid55.png",
+      "source": "asset_library/production/runtime-43bc01d56e2f3edfb9c3c1b43fa4a112d3bc608b1ed9d38eef2f97f64f4536c7.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid55.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "5c8bb917397001c50fd0fe72968f5e303d5aa1326e7ac13356aed84061287964",
-      "original_sha256": "287a72849ab507b5ca933b1f32f11c72bd395ef603b155da518098771cdcd834",
-      "encoded_sha256": "c0bc63d5e8092d9b0bcfeb2055bb8a71060e2b68ce6159a1dc20b90ef198668b"
+      "rgba_sha256": "8441d5eb20d5bffbbc2bb020a1be1e1251fa5ec2bddd1557fe6095a95e964b88",
+      "original_sha256": "aaa7c859263b0eb054801df620db831b33c131f66a948c7e21b23d6eff771bd3",
+      "encoded_sha256": "f259774c46b7d90a2228c6c689d2bf8e64bf32eef6e9a266be6fd1b1cec8a3a7"
     },
     {
-      "source": "asset_library/production/runtime-df71665aba994fe82bffa0c32928eb0ed3259ae75f4d71d8852ebf24be757738.webp",
       "target": "res/grid_items-grid56.png",
-      "original_source": "asset_library/production/grid_items-grid56.png",
+      "source": "asset_library/production/runtime-da80f2c5e98320ac8fb97f9c20fef5f832285b0ef6f3788dcbf1a7d51f32b5c8.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid56.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "219a7e1662bb41f0762deace3b84f68c63c418b4d28db21c5218f0b255a84672",
-      "original_sha256": "e69d7ce6f822bb9ec15ae4c3a1544e9d00a8aee53b22a0881a3ae87c85e76350",
-      "encoded_sha256": "55d2f753e111a72f6533186510d43fcc4f5737ced6b0e28f7e3e305804f5f5a2"
+      "rgba_sha256": "f89512c45a8bf3912d245a81c9d238272b70d66f325737a76c7e03d030267e16",
+      "original_sha256": "371ab4dfdaf209daeeb6103b7f817a7320fc0829b7fe0406b27d1af55cb72d90",
+      "encoded_sha256": "34905db43e596cfae374291a7bf9fd2797c15702d75171f5f73d7a56b7c76187"
     },
     {
-      "source": "asset_library/production/runtime-295c6d1a609b74a0869e3b57c41372fb7e97e8204d6435946e6861aa1d6dccf7.webp",
       "target": "res/grid_items-grid57.png",
-      "original_source": "asset_library/production/grid_items-grid57.png",
+      "source": "asset_library/production/runtime-e5e8b1a3219a804e03e3fc7a544264c86a2ba76a0f23e298abbb7acb16613db1.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid57.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "91d53928adf2d5f6fd7d1c4c893ffd5748775bd55e407b51ee1b4e4c04227f6f",
-      "original_sha256": "225ec768e9752c946f81a47c81daf8b5c15f5f5abe0a163d49990348c8ccfc25",
-      "encoded_sha256": "3d4898ccb5d5b9aadc73f42f5c14bc905db62464324492150ed5e1d925c43832"
+      "rgba_sha256": "9fdd160a49fa4b4ae9049600e644ff5e4e81632696a5fb7b4e86422a0b68c582",
+      "original_sha256": "5ca3fed84ec4d86e99601472d3a9e99790087ebc2a2c9ca5d77bc1903df32ccf",
+      "encoded_sha256": "2743a9acdb1968c9f03ec17cefcd853ec890d7c2e41ac856bfa9a367feea0569"
     },
     {
-      "source": "asset_library/production/runtime-4081a0d18b4977bbd07766555e167489b6b01aaf541be4a4a51d92776fca45d5.webp",
       "target": "res/grid_items-grid58.png",
-      "original_source": "asset_library/production/grid_items-grid58.png",
+      "source": "asset_library/production/runtime-599d0db9e158d33d3bfbedf4d04a72cf0b45f5d15bd41e9adea3ae3b9693bf04.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid58.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e5f472dee7ee67a3b80cdabeaa0a04e848c84f68a205cdc67d6773b147a34b08",
-      "original_sha256": "3513ec3189714b966d2196f10527817a3388b7fb29d095edc71f9fad78314d8c",
-      "encoded_sha256": "740d40f18261c69e55bfb445142c66eb9913f8dc3be711c4106bfdc6fd17da0e"
+      "rgba_sha256": "910e7a7c40f152c008065babeed6738ac46252a550d2faeefc0c435f0cc7f74f",
+      "original_sha256": "7715887bbdb4ce35d2a26e97f32b37334279eb1566f4fdae8e48d38ce74c9e64",
+      "encoded_sha256": "7a2cd7aef5627c38723476e08404f37bfe04c27f62b82d0903f8fea305599bfc"
     },
     {
-      "source": "asset_library/production/runtime-4cc1d2543e41b6d629e5f2d96b7003868d85e1917d7b95746731cf00117d112f.webp",
       "target": "res/grid_items-grid59.png",
-      "original_source": "asset_library/production/grid_items-grid59.png",
+      "source": "asset_library/production/runtime-ec56be258b8e5c99e25fe897f72ebf04b39c3f0ac80e5ca44c145fbe1e8bc181.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid59.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "6852d954d9ba7e1cb218cb5c2735ac262cf8222da62249e9bf75b581e2b89684",
-      "original_sha256": "ba6d95f2fd45089c9c11a36b6a6333611c49d933efa8d4f6c011962be66e5a83",
-      "encoded_sha256": "ed303a1ba58c62dc6a7ce460669931d968ff101a5d6c027792abd8b0d9c85412"
+      "rgba_sha256": "1b78f299fef284f67cfe3d0c937ae7e5d4d64a5af53dabfa2076e748f7e3642a",
+      "original_sha256": "d9423c360089caa35231dd564fde8739d2ff27f756df9f2356a32ac016bdf7cd",
+      "encoded_sha256": "680063e8b70b295350770f6f35fa4cc7b13aa77cf84cd03881b178d56c971b81"
     },
     {
-      "source": "asset_library/production/runtime-2c22c1916a324f13ffc14b61cfecb7cbfebd852054712a756cb129a7bf388810.webp",
       "target": "res/grid_items-grid6.png",
-      "original_source": "asset_library/production/grid_items-grid6.png",
+      "source": "asset_library/production/runtime-ab893df65122c65a0eed7f2ee8f8981ae48bc6eec1276821df45c46b7a6ba310.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid6.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "59a2e1b00f005a294f9366a15872751bce508e44c4b5a38ee42a2c0a904097c9",
-      "original_sha256": "4957f6fbebdfcc8d0403aa6b2e6031db04516fb3437a91f18942cb46c6b38a60",
-      "encoded_sha256": "b09db20f48a8531b03cef80c6ba1ae9ec8deec98e1a0ab34d0d7a9dbdb3dc690"
+      "rgba_sha256": "a5ab677bf1d04aef971b153bbebcfd573a26a2eb96841f5c24d69730f4071741",
+      "original_sha256": "c3d471e1194f89e1174e8f7ccab8e392dac74ab555963bf627fa7fd09c85c229",
+      "encoded_sha256": "c3ddc6523ef74a14c8c411b18692b98a6164eaca9ff16bdda53a9f1b5e2855e1"
     },
     {
-      "source": "asset_library/production/runtime-bf9890a97f146984657412e1b2c851951eb843ff3d57783e6e437839c7920bf4.webp",
       "target": "res/grid_items-grid60.png",
-      "original_source": "asset_library/production/grid_items-grid60.png",
+      "source": "asset_library/production/runtime-36eccc5deadde61974d11fc0f8806806483c00602b0c98ba2c7e14d4e7210fe4.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid60.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f679df2dc5cbabd352ef2ebc507fd5583540a9f3bbe6e34c9fb9fe94eab31f89",
-      "original_sha256": "251648c9d534cebf8d5d4c8f17ef36d0379a13af9e1d22ebfac19a90769f863a",
-      "encoded_sha256": "542d263f9eb87f2f19b0b06e9a131ee96e3d79e1e3f731eccf5a57040c64c23c"
+      "rgba_sha256": "6951fbe4e777307dd6cba9c17100a2ab4dfca3d1913a563faa2efcf5ebec7c13",
+      "original_sha256": "ac5217ad7efeee3ad53c665ad8d4075c38ab2246812d7806162bb36b3c0a970f",
+      "encoded_sha256": "a77ee1e3fb316cbaa1cf84fdffc4dce23b576a6c2ed47731768e34385550457d"
     },
     {
-      "source": "asset_library/production/runtime-57f1033e06ac1ba5553f99e281c60194893cdbf4dbf612a7fd23ac82fec2578b.webp",
       "target": "res/grid_items-grid61.png",
-      "original_source": "asset_library/production/grid_items-grid61.png",
+      "source": "asset_library/production/runtime-f04ef0db78528dd0a0ead8772c85796082daa3283e0d7a2b89c1e29756c980e2.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid61.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "2a8729ed7f117ac29a1a2b14d6167819a096de867292e58d9683fc63215c0986",
-      "original_sha256": "fe32e85b85f7e108aeed4f8ab8a943a72ad46d0624f55c86c8f473df59479804",
-      "encoded_sha256": "20361c5f23944c3e278f454e81d51a0f71c94273c48392ddce5a7237d4d50fc6"
+      "rgba_sha256": "5172610439d280b9e8de6fefc19ea02799576afb77de0c7444976b7cfeb43235",
+      "original_sha256": "5f10e0e196a260e46dc400ab2624704b1ece84db932dba307f0b0118f83d06b0",
+      "encoded_sha256": "1138bbab1a0ed26168975d794ed9a18beff12b9a573f695af1c5c5d47fef9d5b"
     },
     {
-      "source": "asset_library/production/runtime-65ad9e5863456f11bba75b87aa6c684074e5262cbdaee748b64ae2e6f55d2336.webp",
       "target": "res/grid_items-grid62.png",
-      "original_source": "asset_library/production/grid_items-grid62.png",
+      "source": "asset_library/production/runtime-162434cda2b0faaecc088f9bd8dab917a60320c62de4d460bae228f53575bbd7.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid62.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "4ce4ef18e4fe3aa1fe84af3f12460f3e02461a8121830684a152e618347e8737",
-      "original_sha256": "d7c9d1d8bd5320f13b1707a93cb1a4e78c1ef9f84f5644a66112927477548377",
-      "encoded_sha256": "7ebe53c0872ed3a82f95863262526d19b3dc072debe3f2c844a8a4b59299b801"
+      "rgba_sha256": "dcff5f7f94c9f2446ac6f95bafeb70634cf6997ef766b17dcf0cc0aef4c80248",
+      "original_sha256": "a352bae3318fb9edd6d08305df6cb8ede52adf8214264e4f429e2a13bcb78e1e",
+      "encoded_sha256": "644a71d6a3ae15615a064e0440ed5f9ece40cbca1ad211fb5b5a9d52c26d8923"
     },
     {
-      "source": "asset_library/production/runtime-c7253ff5716d705d6e7f005ae575809ca09430325bc3a1ca4d60c87cd40c59f5.webp",
       "target": "res/grid_items-grid63.png",
-      "original_source": "asset_library/production/grid_items-grid63.png",
+      "source": "asset_library/production/runtime-66d437326227b71629388b745f42bd7fcf9f5a8246378d985e794c5aeb270409.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid63.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3ec59107e6cce54294708ab7734fb06ea26b13de1634568f18a29e7ef6b300ed",
-      "original_sha256": "b2a7b269ba77cca8ce1f9e95b71f4e61486add22d6ea58cfdae73f1f926adc57",
-      "encoded_sha256": "fdaad8e7a16ff892b3743bb3e2de5279ba9d3e8122c3d726d8a6173f3393fdb8"
+      "rgba_sha256": "0a62e6d8d23d51bb5240908d15243a1fb196b76cc47c8d2ae59a77afdf948474",
+      "original_sha256": "a1339aa8c3d374769d1ba62dc43152bcd0eedca81bd708872a4dc77023f85237",
+      "encoded_sha256": "5e365325f5d9d2f66d50586bcbc7da866758f07cf70b5e3f5fe0a7ee1ca34dc1"
     },
     {
-      "source": "asset_library/production/runtime-026c8af77312b8cdd93c44ea5ed69afe1dd648f87a1b8b44fe578ab1195b1c38.webp",
       "target": "res/grid_items-grid64.png",
-      "original_source": "asset_library/production/grid_items-grid64.png",
+      "source": "asset_library/production/runtime-7d6cee8039634f4132d84dab37d5e3a1674db793e47519a188fe7c6c8024171e.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid64.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3e54dea91442dc4ff48e4f0cfdc483706ecaa166b904985d62254de6276af232",
-      "original_sha256": "67769ef6f7bc18588a414742f75a28dba1cedfd6f899d3b89294a3f78d0fde7f",
-      "encoded_sha256": "6eaf3fee9dfcaecb0ce1c0583cef33fef480d0c47c301aa8b9dcba1a93627eed"
+      "rgba_sha256": "ed07df2541e53f7c983541e33dd3acf4e359c3d27bce18be7a7ab1cd70e1fb70",
+      "original_sha256": "914cdc0feb22f8ab5a0dc26f51be5a2d21b9a9948551468e62e376623b4a4e61",
+      "encoded_sha256": "0d3cf5a75e8257a62cadc61913604f0738555579863a1a8a3e2bae6effa7d304"
     },
     {
-      "source": "asset_library/production/runtime-fda6d59d89a73789fb8e51bfd36ea0489193b81c30fcb2ab632fcd380c9fd446.webp",
       "target": "res/grid_items-grid65.png",
-      "original_source": "asset_library/production/grid_items-grid65.png",
+      "source": "asset_library/production/runtime-36b0fad6af946aff91b2624a237b0d99a5c97921c92f609214c46721d9d910a2.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid65.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "c5c92f0fa718c62be2f006fc34696f19cc4491ace4993e1b9a99a6ec9f3c5207",
-      "original_sha256": "efa06e4f61dc028382295d5098392d077202e5811a84bf5a87797694952a9891",
-      "encoded_sha256": "bebe56ccbeced889363610d93ca42c004afa13bf913bf4adf05851170acd377f"
+      "rgba_sha256": "482c49b3712cd2c4907f1a24f978e6b95981959fba425fac2c71f8bff9006b28",
+      "original_sha256": "bfd62d7635ceb197f87187620fded6671253b8ebfa7c2159791d35795daf4491",
+      "encoded_sha256": "55127c992059bac6354b5a65b308b98c07e78b4ef85dd8e73358abbaacb21825"
     },
     {
-      "source": "asset_library/production/runtime-e6f7443c8cbb03f6b5829610884ca099db4a71024001653453fe636d846652f0.webp",
       "target": "res/grid_items-grid66.png",
-      "original_source": "asset_library/production/grid_items-grid66.png",
+      "source": "asset_library/production/runtime-84115326ed19f0e5320b65e65356f577a6590ff0febac8611761330b2e84ecc6.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid66.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "7db65ce91f9abbe69195f9e8dd1ef25f8dd2c8e83fefe80992f439d76691c669",
-      "original_sha256": "8b34b6bccc147cb68fd8e7f40215ea10620643723ea4e15e53770b81e8fb09d3",
-      "encoded_sha256": "ef023ba13844ba4f15827dc7474ce637dbcab501240cb14e02178bebfeaf994f"
+      "rgba_sha256": "9495cea81e8b17a4364d8f2fd5d9ac5997e3d3712f2e564aed1635f8e6150fb5",
+      "original_sha256": "090ece73d4e7b7d7962404c249316475b027f9d5a991874ee306b2a8ba89a0b3",
+      "encoded_sha256": "aaaafa5ccb70c42146363aea1e8bd7ea9043cd9ad24e6216e32ba43dc3a1e787"
     },
     {
-      "source": "asset_library/production/runtime-a34ad40436495c31b641303126b41600fe6cab1152f705e1c557e46337390b42.webp",
       "target": "res/grid_items-grid67.png",
-      "original_source": "asset_library/production/grid_items-grid67.png",
+      "source": "asset_library/production/runtime-c31b76391c496b1d5182c5e0ab2565cbedc40db19d3bb8d5f1525e712daf0ae0.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid67.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "b9c8bc0b7fe18cd356e624f5dde869dcfd982e3298b7c3b4a5260c66ccfca2e4",
-      "original_sha256": "8056fee5c6ce44e651ec5277e4a2a79bac56f6fbf3860994a4c215588a38af2d",
-      "encoded_sha256": "cef4ea85475dc33e048cbc343a1ccfadba4716115fe094f6b365a00aef83d266"
+      "rgba_sha256": "dd10a25bbaab30ed55dd0759aeff36ebacb5aa4640540cd70299706932db72a1",
+      "original_sha256": "3562ca4f1422c1e34ae55b434976a2b517d813e41ec9e7dba3382842e075ad93",
+      "encoded_sha256": "feaefd7046a0be73cc8ea9dafeebc3f27b4ce8dbb38b77ef3ba632962a25a7d2"
     },
     {
-      "source": "asset_library/production/runtime-c20c3ec5298c6dca4d78826a938e75677303fad0832ad3b8027673666bd13c63.webp",
       "target": "res/grid_items-grid68.png",
-      "original_source": "asset_library/production/grid_items-grid68.png",
+      "source": "asset_library/production/runtime-5997bdd62cf8f22f48eeb45395446c604d8bce81a5f17d7961508ed658e75ac1.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid68.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "1ac664a8ba2bb9989be4fe0811b4d61c5ee67ac81487479770c8b4a951d9b248",
-      "original_sha256": "b2d2ebc44bc361a750eca822438f34ce4a311bb5f7ec42056ad8582fe6b6870e",
-      "encoded_sha256": "23a008e92efae12309e8421addb9db9caf5b96035912985ee5f926d33cdb0fb7"
+      "rgba_sha256": "b56fc40e4b96629afc0d87aa7ff83e52becaa92ac984bd71b5d65aaf7b4a9053",
+      "original_sha256": "b8c9fc4311e48f8618ce8ddbef7a541e22ddaa954cc14d0b4dbbbc740b1ae2f4",
+      "encoded_sha256": "c0c65954fb1a82f0395888e209a8778c47a09c3cfd9097c5988b0a419c358864"
     },
     {
-      "source": "asset_library/production/runtime-4502b2e69882b7dcf1cb904de2e3af0041191ed0293fb3b7890304415016ca65.webp",
       "target": "res/grid_items-grid69.png",
-      "original_source": "asset_library/production/grid_items-grid69.png",
+      "source": "asset_library/production/runtime-e2294d12c21a3563276df21b2bfab8e3e4da2796ca1e0af791ad46ae3fdf6df4.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid69.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "138d8aa50737b8b973f0f853b8d62309b009d8d994ff04a3abefc520abc8bd68",
-      "original_sha256": "51e6f720a51c9b899672fba5aa22a722bcbe94fd1d356f32780575c442e4b081",
-      "encoded_sha256": "f2afa6b779928b4ea9e7247d2cf1d35402535d3732e34f0de94c1eb4a52f205f"
+      "rgba_sha256": "72e4b3eb868747e403dc19ce0c4d3fb8ac4ff916d9cba12650072e46f7f6b50e",
+      "original_sha256": "c7f5d01a0f71c4391122e91ff1529f3d6e09e32040baa8e52929969ca01a2006",
+      "encoded_sha256": "d0289d234741b3db05fb04d7d5d1572018b80826bf6b2ab7724b2c90cedf568b"
     },
     {
-      "source": "asset_library/production/runtime-f3b93af22aa3d3e3d18a2ba59f43c6bcf57a6f206990e06393f3d0b95f382dc3.webp",
       "target": "res/grid_items-grid7.png",
-      "original_source": "asset_library/production/grid_items-grid7.png",
+      "source": "asset_library/production/runtime-cf1c761d41795e71d7942f5aacf4139bf0ce3ec720efe493e634a80228758b0f.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid7.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "0a4f6e791a4d8698e1388c79e52411d37963675c1cfbf72e144fca95ba334b69",
-      "original_sha256": "2522bed5d3c65ccd7d96b8d6553dbf190e077443649a0f3cf42402f6cc07dae0",
-      "encoded_sha256": "c6594387c46ab49006d67b04d896c5fd4c6dc93478cc915428da0350eca40579"
+      "rgba_sha256": "9c6d72010192efb66766254d3d130680633e8a784582fbfb39bff4b4d3463993",
+      "original_sha256": "5e4b876a714f8d9aa3742622e3bf7f688edc7593b8de2fc701c180bdeb0f2c4f",
+      "encoded_sha256": "9275431a64cbdd74da9fcc5241e1acc904e33bebe145f94e3c712f2ce3de4251"
     },
     {
-      "source": "asset_library/production/runtime-34967a5f01bf942f7e780d5cc0ad158e2fc20c362d174ad7e48b7f7e4bb23a3b.webp",
       "target": "res/grid_items-grid70.png",
-      "original_source": "asset_library/production/grid_items-grid70.png",
+      "source": "asset_library/production/runtime-41054dce686ed4021b95140b401725fed37ce7dc47e286bee2a55149a16515bc.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid70.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "afd531a651963024f84d8ff2accd30279c31240d44403614693ba7d23b8ed2b8",
-      "original_sha256": "e50a4c1fdbe526b072477fdd73f99a967f4f677c2d3878233b98a3cb69135535",
-      "encoded_sha256": "fb2d081afd567ff79a920d117ae6a5209e583bef1961b69b6329249624926e20"
+      "rgba_sha256": "52992a6c137b6b33833c4f6f59d33ef350c38f79d6a742025bcbd4714b9bdcdd",
+      "original_sha256": "df179163bd92f5a5e75b619b650b00bca6ec5885b522ba837bb005b9a0a91880",
+      "encoded_sha256": "4a091635a689f207e6fcf1641693b62aeea0cdb99548a42fba59eb4fc78267cd"
     },
     {
-      "source": "asset_library/production/runtime-0972f0a16a7f7044fa896d6dc8fbff82537c606250b95e10e08c27bf6af6494a.webp",
       "target": "res/grid_items-grid71.png",
-      "original_source": "asset_library/production/grid_items-grid71.png",
+      "source": "asset_library/production/runtime-1ce834eaa1047555fd9f0bc9b763afde586b0604df74c8b0a19f309d541b0ada.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid71.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "31cb4bb28ab635824fa9f436bdfa5606308c9b369fcda8efabeb9581a8da8ec2",
-      "original_sha256": "3966ace5d0fce978df555d30d5833b97ba2129f8921b483d525036dffa6f8a1e",
-      "encoded_sha256": "0e8ace5453131e8df8a0e9437a3d282bad6e7409a15480a4f7ff7b3c4b114636"
+      "rgba_sha256": "8123e2970235331f2ace1549a568baa34789dbae907b52feaed6929665d2409c",
+      "original_sha256": "f9171af379e6d64808cb4ab1d8668438ad9736e43f9ea96ba04e78d82083a609",
+      "encoded_sha256": "3efb306d358d09b7cf96ba953b5028d036df3d317052115c9602e46f04d678f5"
     },
     {
-      "source": "asset_library/production/runtime-d0bdd93920b47c3bda31fe08d15ef6304818fbf7970a4b50f757ad3108779feb.webp",
       "target": "res/grid_items-grid72.png",
-      "original_source": "asset_library/production/grid_items-grid72.png",
+      "source": "asset_library/production/runtime-1e2e53b5051418197877401084308f2af013e291564df37683c5a37396a4de6f.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid72.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "5058c7ea971929089f82bb62debae0899b3dfd968ab18f7318c0c085f5b0b352",
-      "original_sha256": "24a56fb06bb8a34258357d15cc3e4b4693feef6a188d8bf59ae97532c8c2d6bb",
-      "encoded_sha256": "832898cd214fb935ac0a99c34cb04c59b86a0fdbcb02b1a1debdfc541c56c597"
+      "rgba_sha256": "70891f9c2fcb7978a5cda6c1798c1b6419955f2f67aebbb10802e360f2ba75bf",
+      "original_sha256": "1eab59ea25d94859cd6f797815d50aba45b2dcd08498018ac34ddf6be33f4d9b",
+      "encoded_sha256": "98a0439dfa51e17f03ad849cfc3ad7f1d946924745ba1cb72acb4d01551b72d1"
     },
     {
-      "source": "asset_library/production/runtime-e53528e73ff404fc2deb931ea70b33d36e067606991b4be74d135421a81b64df.webp",
       "target": "res/grid_items-grid73.png",
-      "original_source": "asset_library/production/grid_items-grid73.png",
+      "source": "asset_library/production/runtime-58d21cbc9ff6e0a7615a60cefbc96c3bd3254e38c8e3e04d4e55d480b31d945e.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid73.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "ca7850a1e13240c3937b16b863ff6207a181fb54d8b35f9440eac6222289c9cd",
-      "original_sha256": "e04f1ab2f42540b491d23fd75553235e749c8dd8eed06003756b8f81a80f4b8e",
-      "encoded_sha256": "1c744336c635cc303fbf79f30ed714b890bf499f7cdfae77d8c0ab13128d766e"
+      "rgba_sha256": "63792789bcdf249794222c7fcb2ca1e0fa2243a79e0da17d140510a50932839c",
+      "original_sha256": "00e8ebe4299db6c6edeb461a84f8ef1201447da859748b4116bd7600500bbf66",
+      "encoded_sha256": "af394acb4d78320f8e45d4d1ab4448efe18e32272fce5e22979ceb899ec5cd95"
     },
     {
-      "source": "asset_library/production/runtime-4e3d9a6b601204869197c8bde3030cbd4067e087770782562344aa315c97c40f.webp",
       "target": "res/grid_items-grid74.png",
-      "original_source": "asset_library/production/grid_items-grid74.png",
+      "source": "asset_library/production/runtime-910be0b3996cf34b7ea9e22362e6569f6d347529b208a4f2846ecdb559df5a05.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid74.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "83344a06806108972113954f4722a6e44a68f8f1f19557c989a15dd1d9feedb9",
-      "original_sha256": "dbda3abf9233996da96b4a58f1fa58335bb4e73503a5c0416b4b13e89b702c75",
-      "encoded_sha256": "c10948cfdb8b60a2f8834cd210088de11b17f1e3302621d93eef9998f20e3f8e"
+      "rgba_sha256": "86811790e6ba4ace7d05f4f91109f2e72125b277db7a75a750d05989d8b4324e",
+      "original_sha256": "45b9d27dd2edcd397faa930c924b3a266f5e5ea1053ffd17aa51a3c7ab9eda41",
+      "encoded_sha256": "962a9090e9e911615edff66eeb4e682b5546f5d119b3d87c8e46e1c531ea7f37"
     },
     {
-      "source": "asset_library/production/runtime-129a3fa0af3ee5666934b6453db401b73c5ceb1af54fbdc8249db4abb98cda02.webp",
       "target": "res/grid_items-grid75.png",
-      "original_source": "asset_library/production/grid_items-grid75.png",
+      "source": "asset_library/production/runtime-498697fa226763250fc444ba8484e1a72bab06d2cfb760397010517a28a1cf52.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid75.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f7249b946f4c5a8afdfc6466aee9f1b9fc75550e69c9babcc3b2e52b64945c41",
-      "original_sha256": "a52a2a74a4c06b8c6127e87edf7d4e940b6b9830dacb224dc928100df40d09e4",
-      "encoded_sha256": "8d8239df095f75a18b14abd706a4f605a819604484192699947026c071b03d2f"
+      "rgba_sha256": "b27f16cdf4901e4166630ad645db77a24bbde8a0fdf94d00f93c3cf603c89b4a",
+      "original_sha256": "bff888fe84467e0037be3d6d03bef32dfa958a61be97064be307b102d8e41bf9",
+      "encoded_sha256": "9a57a7777efcd8719accc9650a37eb0edaf3774e6e20942868b2d1b98cb5090e"
     },
     {
-      "source": "asset_library/production/runtime-9138a321bf8456378a6fbc974d1e3dfc24bee97aef60f0070f1b71c24cdd7f6e.webp",
       "target": "res/grid_items-grid76.png",
-      "original_source": "asset_library/production/grid_items-grid76.png",
+      "source": "asset_library/production/runtime-fe966b74a4c1eee7c486f381e825aa5881f69eeb32cd91e4cf8272ebd44119c9.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid76.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e4a9f7a13a438f7b4dbb5d1e3eff38780c3b9ca03c3b7ef1a30215965301a4ec",
-      "original_sha256": "0d3f7afe7554b630a95edd0c9d20ce95f6624cec9cb5f7a242f05ffda40b77c7",
-      "encoded_sha256": "1ef641159a478d912fc1b620249a2aead3a04ade7a35f741c140e0055097969e"
+      "rgba_sha256": "05e085a7cc1fc0eb53222bb2b0db8756576de311d4a264940873bd39e7de6d6b",
+      "original_sha256": "d7c1a9ab83345aec35369d113961cb1ac7eb8d5589704d0310fad3be9a18d3eb",
+      "encoded_sha256": "5da4b2156ade901e014e95728b15dba09881099f1818300b49f226236e9bb77e"
     },
     {
-      "source": "asset_library/production/runtime-9cd4010fc76ee88e6a3e070b10c166078a018e1845c7c46c420c25f8497ac94f.webp",
       "target": "res/grid_items-grid77.png",
-      "original_source": "asset_library/production/grid_items-grid77.png",
+      "source": "asset_library/production/runtime-6b3f3026c85726f962c9eb2ce4674a56e00138b534586316170c79edadd73ba5.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid77.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "020780cc7a411af09a2526ce035a9034a30727482f8efdd3e31b47dd0c7ffb95",
-      "original_sha256": "9a954a0d58ee93f3e1271cd59cf206cfedccc709266e92ffdfcea366975c6d19",
-      "encoded_sha256": "007a481cbcd714bc1f4a29b5b24567107a998f8814e9d936b52205ab315a225b"
+      "rgba_sha256": "63f0b966fc1c83f25e013ef7aab9ed5ddc96c185a6a051ec69213fcad1106bca",
+      "original_sha256": "2a19a1d65d8498d0f73aba70116c1da475ef68f0fd3fa115d57cb7452f356428",
+      "encoded_sha256": "511acdddfa0b8121f71647a09263374edec858810cee935fc2ce597a459a968f"
     },
     {
-      "source": "asset_library/production/runtime-9e2e59aca48f702fd188a5e3e5a37063a8d00a3d3ce0665cffb2eefe26973033.webp",
       "target": "res/grid_items-grid78.png",
-      "original_source": "asset_library/production/grid_items-grid78.png",
+      "source": "asset_library/production/runtime-02ad31a734ab86dbca64f897f4764ae770c62b72217dad26a9fe430a06fc71f9.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid78.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "b54af096d9fc7fdd84e5ba27a5b10f0da1fc728f3f4c1e53e552ec83cdf5d38b",
-      "original_sha256": "6843de55fb72897718f74bf5c4f4a85637e864a3f75abbd9f432d71d480b23b2",
-      "encoded_sha256": "5b7ffceb60045466816eecb03979655abda816da8ad7f99f228bc7dff146340d"
+      "rgba_sha256": "a2032185833a3826ff3aa628a3509b10095b92f70cea94d167a3ecfe3d75ef65",
+      "original_sha256": "30fbb4e4fa7a58474647e16e9de83bd027cff4fe3ca1b2f0737c8c2da60f3e35",
+      "encoded_sha256": "ec249649b9caf3bb017c48462482235cd31975afd4ac75bc63604e460f1dab3a"
     },
     {
-      "source": "asset_library/production/runtime-71fcd81cfbcec75e6c2c5c6d23c0cdd3bfb047ce06a8c6afe56cb1e062d3344c.webp",
       "target": "res/grid_items-grid79.png",
-      "original_source": "asset_library/production/grid_items-grid79.png",
+      "source": "asset_library/production/runtime-01c8166974cb7fdbebeb189039712cd0508e62154cc8b7770e7fe013f308e9c4.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid79.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "0590c49ab19ad6b3baa36478f0829f9c6b08afca823a80227659e5279ef948e8",
-      "original_sha256": "285273289883843e400dc18c964abdddb4a209771ccc93d8e4f9382a5dc5aa8a",
-      "encoded_sha256": "8ce152e58eec718b6fd7fd7c586dbb9826aadcb50977beb1408b2a2a70e68d02"
+      "rgba_sha256": "82c15e233981a3c158eddea889c60e6a57abd396fb5b43ca2e09f32607c722fa",
+      "original_sha256": "fe9369252259b6ba6c390a077b630c1e26c69454e3f0d1b1007762371d11108d",
+      "encoded_sha256": "7f3e139025d1ca05854c7289cd3e387a4534eba6cd8e348fa4fc347a3fd1af5a"
     },
     {
-      "source": "asset_library/production/runtime-65d3caf6712288f1e13e08934d15d693c49d7fdaaa84f12c6dc134f757975516.webp",
       "target": "res/grid_items-grid8.png",
-      "original_source": "asset_library/production/grid_items-grid8.png",
+      "source": "asset_library/production/runtime-4aa4de2239b459a7215af0b457f70056be178bd6226e883847c96710d030e690.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid8.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "d91c51cf4ac4ccd3d93735c1987272644e08281c9284dda1c64044636603122f",
-      "original_sha256": "a649507ad6e98670bd05af9a87d9290bd1c936066a673fe8e4c5b7c880ea3d2a",
-      "encoded_sha256": "3727e106ae013ec3c36fb9c04824b7946b132ef190c64d774faad43664221552"
+      "rgba_sha256": "aba3b28a769a5ce2eda360912ffef27c69102ca4d83935df38519a15a93a7bec",
+      "original_sha256": "9d630e7e934ef24a7ec272c9e9147829a919fa0b0c9178dd32a2802c2b5931f8",
+      "encoded_sha256": "7f6ed39aa8bb6b61b25f4c8c77341adaedb90d740f60d389618f2e7505712600"
     },
     {
-      "source": "asset_library/production/runtime-0c6b13046348a7282fa9793af3fca1b821f2a3d85dbf52383308408b6264ba33.webp",
       "target": "res/grid_items-grid80.png",
-      "original_source": "asset_library/production/grid_items-grid80.png",
+      "source": "asset_library/production/runtime-e35f9fc56e520bfd6782d2080cb0e72287bffbbc592b7bb68f58fc0151a9a94a.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid80.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "395f2ab88c717e7907fc42e3b65c21d78074927b8899647389de850f18601c40",
-      "original_sha256": "206b0b4231c81894c368b7374440d15cf6e18fc2aadec0adc724b840b1746e39",
-      "encoded_sha256": "1393a69f2167683f99ba203c686dc8bc320a71f431c2ea73e73c8c4d53b9ef15"
+      "rgba_sha256": "13c76925af83774272fdb3b413fb50798405297e42d375cd1fc9f8c7f74bc139",
+      "original_sha256": "2eddcb7185be1b11a2097bd374ce429d954fc9ccdf9e491d7b783dd0265c32ac",
+      "encoded_sha256": "820bdb3f81a55351d1840f852aed192e74785a9cfadcf850df81ac5181da7e15"
     },
     {
-      "source": "asset_library/production/runtime-c4dd7084063555cbbe11c2261a30f05e5e7dbdb5b77cbb25db7f58fcd4e5edac.webp",
       "target": "res/grid_items-grid81.png",
-      "original_source": "asset_library/production/grid_items-grid81.png",
+      "source": "asset_library/production/runtime-95fb87e4bc04ad9a5f07bf5b2bd3b6937020145bafa350a22e305f02472635f0.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid81.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f6352ab0d14f90547f90db06cbdd74797ffe2868568d98ceba99821e4b5daae5",
-      "original_sha256": "480bd431821119fe800595811528c58c14c93761f8d42f509f99852408523c6e",
-      "encoded_sha256": "b2f74e48684250e2104f3643c611f56d287d37dcb6449c293ae924cf68dd692c"
+      "rgba_sha256": "2f0a9b350e637ea0b56ba22288398a5ebd8a5d594513dd7b196cdc24cb9c287f",
+      "original_sha256": "edcd4c7de934ed38075a4eab8a1132db3f9d8f08f4008df444e831cde1b0294c",
+      "encoded_sha256": "0091eb8df06f1c36b999ba62223176e98afdc6be672798d38989e79aae432294"
     },
     {
-      "source": "asset_library/production/runtime-3f8110cf8e3d767157dbb030baa0333ef38311f1c3a98845a41612161e8f4dfa.webp",
       "target": "res/grid_items-grid82.png",
-      "original_source": "asset_library/production/grid_items-grid82.png",
+      "source": "asset_library/production/runtime-1aafb3f5861837a385d2a7839c574fe0e2c0bf4eaef32bcca7497b5239808af1.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid82.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "b01a751610fb4c6bd1880e6f56230ed74598794f476c1cd57be6f9f2562e4c37",
-      "original_sha256": "d6bfd02020b21b44c69d9756ae6ca8f4582a523f3a7d92446ac4902a4007c196",
-      "encoded_sha256": "577e5b4f8735bf83815f1c8db9f3daf0b1616071eb9ef38f00b7276afd698c3b"
+      "rgba_sha256": "9ea3e422b15ec0921a25782e0703bf19f7cfc63b834ded4e20fa06003eca7200",
+      "original_sha256": "11124fefaf74a97e38e3e1e1921c0d68d0ac58daccbfdf6b9cc26a639fd5cb26",
+      "encoded_sha256": "4502713f33af1e29506efc2c0ce12024b30b3fe3a96c0136e55bdbc699ae5d6c"
     },
     {
-      "source": "asset_library/production/runtime-798f54cd8009396b023d5215da19cdd60178ada3acae112147834e802c5f23a2.webp",
       "target": "res/grid_items-grid83.png",
-      "original_source": "asset_library/production/grid_items-grid83.png",
+      "source": "asset_library/production/runtime-3cc809438bd79d95a24d656491d7fed896b08f08a7a994f3e51a8d83e4e9717f.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid83.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e67ed45f5a9bfc03f9bba068e0870d59170a03625e98ffbbf7bd2dfe1c81ac5c",
-      "original_sha256": "927ee5bbc30dcb8507bed39797da687d356388d1d78078699fb064622709323d",
-      "encoded_sha256": "528f1505a4a0cfaa3e40322490fa28faadee7f38b5604ab19e1cad60d08a891a"
+      "rgba_sha256": "788e71a5838851cea5cc449dcbe717fcfa8561ff2fc211fca37bb53663dd2617",
+      "original_sha256": "e93f4c9dc61c1e35efe330e3deca1f3066130f8d0e8e3b4d70169151e5879b47",
+      "encoded_sha256": "6dd9d28f2c78acb2422de1b3e9a57a0dd7cdb63ec0b1b9c30842e1bff3e86aba"
     },
     {
-      "source": "asset_library/production/runtime-94429ad6929cf62ecc8cdc30681925d945331ca8497cc3f00dc88fdce64e1b60.webp",
       "target": "res/grid_items-grid84.png",
-      "original_source": "asset_library/production/grid_items-grid84.png",
+      "source": "asset_library/production/runtime-400188a17d5716e154ef9fda7d1249e5fc7030124187bad9506385feccc8164d.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid84.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "b8597050690b9e07942737b811bcf6115578cb102e18801e6bed828c75704272",
-      "original_sha256": "3e2d92daa6a4001e7acc4190f66ccdcc4eb8ce3069fe32af853121b21d3ac2b5",
-      "encoded_sha256": "4ed7bada4422ee26767ebdbeaaecc2a0a7ca9e9d608cd827499d6785db96cf03"
+      "rgba_sha256": "bc58cfde609afabc28fdda3cf5fa2e29401d0c2d2b80bc6a3251459710e74524",
+      "original_sha256": "ae657d232745348dd4de5ff6a44a42998e1ff7684a57d588382e37a837103e01",
+      "encoded_sha256": "dceda14c4906d28b1b497248ccf12f7bc5454e61ecd49d75653176f762723b56"
     },
     {
-      "source": "asset_library/production/runtime-361803b6b5ec586f7e4725d25bc8ca87d5fbd85ff66fb8e0ba724c367b82dc82.webp",
       "target": "res/grid_items-grid85.png",
-      "original_source": "asset_library/production/grid_items-grid85.png",
+      "source": "asset_library/production/runtime-f239b65c84e5f5a3396161e411ea90ec874f5d8b0bdb8f4e59e6db3300bff4c7.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid85.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e5a66393002e22c7cdb1468d954ca4bb8cd7a05501c73bff39684809a9e92cb4",
-      "original_sha256": "636048fd4d6ba6a6334eec1c16b50e081c356e5a467e3aff5feeec7e17470270",
-      "encoded_sha256": "db2ac26af19b73ff8c99f940fa09be9bcd0601f1669cded10d2e8f20148f786d"
+      "rgba_sha256": "990365c7859b381eb3a039ba9494c467a47d94ad5b9cc26de8c085b9e7d27fd3",
+      "original_sha256": "a5edba1c54de6c81a6301d45a05c326328413ff39abe25d901ba7031972d83b9",
+      "encoded_sha256": "4825c16285513f4975fc247447a196b137b2788bad1b6b355a4df661b9d1638f"
     },
     {
-      "source": "asset_library/production/runtime-ab3b64b81e4c270a935d4494179100de897f6d0ce8718b5b29f6e885e7a01ff3.webp",
       "target": "res/grid_items-grid86.png",
-      "original_source": "asset_library/production/grid_items-grid86.png",
+      "source": "asset_library/production/runtime-2784958e78d95e1498fb87dbb7e562a12f58fdd6600a359bb228e3cc18ec5693.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid86.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "c4016512cf83c569742e758908aaea96849867ad6f52ab64b5e7893c130f96de",
-      "original_sha256": "45a78acba5c1ea34109b8f8fc969e1dd21045d9ebb83302d243ce7c453d50f4d",
-      "encoded_sha256": "32a74750f4733a9aae959befc12ac51ccf6ebd41b07613b1da6f60196e2c5a84"
+      "rgba_sha256": "d6a01200334589ce9b9483ca7a483f9acf8e8dab8e2f1184324785a069e17437",
+      "original_sha256": "d01d9f1d2529729c99fa787e5a896df73b066543f8649ea7a4967f6bc29789f6",
+      "encoded_sha256": "fdefe9ab0153335f537ef81fd36b16a7a79a97e72e4326daba871a73990d6abf"
     },
     {
-      "source": "asset_library/production/runtime-380bf9a50d95a694105b779cd2ae5148d6cac65996bfdf9ecab82586ec5f91de.webp",
       "target": "res/grid_items-grid87.png",
-      "original_source": "asset_library/production/grid_items-grid87.png",
+      "source": "asset_library/production/runtime-adc28a47f28c08c5a177bdfe35b94987472cfd00d87fb8fa6411aa2580739ee6.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid87.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3217042423603cb6f1513acadd7ab8579dd8802f3fcd8b53a79f94544f61765c",
-      "original_sha256": "9b2db9116c20f893259479e591d2dd7f7e21600884ff4933141c84a1b33db905",
-      "encoded_sha256": "f54acc759fc95a3683a82f9610f0591f9eca216218ff28eeb7e6666b919f8808"
+      "rgba_sha256": "2f2d16fd7c9bf2214b8e55f30c2e006de91d7699b2df5c9d5c46135936a17364",
+      "original_sha256": "b755386021158619facbc78f251dc2cb664da8a16a7eb5ecd7274e29f7b4e941",
+      "encoded_sha256": "843592df86e042157f0af02aa4ebd87b9325803b6f0fb0dde658c2cfaf3b3fd7"
     },
     {
-      "source": "asset_library/production/runtime-869b60af5c5b7e4d8a1ef29f6a734e710a6d1608d6953597a044cfb8c4060afb.webp",
       "target": "res/grid_items-grid88.png",
-      "original_source": "asset_library/production/grid_items-grid88.png",
+      "source": "asset_library/production/runtime-13f5b95efa1ed84c369f03755951b2900d9892e698a54ca266f9388c1599fede.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid88.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "8508cfa89329eaed818c71f341dfec321cb463a89e3d8169ac959a21856da412",
-      "original_sha256": "679d678897f0391f551c69f424a9efdb334658dca8bbf7995ed4b6b3172df1ca",
-      "encoded_sha256": "453701391a2369ca58a14ea7ea11593f8599ee07964f5022714799338dd3d80f"
+      "rgba_sha256": "0803c0d4a249bd4e1fcac533a0bd757546634e5fb2ee92bc7c237e0862b8d696",
+      "original_sha256": "724f79c377a039b11cc4b1739accfc92cce82a29e7eabf0472323446721cc034",
+      "encoded_sha256": "a14d57a0f648f7c963ddc46833e9cac159823b88af1519917216410a92af3f89"
     },
     {
-      "source": "asset_library/production/runtime-e4defe70f71ff8fbb49ef0cc21d6910f88b974d7407f7ea63bf6f0882d79a747.webp",
       "target": "res/grid_items-grid89.png",
-      "original_source": "asset_library/production/grid_items-grid89.png",
+      "source": "asset_library/production/runtime-bee7190bba45038533c0a077e6626566872425148ec2ca3ed66a9247e86ce5a8.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid89.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "9e86165fecf40711f70203db1efd466be8b06245a79d1bfb982340a91cd091ab",
-      "original_sha256": "1794bc6ff853c9dec9e7fb17e4f04f48eba5efc631dd0d6346840a55fe9956c3",
-      "encoded_sha256": "1e5fe521a54b58ecf13ac43dbea4c08bf5a0396e5ba8d2e537863c74647c9d5e"
+      "rgba_sha256": "c14a1a7f5dcb94552e75cdf9a2fb1a9383da3d57266afde1115a54333cab8150",
+      "original_sha256": "0b803b6d46d5173f7034013b1fd25312f822a593281459c33bb88a7cfb34fd32",
+      "encoded_sha256": "e80bcfb26124734a1a781e565d57daf1bafa444945b714936bad2041a3415e83"
     },
     {
-      "source": "asset_library/production/runtime-2723d4eb1106ca1ac76f0c5d9c8abaf447ce24c79f5203d47d27b2bb96f5e1df.webp",
       "target": "res/grid_items-grid9.png",
-      "original_source": "asset_library/production/grid_items-grid9.png",
+      "source": "asset_library/production/runtime-f36b4158b966591ec793bdeb5bb25ffa40dc4ed0c9e95250f58cf39b26bb7d1f.webp",
+      "original_source": "asset_library/production/sword-grandeur-v3/grid9.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "1f7dfcb2574016e0a170fe0179f06cc074f9e2ba476f720056800e7c40688c9f",
-      "original_sha256": "bb326077559c9bc187e47aefd2ae42190392453a3d04e1e88de848d4b47b3590",
-      "encoded_sha256": "026ea6f3ea83a8f053d653064ede83c65db3f2d9901267047cbb8bd972660d83"
+      "rgba_sha256": "d7ab57b493345e9e8655521216786838c76feff70f46b98312785bcfa7fe5dd7",
+      "original_sha256": "f6528e3332524486335792e1aeb2fca63c4d69b0ae6f53f813607550cd6e879f",
+      "encoded_sha256": "57924d8f32b9bd399a94fd127c4d3442a2959d8237c15c466208984e2a125cf8"
     },
     {
-      "source": "asset_library/production/runtime-7e9215fe836f6399c6d294deae8ec4e8038cc9b89b2a2d6f64a3b77a5c0b33a0.webp",
       "target": "res/grid_items-grid90.png",
-      "original_source": "asset_library/production/grid_items-grid90.png",
+      "source": "asset_library/production/runtime-ce4f4201eda7e1fff4a3eb477deeb5a728db42da992f8b14a62fe511dfadaab4.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid90.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "37ca03a37c71009657cc4518fa3caf37c57d98aaea731e2feb5bade79af95f37",
-      "original_sha256": "cb463350b7740c8e0c39a1fdcd2f46ee3898a752b5f909c1dd5ccc692255ffb2",
-      "encoded_sha256": "fb3aa95a1760783e595aa68e6ab1ec7aa4a4e9b879c7375b9818eb67d83acfbf"
+      "rgba_sha256": "18a67c499f7d856fabfcc70322ab717411e740d0468187a7d49ea0dc38abdd72",
+      "original_sha256": "8e8a4e0d6f4911cf5d0deee19689a1ac67c5c744229447be3cfce0cdd19eac8d",
+      "encoded_sha256": "37537f8cd77ea39c2512b777bfb808c499e323c8064f5ce55bfd8f4af715a7e1"
     },
     {
-      "source": "asset_library/production/runtime-00c292ff393250b1be8db2d5390e49db55bc94402180f35bd2d0034bdf8242f6.webp",
       "target": "res/grid_items-grid91.png",
-      "original_source": "asset_library/production/grid_items-grid91.png",
+      "source": "asset_library/production/runtime-fe874d8b6ba7b5622fa8ec40147e58abaa536ba0664548c33f3c48f04ce1dceb.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid91.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "7545098d5056e48fa7774b5be77abb4471b46985b2e3b2f804299f01e04359e3",
-      "original_sha256": "f2f93e85fc254d842fe9fd5a8c397b9cdad68332882978fecce784d0a05d6402",
-      "encoded_sha256": "7ab892e114603287de17f9e4f44e94659d8d87a79bb0f47dc64f94f9bdb4d115"
+      "rgba_sha256": "049b476646e26bb5e3a1cf9ac431637411223a76f3cebee267bc6101ca04bffb",
+      "original_sha256": "da695071f6b6d2b64db024cac2bfab90701088b845c0dde0ebdaaab96e644e9c",
+      "encoded_sha256": "2cd1d8bf4375b198c58d4c02691c65b42a44a33ab68d49f733a74313b7391293"
     },
     {
-      "source": "asset_library/production/runtime-8bb7f40c3ff176e41fb5748941f7af93a5902e2142e744f25e603b029fddafdb.webp",
       "target": "res/grid_items-grid92.png",
-      "original_source": "asset_library/production/grid_items-grid92.png",
+      "source": "asset_library/production/runtime-0937fa8b8afee773b57e7897a683e137c3180aa420fe7e72e78bdcc9731fdd48.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid92.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "2101904511c1f728ce6e295c0fd1fc515e848a4d47d7af472d44ea0da5134781",
-      "original_sha256": "ea8faca5a69952459eb55dd03a621a1dc537c9e1f7227c9c8fdb44d1e205353d",
-      "encoded_sha256": "d35f9d12d8c024f5211e9425ed4d9fb28139af70064f5f1d6d1ae9ed3b9b5f3c"
+      "rgba_sha256": "f2439c70bc68964feb3547797fa651bec2ea5bcfb90b094df14e23d853b7e64e",
+      "original_sha256": "917bcc4af0df14db86eadab6806f2f18714d1100891e0832ea032bb74ce2be41",
+      "encoded_sha256": "5052343e4ee621080eca1729735fd28ad8d7fcae032e6a0a91e2cf2db74a65ff"
     },
     {
-      "source": "asset_library/production/runtime-1f853e02ce6865e5024bf4b8ac7e104722bdaad7e8a79007ae7df077e88b35d6.webp",
       "target": "res/grid_items-grid93.png",
-      "original_source": "asset_library/production/grid_items-grid93.png",
+      "source": "asset_library/production/runtime-87a404cc5b01e76b98bb0e0ead27ce1ce7697d56108ea046a4bafb7d477cc7c8.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid93.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "711946e6c297cc435779dc1b1283b58f04d05e87cf8089c0bb66ceecda091109",
-      "original_sha256": "6a5f12eb26ee66c84e374d25fb00f28334f2c3447ebd4acb13ba761bc8a11aed",
-      "encoded_sha256": "e874e79091548133ac8ba0928485d16cd568a81e0c3a070dc76d122910284e0f"
+      "rgba_sha256": "174ce44cc2e6cc811ad2fb9c494f386eaa335c0d9447a6794264a4f410ff85ca",
+      "original_sha256": "6da7a8236d6f45750eab1941e939f91edff8b33010ccf95c0b79a69927784b35",
+      "encoded_sha256": "c974ba918a80c5f450495c415cee09c1df76cb5ca4e9ba59aa272ce358999a43"
     },
     {
-      "source": "asset_library/production/runtime-7f82ae731a52e714448835a609bf14e1598a6d3c6eff12e74fac4563d9ffa543.webp",
       "target": "res/grid_items-grid94.png",
-      "original_source": "asset_library/production/grid_items-grid94.png",
+      "source": "asset_library/production/runtime-f0a2ab8197d80301d4eef2af34fb18ab1eb1169327b5036cea8ff49935946e88.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid94.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "98bceabb56228ab570dd4382db18e2c7f2404305108cc22e6ad04183442c0a6c",
-      "original_sha256": "8d7cbd2066bec71c396ca0de9e0825a9fa0110b73bb367a22b0594edd144ccaa",
-      "encoded_sha256": "a1d748e7453042ed251747768db6ccea8d2c1e0bd1e4e6af3598eeb02d7828e1"
+      "rgba_sha256": "e0715829f9a1cdf3b3079e15f0c1c4c882ea22ad4ba3251ac27d6927c2660eb2",
+      "original_sha256": "3078d922d2f2f943efaa4b6d1fc953b259e19b99c2992a5124ed84c69422f03c",
+      "encoded_sha256": "27ecc5b4845a245aa4e871f3a3b165d0f4f12db197bad5ad968121f35421a8b1"
     },
     {
-      "source": "asset_library/production/runtime-c322ba5be1bf73a49c9e6dc449f26e8ee4fcc07cf1c652f6e5d4a0c593f41a0c.webp",
       "target": "res/grid_items-grid95.png",
-      "original_source": "asset_library/production/grid_items-grid95.png",
+      "source": "asset_library/production/runtime-c91b4a136f53049164817ec8dc8487b01f3cc9493cb83321fe1f9184cebb666f.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid95.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "974ef09ffc8beb7054fdeec0b404fcb34d364f941b62961b02b7c112f1f915ec",
-      "original_sha256": "f9dd16073195e5c079ba744a69debd6cea172cfe230cc69d5848af6c5e9034e3",
-      "encoded_sha256": "c92e13b132e17b77389121c05b929f65f22b74a1b572085203e12e6ee4f8af72"
+      "rgba_sha256": "8cc620dc84c57fb1cc567c7f032bcfa1dc11cf328795b0cfb3e0704924b4eb26",
+      "original_sha256": "69c5839efecf0852a037fc65923494e2a028fd986a6e777f4dbce1e971916523",
+      "encoded_sha256": "783379ee5130dde9d04010865b43ef16427e0ab344f10c92577ddda85fd4b3ed"
     },
     {
-      "source": "asset_library/production/runtime-0cfca9c831070b11c846e0ee5544125920431421b546c4c556a9ec42b055c78c.webp",
       "target": "res/grid_items-grid96.png",
-      "original_source": "asset_library/production/grid_items-grid96.png",
+      "source": "asset_library/production/runtime-32a0d34532d8c9787e96a185743ad3211b0906c75bc765681c0e8c637f9aa0ec.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid96.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "8efb70cd6b5996a41d349a6faf89d988102fdf0885ecd9d4e25367eec5501de2",
-      "original_sha256": "791457377b4889a5746f369e1dadc430b7408f9b29e4c1ad5a8008eff11ed46d",
-      "encoded_sha256": "f61cc2044d81c203fde35f08851a05fddc7d78e376f6942aaa68e154e311a278"
+      "rgba_sha256": "c33119121208a266a8f0992dd9363d92a972efc7ce281379d0f4f2845a3c96dc",
+      "original_sha256": "972e37e28bb9d32a4bdff0897fb84e72f3b2cc11f1d8dbd28490283fb8570a4f",
+      "encoded_sha256": "fa33a0429ec0423341fd8fae3f38101be8794b0ec65fbe905643d794a6669ec2"
     },
     {
-      "source": "asset_library/production/runtime-8e92baf781546237fb8e1f6d51ff6309cbbe9ff02b7a48be110fa09f73ef2c36.webp",
       "target": "res/grid_items-grid97.png",
-      "original_source": "asset_library/production/grid_items-grid97.png",
+      "source": "asset_library/production/runtime-bd1eb5291f35fe35adb07fdf4ce6cc4d0c1fcd4c43ffe1f10b7a919c309eb5ec.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid97.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "f3f9cabf03af1ba93c7474640b998a8711604fa154429b5d45aa2870c924382f",
-      "original_sha256": "bb919916c52725f34140983b6b5f8847a85a253ad750bc9a27aa3696ac7fd4de",
-      "encoded_sha256": "dfce9f8178fc3b4dda7494e89a65540a7be08f8a75049f6e7bd22373e78d3761"
+      "rgba_sha256": "4d8842d74e5884247b8a02ef41660ed8889f708a7e268438764fd6186ec3656b",
+      "original_sha256": "6068365ccb8a09090ca5eec2a9eef250ca9c7fcebd5efbd12d16e6fd8e4c6469",
+      "encoded_sha256": "355f3a3c84c172981ecec9cddd0a66acd7e373bfa2669427a745e2fdde676acf"
     },
     {
-      "source": "asset_library/production/runtime-f69d6dfbdad32b35e52491b3e33b0cee4d2b6d0174a03486678b309f870555f9.webp",
       "target": "res/grid_items-grid98.png",
-      "original_source": "asset_library/production/grid_items-grid98.png",
+      "source": "asset_library/production/runtime-314f36e1dece5a85c03b044d3debd3006a4c3b6dc47a455b1d2c556a877ccc6f.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid98.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "8516bb33fbafe83d93aba5b5d89c59ec8b4f5dfd37119b2680e853424d46353d",
-      "original_sha256": "61f0406dabb9aec6e6889d9e35275874bd92a355425d03e90daa64bfa38b93be",
-      "encoded_sha256": "b38d9653ca46e0cd0ca5c5577e459d2cc51be9ad9dea8eb856fa6fc60344cc2c"
+      "rgba_sha256": "b103c105d9902979412bd60e80a0f454b37a75897478d746f8dd2d38eb165c8a",
+      "original_sha256": "3c0c5ab4ad19c0a1c50473235d95b4f85141488a8da985f91be497e27919fa6f",
+      "encoded_sha256": "cc401b84273d0b09d1e193259f792742ca8b3b19b01a8b30fe5d845edd54bac2"
     },
     {
-      "source": "asset_library/production/runtime-fa46b5706b68701ed85a5f748661a8614a9de18a07aa5ba932238b1b5f204af4.webp",
       "target": "res/grid_items-grid99.png",
-      "original_source": "asset_library/production/grid_items-grid99.png",
+      "source": "asset_library/production/runtime-5c52d2e11b522049da9a8cb8b797ec09b9fd8810cbe23c77ca0404b19eb4e52b.webp",
+      "original_source": "asset_library/production/ranged-refine-v2-20261219/grid99.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "6de8a2e298e810f909052cd7ce8c984ec1dd0439a4fc948d8003a80e89faa2b7",
-      "original_sha256": "656876b2ac1cb2a8ad1b0e81d10cfbfc18bdc2bde7325860d074f421f4f66ac7",
-      "encoded_sha256": "fba82f41cee50d515c0b7a2af08daa1a7caabc2c1355fd5833ee174fe46d43c0"
+      "rgba_sha256": "012e02eb48ca3a0a868a82fb296f86aeb72d871267f19d7358b9918886bb9975",
+      "original_sha256": "04b0bd1450453fb15d1d7845f1b384b9b817327941107dbb1742324c6bff3562",
+      "encoded_sha256": "a21581c51f0389ebbc3bd280636ff943aef0798e24fc61aae844be19c674ec45"
     },
     {
       "source": "asset_library/production/runtime-9fb3793490656c662886c7efd6a9699b3719e6d1316d35252e0beca8da1fe891.webp",

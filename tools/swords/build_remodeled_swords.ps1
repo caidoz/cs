@@ -1,5 +1,13 @@
 ﻿param([string]$Root = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path)
 
+# Current user-approved authoring preserves aspect and gradual source sizes.
+# Keep this historical entry point from restoring the old per-axis tile stretch.
+if (Test-Path -LiteralPath (Join-Path $Root 'content/swords/growth-v2-20261219/manifest.json')) {
+    & python (Join-Path $Root 'tools/swords/build_growth_swords.py') --apply
+    if ($LASTEXITCODE -ne 0) { throw 'Gradual sword rebuild failed' }
+    return
+}
+
 # Rebuild the 35 inventory/held sprites from the approved concept atlas.
 # Tile pixels and hand anchors share one coordinate system with SwordSprites.h.
 Add-Type -AssemblyName System.Drawing

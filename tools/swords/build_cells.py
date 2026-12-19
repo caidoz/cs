@@ -48,6 +48,20 @@ def mask_of(detail, w, h):
     읽으므로 뒤집어 적는다. 네모를 다 쓰면 0 을 준다 - 가방 쪽에서 0 은
     "구멍 없음" 이라 그대로 맞는다.
     """
+    # Air inside an authored footprint is intentional, not a new gameplay hole.
+    current = os.path.join(ROOT, 'content/swords/growth-v2-20261219/manifest.json')
+    latest = os.path.join(ROOT, 'content/swords/grandeur-v3-20261219/manifest.json')
+    if os.path.isfile(latest):
+        current = latest
+    if os.path.isfile(current):
+        import json
+        record = json.load(io.open(current, encoding='utf-8'))[detail]
+        if (record['cols'], record['rows']) != (w, h):
+            raise ValueError('Current sword authoring/header mismatch')
+        bits = record['cells']
+        art = [''.join('O' if not bits or bits & (1 << ((h-1-r)*4+c)) else '.'
+                       for c in range(w)) for r in range(h)]
+        return bits, sum(row.count('O') for row in art), art
     # The chicken is centred in a full 2x3 footprint. Sparse head/grip
     # pixels must not turn its right-hand tiles into clipping holes.
     if detail == 14:

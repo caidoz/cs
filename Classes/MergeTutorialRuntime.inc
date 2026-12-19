@@ -246,7 +246,16 @@ bool captionsFit(){
     return true;
 }
 bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop){
-    if(step()==Done){trace("PASS tutorial reaches done");return true;}
+    if(step()==Done){
+        // The terminal chest may open the already-earned sortie summary.
+        // Acknowledge it through the same Core pointer path before reporting
+        // tutorial completion; it blocks the story's return-to-lobby gate.
+        if(RewardPopup::open()){
+            if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
+            return false;
+        }
+        trace("PASS tutorial reaches done");return true;
+    }
     if(reviewWait>0){--reviewWait;return false;}
     if((step()==Energy||step()==Goal)&&RewardPopup::open()){
         const bool terminal=step()==Goal;

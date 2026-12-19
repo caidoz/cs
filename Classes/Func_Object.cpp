@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+﻿#include "Data/RangedWeaponGrowth.h"
+#include "Core.h"
 #include "Func.h"
 #include "Data.h"
 #include "Data/SwordSprites.h"
@@ -1066,12 +1067,7 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
                 else if (fixedImg == IMG_C2_82) {
                     // Preserve full authored weapon size and pin its actual grip
                     // to the hand, independently of texture dimensions/mirroring.
-                    static const float grips[35][2]={
-                        {.68f,.50f},{.50f,.65f},{.50f,.30f},{.78f,.50f},{.50f,.65f},{.50f,.65f},{.75f,.50f},
-                        {.50f,.50f},{.50f,.75f},{.50f,.50f},{.50f,.50f},{.50f,.65f},{.55f,.50f},{.50f,.70f},
-                        {.50f,.50f},{.72f,.50f},{.50f,.25f},{.50f,.50f},{.50f,.50f},{.50f,.30f},{.50f,.65f},
-                        {.50f,.50f},{.50f,.50f},{.50f,.35f},{.50f,.30f},{.50f,.50f},{.50f,.50f},{.50f,.50f},
-                        {.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.50f},{.50f,.30f}};
+                    const auto& grips=RangedWeaponGrowth::BoomerangGrips;
                     const int index=Max(0,Min(34,imgFile-COSTUME_WEAPON_MAXX_IMG-1));
                     const bool quarter=partsRotation==90||partsRotation==270;
                     const float localX=*(cPtr+1)+(quarter?30.f:35.f);

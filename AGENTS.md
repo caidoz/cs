@@ -1,5 +1,19 @@
 ﻿# Resource workflow
 
+- User correction (2026-12-19, outdoor actors are separate): castle-exterior heroes and companions retain their distinct established outdoor sizes. Never normalize exterior actors against the indoor catalog extent or bind them to the common per-castle room scale. Preserve fixed neutral/stand references across poses. The room-scale lower bound applies only during boarding; it does not authorize resizing idle exterior actors.
+
+
+- User correction (2026-12-19, ranged identity and real growth): swords are approved; user now authorizes guns35 and boomerangs35. Preserve original per-identity designs and blade/barrel counts (boomerang8 four arms,10 three). Do not homogenize the catalog into recolors. Early guns have short practical barrels; later guns become longer and ornate, never uniformly thin rifles or suddenly inflated receivers. Visible artwork size must increase by actual detail ID as well as occupied cells: gun max2x4, boomerang max3x3. Match actual rendered hero colors/flat shading, not glossy icons or the tiny c0 hair atlas. Preserve natural aspect, front-on boomerang art, original half-turn/four board rotations, common scales, shared grid/held/flight pixels, owned saves and paid clocks. Current authoring is tools/swords/build_ranged_refinement.py, source content/weapons/ranged-refine-v2-20261219; prior build_ranged_growth.py is superseded. See docs/qa-ranged-refinement-20261219.md.
+
+- User correction (2026-12-19, sword-only completion and grandeur): finish swords35 before any other equipment/task. Growth must increase visible grandeur and occupied cells together, without tiny art in large footprints, count reversals, fattened blades or hairline polearms. Current sword authoring is tools/swords/build_sword_grandeur.py, source grandeur-v3-20261219. The separate growth presentation orders cells2->4->5->6->8, putting polearms18/26 in the four-cell stage; persisted detail IDs stay unchanged. Preserve original tree21 pixels/pivot/scale, natural blade proportions and one common runtime scale. See docs/qa-sword-grandeur-20261219.md.
+
+
+- User correction (2026-12-19, original tree and bounded gear): keep tree sword21 exact pre-repaint runtime pixels, pivot and common scale; only its existing T five-cell occupancy remains. Polearm18/26 retain blade-on-staff identity with moderate shaft/grip thickness and about one-cell added height, never ordinary swords or hairline extra-long poles. All grid gear may touch but never cross its card border. This explicitly supersedes compact non-weapon overflow: one shared NonWeaponZoom0.59 for all120 body-gear designs plus card-local UV clipping, no per-item/window fitting, no companion resize. Preserve owned saves and paid clocks.
+
+
+- User direction (2026-12-19, gradual sword art): reauthor the35 grid/held swords in the native captain shading tone, with small incremental physical size growth from starter1x2 to final2x4. Do not fill footprints by stretching. Tree21 is the five-cell T0x722; spear-like18/26 are1x4 from the outset. Use the same pixel source for grid/held and retain the frozen common scales, old cooldown values, native contacts, owned saves and running F2P campaign. Current authoring: tools/swords/build_growth_swords.py; see docs/qa-sword-growth-art-20261219.md.
+
+
 - User correction (2026-12-18, growth-star filling): visibly animate the yellow account-growth meter on star arrival. Hold each fully filled level before advancing and carry remaining stars into the next meter; pulse the existing star and delay completion until filling ends. Keep committed stars, energy rewards, saves and the ongoing F2P account unchanged. See docs/qa-growth-star-fill-20261218.md.
 
 

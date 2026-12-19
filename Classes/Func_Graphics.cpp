@@ -992,6 +992,7 @@ static void AuditRuntimeImage(const std::string& name, bool loaded)
 }
 
 #include "WeaponArtworkView.h"
+#include "RangedArtworkAxisReview.h"
 #include "NativeArtworkScale.inc"
 bool RuntimeImageAvailable(int index){return index>=0&&index<TOTALIMG&&RuntimeImageApproved(GetResourceName(RES_IMG,index));}
 void LoadImg(int index)
@@ -1420,6 +1421,7 @@ static void RotateImageAxes(int w, int h, int xs, int ys, int x, int y, bool fli
 
 	renderSprite[getSpriteIdx]->setTextureRect(Rect(xs, ys, w, h));
 	renderSprite[getSpriteIdx]->setPosition(Vec2(x, y));
+    ReviewRangedArtworkAxes(renderSprite[getSpriteIdx],srcIdx,"rotate");
 
 	if (baseColor)//if (baseColor != 0x000000 && !baseColor)
 	{
@@ -1501,8 +1503,12 @@ bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int
      case 3:return Vec2(size.width*.5f+dy,size.height*.5f+dx);
      default:return Vec2(size.width*.5f+dx,size.height*.5f-dy);
     }};
+    // Each card owns its image bounds, including while selected, dragged or rotated.
+    const float cardLeft=std::max((float)clipX,(float)x),cardRight=std::min((float)clipX2,(float)(x+w));
+    const float cardBottom=std::max((float)clipY2,(float)(y-h)),cardTop=std::min((float)clipY,(float)y);
+    if(cardRight<=cardLeft||cardTop<=cardBottom)return true;
     float left=size.width,right=0,top=size.height,bottom=0;
-    for(int corner=0;corner<4;++corner){const auto uv=sourcePoint((float)(corner&1?clipX2:clipX),(float)(corner&2?clipY2:clipY));left=std::min(left,uv.x);right=std::max(right,uv.x);top=std::min(top,uv.y);bottom=std::max(bottom,uv.y);}
+    for(int corner=0;corner<4;++corner){const auto uv=sourcePoint(corner&1?cardRight:cardLeft,corner&2?cardTop:cardBottom);left=std::min(left,uv.x);right=std::max(right,uv.x);top=std::min(top,uv.y);bottom=std::max(bottom,uv.y);}
     const int sx=std::max(0,(int)std::ceil(left-.0001f)),sy=std::max(0,(int)std::ceil(top-.0001f));
     const int sw=std::min((int)size.width,(int)std::floor(right+.0001f))-sx,sh=std::min((int)size.height,(int)std::floor(bottom+.0001f))-sy;
     if(sw<=0||sh<=0)return true;
@@ -2051,6 +2057,7 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
 
 	renderSprite[getSpriteIdx]->setTextureRect(Rect(xs, ys, w, h));
 	renderSprite[getSpriteIdx]->setPosition(Vec2(fx, fy));
+    ReviewRangedArtworkAxes(renderSprite[getSpriteIdx],srcIdx,"axis-draw");
 
 	if (baseColor) {
 		if (baseColor == 0xFFFFFF && !grayScale) {

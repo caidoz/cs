@@ -1,5 +1,21 @@
-﻿// Native review only: actual renderer, actual sprites and input registry.
+// Native review only: actual renderer, actual sprites and input registry.
 void uiActionButtonReview(){
+ if(getenv("CS_BATTLE_BUTTON_REVIEW")){
+  static int sample=0;if(sample>=2||reviewCapturePending)return;
+  ResetRectPoint();MemRect(0,DY,DX,DY,0x101820);const auto l=layout();bool valid=true;
+  const Box boxes[3]={l.cannon,l.attack,l.spin};const int kinds[3]={ChoiceCannon,ChoiceAttack,ChoiceSpin};
+  for(int i=0;i<3;++i){
+   choice(boxes[i],kinds[i],sample==0);
+   const auto& face=UiAction::inputBounds().back().face;const auto& b=boxes[i];
+   valid=valid&&face.x==b.x&&face.top==b.y&&face.w==b.w&&face.h==b.h;
+   int x=b.x,top=b.y,w=b.w,h=b.h;const bool enabled=UiAction::remapInput(x,top,w,h);
+   valid=valid&&enabled==(sample==0)&&x==b.x&&top==b.y&&w==b.w&&h==b.h;
+  }
+  reviewTrace(valid?"PASS battle action faces and input keep all three authored rectangles":"FAIL battle action geometry");
+  reviewCapture(sample==0?"battle-buttons-enabled":"battle-buttons-disabled");
+  if(++sample==2)reviewTrace("DONE battle button size review");return;
+ }
+
  static int stage=0,hold=0;
  if(stage>=5||reviewCapturePending)return;
  ResetRectPoint();MemRect(0,DY,DX,DY,0x101820);

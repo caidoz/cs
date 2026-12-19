@@ -7,7 +7,8 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = os.environ.get('F2P_QA_TARGET', 'cs.f2p-native-clock')
-OUT = ROOT / 'output/f2p-native-build-20261215'
+PAID = os.environ.get('CS_BUILD_PAID_SURVIVAL') == '1'
+OUT = ROOT / ('output/paid-survival-build-20261219' if PAID else 'output/f2p-native-build-20261215')
 OUT.mkdir(exist_ok=True)
 header = ROOT / 'tools/balance/qa_native_clock.h'
 include = '#include "' + header.as_posix() + '"\n'
@@ -15,7 +16,7 @@ sources = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
            for p in (ROOT / 'Classes').rglob('*') if p.suffix in ('.h', '.cpp', '.inc')}
 qa_sources = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in (header, ROOT / 'tools/balance/qa_native_extras.inc', ROOT / 'tools/balance/qa_monster_attack.inc', ROOT / 'tools/balance/qa_boss_pattern.inc', ROOT / 'tools/balance/qa_wide_siege.inc', Path(__file__))}
 
-core = (ROOT / 'Classes/Core.cpp').read_text(encoding='utf-8')
+core = (ROOT / 'Classes/Core.cpp').read_text(encoding='utf-8-sig')
 core = core.replace('#include "cocos2d.h"', '#include "cocos2d.h"\n' + include, 1)
 needle = '\treturn MC_knlRawTimeStamp() + gNetTimeOffset;'
 assert core.count(needle) == 1
@@ -23,6 +24,9 @@ core = core.replace(needle, '\tif(QANativeClock::enabled())return QANativeClock:
 needle = '\twholeFrame++;'
 assert core.count(needle) == 1
 core = core.replace(needle, '\tif(QANativeClock::enabled())QAF2PExtrasFrame();\n' + needle)
+if PAID:
+    core = 'bool QAPaidScenarioFrame();\n' + core
+    core = core.replace('QAF2PExtrasFrame();', '{if(!QAPaidScenarioFrame())QAF2PExtrasFrame();}', 1)
 core += '\n#include "' + (ROOT / 'tools/balance/qa_native_extras.inc').as_posix() + '"\n'
 (OUT / 'Core.f2p.cpp').write_text(core, encoding='utf-8')
 
@@ -34,6 +38,12 @@ app = '#include "cocos2d.h"\n' + app
 (OUT / 'AppDelegate.f2p.cpp').write_text(app, encoding='utf-8')
 
 free = (ROOT / 'Classes/QAMarathon.inc').read_text(encoding='utf-8')
+if PAID:
+    # The dedicated paid phase owns premium claims; the free phase must only
+    # assert its own lane, including collection progress earned by free chests.
+    needle = 'for(int p=0;p<3;++p)ready=ready||ProgressionHasClaimable(p);'
+    assert free.count(needle) == 1
+    free = free.replace(needle, 'for(int p=0;p<3;++p)for(int t=0;t<Progression::Tiers;++t)ready=ready||Progression::canClaim(SeasonPass::progress(robin.progression,p,MC_knlCurrentTimeStamp()),robin.progression[Progression::FreeClaims+p],p,t,true);')
 needle = '  if(tap(TOUCH_FUNC_PROGRESSION+10+pass)){phase=51;scrolls=0;return false;}'
 assert free.count(needle) == 1
 free = free.replace(needle, '''  if(QANativeClock::enabled()&&LiveOpsUi::Visible()){
@@ -59,7 +69,7 @@ review = review.replace('static void capture(const char* name){',
                         'static void capture(const char* name){if(QANativeClock::enabled()&&std::string(name).find("loss")==std::string::npos&&std::string(name).find("normal-start")==std::string::npos&&std::string(name).find("finished")==std::string::npos&&std::string(name).find("unlocked")==std::string::npos)return;')
 needle = ' if(started&&getenv("CS_QA_FREE_CLAIMS"))'
 assert review.count(needle) == 1
-review = review.replace(needle, ' if(started&&getenv("CS_QA_NATIVE_EXTRAS"))return true;\n' + needle)
+review = review.replace(needle, (' if(started&&getenv("CS_QA_PAID_SURVIVAL"))return true;\n' if PAID else '') + ' if(started&&getenv("CS_QA_NATIVE_EXTRAS"))return true;\n' + needle)
 needle = ' if(!entered){'
 assert review.count(needle) == 1
 review = review.replace(needle, needle + '\n  if(QANativeClock::enabled()&&!active&&popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}')
@@ -103,12 +113,29 @@ bool QAF2PJourneyEntry(){
 '''
 merge += '\n#include "' + (ROOT / 'tools/balance/qa_monster_attack.inc').as_posix() + '"\n'
 merge += '\n#include "' + (ROOT / 'tools/balance/qa_wide_siege.inc').as_posix() + '"\n'
+if PAID:
+    paid_hook = ROOT / 'tools/balance/qa_paid_survival.inc'
+    qa_sources[str(paid_hook.relative_to(ROOT))] = hashlib.sha256(paid_hook.read_bytes()).hexdigest()
+    merge += '\n#include "' + paid_hook.as_posix() + '"\n'
+    item = (ROOT / 'Classes/Func_Item.cpp').read_text(encoding='utf-8-sig')
+    item += '''
+// Isolated paid-survival QA only: mirror damageSiege's authoritative 100% room damage.
+bool QAPaidDestroyRoom(int part){
+ if(!getenv("CS_QA_PAID_SURVIVAL")||!NetLoginUsesLocalData())return false;
+ CastleRepairUpdate();
+ if(part<0||part>=CastleMenuModel::ActualRoomCount(robin.castle)||robin.castleRepair.damage[part]||CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,part)<=0)return false;
+ const auto rate=CastleIncomePerHour(),cap=CastleIncomeCap();const int interval=CastleEnergyRecoverySeconds();
+ robin.castleRepair.damage[part]=100;robin.castleRepair.until[part]=0;
+ CastleProductionRebase(rate,interval,cap);for(int h=0;h<TOTALPLAYER;++h)RefreshStat(&ao[h]);SaveGame();NetCheckpoint();return true;
+}
+'''
+    (OUT / 'Func_Item.f2p.cpp').write_text(item, encoding='utf-8')
 (OUT / 'Func_MergeRoulette.f2p.cpp').write_text(merge, encoding='utf-8')
 props = OUT / 'overlay.props'
 props.write_text('<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">'
                  '<ItemGroup>' + ''.join('<ClCompile Remove="..\\Classes\\' + p + '.cpp"/>'
                   '<ClCompile Include="' + (OUT / (p + '.f2p.cpp')).as_posix() + '"/>'
-                  for p in ('Core', 'AppDelegate', 'Func_MergeRoulette')) + '</ItemGroup>'
+                  for p in (('Core', 'AppDelegate', 'Func_MergeRoulette', 'Func_Item') if PAID else ('Core', 'AppDelegate', 'Func_MergeRoulette'))) + '</ItemGroup>'
                  '<ItemDefinitionGroup><ClCompile><AdditionalIncludeDirectories>' + (ROOT / 'Classes').as_posix() + ';%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ClCompile></ItemDefinitionGroup>'
                  '</Project>', encoding='utf-8')
 command = [r'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe',
@@ -126,5 +153,6 @@ binary = ROOT / 'proj.win32/Debug.win32' / (TARGET + '.exe')
 (OUT / 'build.json').write_text(json.dumps(dict(passed=True, shipping_build=False,
     sources=sources, exe=str(binary.relative_to(ROOT)), exe_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
     qa_sources=qa_sources,
-    scope='Fixed 1/30 render delta with two ordinary 1/60 native ticks, virtual offline clock, Core input QA only. No funding, stat/damage/win overrides or shortened receipts.'), indent=2), encoding='utf-8')
+    paid_survival=PAID,
+    scope=('Isolated assumed catalog purchases and server-equivalent incoming 100% room destruction; real native combat and repair transactions, no assumed wins or shortened timers.' if PAID else 'Fixed 1/30 render delta with two ordinary 1/60 native ticks, virtual offline clock, Core input QA only. No funding, stat/damage/win overrides or shortened receipts.')), indent=2), encoding='utf-8')
 print(binary, flush=True)

@@ -197,9 +197,14 @@ static bool normalEncounter(){
   if(!run.tray.empty()){queueVisibleDrag(slotWindow(l.slot,0),rouletteTrash(l));cooldown=24;return false;}
   tapBox(l.spin);++spins;cooldown=30;return false;
  }
- for(int a=0;a<(int)run.board.size();++a)for(int b=a+1;b<(int)run.board.size();++b){Block result;const Box source=visibleCell(a,l),target=visibleCell(b,l);if(source.w&&target.w&&run.mergedPreview(b,run.board[a],a,result)){
+ // A legal model merge can still have an occluded pointer target. Do not
+ // retry that unchanged pair forever; continue to another real action.
+ static std::string mergeAttemptBoard;static std::set<std::pair<int,int>> rejectedMergeTouches;
+ const auto currentMergeBoard=run.encode();if(mergeAttemptBoard!=currentMergeBoard){mergeAttemptBoard=currentMergeBoard;rejectedMergeTouches.clear();}
+ const bool attackOnly=getenv("CS_QA_PLAY_POLICY")&&std::string(getenv("CS_QA_PLAY_POLICY"))=="attack-only";
+ if(!attackOnly)for(int a=0;a<(int)run.board.size();++a)for(int b=a+1;b<(int)run.board.size();++b){Block result;const Box source=visibleCell(a,l),target=visibleCell(b,l);if(!rejectedMergeTouches.count({a,b})&&source.w&&target.w&&run.mergedPreview(b,run.board[a],a,result)){
   const auto seq=run.mergeSeq;const int family=result.family,level=result.level;const auto inventory=QAAccountSnapshot();
-  queueVisibleDrag(source,target,[seq,family,level,inventory](){if(run.mergeSeq!=seq){++merges;if(family<Roles){char line[160];snprintf(line,sizeof(line),"PASS actual Core battle crew merge family=%d star=%d crew=%d inventory_unchanged=%d",family,level,run.mergeResult.crew,inventory==QAAccountSnapshot());trace(line);}}else trace("OBS planned merge touch rejected");});cooldown=24;return false;
+  queueVisibleDrag(source,target,[a,b,seq,family,level,inventory](){if(run.mergeSeq!=seq){++merges;char line[180];if(family<Roles)snprintf(line,sizeof(line),"PASS actual Core battle crew merge family=%d star=%d crew=%d inventory_unchanged=%d",family,level,run.mergeResult.crew,inventory==QAAccountSnapshot());else snprintf(line,sizeof(line),"PASS actual Core battle gear merge family=%d star=%d inventory_unchanged=%d",family,level,inventory==QAAccountSnapshot());trace(line);}else{rejectedMergeTouches.insert({a,b});trace("OBS planned merge touch rejected; skip this pair until board changes");}});cooldown=24;return false;
  }}
  if(!run.boardResolved()){
   for(int i=0;i<(int)run.board.size();++i){const Box source=visibleCell(i,l);if(!source.w)continue;const auto original=run.board[i];if(run.fits(original,i))continue;
@@ -218,7 +223,6 @@ static bool normalEncounter(){
  const long long hit=run.preview(stats);
  const bool marathon=getenv("CS_QA_MARATHON")!=nullptr;
  if(marathon&&run.wave==14&&attacks==0&&run.battleEnergy>=3&&run.boardResolved()&&!run.board.empty()){tapBox(l.attack);++attacks;cooldown=30;return false;}
- const bool attackOnly=getenv("CS_QA_PLAY_POLICY")&&std::string(getenv("CS_QA_PLAY_POLICY"))=="attack-only";
  if(!attackOnly&&run.boardResolved()&&run.battleEnergy>0){
   const auto attack=QACannonTactics::forecast(run,stats,cannonShell(),false),cannon=QACannonTactics::forecast(run,stats,cannonShell(),true);
   if(actions==1){char out[280];snprintf(out,sizeof(out),"OBS action comparison wave=%d weapon=%lld turret_pct=%d shell=%lld attack_damage=%lld cannon_damage=%lld attack_supply_after=%d cannon_supply_after=%d",run.wave,stats.weapon,CastleMenuModel::CannonTurnPercent(run.stage,CastleVisualPartLevel(run.stage,3)),cannonShell(),attack.damage,cannon.damage,attack.energy,cannon.energy);trace(out);}

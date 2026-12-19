@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'tools/balance'))
 from qa_state_io import write_json
 
 
-def show_native_window(pid, day, kind):
+def show_native_window(pid, day, kind, paid=False):
     """Bring only this campaign's actual game into view; preserve its viewport."""
     import ctypes
     from ctypes import wintypes
@@ -41,7 +41,7 @@ def show_native_window(pid, day, kind):
         if owner.value == pid and user.IsWindowVisible(hwnd):
             user.ShowWindow(hwnd, 9)
             user.SetWindowPos(hwnd, None, 10, 10, 0, 0, 0x0001 | 0x0004 | 0x0040)
-            user.SetWindowTextW(hwnd, f'Castle Survivor - F2P day {day} / {kind}')
+            user.SetWindowTextW(hwnd, f'Castle Survivor - {"Paid survival" if paid else "F2P"} day {day} / {kind}')
             user.SetForegroundWindow(hwnd)
             found.append(int(hwnd))
         return True
@@ -89,6 +89,9 @@ def receipts(before, after):
 
 
 def live_report(state, out):
+    if state.get('paid_survival'):
+        from paid_survival_report import live_report as paid_report
+        return paid_report(state, out)
     rows = state['phases']
     latest = state.get('latest', state['initial'])
     wallet = latest['player']
@@ -152,9 +155,12 @@ def main():
     p.add_argument('--capture-running-dust', action='store_true', help='Capture the first two real combat phases for foot-dust diagnosis; never changes the account or battle.')
     p.add_argument('--phase-timeout', type=int, default=1200)
     p.add_argument('--height', type=int, default=850)
+    p.add_argument('--paid-survival', action='store_true', help='Explicit isolated assumed purchases and incoming destruction; never label as natural F2P.')
     a = p.parse_args()
     out = (a.output or ROOT / 'output/rail-story/f2p-native-campaign-20261215').resolve()
     assert out.is_relative_to(ROOT / 'output/rail-story') and out.name.startswith('f2p-native-')
+    if a.paid_survival:
+        assert a.fresh and out.name.startswith('f2p-native-paid-')
     out.mkdir(exist_ok=True)
     state_file = out / 'state.json'
     state = json.loads(state_file.read_text()) if a.resume else None
@@ -178,7 +184,8 @@ def main():
             assert hashlib.sha256((account / 'serverdb.dat').read_bytes()).hexdigest() == hashlib.sha256((source / 'serverdb.dat').read_bytes()).hexdigest(), 'Untracked existing account differs from the fresh source'
         else:
             shutil.copytree(source, account)
-    build = json.loads((ROOT / 'output/f2p-native-build-20261215/build.json').read_text())
+    build = json.loads((ROOT / ('output/paid-survival-build-20261219/build.json' if a.paid_survival else 'output/f2p-native-build-20261215/build.json')).read_text())
+    assert bool(build.get('paid_survival')) == a.paid_survival
     binary = ROOT / build['exe']
     assert build['passed'] and hashlib.sha256(binary.read_bytes()).hexdigest() == build['exe_sha256']
     assert all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name, digest in build['sources'].items())
@@ -192,7 +199,18 @@ def main():
         cash=False, ads=False, funding=False, assumed_victories=False,
         clock_scope='30 render frames/virtual second, two actual 1/60 native physics updates per frame; only offline gaps skipped. Test-process bootstrap excluded.',
         requested=dict(days=a.days, minutes_per_day=a.minutes, visits_per_day=a.visits))
+    assert bool(state.get('paid_survival', False)) == a.paid_survival or (a.paid_survival and not a.resume)
+    if a.paid_survival:
+        state.update(paid_survival=True, cash='assumed catalog purchases, no real payment', funding=True,
+            purchase_assumptions=dict(passes=['adventure','collection','boss'], starter=True, captain_growth=True,
+                grid_cells=36, prerequisite_gems=26000, renew_passes=False),
+            incoming_scope='Assumed attacker wins; server100% room damage and10% capped loot; no real network opponent. Daily rate tracks native outgoing departures x15%; separate worst-case audit.')
     if a.resume:
+        requested = dict(days=a.days, minutes_per_day=a.minutes, visits_per_day=a.visits)
+        if state['requested'] != requested:
+            state.setdefault('play_schedule_history', []).append(dict(day=state['day'], visit=state['visit'], previous=state['requested'], replacement=requested,
+                reason='Explicit user request to continue playing all day; keep the same account and receipts.'))
+            state['requested'] = requested
         # Preserve the original evidence and distinguish input/clock revisions.
         for row in state['phases']:
             row.setdefault('executable_sha256', state['executable_sha256'])
@@ -243,6 +261,12 @@ def main():
             CS_QA_NATIVE_CLOCK=clock_input.as_posix(), CS_QA_NATIVE_CLOCK_PROGRESS=clock_output.as_posix())
         if kind == 'opening':
             env.pop('CS_QA_RESUME', None)
+        elif kind in ('paid-setup', 'paid'):
+            env['CS_QA_PAID_SURVIVAL'] = '1'
+            if kind == 'paid-setup':
+                env.update(CS_QA_PAID_SETUP='1', CS_QA_PAID_STARTER='1', CS_QA_PAID_GROWTH='1')
+            elif state.get('paid_exposure_pending'):
+                env['CS_QA_PAID_DAMAGE_COUNT'] = str(state['paid_exposure_pending']['damaging_losses'])
         elif kind == 'claims':
             env['CS_QA_FREE_CLAIMS'] = '1'
         elif kind == 'extras':
@@ -274,7 +298,7 @@ def main():
             try:
                 while time.monotonic() - began < a.phase_timeout:
                     if a.visible and not window_shown:
-                        window_shown = show_native_window(process.pid, state['day'], kind)
+                        window_shown = show_native_window(process.pid, state['day'], kind, a.paid_survival)
                     text = trace.read_text(encoding='utf-8', errors='replace') if trace.exists() else ''
                     if 'FAIL' in text:
                         status = 'harness_or_game_failure'
@@ -311,6 +335,15 @@ def main():
         after = snapshot(account)
         write_json(phase / 'after.json', after)
         shutil.copy2(account / 'serverdb.dat', phase / 'after.dat')
+        setup_error = None
+        if kind == 'paid-setup':
+            wallet = after['player']
+            if not (integers(after,12,1)[0] == 3 and wallet.get('own_grid32') == '1'
+                    and wallet.get('own_robin') == '1'
+                    and all(int(wallet.get('own_'+p,0)) > 0 for p in ('adventure','collection','boss'))
+                    and 'FIXTURE assumed paid catalog entitlements' in text):
+                status = 'paid_setup_receipt_mismatch'
+                setup_error = 'Assumed purchase setup did not persist all selected entitlements.'
         row = dict(kind=kind, day=state['day'], visit=state['visit'], status=status,
             executable_sha256=build['exe_sha256'],
             play_policy=env.get('CS_QA_PLAY_POLICY'), game_clock_before=initial_base + initial_remainder / 60, game_clock_after=state['clock'],
@@ -328,6 +361,8 @@ def main():
             gold_before=int(before['player'].get('gold', 0)), gold_after=int(after['player'].get('gold', 0)),
             run_before=before['run'][:120], run_after=after['run'][:120],
             errors=[line for line in text.splitlines() if line.startswith('FAIL')])
+        if setup_error:
+            row['errors'].append(setup_error)
         row['pointer_log_counts'] = {k: row[k] for k in ('attendance_claims', 'free_chest_claims', 'supply_claims', 'free_pass_claims')}
         row.update(receipts(before, after))
         discarded = kind != 'combat' and before['run'] and not after['run']
@@ -338,7 +373,7 @@ def main():
         save(active=None, latest=after)
         live_report(state, out)
         print(json.dumps(row), flush=True)
-        if kind == 'merge':
+        if kind == 'merge' and not a.paid_survival:
             with (out / 'equipment-audit.stdout.log').open('a', encoding='utf-8') as audit_log:
                 audit = subprocess.run([sys.executable, str(ROOT / 'tools/balance/audit_f2p_equipment_inventory.py')],
                     cwd=ROOT, stdout=audit_log, stderr=subprocess.STDOUT)
@@ -353,6 +388,9 @@ def main():
     save(status='running', active=None)
     if a.fresh and not a.resume:
         run('opening')
+    if a.paid_survival and not state.get('paid_setup_complete'):
+        run('paid-setup')
+        save(paid_setup_complete=True)
     resume_day, resume_visit = state['day'], state['visit']
     try:
         for day in range(state['day'], a.days + 1):
@@ -374,8 +412,18 @@ def main():
                     resumed = run('combat')
                     if resumed['defeats']:
                         break
+                if a.paid_survival:
+                    from paid_survival_report import exposure
+                    pending = exposure(state) if visit == 0 and state.get('paid_exposed_day',0) < day else None
+                    save(paid_exposure_pending=pending)
+                    run('paid')
+                    if pending:
+                        state.setdefault('paid_exposures', []).append(pending)
+                        save(paid_exposed_day=day, paid_exposure_pending=None)
                 for kind in ('claims', 'extras', 'claims', 'merge', 'loadout', 'growth'):
                     run(kind)
+                if a.paid_survival:
+                    run('paid')
                 while state['simulated_active_seconds'] - visit_start < a.minutes * 60 / a.visits:
                     if not state['latest']['run'] and int(state['latest']['player'].get('heart', 0)) < 5:
                         state.setdefault('observed_gates', []).append(dict(day=day, visit=visit, type='actual admission energy', heart=state['latest']['player'].get('heart')))
@@ -384,6 +432,8 @@ def main():
                     if not state['latest']['run'] or fight['defeats']:
                         for kind in ('claims', 'extras', 'claims', 'merge', 'loadout', 'growth'):
                             run(kind)
+                        if a.paid_survival:
+                            run('paid')
                     if fight['defeats']:
                         policies = ('growth', 'budget', 'attack-only')
                         state['next_policy'] = policies[(policies.index(state.get('next_policy', 'growth')) + 1) % len(policies)]

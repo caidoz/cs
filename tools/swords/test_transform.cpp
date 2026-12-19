@@ -29,7 +29,9 @@ int main()
         const SwordSpriteInfo& s=*GetSwordSpriteInfo(n);
         assert(SWORD_TILE_SIZE==32);
         assert(s.cols==swordTileSize[n*2] && s.rows==swordTileSize[n*2+1]);
-        assert(s.width==s.cols*SWORD_TILE_SIZE && s.height==s.rows*SWORD_TILE_SIZE);
+        // Source-image pixels are independent of gameplay occupied-cell counts.
+        assert(s.width>0 && s.height>0);
+        assert(s.pivotX>=0 && s.pivotX<s.width && s.pivotY>=0 && s.pivotY<s.height);
         // A horizontal flip must move the anchor with the same grip pixel.
         float flipped=s.width-s.pivotX;
         assert(near(flipped/s.width,1-s.pivotX/s.width));

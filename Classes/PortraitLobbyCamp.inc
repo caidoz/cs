@@ -1,4 +1,4 @@
-#include "Data/CastleNativeEntrances.h"
+﻿#include "Data/CastleNativeEntrances.h"
 // Resting party is sourced from actual inventory, never the combat-review roster.
 int campDrawnCrew[3]={-1,-1,-1},campDrawnCrewCount=0,campFireFrame=0;
 int campStoryNpc=-1;bool campStoryHero=false;
@@ -165,13 +165,29 @@ void drawCastleResidents(const Layout& l,int castle,const Box& hull){
  }
  SetAlpha(alpha);
 }
+float campCrewReferenceHeight(int id){
+ const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
+ if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+ const int stand=crewPos[npc*5];
+ return (float)std::max(1,(int)cmfMotionImgSize[cmf][stand*4+3]);
+}
+float campCrewZoomSeen[64]={};
 void campCrewSprite(int id,int motion,float x,float foot,float height,int dir,bool shadow=true){
  const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];if(cmf<0||cmf>=MAXCMF)return;
  if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
  if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
- const float z=height/NativeArtworkScale::interior().height;
+ const float z=height/campCrewReferenceHeight(id);
+ campCrewZoomSeen[id]=z;
  if(shadow)DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,z);else DrawCmfDetail(cmf,motion,(int)x,(int)foot,dir,z,0,false);
 }
+float campHeroReferenceHeight(int who=-1){
+ // Outdoor heroes keep their own established neutral reference, independent of rooms.
+ const int cmf=who>=ROBIN&&who<=MAXX?who:hero.cmf;
+ if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+ const int motion=GetHeroLoopMotion(cmf,HEROLOOP_NEUTRAL,0);
+ return (float)std::max(1,(int)cmfMotionImgSize[cmf][std::max(0,motion)*4+3]);
+}
+float campHeroZoomSeen[3]={};
 void campHeroSprite(float x,float foot,float height,bool running,int dir,bool shadow=true,bool walking=true,int who=-1){
  OBJECT resident=hero;
  if(who>=ROBIN&&who<=MAXX&&who!=hero.type){resident.type=resident.cmf=who;std::memcpy(resident.equip,robin.charData[who].equip,sizeof(resident.equip));}
@@ -179,7 +195,8 @@ void campHeroSprite(float x,float foot,float height,bool running,int dir,bool sh
  int motion=running?GetHeroLoopMotion(resident.cmf,HEROLOOP_RUN,ticks/2):GetHeroLoopMotion(resident.cmf,HEROLOOP_WALK,ticks/5);
  if(motion<0||titleCampOnly||(!running&&!walking))motion=heroNeutralMotion(resident);
  // Keep one actor scale while its authored body/weapon bounds animate.
- const float zoom=height/NativeArtworkScale::interior().height;
+ const float zoom=height/campHeroReferenceHeight(resident.cmf);
+ if(resident.type>=0&&resident.type<3)campHeroZoomSeen[resident.type]=zoom;
  if((running||walking)&&shadow&&!titleCampOnly&&heroGroundGait(resident.cmf,motion))drawRunningDust((int)x,(int)foot,dir,zoom,ticks);
  DrawPlayer(&resident,motion,(int)x,(int)foot,dir,zoom,0,false,shadow);
  campDrawnHeroMask|=1u<<resident.type;
@@ -230,8 +247,15 @@ CampBoard campBoard(float t,float from,float ground,float doorX,float doorFoot,f
  if(t<BaseCamp::BoardRun){const float q=t/BaseCamp::BoardRun;b.x=from+(takeoff-from)*q;b.y=ground;b.ground=true;}
  else if(t<BaseCamp::BoardJump){const float q=(t-BaseCamp::BoardRun)/(BaseCamp::BoardJump-BaseCamp::BoardRun);
   b.x=takeoff+(doorX-takeoff)*q;b.y=ground+(doorFoot-ground)*q+4*q*(1-q)*58*s;}
- else{const float q=(t-BaseCamp::BoardJump)/(1.f-BaseCamp::BoardJump);b.gate=true;b.size=1.f-.08f*q;b.alpha=1.f-BaseCamp::ease(q,.30f,1.f);}
+ else{const float q=(t-BaseCamp::BoardJump)/(1.f-BaseCamp::BoardJump);b.gate=true;b.alpha=1.f-BaseCamp::ease(q,.30f,1.f);}
  return b;
+}
+float campBoardActorHeight(const Layout& l,float outsideHeight,float referenceHeight=NativeArtworkScale::interior().height){
+ const int castle=std::max(0,std::min(18,run.stage));
+ const Box hull=portraitCastleBox(l);
+ const float pixelScale=hull.w/(2.f*std::max(1,PortraitCastleArt::Sizes[castle].w));
+ const float roomHeight=referenceHeight*NativeArtworkScale::room(castle,pixelScale,l.scale);
+ return std::max(outsideHeight*l.scale,roomHeight);
 }
 void drawPortraitLobbyCamp(const Layout& l){
  campStoryNpc=-1;campStoryHero=false;
@@ -286,9 +310,9 @@ void drawPortraitLobbyCamp(const Layout& l){
   campStoryHero=RailStoryOpeningCast();
  }else if(heroAt<1.f){
   const CampBoard b=campBoard(heroAt,lobbyRecallX[0],lobbyRecallY[0]+l.ground-lobbyRecallGround,doorX,doorFoot,s);
-  campHeroX=b.x;campBoardHeight=88*s*b.size;campBoardRise=std::max(campBoardRise,b.y-foot);
+  campHeroX=b.x;campBoardHeight=campBoardActorHeight(l,88,campHeroReferenceHeight())*b.size;campBoardRise=std::max(campBoardRise,b.y-foot);
   if(b.gate)throughGate();
-  SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,88*s*b.size,b.ground,b.dir,b.ground);SetAlpha(32);restore();
+  SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,campBoardActorHeight(l,88,campHeroReferenceHeight())*b.size,b.ground,b.dir,b.ground);SetAlpha(32);restore();
  }else{campHeroInside=true;++campBoardedCount;}
  for(int i=0;i<(int)selected.size();++i){
   const int id=selected[i].id;const bool resident=i<indoor;const float at=resident?1.f:BaseCamp::boarding(lobbyDepartureAge,i+1);
@@ -308,7 +332,7 @@ void drawPortraitLobbyCamp(const Layout& l){
    const int dir=departing?b.dir:walking?(campOutsideVelocity(l,actor)<0?LEFT:RIGHT):(x<fireX?RIGHT:LEFT);
    if(b.gate)throughGate();
    SetAlpha((int)(32*b.alpha));
-   campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks+i*24),x,y+(departing&&!walking&&b.ground?std::abs(std::sin(ticks*.6f))*3*s:0),63*s*b.size,dir,b.ground);
+   campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks+i*24),x,y+(departing&&!walking&&b.ground?std::abs(std::sin(ticks*.6f))*3*s:0),(departing?campBoardActorHeight(l,63,campCrewReferenceHeight(id)):63*s)*b.size,dir,b.ground);
    SetAlpha(32);restore();
    campPatrolX[i]=x;campPatrolY[i]=y;++campOutsideCount;campDrawnCrew[campDrawnCrewCount++]=id;
   }
@@ -328,7 +352,7 @@ void drawPortraitLobbyCamp(const Layout& l){
     if(at>=1.f)continue;
     const CampBoard b=campBoard(at,campPartyRecallX[h],lobbyRecallGround+20*s+l.ground-lobbyRecallGround,doorX,doorFoot,s);
     if(b.gate)throughGate();
-    SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,88*s*b.size,b.ground,b.dir,b.ground,true,h);SetAlpha(32);restore();
+    SetAlpha((int)(32*b.alpha));campHeroSprite(b.x,b.y,campBoardActorHeight(l,88,campHeroReferenceHeight(h))*b.size,b.ground,b.dir,b.ground,true,h);SetAlpha(32);restore();
    }
   }
  }

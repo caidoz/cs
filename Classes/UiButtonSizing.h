@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -6,7 +6,7 @@
 
 namespace UiAction {
 // All values below are logical pixels at a 640-pixel viewport width.
-enum SizeRole { AutoSize, CompactSize, PriceSize, StandardSize, PrimarySize, ToolSize, HeaderToolSize, LobbyUtilitySize };
+enum SizeRole { AutoSize, CompactSize, PriceSize, StandardSize, PrimarySize, ToolSize, HeaderToolSize, LobbyUtilitySize, BattleActionSize };
 enum WidthRole { ContentWidth, SmallWidth, MediumWidth, LargeWidth };
 
 enum Resource { NoResource, GoldResource, GemResource, EnergyResource };
@@ -26,6 +26,7 @@ inline int navigationIcon(int w,int h,bool selected,int scale=1){return std::min
 inline int grid(int value){return (value+Grid-1)/Grid*Grid;}
 inline int px(float value,float scale){return (int)std::round(value*scale);}
 inline int height(SizeRole role,int requested){
+ if(role==BattleActionSize)return requested;
  if(role==ToolSize)return ToolEdge;
  if(role==HeaderToolSize)return 56;
  if(role==LobbyUtilitySize)return LobbyUtilityHeight;
@@ -64,6 +65,8 @@ inline bool parseAmount(const char* text,long long& value){
 }
 struct Bounds {int x,top,w,h;};
 inline Bounds bounds(int x,int top,int w,int h,SizeRole role,float scale,int preferredWidth=0,WidthRole widthRole=ContentWidth,bool longCurrency=false){
+ // Battle controls retain their authored three-column layout and touch area.
+ if(role==BattleActionSize)return {x,top,w,h};
  const int logicalH=(int)std::round(h/scale);
  const int outH=px(height(role,logicalH),scale);
  const int logicalW=role==HeaderToolSize?56:role==ToolSize?ToolEdge:width(preferredWidth?preferredWidth:(int)std::round(w/scale),widthRole,longCurrency);

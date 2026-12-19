@@ -1,0 +1,23 @@
+{
+  "tool": "built-in image_gen",
+  "jobs": [
+    {
+      "key": "gun35",
+      "refs": [
+        "C:/Users/polyp/Desktop/CP/cs/asset_library/reference/Resources/res/w1_35.png",
+        "C:/Users/polyp/Desktop/CP/cs/content/weapons/ranged-refine-v2-20261219/actual-hero-style-reference.png",
+        "C:/Users/polyp/Desktop/CP/cs/content/weapons/ranged-refine-v2-20261219/guns/source-row-5.png"
+      ],
+      "prompt": "Precise original-identity game sprite repaint. Make ONLY ONE final red-gold FIVE-BARREL fantasy gun on transparent background, full isolated upright weapon with robust lower-right integrated red/gold grip. Reference1 original design, reference2 mandatory actual-character shading: broad flat muted pixel clusters, ochre brass not glossy gold, deep red receiver, modest blue accents, 2-3 shades/material, no bloom/shiny glints/bevels. Reference3 later gun style for consistency; its final gun accidentally has FOUR barrels. CORRECT it to EXACTLY FIVE clearly separate narrow long vertical barrels with FIVE distinct circular dark muzzle openings in a shallow fan: count1,2,3,4,5. The final weapon should be longer and majestic, preserve original red chamber, gold braces, small blue ornaments and integrated lower-right grip, NOT a plain generic wood-grip rifle. Body and barrels tall, whole silhouette width/height 0.43-0.47. NO sixth tube, no missing fifth, no separate floating parts. Preserve native 2D face-on pixel proportions; no shearing. One weapon only, transparent background, no text."
+    },
+    {
+      "key": "boomerang-matte",
+      "refs": [
+        "C:/Users/polyp/Desktop/CP/cs/content/weapons/ranged-refine-v2-20261219/boomerangs/source-atlas.png",
+        "C:/Users/polyp/Desktop/CP/cs/content/weapons/ranged-refine-v2-20261219/actual-hero-style-reference.png",
+        "C:/Users/polyp/Desktop/CP/cs/content/weapons/ranged-refine-v2-20261219/guns/source-row-3.png"
+      ],
+      "prompt": "STYLE TRANSFER ONLY, production transparent pixel sprite atlas. Input1 is exact edit target35 boomerangs in7columns5rows. Preserve ALL35 identities, outlines, number of blades, holes, original orientation, slot order, and natural proportions. Do not redesign or add/remove any weapon. Change ONLY rendering palette and shading to match actual native characters in input2 and the native-tone guns in input3. Current target is too shiny/glossy with too many white bevels. Replace with COARSE SIMPLE MATTE PIXEL ART, 12-18 distinct colors per sprite,2-3 broad FLAT shade clusters per material. Muted ochre gold, dull silver, subdued violet/navy/green/red. Reduce bright highlights strongly: no glitter, no gloss, no bevel, no glow, no polished chrome, no painterly gradients. Dark brown/plum outline. Remove microscopic detail while preserving identity. ALL35 perfectly front-on, no perspective, no x/y tilt, no anisotropic squeezing. Round rings stay round. Early wood, U bones, arch, crescent;8 FOUR blade scythe X,10 THREE blade open ring;23purple4arm pinwheel different from26purple3arm ring and30manyhook vortex.24 chain arch,25white feather winghorns,31sixpetal star,32colored cross. These must stay exact. One transparent atlas7columns5rows, no text or labels, no cropping, keep wide gutters, no actors. Match restrained native character tone, not jeweled icons."
+    }
+  ]
+}

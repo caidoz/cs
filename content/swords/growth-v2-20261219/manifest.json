@@ -1,0 +1,913 @@
+[
+  {
+    "id": 1,
+    "shape": "1x2",
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "width": 32,
+    "height": 64,
+    "pivotX": 15.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      7,
+      17,
+      25,
+      61
+    ],
+    "authored_height": 44,
+    "desired_height": 44,
+    "source_rect": [
+      0,
+      0,
+      154,
+      307
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 2,
+    "shape": "1x2",
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "width": 32,
+    "height": 64,
+    "pivotX": 15.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      5,
+      15,
+      27,
+      61
+    ],
+    "authored_height": 46,
+    "desired_height": 46,
+    "source_rect": [
+      154,
+      0,
+      295,
+      307
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 3,
+    "shape": "1x2",
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "width": 32,
+    "height": 64,
+    "pivotX": 15.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      5,
+      13,
+      26,
+      61
+    ],
+    "authored_height": 48,
+    "desired_height": 48,
+    "source_rect": [
+      295,
+      0,
+      443,
+      307
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 4,
+    "shape": "2x2",
+    "cols": 2,
+    "rows": 2,
+    "cells": 0,
+    "width": 64,
+    "height": 64,
+    "pivotX": 31.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      18,
+      11,
+      46,
+      61
+    ],
+    "authored_height": 50,
+    "desired_height": 50,
+    "source_rect": [
+      443,
+      0,
+      572,
+      307
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 5,
+    "shape": "1x2",
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "width": 32,
+    "height": 64,
+    "pivotX": 15.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      3,
+      9,
+      28,
+      61
+    ],
+    "authored_height": 52,
+    "desired_height": 52,
+    "source_rect": [
+      572,
+      0,
+      735,
+      307
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 6,
+    "shape": "2x2",
+    "cols": 2,
+    "rows": 2,
+    "cells": 0,
+    "width": 64,
+    "height": 64,
+    "pivotX": 31.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      20,
+      7,
+      44,
+      61
+    ],
+    "authored_height": 54,
+    "desired_height": 54,
+    "source_rect": [
+      735,
+      0,
+      868,
+      307
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 7,
+    "shape": "2x2",
+    "cols": 2,
+    "rows": 2,
+    "cells": 0,
+    "width": 64,
+    "height": 64,
+    "pivotX": 31.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      19,
+      5,
+      45,
+      61
+    ],
+    "authored_height": 56,
+    "desired_height": 56,
+    "source_rect": [
+      868,
+      0,
+      1037,
+      307
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 8,
+    "shape": "2x2",
+    "cols": 2,
+    "rows": 2,
+    "cells": 0,
+    "width": 64,
+    "height": 64,
+    "pivotX": 31.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      18,
+      3,
+      46,
+      61
+    ],
+    "authored_height": 58,
+    "desired_height": 58,
+    "source_rect": [
+      0,
+      307,
+      154,
+      582
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 9,
+    "shape": "2x2",
+    "cols": 2,
+    "rows": 2,
+    "cells": 0,
+    "width": 64,
+    "height": 64,
+    "pivotX": 31.5,
+    "pivotY": 55.5,
+    "alpha_bounds": [
+      17,
+      1,
+      46,
+      61
+    ],
+    "authored_height": 60,
+    "desired_height": 60,
+    "source_rect": [
+      154,
+      307,
+      295,
+      582
+    ],
+    "legacy_cooldown_rows": 2
+  },
+  {
+    "id": 10,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      16,
+      31,
+      48,
+      93
+    ],
+    "authored_height": 62,
+    "desired_height": 62,
+    "source_rect": [
+      295,
+      307,
+      443,
+      582
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 11,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      18,
+      29,
+      46,
+      93
+    ],
+    "authored_height": 64,
+    "desired_height": 64,
+    "source_rect": [
+      443,
+      307,
+      572,
+      582
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 12,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      16,
+      27,
+      47,
+      93
+    ],
+    "authored_height": 66,
+    "desired_height": 66,
+    "source_rect": [
+      572,
+      307,
+      735,
+      582
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 13,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      16,
+      25,
+      47,
+      93
+    ],
+    "authored_height": 68,
+    "desired_height": 68,
+    "source_rect": [
+      735,
+      307,
+      868,
+      582
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 14,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      13,
+      23,
+      51,
+      93
+    ],
+    "authored_height": 70,
+    "desired_height": 70,
+    "source_rect": [
+      868,
+      307,
+      1037,
+      582
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 15,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 819,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      15,
+      21,
+      49,
+      93
+    ],
+    "authored_height": 72,
+    "desired_height": 72,
+    "source_rect": [
+      0,
+      582,
+      154,
+      870
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 16,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      11,
+      19,
+      52,
+      93
+    ],
+    "authored_height": 74,
+    "desired_height": 74,
+    "source_rect": [
+      154,
+      582,
+      295,
+      870
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 17,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      13,
+      17,
+      50,
+      93
+    ],
+    "authored_height": 76,
+    "desired_height": 76,
+    "source_rect": [
+      295,
+      582,
+      443,
+      870
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 18,
+    "shape": "1x4",
+    "cols": 1,
+    "rows": 4,
+    "cells": 0,
+    "width": 32,
+    "height": 128,
+    "pivotX": 15.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      4,
+      13,
+      28,
+      125
+    ],
+    "authored_height": 112,
+    "desired_height": 112,
+    "source_rect": [
+      443,
+      582,
+      572,
+      870
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 19,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      13,
+      13,
+      50,
+      93
+    ],
+    "authored_height": 80,
+    "desired_height": 80,
+    "source_rect": [
+      572,
+      582,
+      735,
+      870
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 20,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      9,
+      11,
+      54,
+      93
+    ],
+    "authored_height": 82,
+    "desired_height": 82,
+    "source_rect": [
+      735,
+      582,
+      868,
+      870
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 21,
+    "shape": "Ttree",
+    "cols": 3,
+    "rows": 3,
+    "cells": 1826,
+    "width": 96,
+    "height": 96,
+    "pivotX": 47.5,
+    "pivotY": 88.5,
+    "alpha_bounds": [
+      8,
+      1,
+      86,
+      95
+    ],
+    "authored_height": 94,
+    "desired_height": 84,
+    "source_rect": [
+      868,
+      582,
+      1037,
+      870
+    ],
+    "legacy_cooldown_rows": 3,
+    "preserved_original_tree": true
+  },
+  {
+    "id": 22,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      10,
+      7,
+      54,
+      93
+    ],
+    "authored_height": 86,
+    "desired_height": 86,
+    "source_rect": [
+      0,
+      870,
+      154,
+      1164
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 23,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      9,
+      5,
+      54,
+      93
+    ],
+    "authored_height": 88,
+    "desired_height": 88,
+    "source_rect": [
+      154,
+      870,
+      295,
+      1164
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 24,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      13,
+      3,
+      50,
+      93
+    ],
+    "authored_height": 90,
+    "desired_height": 90,
+    "source_rect": [
+      295,
+      870,
+      443,
+      1164
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 25,
+    "shape": "2x3",
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "width": 64,
+    "height": 96,
+    "pivotX": 31.5,
+    "pivotY": 87.5,
+    "alpha_bounds": [
+      10,
+      1,
+      54,
+      93
+    ],
+    "authored_height": 92,
+    "desired_height": 92,
+    "source_rect": [
+      443,
+      870,
+      572,
+      1164
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 26,
+    "shape": "1x4",
+    "cols": 1,
+    "rows": 4,
+    "cells": 0,
+    "width": 32,
+    "height": 128,
+    "pivotX": 15.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      4,
+      13,
+      28,
+      125
+    ],
+    "authored_height": 112,
+    "desired_height": 112,
+    "source_rect": [
+      572,
+      870,
+      735,
+      1164
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 27,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      10,
+      29,
+      54,
+      125
+    ],
+    "authored_height": 96,
+    "desired_height": 96,
+    "source_rect": [
+      735,
+      870,
+      868,
+      1164
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 28,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      6,
+      27,
+      57,
+      125
+    ],
+    "authored_height": 98,
+    "desired_height": 98,
+    "source_rect": [
+      868,
+      870,
+      1037,
+      1164
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 29,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      8,
+      25,
+      56,
+      125
+    ],
+    "authored_height": 100,
+    "desired_height": 100,
+    "source_rect": [
+      0,
+      1164,
+      154,
+      1516
+    ],
+    "legacy_cooldown_rows": 3
+  },
+  {
+    "id": 30,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      11,
+      23,
+      53,
+      125
+    ],
+    "authored_height": 102,
+    "desired_height": 102,
+    "source_rect": [
+      154,
+      1164,
+      295,
+      1516
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 31,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      7,
+      21,
+      56,
+      125
+    ],
+    "authored_height": 104,
+    "desired_height": 104,
+    "source_rect": [
+      295,
+      1164,
+      443,
+      1516
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 32,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      9,
+      19,
+      54,
+      125
+    ],
+    "authored_height": 106,
+    "desired_height": 106,
+    "source_rect": [
+      443,
+      1164,
+      572,
+      1516
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 33,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      2,
+      17,
+      62,
+      125
+    ],
+    "authored_height": 108,
+    "desired_height": 108,
+    "source_rect": [
+      572,
+      1164,
+      735,
+      1516
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 34,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      8,
+      15,
+      56,
+      125
+    ],
+    "authored_height": 110,
+    "desired_height": 110,
+    "source_rect": [
+      735,
+      1164,
+      868,
+      1516
+    ],
+    "legacy_cooldown_rows": 4
+  },
+  {
+    "id": 35,
+    "shape": "2x4",
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "width": 64,
+    "height": 128,
+    "pivotX": 31.5,
+    "pivotY": 119.5,
+    "alpha_bounds": [
+      6,
+      13,
+      57,
+      125
+    ],
+    "authored_height": 112,
+    "desired_height": 112,
+    "source_rect": [
+      868,
+      1164,
+      1037,
+      1516
+    ],
+    "legacy_cooldown_rows": 4
+  }
+]

@@ -1912,12 +1912,13 @@ static GearRoleTotals stageGearRoles;
 //검의 길이(세로 칸)에서 온다. 표 밖의 번호면 히어로 기본값을 준다.
 int StageSwordCooldown(int detail)
 {
+	// Artwork/board progression must not change existing attack clocks.
 	const int rows = (int)(sizeof(swordTileSize) / sizeof(swordTileSize[0]) / 2);
 
 	if (detail < 0 || detail >= rows)
 		return STAGE_HERO_COOLDOWN;
 
-	return STAGE_SWORD_COOL_BASE + swordTileSize[detail * 2 + 1] * STAGE_SWORD_COOL_PER_ROW;
+	return STAGE_SWORD_COOL_BASE + swordLegacyCooldownRows[detail] * STAGE_SWORD_COOL_PER_ROW;
 }
 
 //히어로의 휘두름은 장착한 검의 빠르기다. 검이 아니면(맨손 등) 기본값이다.

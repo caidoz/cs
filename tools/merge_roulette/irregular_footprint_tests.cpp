@@ -3,7 +3,31 @@
 #include <iostream>
 using namespace MergeRoulette;
 Block gear(int w,int h,unsigned cells,int x,int y){Block b;b.family=Sword;b.level=1;b.x=x;b.y=y;b.visualW=w;b.visualH=h;b.cells=cells;b.geometryExplicit=true;return b;}
+static void targetedDropRegression(){
+ int cases=0;
+ for(bool tray:{false,true})for(bool reverse:{false,true})for(bool fillHole:{false,true})for(int mt=0;mt<4;++mt)for(int tt=0;tt<4;++tt){
+  Run r;r.choosing=false;r.setBattleShape(0,4);r.setVitals(100,20);r.rng=777;r.spins=2;r.battleEnergy=4;r.crewCooldown[5]=2;
+  Block moving=gear(1,2,0,6,0);moving.level=2;moving.ownedId=1;moving.ownedPower=100;moving.ownedDetail=0;moving.ownedW=1;moving.ownedH=2;SetTurns(moving,mt);
+  Block target=gear(3,3,0x722,2,0);target.level=2;SetTurns(target,tt);
+  if(tray){r.board.push_back(target);r.tray.push_back(moving);}
+  else r.board=reverse?std::vector<Block>{target,moving}:std::vector<Block>{moving,target};
+  if(fillHole){bool found=false;for(int y=0;y<Tall(target)&&!found;++y)for(int x=0;x<Wide(target)&&!found;++x)if(!Occupies(target,x,y)){Block other=gear(1,1,0,target.x+x,target.y+y);other.family=Armor;r.board.push_back(other);found=true;}assert(found);}
+  const int source=tray?0:reverse?1:0,targetIndex=tray||reverse?0:1;
+  assert(r.boardResolved());Block preview;assert(r.mergedPreview(targetIndex,moving,tray?-1:source,preview));
+  int tx=-1,ty=-1;for(int y=0;y<r.shape.height&&tx<0;++y)for(int x=0;x<r.shape.width&&tx<0;++x)if(r.at(x,y)==targetIndex){tx=x;ty=y;}
+  assert(tx>=0);const auto oldCount=r.board.size(),oldSeq=r.mergeSeq;
+  assert(r.drop(tray,source,tx+.5f+(Wide(moving)-1)*.5f,ty+.5f+(Tall(moving)-1)*.5f));
+  assert(r.mergeSeq==oldSeq+1&&r.board.size()==oldCount+(tray?0:-1)&&r.tray.empty());
+  int merged=0,others=0;for(const auto& b:r.board){if(b.family==Sword){assert(b.level==3&&b.ownedId==1&&b.ownedPower==100);++merged;}else{assert(b.family==Armor&&b.level==1);++others;}}
+  assert(merged==1&&others==int(fillHole)&&r.boardResolved());assert(r.rng==777&&r.spins==2&&r.battleEnergy==4&&r.lives==100&&r.crewCooldown[5]==2);
+  Run loaded;const auto encoded=r.encode();assert(loaded.decode(encoded)&&loaded.encode()==encoded);++cases;
+ }
+ // A deliberately selected terminal pair rejects without becoming an overlapping move.
+ Run terminal;terminal.choosing=false;terminal.setBattleShape(0,4);auto a=gear(1,2,0,0,0),b=gear(3,3,0x722,2,0);a.level=b.level=MaxLevel;terminal.board={a,b};const auto before=terminal.encode();assert(!terminal.drop(false,0,3.5f,1.f)&&terminal.encode()==before);
+ std::cout<<"PASS "<<cases<<" targeted irregular drops: all rotations, tray/board order, occupied holes, owned identity, resources/cooldowns and save roundtrip; terminal rejection\n";
+}
 int main(){
+ targetedDropRegression();
  for(int t=0;t<18;++t)for(int d=0;d<(t<3?35:8);++d){
   auto a=EquipmentFootprint::of(t,d),b=a;assert(a.w>=1&&a.w<=4&&a.h>=1&&a.h<=4);int n=EquipmentFootprint::count(a);assert(n>0);
   for(int k=0;k<4;++k){auto c=EquipmentFootprint::turn(b);assert(EquipmentFootprint::count(c)==n);for(int y=0;y<b.h;++y)for(int x=0;x<b.w;++x)assert(EquipmentFootprint::at(b,x,y)==EquipmentFootprint::at(c,b.h-1-y,x));b=c;}
