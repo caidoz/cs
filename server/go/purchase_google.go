@@ -282,6 +282,7 @@ func (v *googlePlayVerifier) Verify(ctx context.Context, req PurchaseReq) error 
 // platformVerifier 는 플랫폼마다 검증기를 고른다. 없는 플랫폼은 지급하지 않는다.
 type platformVerifier struct {
 	android Verifier
+	ios     Verifier
 }
 
 func (p platformVerifier) Verify(ctx context.Context, req PurchaseReq) error {
@@ -289,28 +290,45 @@ func (p platformVerifier) Verify(ctx context.Context, req PurchaseReq) error {
 		return p.android.Verify(ctx, req)
 	}
 
+	if req.Platform == "ios" && p.ios != nil {
+		return p.ios.Verify(ctx, req)
+	}
+
 	return errPurchaseVerificationUnavailable
 }
 
-// verifierFromEnv 는 환경 변수로 검증기를 만든다. 설정이 없으면 검증 꺼짐(false).
+// verifierFromEnv 는 환경 변수로 검증기를 만든다. 아무 스토어도 설정이 없으면 검증 꺼짐(false).
+// Google·Apple 은 각자 설정된 것만 켜진다.
 func verifierFromEnv() (Verifier, bool, error) {
-	path := strings.TrimSpace(os.Getenv("GOOGLE_PLAY_SA_FILE"))
+	var android, ios Verifier
 
-	if path == "" {
-		return verifierUnavailable{}, false, nil
+	if path := strings.TrimSpace(os.Getenv("GOOGLE_PLAY_SA_FILE")); path != "" {
+		raw, err := os.ReadFile(path)
+
+		if err != nil {
+			return nil, false, fmt.Errorf("GOOGLE_PLAY_SA_FILE 을 못 읽었다: %w", err)
+		}
+
+		g, err := newGooglePlayVerifier(strings.TrimSpace(os.Getenv("GOOGLE_PLAY_PACKAGE")), raw)
+
+		if err != nil {
+			return nil, false, err
+		}
+
+		android = g
 	}
 
-	raw, err := os.ReadFile(path)
-
-	if err != nil {
-		return nil, false, fmt.Errorf("GOOGLE_PLAY_SA_FILE 을 못 읽었다: %w", err)
-	}
-
-	g, err := newGooglePlayVerifier(strings.TrimSpace(os.Getenv("GOOGLE_PLAY_PACKAGE")), raw)
+	apple, err := appleKeyFromEnv()
 
 	if err != nil {
 		return nil, false, err
 	}
 
-	return platformVerifier{android: g}, true, nil
+	ios = apple
+
+	if android == nil && ios == nil {
+		return verifierUnavailable{}, false, nil
+	}
+
+	return platformVerifier{android: android, ios: ios}, true, nil
 }

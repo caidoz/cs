@@ -69,7 +69,7 @@ www.bigpixel.kr/ 200 current=True
 health 200 current=n/a |
 | SR-044 | 공통 | 스토어별 실제 상품·가격·종류·상태와 등록표 일치 | PENDING | 각 콘솔·테스트 계정 필요. Apple 패스 유형은 별도 설정 |
 | SR-045 | 공통 | 실기기 결제 성공·취소·지연·재시작·복구·환불 | PENDING | 단위 테스트의 성공 검증기는 실제 스토어 결제가 아님 |
-| SR-046 | 애플 | Apple StoreKit 결제·구매 복원·서버 영수증 검증 | PENDING | 현재 iOS 어댑터 없음. 출시 차단 |
+| SR-046 | 애플 | Apple StoreKit 결제·구매 복원·서버 영수증 검증 | PENDING | 2026-12-20 코드 작성: Classes/NativeInterface.mm(StoreKit), Func_Iap.cpp(iOS 분기), server/go/purchase_apple.go(Go 테스트 통과). Mac 빌드·샌드박스 실기기 결제·구매 복원 화면 버튼 남음. 출시 차단 |
 | SR-047 | 원스토어 | 원스토어 SDK V21·서버 검증·복구·PNS | PENDING | 현재 Play 어댑터만 있음. 출시 차단 |
 | SR-048 | 애플 | Apple 네이티브 로그인과 동등 로그인 선택 | PENDING | 현 브라우저 인증을 iOS 네이티브 인증으로 인증한 적 없음 |
 | SR-049 | 애플 | Apple 로그인 토큰 취소·서버 알림 | PENDING | 2026-12-14 코드·로컬 시험 구현(docs/social-login.md). 운영 마이그레이션 024·배포·Apple 알림 주소 등록·실제 Apple 계정 회수 확인 남음 |

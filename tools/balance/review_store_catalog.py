@@ -35,7 +35,7 @@ compiled=json.loads((out/'compiled.json').read_text())
 assert compiled['hero_growth']==dict(levels=[1,10,20,30],gold=120000,diamonds=6000,energy=240)
 for p,row in enumerate(compiled['passes']):
  assert row['paid_only_diamonds']==[12000,18000,24000][p] and row['paid_only_gold']==[420000,630000,840000][p]
- assert row['completion_goal']==[300,600,20][p] and row['chests']==8
+ assert row['completion_goal']==[300,600,10][p] and row['chests']==8
  assert row['paid_only_energy']==[400,600,800][p] and row['material_quantity']==[180,240,300][p]
 assert all(currency[i]['krw_per_diamond']>currency[i+1]['krw_per_diamond'] for i in range(5))
 report=dict(status='locally_verified_not_live_store_approval',product_ids_preserved=True,active_proposal_count=14,google_consumable_count=9,google_nonconsumable_count=5,

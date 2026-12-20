@@ -565,9 +565,135 @@ static void IapStoreRefresh(void)
 	}
 }
 
+#elif (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
+
+//App Store 결제. 실제 일은 NativeInterface.mm 의 StoreKit 코드가 한다. 안드로이드와
+//같은 약속이다: 결과를 줄 단위로 쌓아 두고 이쪽이 반 초마다 한 줄씩 꺼낸다.
+//거래 ID(transactionIdentifier)가 주문 ID 이고 영수증 칸에도 같은 값을 넣는다.
+//서버가 그 값을 App Store Server API 에 직접 물어 확인한다.
+extern "C" bool CSIapBuy(const char* identifier);
+extern "C" int CSIapPoll(char* out, int cap);
+extern "C" void CSIapFinish(const char* order, bool ok);
+extern "C" int CSIapInfo(char* out, int cap);
+extern "C" void CSIapRestore(void);
+
+static bool IapStoreBuy(int product)
+{
+	const bool started = CSIapBuy(IapProductId(product));
+
+	if (!started)
+		CCLOG("Iap: App Store 결제를 못 열었다 (%s). 상품 정보를 아직 못 받았거나 이미 결제 중이다", IapProductId(product));
+
+	return started;
+}
+
+static int IapProductIndex(const std::string& id)
+{
+	int i;
+
+	for (i = 0; i < TOTALIAPPRODUCT; i++) {
+		if (id == sProductId[i])
+			return i;
+	}
+
+	return -1;
+}
+
+//한 줄: "OK	상품	거래ID	거래ID", "CANCEL	상품", "FAIL	상품", "IDLE", 없으면 "".
+static int IapStorePoll(std::string& orderId, std::string& receipt, std::string& productId)
+{
+	char buffer[1024];
+
+	if (CSIapPoll(buffer, (int)sizeof(buffer)) <= 0)
+		return IAPRESULT_NONE;
+
+	const std::string line = buffer;
+
+	if (line == "IDLE")
+		return IAPSTORE_IDLE;
+
+	std::string f[4];
+	size_t p = 0;
+	int i;
+
+	for (i = 0; i < 4; i++) {
+		size_t t = line.find('	', p);
+
+		if (i == 3 || t == std::string::npos) {
+			f[i] = line.substr(p);
+			break;
+		}
+
+		f[i] = line.substr(p, t - p);
+		p = t + 1;
+	}
+
+	productId = f[1];
+
+	if (f[0] == "OK") {
+		orderId = f[2];
+		receipt = f[3];
+		return IAPRESULT_OK;
+	}
+
+	if (f[0] == "CANCEL")
+		return IAPRESULT_CANCEL;
+
+	return IAPRESULT_FAIL;
+}
+
+static void IapStoreDone(const std::string& orderId, bool ok)
+{
+	CSIapFinish(orderId.c_str(), ok);
+}
+
+//스토어가 현지화한 이름과 가격을 받아 둔다. 이 값이 있어야 상품이 팔린다.
+static void IapStoreRefresh(void)
+{
+	static char buffer[8192];
+
+	CSIapInfo(buffer, (int)sizeof(buffer));
+
+	const std::string text = buffer;
+	size_t at = 0;
+
+	while (at < text.size()) {
+		size_t end = text.find('
+', at);
+
+		if (end == std::string::npos)
+			end = text.size();
+
+		const std::string line = text.substr(at, end - at);
+		at = end + 1;
+
+		size_t a = line.find('	');
+		size_t b = (a == std::string::npos) ? a : line.find('	', a + 1);
+
+		if (b == std::string::npos)
+			continue;
+
+		const int product = IapProductIndex(line.substr(0, a));
+
+		if (product < 0)
+			continue;
+
+		sStoreName[product] = line.substr(a + 1, b - a - 1);
+		sStorePrice[product] = line.substr(b + 1);
+	}
+}
+
+//구매 복원. 앱스토어 심사 규정상 비소모품(starter, growth_*, grid)이 있으면 사용자가
+//누를 수 있는 복원 수단이 있어야 한다. 복원된 거래는 일반 결제와 같은 길(IapStorePoll)로
+//서버에 가고, 서버는 계정당 1회 규칙으로 중복 지급을 막는다.
+void IapRestorePurchases(void)
+{
+	CSIapRestore();
+}
+
 #else
 
-//진짜 스토어. iOS 는 아직 안 붙었다 (SKPaymentQueue).
+//스토어가 없는 빌드(Steam, 리눅스 등).
 static bool IapStoreBuy(int product)
 {
 	CCLOG("Iap: 스토어가 아직 안 붙었다");
@@ -587,6 +713,12 @@ static void IapStoreRefresh(void)
 {
 }
 
+#endif
+
+#if (CC_TARGET_PLATFORM != CC_PLATFORM_IOS)
+void IapRestorePurchases(void)
+{
+}
 #endif
 
 //=============================================================================

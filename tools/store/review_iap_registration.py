@@ -15,7 +15,7 @@ def main():
     r['description_en']='2,000 Diamonds and 300 Energy delivered immediately. Once per account.'
    if key in ('pass_adventure','pass_collection','pass_boss'):
     i=['pass_adventure','pass_collection','pass_boss'].index(key)
-    goals=['일반 전투 300승','동료 카드 600장 획득','보스 20회 격퇴'];english=['300 normal wins','600 companion cards','20 boss wins']
+    goals=['일반 전투 300승','동료 카드 600장 획득','보스 10회 격퇴'];english=['300 normal wins','600 companion cards','10 boss wins']
     gems=[12000,18000,24000][i];gold=[420000,630000,840000][i];energy=[400,600,800][i];material=[180,240,300][i]
     r['description_ko']=f'공통 30일 시즌. {goals[i]} 시 유료 20단계 총보상: 다이아 {gems:,}·골드 {gold:,}·에너지 {energy}·상자 8·재료 {material}. 무료 보상 별도. 시즌 내 직접 수령하며 종료 시 미달성·미수령 보상은 소멸합니다. 구매일부터 30일이 아닙니다.'
     r['description_en']=f'Fixed 30-day season. {english[i]} unlock 20 paid tiers: {gems:,} Diamonds, {gold:,} Gold, {energy} Energy, 8 chests, {material} materials. Claim before season ends. Not 30 days from purchase.'

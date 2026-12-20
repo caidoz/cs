@@ -182,7 +182,7 @@ func main() {
 	}
 
 	if verifying {
-		log.Printf("Google Play 영수증 검증 켜짐")
+		log.Printf("스토어 영수증 검증 켜짐 (설정된 스토어만)")
 	} else {
 		log.Printf("스토어 영수증 검증 미설정: 신규 결제 지급은 중단된다")
 	}

@@ -74,6 +74,8 @@ void IapUpdate(void);	//매 프레임 한 번.
 //
 //시작되면 true. 이미 다른 결제가 도는 중이거나 결제가 꺼져 있으면 false.
 bool IapBuy(int product);
+//iOS 구매 복원(비소모품). 다른 플랫폼에서는 아무 일도 하지 않는다.
+void IapRestorePurchases(void);
 // False until a real store SDK, localized price and receipt verifier are connected.
 bool IapCanPurchase(int product);
 

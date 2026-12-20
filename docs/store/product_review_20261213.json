@@ -88,7 +88,7 @@
       {
         "index": 2,
         "tiers": 20,
-        "completion_goal": 20,
+        "completion_goal": 10,
         "paid_only_gold": 840000,
         "paid_only_diamonds": 24000,
         "paid_only_energy": 800,
@@ -147,8 +147,8 @@
     {
       "priority": "medium",
       "topic": "grid32",
-      "actual": "Permanent 32-cell entitlement requires the earlier three steps; grants four extra cells over 28.",
-      "recommendation": "19900 KRW is consistent with current design; certify free 28-cell endgame viability separately. Funded endpoint QA is not a natural acquisition proof."
+      "actual": "Permanent 36-cell entitlement requires the earlier three steps; grants four extra cells over 32. Base capacity is 20.",
+      "recommendation": "19900 KRW is unchanged; certify free 32-cell endgame viability separately. Funded endpoint QA is not a natural acquisition proof."
     },
     {
       "priority": "medium",
@@ -183,7 +183,7 @@
     "Pass season/manual-claim/expiry clarified",
     "Grid clarified as permanent 28-to-32 (+4) with prerequisites"
   ],
-  "registration_sheet_sha256": "e59fa377422bf4052bb719ccc485f872f36d95566623ca152929390386956061",
+  "registration_sheet_sha256": "45bb7bf566827fb01fccfb3f48f4be952689be50289183fea074606ad9be6642",
   "completion_scenarios": {
     "adventure": [
       {

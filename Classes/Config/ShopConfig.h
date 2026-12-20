@@ -2,8 +2,12 @@
 // Android: Play Billing adapter (PlayBilling.java) + server-side Google Play verification
 // (server/go/purchase_google.go, enabled by GOOGLE_PLAY_SA_FILE). Without the server
 // credential the server answers 503 and the pending ledger keeps the purchase.
-// Win32 uses the fake store and iOS has no adapter yet, so they stay off.
-#if defined(__ANDROID__)
+// iOS: StoreKit adapter (NativeInterface.mm) + server-side App Store Server API verification
+// (server/go/purchase_apple.go, enabled by APPLE_IAP_KEY_FILE). Win32 uses the fake store.
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
+#if defined(__ANDROID__) || (defined(__APPLE__) && TARGET_OS_IPHONE)
 #define SHOP_STORE_CONNECTED 1
 #define SHOP_RECEIPTS_VERIFIED 1
 #else
