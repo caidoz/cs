@@ -76,6 +76,8 @@ void IapUpdate(void);	//매 프레임 한 번.
 bool IapBuy(int product);
 //iOS 구매 복원(비소모품). 다른 플랫폼에서는 아무 일도 하지 않는다.
 void IapRestorePurchases(void);
+//방금(몇 초 안에) 복원을 요청했는가. 설정 단추의 글자를 바꾸는 데 쓴다.
+bool IapRestoreRecent(void);
 // False until a real store SDK, localized price and receipt verifier are connected.
 bool IapCanPurchase(int product);
 

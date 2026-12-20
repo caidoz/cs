@@ -12,6 +12,7 @@
 
 //스토어 안쪽 신호. IapStorePoll() 이 돌려준다. 헤더의 IAPRESULT 와 겹치지 않는다.
 enum { IAPSTORE_IDLE = 99 };
+namespace {bool sRestoreAsked=false;std::chrono::steady_clock::time_point sRestoreAt;}
 namespace {bool verificationReady=false;std::chrono::steady_clock::time_point verificationChecked;}
 void IapSetVerificationReady(bool ready){verificationReady=ready;verificationChecked=std::chrono::steady_clock::now();}
 bool IapVerificationReady(){return verificationReady&&std::chrono::steady_clock::now()-verificationChecked<std::chrono::seconds(90);}
@@ -688,6 +689,8 @@ static void IapStoreRefresh(void)
 //서버에 가고, 서버는 계정당 1회 규칙으로 중복 지급을 막는다.
 void IapRestorePurchases(void)
 {
+	sRestoreAt = std::chrono::steady_clock::now();
+	sRestoreAsked = true;
 	CSIapRestore();
 }
 
@@ -720,6 +723,11 @@ void IapRestorePurchases(void)
 {
 }
 #endif
+
+bool IapRestoreRecent(void)
+{
+	return sRestoreAsked && std::chrono::steady_clock::now() - sRestoreAt < std::chrono::seconds(4);
+}
 
 //=============================================================================
 // 흐름

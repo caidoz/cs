@@ -56,6 +56,13 @@
  {GameLocalization::RawScope nativeLanguageName;DrawUiButton(AdaptiveUi::menuRight()-232*s,y-4*s,192*s,touch,GameLocalization::name(option.language),TOUCH_FUNC_OPTION_LANGUAGE);}y-=row+gap;
  panel(OPT_ICONCOL1,OPT_ICONROW2,"버전 정보");
  SetFontColor(0xF2E7CB);DrawTextStrSystem(textId[TEXT_VERSION],AdaptiveUi::menuRight()-40*s,y-row/2+10*s,.8f,RIGHT,false);y-=row+gap;
+ //구매 복원: App Store 는 비소모품(초심자·성장 패키지·진형 확장)이 있으면 사용자가 누를 수 있는 복원 수단을 요구한다.
+ //복원된 거래는 일반 결제와 같은 길로 서버에 가고, 서버가 계정당 1회 규칙으로 중복 지급을 막는다.
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_IOS)
+ if(drawHandle!=MD_TITLE){
+  DrawUiButton(left,y,width,row,IapRestoreRecent()?u8"복원을 요청했습니다":u8"구매 복원",DeviceSettings::RestorePurchasesCommand);y-=row+gap;
+ }
+#endif
  const char* links[]={"고객센터","이용약관","개인정보 처리방침","확률정보"};
  const int actions[]={TOUCH_FUNC_OPTION_HELP,TOUCH_FUNC_OPTION_POLICY,TOUCH_FUNC_OPTION_PRIVACY,TOUCH_FUNC_OPTION_RATES};
  const bool adPrivacy=DeviceSettings::adPrivacyRequired();const int columns=adPrivacy?3:2;

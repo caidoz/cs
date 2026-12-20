@@ -21,7 +21,7 @@ UiAction::Surface surface(int command){
  if(progression==0||progression==16||progression==18||progression==130||progression==131
   ||command==TOUCH_FUNC_OPTION_LANGUAGE||command==TOUCH_FUNC_OPTION_PUSHALARM
   ||command==TOUCH_FUNC_OPTION_HELP||command==TOUCH_FUNC_OPTION_POLICY||command==TOUCH_FUNC_OPTION_PRIVACY
-  ||command==TOUCH_FUNC_OPTION_RATES||command==DeviceSettings::AdPrivacyCommand||command==TOUCH_FUNC_POPUP_CLOSE
+  ||command==TOUCH_FUNC_OPTION_RATES||command==DeviceSettings::AdPrivacyCommand||command==DeviceSettings::RestorePurchasesCommand||command==TOUCH_FUNC_POPUP_CLOSE
   ||command==TOUCH_FUNC_OPTION_BGM||command==TOUCH_FUNC_OPTION_SE||command==TOUCH_FUNC_OPTION_VIBRATION
   ||within(TOUCH_FUNC_OPTION_PUSHALARM_TYPE,TOUCH_FUNC_OPTION_PUSHALARM_TYPE+TOTAL_PUSHALARM)
   ||command==TOUCH_FUNC_EQUIPTAB_MERGE||command==TOUCH_FUNC_SHOP_IAP_CANCEL

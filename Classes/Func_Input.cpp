@@ -2962,6 +2962,7 @@ void touchFunc(int func)
  GameUiSoundScope feedback(!touchDisable&&func>=0&&!IsTurnPhaseAnnouncementActive(),&systemKey);
  if(func==DeviceSettings::NotificationSettingsCommand){GameNotifications::openSettings();systemKey=0;return;}
  if(func==DeviceSettings::AdPrivacyCommand){DeviceSettings::openAdPrivacy();systemKey=0;return;}
+ if(func==DeviceSettings::RestorePurchasesCommand){if(gNetUserId>0&&!NetLoginUsesLocalData())IapRestorePurchases();systemKey=0;return;}
  if(func>=EquipmentSalvageOpenCommand&&func<=EquipmentSalvageCloseCommand){systemKey=func;return;}
  if(func==EquipmentUnequipCommand){systemKey=EquipmentUnequipCommand;return;}
  if(RailStoryCommand(func))return;
