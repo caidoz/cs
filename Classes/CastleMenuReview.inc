@@ -40,6 +40,7 @@ bool LobbyTimedCompletionNativeReview(const char* path);
 bool CastleFacilityCompletionNativeReview(const char* path);
 bool CastleDamageNativeReview(const char* path);
 bool EquipmentMergeNativeReview(const char* path);
+bool BattleSupplyNativeReview(const char* path);
 #include <chrono>
 #include "CurrentVersionTour.inc"
 #include "AccountLevelReview.inc"
@@ -58,6 +59,7 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(BattleSupplyNativeReview(path))return;
     if(AccountUpgradeNativeReview(path))return;
     if(CrewChestUnlockNativeReview(path))return;
     if(MonsterJournalNativeReview(path))return;
@@ -583,7 +585,7 @@ static void CastleMenuReviewStep()
         {int r[2][4]={};if(MergeTutorialFocus(r)==0)focusSince=std::chrono::steady_clock::now();}   //밝힐 것이 끊기면 안내도 다시 1.3초 뒤에 뜬다
         if(captureArmed){
             const auto now=std::chrono::steady_clock::now();
-            const bool masked=gCastleTutorialStep<CastleTutorial::Done&&!SharedRewardOpen();
+            const bool masked=gCastleTutorialStep<CastleTutorial::Done&&!SharedRewardOpen()&&captureName.find("supply")==std::string::npos;
             if(now<captureAt||(masked&&std::chrono::duration<float>(now-focusSince).count()<1.5f))return;
             captureArmed=false;pending=true;
             cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS tutorial capture":"FAIL tutorial capture");},capturePath+captureName+".png");

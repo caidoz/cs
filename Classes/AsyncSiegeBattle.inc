@@ -100,7 +100,9 @@ bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name
  // Both sides begin with their actual prepared equipment/crew formation.
  // A saved defense is not a fresh three-symbol draw; its reels stay empty
  // until that side pays for a real roulette action.
- asyncFormation(run);run.tray.clear();introElapsed=-1;hasReelSymbols=false;
+ if(SupplyScene::ready){run.board=SupplyScene::formation.board;run.tray=SupplyScene::formation.tray;SupplyScene::ready=false;}
+ else {asyncFormation(run);run.tray.clear();}
+ introElapsed=-1;hasReelSymbols=false;
  Siege::parkedReelKnown[0]=Siege::parkedReelKnown[1]=false;
  Siege::refRows=std::max(run.shape.height,Siege::foe.shape.height);Siege::phase=0;Siege::showTurn(true);updateHeroCostume(false);
  const auto mine=SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2));

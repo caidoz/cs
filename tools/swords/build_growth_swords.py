@@ -183,7 +183,10 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--apply',action='store_true')
     options=p.parse_args()
-    if (ROOT/'content/swords/grandeur-v3-20261219/manifest.json').exists():
+    if (ROOT/'content/swords/approved-b-v10-20261220/runtime/manifest.json').exists():
+        from install_approved_sword_catalog import main as current_install
+        current_install(options.apply)
+    elif (ROOT/'content/swords/grandeur-v3-20261219/manifest.json').exists():
         from build_sword_grandeur import build as current_build
         current_build(options.apply)
     else:

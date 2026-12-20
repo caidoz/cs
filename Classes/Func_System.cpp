@@ -1,5 +1,6 @@
 ﻿#include "NativeSkillObjects.h"
 #include "Core.h"
+#include "AccountLevelModel.h"
 #include <new>
 #include "TitleLobbyMotion.h"
 #include "Data.h"
@@ -4214,6 +4215,7 @@ void LoadGame(void)
 	//for (i = 0; i < GetMaxInven(); i++)
 	//	memcpy(&robin.inven[i], saveMem + i * sizeof(ITEM), sizeof(ITEM));
 	memcpy((char*)&robin, saveMem, sizeof(ROBINDATA));
+ robin.exps=(int)AccountLevel::normalizedTotal(robin.lv,robin.exps);
  CrewChestUnlock::migrate(robin.crewChestUnlock);
  GameSetAccountReady(true);
 	// The castle cap limits natural recovery, not already granted mail/shop energy.

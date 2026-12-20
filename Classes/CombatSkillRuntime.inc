@@ -61,7 +61,7 @@ long long applySkillHealing(long long amount){
  if(run.tactical()&&run.heroDebuff[4]>0)amount/=2;
  const long long healed=std::max(0LL,std::min(amount,run.maxLives-run.lives));
  run.lives+=healed;heroHpHold=-1;heroHealthDisplay.set(run.lives);
- if(healed>0){combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
+ if(healed>0){combatLog.push(CombatLog::Healing,2,healed,damageNumberGroup);combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
  cuteBurst((float)allyBodyX,(float)allyBodyY,0x80F0B0,1.f,true);PlayMusic(M_POWERUP);return healed;
 }
 void clearCombatAilments(){
@@ -124,10 +124,14 @@ void advanceCombatContacts(int before){
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
   if(!fieldCombat()){
    const int prior=run.shots[action.index].statusTargets;
+   const long long healthBefore=run.lives;
    run.deliverContact(damage,guard);
+   if(run.lives>healthBefore)combatLog.push(CombatLog::Healing,2,run.lives-healthBefore,damageNumberGroup);
+   // The common guard-display bridge reports every actual recovery once,
+   // including spin/cannon/turn-end recovery without an equipment contact.
    const auto& hit=run.shots[action.index];
-   if(hit.statusTargets!=prior&&hit.status>=0&&hit.status<5)combatStatusNotice(hit.status,enemyBodyX,enemyBodyY+92*DX/640.f);
-   if(i==0&&damage>0&&hit.piercing)combatStatusNotice(5,enemyBodyX,enemyBodyY+124*DX/640.f);
+   if(hit.statusTargets!=prior&&hit.status>=0&&hit.status<5)combatStatusNotice(hit.status,enemyBodyX,enemyBodyY+92*DX/640.f,true);
+   if(i==0&&damage>0&&hit.piercing)combatStatusNotice(5,enemyBodyX,enemyBodyY+124*DX/640.f,true);
   }
   if(std::getenv("CS_CONTACT_SHARE_REVIEW")){
    char trace[240];snprintf(trace,sizeof(trace),"CONTACT_SHARE skill=%d hit=%d count=%d frame=%d total=%lld damage=%lld guard_total=%lld guard=%lld",action.caster.currentSkill,i+1,n,action.time.elapsed,action.plannedDamage,damage,action.plannedGuard,guard);reviewTrace(trace);
@@ -137,6 +141,13 @@ void advanceCombatContacts(int before){
    combatStatusNotice(6,(float)allyBodyX,(float)(allyBodyY+60*DX/640.f));
   }
   if(action.heroVisual&&action.visual.utility())applySkillUtility();
+  else if(run.shots[action.index].block.family>=Roles&&run.shots[action.index].block.family!=Sword){
+   // Body gear restores or strengthens allies; it never strikes the enemy.
+   const int family=run.shots[action.index].block.family;
+   const int color=DefensiveGear(family)?0x9ED6FF:family==Boots?0xFFE795:0xA5F0AF;
+   cuteBurst(allyBodyX,allyBodyY,color,.85f,true);PlayMusic(M_POWERUP);
+   if(review){char trace[180];snprintf(trace,sizeof(trace),"GEAR_SUPPORT family=%d target=ally x=%d y=%d guard=%lld damage=%lld",family,allyBodyX,allyBodyY,guard,damage);reviewTrace(trace);}
+  }
   else{
    const bool cannon=run.shots[action.index].block.family<0;
    const bool rapid=cannon&&turretFire.type==TurretAttack::Rapid;

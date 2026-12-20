@@ -927,6 +927,7 @@ typedef enum _imgDef {
 	DEMON_CASTLE_SPECIAL_IMG, // Special twentieth castle exterior; separate from the 19 progression rigs.
 	DEMON_CASTLE_INTERIOR_SPECIAL_IMG,
 	TURRET_ENERGY_ATLAS_IMG,
+	COMBAT_TEXT_NATIVE_IMG,
 	TOTALIMG,
 #ifdef GAMELOGWRITE
 	MAXRENDERCNT = TOTALIMG * 100,

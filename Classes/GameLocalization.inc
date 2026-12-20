@@ -1,3 +1,4 @@
+﻿#include "ReadableFontCoverage.h"
 #include "LocalizationTemplate.h"
 #include <algorithm>
 #include <cstring>
@@ -82,13 +83,14 @@ std::string render(const char* source,int language){
   if(!matched)result+=input[at++];
  }return remember(result);
 }
+// Whole-string fallback preserves mixed-script names, punctuation and symbols.
 const char* font(const char* value){
  const unsigned char* s=(const unsigned char*)(value?value:"");
- while(*s){unsigned cp=*s++;if(cp<128)continue;
-  int n=cp>=240?3:cp>=224?2:1;cp&=n==3?7:n==2?15:31;
-  for(int i=0;i<n&&*s;++i)cp=(cp<<6)|(*s++&63);
-  if(!(cp>=0xAC00&&cp<=0xD7A3)&&!(cp>=0x3130&&cp<=0x318F))return "fonts/unifont-16.0.01.otf";
+ while(*s){unsigned cp=*s++;if(cp<=32)continue;
+  int n=cp<128?0:cp>=240?3:cp>=224?2:1;
+  if(n){cp&=n==3?7:n==2?15:31;for(int i=0;i<n&&*s;++i)cp=(cp<<6)|(*s++&63);}
+  if(!ReadableFont::PrimaryContains(cp))return "fonts/CastleUiFallback-Medium.ttf";
  }
- return "fonts/neodgm.ttf";
+ return "fonts/Pretendard-Medium.otf";
 }
 }

@@ -1,0 +1,387 @@
+[
+  {
+    "id": 1,
+    "source": "content\\swords\\source\\w0_1.png",
+    "source_sha256": "09d68d036973ef3eaa9ca9cb5dd42caf631a77b359c31f14716e810c37375eb2",
+    "sourceRect": [
+      8,
+      393,
+      56,
+      407
+    ]
+  },
+  {
+    "id": 2,
+    "source": "content\\swords\\source\\w0_2.png",
+    "source_sha256": "d910425bcd13702373df9b04caadf93e021e0cdcb093b1be564d0d577eea1eb9",
+    "sourceRect": [
+      10,
+      389,
+      62,
+      413
+    ]
+  },
+  {
+    "id": 3,
+    "source": "content\\swords\\source\\w0_3.png",
+    "source_sha256": "9dea9a6543b07769528725f093770ec7336ad881f6b06c9c5f3219431ca33b28",
+    "sourceRect": [
+      8,
+      387,
+      64,
+      413
+    ]
+  },
+  {
+    "id": 4,
+    "source": "content\\swords\\source\\w0_4.png",
+    "source_sha256": "eeec15ccb59ec8dff604c6689993617759913bd6eef3ea636fe270d4fcf06a84",
+    "sourceRect": [
+      4,
+      381,
+      66,
+      419
+    ]
+  },
+  {
+    "id": 5,
+    "source": "content\\swords\\source\\w0_5.png",
+    "source_sha256": "5e2639c9200a9174b65a5290104fab7814cee87840dbee7437547372273b0776",
+    "sourceRect": [
+      8,
+      381,
+      72,
+      413
+    ]
+  },
+  {
+    "id": 6,
+    "source": "content\\swords\\source\\w0_6.png",
+    "source_sha256": "f8c8907063c23f34930b531836a79f27402a582741d3eb58b2e8301f23ca061a",
+    "sourceRect": [
+      8,
+      386,
+      104,
+      420
+    ]
+  },
+  {
+    "id": 7,
+    "source": "content\\swords\\source\\w0_7.png",
+    "source_sha256": "fc832edd21caececf5d888d20bf52d864a67c6973abcba412926aec473f15eae",
+    "sourceRect": [
+      1,
+      380,
+      101,
+      422
+    ]
+  },
+  {
+    "id": 8,
+    "source": "content\\swords\\source\\w0_8.png",
+    "source_sha256": "67fe93e333b91659de1d84e43a3c75d94ad43ad249be1a94e2cb23eb2955ff3e",
+    "sourceRect": [
+      0,
+      375,
+      104,
+      425
+    ]
+  },
+  {
+    "id": 9,
+    "source": "content\\swords\\source\\w0_9.png",
+    "source_sha256": "ade54dc4ffcb4787f96e91083d9787009c26a5251bf1f6c58ef46619f4d6fc92",
+    "sourceRect": [
+      8,
+      375,
+      116,
+      425
+    ]
+  },
+  {
+    "id": 10,
+    "source": "content\\swords\\source\\w0_10.png",
+    "source_sha256": "fe977dbacc36071e905b8085719b16fbadac52a47943df069c9cd175a1ed01e0",
+    "sourceRect": [
+      8,
+      378,
+      120,
+      422
+    ]
+  },
+  {
+    "id": 11,
+    "source": "content\\swords\\source\\w0_11.png",
+    "source_sha256": "dfe6ae9c3d9e07e61a18de4e7991b56e5098ba362750c720e7d5c694d5993d67",
+    "sourceRect": [
+      10,
+      370,
+      154,
+      428
+    ]
+  },
+  {
+    "id": 12,
+    "source": "content\\swords\\source\\w0_12.png",
+    "source_sha256": "f9a4d1fa476338b8e2e2f8ef81fd3ffba955f1e98d59be5ce6173c5fc0d0e227",
+    "sourceRect": [
+      0,
+      367,
+      158,
+      425
+    ]
+  },
+  {
+    "id": 13,
+    "source": "content\\swords\\source\\w0_13.png",
+    "source_sha256": "bacb27857cfa473fdd6dfeec1dfd612653eb55f7da74a43fe116f9b2ca2f647d",
+    "sourceRect": [
+      9,
+      373,
+      161,
+      435
+    ]
+  },
+  {
+    "id": 14,
+    "source": "content\\swords\\source\\w0_14.png",
+    "source_sha256": "e445b8d21a29da2cb44943a359477e7a7aef6d0a74edf337fded9c58cb20021d",
+    "sourceRect": [
+      10,
+      367,
+      166,
+      429
+    ]
+  },
+  {
+    "id": 15,
+    "source": "content\\swords\\source\\w0_15.png",
+    "source_sha256": "199384ca6e8d419024e421bc5dd33859820a03422152a302e22b8f256798e24b",
+    "sourceRect": [
+      8,
+      377,
+      168,
+      427
+    ]
+  },
+  {
+    "id": 16,
+    "source": "content\\swords\\source\\w0_16.png",
+    "source_sha256": "9096e4e1380994158c8f009a4005f02a69281f4147713c0fe90237abc1b3bd75",
+    "sourceRect": [
+      4,
+      366,
+      196,
+      436
+    ]
+  },
+  {
+    "id": 17,
+    "source": "content\\swords\\source\\w0_17.png",
+    "source_sha256": "f6503968ed8fffe2ee8ebd0a8566e161d20c0219870f52456564e3131b190ffc",
+    "sourceRect": [
+      8,
+      364,
+      204,
+      440
+    ]
+  },
+  {
+    "id": 18,
+    "source": "content\\swords\\source\\w0_18.png",
+    "source_sha256": "6ee0ed82e17d74d558f20a725c52cc3d9a6c619f93a9ee150cb935609eb9d1f3",
+    "sourceRect": [
+      8,
+      381,
+      208,
+      429
+    ]
+  },
+  {
+    "id": 19,
+    "source": "content\\swords\\source\\w0_19.png",
+    "source_sha256": "13c5a2e0e78c7fab6787b62b37a2d5f1282e56b4203c55b4eae5e2ab9a0e8189",
+    "sourceRect": [
+      8,
+      378,
+      256,
+      444
+    ]
+  },
+  {
+    "id": 20,
+    "source": "content\\swords\\source\\w0_20.png",
+    "source_sha256": "2f295c01b48fa4b38c06915f450f6e64f3bfc801af9ab7de5f6a2267cb24f372",
+    "sourceRect": [
+      9,
+      341,
+      263,
+      473
+    ]
+  },
+  {
+    "id": 21,
+    "source": "content\\swords\\source\\w0_21.png",
+    "source_sha256": "73b2ee679e6098f626436307343dc4561892812a0009ec82f1a8202958ac8b7c",
+    "sourceRect": [
+      8,
+      329,
+      268,
+      471
+    ]
+  },
+  {
+    "id": 22,
+    "source": "content\\swords\\source\\w0_22.png",
+    "source_sha256": "028aa827b6e9f88c683b4a43be83cef96b7eea99b8d594d347701730ac3f05b7",
+    "sourceRect": [
+      8,
+      341,
+      274,
+      467
+    ]
+  },
+  {
+    "id": 23,
+    "source": "content\\swords\\source\\w0_23.png",
+    "source_sha256": "a00840799795ce88f6be4da1d71e8a8d18d5deca2afe510544fe0e4b3d4249b4",
+    "sourceRect": [
+      9,
+      344,
+      213,
+      448
+    ]
+  },
+  {
+    "id": 24,
+    "source": "content\\swords\\source\\w0_24.png",
+    "source_sha256": "bb24438d1b23d6539d17bef3ea9b503f240d343ce460aa4199ff3165713c274c",
+    "sourceRect": [
+      8,
+      362,
+      216,
+      438
+    ]
+  },
+  {
+    "id": 25,
+    "source": "content\\swords\\source\\w0_25.png",
+    "source_sha256": "951b497ac16db2a14445712466f8de3d73c6313af6dd72ab61ae82e8257988e1",
+    "sourceRect": [
+      8,
+      362,
+      280,
+      444
+    ]
+  },
+  {
+    "id": 26,
+    "source": "content\\swords\\source\\w0_26.png",
+    "source_sha256": "30a36fa0faac482ff8198bab6c5a1461c7e168cf7d78f551a5c0d0391a4843b2",
+    "sourceRect": [
+      8,
+      363,
+      312,
+      441
+    ]
+  },
+  {
+    "id": 27,
+    "source": "content\\swords\\source\\w0_27.png",
+    "source_sha256": "bff643b54755ab216644b6a64be6e1f265f12e16619caf7fba15cfd92534e641",
+    "sourceRect": [
+      4,
+      325,
+      314,
+      455
+    ]
+  },
+  {
+    "id": 28,
+    "source": "content\\swords\\source\\w0_28.png",
+    "source_sha256": "a331e2e8511778e3d8a175fb739614b2cd15d7aad1a6dfaa33647d16827c4729",
+    "sourceRect": [
+      0,
+      315,
+      301,
+      441
+    ]
+  },
+  {
+    "id": 29,
+    "source": "content\\swords\\source\\w0_29.png",
+    "source_sha256": "c69439a688c9a2b9e08e64945e6f6d72ca42b1a61733a67c28210a1e08d73b30",
+    "sourceRect": [
+      8,
+      307,
+      330,
+      497
+    ]
+  },
+  {
+    "id": 30,
+    "source": "content\\swords\\source\\w0_30.png",
+    "source_sha256": "52db268f104fb00e7f41d9266a5b51f21f352f7d26022aa2abbd5b492bb4eed2",
+    "sourceRect": [
+      10,
+      335,
+      338,
+      439
+    ]
+  },
+  {
+    "id": 31,
+    "source": "content\\swords\\source\\w0_31.png",
+    "source_sha256": "ab18a8bb62da656a817f70071d8cfe2534ad112d071b09ca8f95eb9056592737",
+    "sourceRect": [
+      0,
+      340,
+      321,
+      464
+    ]
+  },
+  {
+    "id": 32,
+    "source": "content\\swords\\source\\w0_32.png",
+    "source_sha256": "a7547d797c26cf83e136df9b29b93c75e668a81c28f0d9f12cc3c6a4c62f5af4",
+    "sourceRect": [
+      8,
+      341,
+      366,
+      461
+    ]
+  },
+  {
+    "id": 33,
+    "source": "content\\swords\\source\\w0_33.png",
+    "source_sha256": "4cf77ee9f930046871968dadba726a998dc16b224421c77681ee89235f79b4e3",
+    "sourceRect": [
+      2,
+      315,
+      378,
+      493
+    ]
+  },
+  {
+    "id": 34,
+    "source": "content\\swords\\source\\w0_34.png",
+    "source_sha256": "d9ee527c9d9408dae0aab9b089e959c85ea8cb6d636d7e85cd54e46342969525",
+    "sourceRect": [
+      8,
+      368,
+      386,
+      458
+    ]
+  },
+  {
+    "id": 35,
+    "source": "content\\swords\\source\\w0_35.png",
+    "source_sha256": "4d6a4165872cc2f62528c94dff1d0790b2e7573521f008847fe76b219175cc19",
+    "sourceRect": [
+      11,
+      362,
+      392,
+      449
+    ]
+  }
+]

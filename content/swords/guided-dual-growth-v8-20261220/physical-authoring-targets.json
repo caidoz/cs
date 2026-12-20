@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "height": 96,
+    "width": 28,
+    "painted_pixels": 2114
+  },
+  {
+    "id": 2,
+    "height": 100,
+    "width": 53,
+    "painted_pixels": 2401
+  },
+  {
+    "id": 3,
+    "height": 104,
+    "width": 48,
+    "painted_pixels": 2785
+  },
+  {
+    "id": 4,
+    "height": 108,
+    "width": 56,
+    "painted_pixels": 3051
+  },
+  {
+    "id": 5,
+    "height": 112,
+    "width": 63,
+    "painted_pixels": 3337
+  },
+  {
+    "id": 6,
+    "height": 128,
+    "width": 46,
+    "painted_pixels": 4211
+  },
+  {
+    "id": 7,
+    "height": 132,
+    "width": 54,
+    "painted_pixels": 4528
+  },
+  {
+    "id": 8,
+    "height": 136,
+    "width": 50,
+    "painted_pixels": 4803
+  },
+  {
+    "id": 9,
+    "height": 140,
+    "width": 52,
+    "painted_pixels": 5118
+  },
+  {
+    "id": 10,
+    "height": 144,
+    "width": 57,
+    "painted_pixels": 5406
+  },
+  {
+    "id": 11,
+    "height": 160,
+    "width": 59,
+    "painted_pixels": 6590
+  },
+  {
+    "id": 12,
+    "height": 164,
+    "width": 61,
+    "painted_pixels": 6999
+  },
+  {
+    "id": 13,
+    "height": 168,
+    "width": 71,
+    "painted_pixels": 7375
+  },
+  {
+    "id": 14,
+    "height": 172,
+    "width": 60,
+    "painted_pixels": 7833
+  },
+  {
+    "id": 15,
+    "height": 176,
+    "width": 74,
+    "painted_pixels": 8196
+  },
+  {
+    "id": 16,
+    "height": 195,
+    "width": 86,
+    "painted_pixels": 10015
+  },
+  {
+    "id": 17,
+    "height": 200,
+    "width": 79,
+    "painted_pixels": 10695
+  },
+  {
+    "id": 18,
+    "height": 260,
+    "width": 89,
+    "painted_pixels": 11029
+  },
+  {
+    "id": 19,
+    "height": 270,
+    "width": 66,
+    "painted_pixels": 11543
+  },
+  {
+    "id": 20,
+    "height": 280,
+    "width": 88,
+    "painted_pixels": 14625
+  },
+  {
+    "id": 21,
+    "height": 285,
+    "width": 103,
+    "painted_pixels": 15063
+  },
+  {
+    "id": 22,
+    "height": 290,
+    "width": 88,
+    "painted_pixels": 15630
+  },
+  {
+    "id": 23,
+    "height": 315,
+    "width": 110,
+    "painted_pixels": 18099
+  },
+  {
+    "id": 24,
+    "height": 320,
+    "width": 98,
+    "painted_pixels": 19245
+  },
+  {
+    "id": 25,
+    "height": 325,
+    "width": 115,
+    "painted_pixels": 20239
+  },
+  {
+    "id": 26,
+    "height": 365,
+    "width": 144,
+    "painted_pixels": 21029
+  },
+  {
+    "id": 27,
+    "height": 370,
+    "width": 112,
+    "painted_pixels": 22335
+  },
+  {
+    "id": 28,
+    "height": 375,
+    "width": 112,
+    "painted_pixels": 23032
+  },
+  {
+    "id": 29,
+    "height": 380,
+    "width": 121,
+    "painted_pixels": 24067
+  },
+  {
+    "id": 30,
+    "height": 410,
+    "width": 104,
+    "painted_pixels": 28130
+  },
+  {
+    "id": 31,
+    "height": 415,
+    "width": 114,
+    "painted_pixels": 29028
+  },
+  {
+    "id": 32,
+    "height": 420,
+    "width": 108,
+    "painted_pixels": 30150
+  },
+  {
+    "id": 33,
+    "height": 425,
+    "width": 144,
+    "painted_pixels": 31124
+  },
+  {
+    "id": 34,
+    "height": 430,
+    "width": 119,
+    "painted_pixels": 32080
+  },
+  {
+    "id": 35,
+    "height": 450,
+    "width": 96,
+    "painted_pixels": 36184
+  }
+]

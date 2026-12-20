@@ -1,4 +1,4 @@
-// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
+﻿// Included by Func_Graphics.cpp. All button captions pass through these two APIs.
 #include <chrono>
 #include <cstring>
 #include "PixelTextStyle.h"
@@ -34,7 +34,7 @@ float width(const std::string& source){
  static std::unordered_map<std::string,float> cache;
  const auto found=cache.find(text);if(found!=cache.end())return found->second;
  static cocos2d::Label* measure=nullptr;
- if(!measure){measure=cocos2d::Label::createWithTTF("", "fonts/neodgm.ttf",FONT_HEIGHT+_2X);measure->retain();}
+ if(!measure){measure=cocos2d::Label::createWithTTF("", "fonts/Pretendard-Medium.otf",FONT_HEIGHT+_2X);measure->retain();}
  auto config=measure->getTTFConfig();const char* selected=GameLocalization::font(text.c_str());if(config.fontFilePath!=selected){config.fontFilePath=selected;measure->setTTFConfig(config);}
  measure->setString(text);const float result=measure->getContentSize().width;
  if(cache.size()>2048)cache.clear();cache[text]=result;return result;
@@ -43,7 +43,7 @@ struct Metrics {float height=0,topToInkCenter=0;};
 Metrics font(){
  static Metrics value;
  if(!value.height){
-  auto* sample=cocos2d::Label::createWithTTF(u8"Ag가", "fonts/neodgm.ttf",FONT_HEIGHT+_2X);
+  auto* sample=cocos2d::Label::createWithTTF(u8"Ag가", "fonts/Pretendard-Medium.otf",FONT_HEIGHT+_2X);
   value.height=sample->getContentSize().height;
   float lo=value.height,hi=0;
   for(int i=0;i<3;++i)if(auto* glyph=sample->getLetter(i)){

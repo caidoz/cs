@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-09",
+  "source_implementation": "complete",
+  "sql_main_passes": 22,
+  "sql_skips": 0,
+  "concurrency_repeats": 20,
+  "social_native_runs": 19,
+  "auth_bridge_native_runs": 4,
+  "runs": {
+    "functional": {
+      "directory": "output/social-hub/sql-1796819226524853000",
+      "native_runs": 8,
+      "summary": {
+        "passed": true,
+        "sql": true,
+        "native": true,
+        "concurrency_repeats": 20,
+        "languages": [
+          0,
+          1
+        ],
+        "heights": [
+          850,
+          1408
+        ],
+        "claim_fault": "none",
+        "shortened_request_deadline_fixture": false,
+        "saturated_daily_quota_fixture": false,
+        "pagination_relationship_fixture": false,
+        "scope": "isolated loopback MariaDB/native desktop; funded historical source; language and daily-receipt fixtures; no live writes or natural acquisition claim"
+      }
+    },
+    "drop_before": {
+      "directory": "output/social-hub/sql-1796819252397936000",
+      "native_runs": 4,
+      "summary": {
+        "passed": true,
+        "sql": true,
+        "native": true,
+        "concurrency_repeats": 1,
+        "languages": [
+          0
+        ],
+        "heights": [
+          850,
+          1408
+        ],
+        "claim_fault": "drop-before",
+        "shortened_request_deadline_fixture": false,
+        "saturated_daily_quota_fixture": false,
+        "pagination_relationship_fixture": false,
+        "scope": "isolated loopback MariaDB/native desktop; funded historical source; language and daily-receipt fixtures; no live writes or natural acquisition claim"
+      }
+    },
+    "drop_after": {
+      "directory": "output/social-hub/sql-1796819252376052300",
+      "native_runs": 4,
+      "summary": {
+        "passed": true,
+        "sql": true,
+        "native": true,
+        "concurrency_repeats": 1,
+        "languages": [
+          0
+        ],
+        "heights": [
+          850,
+          1408
+        ],
+        "claim_fault": "drop-after",
+        "shortened_request_deadline_fixture": false,
+        "saturated_daily_quota_fixture": false,
+        "pagination_relationship_fixture": false,
+        "scope": "isolated loopback MariaDB/native desktop; funded historical source; language and daily-receipt fixtures; no live writes or natural acquisition claim"
+      }
+    },
+    "pagination_fixed": {
+      "directory": "output/social-hub/sql-1796819847325376700",
+      "native_runs": 2,
+      "summary": {
+        "passed": true,
+        "sql": true,
+        "native": true,
+        "concurrency_repeats": 1,
+        "languages": [
+          0
+        ],
+        "heights": [
+          850,
+          1408
+        ],
+        "claim_fault": "none",
+        "shortened_request_deadline_fixture": false,
+        "saturated_daily_quota_fixture": false,
+        "pagination_relationship_fixture": true,
+        "scope": "isolated loopback MariaDB/native desktop; funded historical source; language and daily-receipt fixtures; no live writes or natural acquisition claim"
+      }
+    },
+    "daily_cap": {
+      "directory": "output/social-hub/sql-1796819847323604300",
+      "native_runs": 1,
+      "summary": {
+        "passed": true,
+        "sql": true,
+        "native": true,
+        "concurrency_repeats": 1,
+        "languages": [
+          0
+        ],
+        "heights": [
+          850
+        ],
+        "claim_fault": "none",
+        "shortened_request_deadline_fixture": false,
+        "saturated_daily_quota_fixture": true,
+        "pagination_relationship_fixture": false,
+        "scope": "isolated loopback MariaDB/native desktop; funded historical source; language and daily-receipt fixtures; no live writes or natural acquisition claim"
+      }
+    }
+  },
+  "initial_pagination_failure": "output/social-hub/sql-1796819252378399500",
+  "pagination_fix": "wait for response consumption and rendered targets before QA Core input",
+  "public_status": {
+    "/v1/status": {
+      "http": 200
+    },
+    "/v1/auth/providers": {
+      "http": 200,
+      "providers": [
+        "google"
+      ]
+    },
+    "/v1/social unauthenticated status": {
+      "http": 404
+    }
+  },
+  "linux_release": "output/social-current-release/manifest.json",
+  "deployed": false,
+  "limits": "isolated SQL/native Windows desktop; prepared QA ownership; authentication bridge uses identity doubles; no real OAuth completion or physical-device certification",
+  "report_action_regression": {
+    "directory": "output/social-hub/sql-1796820249436077300",
+    "passed": true,
+    "scope": "duplicate report, invalid/self target, report after block, friendship and wallet/revision preservation"
+  },
+  "sql_unique_passes_including_new_regression": 23
+}

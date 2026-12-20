@@ -1,0 +1,14 @@
+{
+  "/v1/status": {
+    "http": 200
+  },
+  "/v1/auth/providers": {
+    "http": 200,
+    "providers": [
+      "google"
+    ]
+  },
+  "/v1/social unauthenticated status": {
+    "http": 404
+  }
+}

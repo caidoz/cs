@@ -1,0 +1,47 @@
+[
+  {
+    "job": 1,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-d9e01c39-5ef3-40db-a898-fea92499113f.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\guns\\source-row-2.png"
+  },
+  {
+    "job": 2,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-e83e1fea-2b78-4e84-b125-e2ca40fbaf6c.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\guns\\source-row-3.png"
+  },
+  {
+    "job": 3,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-b7f4519d-a8c5-4556-85ec-3a757acd92ba.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\guns\\source-row-4.png"
+  },
+  {
+    "job": 4,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-14ce37a8-84f5-46e3-8f13-4cd538c54829.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\guns\\source-row-5.png"
+  },
+  {
+    "job": 5,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-47b26fc4-ad40-4cd5-9d0f-49ef7b0c95c9.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\boomerangs\\source-row-1.png"
+  },
+  {
+    "job": 6,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-d1c528b1-d4d7-4ab6-adf1-43cb02dd217c.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\boomerangs\\source-row-2.png"
+  },
+  {
+    "job": 7,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-67589334-7790-4bac-b775-d65861144e34.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\boomerangs\\source-row-3.png"
+  },
+  {
+    "job": 8,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-df173492-0c8d-4fd2-8547-2a72764e392f.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\boomerangs\\source-row-4.png"
+  },
+  {
+    "job": 9,
+    "source": "C:\\Users\\polyp\\.codex\\generated_images\\01a28f1b-730e-7501-85d6-de14b93d345e\\exec-83ba591b-157f-4807-aa68-674d36fe51db.png",
+    "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\dual-growth-v3-20261220\\boomerangs\\source-row-5.png"
+  }
+]

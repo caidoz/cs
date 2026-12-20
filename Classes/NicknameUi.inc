@@ -1,4 +1,4 @@
-// Included by Core.cpp. A native edit box keeps platform IME composition intact.
+﻿// Included by Core.cpp. A native edit box keeps platform IME composition intact.
 #include "NicknamePolicy.h"
 #include "Nickname.h"
 #include "RailStoryModel.h"
@@ -88,11 +88,13 @@ static void draw(){
    Funnel::Mark(Funnel::NameOpen);editor->setInputMode(cocos2d::ui::EditBox::InputMode::SINGLE_LINE);
    editor->setInputFlag(cocos2d::ui::EditBox::InputFlag::SENSITIVE);
    editor->setReturnType(cocos2d::ui::EditBox::KeyboardReturnType::DONE);
-   editor->setMaxLength(24);editor->setFont("fonts/unifont-16.0.01.otf",PixelTextStyle::Input*s);
+   editor->setMaxLength(24);editor->setFont("fonts/Pretendard-Medium.otf",PixelTextStyle::Input*s);
    editor->setFontColor(cocos2d::Color3B::WHITE);
    cocos2d::Director::getInstance()->getRunningScene()->addChild(editor,10000);
   }
  }
+ if(editor){static std::string activeFont;const char* selected=GameLocalization::font(editor->getText());
+  if(activeFont!=selected){editor->setFont(selected,PixelTextStyle::Input*s);activeFont=selected;}}
  if(editor)editor->setPosition(cocos2d::Vec2(DX/2+AdaptiveUi::state().layout.controlsX,inputTop-40*s));
  if(editor){editor->setEnabled(!Nickname::busy);if(!checked.empty()&&checked!=editor->getText()){checked.clear();error.clear();}}
  if(!error.empty())label(error.c_str(),inputTop-164*s,72,PixelTextStyle::Small);

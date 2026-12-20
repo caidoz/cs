@@ -1,0 +1,1075 @@
+{
+  "records": [
+    {
+      "id": 11,
+      "type": 1,
+      "grid_id": 45,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-three.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid45.png",
+      "before": "before/grid45.png",
+      "alpha_sha256": "0de82a17bcaef0ba2b222176b51719d66ff619584430b1e8b0a37caaa1e6edaa",
+      "opaque_color_changed": 10486,
+      "icon": 522,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        536,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 12,
+      "type": 1,
+      "grid_id": 46,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-three.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid46.png",
+      "before": "before/grid46.png",
+      "alpha_sha256": "8309291a25605a0c543474bab44f81df6ce5bde5d42a0b5511a5510b43e22fd4",
+      "opaque_color_changed": 11790,
+      "icon": 523,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        800,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 13,
+      "type": 1,
+      "grid_id": 47,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-three.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid47.png",
+      "before": "before/grid47.png",
+      "alpha_sha256": "35656730a2dbea5249fdb9ea7faef8174a6b059ec59b58958e38c50588e547cc",
+      "opaque_color_changed": 14000,
+      "icon": 524,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1064,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 14,
+      "type": 1,
+      "grid_id": 48,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-three.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid48.png",
+      "before": "before/grid48.png",
+      "alpha_sha256": "c5d47e0e5ce72c477d96d70cfdac6f04329d65c90f542ac6126a040001084d59",
+      "opaque_color_changed": 15476,
+      "icon": 525,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1328,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 15,
+      "type": 1,
+      "grid_id": 49,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-three.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid49.png",
+      "before": "before/grid49.png",
+      "alpha_sha256": "a32b34099e13daa69455fe191f80e6428e5a858a9ce812366b4a499c51d6d2a6",
+      "opaque_color_changed": 15796,
+      "icon": 526,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1592,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 16,
+      "type": 1,
+      "grid_id": 50,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid50.png",
+      "before": "before/grid50.png",
+      "alpha_sha256": "2dcdcb2282902a93b7612a8e80305b717ab3a0fc7fcbbc1525a8d5acc100c002",
+      "opaque_color_changed": 18491,
+      "icon": 527,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1856,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 17,
+      "type": 1,
+      "grid_id": 51,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid51.png",
+      "before": "before/grid51.png",
+      "alpha_sha256": "356504f38a50db91fee31ecf2b0ab7ab0edf5fe1198e98673d57bd5bfa9b9958",
+      "opaque_color_changed": 18784,
+      "icon": 528,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        8,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 18,
+      "type": 1,
+      "grid_id": 52,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid52.png",
+      "before": "before/grid52.png",
+      "alpha_sha256": "55e05b7011e88ef7dc31cc2543d917cbde94dc8024624cde4f2ea8301d50e27f",
+      "opaque_color_changed": 20351,
+      "icon": 529,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        272,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 19,
+      "type": 1,
+      "grid_id": 53,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid53.png",
+      "before": "before/grid53.png",
+      "alpha_sha256": "d58efb3bcfde5a9e079dfe3898788c1c3ecb935a1a4a6b14ecd9e751f6c8491c",
+      "opaque_color_changed": 21225,
+      "icon": 530,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        536,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 20,
+      "type": 1,
+      "grid_id": 54,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid54.png",
+      "before": "before/grid54.png",
+      "alpha_sha256": "67077691164df76326d9a43dbb724c93a54342464d9e02980ba2878649f1499a",
+      "opaque_color_changed": 21756,
+      "icon": 531,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        800,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 21,
+      "type": 1,
+      "grid_id": 55,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid55.png",
+      "before": "before/grid55.png",
+      "alpha_sha256": "63bd6d4cd3da83186a71ef48071a02cdd18385161f0dba0b4782d46ac041a11c",
+      "opaque_color_changed": 22065,
+      "icon": 532,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1064,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 22,
+      "type": 1,
+      "grid_id": 56,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid56.png",
+      "before": "before/grid56.png",
+      "alpha_sha256": "2d95a64df64bbe62dc4f0b0b81a8dd62c632c50daa7c4758bd5e1f74ac4f02dc",
+      "opaque_color_changed": 27960,
+      "icon": 533,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1328,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 23,
+      "type": 1,
+      "grid_id": 57,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid57.png",
+      "before": "before/grid57.png",
+      "alpha_sha256": "a76337ddd88ff931753bda8f511eb801ca157f3c64d008af5926101fa4f97595",
+      "opaque_color_changed": 26372,
+      "icon": 534,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1592,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 24,
+      "type": 1,
+      "grid_id": 58,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid58.png",
+      "before": "before/grid58.png",
+      "alpha_sha256": "25839b23627b1fd906a0559616d606e761539033468ebe8e90c6ac79209a2996",
+      "opaque_color_changed": 34928,
+      "icon": 535,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1856,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 25,
+      "type": 1,
+      "grid_id": 59,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid59.png",
+      "before": "before/grid59.png",
+      "alpha_sha256": "297328246715e75356ac1961fc9d4b5d9b3c3b90f44574a4cf491255c554ec92",
+      "opaque_color_changed": 35508,
+      "icon": 536,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        8,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 26,
+      "type": 1,
+      "grid_id": 60,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid60.png",
+      "before": "before/grid60.png",
+      "alpha_sha256": "6fca1f510876a94f3cb1d66f50a5030146bd6d043dc588312e680fbf8060bc3a",
+      "opaque_color_changed": 36708,
+      "icon": 537,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        272,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 27,
+      "type": 1,
+      "grid_id": 61,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid61.png",
+      "before": "before/grid61.png",
+      "alpha_sha256": "d8c0ccefafed367eaacbd4f1f9a9f9627213b9268133b1c52f3712453afc804b",
+      "opaque_color_changed": 37314,
+      "icon": 538,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        536,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 28,
+      "type": 1,
+      "grid_id": 62,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid62.png",
+      "before": "before/grid62.png",
+      "alpha_sha256": "f38283fde2bce79e0f793cbc2515ea17b676556d23b0165a26bc18b087e19fff",
+      "opaque_color_changed": 40082,
+      "icon": 539,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        800,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 29,
+      "type": 1,
+      "grid_id": 63,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid63.png",
+      "before": "before/grid63.png",
+      "alpha_sha256": "b78a3c4476bc85da7f081ccc13208f876246468f306225ee8a726c6c2c4ce319",
+      "opaque_color_changed": 40754,
+      "icon": 540,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1064,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 30,
+      "type": 1,
+      "grid_id": 64,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid64.png",
+      "before": "before/grid64.png",
+      "alpha_sha256": "02b67a29f735657986ea3dbfc0df0817423e408195e0a0d37dfd322ed74c1752",
+      "opaque_color_changed": 40540,
+      "icon": 541,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1328,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 31,
+      "type": 1,
+      "grid_id": 65,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid65.png",
+      "before": "before/grid65.png",
+      "alpha_sha256": "e3510eb96f5329353dc8e7aacb02c3457a441db10b4d754b0d57a3f9e1d63045",
+      "opaque_color_changed": 50477,
+      "icon": 542,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1592,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 32,
+      "type": 1,
+      "grid_id": 66,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid66.png",
+      "before": "before/grid66.png",
+      "alpha_sha256": "0d261c175b134786eb500e2f18892dcfc34859279ad95139722aefbc42bcc39a",
+      "opaque_color_changed": 52462,
+      "icon": 543,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        1856,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 33,
+      "type": 1,
+      "grid_id": 67,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid67.png",
+      "before": "before/grid67.png",
+      "alpha_sha256": "8edaa8dacb5aeebee56346fd37c38d7d82152e07188cc654da634c1e5d23026d",
+      "opaque_color_changed": 56220,
+      "icon": 544,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        8,
+        1064,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 34,
+      "type": 1,
+      "grid_id": 68,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid68.png",
+      "before": "before/grid68.png",
+      "alpha_sha256": "6cca43ef2baf04efde39526bd6eb52ceaaaf293bf0499855542170f99abd54d0",
+      "opaque_color_changed": 58557,
+      "icon": 545,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        272,
+        1064,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 35,
+      "type": 1,
+      "grid_id": 69,
+      "source": "content/weapons/material-volume-v2-20261220/source-gun-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid69.png",
+      "before": "before/grid69.png",
+      "alpha_sha256": "5ecf2c7d950715b7e30c142408d8cf9f13c76d95dc5a98ea3391375fb2341b9d",
+      "opaque_color_changed": 68378,
+      "icon": 546,
+      "atlas": "res/i8.png",
+      "icon_rect": [
+        536,
+        1064,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 2,
+      "type": 0,
+      "grid_id": 1,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid1.png",
+      "before": "before/grid1.png",
+      "alpha_sha256": "006f88ac40cc19e56e7b150590e82ecb1634dd819f1426fd8b1ecccc3ce0e88b",
+      "opaque_color_changed": 7399,
+      "icon": 217,
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        272,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 5,
+      "type": 0,
+      "grid_id": 4,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid4.png",
+      "before": "before/grid4.png",
+      "alpha_sha256": "2f122281d01a3b996b8df1b9e1bba57f6a07edd66594f913278f3f0d7215a60f",
+      "opaque_color_changed": 12882,
+      "icon": 219,
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        800,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 6,
+      "type": 0,
+      "grid_id": 5,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid5.png",
+      "before": "before/grid5.png",
+      "alpha_sha256": "b269a445152f19712ede84f59f0e2730391b333aea59dcedbb4c6b1e638cc920",
+      "opaque_color_changed": 15295,
+      "icon": 394,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        536,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 8,
+      "type": 0,
+      "grid_id": 7,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid7.png",
+      "before": "before/grid7.png",
+      "alpha_sha256": "10bf71d8e52f8b50bf95cd7af0035532d883b924db7e01ed9dfb46f309fe53c7",
+      "opaque_color_changed": 19196,
+      "icon": 395,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        800,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 9,
+      "type": 0,
+      "grid_id": 8,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid8.png",
+      "before": "before/grid8.png",
+      "alpha_sha256": "323c118a3a4dd6c31c2b39f47edf660097dd0caa405cfd0567289cab3ef5ad53",
+      "opaque_color_changed": 21392,
+      "icon": 221,
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1328,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 10,
+      "type": 0,
+      "grid_id": 9,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid9.png",
+      "before": "before/grid9.png",
+      "alpha_sha256": "d72168b24a0b0118a59a590d174f2b0894fb001c9fdf42b7363e61ea6ea72bcd",
+      "opaque_color_changed": 22997,
+      "icon": 396,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1064,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 12,
+      "type": 0,
+      "grid_id": 11,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid11.png",
+      "before": "before/grid11.png",
+      "alpha_sha256": "b641268b28db2ee45ab1fd1e994f2e6ec156df516b38112eb0862d73747edba5",
+      "opaque_color_changed": 19883,
+      "icon": 398,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1592,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 14,
+      "type": 0,
+      "grid_id": 13,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-early.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid13.png",
+      "before": "before/grid13.png",
+      "alpha_sha256": "dde31df93facae18308e2f552eb8b7bc3a50ead9fe338a81315116db97d08de3",
+      "opaque_color_changed": 32282,
+      "icon": 400,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        8,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 16,
+      "type": 0,
+      "grid_id": 15,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid15.png",
+      "before": "before/grid15.png",
+      "alpha_sha256": "7fe5841ff66994b99e381dcb848e23a175f81e11a09496ce08cc2fc9b53f6626",
+      "opaque_color_changed": 25708,
+      "icon": 402,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        536,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 17,
+      "type": 0,
+      "grid_id": 16,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid16.png",
+      "before": "before/grid16.png",
+      "alpha_sha256": "3809ea7c3b590938b3da0ba0a7d2df1e91f0f01d1a0bfa43c49af3aa73967534",
+      "opaque_color_changed": 26766,
+      "icon": 403,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        800,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 18,
+      "type": 0,
+      "grid_id": 17,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid17.png",
+      "before": "before/grid17.png",
+      "alpha_sha256": "577efa89a01077d16aa858f7dc2e85a5d47d6cbe0508e70429c4ed3f7aafab40",
+      "opaque_color_changed": 34239,
+      "icon": 404,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1064,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 19,
+      "type": 0,
+      "grid_id": 18,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid18.png",
+      "before": "before/grid18.png",
+      "alpha_sha256": "5bc2644832172c3fde3664776719dcb9c34307a46fc387644835bf82a56f82c2",
+      "opaque_color_changed": 27805,
+      "icon": 407,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1856,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 22,
+      "type": 0,
+      "grid_id": 21,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-four.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid21.png",
+      "before": "before/grid21.png",
+      "alpha_sha256": "920fd0feb3932488e5a3bd28848002d2311a3403bd0287066c665f77cc0f1894",
+      "opaque_color_changed": 35226,
+      "icon": 410,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        536,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 23,
+      "type": 0,
+      "grid_id": 22,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid22.png",
+      "before": "before/grid22.png",
+      "alpha_sha256": "195b6f358e6c717baa46571ed9159c9d480a56fea115938c2dbbeb31c5a013ba",
+      "opaque_color_changed": 43146,
+      "icon": 405,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1328,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 24,
+      "type": 0,
+      "grid_id": 23,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid23.png",
+      "before": "before/grid23.png",
+      "alpha_sha256": "13640d65a2c52ac13a74413aa4c0f0424182c38e37349fb064367ba1be6583f7",
+      "opaque_color_changed": 46223,
+      "icon": 406,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1592,
+        536,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 25,
+      "type": 0,
+      "grid_id": 24,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid24.png",
+      "before": "before/grid24.png",
+      "alpha_sha256": "580381d8dbb76e58392c119c6fa5ae7851f86cd689598709b98c16a9afd8d019",
+      "opaque_color_changed": 46487,
+      "icon": 411,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        800,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 26,
+      "type": 0,
+      "grid_id": 25,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid25.png",
+      "before": "before/grid25.png",
+      "alpha_sha256": "c71322c35ddc17aa424c62c5d646294fa4551797716c61879bcf062b0a15a82b",
+      "opaque_color_changed": 44258,
+      "icon": 412,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        1064,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 29,
+      "type": 0,
+      "grid_id": 28,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-five.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid28.png",
+      "before": "before/grid28.png",
+      "alpha_sha256": "52b7cdad8e3096dd17927ad3ca271d1c1eb05efe12be20bd9bc5aab69b1498b6",
+      "opaque_color_changed": 63235,
+      "icon": 223,
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1856,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 31,
+      "type": 0,
+      "grid_id": 30,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid30.png",
+      "before": "before/grid30.png",
+      "alpha_sha256": "27ff3fa869c551a4ee76361c1c17c9708bc0d167cd35e3522d7d39ef613d29d9",
+      "opaque_color_changed": 71737,
+      "icon": 222,
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1592,
+        800,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 32,
+      "type": 0,
+      "grid_id": 31,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid31.png",
+      "before": "before/grid31.png",
+      "alpha_sha256": "3ba5254655bb67954f33256e74f3482ecacfc009e1f329e1b11f711d481697ec",
+      "opaque_color_changed": 72585,
+      "icon": 416,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        8,
+        1064,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 33,
+      "type": 0,
+      "grid_id": 32,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid32.png",
+      "before": "before/grid32.png",
+      "alpha_sha256": "2cfbb9111d7efbc9f7c3531b7556b957454bb915c4747131d9fa9b6fc0838084",
+      "opaque_color_changed": 80694,
+      "icon": 417,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        272,
+        1064,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 34,
+      "type": 0,
+      "grid_id": 33,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid33.png",
+      "before": "before/grid33.png",
+      "alpha_sha256": "c478ac17c1f1130318f9cc627f52aa6852b53c6f9602d6a367a41b392d05dc98",
+      "opaque_color_changed": 84345,
+      "icon": 418,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        536,
+        1064,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 35,
+      "type": 0,
+      "grid_id": 34,
+      "source": "content/weapons/material-volume-v2-20261220/source-sword-six.png",
+      "runtime": "content/weapons/material-volume-v2-20261220/runtime/grid34.png",
+      "before": "before/grid34.png",
+      "alpha_sha256": "36a38b9922a16ecd9091c78bd21d69e7e5e37ff8d2f5f1902a58235d1bd2f0cb",
+      "opaque_color_changed": 103004,
+      "icon": 419,
+      "atlas": "res/i6.png",
+      "icon_rect": [
+        800,
+        1064,
+        256,
+        256
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "target": "res/grid_items-grid45.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid45.png"
+    },
+    {
+      "target": "res/grid_items-grid46.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid46.png"
+    },
+    {
+      "target": "res/grid_items-grid47.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid47.png"
+    },
+    {
+      "target": "res/grid_items-grid48.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid48.png"
+    },
+    {
+      "target": "res/grid_items-grid49.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid49.png"
+    },
+    {
+      "target": "res/grid_items-grid50.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid50.png"
+    },
+    {
+      "target": "res/grid_items-grid51.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid51.png"
+    },
+    {
+      "target": "res/grid_items-grid52.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid52.png"
+    },
+    {
+      "target": "res/grid_items-grid53.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid53.png"
+    },
+    {
+      "target": "res/grid_items-grid54.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid54.png"
+    },
+    {
+      "target": "res/grid_items-grid55.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid55.png"
+    },
+    {
+      "target": "res/grid_items-grid56.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid56.png"
+    },
+    {
+      "target": "res/grid_items-grid57.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid57.png"
+    },
+    {
+      "target": "res/grid_items-grid58.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid58.png"
+    },
+    {
+      "target": "res/grid_items-grid59.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid59.png"
+    },
+    {
+      "target": "res/grid_items-grid60.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid60.png"
+    },
+    {
+      "target": "res/grid_items-grid61.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid61.png"
+    },
+    {
+      "target": "res/grid_items-grid62.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid62.png"
+    },
+    {
+      "target": "res/grid_items-grid63.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid63.png"
+    },
+    {
+      "target": "res/grid_items-grid64.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid64.png"
+    },
+    {
+      "target": "res/grid_items-grid65.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid65.png"
+    },
+    {
+      "target": "res/grid_items-grid66.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid66.png"
+    },
+    {
+      "target": "res/grid_items-grid67.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid67.png"
+    },
+    {
+      "target": "res/grid_items-grid68.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid68.png"
+    },
+    {
+      "target": "res/grid_items-grid69.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid69.png"
+    },
+    {
+      "target": "res/grid_items-grid1.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid1.png"
+    },
+    {
+      "target": "res/grid_items-grid4.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid4.png"
+    },
+    {
+      "target": "res/grid_items-grid5.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid5.png"
+    },
+    {
+      "target": "res/grid_items-grid7.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid7.png"
+    },
+    {
+      "target": "res/grid_items-grid8.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid8.png"
+    },
+    {
+      "target": "res/grid_items-grid9.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid9.png"
+    },
+    {
+      "target": "res/grid_items-grid11.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid11.png"
+    },
+    {
+      "target": "res/grid_items-grid13.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid13.png"
+    },
+    {
+      "target": "res/grid_items-grid15.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid15.png"
+    },
+    {
+      "target": "res/grid_items-grid16.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid16.png"
+    },
+    {
+      "target": "res/grid_items-grid17.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid17.png"
+    },
+    {
+      "target": "res/grid_items-grid18.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid18.png"
+    },
+    {
+      "target": "res/grid_items-grid21.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid21.png"
+    },
+    {
+      "target": "res/grid_items-grid22.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid22.png"
+    },
+    {
+      "target": "res/grid_items-grid23.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid23.png"
+    },
+    {
+      "target": "res/grid_items-grid24.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid24.png"
+    },
+    {
+      "target": "res/grid_items-grid25.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid25.png"
+    },
+    {
+      "target": "res/grid_items-grid28.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid28.png"
+    },
+    {
+      "target": "res/grid_items-grid30.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid30.png"
+    },
+    {
+      "target": "res/grid_items-grid31.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid31.png"
+    },
+    {
+      "target": "res/grid_items-grid32.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid32.png"
+    },
+    {
+      "target": "res/grid_items-grid33.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid33.png"
+    },
+    {
+      "target": "res/grid_items-grid34.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/grid34.png"
+    },
+    {
+      "target": "res/i8.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/i8.png"
+    },
+    {
+      "target": "res/i3.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/i3.png"
+    },
+    {
+      "target": "res/i6.png",
+      "source": "content/weapons/material-volume-v2-20261220/runtime/i6.png"
+    }
+  ],
+  "scope": "material colors only; exact existing alpha, grips and geometry"
+}

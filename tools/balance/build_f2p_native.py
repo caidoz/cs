@@ -8,8 +8,9 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = os.environ.get('F2P_QA_TARGET', 'cs.f2p-native-clock')
 PAID = os.environ.get('CS_BUILD_PAID_SURVIVAL') == '1'
-OUT = ROOT / ('output/paid-survival-build-20261219' if PAID else 'output/f2p-native-build-20261215')
-OUT.mkdir(exist_ok=True)
+OUT = ROOT / os.environ.get('F2P_QA_BUILD_DIR', 'output/paid-survival-build-20261219' if PAID else 'output/f2p-native-build-20261215')
+assert OUT.resolve().is_relative_to((ROOT/'output').resolve()), 'QA builds stay in isolated output directories'
+OUT.mkdir(parents=True,exist_ok=True)
 header = ROOT / 'tools/balance/qa_native_clock.h'
 include = '#include "' + header.as_posix() + '"\n'
 sources = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -66,7 +67,7 @@ review = review.replace('#include "QAMarathon.inc"', '#include "' + (OUT / 'QAMa
 review = review.replace('static void trace(const char* line){',
                         'static void trace(const char* line){if(QANativeClock::enabled()){if(std::string(line).find("OBS resumed actual saved account")!=std::string::npos||std::string(line).find("PASS fresh account owns ")==0)QANativeClock::state().running=true;if(std::string(line)=="DONE rail story review"){SaveGame();NetSuspend();QANativeClock::freeze();}}')
 review = review.replace('static void capture(const char* name){',
-                        'static void capture(const char* name){if(QANativeClock::enabled()&&std::string(name).find("loss")==std::string::npos&&std::string(name).find("normal-start")==std::string::npos&&std::string(name).find("finished")==std::string::npos&&std::string(name).find("unlocked")==std::string::npos)return;')
+                        'static void capture(const char* name){if(getenv("CS_QA_NO_CAPTURE"))return;if(QANativeClock::enabled()&&std::string(name).find("loss")==std::string::npos&&std::string(name).find("normal-start")==std::string::npos&&std::string(name).find("finished")==std::string::npos&&std::string(name).find("unlocked")==std::string::npos)return;')
 needle = ' if(started&&getenv("CS_QA_FREE_CLAIMS"))'
 assert review.count(needle) == 1
 review = review.replace(needle, (' if(started&&getenv("CS_QA_PAID_SURVIVAL"))return true;\n' if PAID else '') + ' if(started&&getenv("CS_QA_NATIVE_EXTRAS"))return true;\n' + needle)

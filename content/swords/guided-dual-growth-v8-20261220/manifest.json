@@ -1,0 +1,2219 @@
+[
+  {
+    "id": 1,
+    "native_star": 1,
+    "width": 33,
+    "height": 96,
+    "source_aspect": 0.34146341463414637,
+    "art_sha256": "3ded329b86f86aff8d145b767e880eb481ccf960413f56d4dfb838a5fd5758df",
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 15,
+    "top": 30,
+    "star_transition": false,
+    "bounding_rectangle_area": 3168,
+    "opaque_pixels": 2628,
+    "alpha_coverage_area": 2532.3254901960786,
+    "height_step": 1,
+    "area_step": 1,
+    "source_sha256": "af75ad14a68ce06b212eba54b6da3f4525e587b22e713599bde6a49b64277135",
+    "corrected_original_design": false
+  },
+  {
+    "id": 2,
+    "native_star": 1,
+    "width": 54,
+    "height": 104,
+    "source_aspect": 0.5176470588235295,
+    "art_sha256": "eb51f65930c3a4a4439ce44c514b61cf398cc30194902037a8e565ae7b1b07c0",
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 5,
+    "top": 22,
+    "star_transition": false,
+    "bounding_rectangle_area": 5616,
+    "opaque_pixels": 2672,
+    "alpha_coverage_area": 2570.164705882353,
+    "height_step": 1.0833333333333333,
+    "area_step": 1.0149424771155087,
+    "source_sha256": "f939f5419747758525f79c3f530f6c17109608cbdb1d2f32238865e9f22d81ec",
+    "corrected_original_design": false
+  },
+  {
+    "id": 3,
+    "native_star": 1,
+    "width": 51,
+    "height": 105,
+    "source_aspect": 0.4883720930232558,
+    "art_sha256": "d10a5c8001f4941cec8d50f248b67c0020d095a7ffd7465fad8ae164360701d5",
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 6,
+    "top": 21,
+    "star_transition": false,
+    "bounding_rectangle_area": 5355,
+    "opaque_pixels": 3105,
+    "alpha_coverage_area": 2973.850980392157,
+    "height_step": 1.0096153846153846,
+    "area_step": 1.1570663053561838,
+    "source_sha256": "fa4ece303435201b98f7495410395d75883bbab32de38b9b3d2ba7fdca12845c",
+    "corrected_original_design": false
+  },
+  {
+    "id": 4,
+    "native_star": 1,
+    "width": 69,
+    "height": 106,
+    "source_aspect": 0.6483516483516484,
+    "art_sha256": "1bbee875fc531b38616bbaaf9369b422787514a3767c2f1581cd4ff247c5016f",
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 50,
+    "top": 20,
+    "star_transition": false,
+    "bounding_rectangle_area": 7314,
+    "opaque_pixels": 3862,
+    "alpha_coverage_area": 3698.4980392156863,
+    "height_step": 1.0095238095238095,
+    "area_step": 1.2436729559084938,
+    "source_sha256": "64dda7e8bccd069c4e113b15b8814448dbaee8620c5b69bf559348cbb2987154",
+    "corrected_original_design": false
+  },
+  {
+    "id": 5,
+    "native_star": 1,
+    "width": 64,
+    "height": 116,
+    "source_aspect": 0.5483870967741935,
+    "art_sha256": "7d81c93b86ccad51656b40879415281916ad5018c235f643d8591c500c95cba7",
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 16,
+    "top": 10,
+    "star_transition": false,
+    "bounding_rectangle_area": 7424,
+    "opaque_pixels": 3964,
+    "alpha_coverage_area": 3779.7686274509806,
+    "height_step": 1.0943396226415094,
+    "area_step": 1.0219739438479,
+    "source_sha256": "736c1da01d8de6c313b7867f226b933128739bcf62b0dd256886351f112526fb",
+    "corrected_original_design": false
+  },
+  {
+    "id": 6,
+    "native_star": 2,
+    "width": 47,
+    "height": 120,
+    "source_aspect": 0.3883495145631068,
+    "art_sha256": "e2ce1946cda469636c3a81761320bc077b6b651825e68828314b0cff25950723",
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 8,
+    "top": 6,
+    "star_transition": true,
+    "bounding_rectangle_area": 5640,
+    "opaque_pixels": 4302,
+    "alpha_coverage_area": 4167.035294117647,
+    "height_step": 1.0344827586206897,
+    "area_step": 1.1024577705243914,
+    "source_sha256": "21cf54675d6c6eef150fc8ad19e9caada1761016434fa64faee7c5b7aded0011",
+    "corrected_original_design": false
+  },
+  {
+    "id": 7,
+    "native_star": 2,
+    "width": 54,
+    "height": 124,
+    "source_aspect": 0.4392523364485981,
+    "art_sha256": "c0ab03f2cffa37674ddcf099a7aa685b938ab5740db495377ba062d3e1389adf",
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 5,
+    "top": 2,
+    "star_transition": false,
+    "bounding_rectangle_area": 6696,
+    "opaque_pixels": 4372,
+    "alpha_coverage_area": 4184.517647058824,
+    "height_step": 1.0333333333333334,
+    "area_step": 1.0041953935369483,
+    "source_sha256": "1f2136df466ad4fdd7430438d566dbf4cb16f68a8d358252b7e87b40cdee2a57",
+    "corrected_original_design": false
+  },
+  {
+    "id": 8,
+    "native_star": 2,
+    "width": 57,
+    "height": 127,
+    "source_aspect": 0.4473684210526316,
+    "art_sha256": "1011463ee2468df36f1e069055c16ebaf6ff858b6c48dbf0bc1ea77fbd2b8b1e",
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 3,
+    "top": 63,
+    "star_transition": false,
+    "bounding_rectangle_area": 7239,
+    "opaque_pixels": 5166,
+    "alpha_coverage_area": 5006.156862745098,
+    "height_step": 1.0241935483870968,
+    "area_step": 1.1963521927703615,
+    "source_sha256": "1f1580c5d5ea5a7d00ff25e9253ad6b2548a34ad88f3eab64a123581639aebdc",
+    "corrected_original_design": false
+  },
+  {
+    "id": 9,
+    "native_star": 2,
+    "width": 61,
+    "height": 128,
+    "source_aspect": 0.4778761061946903,
+    "art_sha256": "259ac481a32bbce948df56f06f117bcdbd629fe9ec2307dc91472fb88c955a12",
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 3,
+    "top": 62,
+    "star_transition": false,
+    "bounding_rectangle_area": 7808,
+    "opaque_pixels": 5363,
+    "alpha_coverage_area": 5212.2,
+    "height_step": 1.0078740157480315,
+    "area_step": 1.041157946685258,
+    "source_sha256": "92b7d978030dfdbca8081500a06a143125c994530d461cf308299b15bfe80b81",
+    "corrected_original_design": false
+  },
+  {
+    "id": 10,
+    "native_star": 2,
+    "width": 61,
+    "height": 138,
+    "source_aspect": 0.43902439024390244,
+    "art_sha256": "3db3a1ecfe3880fb26e5f3881805c01e9e2c2ae1c6ff1bb836f96bbd3eba4b83",
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 3,
+    "top": 52,
+    "star_transition": false,
+    "bounding_rectangle_area": 8418,
+    "opaque_pixels": 5726,
+    "alpha_coverage_area": 5540.7411764705885,
+    "height_step": 1.078125,
+    "area_step": 1.0630331101014137,
+    "source_sha256": "243d8250a744a33fd11c84f88af3832d2c94fe7c585ca05499c4248c2f8d681b",
+    "corrected_original_design": false
+  },
+  {
+    "id": 11,
+    "native_star": 3,
+    "width": 59,
+    "height": 143,
+    "source_aspect": 0.4140625,
+    "art_sha256": "8c31b5600cbaf9cc2c4bcc7d004716f24aaee2bb9dba5541ae89949c08764d45",
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 47,
+    "star_transition": true,
+    "bounding_rectangle_area": 8437,
+    "opaque_pixels": 6170,
+    "alpha_coverage_area": 5977.066666666667,
+    "height_step": 1.036231884057971,
+    "area_step": 1.0787485782676487,
+    "source_sha256": "21afd3b49c895bb66ec6e395a99e3dcc12b6ec8016c0f1d04000a1cc228c96a7",
+    "corrected_original_design": false
+  },
+  {
+    "id": 12,
+    "native_star": 3,
+    "width": 59,
+    "height": 152,
+    "source_aspect": 0.3851851851851852,
+    "art_sha256": "4fedf845a2fc6b80ded85c8d5de33465f0167ed330ec2d7dd2ffadd3fc61f434",
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 38,
+    "star_transition": false,
+    "bounding_rectangle_area": 8968,
+    "opaque_pixels": 6306,
+    "alpha_coverage_area": 6124.309803921568,
+    "height_step": 1.062937062937063,
+    "area_step": 1.0246346821051968,
+    "source_sha256": "ee70c9b0e2e39f6f517769070902ac55a046f2f9060ce8e8052cf4390fabbfb9",
+    "corrected_original_design": false
+  },
+  {
+    "id": 13,
+    "native_star": 3,
+    "width": 66,
+    "height": 160,
+    "source_aspect": 0.4142857142857143,
+    "art_sha256": "8c9fb94b89a12f56867d002de0a0bc192d343a20643d2e6bf72a33edb5cfe03d",
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 14,
+    "top": 30,
+    "star_transition": false,
+    "bounding_rectangle_area": 10560,
+    "opaque_pixels": 6372,
+    "alpha_coverage_area": 6152.023529411765,
+    "height_step": 1.0526315789473684,
+    "area_step": 1.0045251997984248,
+    "source_sha256": "8363c95cae301db7763f083bcd1e9496cb6f482c79b2ba2c78639fd1a4f8f219",
+    "corrected_original_design": false
+  },
+  {
+    "id": 14,
+    "native_star": 3,
+    "width": 65,
+    "height": 161,
+    "source_aspect": 0.4057971014492754,
+    "art_sha256": "cb4931255d590bc79c1b524d8737ef9716de18c9b69dbcdaa8375e1a13426a02",
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 29,
+    "star_transition": false,
+    "bounding_rectangle_area": 10465,
+    "opaque_pixels": 8011,
+    "alpha_coverage_area": 7796.247058823529,
+    "height_step": 1.00625,
+    "area_step": 1.2672654812763662,
+    "source_sha256": "f1ef20e52d157c112a824645a53bb116c4bd64a387e8c7ae6c18cfc4b0fcc822",
+    "corrected_original_design": false
+  },
+  {
+    "id": 15,
+    "native_star": 3,
+    "width": 71,
+    "height": 183,
+    "source_aspect": 0.38620689655172413,
+    "art_sha256": "f57ec1a6795b1edb2a5c4ecffeed1d20892b1e06a71ee6eba04b4c557d61cc75",
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 6,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 28,
+    "top": 7,
+    "star_transition": false,
+    "bounding_rectangle_area": 12993,
+    "opaque_pixels": 8539,
+    "alpha_coverage_area": 8285.788235294118,
+    "height_step": 1.1366459627329193,
+    "area_step": 1.0627919013824147,
+    "source_sha256": "b15dc693208401fcf4fba5fb629f15c4ab67a955b883024222f63dbb1f91a6c7",
+    "corrected_original_design": false
+  },
+  {
+    "id": 16,
+    "native_star": 4,
+    "width": 92,
+    "height": 198,
+    "source_aspect": 0.4625,
+    "art_sha256": "2920a5111cd709f165f4fd5d8eba093d7c9a7b47edc38968145967dc3ab09611",
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 7,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 13,
+    "top": 56,
+    "star_transition": true,
+    "bounding_rectangle_area": 18216,
+    "opaque_pixels": 10561,
+    "alpha_coverage_area": 10319.643137254901,
+    "height_step": 1.0819672131147542,
+    "area_step": 1.2454630560430426,
+    "source_sha256": "4ae0ad774316276312884235977ac9b9e875b856ba1c1d53e1b26225c5b390eb",
+    "corrected_original_design": false
+  },
+  {
+    "id": 17,
+    "native_star": 4,
+    "width": 85,
+    "height": 200,
+    "source_aspect": 0.4233128834355828,
+    "art_sha256": "92f019438c564939255b204f991163df41ddc905faccc3e42e158044150f4b7d",
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 7,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 31,
+    "top": 54,
+    "star_transition": false,
+    "bounding_rectangle_area": 17000,
+    "opaque_pixels": 10739,
+    "alpha_coverage_area": 10467.04705882353,
+    "height_step": 1.0101010101010102,
+    "area_step": 1.0142838196639268,
+    "source_sha256": "80acc0689cac1c853d93518047418b0abe105adb2330ab0c58fc0e53b7d020e9",
+    "corrected_original_design": false
+  },
+  {
+    "id": 18,
+    "native_star": 4,
+    "width": 89,
+    "height": 259,
+    "source_aspect": 0.3448275862068966,
+    "art_sha256": "73d36c7cef6461a2ee4419abeb0f46ade9c34e47cac14e769b8b8a43dcb2716a",
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ]
+    ],
+    "left": 6,
+    "top": 59,
+    "star_transition": false,
+    "bounding_rectangle_area": 23051,
+    "opaque_pixels": 10805,
+    "alpha_coverage_area": 10492.458823529412,
+    "height_step": 1.295,
+    "area_step": 1.002427787375281,
+    "source_sha256": "aecb93e97bf860bee373a93b5387576f8174af11fdfd559f5c78dbdc88eedd5f",
+    "corrected_original_design": false
+  },
+  {
+    "id": 19,
+    "native_star": 4,
+    "width": 74,
+    "height": 260,
+    "source_aspect": 0.28365384615384615,
+    "art_sha256": "dc80ee04ffe3bf2a05ac6cb246347a7afb759b9fe8e4d6edf527b5e0aa0f0083",
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 9,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 26,
+    "top": 58,
+    "star_transition": false,
+    "bounding_rectangle_area": 19240,
+    "opaque_pixels": 12016,
+    "alpha_coverage_area": 11698.219607843137,
+    "height_step": 1.0038610038610039,
+    "area_step": 1.1149168945614347,
+    "source_sha256": "b56668f64a142dc5f2bb2458150bb71f2e3fee162d00be8e4976ecac33996fa8",
+    "corrected_original_design": false
+  },
+  {
+    "id": 20,
+    "native_star": 4,
+    "width": 96,
+    "height": 261,
+    "source_aspect": 0.3691588785046729,
+    "art_sha256": "7f0aafb7ca189a932d4418b2cc87d9075a8841d77d36f8141410b412e19e779e",
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 9,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 12,
+    "top": 57,
+    "star_transition": false,
+    "bounding_rectangle_area": 25056,
+    "opaque_pixels": 15169,
+    "alpha_coverage_area": 14803.835294117647,
+    "height_step": 1.0038461538461538,
+    "area_step": 1.2654776359466129,
+    "source_sha256": "5342dc8d45e0640fbcb56f784f525a64b1b56c646b85aa580f5e9d1d8b8a8728",
+    "corrected_original_design": false
+  },
+  {
+    "id": 21,
+    "native_star": 4,
+    "width": 116,
+    "height": 266,
+    "source_aspect": 0.43577981651376146,
+    "art_sha256": "18a239bb73a34caa3e3fa4d6e665f2b6c476a80fdcaf9121525fcaf3d0221abf",
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 10,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 6,
+    "top": 52,
+    "star_transition": false,
+    "bounding_rectangle_area": 30856,
+    "opaque_pixels": 15264,
+    "alpha_coverage_area": 14913.709803921569,
+    "height_step": 1.0191570881226053,
+    "area_step": 1.0074220300091816,
+    "source_sha256": "96bb0c851b26afe38da90de7223f65071845d7f0649d37575f698e536e95506f",
+    "corrected_original_design": false
+  },
+  {
+    "id": 22,
+    "native_star": 4,
+    "width": 107,
+    "height": 267,
+    "source_aspect": 0.39906103286384975,
+    "art_sha256": "bf1fcf013fe6ac1b6a07ecb9f013dff3b18282fedeb7196b8ffe293d402d42b2",
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 10,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 10,
+    "top": 51,
+    "star_transition": false,
+    "bounding_rectangle_area": 28569,
+    "opaque_pixels": 17204,
+    "alpha_coverage_area": 16814.50588235294,
+    "height_step": 1.0037593984962405,
+    "area_step": 1.127452934475871,
+    "source_sha256": "91d6bc8a63741f931bda9b92aee9df9ae2fa623ccfd53d570e397bef948fd682",
+    "corrected_original_design": false
+  },
+  {
+    "id": 23,
+    "native_star": 5,
+    "width": 129,
+    "height": 276,
+    "source_aspect": 0.4690265486725664,
+    "art_sha256": "b41c4ea719bf77e45b9bec9d8bfe622b014cd946904b5d3611e1358b7f6f83b8",
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 10,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 27,
+    "top": 42,
+    "star_transition": true,
+    "bounding_rectangle_area": 35604,
+    "opaque_pixels": 18877,
+    "alpha_coverage_area": 18452.70588235294,
+    "height_step": 1.0337078651685394,
+    "area_step": 1.0974277811945288,
+    "source_sha256": "38379cbbe40fab3cadb6f5784f610abcb97f6b130e8bc787be3b2a4be477e144",
+    "corrected_original_design": false
+  },
+  {
+    "id": 24,
+    "native_star": 5,
+    "width": 112,
+    "height": 306,
+    "source_aspect": 0.3648068669527897,
+    "art_sha256": "fbc54cdfcc5ee0f70b06f8544ceb314bd3acb43afc28fff16434745c4778c395",
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 10,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 8,
+    "top": 12,
+    "star_transition": false,
+    "bounding_rectangle_area": 34272,
+    "opaque_pixels": 21486,
+    "alpha_coverage_area": 21105.933333333334,
+    "height_step": 1.108695652173913,
+    "area_step": 1.1437852783161617,
+    "source_sha256": "6de40c8dd8b418f456a0e45b34fcaecc5b675d38a7be636149c6adddf8ea45c9",
+    "corrected_original_design": false
+  },
+  {
+    "id": 25,
+    "native_star": 5,
+    "width": 123,
+    "height": 343,
+    "source_aspect": 0.3574468085106383,
+    "art_sha256": "d42eb8a54007adcabe3dac52d4f044300f598e377fb99ac814b41240a40d7968",
+    "cols": 2,
+    "rows": 6,
+    "occupied_cells": 12,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 2,
+    "top": 39,
+    "star_transition": false,
+    "bounding_rectangle_area": 42189,
+    "opaque_pixels": 24478,
+    "alpha_coverage_area": 23979.796078431373,
+    "height_step": 1.1209150326797386,
+    "area_step": 1.1361637365052815,
+    "source_sha256": "1f34185802c5cd40e4dd813b61b508f2f49a2725ceb47d0dd2216225b66c64ea",
+    "corrected_original_design": false
+  },
+  {
+    "id": 26,
+    "native_star": 5,
+    "width": 133,
+    "height": 423,
+    "source_aspect": 0.3151750972762646,
+    "art_sha256": "35c6d6791363abd0c3fc621de3b2b75b323c1e50100e0bc8f9c0090aab537ec8",
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 14,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "left": 26,
+    "top": 23,
+    "star_transition": false,
+    "bounding_rectangle_area": 56259,
+    "opaque_pixels": 24555,
+    "alpha_coverage_area": 24053.545098039216,
+    "height_step": 1.2332361516034986,
+    "area_step": 1.0030754648357572,
+    "source_sha256": "36d5d7c564b54573901301628c44d733b18adad849240979715d78d3ff395341",
+    "corrected_original_design": true
+  },
+  {
+    "id": 27,
+    "native_star": 5,
+    "width": 154,
+    "height": 424,
+    "source_aspect": 0.3622641509433962,
+    "art_sha256": "c5e303c05f162645649825f9c00447e73cdf808933f3a682c749b9c19bc67203",
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 16,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "left": 32,
+    "top": 22,
+    "star_transition": false,
+    "bounding_rectangle_area": 65296,
+    "opaque_pixels": 34192,
+    "alpha_coverage_area": 33227.56862745098,
+    "height_step": 1.0023640661938533,
+    "area_step": 1.3814000594099374,
+    "source_sha256": "96eafff9fe52a94a7cf514772233b5a7484f47029dda825b3c864503e8f710e6",
+    "corrected_original_design": false
+  },
+  {
+    "id": 28,
+    "native_star": 5,
+    "width": 160,
+    "height": 425,
+    "source_aspect": 0.3754646840148699,
+    "art_sha256": "3afb7eeed825e81da03239a361f9d5504bc47e61dba7ad7b0b38045cdb9bb262",
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 16,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "left": 29,
+    "top": 21,
+    "star_transition": false,
+    "bounding_rectangle_area": 68000,
+    "opaque_pixels": 37632,
+    "alpha_coverage_area": 36653.97647058823,
+    "height_step": 1.0023584905660377,
+    "area_step": 1.1031194271706815,
+    "source_sha256": "913e7894a5158ff91036ff5fa4c269671916382943895cb491d8b7e22c3f6d03",
+    "corrected_original_design": false
+  },
+  {
+    "id": 29,
+    "native_star": 5,
+    "width": 210,
+    "height": 426,
+    "source_aspect": 0.4930555555555556,
+    "art_sha256": "60e9481d5ae6e86eece1bdf5cf8e6996924c4b8814eae88bbafcb386ba47a68b",
+    "cols": 4,
+    "rows": 7,
+    "occupied_cells": 20,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        6
+      ]
+    ],
+    "left": 23,
+    "top": 20,
+    "star_transition": false,
+    "bounding_rectangle_area": 89460,
+    "opaque_pixels": 44854,
+    "alpha_coverage_area": 43779.83529411765,
+    "height_step": 1.0023529411764707,
+    "area_step": 1.1944088884666395,
+    "source_sha256": "8ce3f2451da207466794e794205081f720be3222b681f22f00f9ebd4d27c42c7",
+    "corrected_original_design": false
+  },
+  {
+    "id": 30,
+    "native_star": 6,
+    "width": 166,
+    "height": 449,
+    "source_aspect": 0.36964980544747084,
+    "art_sha256": "9570903d78ff035acb04c95d06e54f89353901914af7ca7411e61f9361b624a1",
+    "cols": 3,
+    "rows": 8,
+    "occupied_cells": 21,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "left": 20,
+    "top": 61,
+    "star_transition": true,
+    "bounding_rectangle_area": 74534,
+    "opaque_pixels": 47654,
+    "alpha_coverage_area": 46889.964705882354,
+    "height_step": 1.0539906103286385,
+    "area_step": 1.0710402264163517,
+    "source_sha256": "6d8c0c27d187b38377bf30259eb00b550ab956e8f049494e078f77c0082a0191",
+    "corrected_original_design": true
+  },
+  {
+    "id": 31,
+    "native_star": 6,
+    "width": 187,
+    "height": 450,
+    "source_aspect": 0.4163424124513619,
+    "art_sha256": "6d6a32b5eea6cebec51843ed74c6307ace64ab02268fcda4a1a2b9dfa87d583d",
+    "cols": 3,
+    "rows": 8,
+    "occupied_cells": 23,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "left": 2,
+    "top": 60,
+    "star_transition": false,
+    "bounding_rectangle_area": 84150,
+    "opaque_pixels": 54480,
+    "alpha_coverage_area": 53605.59607843137,
+    "height_step": 1.0022271714922049,
+    "area_step": 1.1432210797059215,
+    "source_sha256": "85b50bae5fbe87255b15a82ab64f35806d848baebbb89d34e4a776deb544584d",
+    "corrected_original_design": true
+  },
+  {
+    "id": 32,
+    "native_star": 6,
+    "width": 170,
+    "height": 499,
+    "source_aspect": 0.33984375,
+    "art_sha256": "bbca68078c75435ca3e9a3bd4b65e37c24a5f38972207a050c534e1375935067",
+    "cols": 3,
+    "rows": 8,
+    "occupied_cells": 24,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ]
+    ],
+    "left": 11,
+    "top": 11,
+    "star_transition": false,
+    "bounding_rectangle_area": 84830,
+    "opaque_pixels": 54765,
+    "alpha_coverage_area": 53907.38039215686,
+    "height_step": 1.1088888888888888,
+    "area_step": 1.005629716593095,
+    "source_sha256": "ec86090a63b19c2b1b45f35b994fe01b70cccfd1a3af84a4a18c238bb112761c",
+    "corrected_original_design": true
+  },
+  {
+    "id": 33,
+    "native_star": 6,
+    "width": 159,
+    "height": 544,
+    "source_aspect": 0.2931726907630522,
+    "art_sha256": "bbe762ad32a6714a922e86e30cbf529485d18f1e4a00121d5b7a7daa1b60268c",
+    "cols": 3,
+    "rows": 9,
+    "occupied_cells": 25,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        2,
+        8
+      ]
+    ],
+    "left": 16,
+    "top": 30,
+    "star_transition": false,
+    "bounding_rectangle_area": 86496,
+    "opaque_pixels": 61194,
+    "alpha_coverage_area": 60693.611764705885,
+    "height_step": 1.0901803607214429,
+    "area_step": 1.125886869723248,
+    "source_sha256": "a9509d8a7d98f5515fd39dd1134f498bd9fa641f1c9adb9e2400ea6a5b4c8cd9",
+    "corrected_original_design": true
+  },
+  {
+    "id": 34,
+    "native_star": 6,
+    "width": 164,
+    "height": 610,
+    "source_aspect": 0.26848249027237353,
+    "art_sha256": "f3cd76272f9d4a02e64f6b3b5874409976ef15aaf381917900b9e502bdfb3f9a",
+    "cols": 3,
+    "rows": 10,
+    "occupied_cells": 27,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        0,
+        9
+      ],
+      [
+        1,
+        9
+      ]
+    ],
+    "left": 4,
+    "top": 28,
+    "star_transition": false,
+    "bounding_rectangle_area": 100040,
+    "opaque_pixels": 69127,
+    "alpha_coverage_area": 68032.17647058824,
+    "height_step": 1.1213235294117647,
+    "area_step": 1.1209116493895956,
+    "source_sha256": "096197ad7ad0070223b088d92073ef0cf0c9aaadf3101d1108ce33fc0c4e2078",
+    "corrected_original_design": true
+  },
+  {
+    "id": 35,
+    "native_star": 6,
+    "width": 187,
+    "height": 629,
+    "source_aspect": 0.2965779467680608,
+    "art_sha256": "5dfe79d5803dc7ac4306799ff4cfce66060ba6a6229e0475578670770cdd5ae7",
+    "cols": 3,
+    "rows": 10,
+    "occupied_cells": 28,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        0,
+        7
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        0,
+        8
+      ],
+      [
+        1,
+        8
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        1,
+        9
+      ]
+    ],
+    "left": 2,
+    "top": 9,
+    "star_transition": false,
+    "bounding_rectangle_area": 117623,
+    "opaque_pixels": 97460,
+    "alpha_coverage_area": 96013.92549019608,
+    "height_step": 1.0311475409836066,
+    "area_step": 1.411301687984434,
+    "source_sha256": "eb0246512a19ebb129f4313182d8e590e9b9ba1254fae814f8d9988cf39b5700",
+    "corrected_original_design": true
+  }
+]

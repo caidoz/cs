@@ -1,0 +1,18 @@
+{
+  "Classes/Data/NativeArtworkScaleReference.h": "ae52599da893fc01210ba28b6916b14414e71375efa2e4f8f0132919c9fbd55d",
+  "Classes/Data/WeaponCardBounds.h": "2c4decc64fdb7136979cea6b3a02c311e574633d8665f84c84702fe0258e51cc",
+  "Classes/ItemSeriesArt.h": "b03726ae8531186dd2f3671aedaada791e19a3fd67693764ffa7adb95ce5cdeb",
+  "Classes/Data/SwordSprites.h": "6068ede2e03456b5e9ab2f1637e005c3f99eec09d9c9d789fb6e50f66028b486",
+  "Classes/Data/SwordCells.inc": "75a92cedafa257f074e4816614384e9adc22a1423e6d826e2954916db008e954",
+  "Classes/Data/DianaGunData.h": "00f46cb7f002e38a12089c2802904aabe603ae194a8b8320c6181e9a3d939ba4",
+  "Classes/Data/InventoryGunShapes.h": "bd4dfdcbed924f9c7a1a4bb5b475088b6f8080aed01f449171acaf1fc395a3cc",
+  "Classes/Data/InventoryBoomerangShapes.h": "2f4f40b2af5e29ee59807efa947f6bb9b860a71d4ec68c272a5d9ee2fb1a82f3",
+  "Classes/Data/RangedWeaponGrowth.h": "0937f89dd057a7be43cd0da53e8c3001004e80c47ea028b904577cecfa7d4e0c",
+  "Classes/BoomerangCostume.h": "da8423cc1331b560e1d011e84142b407d92430f42004a26b1e9fe61a165c172c",
+  "Classes/EquipmentFootprint.h": "01bf9769e6e208413785f3b09f46de45137a0cfb7d57b310a585c8b3ccd8d3cf",
+  "Classes/MergeRouletteModel.h": "6e598972821ef66a5af311aa89193e9b83fb82a7391d742096542f48b4e4a995",
+  "Classes/Func_Graphics.cpp": "347c8848be9550dc7ec156dc6b0813e3abfddc97237bc8d7df64abfcf85d8880",
+  "Classes/Func_Object.cpp": "8788df732adaf9a8d7e2706713e6592c6783e5a5999bba5ddf85cadb4b43b84a",
+  "Classes/Func_Battle.cpp": "4ab94369d3e2ce774b021bad3ab89dbd1817806985af26869caaf27b1c4a5947",
+  "Classes/Func_MergeRoulette.cpp": "2a270c268343e75e71397517661fdad00017b0c09eae329cc8d21c1cf4e82f1a"
+}

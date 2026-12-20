@@ -1,0 +1,113 @@
+{
+  "ids": [
+    18,
+    23,
+    24,
+    25,
+    26,
+    33,
+    34,
+    35
+  ],
+  "common_reference_scale": 0.41581632653061223,
+  "anchor": "ID23 original design height",
+  "source_file": "exec-46e6e1ef-a0f4-44c4-8b89-703a36b37a98.png",
+  "measurements": [
+    {
+      "id": 1,
+      "width": 98,
+      "height": 403,
+      "opaque_pixels": 18987,
+      "source_rect": [
+        181,
+        74,
+        98,
+        403
+      ]
+    },
+    {
+      "id": 2,
+      "width": 170,
+      "height": 392,
+      "opaque_pixels": 34732,
+      "source_rect": [
+        495,
+        84,
+        170,
+        392
+      ]
+    },
+    {
+      "id": 3,
+      "width": 152,
+      "height": 403,
+      "opaque_pixels": 37596,
+      "source_rect": [
+        858,
+        73,
+        152,
+        403
+      ]
+    },
+    {
+      "id": 4,
+      "width": 136,
+      "height": 428,
+      "opaque_pixels": 31232,
+      "source_rect": [
+        1230,
+        50,
+        136,
+        428
+      ]
+    },
+    {
+      "id": 5,
+      "width": 131,
+      "height": 470,
+      "opaque_pixels": 24266,
+      "source_rect": [
+        164,
+        521,
+        131,
+        470
+      ]
+    },
+    {
+      "id": 6,
+      "width": 169,
+      "height": 462,
+      "opaque_pixels": 39803,
+      "source_rect": [
+        493,
+        520,
+        169,
+        462
+      ]
+    },
+    {
+      "id": 7,
+      "width": 117,
+      "height": 478,
+      "opaque_pixels": 35179,
+      "source_rect": [
+        874,
+        513,
+        117,
+        478
+      ]
+    },
+    {
+      "id": 8,
+      "width": 127,
+      "height": 481,
+      "opaque_pixels": 50791,
+      "source_rect": [
+        1233,
+        510,
+        127,
+        481
+      ]
+    }
+  ]
+}

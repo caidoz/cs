@@ -12,6 +12,7 @@ inline int stars(int kind,int rarity,int level){
 }
 }
 void AccountUpgradeAward(int kind,int rarity,int level,const char* title,const char* detail,float x=-1,float y=-1);
+void AccountGrowthAward(int stars,const char* title,const char* detail,float x=-1,float y=-1);
 void AccountUpgradeDraw(float delta);
 bool AccountUpgradeActive();
 bool AccountUpgradeTouch(int phase,int id,float x,float y);

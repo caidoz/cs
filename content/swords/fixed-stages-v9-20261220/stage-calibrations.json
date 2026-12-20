@@ -1,0 +1,117 @@
+[
+  {
+    "ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ],
+    "common_stage_scale": 0.8322147651006712,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      1,
+      2
+    ]
+  },
+  {
+    "ids": [
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "common_stage_scale": 0.8333333333333334,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      1,
+      3
+    ]
+  },
+  {
+    "ids": [
+      16,
+      17,
+      19,
+      20,
+      22
+    ],
+    "common_stage_scale": 0.9393939393939394,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      2,
+      2
+    ]
+  },
+  {
+    "ids": [
+      18
+    ],
+    "common_stage_scale": 1.024390243902439,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      1,
+      4
+    ]
+  },
+  {
+    "ids": [
+      21
+    ],
+    "common_stage_scale": 0.8703703703703703,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      3,
+      3
+    ]
+  },
+  {
+    "ids": [
+      23,
+      24,
+      25,
+      27,
+      28,
+      29
+    ],
+    "common_stage_scale": 0.9494949494949495,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      2,
+      3
+    ]
+  },
+  {
+    "ids": [
+      26
+    ],
+    "common_stage_scale": 0.9375,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      1,
+      5
+    ]
+  },
+  {
+    "ids": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "common_stage_scale": 0.9264705882352942,
+    "reference": "largest member within authored stage",
+    "maximum": [
+      2,
+      4
+    ]
+  }
+]

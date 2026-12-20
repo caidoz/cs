@@ -1,0 +1,33 @@
+{
+  "scope": "Public static documents and their cache TTL only; no API restart or DB changes",
+  "backup": "/opt/insam/deployments/qa10h-web-20261210-1796865516441979545",
+  "files": {
+    "index.html": {
+      "sha256": "069e482bb81b31c77a2ada1de235b118c12ac3aa77309c3b0b68c10e968fa51e",
+      "bytes": 4049
+    },
+    "terms.html": {
+      "sha256": "427bb81e729294f9abb87df87ce82a771c302a33cc6aa0ee189ea04c7ed8d179",
+      "bytes": 12557
+    },
+    "privacy.html": {
+      "sha256": "4cdb1252db33c2e1a58d351f5b57ad0945f85d6355e95a768d4c2cf1a68dbc03",
+      "bytes": 15297
+    },
+    "rates.html": {
+      "sha256": "46351f4c9edfbf015c7fb31d6486e7e5943cf4f18638da33f4b93c0d6c90e431",
+      "bytes": 176940
+    },
+    "account-deletion.html": {
+      "sha256": "215984d5309c2f4409ed092cebc668d2dc719f7857f797bec72033503fe2387b",
+      "bytes": 3233
+    },
+    "terms.tsv": {
+      "sha256": "02576d1c05f716c13a4620304c322e5a5181b7cf6bd4fdd23588268c6c35f942",
+      "bytes": 150
+    }
+  },
+  "passed": true,
+  "html_cache_seconds": 60,
+  "game_api_remained_active": true
+}

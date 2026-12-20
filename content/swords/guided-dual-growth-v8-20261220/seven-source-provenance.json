@@ -1,0 +1,100 @@
+{
+  "ids": [
+    26,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35
+  ],
+  "common_reference_scale": 0.4932821497120921,
+  "anchor": "ID26 physical reference height",
+  "source_file": "exec-12fac6d3-3ec9-48dc-ad2d-675cec20722a.png",
+  "measurements": [
+    {
+      "id": 1,
+      "width": 164,
+      "height": 521,
+      "opaque_pixels": 37530,
+      "source_rect": [
+        77,
+        99,
+        164,
+        521
+      ]
+    },
+    {
+      "id": 2,
+      "width": 193,
+      "height": 522,
+      "opaque_pixels": 63954,
+      "source_rect": [
+        368,
+        99,
+        193,
+        522
+      ]
+    },
+    {
+      "id": 3,
+      "width": 216,
+      "height": 520,
+      "opaque_pixels": 72577,
+      "source_rect": [
+        668,
+        101,
+        216,
+        520
+      ]
+    },
+    {
+      "id": 4,
+      "width": 176,
+      "height": 519,
+      "opaque_pixels": 58922,
+      "source_rect": [
+        1002,
+        102,
+        176,
+        519
+      ]
+    },
+    {
+      "id": 5,
+      "width": 215,
+      "height": 504,
+      "opaque_pixels": 58396,
+      "source_rect": [
+        1289,
+        100,
+        215,
+        504
+      ]
+    },
+    {
+      "id": 6,
+      "width": 140,
+      "height": 522,
+      "opaque_pixels": 50252,
+      "source_rect": [
+        1635,
+        99,
+        140,
+        522
+      ]
+    },
+    {
+      "id": 7,
+      "width": 159,
+      "height": 533,
+      "opaque_pixels": 69712,
+      "source_rect": [
+        1931,
+        88,
+        159,
+        533
+      ]
+    }
+  ]
+}

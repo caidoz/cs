@@ -1,0 +1,1753 @@
+[
+  {
+    "family": "guns",
+    "id": 1,
+    "native_star": 1,
+    "width": 40,
+    "height": 47,
+    "opaque_pixels": 1182,
+    "alpha_coverage_area": 1171.1411764705883,
+    "bounding_rectangle_area": 1880,
+    "art_sha256": "f3024775d8272f382b17fd44ea523b5586e87a9f4157c93b94f5e4a39a83ff88",
+    "shape": "gun",
+    "sword_area_ratio": 0.4497716894977169,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 12,
+    "top": 15,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 2,
+    "native_star": 1,
+    "width": 40,
+    "height": 48,
+    "opaque_pixels": 1298,
+    "alpha_coverage_area": 1286.2549019607843,
+    "bounding_rectangle_area": 1920,
+    "art_sha256": "f2284ba66c2255d82253d6978ca6fda142292d0818ace60075bc47653b7cbc95",
+    "shape": "gun",
+    "sword_area_ratio": 0.48577844311377244,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 12,
+    "top": 14,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 3,
+    "native_star": 1,
+    "width": 42,
+    "height": 52,
+    "opaque_pixels": 1327,
+    "alpha_coverage_area": 1316.5411764705882,
+    "bounding_rectangle_area": 2184,
+    "art_sha256": "17c938f0286d47e2655bf10bdf04f9e8045bf2238325480de100477621fd8e97",
+    "shape": "gun",
+    "sword_area_ratio": 0.42737520128824474,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 11,
+    "top": 10,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 4,
+    "native_star": 1,
+    "width": 43,
+    "height": 57,
+    "opaque_pixels": 1361,
+    "alpha_coverage_area": 1360.713725490196,
+    "bounding_rectangle_area": 2451,
+    "art_sha256": "a18e57fbaae89f1bf26c210977bef9fefb003ce443cd2c1e95e22c7443de1429",
+    "shape": "gun",
+    "sword_area_ratio": 0.35240807871569135,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 10,
+    "top": 5,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 5,
+    "native_star": 1,
+    "width": 46,
+    "height": 58,
+    "opaque_pixels": 1628,
+    "alpha_coverage_area": 1613.6156862745097,
+    "bounding_rectangle_area": 2668,
+    "art_sha256": "1e51e08f272898b13b74d4b8a07f170bf00f03a5ee9a13e55bc00e09a00cffc4",
+    "shape": "gun",
+    "sword_area_ratio": 0.4106962663975782,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 9,
+    "top": 4,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 6,
+    "native_star": 2,
+    "width": 34,
+    "height": 78,
+    "opaque_pixels": 1680,
+    "alpha_coverage_area": 1664.0862745098038,
+    "bounding_rectangle_area": 2652,
+    "art_sha256": "696d87bac984620090e07f397ef3fef1872132799ec7090d140aada5603a2064",
+    "shape": "gun",
+    "sword_area_ratio": 0.3905160390516039,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 15,
+    "top": 48,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 7,
+    "native_star": 2,
+    "width": 37,
+    "height": 84,
+    "opaque_pixels": 1706,
+    "alpha_coverage_area": 1697.2980392156862,
+    "bounding_rectangle_area": 3108,
+    "art_sha256": "c58eb152ed761e41eea28ca9006ae009562990c6d9e0c84700a27435aa971760",
+    "shape": "gun",
+    "sword_area_ratio": 0.3902104300091491,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 13,
+    "top": 42,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 8,
+    "native_star": 2,
+    "width": 60,
+    "height": 85,
+    "opaque_pixels": 3348,
+    "alpha_coverage_area": 3288.901960784314,
+    "bounding_rectangle_area": 5100,
+    "art_sha256": "f3eb6fb2d23e5347322879a87b44e63007299cfdbcacd433adf36b7139cce429",
+    "shape": "gun",
+    "sword_area_ratio": 0.6480836236933798,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 2,
+    "top": 41,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 9,
+    "native_star": 2,
+    "width": 65,
+    "height": 86,
+    "opaque_pixels": 4195,
+    "alpha_coverage_area": 4129.0392156862745,
+    "bounding_rectangle_area": 5590,
+    "art_sha256": "665bbfdbd7461627677dc1395d4f93b015c0b3acf02339da63d56629fbcd0b0d",
+    "shape": "gun",
+    "sword_area_ratio": 0.7822114488159612,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 4,
+    "top": 40,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 10,
+    "native_star": 2,
+    "width": 65,
+    "height": 111,
+    "opaque_pixels": 4227,
+    "alpha_coverage_area": 4155.705882352941,
+    "bounding_rectangle_area": 7215,
+    "art_sha256": "016aa4b2eb3dcaa69b031723a125d5de048178a0a155345b971d9e216c809fe9",
+    "shape": "gun",
+    "sword_area_ratio": 0.7382116660845267,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 18,
+    "top": 15,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 11,
+    "native_star": 3,
+    "width": 57,
+    "height": 122,
+    "opaque_pixels": 4262,
+    "alpha_coverage_area": 4172.760784313726,
+    "bounding_rectangle_area": 6954,
+    "art_sha256": "60f500483a62f7c8db87605d79390bc03fc75013914fee2055bb55818f766d7d",
+    "shape": "gun",
+    "sword_area_ratio": 0.6907617504051864,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 3,
+    "top": 4,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 12,
+    "native_star": 3,
+    "width": 74,
+    "height": 124,
+    "opaque_pixels": 4300,
+    "alpha_coverage_area": 4211.070588235294,
+    "bounding_rectangle_area": 9176,
+    "art_sha256": "af1a6f941f2c7059862a4fd4a545a33f81e38217b18bf44fc87141a3593e81fb",
+    "shape": "gun",
+    "sword_area_ratio": 0.6818902632413575,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 12,
+    "top": 2,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 13,
+    "native_star": 3,
+    "width": 67,
+    "height": 125,
+    "opaque_pixels": 4650,
+    "alpha_coverage_area": 4563.6,
+    "bounding_rectangle_area": 8375,
+    "art_sha256": "39caa7ceb6b6f89e4608e5f7d7d5628529199e2d63cbc00ae36127421f537946",
+    "shape": "gun",
+    "sword_area_ratio": 0.7297551789077212,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 17,
+    "top": 1,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 14,
+    "native_star": 3,
+    "width": 71,
+    "height": 126,
+    "opaque_pixels": 5368,
+    "alpha_coverage_area": 5268.658823529412,
+    "bounding_rectangle_area": 8946,
+    "art_sha256": "65d1b51546a155facc802f57f8eddb03a67026bda97d126ea5b20fca6c9c7660",
+    "shape": "gun",
+    "sword_area_ratio": 0.6700786418674323,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 53,
+    "top": 0,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 15,
+    "native_star": 3,
+    "width": 72,
+    "height": 127,
+    "opaque_pixels": 5945,
+    "alpha_coverage_area": 5822.207843137255,
+    "bounding_rectangle_area": 9144,
+    "art_sha256": "d93b919d20224093f682e524c718c46a00a67442234ea817187c5e02b0dbcde0",
+    "shape": "gun",
+    "sword_area_ratio": 0.6962173556622555,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 15,
+    "top": 63,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 16,
+    "native_star": 4,
+    "width": 72,
+    "height": 137,
+    "opaque_pixels": 5975,
+    "alpha_coverage_area": 5870.521568627451,
+    "bounding_rectangle_area": 9864,
+    "art_sha256": "b07f5deeb9c9abbb425ef3b4e3ae40d514b31f88283885cc832255591872ab61",
+    "shape": "gun",
+    "sword_area_ratio": 0.5657608181043462,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 23,
+    "top": 53,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 17,
+    "native_star": 4,
+    "width": 75,
+    "height": 153,
+    "opaque_pixels": 6002,
+    "alpha_coverage_area": 5888.301960784313,
+    "bounding_rectangle_area": 11475,
+    "art_sha256": "f5021599c9bc297b06613f732e14fd112d4e1846b74cc661df1ae2a389e00fbd",
+    "shape": "gun",
+    "sword_area_ratio": 0.5588974764875687,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 11,
+    "top": 37,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 18,
+    "native_star": 4,
+    "width": 71,
+    "height": 164,
+    "opaque_pixels": 6015,
+    "alpha_coverage_area": 5903.956862745098,
+    "bounding_rectangle_area": 11644,
+    "art_sha256": "3429c8a844708d480fcea01651a81588bf4afb02713a7bbbcac40d41e1790802",
+    "shape": "gun",
+    "sword_area_ratio": 0.5566867191115225,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 55,
+    "top": 26,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 19,
+    "native_star": 4,
+    "width": 64,
+    "height": 168,
+    "opaque_pixels": 6080,
+    "alpha_coverage_area": 5952.862745098039,
+    "bounding_rectangle_area": 10752,
+    "art_sha256": "451ceae8cb1da466274844dd5abb39f6c14d985c8689af9985dfc76074683605",
+    "shape": "gun",
+    "sword_area_ratio": 0.5059920106524634,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 8,
+    "top": 22,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 20,
+    "native_star": 4,
+    "width": 72,
+    "height": 169,
+    "opaque_pixels": 6677,
+    "alpha_coverage_area": 6530.505882352942,
+    "bounding_rectangle_area": 12168,
+    "art_sha256": "a4c73b9b336a2f2a9e2f2cd8817e8df80dc6b6738a99da6b8de76226933d2a55",
+    "shape": "gun",
+    "sword_area_ratio": 0.44017403915881076,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 6,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 28,
+    "top": 21,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 21,
+    "native_star": 4,
+    "width": 67,
+    "height": 177,
+    "opaque_pixels": 6699,
+    "alpha_coverage_area": 6572.4862745098035,
+    "bounding_rectangle_area": 11859,
+    "art_sha256": "ec0d5a10799afef511e43ac09e49d342c9de5d25336bad3099de1fa5c6c36735",
+    "shape": "gun",
+    "sword_area_ratio": 0.438875786163522,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 58,
+    "top": 13,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 22,
+    "native_star": 4,
+    "width": 115,
+    "height": 178,
+    "opaque_pixels": 14255,
+    "alpha_coverage_area": 13953.03137254902,
+    "bounding_rectangle_area": 20470,
+    "art_sha256": "85393797ca09d290bcedd2a0bc1e2ff2670be19e42ee818c0db37909c1624a19",
+    "shape": "gun",
+    "sword_area_ratio": 0.8285863752615671,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 6,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 6,
+    "top": 12,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 23,
+    "native_star": 5,
+    "width": 124,
+    "height": 208,
+    "opaque_pixels": 14363,
+    "alpha_coverage_area": 14053.866666666667,
+    "bounding_rectangle_area": 25792,
+    "art_sha256": "4a49ac7e7b8a2560fe47d87fb70ce3664e838b1d42845a96ff68500684565aed",
+    "shape": "gun",
+    "sword_area_ratio": 0.7608730200773428,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 2,
+    "top": 46,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 24,
+    "native_star": 5,
+    "width": 119,
+    "height": 209,
+    "opaque_pixels": 15910,
+    "alpha_coverage_area": 15513.474509803922,
+    "bounding_rectangle_area": 24871,
+    "art_sha256": "9a5bfc72a1a8e8e97d0845566aafe216eaff841fe18326baf40c13dd55f938c2",
+    "shape": "gun",
+    "sword_area_ratio": 0.7404821744391696,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 4,
+    "top": 45,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 25,
+    "native_star": 5,
+    "width": 127,
+    "height": 229,
+    "opaque_pixels": 16618,
+    "alpha_coverage_area": 16258.266666666666,
+    "bounding_rectangle_area": 29083,
+    "art_sha256": "a25d07862724e6340aef4294cee96c19c7b1f2b328b58fe63b640026a3c1c364",
+    "shape": "gun",
+    "sword_area_ratio": 0.678895334586159,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 9,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "left": 53,
+    "top": 25,
+    "empty_cells": 3
+  },
+  {
+    "family": "guns",
+    "id": 26,
+    "native_star": 5,
+    "width": 104,
+    "height": 254,
+    "opaque_pixels": 16697,
+    "alpha_coverage_area": 16308.137254901962,
+    "bounding_rectangle_area": 26416,
+    "art_sha256": "80248f985aadcdeae39e6f56f38b3d7f0a7ff9feb05a1b0f0e6c90aa7437f123",
+    "shape": "gun",
+    "sword_area_ratio": 0.6799837100386886,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 12,
+    "top": 0,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 27,
+    "native_star": 5,
+    "width": 130,
+    "height": 280,
+    "opaque_pixels": 21543,
+    "alpha_coverage_area": 21044.2,
+    "bounding_rectangle_area": 36400,
+    "art_sha256": "8e09af1fe4d10b70e1ebd4b4cfe64d12fe822728cfe9f457732a4891e429efa5",
+    "shape": "gun",
+    "sword_area_ratio": 0.6300596630790828,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 11,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 58,
+    "top": 38,
+    "empty_cells": 4
+  },
+  {
+    "family": "guns",
+    "id": 28,
+    "native_star": 5,
+    "width": 160,
+    "height": 281,
+    "opaque_pixels": 23631,
+    "alpha_coverage_area": 23140.81568627451,
+    "bounding_rectangle_area": 44960,
+    "art_sha256": "d34c2515d0e5913e244af67c636e5bcc9df6bf7af9f1fa301bfa5afe2f1c1418",
+    "shape": "gun",
+    "sword_area_ratio": 0.6279496173469388,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 13,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 18,
+    "top": 37,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 29,
+    "native_star": 5,
+    "width": 172,
+    "height": 282,
+    "opaque_pixels": 31930,
+    "alpha_coverage_area": 31392.254901960783,
+    "bounding_rectangle_area": 48504,
+    "art_sha256": "26a3965e61aca7a1512f3821fcd94a33df1d601fe43c6dc1c98c5b0f424acbdc",
+    "shape": "gun",
+    "sword_area_ratio": 0.7118651625273108,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 15,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 10,
+    "top": 36,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 30,
+    "native_star": 6,
+    "width": 167,
+    "height": 339,
+    "opaque_pixels": 32134,
+    "alpha_coverage_area": 31561.486274509803,
+    "bounding_rectangle_area": 56613,
+    "art_sha256": "0fce825bd7468ad97705080ceab881fb23e8f8be25f58c4f8bf05b448d663f4c",
+    "shape": "gun",
+    "sword_area_ratio": 0.674319049817434,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 14,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "left": 12,
+    "top": 43,
+    "empty_cells": 4
+  },
+  {
+    "family": "guns",
+    "id": 31,
+    "native_star": 6,
+    "width": 164,
+    "height": 340,
+    "opaque_pixels": 40009,
+    "alpha_coverage_area": 39332.70196078431,
+    "bounding_rectangle_area": 55760,
+    "art_sha256": "422a41cf625100863ffef4b6bcfdc30118ffd34b7748905220710232a174449d",
+    "shape": "gun",
+    "sword_area_ratio": 0.7343795888399413,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 16,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "left": 18,
+    "top": 42,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 32,
+    "native_star": 6,
+    "width": 172,
+    "height": 355,
+    "opaque_pixels": 40234,
+    "alpha_coverage_area": 39504.92156862745,
+    "bounding_rectangle_area": 61060,
+    "art_sha256": "af049d1d8403a4373db43e9c97e884160d492a582dd4ffb23f8d951aafa8279a",
+    "shape": "gun",
+    "sword_area_ratio": 0.734666301469917,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 18,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "left": 10,
+    "top": 27,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 33,
+    "native_star": 6,
+    "width": 174,
+    "height": 389,
+    "opaque_pixels": 41647,
+    "alpha_coverage_area": 40847.45490196079,
+    "bounding_rectangle_area": 67686,
+    "art_sha256": "7ff886519d87908ce850f10d277954e277bcae1a049a7b83029821a7bce14d07",
+    "shape": "gun",
+    "sword_area_ratio": 0.6805732588162238,
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 19,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "left": 13,
+    "top": 57,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 34,
+    "native_star": 6,
+    "width": 183,
+    "height": 439,
+    "opaque_pixels": 46887,
+    "alpha_coverage_area": 45923.03921568627,
+    "bounding_rectangle_area": 80337,
+    "art_sha256": "61f1df56ce9f2a739a39832c08e15d92864e73aa0de6d74805f244f603eb0ecd",
+    "shape": "gun",
+    "sword_area_ratio": 0.6782733230141623,
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 21,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "left": 4,
+    "top": 7,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 35,
+    "native_star": 6,
+    "width": 199,
+    "height": 501,
+    "opaque_pixels": 66032,
+    "alpha_coverage_area": 64914.03921568627,
+    "bounding_rectangle_area": 99699,
+    "art_sha256": "c3229f451a656373b4052f9c83bbe9e3a2f45c0fe77d30852282f6a105adc2c3",
+    "shape": "gun",
+    "sword_area_ratio": 0.677529242766263,
+    "cols": 4,
+    "rows": 8,
+    "occupied_cells": 26,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "left": 55,
+    "top": 9,
+    "empty_cells": 6
+  }
+]

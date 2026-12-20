@@ -758,6 +758,7 @@ inline bool RuntimeImageApproved(const std::string& name) {
   "res/coin_3.png",
   "res/coin_4.png",
   "res/coin_5.png",
+  "res/combat-text-native.png",
   "res/construction-tools-v1.png",
   "res/crewBullet.png",
   "res/d0_0.png",

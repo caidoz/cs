@@ -37,7 +37,7 @@ inline bool mergePair(int* from,int* to){
 //---- 어디를 밝힐지 ----
 int focus(int rects[2][4]){
     dragFocus=false;
-    if(!live())return 0;
+    if(!live()||SupplyScene::open)return 0;
     const Layout l=layout();
     if(!active){
         if(drawHandle!=MD_LOBBY||popUpCnt>0||LoadoutOpen()||lobbyDepartureAge>=0||titleLobbyClock>=0||RewardPopup::open())return 0;
@@ -72,15 +72,15 @@ int focus(int rects[2][4]){
 //
 //한 줄은 20자 안. 한 단계에 두 줄까지.
 struct Words {const char* title;const char* text;};
-const Words LobbyStartWords={u8"보급품 확보",u8"「전투 시작」을 눌러\n보급품을 확보할 길을 여세요."};
-const Words EntryWords={u8"출정",u8"참전 정보를 확인하고 출격하세요.\n출정에는 번개 5개가 필요합니다."};
-const Words FreeEntryWords={u8"출정",u8"출격 단추를 눌러 주십시오.\n이번 연습은 번개가 들지 않습니다."};
+const Words LobbyStartWords={u8"보급품 준비",u8"「전투 시작」에서\n이번에 실을 보급품을 준비하세요."};
+const Words EntryWords={u8"보급품 적재",u8"다음 화면에서 보급품을 고릅니다.\n준비 완료 후 출정합니다."};
+const Words FreeEntryWords={u8"보급품 적재",u8"기본 무기를 확인하고 준비하세요.\n이번 연습은 번개가 들지 않습니다."};
 const Words ResumeWords={u8"이어하기",u8"진행 중인 연습이 있습니다.\n「이어하기」를 눌러 계속하세요."};
 const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오."};
 const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
-    {u8"룰렛",u8"룰렛을 돌려\n전투 보드를 채워보세요."},
+    {u8"전투 중 보급",u8"준비한 편성에 카드를 더해 봅시다.\n룰렛을 돌려 전투 보드를 채워보세요."},
     {u8"반격",u8"행동하면 몬스터가 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
     {u8"공격",u8"몬스터를 공격해 주십시오.\n전투 보드의 블록이 출격합니다."},
@@ -246,6 +246,12 @@ bool captionsFit(){
     return true;
 }
 bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop){
+    if(SupplyScene::open){
+        if(reviewWait>0){--reviewWait;return false;}
+        if(reviewShot!=1000){capture("tutorial-supply-preparation");reviewShot=1000;reviewWait=30;return false;}
+        for(const auto& target:SupplyScene::targets)if(target.command==2){tapBox(target.box);trace(!SupplyScene::open?"PASS tutorial confirms supply through Core input":"FAIL tutorial supply confirmation");break;}
+        reviewWait=30;return false;
+    }
     if(step()==Done){
         // The terminal chest may open the already-earned sortie summary.
         // Acknowledge it through the same Core pointer path before reporting

@@ -11,7 +11,8 @@ int main(){
   assert(swordLegacyCooldownRows[detail]==oldH[detail]);
   auto shape=EquipmentFootprint::of(0,detail);const int cells=EquipmentFootprint::count(shape);assert(cells>=previous);previous=cells;
   if(detail==20)assert(cells==5&&shape.cells==0x722);
-  if(detail==17||detail==25)assert(cells==4&&shape.w==1&&shape.h==4);
+  if(detail==17||detail==25)assert(cells==7&&shape.w==2&&shape.h==4);
+  assert(cells==2+rank/5);
   for(int turn=0;turn<4;++turn){
    Run run;run.choosing=false;run.setBattleShape(0);run.rng=444;run.spins=7;run.battleEnergy=3;run.setVitals(100,0);run.lives=91;run.crewCooldown[2]=2;
    Block b;b.family=Sword;b.level=3;b.x=b.y=0;b.ownedId=100+detail;b.ownedDetail=detail;b.ownedGrade=2;b.ownedPower=123;

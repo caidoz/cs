@@ -16,13 +16,14 @@ bool QAPaidScenarioFrame(){
  if(getenv("CS_QA_PAID_SETUP")){
   // Catalog assumptions, only once in this isolated fresh account.
   const int season=SeasonPass::id(MC_knlCurrentTimeStamp());
-  for(int p=0;p<3;++p)robin.progressionOwned[p]=season;
+  const bool basicOnly=getenv("CS_QA_PAID_STARTER_GROWTH_ONLY")!=nullptr;
+  if(!basicOnly)for(int p=0;p<3;++p)robin.progressionOwned[p]=season;
   if(getenv("CS_QA_PAID_STARTER")&&!robin.progression[29]){robin.coin+=2000;robin.heart+=300;robin.progression[29]=1;}
   if(getenv("CS_QA_PAID_GROWTH"))robin.progressionOwned[3]=1;
   // The requested top expansion assumes the three prerequisite gem purchases.
   // Their 26,000-gem cost is recorded as external scenario spend, never wallet income.
-  robin.progression[Progression::Grid]=3;robin.progressionOwned[6]=1;
-  SaveGame();NetCheckpoint();QAPaidTrace("FIXTURE assumed paid catalog entitlements; maximum36 cells; prerequisite26000 gems externally financed; no store receipt fabricated");
+  if(!basicOnly){robin.progression[Progression::Grid]=3;robin.progressionOwned[6]=1;}
+  SaveGame();NetCheckpoint();QAPaidTrace(basicOnly?"FIXTURE assumed starter and captain growth packs only; no passes or grid expansion; no store receipt fabricated":"FIXTURE assumed paid catalog entitlements; maximum36 cells; prerequisite26000 gems externally financed; no store receipt fabricated");
   QAPaidTrace("DONE rail story review");QANativeClock::freeze();done=true;return true;
  }
  CastleRepairUpdate();

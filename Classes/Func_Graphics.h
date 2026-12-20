@@ -53,7 +53,7 @@ bool DrawBootsInBoxRot(int type, int detail, int x, int y, int w, int h, int alp
 bool DrawPantsInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawGloveInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawArmorInBox(int type, int detail, int x, int y, int w, int h, int alpha);
-bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate=0);
+bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate=0,int contentBottomInset=-1);
 bool DrawItemSeriesInBox(int icon, int x, int y, int w, int h, int alpha, bool rotate=false);
 void DrawImage(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoom, cocos2d::Sprite * src, int srcIdx);
 void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoomX, float zoomY, cocos2d::Sprite* src, int srcIdx);

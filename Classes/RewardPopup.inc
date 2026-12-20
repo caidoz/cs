@@ -5,7 +5,7 @@
 #include "RewardRevealLayout.h"
 #include "CollectionRewardMotion.h"
 namespace RewardPopup {
-struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; int fragmentHero=-1; UiAction::Resource currency=UiAction::NoResource; };
+struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; int fragmentHero=-1; UiAction::Resource currency=UiAction::NoResource; bool growthStars=false; };
 enum { PanelFrames=12, DropFrames=16, BounceFrames=14, ChestReadyFrame=DropFrames+6, OpenFrame=60, CardStart=78, CardStep=20, SlideFrames=12, FlipInterval=3, BackFrames=8, FlipFrames=12 };
 static bool opened=false;
 static bool chestOpened=false;
@@ -28,9 +28,9 @@ static bool manualScroll=false,dragged=false,buttonDown=false;
 inline bool open(){return opened;}
 inline int ticks(){return age;}
 inline float easeOut(float t){t=std::max(0.f,std::min(1.f,t));return 1-(1-t)*(1-t)*(1-t);}
-inline int tier(const Entry& e){return e.fragmentHero>=0?6:e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
+inline int tier(const Entry& e){return e.growthStars?0:e.fragmentHero>=0?6:e.type==ITEM_GOLD||e.type==ITEM_HEART?0:GetItemStar(e.type,e.detail,e.grade);}
 inline bool valuable(const Entry& e){
- if(e.fragmentHero>=0)return true;
+ if(e.fragmentHero>=0||e.growthStars)return true;
  const auto kind=e.type==ITEM_CREW?CollectionRewardMotion::Crew:e.type>=ITEM_SWORD&&e.type<ITEM_NECK?CollectionRewardMotion::Gear:e.type==ITEM_IRON?CollectionRewardMotion::Ore:e.type==ITEM_ESSENCE?CollectionRewardMotion::Essence:CollectionRewardMotion::Other;
  return CollectionRewardMotion::valuable(kind,e.detail,tier(e));
 }
@@ -44,9 +44,9 @@ inline void show(const char* caption,const std::vector<Entry>& list,const char* 
  title=caption&&caption[0]?caption:u8"보상";
  entries.clear();
  for(const auto& e:list){
-  const bool gear=e.fragmentHero<0&&e.type>=ITEM_SWORD&&e.type<=ITEM_BOOTS;
+  const bool gear=!e.growthStars&&e.fragmentHero<0&&e.type>=ITEM_SWORD&&e.type<=ITEM_BOOTS;
   bool merged=false;
-  if(!gear)for(auto& previous:entries)if(previous.type==e.type&&previous.detail==e.detail&&previous.grade==e.grade&&previous.lv==e.lv&&previous.fragmentHero==e.fragmentHero&&previous.currency==e.currency){previous.count+=e.count;merged=true;break;}
+  if(!gear)for(auto& previous:entries)if(previous.growthStars==e.growthStars&&previous.type==e.type&&previous.detail==e.detail&&previous.grade==e.grade&&previous.lv==e.lv&&previous.fragmentHero==e.fragmentHero&&previous.currency==e.currency){previous.count+=e.count;merged=true;break;}
   if(!merged)entries.push_back(e);
  }
  cards.resize(entries.size());revealed.assign(entries.size(),false);starts.clear();
@@ -109,7 +109,16 @@ inline void rareReveal(int x,int y,int w,int h,int star,int elapsed,float s){
 // Capture each revealed front once. Settled cards are one quad, not repeated
 // CMF, outlined text, progress shaders and inventory scans every frame.
 inline void frontContents(const Entry& e,int x,int y,const RewardReveal::Layout& l){
- if(e.fragmentHero>=0)DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,x,y,l.w,l.h,true,false);
+ if(e.growthStars){
+  DrawRenewalPanel(x,y,l.w,l.h,0x182832,0xD8B75B);
+  DrawUiTextBox(u8"성장 별",x+(int)(4*l.scale),y-(int)(4*l.scale),l.w-(int)(8*l.scale),(int)(24*l.scale),0xFFE5A2,.6f*l.scale);
+  const int size=(int)(160*l.zoom),left=x+(l.w-size)/2,top=y-(int)(32*l.scale);
+  DrawRenewalPanel(left,top,size,size,0x263941,0x746546);
+  const float z=size*.82f/ITEMICONSIZE;DrawIcon(ICON_STAR,left+(size-ITEMICONSIZE*z)/2,top-(size-ITEMICONSIZE*z)/2,z,COLOR_WHITE,false,false,true);
+  char amount[64];snprintf(amount,sizeof(amount),"+%lld",e.count);
+  DrawUiTextBox(amount,x+(int)(4*l.scale),y-l.h+(int)(30*l.scale),l.w-(int)(8*l.scale),(int)(26*l.scale),0xFFE5A2,.6f*l.scale);
+ }
+ else if(e.fragmentHero>=0)DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,x,y,l.w,l.h,true,false);
  else if(e.currency!=UiAction::NoResource||(e.type>=ITEM_GEM&&e.type<ITEM_CREW))DrawRewardIconCard(e.type,e.detail,e.grade,e.count,x,y,l.w,l.h,true,e.currency);
  else DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0,true,e.type>=ITEM_SWORD&&e.type<=ITEM_BOOTS?0:-1);
 }

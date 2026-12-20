@@ -1,0 +1,10 @@
+{
+  "Classes/Data/SwordSprites.h": "6068ede2e03456b5e9ab2f1637e005c3f99eec09d9c9d789fb6e50f66028b486",
+  "Classes/Data/SwordCells.inc": "75a92cedafa257f074e4816614384e9adc22a1423e6d826e2954916db008e954",
+  "Classes/Data/DianaGunData.h": "00f46cb7f002e38a12089c2802904aabe603ae194a8b8320c6181e9a3d939ba4",
+  "Classes/Data/InventoryGunShapes.h": "bd4dfdcbed924f9c7a1a4bb5b475088b6f8080aed01f449171acaf1fc395a3cc",
+  "Classes/Data/NativeArtworkScaleReference.h": "ae52599da893fc01210ba28b6916b14414e71375efa2e4f8f0132919c9fbd55d",
+  "Classes/Data/WeaponCardBounds.h": "9bdbde6aae06997c8118e18eb16ad8c4629f6082972f4bf4fd718e71fb7ee478",
+  "Classes/EquipmentFootprint.h": "01bf9769e6e208413785f3b09f46de45137a0cfb7d57b310a585c8b3ccd8d3cf",
+  "Classes/MergeRouletteModel.h": "6e598972821ef66a5af311aa89193e9b83fb82a7391d742096542f48b4e4a995"
+}

@@ -925,7 +925,7 @@ struct Run {
     }
     // Free opening draw: three distinct random lineages, one Lv1 of each.
     // Commit as one state so reloading during the presentation cannot duplicate it.
-    bool start(const std::vector<int>& pool,const int* weights=nullptr,bool fixedFirst=false,bool keepDraft=false,const std::vector<Block>* openingWeapons=nullptr,const std::vector<Block>* openingCrew=nullptr) {
+    bool start(const std::vector<int>& pool,const int* weights=nullptr,bool fixedFirst=false,bool keepDraft=false,const std::vector<Block>* openingWeapons=nullptr,const std::vector<Block>* openingCrew=nullptr,const std::vector<Block>* preparedBoard=nullptr,const std::vector<Block>* preparedTray=nullptr) {
         if(!choosing || !board.empty() || !tray.empty() || attacking || lost)return false;
         std::vector<int> unique;
         for(int f:pool) {
@@ -951,6 +951,21 @@ struct Run {
             next.families[slot]=Sword;
         }
         next.choosing=false;
+        // A confirmed supply formation replaces the free opening draw. Never
+        // merge, repack or reroll the player's chosen cards on scene transition.
+        if(preparedBoard){
+            next.board=*preparedBoard;
+            if(preparedTray)next.tray=*preparedTray;
+            bool weapon=false;
+            for(const auto* list:{&next.board,&next.tray})for(const auto& b:*list){
+                if(b.family<0||b.family>=FamilyCount||b.level<1||b.level>MaxLevel)return false;
+                if(b.family<Roles&&(!(next.roster)||b.crew<0||b.crew>=64||
+                   MergeTrees::Role(b.crew)!=b.family||MergeTrees::Star(b.crew)!=b.level))return false;
+                weapon|=b.family==Sword;
+            }
+            if(!weapon||!next.boardResolved())return false;
+            *this=next;return true;
+        }
         if(openingWeapons){
             if(openingWeapons->empty()||openingWeapons->size()>3)return false;
             for(const auto& b:*openingWeapons){if(b.family!=Sword||b.level!=1||b.weaponHero<0||b.weaponHero>2)return false;next.tray.push_back(b);}
@@ -996,10 +1011,29 @@ struct Run {
         for(int i=0;i<(int)board.size();++i)if(!fits(board[i],i))return false;
         return true;
     }
+    const char* discardBlockReason(bool fromTray,int index) const {
+        if(choosing||attacking||lost)return "busy";
+        const auto& source=fromTray?tray:board;
+        if(index<0||index>=(int)source.size())return "index";
+        const Block& held=source[index];
+        if(held.family!=Sword)return nullptr;
+        // weaponHero separates captain swords, gunner guns and hunter boomerangs.
+        // Match the same stable tier/power/first-index choice used by costumes.
+        int equipped=-1,count=0;
+        for(int i=0;i<(int)board.size();++i){const Block& b=board[i];
+            if(b.family!=Sword||b.weaponHero!=held.weaponHero)continue;
+            ++count;
+            if(equipped<0||b.level>board[equipped].level||
+               (b.level==board[equipped].level&&b.ownedPower>board[equipped].ownedPower))equipped=i;
+        }
+        for(const auto& b:tray)if(b.family==Sword&&b.weaponHero==held.weaponHero)++count;
+        if(!fromTray&&index==equipped)return "equipped_weapon";
+        if(count<=1)return "last_weapon";
+        return nullptr;
+    }
     bool discard(bool fromTray,int index){
-        if(choosing||attacking||lost)return false;
+        if(const char* reason=discardBlockReason(fromTray,index)){lastFail=reason;return false;}
         auto& source=fromTray?tray:board;
-        if(index<0||index>=(int)source.size())return false;
         source.erase(source.begin()+index);return true;
     }
     bool canSpin() const { return !choosing && !attacking && !lost && spins>0 && tray.empty() && boardResolved(); }

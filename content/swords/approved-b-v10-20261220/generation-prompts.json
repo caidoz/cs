@@ -1,0 +1,88 @@
+{
+  "tool": "built-in image_gen",
+  "approved_source": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\compact-five-broad-source.png",
+  "jobs": [
+    {
+      "name": "early",
+      "ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "columns": 5,
+      "prompt": "Production game pixel sprite repaint / precise-object-edit. The user APPROVED Image1 as the final style; extend that EXACT STYLE to all requested other swords. Image1 = approved five4-star sprite designs, copy coarse crisp pixel grain, broad2-3 FLAT shade blocks, dark plum chunky outline, restrained saturated palette, simple readable ornament marks and matte materials. Do not retain old glossy highlights, fine linework, rich metal bevels, noisy antialiasing or realistic gradients. Image2 = identities to preserve in exact ID order; retain each recognizable design, palette, material and weapon type, but simplify rendering like APPROVED Image1. Image3 = new authorized footprint reference, not something to squeeze old pixels into. Redraw naturally with native aspect. Give all sprites a single coherent pixel-art language. Exactly 15 complete separated items arranged in 5 columns and 3 rows, read left to right then top to bottom. Huge transparent gutters. TRUE transparent background, no labels, captions, frames, grid, shadows or extra objects. All material including black interiors must be opaque. Within ordinary rarity groups increase physical body size gradually across IDs toward the maximum allowed envelope. Smaller early members are allowed; do not make every sprite fill the same box. Long polearm and T-tree forms are explicit exceptions.\nID01: brown wooden club with ochre gold top band. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID02: plain SILVER straight sword with small gold guard and dark red grip. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID03: curved brown BONE blade with ochre gold guard. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID04: PURPLE twisting spiral blade with ochre gold guard. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID05: slender pale BLUE lightning sword and gold blue guard. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID06: ivory silver angular broad blade with gold edge and blue jewel. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID07: pale blue jagged ICE sword and dark teal hilt. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID08: silver icy broad sword with central blue yellow inset and gold guard. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID09: pink red demonic pointed sword with ochre gold bottom outline. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID10: deep purple straight tapered sword with RED inset lower gem. Footprint maximum 1x2, occupied2. Slim early sword proportions, entire artwork at most60wide x124high; club starts short and later blades grow. \nID11: orange yellow FIRE blade, rectangular ochre gold base. Footprint maximum 1x3, occupied3. NARROW3-star silhouette: entire weapon width less than0.32 times total height, maximum60wide x188high. Chicken must still be a chicken, with narrow body and visibly long upright pose. \nID12: blue CYBER crystal sword with blue facets and silver dark rim. Footprint maximum 1x3, occupied3. NARROW3-star silhouette: entire weapon width less than0.32 times total height, maximum60wide x188high. Chicken must still be a chicken, with narrow body and visibly long upright pose. \nID13: magenta violet undulating plasma blade, small purple gold gem guard. Footprint maximum 1x3, occupied3. NARROW3-star silhouette: entire weapon width less than0.32 times total height, maximum60wide x188high. Chicken must still be a chicken, with narrow body and visibly long upright pose. \nID14: orange red gold sword, gold leaf-pattern short guard and green base. Footprint maximum 1x3, occupied3. NARROW3-star silhouette: entire weapon width less than0.32 times total height, maximum60wide x188high. Chicken must still be a chicken, with narrow body and visibly long upright pose. \nID15: yellow rubber CHICKEN sword, chicken head at top and feet near lower handle. Footprint maximum 1x3, occupied3. NARROW3-star silhouette: entire weapon width less than0.32 times total height, maximum60wide x188high. Chicken must still be a chicken, with narrow body and visibly long upright pose. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\approved-five-source.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\references\\early.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\guides\\early.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\source-early.png"
+    },
+    {
+      "name": "special",
+      "ids": [
+        18,
+        21
+      ],
+      "columns": 2,
+      "prompt": "Production game pixel sprite repaint / precise-object-edit. The user APPROVED Image1 as the final style; extend that EXACT STYLE to all requested other swords. Image1 = approved five4-star sprite designs, copy coarse crisp pixel grain, broad2-3 FLAT shade blocks, dark plum chunky outline, restrained saturated palette, simple readable ornament marks and matte materials. Do not retain old glossy highlights, fine linework, rich metal bevels, noisy antialiasing or realistic gradients. Image2 = identities to preserve in exact ID order; retain each recognizable design, palette, material and weapon type, but simplify rendering like APPROVED Image1. Image3 = new authorized footprint reference, not something to squeeze old pixels into. Redraw naturally with native aspect. Give all sprites a single coherent pixel-art language. Exactly 2 complete separated items arranged in 2 columns and 1 rows, read left to right then top to bottom. Huge transparent gutters. TRUE transparent background, no labels, captions, frames, grid, shadows or extra objects. All material including black interiors must be opaque. Within ordinary rarity groups increase physical body size gradually across IDs toward the maximum allowed envelope. Smaller early members are allowed; do not make every sprite fill the same box. Long polearm and T-tree forms are explicit exceptions.\nID18: BLUE blade-on-staff polearm, yellow edge and gold staff pommel, a real long shaft. Footprint maximum 1x4, occupied4. BLUE and gold blade-on-staff polearm, MAX60wide x252high, long sturdy shaft and modest grip. Keep the blade-on-staff identity. \nID21: WHOLE TREE sword, flattened spreading green crown above a long twisted brown trunk handle. Footprint maximum 3x3, occupied5. Exact T silhouette: low spreading leafy crown184wide x58high; central twisted brown trunk handle at most52wide descends126pixels. Total envelope192x192. All lower side quadrants fully EMPTY; no tall round tree crown. This is a new review asset, never overwrite original runtime tree pixels. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\approved-five-source.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\references\\special.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\guides\\special.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\source-special.png"
+    },
+    {
+      "name": "five",
+      "ids": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "columns": 7,
+      "prompt": "Production game pixel sprite repaint / precise-object-edit. The user APPROVED Image1 as the final style; extend that EXACT STYLE to all requested other swords. Image1 = approved five4-star sprite designs, copy coarse crisp pixel grain, broad2-3 FLAT shade blocks, dark plum chunky outline, restrained saturated palette, simple readable ornament marks and matte materials. Do not retain old glossy highlights, fine linework, rich metal bevels, noisy antialiasing or realistic gradients. Image2 = identities to preserve in exact ID order; retain each recognizable design, palette, material and weapon type, but simplify rendering like APPROVED Image1. Image3 = new authorized footprint reference, not something to squeeze old pixels into. Redraw naturally with native aspect. Give all sprites a single coherent pixel-art language. Exactly 7 complete separated items arranged in 7 columns and 1 rows, read left to right then top to bottom. Huge transparent gutters. TRUE transparent background, no labels, captions, frames, grid, shadows or extra objects. All material including black interiors must be opaque. Within ordinary rarity groups increase physical body size gradually across IDs toward the maximum allowed envelope. Smaller early members are allowed; do not make every sprite fill the same box. Long polearm and T-tree forms are explicit exceptions.\nID23: holy gold triangular sword, blue inset tear motif. Footprint maximum 2x3, occupied6. Natural heavier5-star blade, maximum124wide x188high, increasingly substantial material area, not a thin line. \nID24: dark black blade, red narrow outer rim and gold ornamental ends. Footprint maximum 2x3, occupied6. Natural heavier5-star blade, maximum124wide x188high, increasingly substantial material area, not a thin line. \nID25: silver lion king sword, compact gold lion guard and blue inset. Footprint maximum 2x3, occupied6. Natural heavier5-star blade, maximum124wide x188high, increasingly substantial material area, not a thin line. \nID26: orange-red flame spear blade on LONG gold brown staff, inset red gems near blade only. Footprint maximum 1x5, occupied5. NARROW flame spear blade-on-staff, MAX60wide x316high, long moderate-width staff and strong orange-red spearhead; not an ordinary wide sword. \nID27: gray-blue hooked crescent blade, blue dark rounded grip. Footprint maximum 2x3, occupied6. Natural heavier5-star blade, maximum124wide x188high, increasingly substantial material area, not a thin line. \nID28: ivory gold toothed blade and purple dark grip. Footprint maximum 2x3, occupied6. Natural heavier5-star blade, maximum124wide x188high, increasingly substantial material area, not a thin line. \nID29: tapered turquoise turquoise glass blade, gold frame and gold guard. Footprint maximum 2x3, occupied6. Natural heavier5-star blade, maximum124wide x188high, increasingly substantial material area, not a thin line. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\approved-five-source.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\references\\five.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\guides\\five.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\source-five.png"
+    },
+    {
+      "name": "six",
+      "ids": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "columns": 6,
+      "prompt": "Production game pixel sprite repaint / precise-object-edit. The user APPROVED Image1 as the final style; extend that EXACT STYLE to all requested other swords. Image1 = approved five4-star sprite designs, copy coarse crisp pixel grain, broad2-3 FLAT shade blocks, dark plum chunky outline, restrained saturated palette, simple readable ornament marks and matte materials. Do not retain old glossy highlights, fine linework, rich metal bevels, noisy antialiasing or realistic gradients. Image2 = identities to preserve in exact ID order; retain each recognizable design, palette, material and weapon type, but simplify rendering like APPROVED Image1. Image3 = new authorized footprint reference, not something to squeeze old pixels into. Redraw naturally with native aspect. Give all sprites a single coherent pixel-art language. Exactly 6 complete separated items arranged in 6 columns and 1 rows, read left to right then top to bottom. Huge transparent gutters. TRUE transparent background, no labels, captions, frames, grid, shadows or extra objects. All material including black interiors must be opaque. Within ordinary rarity groups increase physical body size gradually across IDs toward the maximum allowed envelope. Smaller early members are allowed; do not make every sprite fill the same box. Long polearm and T-tree forms are explicit exceptions.\nID30: purple crescent-edged blade, gold trim and red guard jewel. Footprint maximum 2x4, occupied8. Tall grand6-star sword, maximum124wide x252high. Strong broad central blade surfaces grow toward final ID35, do not grow decorative wings instead of the blade. \nID31: jade green sword, restrained gold organic hilt. Footprint maximum 2x4, occupied8. Tall grand6-star sword, maximum124wide x252high. Strong broad central blade surfaces grow toward final ID35, do not grow decorative wings instead of the blade. \nID32: magenta black framed blade, small skull hilt. Footprint maximum 2x4, occupied8. Tall grand6-star sword, maximum124wide x252high. Strong broad central blade surfaces grow toward final ID35, do not grow decorative wings instead of the blade. \nID33: substantial BLUE sword blade, two gold winding ribbons, tiny white feather accent ONLY. Footprint maximum 2x4, occupied8. Tall grand6-star sword, maximum124wide x252high. Strong broad central blade surfaces grow toward final ID35, do not grow decorative wings instead of the blade. Two gold winding ribbons stay; tiny feather accent hugs lower hilt only. \nID34: black blue tech sword, broad blue edge, green recessed inset stripes, gold star grip. Footprint maximum 2x4, occupied8. Tall grand6-star sword, maximum124wide x252high. Strong broad central blade surfaces grow toward final ID35, do not grow decorative wings instead of the blade. \nID35: black cosmic blade, pale purple silver frame, dark red demon guard. Footprint maximum 2x4, occupied8. Tall grand6-star sword, maximum124wide x252high. Strong broad central blade surfaces grow toward final ID35, do not grow decorative wings instead of the blade. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\approved-five-source.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\references\\six.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\guides\\six.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\approved-b-v10-20261220\\source-six.png"
+    }
+  ]
+}

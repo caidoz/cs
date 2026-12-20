@@ -1,0 +1,5 @@
+{
+  "read_only": true,
+  "uninitialized_signature_accounts_excluding_own_qa": 0,
+  "scope": "Aggregate exact structural signature only; no identities, saves or inventories returned or changed"
+}

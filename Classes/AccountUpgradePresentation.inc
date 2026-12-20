@@ -36,8 +36,12 @@ static bool visible(){return (drawHandle==MD_LOBBY||drawHandle==MD_GAMEMENU)&&!C
 bool AccountUpgradeActive(){return !AccountUpgradeFx::queue.empty()&&AccountUpgradeFx::visible();}
 void AccountUpgradeReset(){AccountUpgradeFx::queue.clear();AccountUpgradeFx::finger=-1;}
 void AccountUpgradeAward(int kind,int rarity,int level,const char* title,const char* detail,float x,float y){
+ AccountGrowthAward(AccountUpgrade::stars(kind,rarity,level),title,detail,x,y);
+}
+void AccountGrowthAward(int stars,const char* title,const char* detail,float x,float y){
+ if(stars<=0)return;
  using namespace AccountUpgradeFx;UpgradeEvent e;e.beforeLevel=AccountLevel::bounded(robin.lv);e.before=AccountLevel::normalizedTotal(robin.lv,robin.exps);
- e.stars=AccountUpgrade::stars(kind,rarity,level);const auto energy=robin.heart;
+ e.stars=stars;const auto energy=robin.heart;
  AccountLevelGain(e.stars,false);e.afterLevel=robin.lv;e.after=robin.exps;e.energy=robin.heart-energy;
  e.title=title?title:u8"업그레이드 완료";e.detail=detail?detail:"";
  e.x=x<0?.5f:x/std::max(1,(int)DX);e.y=y<0?.45f:y/std::max(1,(int)DY);
@@ -140,7 +144,7 @@ bool AccountUpgradeNativeReview(const char* path){
    trace("PASS multi-level full holds, exact carry-over and maximum meter");
   }
   NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
-  robin.lv=0;robin.exps=scenario==6?20:98;robin.heart=100;robin.gold=1000000;robin.hammer=1000;
+  robin.lv=0;robin.exps=scenario==6?20:AccountLevel::next(0)-2;robin.heart=100;robin.gold=1000000;robin.hammer=1000;
   bool ok=false;
   if(scenario==0){
    GetItem(ITEM_SWORD,1,0,0,1,false);int index=GetInvenIdx(ITEM_SWORD,0,0);
@@ -167,7 +171,7 @@ bool AccountUpgradeNativeReview(const char* path){
    const auto before=robin.exps;ok=CastleConstructionCommit()&&robin.exps==before&&ok;
    CastleConstructionAcknowledge(); // Only acknowledge the prepared, already-paid receipt.
   }
-  if(!ok||queue.size()!=1||robin.lv!=(scenario==6?0:1)||robin.exps<=(scenario==6?20:100)||robin.heart!=(scenario==6?100:105)){trace("FAIL committed upgrade stars or overflow level reward");done=true;return true;}
+  if(!ok||queue.size()!=1||robin.lv!=(scenario==6?0:1)||robin.exps<=(scenario==6?20:AccountLevel::floor(1))||robin.heart!=(scenario==6?100:105)){trace("FAIL committed upgrade stars or overflow level reward");done=true;return true;}
   expected=robin.exps;expectedLevel=robin.lv;energy=robin.heart;flight=filled=full=filling=false;wait=0;phase=1;
   trace("PASS real upgrade commits stars and level reward exactly once scenario="+std::to_string(scenario));
   return true;

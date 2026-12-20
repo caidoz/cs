@@ -1,6 +1,10 @@
 @echo off
 setlocal
 pushd "%~dp0..\.."
+if exist content\swords\approved-b-v10-20261220\runtime\manifest.json (
+    call tools\swords\test_approved_runtime.cmd
+    exit /b
+)
 set "PATH=C:\Program Files (x86)\Microsoft Visual Studio\Installer;%PATH%"
 call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars32.bat" >nul
 if errorlevel 1 exit /b 1

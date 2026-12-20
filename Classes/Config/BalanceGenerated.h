@@ -225,6 +225,18 @@
 //Base stars per completed castle expansion
 #define ACCOUNT_STAR_CASTLE_EXPANSION        30
 
+//Growth stars for the first account level; three times the previous curve
+#define ACCOUNT_STAR_LEVEL_BASE              300
+
+//Additional growth stars required per account level
+#define ACCOUNT_STAR_LEVEL_STEP              75
+
+//Growth stars per completed 15-encounter normal stage
+#define ACCOUNT_STAR_REGION_CLEAR_BASE       300
+
+//Additional clear stars per authored castle stage, zero based
+#define ACCOUNT_STAR_REGION_CLEAR_STEP       60
+
 //Free basic material production interval in seconds (previously 600)
 #define MATERIAL_PRODUCTION_SECONDS          3600
 

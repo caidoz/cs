@@ -5,6 +5,7 @@
 #include "cocos2d.h"
 
 #include "MergeRouletteModel.h"
+#include "AccountLevelModel.h"
 #include "ProgressionEconomy.h"
 #include "SocialAuth.h"
 #include "AsyncSiege.h"
@@ -1475,6 +1476,7 @@ static void NetApplyDump(NetTableMap& tables)
  MonsterJournal::normalize(robin.monsterJournal);
  CrewChestUnlock::migrate(robin.crewChestUnlock);
  // Only a complete account dump may enable subsequent background saves.
+ robin.exps=(int)AccountLevel::normalizedTotal(robin.lv,robin.exps);
  if(tables.find("player")!=tables.end()&&!tables["player"].rows.empty())GameSetAccountReady(true);
 }
 

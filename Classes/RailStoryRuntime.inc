@@ -56,7 +56,7 @@ static void words(const char** title,const char** text){
  case Ruins:*title=u8"숨을 죽인 밤";*text=u8"밤이 되면 놈들이 우릴 찾아낸다.\n작은 성 안에서 숨조차 죽였다.";break;
  case Rails:*title=u8"멈추면 끝이다";*text=u8"낡은 바퀴가 비명을 질렀다.\n이 성마저 멈추면, 숨을 곳도 없다.";break;
  case Evening:*title=u8"오늘 밤만이라도";*text=u8"보급품이 바닥을 드러냈다.\n무섭다. 그래도 밖으로 나가야 한다.";break;
- case Camp:case CampReply:case Warning:*title=u8"살아남기 위한 첫걸음";*text=u8"살아남으려면 보급품이 필요해요.\n「전투 시작」을 눌러 길을 여세요.";break;
+ case Camp:case CampReply:case Warning:*title=u8"살아남기 위한 첫걸음";*text=u8"「전투 시작」에서 보급품을 준비해요.\n준비를 마치면 몬스터와 싸웁니다.";break;
  case AfterBattle:*title=u8"함께 버틸 동료들";*text=u8"홀로 버틸 필요는 없어요.\n동료와 보급품을 확인하세요.";break;
  case Equipment:case EquipmentCard:*title=u8"장비 확인";*text=u8"장비 메뉴에서 새 장갑을\n선택해 주십시오.";break;
  case Equip:if(worn()){*title=u8"장갑 장착 완료";*text=reaction<2?u8"장갑을 장착해 공격력이 올랐습니다!\n위쪽의 히어로 수치를 확인해 보십시오.":u8"이제 뒤로가기를 눌러\n장비 메뉴에서 나가 보십시오.";break;}*title=u8"직접 장착";*text=u8"「장착하기」를 눌러 주십시오.\n장비 능력이 전투에 반영됩니다.";break;

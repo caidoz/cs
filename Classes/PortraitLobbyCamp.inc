@@ -7,6 +7,7 @@ int campReviewScenario=-1,campNativeReviewStage=-1;
 std::vector<LobbyCamp::Owned> portraitCampOwned(){
  std::vector<LobbyCamp::Owned> owned;
  if(titleCampOnly)return owned;
+ if(SupplyScene::preview){for(int c:SupplyScene::previewCrew)owned.push_back({c,MergeTrees::Star(c),1});return owned;}
  if(RailStoryOpeningCast())return owned; // Story actors do not come from the owned-companion roster.
  if(campAllCrewPreview()){for(int id=0;id<64;++id)owned.push_back({id,MergeTrees::Star(id),1});return owned;}
  if(review&&(std::getenv("CS_PORTRAIT_CAMP_REVIEW")||std::getenv("CS_BASE_CAMP_REVIEW")||std::getenv("CS_CALM_CAMP_REVIEW"))&&campReviewScenario>=0){

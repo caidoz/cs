@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-09",
+  "native_photo_scenarios": {
+    "valid": [
+      "output/social-signin/profile-photo-valid/850/signin-complete.png",
+      "output/social-signin/profile-photo-valid/1408/signin-complete.png"
+    ],
+    "default": [
+      "output/social-signin/profile-photo-default/850/signin-complete.png",
+      "output/social-signin/profile-photo-default/1408/signin-complete.png"
+    ],
+    "broken": [
+      "output/social-signin/profile-photo-broken/850/signin-complete.png",
+      "output/social-signin/profile-photo-broken/1408/signin-complete.png"
+    ],
+    "invalid": [
+      "output/social-signin/profile-photo-invalid/850/signin-complete.png",
+      "output/social-signin/profile-photo-invalid/1408/signin-complete.png"
+    ]
+  },
+  "native_photo_runs": 8,
+  "sql_passes": 26,
+  "final_metadata_passes": 3,
+  "sql_skips": 0,
+  "social_regression_native_runs": 4,
+  "main_sql_native": "output/social-hub/sql-1796821412429828200",
+  "final_metadata": "output/social-hub/sql-1796821550184969200",
+  "cpp_url_policy_passed": true,
+  "default_avatar": "Resources/res/profile.png index 0",
+  "migration": "server/migrations/020_social_profile_picture.sql",
+  "operational_deployment": false,
+  "scope": "verified identity token and isolated SQL; native desktop loopback fixtures, no real personal Google OAuth photo or physical-device certification"
+}

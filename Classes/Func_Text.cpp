@@ -6,6 +6,7 @@
 #include "Text.h"
 #include <unordered_map>
 #include "PixelTextStyle.h"
+#include "2d/CCFontAtlas.h"
 #include <array>
 #include <sstream>
 #include "GameLocalization.inc"
@@ -342,12 +343,7 @@ void LoadFontLabelFromText(const char* str)
 
 float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bool bold)
 {
-	// The retro font deliberately has a small symbol set. Use readable ASCII
-	// equivalents instead of missing-glyph squares in navigation and comparisons.
 	std::string safe=GameLocalization::render(str);
-	static const char* symbols[]={u8"→",u8"←",u8"›",u8"‹",u8"★",u8"☆",u8"✓",u8"−"};
-	static const char* replacements[]={">","<",">","<","*","*","+","-"};
-	for(int n=0;n<8;++n){size_t at=0;while((at=safe.find(symbols[n],at))!=std::string::npos){safe.replace(at,strlen(symbols[n]),replacements[n]);at+=strlen(replacements[n]);}}
 	str=safe.c_str();
 	// The readable floor is the small UI role, not the popup title size.
 	zoom = Max(zoom, UiMinimumTextZoom());
@@ -388,6 +384,7 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	else if(outlineBefore)src->disableEffect(cocos2d::LabelEffect::OUTLINE);
 	length = strlen(labelStr);
 	textSize = src->getContentSize();
+	if(auto* atlas=src->getFontAtlas())atlas->setAntiAliasTexParameters();
 	// A bounded caption may shrink below the general UI floor. Fit the actual
 	// selected font, not the legacy fixed-width estimate, preserving both axes.
 	if(fittedWidth>0)zoom=Min(zoom,fittedWidth/Max(1.f,textSize.width));

@@ -10,23 +10,23 @@
     "width": 37,
     "height": 74,
     "source_aspect": 0.8549618320610687,
-    "authored_aspect": 0.8611111111111112,
+    "authored_aspect": 0.85,
     "authored_bounds": [
-      31,
-      36
+      34,
+      40
     ],
     "alpha_bounds": [
-      3,
-      19,
-      34,
-      55
+      1,
+      17,
+      35,
+      57
     ],
-    "physical_length": 36,
+    "physical_length": 40,
     "grip": [
-      0.71875,
-      0.671875
+      0.75,
+      0.6875
     ],
-    "opaque_area": 717
+    "opaque_area": 885
   },
   {
     "type": 1,
@@ -39,23 +39,23 @@
     "width": 37,
     "height": 74,
     "source_aspect": 0.8309352517985612,
-    "authored_aspect": 0.8421052631578947,
+    "authored_aspect": 0.8292682926829268,
     "authored_bounds": [
-      32,
-      38
+      34,
+      41
     ],
     "alpha_bounds": [
-      2,
-      18,
-      34,
-      56
+      1,
+      16,
+      35,
+      57
     ],
-    "physical_length": 38,
+    "physical_length": 41,
     "grip": [
-      0.71875,
+      0.75,
       0.6875
     ],
-    "opaque_area": 837
+    "opaque_area": 964
   },
   {
     "type": 1,
@@ -68,226 +68,226 @@
     "width": 37,
     "height": 74,
     "source_aspect": 0.8129496402877698,
-    "authored_aspect": 0.825,
+    "authored_aspect": 0.8095238095238095,
     "authored_bounds": [
-      33,
-      40
+      34,
+      42
     ],
     "alpha_bounds": [
-      2,
-      17,
+      1,
+      16,
       35,
-      57
+      58
     ],
-    "physical_length": 40,
+    "physical_length": 42,
     "grip": [
       0.75,
-      0.6875
+      0.703125
     ],
-    "opaque_area": 815
+    "opaque_area": 865
   },
   {
     "type": 1,
     "id": 4,
     "grid_id": 38,
-    "cols": 2,
+    "cols": 1,
     "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
+    "cells": 17,
+    "occupied_cells": 2,
+    "width": 37,
     "height": 74,
     "source_aspect": 0.7560975609756098,
-    "authored_aspect": 0.7619047619047619,
+    "authored_aspect": 0.7555555555555555,
     "authored_bounds": [
-      32,
-      42
+      34,
+      45
     ],
     "alpha_bounds": [
-      21,
-      16,
-      53,
-      58
+      1,
+      14,
+      35,
+      59
     ],
-    "physical_length": 42,
+    "physical_length": 45,
     "grip": [
-      0.625,
-      0.703125
+      0.75,
+      0.71875
     ],
-    "opaque_area": 766
+    "opaque_area": 867
   },
   {
     "type": 1,
     "id": 5,
     "grid_id": 39,
-    "cols": 2,
+    "cols": 1,
     "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
+    "cells": 17,
+    "occupied_cells": 2,
+    "width": 37,
     "height": 74,
     "source_aspect": 0.7972027972027972,
-    "authored_aspect": 0.7954545454545454,
+    "authored_aspect": 0.7906976744186046,
     "authored_bounds": [
-      35,
-      44
+      34,
+      43
     ],
     "alpha_bounds": [
-      19,
+      1,
       15,
-      54,
-      59
+      35,
+      58
     ],
-    "physical_length": 44,
+    "physical_length": 43,
     "grip": [
-      0.625,
-      0.71875
+      0.75,
+      0.703125
     ],
-    "opaque_area": 932
+    "opaque_area": 898
   },
   {
     "type": 1,
     "id": 6,
     "grid_id": 40,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.7731958762886598,
-    "authored_aspect": 0.782608695652174,
+    "cols": 1,
+    "rows": 3,
+    "cells": 273,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "source_aspect": 0.4420289855072464,
+    "authored_aspect": 0.44155844155844154,
     "authored_bounds": [
-      36,
-      46
+      34,
+      77
     ],
     "alpha_bounds": [
-      19,
-      14,
-      55,
-      60
+      1,
+      17,
+      35,
+      94
     ],
-    "physical_length": 46,
+    "physical_length": 77,
     "grip": [
-      0.640625,
-      0.7291666666666666
+      0.75,
+      0.75
     ],
-    "opaque_area": 1048
+    "opaque_area": 1667
   },
   {
     "type": 1,
     "id": 7,
     "grid_id": 41,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.7694915254237288,
-    "authored_aspect": 0.7708333333333334,
+    "cols": 1,
+    "rows": 3,
+    "cells": 273,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "source_aspect": 0.43462897526501765,
+    "authored_aspect": 0.4358974358974359,
     "authored_bounds": [
-      37,
-      48
+      34,
+      78
     ],
     "alpha_bounds": [
-      18,
-      13,
-      55,
-      61
+      1,
+      16,
+      35,
+      94
     ],
-    "physical_length": 48,
+    "physical_length": 78,
     "grip": [
-      0.5625,
-      0.7291666666666666
+      0.640625,
+      0.7604166666666666
     ],
-    "opaque_area": 1168
+    "opaque_area": 1475
   },
   {
     "type": 1,
     "id": 8,
     "grid_id": 42,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.8651685393258427,
-    "authored_aspect": 0.86,
+    "cols": 1,
+    "rows": 3,
+    "cells": 273,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "source_aspect": 0.4558303886925795,
+    "authored_aspect": 0.4533333333333333,
     "authored_bounds": [
-      43,
-      50
+      34,
+      75
     ],
     "alpha_bounds": [
-      15,
-      12,
-      58,
-      62
+      1,
+      18,
+      35,
+      93
     ],
-    "physical_length": 50,
+    "physical_length": 75,
     "grip": [
-      0.65625,
+      0.75,
       0.7395833333333334
     ],
-    "opaque_area": 1394
+    "opaque_area": 1366
   },
   {
     "type": 1,
     "id": 9,
     "grid_id": 43,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.8614232209737828,
-    "authored_aspect": 0.8627450980392157,
+    "cols": 1,
+    "rows": 3,
+    "cells": 273,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "source_aspect": 0.47217235188509876,
+    "authored_aspect": 0.4722222222222222,
     "authored_bounds": [
-      44,
-      51
+      34,
+      72
     ],
     "alpha_bounds": [
-      15,
-      11,
-      59,
-      62
+      1,
+      19,
+      35,
+      91
     ],
-    "physical_length": 51,
+    "physical_length": 72,
     "grip": [
-      0.65625,
-      0.7395833333333334
+      0.75,
+      0.7291666666666666
     ],
-    "opaque_area": 1586
+    "opaque_area": 1757
   },
   {
     "type": 1,
     "id": 10,
     "grid_id": 44,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.75,
-    "authored_aspect": 0.7547169811320755,
+    "cols": 1,
+    "rows": 3,
+    "cells": 273,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "source_aspect": 0.41519434628975266,
+    "authored_aspect": 0.4146341463414634,
     "authored_bounds": [
-      40,
-      53
+      34,
+      82
     ],
     "alpha_bounds": [
-      17,
-      10,
-      57,
-      63
+      1,
+      14,
+      35,
+      96
     ],
-    "physical_length": 53,
+    "physical_length": 82,
     "grip": [
-      0.65625,
-      0.75
+      0.75,
+      0.7604166666666666
     ],
-    "opaque_area": 1202
+    "opaque_area": 1457
   },
   {
     "type": 1,
@@ -300,23 +300,23 @@
     "width": 74,
     "height": 74,
     "source_aspect": 0.5551470588235294,
-    "authored_aspect": 0.5636363636363636,
+    "authored_aspect": 0.5483870967741935,
     "authored_bounds": [
-      31,
-      55
+      34,
+      62
     ],
     "alpha_bounds": [
-      21,
-      9,
-      52,
-      64
+      20,
+      6,
+      54,
+      68
     ],
-    "physical_length": 55,
+    "physical_length": 62,
     "grip": [
-      0.609375,
-      0.75
+      0.640625,
+      0.7916666666666666
     ],
-    "opaque_area": 1034
+    "opaque_area": 1261
   },
   {
     "type": 1,
@@ -329,23 +329,23 @@
     "width": 74,
     "height": 74,
     "source_aspect": 0.6176470588235294,
-    "authored_aspect": 0.6140350877192983,
+    "authored_aspect": 0.625,
     "authored_bounds": [
-      35,
-      57
+      40,
+      64
     ],
     "alpha_bounds": [
-      19,
-      8,
-      54,
-      65
+      17,
+      5,
+      57,
+      69
     ],
-    "physical_length": 57,
+    "physical_length": 64,
     "grip": [
-      0.625,
-      0.7708333333333334
+      0.65625,
+      0.8125
     ],
-    "opaque_area": 1019
+    "opaque_area": 1290
   },
   {
     "type": 1,
@@ -358,23 +358,23 @@
     "width": 74,
     "height": 74,
     "source_aspect": 0.6380597014925373,
-    "authored_aspect": 0.6440677966101694,
+    "authored_aspect": 0.6363636363636364,
     "authored_bounds": [
-      38,
-      59
-    ],
-    "alpha_bounds": [
-      18,
-      7,
-      56,
+      42,
       66
     ],
-    "physical_length": 59,
-    "grip": [
-      0.640625,
-      0.78125
+    "alpha_bounds": [
+      16,
+      4,
+      58,
+      70
     ],
-    "opaque_area": 1263
+    "physical_length": 66,
+    "grip": [
+      0.65625,
+      0.8229166666666666
+    ],
+    "opaque_area": 1577
   },
   {
     "type": 1,
@@ -387,23 +387,23 @@
     "width": 74,
     "height": 74,
     "source_aspect": 0.6156716417910447,
-    "authored_aspect": 0.6229508196721312,
+    "authored_aspect": 0.6176470588235294,
     "authored_bounds": [
-      38,
-      61
+      42,
+      68
     ],
     "alpha_bounds": [
-      18,
-      6,
-      56,
-      67
+      16,
+      3,
+      58,
+      71
     ],
-    "physical_length": 61,
+    "physical_length": 68,
     "grip": [
-      0.640625,
-      0.78125
+      0.65625,
+      0.8229166666666666
     ],
-    "opaque_area": 1425
+    "opaque_area": 1763
   },
   {
     "type": 1,
@@ -416,122 +416,6 @@
     "width": 74,
     "height": 74,
     "source_aspect": 0.42572062084257206,
-    "authored_aspect": 0.42857142857142855,
-    "authored_bounds": [
-      27,
-      63
-    ],
-    "alpha_bounds": [
-      23,
-      5,
-      50,
-      68
-    ],
-    "physical_length": 63,
-    "grip": [
-      0.59375,
-      0.7916666666666666
-    ],
-    "opaque_area": 1072
-  },
-  {
-    "type": 1,
-    "id": 16,
-    "grid_id": 50,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.425531914893617,
-    "authored_aspect": 0.421875,
-    "authored_bounds": [
-      27,
-      64
-    ],
-    "alpha_bounds": [
-      23,
-      5,
-      50,
-      69
-    ],
-    "physical_length": 64,
-    "grip": [
-      0.59375,
-      0.8125
-    ],
-    "opaque_area": 1075
-  },
-  {
-    "type": 1,
-    "id": 17,
-    "grid_id": 51,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.44097995545657015,
-    "authored_aspect": 0.4393939393939394,
-    "authored_bounds": [
-      29,
-      66
-    ],
-    "alpha_bounds": [
-      22,
-      4,
-      51,
-      70
-    ],
-    "physical_length": 66,
-    "grip": [
-      0.609375,
-      0.8229166666666666
-    ],
-    "opaque_area": 1073
-  },
-  {
-    "type": 1,
-    "id": 18,
-    "grid_id": 52,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.4779735682819383,
-    "authored_aspect": 0.4852941176470588,
-    "authored_bounds": [
-      33,
-      68
-    ],
-    "alpha_bounds": [
-      20,
-      3,
-      53,
-      71
-    ],
-    "physical_length": 68,
-    "grip": [
-      0.625,
-      0.8229166666666666
-    ],
-    "opaque_area": 1287
-  },
-  {
-    "type": 1,
-    "id": 19,
-    "grid_id": 53,
-    "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
-    "width": 74,
-    "height": 74,
-    "source_aspect": 0.427061310782241,
     "authored_aspect": 0.42857142857142855,
     "authored_bounds": [
       30,
@@ -548,36 +432,152 @@
       0.609375,
       0.8333333333333334
     ],
-    "opaque_area": 1250
+    "opaque_area": 1316
+  },
+  {
+    "type": 1,
+    "id": 16,
+    "grid_id": 50,
+    "cols": 2,
+    "rows": 3,
+    "cells": 307,
+    "occupied_cells": 5,
+    "width": 74,
+    "height": 111,
+    "source_aspect": 0.425531914893617,
+    "authored_aspect": 0.42424242424242425,
+    "authored_bounds": [
+      42,
+      99
+    ],
+    "alpha_bounds": [
+      8,
+      6,
+      50,
+      105
+    ],
+    "physical_length": 99,
+    "grip": [
+      0.546875,
+      0.8229166666666666
+    ],
+    "opaque_area": 2566
+  },
+  {
+    "type": 1,
+    "id": 17,
+    "grid_id": 51,
+    "cols": 2,
+    "rows": 3,
+    "cells": 307,
+    "occupied_cells": 5,
+    "width": 74,
+    "height": 111,
+    "source_aspect": 0.44097995545657015,
+    "authored_aspect": 0.44554455445544555,
+    "authored_bounds": [
+      45,
+      101
+    ],
+    "alpha_bounds": [
+      6,
+      5,
+      51,
+      106
+    ],
+    "physical_length": 101,
+    "grip": [
+      0.5625,
+      0.8333333333333334
+    ],
+    "opaque_area": 2513
+  },
+  {
+    "type": 1,
+    "id": 18,
+    "grid_id": 52,
+    "cols": 2,
+    "rows": 3,
+    "cells": 307,
+    "occupied_cells": 5,
+    "width": 74,
+    "height": 111,
+    "source_aspect": 0.4779735682819383,
+    "authored_aspect": 0.4803921568627451,
+    "authored_bounds": [
+      49,
+      102
+    ],
+    "alpha_bounds": [
+      1,
+      9,
+      50,
+      111
+    ],
+    "physical_length": 102,
+    "grip": [
+      0.53125,
+      0.875
+    ],
+    "opaque_area": 2833
+  },
+  {
+    "type": 1,
+    "id": 19,
+    "grid_id": 53,
+    "cols": 2,
+    "rows": 3,
+    "cells": 307,
+    "occupied_cells": 5,
+    "width": 74,
+    "height": 111,
+    "source_aspect": 0.427061310782241,
+    "authored_aspect": 0.42574257425742573,
+    "authored_bounds": [
+      43,
+      101
+    ],
+    "alpha_bounds": [
+      0,
+      5,
+      43,
+      106
+    ],
+    "physical_length": 101,
+    "grip": [
+      0.453125,
+      0.8333333333333334
+    ],
+    "opaque_area": 2642
   },
   {
     "type": 1,
     "id": 20,
     "grid_id": 54,
     "cols": 2,
-    "rows": 2,
-    "cells": 51,
-    "occupied_cells": 4,
+    "rows": 3,
+    "cells": 307,
+    "occupied_cells": 5,
     "width": 74,
-    "height": 74,
+    "height": 111,
     "source_aspect": 0.4589041095890411,
-    "authored_aspect": 0.4583333333333333,
+    "authored_aspect": 0.4567901234567901,
     "authored_bounds": [
-      33,
-      72
+      37,
+      81
     ],
     "alpha_bounds": [
-      20,
-      1,
-      53,
-      73
+      0,
+      15,
+      37,
+      96
     ],
-    "physical_length": 72,
+    "physical_length": 81,
     "grip": [
-      0.625,
-      0.8541666666666666
+      0.390625,
+      0.7604166666666666
     ],
-    "opaque_area": 1519
+    "opaque_area": 1874
   },
   {
     "type": 1,
@@ -590,23 +590,23 @@
     "width": 74,
     "height": 111,
     "source_aspect": 0.47235023041474655,
-    "authored_aspect": 0.47435897435897434,
+    "authored_aspect": 0.47474747474747475,
     "authored_bounds": [
-      37,
-      78
+      47,
+      99
     ],
     "alpha_bounds": [
-      18,
-      16,
-      55,
-      94
+      13,
+      6,
+      60,
+      105
     ],
-    "physical_length": 78,
+    "physical_length": 99,
     "grip": [
-      0.640625,
-      0.75
+      0.671875,
+      0.8229166666666666
     ],
-    "opaque_area": 1727
+    "opaque_area": 2791
   },
   {
     "type": 1,
@@ -619,23 +619,23 @@
     "width": 74,
     "height": 111,
     "source_aspect": 0.4859335038363171,
-    "authored_aspect": 0.4878048780487805,
+    "authored_aspect": 0.48514851485148514,
     "authored_bounds": [
-      40,
-      82
+      49,
+      101
     ],
     "alpha_bounds": [
-      17,
-      14,
-      57,
-      96
+      12,
+      5,
+      61,
+      106
     ],
-    "physical_length": 82,
+    "physical_length": 101,
     "grip": [
-      0.65625,
-      0.7604166666666666
+      0.671875,
+      0.8333333333333334
     ],
-    "opaque_area": 2213
+    "opaque_area": 3321
   },
   {
     "type": 1,
@@ -648,23 +648,23 @@
     "width": 74,
     "height": 111,
     "source_aspect": 0.43386243386243384,
-    "authored_aspect": 0.43023255813953487,
+    "authored_aspect": 0.4368932038834951,
     "authored_bounds": [
-      37,
-      86
+      45,
+      103
     ],
     "alpha_bounds": [
-      18,
-      12,
-      55,
-      98
+      14,
+      4,
+      59,
+      107
     ],
-    "physical_length": 86,
+    "physical_length": 103,
     "grip": [
-      0.640625,
-      0.7708333333333334
+      0.65625,
+      0.8333333333333334
     ],
-    "opaque_area": 1716
+    "opaque_area": 2507
   },
   {
     "type": 1,
@@ -677,23 +677,23 @@
     "width": 74,
     "height": 111,
     "source_aspect": 0.49076517150395776,
-    "authored_aspect": 0.4943820224719101,
+    "authored_aspect": 0.49523809523809526,
     "authored_bounds": [
-      44,
-      89
+      52,
+      105
     ],
     "alpha_bounds": [
-      15,
       11,
-      59,
-      100
+      3,
+      63,
+      108
     ],
-    "physical_length": 89,
+    "physical_length": 105,
     "grip": [
-      0.65625,
-      0.7916666666666666
+      0.703125,
+      0.84375
     ],
-    "opaque_area": 2615
+    "opaque_area": 3614
   },
   {
     "type": 1,
@@ -706,139 +706,139 @@
     "width": 74,
     "height": 111,
     "source_aspect": 0.4961636828644501,
-    "authored_aspect": 0.4946236559139785,
+    "authored_aspect": 0.4953271028037383,
     "authored_bounds": [
-      46,
-      93
+      53,
+      107
     ],
     "alpha_bounds": [
-      14,
-      9,
-      60,
-      102
+      10,
+      2,
+      63,
+      109
     ],
-    "physical_length": 93,
+    "physical_length": 107,
     "grip": [
-      0.671875,
-      0.8020833333333334
+      0.6875,
+      0.84375
     ],
-    "opaque_area": 2570
+    "opaque_area": 3413
   },
   {
     "type": 1,
     "id": 26,
     "grid_id": 60,
     "cols": 2,
-    "rows": 3,
-    "cells": 819,
-    "occupied_cells": 6,
+    "rows": 4,
+    "cells": 4915,
+    "occupied_cells": 7,
     "width": 74,
-    "height": 111,
+    "height": 148,
     "source_aspect": 0.5159574468085106,
-    "authored_aspect": 0.5154639175257731,
+    "authored_aspect": 0.5181818181818182,
     "authored_bounds": [
-      50,
-      97
+      57,
+      110
     ],
     "alpha_bounds": [
-      12,
-      7,
-      62,
-      104
+      8,
+      37,
+      65,
+      147
     ],
-    "physical_length": 97,
+    "physical_length": 110,
     "grip": [
-      0.6875,
-      0.8125
+      0.703125,
+      0.8854166666666666
     ],
-    "opaque_area": 2857
+    "opaque_area": 3695
   },
   {
     "type": 1,
     "id": 27,
     "grid_id": 61,
     "cols": 2,
-    "rows": 3,
-    "cells": 819,
-    "occupied_cells": 6,
+    "rows": 4,
+    "cells": 4915,
+    "occupied_cells": 7,
     "width": 74,
-    "height": 111,
+    "height": 148,
     "source_aspect": 0.46842105263157896,
-    "authored_aspect": 0.47,
+    "authored_aspect": 0.46774193548387094,
     "authored_bounds": [
-      47,
-      100
+      58,
+      124
     ],
     "alpha_bounds": [
-      13,
-      5,
-      60,
-      105
+      0,
+      24,
+      58,
+      148
     ],
-    "physical_length": 100,
+    "physical_length": 124,
     "grip": [
-      0.671875,
-      0.8229166666666666
+      0.609375,
+      0.8854166666666666
     ],
-    "opaque_area": 3022
+    "opaque_area": 4659
   },
   {
     "type": 1,
     "id": 28,
     "grid_id": 62,
     "cols": 2,
-    "rows": 3,
-    "cells": 819,
-    "occupied_cells": 6,
+    "rows": 4,
+    "cells": 4915,
+    "occupied_cells": 7,
     "width": 74,
-    "height": 111,
+    "height": 148,
     "source_aspect": 0.5639686684073107,
-    "authored_aspect": 0.5673076923076923,
+    "authored_aspect": 0.5585585585585585,
     "authored_bounds": [
-      59,
-      104
+      62,
+      111
     ],
     "alpha_bounds": [
-      7,
-      3,
-      66,
-      107
+      6,
+      37,
+      68,
+      148
     ],
-    "physical_length": 104,
+    "physical_length": 111,
     "grip": [
-      0.71875,
-      0.8333333333333334
+      0.734375,
+      0.8958333333333334
     ],
-    "opaque_area": 3392
+    "opaque_area": 3865
   },
   {
     "type": 1,
     "id": 29,
     "grid_id": 63,
     "cols": 2,
-    "rows": 3,
-    "cells": 819,
-    "occupied_cells": 6,
+    "rows": 4,
+    "cells": 4915,
+    "occupied_cells": 7,
     "width": 74,
-    "height": 111,
+    "height": 148,
     "source_aspect": 0.4910941475826972,
-    "authored_aspect": 0.49074074074074076,
+    "authored_aspect": 0.49107142857142855,
     "authored_bounds": [
-      53,
-      108
+      55,
+      112
     ],
     "alpha_bounds": [
-      10,
-      1,
-      63,
-      109
+      0,
+      35,
+      55,
+      147
     ],
-    "physical_length": 108,
+    "physical_length": 112,
     "grip": [
-      0.703125,
-      0.84375
+      0.59375,
+      0.8854166666666666
     ],
-    "opaque_area": 3773
+    "opaque_area": 4069
   },
   {
     "type": 1,
@@ -846,28 +846,28 @@
     "grid_id": 64,
     "cols": 2,
     "rows": 4,
-    "cells": 13107,
-    "occupied_cells": 8,
+    "cells": 4915,
+    "occupied_cells": 7,
     "width": 74,
     "height": 148,
     "source_aspect": 0.4207920792079208,
-    "authored_aspect": 0.42105263157894735,
+    "authored_aspect": 0.421875,
     "authored_bounds": [
-      48,
-      114
+      54,
+      128
     ],
     "alpha_bounds": [
-      13,
-      17,
-      61,
-      131
+      0,
+      10,
+      54,
+      138
     ],
-    "physical_length": 114,
+    "physical_length": 128,
     "grip": [
-      0.671875,
-      0.78125
+      0.5625,
+      0.8125
     ],
-    "opaque_area": 3123
+    "opaque_area": 3916
   },
   {
     "type": 1,
@@ -880,23 +880,23 @@
     "width": 74,
     "height": 148,
     "source_aspect": 0.48175182481751827,
-    "authored_aspect": 0.48333333333333334,
+    "authored_aspect": 0.4852941176470588,
     "authored_bounds": [
-      58,
-      120
+      66,
+      136
     ],
     "alpha_bounds": [
-      8,
-      14,
-      66,
-      134
+      4,
+      6,
+      70,
+      142
     ],
-    "physical_length": 120,
+    "physical_length": 136,
     "grip": [
-      0.71875,
-      0.7916666666666666
+      0.75,
+      0.8333333333333334
     ],
-    "opaque_area": 4512
+    "opaque_area": 5808
   },
   {
     "type": 1,
@@ -909,23 +909,23 @@
     "width": 74,
     "height": 148,
     "source_aspect": 0.43137254901960786,
-    "authored_aspect": 0.4330708661417323,
+    "authored_aspect": 0.43478260869565216,
     "authored_bounds": [
-      55,
-      127
+      60,
+      138
     ],
     "alpha_bounds": [
-      9,
-      10,
-      64,
-      137
+      7,
+      5,
+      67,
+      143
     ],
-    "physical_length": 127,
+    "physical_length": 138,
     "grip": [
-      0.703125,
-      0.8020833333333334
+      0.734375,
+      0.8333333333333334
     ],
-    "opaque_area": 4699
+    "opaque_area": 5573
   },
   {
     "type": 1,
@@ -938,23 +938,23 @@
     "width": 74,
     "height": 148,
     "source_aspect": 0.48267326732673266,
-    "authored_aspect": 0.48120300751879697,
+    "authored_aspect": 0.4857142857142857,
     "authored_bounds": [
-      64,
-      133
-    ],
-    "alpha_bounds": [
-      5,
-      7,
-      69,
+      68,
       140
     ],
-    "physical_length": 133,
-    "grip": [
-      0.734375,
-      0.8229166666666666
+    "alpha_bounds": [
+      3,
+      4,
+      71,
+      144
     ],
-    "opaque_area": 5138
+    "physical_length": 140,
+    "grip": [
+      0.75,
+      0.84375
+    ],
+    "opaque_area": 5777
   },
   {
     "type": 1,
@@ -967,23 +967,23 @@
     "width": 74,
     "height": 148,
     "source_aspect": 0.44390243902439025,
-    "authored_aspect": 0.44285714285714284,
+    "authored_aspect": 0.44366197183098594,
     "authored_bounds": [
-      62,
-      140
+      63,
+      142
     ],
     "alpha_bounds": [
-      6,
-      4,
+      5,
+      3,
       68,
-      144
+      145
     ],
-    "physical_length": 140,
+    "physical_length": 142,
     "grip": [
       0.734375,
       0.84375
     ],
-    "opaque_area": 5267
+    "opaque_area": 5427
   },
   {
     "type": 1,
@@ -996,22 +996,22 @@
     "width": 74,
     "height": 148,
     "source_aspect": 0.34532374100719426,
-    "authored_aspect": 0.3424657534246575,
+    "authored_aspect": 0.3472222222222222,
     "authored_bounds": [
       50,
-      146
+      144
     ],
     "alpha_bounds": [
       12,
-      1,
+      2,
       62,
-      147
+      146
     ],
-    "physical_length": 146,
+    "physical_length": 144,
     "grip": [
       0.65625,
-      0.8854166666666666
+      0.875
     ],
-    "opaque_area": 4152
+    "opaque_area": 4090
   }
 ]

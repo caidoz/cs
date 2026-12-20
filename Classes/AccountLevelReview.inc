@@ -14,8 +14,8 @@ static bool AccountLevelReview(const char* path){
   bool close=false,legacy=false;for(int i=0;i<touchIndex;++i){close|=touchRect[i][4]==TOUCH_FUNC_POPUP_CLOSE;legacy|=touchRect[i][4]>=TOUCH_FUNC_COLLECTIONS_DETAIL&&touchRect[i][4]<TOUCH_FUNC_COLLECTIONS_DETAIL+TOTAL_LVUPREWARD;}
   check(popUpCnt==1&&popUp[0].type==POPUPTYPE_LEVELUP&&LobbySectionOwnsPopups()&&!MergeRouletteLobbyDockVisible()&&close&&!legacy,"account page owns viewport and removes legacy benefit-card hit areas");
  }
- if(tick==50){AccountLevelGain(100,false);check(robin.lv==1&&robin.exps==100&&robin.heart==15&&GetInitHeart()==36,"first clear threshold grants one capacity and five energy");}
- if(tick==70){AccountLevelGain(225,false);check(robin.lv==2&&robin.exps==325&&robin.heart==20,"EXP carries over without losing remainder");AccountLevelGain(0,false);check(robin.lv==2&&robin.heart==20,"zero EXP cannot repeat level-up rewards");}
+ if(tick==50){AccountLevelGain(AccountLevel::next(0),false);check(robin.lv==1&&robin.exps==AccountLevel::floor(1)&&robin.heart==15&&GetInitHeart()==36,"first clear threshold grants one capacity and five energy");}
+ if(tick==70){AccountLevelGain(AccountLevel::next(1)-AccountLevel::floor(1)+100,false);check(robin.lv==2&&robin.exps==AccountLevel::floor(2)+100&&robin.heart==20,"EXP carries over without losing remainder");AccountLevelGain(0,false);check(robin.lv==2&&robin.heart==20,"zero EXP cannot repeat level-up rewards");}
  if(tick==75){
   robin.lv=0;RefreshStat(&ao[curHero]);const long long hp=ao[curHero].ps[PS_HP];
   robin.lv=98;robin.exps=AccountLevel::floor(98);AccountLevelGain(2147483647,false);const long long e=robin.exps,h=robin.heart;AccountLevelGain(100,false);
@@ -48,9 +48,9 @@ static bool AccountLevelReview(const char* path){
   gear.cooldown=itemUpgradeHammer_COUNT;
   check(negative&&EquipmentEnhanceCost(&gear)<0&&!EquipmentEnhanceReady(&gear)&&GetUpgradeHammer(ITEM_SWORD,0,GRADE_NORMAL,-1)<0,"equipment enhancement rejects negative and terminal indices");
  }
- if(tick==110){while(popUpCnt>0)ClosePopUp();robin.lv=0;robin.exps=0;robin.heart=10;check(MergeRouletteFinalRewardReview(0)&&robin.lv==0&&robin.exps==0&&robin.heart==10,"boss clears no longer grant upgrade stars or account level rewards");}
+ if(tick==110){while(popUpCnt>0)ClosePopUp();robin.lv=0;robin.exps=0;robin.heart=10;check(MergeRouletteFinalRewardReview(0)&&robin.lv==1&&robin.exps==AccountLevel::clearStars(0)&&robin.heart==15,"stage clear commits growth stars and exact level reward");}
  if(tick==125)check(MergeRouletteFinalRewardReview(1),"boss reward opens without replaying account EXP");
- if(tick==150)check(MergeRouletteFinalRewardReview(2)&&robin.exps==0&&robin.heart==10,"closing rewards returns to lobby without duplicate account grants");
+ if(tick==150)check(MergeRouletteFinalRewardReview(2)&&robin.exps==AccountLevel::clearStars(0)&&robin.heart==15,"closing rewards returns to lobby without duplicate account grants");
  if(tick==170){CastleReviewClick(TOUCH_FUNC_POPUP_LVUPREWARD);PlayKey(PLAYER);systemKey=0;}
  const char* shot=tick==40?"account-lv1.png":tick==60?"account-lv2.png":tick==90?"account-lv100.png":tick==130?"account-boss-reward.png":tick==185?"account-after-clear.png":nullptr;
  if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS account capture":"FAIL account capture");},std::string(path)+shot);}

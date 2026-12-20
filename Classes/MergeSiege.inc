@@ -1,4 +1,4 @@
-//==========================================================================
+﻿//==========================================================================
 // 공성전 (PVP 디버그) — 적의 성에 쳐들어간다
 //
 // 로비의 [PVP 디버그] 버튼으로 들어온다. 무대는 **상대의 성**(siegeHullStage,
@@ -618,18 +618,7 @@ void drawExpanded(const Layout& l){(void)l;}
 //머리글과 상태 줄은 두지 않는다(전장이 좁아진다). 차례가 바뀔 때만 큰 글자가 빠르게 지나간다.
 void drawBanner(const Layout& l){
     if(bannerAge>=BannerEnd||phase==2||run.lost)return;
-    const float s=l.scale;
-    //내 차례는 왼쪽에서 들어와 오른쪽으로, 상대 차례는 반대로 지나간다.
-    float slide=0,alpha=1;
-    if(bannerAge<BannerIn){const float t=1.f-bannerAge/(float)BannerIn;slide=-t*t;alpha=1.f-t;}
-    else if(bannerAge>BannerOut){const float t=(bannerAge-BannerOut)/(float)(BannerEnd-BannerOut);slide=t*t;alpha=1.f-t;}
-    const int x=DX/2+(int)(slide*DX*(bannerMine?1.f:-1.f)),y=std::min(DY-(int)(112*s),l.ground+(int)(230*s)),h=(int)(64*s),previous=m_lgrpAlpha;   //일시정지·판 보기 단추 아래
-    SetAlpha((int)(22*alpha));mergeRect(0,y,DX,h,0x050B12);
-    SetAlpha((int)(32*alpha));
-    mergeRect(0,y,DX,std::max(2,(int)(3*s)),bannerMine?0x6FD28A:0xE8453C);
-    mergeRect(0,y-h+std::max(2,(int)(3*s)),DX,std::max(2,(int)(3*s)),bannerMine?0x6FD28A:0xE8453C);
-    label(bannerMine?"MY TURN":"ENEMY TURN",x,y-(int)(17*s),1.35f,bannerMine?0xFFF2B8:0xFFB4AC);
-    SetAlpha(previous);
+    drawTurnCallout(l,!bannerMine,bannerAge/60.f);
 }
 void drawHud(const Layout& l){
  drawFoeBoard(l);

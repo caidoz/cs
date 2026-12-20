@@ -75,6 +75,10 @@ ACCOUNT_STAR_EQUIPMENT_RARITY	2	Additional stars per equipment rarity
 ACCOUNT_STAR_HERO_BASE	10	Account growth stars per successful hero training
 ACCOUNT_STAR_CASTLE_ROOM	8	Account growth stars per completed room or turret upgrade
 ACCOUNT_STAR_CASTLE_EXPANSION	30	Base stars per completed castle expansion
+ACCOUNT_STAR_LEVEL_BASE	300	Growth stars for the first account level; three times the previous curve
+ACCOUNT_STAR_LEVEL_STEP	75	Additional growth stars required per account level
+ACCOUNT_STAR_REGION_CLEAR_BASE	300	Growth stars per completed 15-encounter normal stage
+ACCOUNT_STAR_REGION_CLEAR_STEP	60	Additional clear stars per authored castle stage, zero based
 
 MATERIAL_PRODUCTION_SECONDS	3600	Free basic material production interval in seconds (previously 600)
 MATERIAL_PRODUCTION_TICKS	8	Free basic material storage cap in production intervals; retain eight hours

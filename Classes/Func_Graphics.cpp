@@ -13,6 +13,7 @@
 #include "NativeGearIcons.h"
 #include "ItemSeriesCatalog.h"
 #include "GridItemCatalog.h"
+#include "Data/WeaponCardBounds.h"
 #include "NativeArtworkScale.h"
 #include "ItemSeriesArt.h"
 #include "ApprovedRuntimeImages.h"
@@ -1207,6 +1208,7 @@ std::string  GetResourceName(int type, int idx)
 		break;
 	case RES_IMG:
 	{
+        if(idx==COMBAT_TEXT_NATIVE_IMG)return "res/combat-text-native.png";
         if(WeaponArtworkView::Id(idx)>=0)return "res/grid_items-grid"+std::to_string(WeaponArtworkView::Id(idx))+".png";
 		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[CastleInteriorParts::PartIndex(idx-CASTLE_INTERIOR_PART_FIRST_IMG)];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
 		if(idx>=PORTRAIT_UI_FIRST_IMG&&idx<=PORTRAIT_UI_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-ui-%02d.png",idx-PORTRAIT_UI_FIRST_IMG);return n;}
@@ -1481,7 +1483,7 @@ bool DrawItemSeriesInBox(int icon,int x,int y,int w,int h,int alpha,bool rotate)
     return true;
 }
 
-bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate) {
+bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate,int contentBottomInset) {
     rotate+=EquipmentFootprint::artworkTurns(type);
     const int id=GridItems::FromItem(type,detail);
     if(id<0 || w<=0 || h<=0)return false;
@@ -1496,12 +1498,29 @@ bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int
     const float z=NativeArtworkScale::gearFor(id,DX/640.f);
     // One centre anchor and raster route for every orientation. Corner snapping
     // must not change texture sampling when the same artwork rotates.
-    const int cx=x+w/2,cy=y-h/2;
+    const int cx=x+w/2;
+    float cy=y-h/2,sourceX=size.width*.5f,sourceY=size.height*.5f;
+    if(contentBottomInset>=0){
+        const auto& bounds=WeaponCardBounds::Artwork[id];
+        const bool sideways=((rotate%4+4)%4)%2!=0;
+        const float paintedH=(sideways?bounds.right-bounds.left:bounds.bottom-bounds.top)*z;
+        // All equipment shares opaque-bounds centering, without family, size
+        // or shape exceptions. Reserve available badge room without shrinking
+        // or pushing a tall silhouette outside the existing card.
+        sourceX=(bounds.left+bounds.right)*.5f;
+        sourceY=(bounds.top+bounds.bottom)*.5f;
+        const auto footprint=EquipmentFootprint::of(type,detail);
+        const bool sparseBoomerang=type==ITEM_BOOMERANG&&EquipmentFootprint::count(footprint)<footprint.w*footprint.h;
+        // Sparse boomerangs are registered as close to centre as their usable
+        // holes permit. Keep that authored registration in all four rotations.
+        if(sparseBoomerang){sourceX=size.width*.5f;sourceY=size.height*.5f;}
+        else cy+=std::max(0.f,std::min((float)contentBottomInset,h-paintedH))*.5f;
+    }
     const auto sourcePoint=[&](float px,float py){const float dx=(px-cx)/z,dy=(py-cy)/z;switch((rotate%4+4)%4){
-     case 1:return Vec2(size.width*.5f-dy,size.height*.5f-dx);
-     case 2:return Vec2(size.width*.5f-dx,size.height*.5f+dy);
-     case 3:return Vec2(size.width*.5f+dy,size.height*.5f+dx);
-     default:return Vec2(size.width*.5f+dx,size.height*.5f-dy);
+     case 1:return Vec2(sourceX-dy,sourceY-dx);
+     case 2:return Vec2(sourceX-dx,sourceY+dy);
+     case 3:return Vec2(sourceX+dy,sourceY+dx);
+     default:return Vec2(sourceX+dx,sourceY-dy);
     }};
     // Each card owns its image bounds, including while selected, dragged or rotated.
     const float cardLeft=std::max((float)clipX,(float)x),cardRight=std::min((float)clipX2,(float)(x+w));
@@ -1514,7 +1533,7 @@ bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int
     if(sw<=0||sh<=0)return true;
     // Crop UVs against the existing clip, retaining the original full-image centre
     // and exact uniform zoom. A scrolling menu must not leak rotated art.
-    RotateImage(sw,sh,sx,sy,cx,cy,false,90.f*rotate,0,alpha,z,Vec2((size.width*.5f-sx)/sw,1.f-(size.height*.5f-sy)/sh),sprite[img],img);
+    RotateImage(sw,sh,sx,sy,cx,cy,false,90.f*rotate,0,alpha,z,Vec2((sourceX-sx)/sw,1.f-(sourceY-sy)/sh),sprite[img],img);
     return true;
 }
 
@@ -4359,38 +4378,34 @@ static void GetGoldAlphaGlyphInfo(char value, int type,
 	srcY = goldAlphaInfo[base + TOTALALPHA * 3 + glyph];
 }
 
+// Shared smooth face for legacy numeric/English sprite-font adapters.
+static float ReadableNumberZoom(float inkHeight){
+ static float nativeInk=0;
+ if(!nativeInk){auto* sample=Label::createWithTTF("8","fonts/Pretendard-Medium.otf",FONT_HEIGHT+_2X);
+  auto* glyph=sample->getLetter(0);nativeInk=glyph?glyph->getBoundingBox().size.height:18.f;}
+ return inkHeight/Max(1.f,nativeInk);
+}
+static std::string ReadableNumber(long long value,int sign,int digit,bool comma){
+ std::string text=std::to_string(value);bool negative=!text.empty()&&text[0]=='-';
+ if(negative)text.erase(0,1);
+ if((int)text.size()<digit)text.insert(0,digit-text.size(),'0');
+ if(comma)for(int i=(int)text.size()-3;i>0;i-=3)text.insert(i,",");
+ if(sign==MINUS||negative)text.insert(0,"-");else if(sign==PLUS)text.insert(0,"+");return text;
+}
+static void DrawReadableLegacy(const char* text,int x,int y,int align,float height){
+ const float z=ReadableNumberZoom(height);
+ static float line=0;if(!line){auto* l=Label::createWithTTF("8","fonts/Pretendard-Medium.otf",FONT_HEIGHT+_2X);line=l->getContentSize().height;}
+ FittedTextStrSolid(text,x,y,100000,Max(1,(int)ceilf(line*z)),z,align,false);
+}
+
 float GetAlphaWidth(int idx, int type, float zoom)
 {
-	float w = 0;
-
-	for (const char* text = GetAlphaText(idx); *text; text++) {
-		w += alphaX[TOTALALPHA * (type * 2 + 1) + GetAlphaGlyph(*text)];
-
-		switch (type) {
-		default:
-			w++;
-			break;
-		case FONT_SMALL:
-		case FONT_SMALL2:
-		case FONT_LARGE:
-			w--;
-			break;
-		}
-	}
-
-	return (float)(w + 1) * zoom;
+	return StringWidth(GetAlphaText(idx),ReadableNumberZoom(alphaY[4+type]*zoom));
 }
 //일단 대문자만 하자. 소문자는 나중에 필요하면
 float GetAlphaWidth2(int idx, float zoom)
 {
-	float w = 0;
-
-	for (const char* text = GetAlphaText(idx); *text; text++) {
-		w += alpha2[GetAlphaGlyph(*text) * 6];
-		w += 2 * _2X;
-	}
-
-	return (float)(w + 2 * _2X) * zoom;
+	return StringWidth(GetAlphaText(idx),ReadableNumberZoom(80.f*zoom));
 }
 
 float GetGoldAlphaWidth(int idx, int type, float zoom)
@@ -4400,21 +4415,7 @@ float GetGoldAlphaWidth(int idx, int type, float zoom)
 
 float GetGoldAlphaTextWidth(const char* text, int type, float zoom)
 {
-	float w = 0;
-
-	for (; text != NULL && *text; text++) {
-		int glyphW, glyphH, srcX, srcY;
-		GetGoldAlphaGlyphInfo(*text, type, glyphW, glyphH, srcX, srcY);
-		w += glyphW;
-
-		//switch (type) {
-		//default:
-		//	w--;
-		//	break;
-		//}
-	}
-
-	return (float)(w + 1) * zoom;
+	return StringWidth(text,ReadableNumberZoom((type==FONT_GOLD_LARGE?40.f:24.f)*zoom));
 }
 
 void DrawGoldAlpha(int x, int y, int idx, int type, float zoom, int align, bool ani, float rotation)
@@ -4425,99 +4426,17 @@ void DrawGoldAlpha(int x, int y, int idx, int type, float zoom, int align, bool 
 //완성된 영문 문자열을 문자 이미지로 파싱해 그린다.
 void DrawGoldAlphaText(int x, int y, const char* text, int type, float zoom, int align, bool ani, float rotation)
 {
-	if (text == NULL)
-		return;
-
-	float width = 1.0f;
-	for (const char* p = text; *p; p++) {
-		int w, h, srcX, srcY;
-		GetGoldAlphaGlyphInfo(*p, type, w, h, srcX, srcY);
-		width += w * zoom;
-	}
-
-	if (align == CENTER) x -= width / 2.0f;
-	else if (align == RIGHT) x -= width;
-
-	int charIndex = 0;
-	for (const char* p = text; *p; p++, charIndex++) {
-		int ch = GetAlphaGlyph(*p);
-
-		int w, h, srcX, srcY;
-		GetGoldAlphaGlyphInfo(*p, type, w, h, srcX, srcY);
-		float jumpY = ani ? alphaJumpFrame[(charIndex + frame / MOTIONDIV) % 11] / _2X * zoom : 0.0f;
-
-		if (ch != SPC) {
-			SetColor(COLOR_BROWN);
-			for (int j = 0; j < 4; j++)
-				DrawImage(w, h, srcX, srcY,
-					x + (float)solidPosition[2 * j] * zoom,
-					y + (float)solidPosition[2 * j + 1] * zoom + jumpY,
-					false, false, false, false, false, zoom,
-					sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-			SetColor(false);
-			DrawImage(w, h, srcX, srcY, x, y + jumpY,
-				false, false, false, false, false, zoom,
-				sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-		}
-		x += (float)(w - 1 * _2X) * zoom;
-	}
+	if(text)DrawReadableLegacy(text,x,y,align,(type==FONT_GOLD_LARGE?40.f:24.f)*zoom);
 }
 
 void DrawAlpha(int x, int y, int idx, int type, float zoom, float rotation)
 {
-	int w;
-
-
-	//#ifdef TTFFONT
-	//#else
-	//#endif
-
-	//	return;
-
-	for (const char* text = GetAlphaText(idx); *text; text++) {
-		int glyph = GetAlphaGlyph(*text);
-		w = alphaX[TOTALALPHA * (type * 2 + 1) + glyph];
-
-		switch (glyph) {
-		case SPC:
-			break;
-		case DOT:
-			if (type == FONT_LARGE)
-				DrawImage(3 * _2X, 11 * _2X, 106 * _2X, 196 * _2X, x, y, false, false, false, false, false, zoom, sprite[COMMON_IMG], COMMON_IMG);
-			else if (type == FONT_SMALL)
-				DrawImage(w, alphaY[4 + type], alphaX[TOTALALPHA * type * 2 + glyph], alphaY[type], x, y, false, false, false, false, false, zoom, sprite[COMMON_IMG], COMMON_IMG);
-			break;
-		default:
-			DrawImage(w, alphaY[4 + type], alphaX[TOTALALPHA * type * 2 + glyph], alphaY[type], x, y, false, false, false, false, false, zoom, sprite[COMMON_IMG], COMMON_IMG);
-			break;
-		}
-
-		switch (type) {
-		default:
-			x += (float)(w - 1) * zoom;
-			break;
-		case FONT_LARGE:
-			x += (float)w * zoom;
-			break;
-		}
-	}
+	DrawReadableLegacy(GetAlphaText(idx),x,y,LEFT,alphaY[4+type]*zoom);
 }
 
 void DrawAlpha2(int x, int y, int idx, float zoom, float rotation)
 {
-	for (const char* text = GetAlphaText(idx); *text; ++text) {
-		int glyph = GetAlphaGlyph(*text);
-		if (glyph != SPC) {
-			DrawImage(alpha2[glyph * 6 + 0], alpha2[glyph * 6 + 1],
-				alpha2[glyph * 6 + 2], alpha2[glyph * 6 + 3],
-				x + (float)alpha2[glyph * 6 + 4] * zoom,
-				y + (float)alpha2[glyph * 6 + 5] * zoom,
-				false, false, false, false, false, zoom,
-				sprite[NUM2_IMG], NUM2_IMG);
-		}
-
-		x += (float)(alpha2[glyph * 6 + 0] + 1 * _2X) * zoom;
-	}
+	DrawReadableLegacy(GetAlphaText(idx),x,y,LEFT,80.f*zoom);
 }
 
 
@@ -4529,37 +4448,8 @@ void CenterAlpha(int x, int y, int idx, int type, float rotation, float zoom)
 //������ �����ӿ� ���� ��µ�?ù���ڴ� �빮��, �ڿ� ���ڴ� �ҹ��ڷ� ���?�Լ�
 void DrawAlphaFrame(int x, int y, int idx, int frame, int font, float rotaion, float zoom)
 {
-	int i = 0, w;
-	int type;
-	const char* phrase = GetAlphaText(idx);
-
-	for (const char* text = phrase; *text && i < frame; text++, i++) {
-		int glyph = GetAlphaGlyph(*text);
-		if (i == 0 || GetAlphaGlyph(text[-1]) == SPC)//대문자
-			type = font;
-		else
-			type = font;
-
-		w = alphaX[TOTALALPHA * (type * 2 + 1) + glyph];
-
-		if (glyph != SPC)
-			DrawImage(w, alphaY[4 + type], alphaX[TOTALALPHA * type * 2 + glyph], alphaY[type], x, y - (type == FONT_SMALL ? 4 : 0) * _2X, false, false, false, false, m_lgrpAlpha, zoom, sprite[COMMON_IMG], COMMON_IMG);
-
-		switch (type) {
-		default:
-			x += (float)(w - 1 * _2X) * zoom;
-			break;
-		case FONT_LARGE:
-			if (idx == ALPHA_EXITDUNGEON && i == 1)
-				x += (float)(w + 1 * _2X) * zoom;
-			else
-				x += (float)(w - 1 * _2X) * zoom;
-			break;
-		}
-	}
-
-	//if (frame % 5 == 0)
-	//	PlayMusic(M_TALK);
+	std::string text=GetAlphaText(idx);if(frame<(int)text.size())text.resize(Max(0,frame));
+	DrawReadableLegacy(text.c_str(),x,y,LEFT,alphaY[4+font]*zoom);
 }
 
 void addCommasToNumber(int number, bool showSign, char* result, size_t bufferSize)
@@ -4592,43 +4482,8 @@ int GetNumFigure(long long int num)
 
 float GetNumDx2(long long int num, int sign, int digit, bool comma, float zoom, bool fixed)
 {
-	int i;
-	float width = 0;
-	num = Abs(num);
-	long long int numOrigin = num;
-	int figureNum = GetNumFigure(num);
-	int widthNum = 0;
-	int widestNum = 5;//이미지 숫자중에 가장 넓이가 넓은 것은 5
-
-
-	if (fixed == true) {
-		for (i = 0; i < figureNum; i++)
-			widthNum += widestNum * pow(10, i);
-
-		do {
-			width += (float)(num2Off[(num % 10) * 6 + 0] + 2 * _2X) * zoom;
-
-			widthNum = widthNum / 10;
-			digit--;
-		} while (widthNum != 0 || digit > 0);
-	}
-	else {
-		do {
-			width += (float)(num2Off[(num % 10) * 6 + 0] + 2 * _2X) * zoom;
-
-			num = num / 10;
-			digit--;
-		} while (num != 0 || digit > 0);
-	}
-
-	if (sign) {
-		width += (float)(53 + 2 * _2X) * zoom;
-	}
-	//자릿수 콤마
-	if (comma)
-		width += ((GetNumFigure(numOrigin) - 1) / 3) * (float)(22 + 6 * _2X) * zoom;
-
-	return width + (float)(2 * _2X) * zoom;
+	const auto text=ReadableNumber(num,sign,digit,comma);
+	return StringWidth(text.c_str(),ReadableNumberZoom(80.f*zoom));
 }
 
 // 옛 num.png 글꼴(소 14 / 중 24 / 대 36px)을 res/num2.png 글꼴(높이 80px, num2Off)로 바꿔 그릴 때의 배율.
@@ -4645,28 +4500,8 @@ float GetNumDx(long long int num, int sign, int font, int digit, bool comma, flo
 
 float GetGoldNumDx(long long int num, int sign, int digit, bool comma, float zoom)
 {
-	num = Abs(num);
-	long long int numOrigin = num;
-	float width = 0;
-
-	do {
-		width += (float)(goldNumData[num % 10] - 1 * _2X) * zoom;
-		num = num / 10;
-		digit--;
-	} while (num != 0 || digit > 0);
-
-	if (sign == PLUS) {
-		width += (float)31 * zoom;
-	}
-	else if (sign == MINUS) {
-		width += (float)27 * zoom;
-	}
-
-	//자릿수 콤마
-	if (comma)
-		width += (float)((GetNumFigure(numOrigin) - 1) / 3) * (float)16 * zoom;
-
-	return width;
+	const auto text=ReadableNumber(num,sign,digit,comma);
+	return StringWidth(text.c_str(),ReadableNumberZoom(40.f*zoom));
 }
 
 float GetBigNumGoldDx(long long int num, int sign, int font, int digit, bool comma, float width, float zoom)
@@ -4733,7 +4568,7 @@ float GetNumDxTTF(long long int num, int sign, int font, int digit, bool comma, 
 	return GetNumDx(num, sign, font, digit, comma, zoom, fixed);
 	memset(&tempStr, 0, sizeof(tempStr));
 	addCommasToNumber(num, sign, tempStr, sizeof(tempStr));
-	fontLabelWidth = Label::createWithTTF(tempStr, "fonts/neodgm.ttf", FONT_HEIGHT + 1 * _2X);
+	fontLabelWidth = Label::createWithTTF(tempStr, "fonts/Pretendard-Medium.otf", FONT_HEIGHT + 1 * _2X);
 	textSize = fontLabelWidth->getContentSize();
 	width = textSize.width;
 	//fontLabelWidth->release();
@@ -4874,59 +4709,8 @@ float DrawNumTTF(long long int num, int x, int y, int font, int align, int digit
 
 void DrawNum2(long long int num, int x, int y, int align, int digit, int sign, bool comma, float zoom, bool fixed)
 {
-	long long int tempNum = num;
-	int numbers = 1;
-
-	switch (align) {
-	case CENTER:
-		//�������
-		x += GetNumDx2(num, sign, digit, comma, zoom, fixed) / 2;
-		break;
-	case LEFT:
-		//��������
-		x += GetNumDx2(num, sign, digit, comma, zoom, fixed);
-		break;
-	}
-
-	x += (float)(2 * _2X) * zoom;
-
-	num = Abs(num);
-
-	//if (sign > 0)
-	//{
-	//	tempNum = tempNum;
-	//}
-
-	//숫자
-	do {
-		//��ǥ �׷��ֱ�
-		if (numbers % 4 == 0 && numbers > 0 && comma) {
-			x -= (float)(22 + 6 * _2X) * zoom;
-			DrawImage(22, 28, 640, 58, x + (float)(3 * _2X) * zoom, y - (float)(58) * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[NUM2_IMG], NUM2_IMG);
-		}
-		//
-		else {
-			x -= (float)(num2Off[(num % 10) * 6 + 0] + 2 * _2X) * zoom;
-			DrawImage(num2Off[(num % 10) * 6 + 0], num2Off[(num % 10) * 6 + 1], num2Off[(num % 10) * 6 + 2], num2Off[(num % 10) * 6 + 3], x, y, false, false, false, false, m_lgrpAlpha, zoom, sprite[NUM2_IMG], NUM2_IMG);
-
-			num = num / 10;
-			digit--;
-		}
-
-		numbers++;
-	} while (num != 0 || digit > 0);
-
-	//+, - ��ȣǥ��
-	if (sign != 0) {
-		if (sign == PLUS) {
-			x -= (float)(52 + 1 * _2X) * zoom;
-			DrawImage(52, 53, 698, 15, x, y - (float)(14) * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[NUM2_IMG], NUM2_IMG);
-		}
-		else {
-			x -= (float)(53 + 1 * _2X) * zoom;
-			DrawImage(53, 21, 756, 31, x, y - (float)(30) * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[NUM2_IMG], NUM2_IMG);
-		}
-	}
+	const auto text=ReadableNumber(num,sign,digit,comma);
+	DrawReadableLegacy(text.c_str(),x,y,align,80.f*zoom);
 }
 
 void DrawImageNum(long long int num, int x, int y, int font, int align, int digit, int sign, bool comma, float zoom, bool fixed)
@@ -4937,59 +4721,8 @@ void DrawImageNum(long long int num, int x, int y, int font, int align, int digi
 
 void DrawGoldNum(long long int num, int x, int y, int align, int digit, int sign, bool comma, float zoom)
 {
-	int j;
-	int numbers = 1;
-
-	switch (align) {
-	case CENTER:
-		x += GetGoldNumDx(num, sign, digit, comma, zoom) / 2;
-		break;
-	case LEFT:
-		x += GetGoldNumDx(num, sign, digit, comma, zoom);
-		break;
-	}
-
-	num = Abs(num);
-
-	//숫자
-	do {
-		//��ǥ �׷��ֱ�
-		if (numbers % 4 == 0 && numbers > 0 && comma) {
-			x -= (float)16 * zoom;
-			SetColor(COLOR_BROWN);
-			for (j = 0; j < 4; j++) {
-				DrawImage(17, 21, 191, 381, x + solidPosition[2 * j + 0] * zoom, y + solidPosition[2 * j + 1] * zoom - (float)30 * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-			}
-			SetColor(false);
-			DrawImage(17, 21, 191, 381, x, y - (float)30 * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-		}
-		else {
-			x -= (float)(goldNumData[num % 10] - 1 * _2X) * zoom;
-			SetColor(COLOR_BROWN);
-			for (j = 0; j < 4; j++) {
-				DrawImage(goldNumData[(num % 10)], goldNumData[10 + (num % 10)], goldNumData[20 + (num % 10)], goldNumData[30 + (num % 10)], x + solidPosition[2 * j + 0] * zoom, y + solidPosition[2 * j + 1] * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-			}
-			SetColor(false);
-			DrawImage(goldNumData[(num % 10)], goldNumData[10 + (num % 10)], goldNumData[20 + (num % 10)], goldNumData[30 + (num % 10)], x, y, false, false, false, false, m_lgrpAlpha, zoom, sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-
-			num = num / 10;
-			digit--;
-		}
-
-		numbers++;
-	} while (num != 0 || digit > 0);
-
-
-	//+, - ��ȣǥ��
-	//+면 1, 0이면 부호없고 -면 -1
-	if (sign == PLUS) {
-		x -= 30 * zoom;
-		DrawImage(29, 28, 266, 360, x, y - 8 * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-	}
-	else if (sign == MINUS) {
-		x -= 27 * zoom;
-		DrawImage(27, 10, 298, 370, x, y - 16 * zoom, false, false, false, false, m_lgrpAlpha, zoom, sprite[GOLDFONT_IMG], GOLDFONT_IMG);
-	}
+	const auto text=ReadableNumber(num,sign,digit,comma);
+	DrawReadableLegacy(text.c_str(),x,y,align,40.f*zoom);
 }
 
 void DrawBigNumGold(long long int num, int x, int y, int font, int align, int digit, int sign, float width, bool comma, float zoom)

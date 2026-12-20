@@ -1,0 +1,178 @@
+﻿
+> Configure project :cs
+WARNING: DSL element 'isRenderscriptDebuggable' is obsolete and should be removed.
+It will be removed in version 9.0 of the Android Gradle plugin.
+WARNING: DSL element 'isRenderscriptDebuggable' is obsolete and should be removed.
+It will be removed in version 9.0 of the Android Gradle plugin.
+
+> Task :cs:verifyLaunchDrawables
+{"checked": ["@drawable/ic_launcher_foreground"], "errors": []}
+
+> Task :cs:preBuild
+> Task :cs:preReleaseBuild
+> Task :assets_base:stageRuntimeAssets UP-TO-DATE
+> Task :assets_base:syncResourcesToAssets UP-TO-DATE
+> Task :assets_base:generateAssetPackManifest UP-TO-DATE
+> Task :cs:processReleaseAssetPackManifests UP-TO-DATE
+> Task :cs:linkReleaseManifestForAssetPacks UP-TO-DATE
+> Task :cs:assetPackReleasePreBundleTask UP-TO-DATE
+> Task :cs:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :cs:mergeReleaseShaders UP-TO-DATE
+> Task :cs:compileReleaseShaders NO-SOURCE
+> Task :cs:generateReleaseAssets UP-TO-DATE
+> Task :libcocos2dx:preBuild UP-TO-DATE
+> Task :libcocos2dx:preReleaseBuild UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseShaders UP-TO-DATE
+> Task :libcocos2dx:compileReleaseShaders NO-SOURCE
+> Task :libcocos2dx:generateReleaseAssets UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseAssets UP-TO-DATE
+> Task :cs:mergeReleaseAssets UP-TO-DATE
+> Task :libcocos2dx:compileReleaseAidl UP-TO-DATE
+> Task :libcocos2dx:generateReleaseResValues UP-TO-DATE
+> Task :libcocos2dx:generateReleaseResources UP-TO-DATE
+> Task :libcocos2dx:packageReleaseResources UP-TO-DATE
+> Task :libcocos2dx:processReleaseNavigationResources UP-TO-DATE
+> Task :libcocos2dx:parseReleaseLocalResources UP-TO-DATE
+> Task :libcocos2dx:generateReleaseRFile UP-TO-DATE
+> Task :libcocos2dx:javaPreCompileRelease UP-TO-DATE
+> Task :libcocos2dx:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :libcocos2dx:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :cs:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :cs:generateReleaseBuildConfig UP-TO-DATE
+> Task :cs:javaPreCompileRelease UP-TO-DATE
+> Task :libcocos2dx:writeReleaseAarMetadata UP-TO-DATE
+> Task :cs:checkReleaseAarMetadata UP-TO-DATE
+> Task :cs:processReleaseNavigationResources UP-TO-DATE
+> Task :cs:compileReleaseNavigationResources UP-TO-DATE
+> Task :cs:generateReleaseResValues UP-TO-DATE
+> Task :cs:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :cs:generateReleaseResources UP-TO-DATE
+> Task :cs:mergeReleaseResources UP-TO-DATE
+> Task :cs:packageReleaseResources UP-TO-DATE
+> Task :cs:parseReleaseLocalResources UP-TO-DATE
+> Task :cs:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :cs:extractDeepLinksRelease UP-TO-DATE
+> Task :libcocos2dx:extractDeepLinksRelease UP-TO-DATE
+> Task :libcocos2dx:processReleaseManifest UP-TO-DATE
+> Task :cs:processReleaseMainManifest UP-TO-DATE
+> Task :cs:processReleaseManifest UP-TO-DATE
+> Task :cs:processReleaseManifestForPackage UP-TO-DATE
+> Task :libcocos2dx:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :libcocos2dx:prepareReleaseArtProfile UP-TO-DATE
+> Task :cs:mergeReleaseArtProfile UP-TO-DATE
+> Task :libcocos2dx:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :cs:extractProguardFiles UP-TO-DATE
+> Task :cs:processReleaseJavaRes NO-SOURCE
+> Task :libcocos2dx:processReleaseJavaRes NO-SOURCE
+> Task :cs:mergeReleaseJavaResource UP-TO-DATE
+> Task :cs:mergeReleaseStartupProfile UP-TO-DATE
+> Task :cs:configureNdkBuildRelease[arm64-v8a]
+> Task :cs:processReleaseResources
+
+> Task :cs:buildNdkBuildRelease[arm64-v8a][MyGame]
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:8:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:16:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // �� ��
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:8:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:32:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:8:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:236:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   236 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:277:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   277 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: 4 warnings generated.
+
+> Task :cs:compileReleaseJavaWithJavac
+Java compiler version 21 has deprecated support for compiling with source/target version 8.
+Try one of the following options:
+    1. [Recommended] Use Java toolchain with a lower language version
+    2. Set a higher source/target version
+    3. Use a lower version of the JDK running the build (if you're not using Java toolchain)
+For more details on how to configure these settings, see https://developer.android.com/build/jdks.
+To suppress this warning, set android.javaCompile.suppressSourceTargetDeprecationWarning=true in gradle.properties.
+.\gradlew.bat : warning: [options] source value 8 is obsolete and will be removed in a future release
+At line:1 char:348
++ ... oj.android; .\gradlew.bat :cs:bundleRelease --console=plain *> build- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: [optio... future release:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: [options] target value 8 is obsolete and will be removed in a future release
+warning: [options] To suppress warnings about obsolete options, use -Xlint:-options.
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+3 warnings
+
+> Task :cs:expandReleaseArtProfileWildcards
+> Task :cs:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :cs:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseNativeLibs NO-SOURCE
+> Task :libcocos2dx:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :cs:writeReleaseAppMetadata UP-TO-DATE
+> Task :cs:collectReleaseDependencies
+> Task :cs:configureReleaseDependencies
+> Task :libcocos2dx:createFullJarRelease UP-TO-DATE
+> Task :libcocos2dx:extractProguardFiles UP-TO-DATE
+> Task :libcocos2dx:generateReleaseLintModel
+> Task :libcocos2dx:prepareLintJarForPublish UP-TO-DATE
+> Task :cs:mergeReleaseNativeLibs
+> Task :cs:generateReleaseLintVitalReportModel
+> Task :libcocos2dx:checkReleaseAarMetadata UP-TO-DATE
+> Task :libcocos2dx:stripReleaseDebugSymbols NO-SOURCE
+> Task :libcocos2dx:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :libcocos2dx:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :libcocos2dx:extractReleaseAnnotations
+> Task :libcocos2dx:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseJavaResource UP-TO-DATE
+> Task :libcocos2dx:syncReleaseLibJars UP-TO-DATE
+> Task :libcocos2dx:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :cs:stripReleaseDebugSymbols
+> Task :libcocos2dx:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :libcocos2dx:generateReleaseLintVitalModel
+> Task :cs:parseReleaseIntegrityConfig UP-TO-DATE
+> Task :cs:validateSigningRelease UP-TO-DATE
+> Task :cs:extractReleaseNativeSymbolTables
+> Task :libcocos2dx:lintVitalAnalyzeRelease
+> Task :cs:lintVitalAnalyzeRelease
+> Task :cs:lintVitalReportRelease
+> Task :cs:lintVitalRelease
+> Task :cs:minifyReleaseWithR8
+> Task :cs:buildReleasePreBundle
+> Task :cs:compileReleaseArtProfile
+> Task :cs:packageReleaseBundle
+> Task :cs:signReleaseBundle
+> Task :cs:produceReleaseBundleIdeListingFile
+> Task :cs:createReleaseBundleListingFileRedirect
+> Task :cs:bundleRelease
+
+[Incubating] Problems report is available at: file:///C:/Users/polyp/Desktop/CP/cs/proj.android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.13/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 59s
+93 actionable tasks: 26 executed, 67 up-to-date

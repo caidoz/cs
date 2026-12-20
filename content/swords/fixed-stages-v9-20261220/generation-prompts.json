@@ -1,0 +1,61 @@
+{
+  "tool": "built-in image_gen",
+  "jobs": [
+    {
+      "stage": 4,
+      "ids": [
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "prompt": "Production native pixel-art sword redraw for an existing game, exact existing identities in exact order. Make ONE transparent sprite strip, exactly 7 separate COMPLETE weapons, huge transparent gutters, one horizontal row, no labels or background. Image1 shows identities/colors to preserve. Image2 gives NEW physical footprint envelopes: this supersedes previous long-slim proportions. Image3 gives in-game restrained flat pixel shading, dark plum outlines,2-3 broad shades, not glossy icons. Uniform pixel grain. Redraw anatomy naturally; NEVER simply stretch or squash old art. Ordinary four-star swords must become naturally compact BROADSWORDS with usable short grips, not long needles shrunk into tiny empty squares. Five-star swords are taller and stronger than normal four-star swords. Six-star swords have fuller blades and more grandeur, increasing gradually. Preserve every identity, material and main color; no repeated recolors. No glow/bloom, detached sparkle or disconnected pieces. Each normal ID within its stage subtly grows in material area and total physical size toward its largest member. Special long polearms18/26 intentionally remain taller than the next ordinary sword. Tree21 is special and has wide crown. Stage envelopes are MAXIMUM bounds, not instructions to stretch/fill every cell.\nID16: black rune broadsword, red vertical runes and ochre gold guard. Natural physical target width about88,height about110; envelope 128wide x128high. \nID17: rainbow helix blade, purple base and rainbow spiral steps. Natural physical target width about100,height about114; envelope 128wide x128high. \nID18: BLUE blade-on-staff polearm, yellow edge and gold staff pommel, a real long shaft. Natural physical target width about55,height about246; envelope 64wide x256high. CRITICAL narrow elongated polearm: keep blade at upper end of a clearly long staff, total width under60, moderate sturdy shaft/grip, NOT an ordinary broad sword or wire hairline pole. \nID19: red black curved demon blade, round red inset jewel. Natural physical target width about108,height about118; envelope 128wide x128high. \nID20: wide gray checker-scale leaf blade, purple short grip. Natural physical target width about116,height about120; envelope 128wide x128high. \nID21: WHOLE TREE sword, flattened spreading green crown above a long twisted brown trunk handle. Natural physical target width about184,height about186; envelope 192wide x192high. CRITICAL tree silhouette is a T: the WHOLE spreading crown fits ONLY in the TOP horizontal band184wide x58high, twisted trunk HANDLE descends from its middle for126pixels, handle width at most52. Transparent lower left AND lower right quadrants. Top crown must NOT become a tall round ball. Keep crown leafy, not a hammer block. \nID22: ivory ochre gold rune tablet sword, silver sun-wheel guard. Natural physical target width about124,height about124; envelope 128wide x128high. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\references\\stage-4.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\guides\\stage-4.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\ranged-refine-v2-20261219\\actual-hero-style-reference.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\source-stage-4.png"
+    },
+    {
+      "stage": 5,
+      "ids": [
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "prompt": "Production native pixel-art sword redraw for an existing game, exact existing identities in exact order. Make ONE transparent sprite strip, exactly 7 separate COMPLETE weapons, huge transparent gutters, one horizontal row, no labels or background. Image1 shows identities/colors to preserve. Image2 gives NEW physical footprint envelopes: this supersedes previous long-slim proportions. Image3 gives in-game restrained flat pixel shading, dark plum outlines,2-3 broad shades, not glossy icons. Uniform pixel grain. Redraw anatomy naturally; NEVER simply stretch or squash old art. Ordinary four-star swords must become naturally compact BROADSWORDS with usable short grips, not long needles shrunk into tiny empty squares. Five-star swords are taller and stronger than normal four-star swords. Six-star swords have fuller blades and more grandeur, increasing gradually. Preserve every identity, material and main color; no repeated recolors. No glow/bloom, detached sparkle or disconnected pieces. Each normal ID within its stage subtly grows in material area and total physical size toward its largest member. Special long polearms18/26 intentionally remain taller than the next ordinary sword. Tree21 is special and has wide crown. Stage envelopes are MAXIMUM bounds, not instructions to stretch/fill every cell.\nID23: holy gold triangular sword, blue inset tear motif. Natural physical target width about82,height about158; envelope 128wide x192high. \nID24: dark black blade, red narrow outer rim and gold ornamental ends. Natural physical target width about90,height about164; envelope 128wide x192high. \nID25: silver lion king sword, compact gold lion guard and blue inset. Natural physical target width about98,height about170; envelope 128wide x192high. \nID26: orange-red flame spear blade on LONG gold brown staff, inset red gems near blade only. Natural physical target width about58,height about310; envelope 64wide x320high. CRITICAL narrow elongated polearm: keep blade at upper end of a clearly long staff, total width under60, moderate sturdy shaft/grip, NOT an ordinary broad sword or wire hairline pole. \nID27: gray-blue hooked crescent blade, blue dark rounded grip. Natural physical target width about108,height about178; envelope 128wide x192high. \nID28: ivory gold toothed blade and purple dark grip. Natural physical target width about116,height about183; envelope 128wide x192high. \nID29: tapered turquoise turquoise glass blade, gold frame and gold guard. Natural physical target width about124,height about188; envelope 128wide x192high. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\references\\stage-5.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\guides\\stage-5.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\ranged-refine-v2-20261219\\actual-hero-style-reference.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\source-stage-5.png"
+    },
+    {
+      "stage": 6,
+      "ids": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35
+      ],
+      "prompt": "Production native pixel-art sword redraw for an existing game, exact existing identities in exact order. Make ONE transparent sprite strip, exactly 6 separate COMPLETE weapons, huge transparent gutters, one horizontal row, no labels or background. Image1 shows identities/colors to preserve. Image2 gives NEW physical footprint envelopes: this supersedes previous long-slim proportions. Image3 gives in-game restrained flat pixel shading, dark plum outlines,2-3 broad shades, not glossy icons. Uniform pixel grain. Redraw anatomy naturally; NEVER simply stretch or squash old art. Ordinary four-star swords must become naturally compact BROADSWORDS with usable short grips, not long needles shrunk into tiny empty squares. Five-star swords are taller and stronger than normal four-star swords. Six-star swords have fuller blades and more grandeur, increasing gradually. Preserve every identity, material and main color; no repeated recolors. No glow/bloom, detached sparkle or disconnected pieces. Each normal ID within its stage subtly grows in material area and total physical size toward its largest member. Special long polearms18/26 intentionally remain taller than the next ordinary sword. Tree21 is special and has wide crown. Stage envelopes are MAXIMUM bounds, not instructions to stretch/fill every cell.\nID30: purple crescent-edged blade, gold trim and red guard jewel. Natural physical target width about90,height about208; envelope 128wide x256high. \nID31: jade green sword, restrained gold organic hilt. Natural physical target width about97,height about216; envelope 128wide x256high. \nID32: magenta black framed blade, small skull hilt. Natural physical target width about104,height about226; envelope 128wide x256high. \nID33: substantial BLUE sword blade, two gold winding ribbons, tiny white feather accent ONLY. Natural physical target width about112,height about236; envelope 128wide x256high. Tiny feathers follow the hilt, do not expand wings or reduce the BLUE central blade. \nID34: black blue tech sword, broad blue edge, green recessed inset stripes, gold star grip. Natural physical target width about119,height about244; envelope 128wide x256high. \nID35: black cosmic blade, pale purple silver frame, dark red demon guard. Natural physical target width about124,height about252; envelope 128wide x256high. \n",
+      "refs": [
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\references\\stage-6.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\guides\\stage-6.png",
+        "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\weapons\\ranged-refine-v2-20261219\\actual-hero-style-reference.png"
+      ],
+      "destination": "C:\\Users\\polyp\\Desktop\\CP\\cs\\content\\swords\\fixed-stages-v9-20261220\\source-stage-6.png"
+    }
+  ]
+}

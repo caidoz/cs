@@ -5,6 +5,7 @@ import cv2
 import numpy as np
 from PIL import Image,ImageDraw
 import build_sword_grandeur as source_art
+import weapon_cell_stages as stages
 
 ROOT=source_art.ROOT
 WORK=ROOT/'content/weapons/ranged-refine-v2-20261219'
@@ -33,23 +34,26 @@ def extract(atlas,count):
 
 def length(t,n):
     if t==1:
-        if n<=3:return 36+(n-1)*2
-        if n<=20:return round(42+(n-4)*30/16)
-        if n<=29:return round(78+(n-21)*30/8)
-        return round(114+(n-30)*32/5)
+        c,r,_=stages.shape(n)
+        return r*37-12+(n-1)%5*2
     if n<=3:return 28+(n-1)*2
     if n<=20:return round(34+(n-4)*26/16)
     if n<=29:return round(62+(n-21)*10/8)
     return round(79+(n-30)*30/5)
 
 def shapes(t):
-    name='Gun' if t==1 else 'Boomerang'
+    if t==1:return [stages.shape(n) for n in range(1,36)]
+    name='Boomerang'
     text=(ROOT/f'Classes/Data/Inventory{name}Shapes.h').read_text(encoding='utf-8-sig')
     found=[tuple(int(v,0) for v in m) for m in re.findall(r'\{(\d+), (\d+), (0x[0-9A-Fa-f]+)\}',text)]
     assert len(found)==35
     return found
 
 def main(apply=False):
+    if (ROOT/'output/diana-flat-v1-20261220/install.json').exists():
+        sys.path.insert(0,str(ROOT/'tools/items'))
+        from build_diana_flat import main as current_diana
+        return current_diana(apply)
     OUT.mkdir(parents=True,exist_ok=True)
     legacy=[tuple(map(int,m)) for m in re.findall(r'\{(\d+),(\d+)\}',(ROOT/'Classes/WeaponArtworkView.h').read_text())][:105]
     records=[];guns=[];grips=[]
@@ -69,10 +73,14 @@ def main(apply=False):
             # Author a physical length, rather than filling a footprint. One scalar
             # only; every exported pixel subsequently uses the same frozen zoom.
             scale=target/(tile.height if t==1 else max(tile.size))
+            if t==1:scale=min(scale,(w-3)/tile.width,(h-3)/tile.height)
             aw,ah=round(tile.width*scale),round(tile.height*scale)
             if aw>w-2 or ah>h-2:raise ValueError(f'w{t}_{n} original aspect requires redraw, not fitting: {aw}x{ah} in {w}x{h}')
-            native=Image.new('RGBA',(w,h));x,y=(w-aw)//2,(h-ah)//2
-            native.alpha_composite(tile.resize((aw,ah),Image.Resampling.NEAREST),(x,y))
+            item=tile.resize((aw,ah),Image.Resampling.NEAREST)
+            if t==1:native,x,y,aw,ah=stages.place(item,c,r,mask)
+            else:
+                native=Image.new('RGBA',(w,h));x,y=(w-aw)//2,(h-ah)//2
+                native.alpha_composite(item,(x,y))
             alpha=np.array(native.getchannel('A'));ys,xs=np.where(alpha>150)
             tx,ty=(x+aw*.78,y+ah*.86) if t==1 else (w*.5,h*.5)
             if t==1:
@@ -89,7 +97,7 @@ def main(apply=False):
             bounds=native.getchannel('A').point(lambda a:255 if a>64 else 0).getbbox()
             record=dict(type=t,id=n,grid_id=gid,cols=c,rows=r,cells=mask,occupied_cells=mask.bit_count(),width=w,height=h,
                 source_aspect=tile.width/tile.height,authored_aspect=aw/ah,authored_bounds=[aw,ah],alpha_bounds=bounds,
-                physical_length=target,grip=grip,opaque_area=int(np.count_nonzero(alpha>96)))
+                physical_length=ah if t==1 else target,grip=grip,opaque_area=int(np.count_nonzero(alpha>96)))
             rows.append(record);records.append(record)
         sheet=Image.new('RGBA',(1540,1570),'#263538');draw=ImageDraw.Draw(sheet)
         draw.text((14,10),family.upper()+' / ORIGINAL IDENTITIES / ACTUAL PHYSICAL GROWTH / ONE SCALE',fill='#e8d49d')
@@ -120,6 +128,8 @@ def main(apply=False):
             shutil.copy2(WORK/family/'grid'/f'grid{gid}.png',source)
             new,_=optimize_images.encode(dict(target=entry['target'],source=source.relative_to(ROOT).as_posix()));selected.append(new);shutil.copy2(ROOT/new['source'],ROOT/'Resources'/new['target'])
         data['assets']=selected;runtime_assets.save(data);runtime_assets.load()
+        shape_header='#pragma once\nstruct InventoryGunShape { int cols, rows; unsigned short cells; };\nstatic const InventoryGunShape kInventoryGunShapes[35] = {\n'+''.join(f'    {{{c}, {r}, 0x{mask:X}}}, // w1_{n}\n' for n,(c,r,mask) in enumerate(shapes(1),1))+'};\n'
+        (ROOT/'Classes/Data/InventoryGunShapes.h').write_text(shape_header)
         for name in ['DianaGunData.h','RangedWeaponGrowth.h']:shutil.copy2(WORK/name,ROOT/'Classes/Data'/name)
     print('APPLIED' if apply else 'PREPARED','70 original-identity native-tone weapons',flush=True)
 

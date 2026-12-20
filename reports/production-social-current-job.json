@@ -1,0 +1,11 @@
+{
+  "tag": "social-20261210-3468411000",
+  "path": "C:\\Users\\polyp\\Desktop\\CP\\cs\\output\\production-social-20261210-3468411000",
+  "stage_database": "qa_social_3468411000",
+  "stage_user": "qas_3468411000",
+  "stage_unit": "insam-social-20261210-3468411000-qa",
+  "production_host": "13.125.210.117",
+  "production_user": "ubuntu",
+  "production_database": "insam",
+  "public_url": "https://api.bigpixel.kr"
+}

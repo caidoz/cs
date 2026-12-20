@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,json,os,subprocess,time
 ROOT=Path(__file__).resolve().parents[2]
-parser=argparse.ArgumentParser();parser.add_argument('--height',type=int,default=850);args=parser.parse_args()
+parser=argparse.ArgumentParser();parser.add_argument('--height',type=int,default=850);parser.add_argument('--exe',default='cs.exe');args=parser.parse_args()
 out=ROOT/'output'/('upgrade-stars-'+str(time.time_ns()));account=out/'account';account.mkdir(parents=True)
 (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n',encoding='utf-8',newline='\n')
 trace=out/'phases.log';trace.write_text('',encoding='utf-8')
@@ -13,7 +13,7 @@ print(out,flush=True)
 for cold in (False,True):
  if cold:env['CS_ACCOUNT_UPGRADE_COLD']='1'
  with (out/('cold.log' if cold else 'run.log')).open('w') as log:
-  proc=subprocess.Popen([str(ROOT/'proj.win32/Debug.win32/cs.exe')],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
+  proc=subprocess.Popen([str(ROOT/'proj.win32/Debug.win32'/args.exe)],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
   try:
    deadline=time.monotonic()+150
    while time.monotonic()<deadline:

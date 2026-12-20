@@ -1,0 +1,3023 @@
+{
+  "records": [
+    {
+      "type": 3,
+      "detail": 0,
+      "item": 240,
+      "grid": 105,
+      "group": "helm",
+      "cell": 0,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid105.png",
+      "grid_target": "res/grid_items-grid105.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid105.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon240.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        8,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.971451274192633
+    },
+    {
+      "type": 3,
+      "detail": 1,
+      "item": 241,
+      "grid": 106,
+      "group": "helm",
+      "cell": 1,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid106.png",
+      "grid_target": "res/grid_items-grid106.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid106.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon241.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        272,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9521395178206925
+    },
+    {
+      "type": 3,
+      "detail": 2,
+      "item": 242,
+      "grid": 107,
+      "group": "helm",
+      "cell": 2,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid107.png",
+      "grid_target": "res/grid_items-grid107.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid107.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon242.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        536,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9559426930178486
+    },
+    {
+      "type": 3,
+      "detail": 3,
+      "item": 243,
+      "grid": 108,
+      "group": "helm",
+      "cell": 3,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid108.png",
+      "grid_target": "res/grid_items-grid108.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid108.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon243.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        800,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9475637545658657
+    },
+    {
+      "type": 3,
+      "detail": 4,
+      "item": 244,
+      "grid": 109,
+      "group": "helm",
+      "cell": 4,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid109.png",
+      "grid_target": "res/grid_items-grid109.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid109.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon244.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1064,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9775780658962252
+    },
+    {
+      "type": 3,
+      "detail": 5,
+      "item": 245,
+      "grid": 110,
+      "group": "helm",
+      "cell": 5,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid110.png",
+      "grid_target": "res/grid_items-grid110.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid110.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon245.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1328,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9518427940923594
+    },
+    {
+      "type": 3,
+      "detail": 6,
+      "item": 246,
+      "grid": 111,
+      "group": "helm",
+      "cell": 6,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid111.png",
+      "grid_target": "res/grid_items-grid111.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid111.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon246.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1592,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9575775702377277
+    },
+    {
+      "type": 3,
+      "detail": 7,
+      "item": 247,
+      "grid": 112,
+      "group": "helm",
+      "cell": 7,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid112.png",
+      "grid_target": "res/grid_items-grid112.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid112.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon247.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1856,
+        1592,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9582291903355298
+    },
+    {
+      "type": 4,
+      "detail": 0,
+      "item": 248,
+      "grid": 113,
+      "group": "helm",
+      "cell": 8,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid113.png",
+      "grid_target": "res/grid_items-grid113.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid113.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon248.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        8,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9576542491268918
+    },
+    {
+      "type": 4,
+      "detail": 1,
+      "item": 249,
+      "grid": 114,
+      "group": "helm",
+      "cell": 9,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid114.png",
+      "grid_target": "res/grid_items-grid114.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid114.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon249.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        272,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9608442775213544
+    },
+    {
+      "type": 4,
+      "detail": 2,
+      "item": 250,
+      "grid": 115,
+      "group": "helm",
+      "cell": 10,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid115.png",
+      "grid_target": "res/grid_items-grid115.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid115.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon250.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        536,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9499257236180441
+    },
+    {
+      "type": 4,
+      "detail": 3,
+      "item": 251,
+      "grid": 116,
+      "group": "helm",
+      "cell": 11,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid116.png",
+      "grid_target": "res/grid_items-grid116.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid116.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon251.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        800,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9453716785925892
+    },
+    {
+      "type": 4,
+      "detail": 4,
+      "item": 252,
+      "grid": 117,
+      "group": "helm",
+      "cell": 12,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid117.png",
+      "grid_target": "res/grid_items-grid117.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid117.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon252.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1064,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9618892572033815
+    },
+    {
+      "type": 4,
+      "detail": 5,
+      "item": 253,
+      "grid": 118,
+      "group": "helm",
+      "cell": 13,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid118.png",
+      "grid_target": "res/grid_items-grid118.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid118.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon253.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1328,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9532798763404502
+    },
+    {
+      "type": 4,
+      "detail": 6,
+      "item": 254,
+      "grid": 119,
+      "group": "helm",
+      "cell": 14,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid119.png",
+      "grid_target": "res/grid_items-grid119.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid119.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon254.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1592,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.942934147481594
+    },
+    {
+      "type": 4,
+      "detail": 7,
+      "item": 255,
+      "grid": 120,
+      "group": "helm",
+      "cell": 15,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid120.png",
+      "grid_target": "res/grid_items-grid120.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid120.png",
+      "icon_target": "res/i3.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon255.png",
+      "atlas": "res/i3.png",
+      "icon_rect": [
+        1856,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9479839086911779
+    },
+    {
+      "type": 5,
+      "detail": 0,
+      "item": 256,
+      "grid": 121,
+      "group": "helm",
+      "cell": 16,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid121.png",
+      "grid_target": "res/grid_items-grid121.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid121.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon256.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        8,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9464813274721793
+    },
+    {
+      "type": 5,
+      "detail": 1,
+      "item": 257,
+      "grid": 122,
+      "group": "helm",
+      "cell": 17,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid122.png",
+      "grid_target": "res/grid_items-grid122.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid122.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon257.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        272,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9500688673824009
+    },
+    {
+      "type": 5,
+      "detail": 2,
+      "item": 258,
+      "grid": 123,
+      "group": "helm",
+      "cell": 18,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid123.png",
+      "grid_target": "res/grid_items-grid123.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid123.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon258.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        536,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9699286331394884
+    },
+    {
+      "type": 5,
+      "detail": 3,
+      "item": 259,
+      "grid": 124,
+      "group": "helm",
+      "cell": 19,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid124.png",
+      "grid_target": "res/grid_items-grid124.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid124.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon259.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        800,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9686274509803922
+    },
+    {
+      "type": 5,
+      "detail": 4,
+      "item": 260,
+      "grid": 125,
+      "group": "helm",
+      "cell": 20,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid125.png",
+      "grid_target": "res/grid_items-grid125.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid125.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon260.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1064,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9614296569592324
+    },
+    {
+      "type": 5,
+      "detail": 5,
+      "item": 261,
+      "grid": 126,
+      "group": "helm",
+      "cell": 21,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid126.png",
+      "grid_target": "res/grid_items-grid126.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid126.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon261.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1328,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9574632584361915
+    },
+    {
+      "type": 5,
+      "detail": 6,
+      "item": 262,
+      "grid": 127,
+      "group": "helm",
+      "cell": 22,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid127.png",
+      "grid_target": "res/grid_items-grid127.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid127.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon262.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1592,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9699816797485588
+    },
+    {
+      "type": 5,
+      "detail": 7,
+      "item": 263,
+      "grid": 128,
+      "group": "helm",
+      "cell": 23,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid128.png",
+      "grid_target": "res/grid_items-grid128.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid128.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon263.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1856,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9580957400929608
+    },
+    {
+      "type": 6,
+      "detail": 0,
+      "item": 264,
+      "grid": 129,
+      "group": "armor",
+      "cell": 0,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid129.png",
+      "grid_target": "res/grid_items-grid129.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid129.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon264.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        8,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9283209972730814
+    },
+    {
+      "type": 6,
+      "detail": 1,
+      "item": 265,
+      "grid": 130,
+      "group": "armor",
+      "cell": 1,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid130.png",
+      "grid_target": "res/grid_items-grid130.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid130.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon265.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        272,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.928623718887262
+    },
+    {
+      "type": 6,
+      "detail": 2,
+      "item": 266,
+      "grid": 131,
+      "group": "armor",
+      "cell": 2,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid131.png",
+      "grid_target": "res/grid_items-grid131.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid131.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon266.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        536,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9347908028646815
+    },
+    {
+      "type": 6,
+      "detail": 3,
+      "item": 267,
+      "grid": 132,
+      "group": "armor",
+      "cell": 3,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid132.png",
+      "grid_target": "res/grid_items-grid132.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid132.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon267.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        800,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9488792764451436
+    },
+    {
+      "type": 6,
+      "detail": 4,
+      "item": 268,
+      "grid": 133,
+      "group": "armor",
+      "cell": 4,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid133.png",
+      "grid_target": "res/grid_items-grid133.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid133.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon268.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1064,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9367272727272727
+    },
+    {
+      "type": 6,
+      "detail": 5,
+      "item": 269,
+      "grid": 134,
+      "group": "armor",
+      "cell": 5,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid134.png",
+      "grid_target": "res/grid_items-grid134.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid134.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon269.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1328,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9020493226814866
+    },
+    {
+      "type": 6,
+      "detail": 6,
+      "item": 270,
+      "grid": 135,
+      "group": "armor",
+      "cell": 6,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid135.png",
+      "grid_target": "res/grid_items-grid135.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid135.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon270.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1592,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.909582935370901
+    },
+    {
+      "type": 6,
+      "detail": 7,
+      "item": 271,
+      "grid": 136,
+      "group": "armor",
+      "cell": 7,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid136.png",
+      "grid_target": "res/grid_items-grid136.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid136.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon271.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1856,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.8622496147919877
+    },
+    {
+      "type": 7,
+      "detail": 0,
+      "item": 272,
+      "grid": 137,
+      "group": "armor",
+      "cell": 8,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid137.png",
+      "grid_target": "res/grid_items-grid137.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid137.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon272.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        8,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.903277378097522
+    },
+    {
+      "type": 7,
+      "detail": 1,
+      "item": 273,
+      "grid": 138,
+      "group": "armor",
+      "cell": 9,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid138.png",
+      "grid_target": "res/grid_items-grid138.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid138.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon273.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        272,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9157934131736527
+    },
+    {
+      "type": 7,
+      "detail": 2,
+      "item": 274,
+      "grid": 139,
+      "group": "armor",
+      "cell": 10,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid139.png",
+      "grid_target": "res/grid_items-grid139.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid139.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon274.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        536,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9217791411042945
+    },
+    {
+      "type": 7,
+      "detail": 3,
+      "item": 275,
+      "grid": 140,
+      "group": "armor",
+      "cell": 11,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid140.png",
+      "grid_target": "res/grid_items-grid140.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid140.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon275.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        800,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9081404032860344
+    },
+    {
+      "type": 7,
+      "detail": 4,
+      "item": 276,
+      "grid": 141,
+      "group": "armor",
+      "cell": 12,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid141.png",
+      "grid_target": "res/grid_items-grid141.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid141.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon276.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1064,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9202205882352941
+    },
+    {
+      "type": 7,
+      "detail": 5,
+      "item": 277,
+      "grid": 142,
+      "group": "armor",
+      "cell": 13,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid142.png",
+      "grid_target": "res/grid_items-grid142.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid142.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon277.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1328,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.905976931142957
+    },
+    {
+      "type": 7,
+      "detail": 6,
+      "item": 278,
+      "grid": 143,
+      "group": "armor",
+      "cell": 14,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid143.png",
+      "grid_target": "res/grid_items-grid143.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid143.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon278.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1592,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.8777038269550749
+    },
+    {
+      "type": 7,
+      "detail": 7,
+      "item": 279,
+      "grid": 144,
+      "group": "armor",
+      "cell": 15,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid144.png",
+      "grid_target": "res/grid_items-grid144.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid144.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon279.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1856,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.8909694956206584
+    },
+    {
+      "type": 8,
+      "detail": 0,
+      "item": 280,
+      "grid": 145,
+      "group": "armor",
+      "cell": 16,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid145.png",
+      "grid_target": "res/grid_items-grid145.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid145.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon280.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        8,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9095826893353941
+    },
+    {
+      "type": 8,
+      "detail": 1,
+      "item": 281,
+      "grid": 146,
+      "group": "armor",
+      "cell": 17,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid146.png",
+      "grid_target": "res/grid_items-grid146.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid146.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon281.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        272,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9272997032640949
+    },
+    {
+      "type": 8,
+      "detail": 2,
+      "item": 282,
+      "grid": 147,
+      "group": "armor",
+      "cell": 18,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid147.png",
+      "grid_target": "res/grid_items-grid147.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid147.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon282.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        536,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9106317411402157
+    },
+    {
+      "type": 8,
+      "detail": 3,
+      "item": 283,
+      "grid": 148,
+      "group": "armor",
+      "cell": 19,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid148.png",
+      "grid_target": "res/grid_items-grid148.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid148.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon283.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        800,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9354587869362364
+    },
+    {
+      "type": 8,
+      "detail": 4,
+      "item": 284,
+      "grid": 149,
+      "group": "armor",
+      "cell": 20,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid149.png",
+      "grid_target": "res/grid_items-grid149.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid149.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon284.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1064,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9383116883116883
+    },
+    {
+      "type": 8,
+      "detail": 5,
+      "item": 285,
+      "grid": 150,
+      "group": "armor",
+      "cell": 21,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid150.png",
+      "grid_target": "res/grid_items-grid150.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid150.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon285.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1328,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9052023121387284
+    },
+    {
+      "type": 8,
+      "detail": 6,
+      "item": 286,
+      "grid": 151,
+      "group": "armor",
+      "cell": 22,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid151.png",
+      "grid_target": "res/grid_items-grid151.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid151.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon286.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1592,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.8930964171278765
+    },
+    {
+      "type": 8,
+      "detail": 7,
+      "item": 287,
+      "grid": 152,
+      "group": "armor",
+      "cell": 23,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid152.png",
+      "grid_target": "res/grid_items-grid152.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid152.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon287.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1856,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.908876437629018
+    },
+    {
+      "type": 9,
+      "detail": 0,
+      "item": 584,
+      "grid": 153,
+      "group": "gloves",
+      "cell": 0,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid153.png",
+      "grid_target": "res/grid_items-grid153.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid153.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon584.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        8,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9354159475319296
+    },
+    {
+      "type": 9,
+      "detail": 1,
+      "item": 585,
+      "grid": 154,
+      "group": "gloves",
+      "cell": 1,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid154.png",
+      "grid_target": "res/grid_items-grid154.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid154.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon585.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        272,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9175334554599932
+    },
+    {
+      "type": 9,
+      "detail": 2,
+      "item": 586,
+      "grid": 155,
+      "group": "gloves",
+      "cell": 2,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid155.png",
+      "grid_target": "res/grid_items-grid155.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid155.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon586.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        536,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9294489294489294
+    },
+    {
+      "type": 9,
+      "detail": 3,
+      "item": 587,
+      "grid": 156,
+      "group": "gloves",
+      "cell": 3,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid156.png",
+      "grid_target": "res/grid_items-grid156.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid156.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon587.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        800,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9275012915446874
+    },
+    {
+      "type": 9,
+      "detail": 4,
+      "item": 588,
+      "grid": 157,
+      "group": "gloves",
+      "cell": 4,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid157.png",
+      "grid_target": "res/grid_items-grid157.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid157.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon588.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1064,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9018734487096665
+    },
+    {
+      "type": 9,
+      "detail": 5,
+      "item": 589,
+      "grid": 158,
+      "group": "gloves",
+      "cell": 5,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid158.png",
+      "grid_target": "res/grid_items-grid158.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid158.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon589.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1328,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9144530577088716
+    },
+    {
+      "type": 9,
+      "detail": 6,
+      "item": 590,
+      "grid": 159,
+      "group": "gloves",
+      "cell": 6,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid159.png",
+      "grid_target": "res/grid_items-grid159.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid159.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon590.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1592,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9324237830554152
+    },
+    {
+      "type": 9,
+      "detail": 7,
+      "item": 591,
+      "grid": 160,
+      "group": "gloves",
+      "cell": 7,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid160.png",
+      "grid_target": "res/grid_items-grid160.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid160.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon591.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1856,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9138338896270132
+    },
+    {
+      "type": 10,
+      "detail": 0,
+      "item": 592,
+      "grid": 161,
+      "group": "gloves",
+      "cell": 8,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid161.png",
+      "grid_target": "res/grid_items-grid161.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid161.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon592.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        8,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9207136021201934
+    },
+    {
+      "type": 10,
+      "detail": 1,
+      "item": 593,
+      "grid": 162,
+      "group": "gloves",
+      "cell": 9,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid162.png",
+      "grid_target": "res/grid_items-grid162.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid162.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon593.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        272,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.899843428906938
+    },
+    {
+      "type": 10,
+      "detail": 2,
+      "item": 594,
+      "grid": 163,
+      "group": "gloves",
+      "cell": 10,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid163.png",
+      "grid_target": "res/grid_items-grid163.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid163.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon594.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        536,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9174586802229917
+    },
+    {
+      "type": 10,
+      "detail": 3,
+      "item": 595,
+      "grid": 164,
+      "group": "gloves",
+      "cell": 11,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid164.png",
+      "grid_target": "res/grid_items-grid164.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid164.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon595.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        800,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9107291449968795
+    },
+    {
+      "type": 10,
+      "detail": 4,
+      "item": 596,
+      "grid": 165,
+      "group": "gloves",
+      "cell": 12,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid165.png",
+      "grid_target": "res/grid_items-grid165.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid165.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon596.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1064,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9321188340807175
+    },
+    {
+      "type": 10,
+      "detail": 5,
+      "item": 597,
+      "grid": 166,
+      "group": "gloves",
+      "cell": 13,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid166.png",
+      "grid_target": "res/grid_items-grid166.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid166.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon597.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1328,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.906310528707047
+    },
+    {
+      "type": 10,
+      "detail": 6,
+      "item": 598,
+      "grid": 167,
+      "group": "gloves",
+      "cell": 14,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid167.png",
+      "grid_target": "res/grid_items-grid167.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid167.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon598.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1592,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9447521028159448
+    },
+    {
+      "type": 10,
+      "detail": 7,
+      "item": 599,
+      "grid": 168,
+      "group": "gloves",
+      "cell": 15,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid168.png",
+      "grid_target": "res/grid_items-grid168.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid168.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon599.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1856,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9343127560389886
+    },
+    {
+      "type": 11,
+      "detail": 0,
+      "item": 600,
+      "grid": 169,
+      "group": "gloves",
+      "cell": 16,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid169.png",
+      "grid_target": "res/grid_items-grid169.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid169.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon600.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        8,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9366538164996145
+    },
+    {
+      "type": 11,
+      "detail": 1,
+      "item": 601,
+      "grid": 170,
+      "group": "gloves",
+      "cell": 17,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid170.png",
+      "grid_target": "res/grid_items-grid170.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid170.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon601.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        272,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9362057220708447
+    },
+    {
+      "type": 11,
+      "detail": 2,
+      "item": 602,
+      "grid": 171,
+      "group": "gloves",
+      "cell": 18,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid171.png",
+      "grid_target": "res/grid_items-grid171.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid171.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon602.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        536,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9496474634565778
+    },
+    {
+      "type": 11,
+      "detail": 3,
+      "item": 603,
+      "grid": 172,
+      "group": "gloves",
+      "cell": 19,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid172.png",
+      "grid_target": "res/grid_items-grid172.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid172.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon603.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        800,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9251153309730715
+    },
+    {
+      "type": 11,
+      "detail": 4,
+      "item": 604,
+      "grid": 173,
+      "group": "gloves",
+      "cell": 20,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid173.png",
+      "grid_target": "res/grid_items-grid173.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid173.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon604.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1064,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.940011460497099
+    },
+    {
+      "type": 11,
+      "detail": 5,
+      "item": 605,
+      "grid": 174,
+      "group": "gloves",
+      "cell": 21,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid174.png",
+      "grid_target": "res/grid_items-grid174.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid174.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon605.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1328,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9471881339585619
+    },
+    {
+      "type": 11,
+      "detail": 6,
+      "item": 606,
+      "grid": 175,
+      "group": "gloves",
+      "cell": 22,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid175.png",
+      "grid_target": "res/grid_items-grid175.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid175.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon606.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1592,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.923529594918579
+    },
+    {
+      "type": 11,
+      "detail": 7,
+      "item": 607,
+      "grid": 176,
+      "group": "gloves",
+      "cell": 23,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid176.png",
+      "grid_target": "res/grid_items-grid176.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid176.png",
+      "icon_target": "res/i9.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon607.png",
+      "atlas": "res/i9.png",
+      "icon_rect": [
+        1856,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9294140460877154
+    },
+    {
+      "type": 12,
+      "detail": 0,
+      "item": 312,
+      "grid": 177,
+      "group": "pants",
+      "cell": 0,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid177.png",
+      "grid_target": "res/grid_items-grid177.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid177.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon312.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        8,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9585978276202567
+    },
+    {
+      "type": 12,
+      "detail": 1,
+      "item": 313,
+      "grid": 178,
+      "group": "pants",
+      "cell": 1,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid178.png",
+      "grid_target": "res/grid_items-grid178.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid178.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon313.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        272,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9446096273132721
+    },
+    {
+      "type": 12,
+      "detail": 2,
+      "item": 314,
+      "grid": 179,
+      "group": "pants",
+      "cell": 2,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid179.png",
+      "grid_target": "res/grid_items-grid179.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid179.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon314.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        536,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9787901636951816
+    },
+    {
+      "type": 12,
+      "detail": 3,
+      "item": 315,
+      "grid": 180,
+      "group": "pants",
+      "cell": 3,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid180.png",
+      "grid_target": "res/grid_items-grid180.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid180.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon315.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        800,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9482169027845627
+    },
+    {
+      "type": 12,
+      "detail": 4,
+      "item": 316,
+      "grid": 181,
+      "group": "pants",
+      "cell": 4,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid181.png",
+      "grid_target": "res/grid_items-grid181.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid181.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon316.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1064,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9545465909943246
+    },
+    {
+      "type": 12,
+      "detail": 5,
+      "item": 317,
+      "grid": 182,
+      "group": "pants",
+      "cell": 5,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid182.png",
+      "grid_target": "res/grid_items-grid182.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid182.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon317.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1328,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9677361580186266
+    },
+    {
+      "type": 12,
+      "detail": 6,
+      "item": 318,
+      "grid": 183,
+      "group": "pants",
+      "cell": 6,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid183.png",
+      "grid_target": "res/grid_items-grid183.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid183.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon318.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1592,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9503383276945384
+    },
+    {
+      "type": 12,
+      "detail": 7,
+      "item": 319,
+      "grid": 184,
+      "group": "pants",
+      "cell": 7,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid184.png",
+      "grid_target": "res/grid_items-grid184.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid184.png",
+      "icon_target": "res/i4.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon319.png",
+      "atlas": "res/i4.png",
+      "icon_rect": [
+        1856,
+        1856,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9518206625392447
+    },
+    {
+      "type": 13,
+      "detail": 0,
+      "item": 320,
+      "grid": 185,
+      "group": "pants",
+      "cell": 8,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid185.png",
+      "grid_target": "res/grid_items-grid185.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid185.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon320.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        8,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9551418002466091
+    },
+    {
+      "type": 13,
+      "detail": 1,
+      "item": 321,
+      "grid": 186,
+      "group": "pants",
+      "cell": 9,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid186.png",
+      "grid_target": "res/grid_items-grid186.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid186.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon321.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        272,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9020073956682515
+    },
+    {
+      "type": 13,
+      "detail": 2,
+      "item": 322,
+      "grid": 187,
+      "group": "pants",
+      "cell": 10,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid187.png",
+      "grid_target": "res/grid_items-grid187.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid187.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon322.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        536,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9342315475556502
+    },
+    {
+      "type": 13,
+      "detail": 3,
+      "item": 323,
+      "grid": 188,
+      "group": "pants",
+      "cell": 11,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid188.png",
+      "grid_target": "res/grid_items-grid188.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid188.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon323.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        800,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9348646554525232
+    },
+    {
+      "type": 13,
+      "detail": 4,
+      "item": 324,
+      "grid": 189,
+      "group": "pants",
+      "cell": 12,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid189.png",
+      "grid_target": "res/grid_items-grid189.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid189.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon324.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1064,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9327357676095678
+    },
+    {
+      "type": 13,
+      "detail": 5,
+      "item": 325,
+      "grid": 190,
+      "group": "pants",
+      "cell": 13,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid190.png",
+      "grid_target": "res/grid_items-grid190.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid190.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon325.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1328,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9636009931655873
+    },
+    {
+      "type": 13,
+      "detail": 6,
+      "item": 326,
+      "grid": 191,
+      "group": "pants",
+      "cell": 14,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid191.png",
+      "grid_target": "res/grid_items-grid191.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid191.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon326.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1592,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.961457085319534
+    },
+    {
+      "type": 13,
+      "detail": 7,
+      "item": 327,
+      "grid": 192,
+      "group": "pants",
+      "cell": 15,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid192.png",
+      "grid_target": "res/grid_items-grid192.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid192.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon327.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1856,
+        8,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9491101632593029
+    },
+    {
+      "type": 14,
+      "detail": 0,
+      "item": 328,
+      "grid": 193,
+      "group": "pants",
+      "cell": 16,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid193.png",
+      "grid_target": "res/grid_items-grid193.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid193.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon328.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        8,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.956635022185533
+    },
+    {
+      "type": 14,
+      "detail": 1,
+      "item": 329,
+      "grid": 194,
+      "group": "pants",
+      "cell": 17,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid194.png",
+      "grid_target": "res/grid_items-grid194.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid194.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon329.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        272,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9701918465227818
+    },
+    {
+      "type": 14,
+      "detail": 2,
+      "item": 330,
+      "grid": 195,
+      "group": "pants",
+      "cell": 18,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid195.png",
+      "grid_target": "res/grid_items-grid195.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid195.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon330.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        536,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9677467448563761
+    },
+    {
+      "type": 14,
+      "detail": 3,
+      "item": 331,
+      "grid": 196,
+      "group": "pants",
+      "cell": 19,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid196.png",
+      "grid_target": "res/grid_items-grid196.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid196.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon331.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        800,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9809742623331699
+    },
+    {
+      "type": 14,
+      "detail": 4,
+      "item": 332,
+      "grid": 197,
+      "group": "pants",
+      "cell": 20,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid197.png",
+      "grid_target": "res/grid_items-grid197.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid197.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon332.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1064,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9570414171278397
+    },
+    {
+      "type": 14,
+      "detail": 5,
+      "item": 333,
+      "grid": 198,
+      "group": "pants",
+      "cell": 21,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid198.png",
+      "grid_target": "res/grid_items-grid198.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid198.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon333.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1328,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9714079152965321
+    },
+    {
+      "type": 14,
+      "detail": 6,
+      "item": 334,
+      "grid": 199,
+      "group": "pants",
+      "cell": 22,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid199.png",
+      "grid_target": "res/grid_items-grid199.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid199.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon334.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1592,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9573946018291323
+    },
+    {
+      "type": 14,
+      "detail": 7,
+      "item": 335,
+      "grid": 200,
+      "group": "pants",
+      "cell": 23,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid200.png",
+      "grid_target": "res/grid_items-grid200.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid200.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon335.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1856,
+        272,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9717649857278782
+    },
+    {
+      "type": 15,
+      "detail": 0,
+      "item": 336,
+      "grid": 201,
+      "group": "boots",
+      "cell": 0,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid201.png",
+      "grid_target": "res/grid_items-grid201.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid201.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon336.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        8,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9466214766828264
+    },
+    {
+      "type": 15,
+      "detail": 1,
+      "item": 337,
+      "grid": 202,
+      "group": "boots",
+      "cell": 1,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid202.png",
+      "grid_target": "res/grid_items-grid202.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid202.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon337.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        272,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9357560601782762
+    },
+    {
+      "type": 15,
+      "detail": 2,
+      "item": 338,
+      "grid": 203,
+      "group": "boots",
+      "cell": 2,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid203.png",
+      "grid_target": "res/grid_items-grid203.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid203.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon338.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        536,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9430333087594666
+    },
+    {
+      "type": 15,
+      "detail": 3,
+      "item": 339,
+      "grid": 204,
+      "group": "boots",
+      "cell": 3,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid204.png",
+      "grid_target": "res/grid_items-grid204.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid204.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon339.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        800,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9425951202866405
+    },
+    {
+      "type": 15,
+      "detail": 4,
+      "item": 340,
+      "grid": 205,
+      "group": "boots",
+      "cell": 4,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid205.png",
+      "grid_target": "res/grid_items-grid205.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid205.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon340.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1064,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9281808570390194
+    },
+    {
+      "type": 15,
+      "detail": 5,
+      "item": 341,
+      "grid": 206,
+      "group": "boots",
+      "cell": 5,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid206.png",
+      "grid_target": "res/grid_items-grid206.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid206.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon341.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1328,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9363171954063804
+    },
+    {
+      "type": 15,
+      "detail": 6,
+      "item": 342,
+      "grid": 207,
+      "group": "boots",
+      "cell": 6,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid207.png",
+      "grid_target": "res/grid_items-grid207.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid207.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon342.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1592,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9384486634613807
+    },
+    {
+      "type": 15,
+      "detail": 7,
+      "item": 343,
+      "grid": 208,
+      "group": "boots",
+      "cell": 7,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid208.png",
+      "grid_target": "res/grid_items-grid208.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid208.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon343.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1856,
+        536,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9495278627477058
+    },
+    {
+      "type": 16,
+      "detail": 0,
+      "item": 344,
+      "grid": 209,
+      "group": "boots",
+      "cell": 8,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid209.png",
+      "grid_target": "res/grid_items-grid209.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid209.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon344.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        8,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.956195311241823
+    },
+    {
+      "type": 16,
+      "detail": 1,
+      "item": 345,
+      "grid": 210,
+      "group": "boots",
+      "cell": 9,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid210.png",
+      "grid_target": "res/grid_items-grid210.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid210.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon345.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        272,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9536522257341792
+    },
+    {
+      "type": 16,
+      "detail": 2,
+      "item": 346,
+      "grid": 211,
+      "group": "boots",
+      "cell": 10,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid211.png",
+      "grid_target": "res/grid_items-grid211.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid211.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon346.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        536,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9548044697021988
+    },
+    {
+      "type": 16,
+      "detail": 3,
+      "item": 347,
+      "grid": 212,
+      "group": "boots",
+      "cell": 11,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid212.png",
+      "grid_target": "res/grid_items-grid212.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid212.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon347.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        800,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.944180760210983
+    },
+    {
+      "type": 16,
+      "detail": 4,
+      "item": 348,
+      "grid": 213,
+      "group": "boots",
+      "cell": 12,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid213.png",
+      "grid_target": "res/grid_items-grid213.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid213.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon348.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1064,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9365396172937519
+    },
+    {
+      "type": 16,
+      "detail": 5,
+      "item": 349,
+      "grid": 214,
+      "group": "boots",
+      "cell": 13,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid214.png",
+      "grid_target": "res/grid_items-grid214.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid214.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon349.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1328,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9382026220102079
+    },
+    {
+      "type": 16,
+      "detail": 6,
+      "item": 350,
+      "grid": 215,
+      "group": "boots",
+      "cell": 14,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid215.png",
+      "grid_target": "res/grid_items-grid215.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid215.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon350.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1592,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9527816770796209
+    },
+    {
+      "type": 16,
+      "detail": 7,
+      "item": 351,
+      "grid": 216,
+      "group": "boots",
+      "cell": 15,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid216.png",
+      "grid_target": "res/grid_items-grid216.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid216.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon351.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1856,
+        800,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9508992239447315
+    },
+    {
+      "type": 17,
+      "detail": 0,
+      "item": 352,
+      "grid": 217,
+      "group": "boots",
+      "cell": 16,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid217.png",
+      "grid_target": "res/grid_items-grid217.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid217.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon352.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        8,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9355566205282891
+    },
+    {
+      "type": 17,
+      "detail": 1,
+      "item": 353,
+      "grid": 218,
+      "group": "boots",
+      "cell": 17,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid218.png",
+      "grid_target": "res/grid_items-grid218.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid218.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon353.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        272,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9659687613728359
+    },
+    {
+      "type": 17,
+      "detail": 2,
+      "item": 354,
+      "grid": 219,
+      "group": "boots",
+      "cell": 18,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid219.png",
+      "grid_target": "res/grid_items-grid219.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid219.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon354.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        536,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9482839184239483
+    },
+    {
+      "type": 17,
+      "detail": 3,
+      "item": 355,
+      "grid": 220,
+      "group": "boots",
+      "cell": 19,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid220.png",
+      "grid_target": "res/grid_items-grid220.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid220.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon355.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        800,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9278010505062118
+    },
+    {
+      "type": 17,
+      "detail": 4,
+      "item": 356,
+      "grid": 221,
+      "group": "boots",
+      "cell": 20,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid221.png",
+      "grid_target": "res/grid_items-grid221.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid221.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon356.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1064,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9468200315043318
+    },
+    {
+      "type": 17,
+      "detail": 5,
+      "item": 357,
+      "grid": 222,
+      "group": "boots",
+      "cell": 21,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid222.png",
+      "grid_target": "res/grid_items-grid222.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid222.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon357.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1328,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9699863284432134
+    },
+    {
+      "type": 17,
+      "detail": 6,
+      "item": 358,
+      "grid": 223,
+      "group": "boots",
+      "cell": 22,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid223.png",
+      "grid_target": "res/grid_items-grid223.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid223.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon358.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1592,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9425244285590754
+    },
+    {
+      "type": 17,
+      "detail": 7,
+      "item": 359,
+      "grid": 224,
+      "group": "boots",
+      "cell": 23,
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid224.png",
+      "grid_target": "res/grid_items-grid224.png",
+      "grid_before": "content/equipment/approved-flat-body-20261220/before/grid224.png",
+      "icon_target": "res/i5.png",
+      "icon_before": "content/equipment/approved-flat-body-20261220/before/icon359.png",
+      "atlas": "res/i5.png",
+      "icon_rect": [
+        1856,
+        1064,
+        256,
+        256
+      ],
+      "changed_fraction": 0.9539234767305728
+    }
+  ],
+  "targets": [
+    {
+      "target": "res/grid_items-grid105.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid105.png"
+    },
+    {
+      "target": "res/grid_items-grid106.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid106.png"
+    },
+    {
+      "target": "res/grid_items-grid107.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid107.png"
+    },
+    {
+      "target": "res/grid_items-grid108.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid108.png"
+    },
+    {
+      "target": "res/grid_items-grid109.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid109.png"
+    },
+    {
+      "target": "res/grid_items-grid110.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid110.png"
+    },
+    {
+      "target": "res/grid_items-grid111.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid111.png"
+    },
+    {
+      "target": "res/grid_items-grid112.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid112.png"
+    },
+    {
+      "target": "res/grid_items-grid113.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid113.png"
+    },
+    {
+      "target": "res/grid_items-grid114.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid114.png"
+    },
+    {
+      "target": "res/grid_items-grid115.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid115.png"
+    },
+    {
+      "target": "res/grid_items-grid116.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid116.png"
+    },
+    {
+      "target": "res/grid_items-grid117.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid117.png"
+    },
+    {
+      "target": "res/grid_items-grid118.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid118.png"
+    },
+    {
+      "target": "res/grid_items-grid119.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid119.png"
+    },
+    {
+      "target": "res/grid_items-grid120.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid120.png"
+    },
+    {
+      "target": "res/grid_items-grid121.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid121.png"
+    },
+    {
+      "target": "res/grid_items-grid122.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid122.png"
+    },
+    {
+      "target": "res/grid_items-grid123.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid123.png"
+    },
+    {
+      "target": "res/grid_items-grid124.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid124.png"
+    },
+    {
+      "target": "res/grid_items-grid125.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid125.png"
+    },
+    {
+      "target": "res/grid_items-grid126.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid126.png"
+    },
+    {
+      "target": "res/grid_items-grid127.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid127.png"
+    },
+    {
+      "target": "res/grid_items-grid128.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid128.png"
+    },
+    {
+      "target": "res/grid_items-grid129.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid129.png"
+    },
+    {
+      "target": "res/grid_items-grid130.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid130.png"
+    },
+    {
+      "target": "res/grid_items-grid131.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid131.png"
+    },
+    {
+      "target": "res/grid_items-grid132.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid132.png"
+    },
+    {
+      "target": "res/grid_items-grid133.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid133.png"
+    },
+    {
+      "target": "res/grid_items-grid134.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid134.png"
+    },
+    {
+      "target": "res/grid_items-grid135.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid135.png"
+    },
+    {
+      "target": "res/grid_items-grid136.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid136.png"
+    },
+    {
+      "target": "res/grid_items-grid137.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid137.png"
+    },
+    {
+      "target": "res/grid_items-grid138.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid138.png"
+    },
+    {
+      "target": "res/grid_items-grid139.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid139.png"
+    },
+    {
+      "target": "res/grid_items-grid140.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid140.png"
+    },
+    {
+      "target": "res/grid_items-grid141.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid141.png"
+    },
+    {
+      "target": "res/grid_items-grid142.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid142.png"
+    },
+    {
+      "target": "res/grid_items-grid143.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid143.png"
+    },
+    {
+      "target": "res/grid_items-grid144.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid144.png"
+    },
+    {
+      "target": "res/grid_items-grid145.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid145.png"
+    },
+    {
+      "target": "res/grid_items-grid146.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid146.png"
+    },
+    {
+      "target": "res/grid_items-grid147.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid147.png"
+    },
+    {
+      "target": "res/grid_items-grid148.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid148.png"
+    },
+    {
+      "target": "res/grid_items-grid149.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid149.png"
+    },
+    {
+      "target": "res/grid_items-grid150.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid150.png"
+    },
+    {
+      "target": "res/grid_items-grid151.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid151.png"
+    },
+    {
+      "target": "res/grid_items-grid152.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid152.png"
+    },
+    {
+      "target": "res/grid_items-grid153.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid153.png"
+    },
+    {
+      "target": "res/grid_items-grid154.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid154.png"
+    },
+    {
+      "target": "res/grid_items-grid155.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid155.png"
+    },
+    {
+      "target": "res/grid_items-grid156.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid156.png"
+    },
+    {
+      "target": "res/grid_items-grid157.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid157.png"
+    },
+    {
+      "target": "res/grid_items-grid158.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid158.png"
+    },
+    {
+      "target": "res/grid_items-grid159.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid159.png"
+    },
+    {
+      "target": "res/grid_items-grid160.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid160.png"
+    },
+    {
+      "target": "res/grid_items-grid161.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid161.png"
+    },
+    {
+      "target": "res/grid_items-grid162.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid162.png"
+    },
+    {
+      "target": "res/grid_items-grid163.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid163.png"
+    },
+    {
+      "target": "res/grid_items-grid164.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid164.png"
+    },
+    {
+      "target": "res/grid_items-grid165.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid165.png"
+    },
+    {
+      "target": "res/grid_items-grid166.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid166.png"
+    },
+    {
+      "target": "res/grid_items-grid167.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid167.png"
+    },
+    {
+      "target": "res/grid_items-grid168.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid168.png"
+    },
+    {
+      "target": "res/grid_items-grid169.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid169.png"
+    },
+    {
+      "target": "res/grid_items-grid170.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid170.png"
+    },
+    {
+      "target": "res/grid_items-grid171.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid171.png"
+    },
+    {
+      "target": "res/grid_items-grid172.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid172.png"
+    },
+    {
+      "target": "res/grid_items-grid173.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid173.png"
+    },
+    {
+      "target": "res/grid_items-grid174.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid174.png"
+    },
+    {
+      "target": "res/grid_items-grid175.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid175.png"
+    },
+    {
+      "target": "res/grid_items-grid176.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid176.png"
+    },
+    {
+      "target": "res/grid_items-grid177.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid177.png"
+    },
+    {
+      "target": "res/grid_items-grid178.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid178.png"
+    },
+    {
+      "target": "res/grid_items-grid179.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid179.png"
+    },
+    {
+      "target": "res/grid_items-grid180.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid180.png"
+    },
+    {
+      "target": "res/grid_items-grid181.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid181.png"
+    },
+    {
+      "target": "res/grid_items-grid182.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid182.png"
+    },
+    {
+      "target": "res/grid_items-grid183.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid183.png"
+    },
+    {
+      "target": "res/grid_items-grid184.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid184.png"
+    },
+    {
+      "target": "res/grid_items-grid185.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid185.png"
+    },
+    {
+      "target": "res/grid_items-grid186.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid186.png"
+    },
+    {
+      "target": "res/grid_items-grid187.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid187.png"
+    },
+    {
+      "target": "res/grid_items-grid188.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid188.png"
+    },
+    {
+      "target": "res/grid_items-grid189.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid189.png"
+    },
+    {
+      "target": "res/grid_items-grid190.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid190.png"
+    },
+    {
+      "target": "res/grid_items-grid191.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid191.png"
+    },
+    {
+      "target": "res/grid_items-grid192.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid192.png"
+    },
+    {
+      "target": "res/grid_items-grid193.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid193.png"
+    },
+    {
+      "target": "res/grid_items-grid194.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid194.png"
+    },
+    {
+      "target": "res/grid_items-grid195.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid195.png"
+    },
+    {
+      "target": "res/grid_items-grid196.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid196.png"
+    },
+    {
+      "target": "res/grid_items-grid197.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid197.png"
+    },
+    {
+      "target": "res/grid_items-grid198.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid198.png"
+    },
+    {
+      "target": "res/grid_items-grid199.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid199.png"
+    },
+    {
+      "target": "res/grid_items-grid200.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid200.png"
+    },
+    {
+      "target": "res/grid_items-grid201.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid201.png"
+    },
+    {
+      "target": "res/grid_items-grid202.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid202.png"
+    },
+    {
+      "target": "res/grid_items-grid203.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid203.png"
+    },
+    {
+      "target": "res/grid_items-grid204.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid204.png"
+    },
+    {
+      "target": "res/grid_items-grid205.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid205.png"
+    },
+    {
+      "target": "res/grid_items-grid206.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid206.png"
+    },
+    {
+      "target": "res/grid_items-grid207.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid207.png"
+    },
+    {
+      "target": "res/grid_items-grid208.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid208.png"
+    },
+    {
+      "target": "res/grid_items-grid209.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid209.png"
+    },
+    {
+      "target": "res/grid_items-grid210.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid210.png"
+    },
+    {
+      "target": "res/grid_items-grid211.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid211.png"
+    },
+    {
+      "target": "res/grid_items-grid212.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid212.png"
+    },
+    {
+      "target": "res/grid_items-grid213.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid213.png"
+    },
+    {
+      "target": "res/grid_items-grid214.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid214.png"
+    },
+    {
+      "target": "res/grid_items-grid215.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid215.png"
+    },
+    {
+      "target": "res/grid_items-grid216.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid216.png"
+    },
+    {
+      "target": "res/grid_items-grid217.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid217.png"
+    },
+    {
+      "target": "res/grid_items-grid218.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid218.png"
+    },
+    {
+      "target": "res/grid_items-grid219.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid219.png"
+    },
+    {
+      "target": "res/grid_items-grid220.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid220.png"
+    },
+    {
+      "target": "res/grid_items-grid221.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid221.png"
+    },
+    {
+      "target": "res/grid_items-grid222.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid222.png"
+    },
+    {
+      "target": "res/grid_items-grid223.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid223.png"
+    },
+    {
+      "target": "res/grid_items-grid224.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/grid224.png"
+    },
+    {
+      "target": "res/i3.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/i3.png"
+    },
+    {
+      "target": "res/i4.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/i4.png"
+    },
+    {
+      "target": "res/i5.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/i5.png"
+    },
+    {
+      "target": "res/i9.png",
+      "source": "content/equipment/body-volume-v2-20261220/runtime/i9.png"
+    }
+  ],
+  "scope": "generated material colors only; exact alpha and dimensions"
+}

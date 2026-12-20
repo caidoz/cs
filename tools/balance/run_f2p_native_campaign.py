@@ -89,6 +89,9 @@ def receipts(before, after):
 
 
 def live_report(state, out):
+    if state.get('comparison_session'):
+        from native_session_report import write_lane
+        return write_lane(state,out)
     if state.get('paid_survival'):
         from paid_survival_report import live_report as paid_report
         return paid_report(state, out)
@@ -156,6 +159,13 @@ def main():
     p.add_argument('--phase-timeout', type=int, default=1200)
     p.add_argument('--height', type=int, default=850)
     p.add_argument('--paid-survival', action='store_true', help='Explicit isolated assumed purchases and incoming destruction; never label as natural F2P.')
+    p.add_argument('--frozen-build',action='store_true',help='Resume the same comparison binary by immutable executable hash after presentation-only source work')
+    p.add_argument('--build-manifest',type=Path,help='Isolated build evidence for this new comparison only')
+    p.add_argument('--session-minutes',type=float,help='Continuous same-day observation horizon; includes separately recorded resource waits')
+    p.add_argument('--epoch',type=int,help='Common QA calendar origin for matched new accounts')
+    p.add_argument('--wall-start-unix',type=float,help='Shared real-time observation start; game calendar follows real time')
+    p.add_argument('--purchase-set',choices=('full','starter-growth'),default='full')
+    p.add_argument('--phase-limit',type=int,help='Stop at a safe completed phase so paired lanes can alternate')
     a = p.parse_args()
     out = (a.output or ROOT / 'output/rail-story/f2p-native-campaign-20261215').resolve()
     assert out.is_relative_to(ROOT / 'output/rail-story') and out.name.startswith('f2p-native-')
@@ -184,13 +194,17 @@ def main():
             assert hashlib.sha256((account / 'serverdb.dat').read_bytes()).hexdigest() == hashlib.sha256((source / 'serverdb.dat').read_bytes()).hexdigest(), 'Untracked existing account differs from the fresh source'
         else:
             shutil.copytree(source, account)
-    build = json.loads((ROOT / ('output/paid-survival-build-20261219/build.json' if a.paid_survival else 'output/f2p-native-build-20261215/build.json')).read_text())
+    build = json.loads((a.build_manifest or ROOT / ('output/paid-survival-build-20261219/build.json' if a.paid_survival else 'output/f2p-native-build-20261215/build.json')).read_text())
     assert bool(build.get('paid_survival')) == a.paid_survival
     binary = ROOT / build['exe']
     assert build['passed'] and hashlib.sha256(binary.read_bytes()).hexdigest() == build['exe_sha256']
-    assert all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name, digest in build['sources'].items())
+    if a.frozen_build:
+        assert a.resume and a.session_minutes and a.wall_start_unix and a.build_manifest and 'comparison-' in out.name
+    else:
+        assert all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name, digest in build['sources'].items())
+    assert all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name,digest in build.get('qa_sources',{}).items())
     kst = dt.timezone(dt.timedelta(hours=9), 'KST')
-    epoch = int((dt.datetime.now(kst).replace(tzinfo=None) - dt.datetime(2000, 1, 1)).total_seconds())
+    epoch = a.epoch or int((dt.datetime.now(kst).replace(tzinfo=None) - dt.datetime(2000, 1, 1)).total_seconds())
     state = state or dict(status='running', started_utc=dt.datetime.now(dt.timezone.utc).isoformat(),
         base_epoch=epoch, clock=epoch, day=1, visit=0, phases=[], days=[],
         source=str(source.relative_to(ROOT)) if source else 'fresh native NewGame; explicit isolated QA consent', source_sha256=hashlib.sha256((source / 'serverdb.dat').read_bytes()).hexdigest() if source else None,
@@ -199,12 +213,20 @@ def main():
         cash=False, ads=False, funding=False, assumed_victories=False,
         clock_scope='30 render frames/virtual second, two actual 1/60 native physics updates per frame; only offline gaps skipped. Test-process bootstrap excluded.',
         requested=dict(days=a.days, minutes_per_day=a.minutes, visits_per_day=a.visits))
+    if a.session_minutes is not None:
+        assert a.session_minutes>0 and 'comparison-' in out.name, 'Use new named comparison accounts'
+        state['comparison_session']=dict(target_minutes=a.session_minutes,forced_incoming=False,
+            clock_scope='real-time shared calendar with native active-frame evidence' if a.wall_start_unix else 'same native game calendar horizon; native active frames plus separately identified resource wait',wall_start_unix=a.wall_start_unix)
+        state.setdefault('comparison_idle_seconds',0.)
     assert bool(state.get('paid_survival', False)) == a.paid_survival or (a.paid_survival and not a.resume)
     if a.paid_survival:
         state.update(paid_survival=True, cash='assumed catalog purchases, no real payment', funding=True,
             purchase_assumptions=dict(passes=['adventure','collection','boss'], starter=True, captain_growth=True,
-                grid_cells=36, prerequisite_gems=26000, renew_passes=False),
+                grid_cells=20 if a.purchase_set=='starter-growth' else 36, prerequisite_gems=0 if a.purchase_set=='starter-growth' else 26000, renew_passes=False),
             incoming_scope='Assumed attacker wins; server100% room damage and10% capped loot; no real network opponent. Daily rate tracks native outgoing departures x15%; separate worst-case audit.')
+    if a.session_minutes is not None and a.paid_survival:state['incoming_scope']='No forced or modeled incoming attacks in matched package comparison'
+    if a.paid_survival and a.purchase_set=='starter-growth':
+        state['purchase_assumptions']['passes']=[]
     if a.resume:
         requested = dict(days=a.days, minutes_per_day=a.minutes, visits_per_day=a.visits)
         if state['requested'] != requested:
@@ -237,6 +259,9 @@ def main():
         CS_BATTLE_MENU_HEIGHT=str(a.height), CS_QA_ACCOUNT_PATH=account.as_posix() + '/',
         CS_QA_RESUME='1', CS_QA_NET_POINTER_BOOT='1', ALSOFT_DRIVERS='null')
 
+    def calendar_now():
+        return state['base_epoch']+max(0.,time.time()-a.wall_start_unix) if a.wall_start_unix else state['clock']
+
     def save(**changes):
         state.update(changes)
         state['actual_wall_seconds'] = prior_wall + time.monotonic() - start_wall
@@ -250,6 +275,7 @@ def main():
         phase = out / f'{number:05d}-day{state["day"]:03d}-{kind}'
         phase.mkdir(exist_ok=False)
         clock_input, clock_output = phase / 'clock.txt', phase / 'clock-progress.txt'
+        if a.wall_start_unix:state['clock']=calendar_now()
         initial_base, initial_remainder = divmod(round(state['clock'] * 60), 60)
         clock_input.write_text(f'{initial_base} {initial_remainder}', encoding='ascii')
         before = snapshot(account)
@@ -265,8 +291,11 @@ def main():
             env['CS_QA_PAID_SURVIVAL'] = '1'
             if kind == 'paid-setup':
                 env.update(CS_QA_PAID_SETUP='1', CS_QA_PAID_STARTER='1', CS_QA_PAID_GROWTH='1')
+                if a.purchase_set=='starter-growth':env['CS_QA_PAID_STARTER_GROWTH_ONLY']='1'
             elif state.get('paid_exposure_pending'):
                 env['CS_QA_PAID_DAMAGE_COUNT'] = str(state['paid_exposure_pending']['damaging_losses'])
+        elif kind == 'inspect':
+            env['CS_QA_INSPECT']='1'
         elif kind == 'claims':
             env['CS_QA_FREE_CLAIMS'] = '1'
         elif kind == 'extras':
@@ -285,6 +314,8 @@ def main():
                 dust_capture_phases += 1
         else:
             raise ValueError(kind)
+        if a.wall_start_unix:
+            env.update(CS_QA_NATIVE_REALTIME_START_UNIX=str(a.wall_start_unix),CS_QA_NATIVE_REALTIME_EPOCH=str(state['base_epoch']),CS_QA_NO_CAPTURE='1')
         began = time.monotonic()
         trace = phase / 'phases.log'
         status = 'running'
@@ -327,7 +358,7 @@ def main():
         if len(clock_fields) == 3:
             base, frames, end = map(int, clock_fields)
             seconds = (frames - initial_remainder) / 60
-            state['clock'] = base + frames / 60
+            state['clock'] = calendar_now() if a.wall_start_unix else base + frames / 60
             state['simulated_active_seconds'] += seconds
         else:
             seconds = 0
@@ -338,10 +369,13 @@ def main():
         setup_error = None
         if kind == 'paid-setup':
             wallet = after['player']
-            if not (integers(after,12,1)[0] == 3 and wallet.get('own_grid32') == '1'
-                    and wallet.get('own_robin') == '1'
-                    and all(int(wallet.get('own_'+p,0)) > 0 for p in ('adventure','collection','boss'))
-                    and 'FIXTURE assumed paid catalog entitlements' in text):
+            expected_grid=0 if a.purchase_set=='starter-growth' else 3
+            expected_entitlement='0' if a.purchase_set=='starter-growth' else '1'
+            expected_passes=a.purchase_set!='starter-growth'
+            if not (integers(after,12,1)[0]==expected_grid and wallet.get('own_grid32','0')==expected_entitlement
+                    and wallet.get('own_robin')=='1'
+                    and all((int(wallet.get('own_'+p,0))>0)==expected_passes for p in ('adventure','collection','boss'))
+                    and 'FIXTURE assumed ' in text):
                 status = 'paid_setup_receipt_mismatch'
                 setup_error = 'Assumed purchase setup did not persist all selected entitlements.'
         row = dict(kind=kind, day=state['day'], visit=state['visit'], status=status,
@@ -360,7 +394,8 @@ def main():
             castle_before=int(before['player'].get('castle', 0)), castle_after=int(after['player'].get('castle', 0)),
             gold_before=int(before['player'].get('gold', 0)), gold_after=int(after['player'].get('gold', 0)),
             run_before=before['run'][:120], run_after=after['run'][:120],
-            errors=[line for line in text.splitlines() if line.startswith('FAIL')])
+            errors=[line for line in text.splitlines() if line.startswith('FAIL')],
+            won_waves=[int(line.split('wave=',1)[1].split()[0]) for line in text.splitlines() if line.startswith('OBS normal victory wave=')])
         if setup_error:
             row['errors'].append(setup_error)
         row['pointer_log_counts'] = {k: row[k] for k in ('attendance_claims', 'free_chest_claims', 'supply_claims', 'free_pass_claims')}
@@ -373,7 +408,7 @@ def main():
         save(active=None, latest=after)
         live_report(state, out)
         print(json.dumps(row), flush=True)
-        if kind == 'merge' and not a.paid_survival:
+        if kind == 'merge' and not a.paid_survival and not a.session_minutes:
             with (out / 'equipment-audit.stdout.log').open('a', encoding='utf-8') as audit_log:
                 audit = subprocess.run([sys.executable, str(ROOT / 'tools/balance/audit_f2p_equipment_inventory.py')],
                     cwd=ROOT, stdout=audit_log, stderr=subprocess.STDOUT)
@@ -391,6 +426,53 @@ def main():
     if a.paid_survival and not state.get('paid_setup_complete'):
         run('paid-setup')
         save(paid_setup_complete=True)
+    if a.session_minutes is not None:
+        # No daily resets, visit jumps, forced incoming defeats or unearned grants.
+        deadline=state['base_epoch']+a.session_minutes*60
+        start_phases=len(state['phases'])
+        def maintenance():
+            kinds=['claims','extras','claims','merge','loadout','growth']
+            if a.paid_survival:kinds.append('paid')
+            for kind in kinds:
+                if state['clock']>=deadline:return
+                run(kind)
+        try:
+            if not state['latest']['run']:maintenance()
+            while state['clock']<deadline:
+                if a.wall_start_unix:state['clock']=calendar_now()
+                if state['clock']>=deadline:break
+                if a.phase_limit and len(state['phases'])-start_phases>=a.phase_limit:
+                    save(status='comparison_slice_complete');live_report(state,out);return
+                if not state['latest']['run'] and int(state['latest']['player'].get('heart',0))<5:
+                    wallet=state['latest']['player'];heart=int(wallet.get('heart',0))
+                    # The ordinary recovery interval is ten minutes; no amount is granted here.
+                    # Reopen the native account at the next tick to let its own recovery settle.
+                    anchor=int(wallet.get('heart_ts',state['clock']))
+                    next_tick=max(state['clock']+1,anchor+600)
+                    wait=min(deadline-state['clock'],next_tick-state['clock'])
+                    state.setdefault('observed_gates',[]).append(dict(type='actual admission energy',
+                        heart=heart,game_clock=state['clock'],waiting_seconds=wait))
+                    if a.wall_start_unix:
+                        began_wait=time.time()
+                        while time.time()-began_wait<wait and calendar_now()<deadline:
+                            time.sleep(min(10,max(.1,wait-(time.time()-began_wait))))
+                            save(clock=calendar_now(),waiting_for_energy=True)
+                        wait=time.time()-began_wait
+                    state['comparison_idle_seconds']+=wait
+                    save(clock=calendar_now() if a.wall_start_unix else state['clock']+wait,waiting_for_energy=False)
+                    if state['clock']>=deadline:break
+                    maintenance();continue
+                fight=run('combat')
+                if fight['defeats']:
+                    policies=('growth','budget','attack-only')
+                    state['next_policy']=policies[(policies.index(state.get('next_policy','growth'))+1)%3]
+                if not state['latest']['run']:maintenance()
+            if a.wall_start_unix:run('inspect')
+            save(status='comparison_session_horizon_completed')
+            live_report(state,out);return
+        except BaseException:
+            save(status='stopped_for_actual_failure_or_harness_review',active=None)
+            live_report(state,out);raise
     resume_day, resume_visit = state['day'], state['visit']
     try:
         for day in range(state['day'], a.days + 1):

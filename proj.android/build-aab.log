@@ -1,0 +1,1506 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :cs:preBuild UP-TO-DATE
+> Task :cs:preReleaseBuild UP-TO-DATE
+> Task :cs:generateReleaseFeatureMetadata UP-TO-DATE
+> Task :libcocos2dx:preBuild UP-TO-DATE
+> Task :libcocos2dx:preReleaseBuild UP-TO-DATE
+> Task :libcocos2dx:compileReleaseAidl UP-TO-DATE
+> Task :libcocos2dx:generateReleaseResValues UP-TO-DATE
+> Task :libcocos2dx:generateReleaseResources UP-TO-DATE
+> Task :libcocos2dx:packageReleaseResources UP-TO-DATE
+> Task :libcocos2dx:parseReleaseLocalResources UP-TO-DATE
+> Task :libcocos2dx:generateReleaseRFile UP-TO-DATE
+> Task :libcocos2dx:javaPreCompileRelease UP-TO-DATE
+> Task :libcocos2dx:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :libcocos2dx:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :cs:checkReleaseDuplicateClasses UP-TO-DATE
+> Task :cs:javaPreCompileRelease UP-TO-DATE
+> Task :libcocos2dx:writeReleaseAarMetadata UP-TO-DATE
+> Task :cs:checkReleaseAarMetadata UP-TO-DATE
+> Task :cs:generateReleaseResValues UP-TO-DATE
+> Task :cs:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :cs:generateReleaseResources UP-TO-DATE
+> Task :cs:mergeReleaseResources UP-TO-DATE
+> Task :cs:packageReleaseResources UP-TO-DATE
+> Task :cs:parseReleaseLocalResources UP-TO-DATE
+> Task :cs:createReleaseCompatibleScreenManifests UP-TO-DATE
+> Task :cs:extractDeepLinksRelease UP-TO-DATE
+> Task :libcocos2dx:extractDeepLinksRelease UP-TO-DATE
+> Task :libcocos2dx:processReleaseManifest UP-TO-DATE
+> Task :cs:processReleaseMainManifest UP-TO-DATE
+> Task :cs:processReleaseManifest UP-TO-DATE
+> Task :cs:processReleaseManifestForPackage UP-TO-DATE
+> Task :cs:processReleaseResources UP-TO-DATE
+> Task :libcocos2dx:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :cs:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :libcocos2dx:prepareReleaseArtProfile UP-TO-DATE
+> Task :cs:mergeReleaseArtProfile UP-TO-DATE
+> Task :libcocos2dx:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :cs:expandReleaseArtProfileWildcards UP-TO-DATE
+> Task :cs:extractProguardFiles UP-TO-DATE
+> Task :cs:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :cs:processReleaseJavaRes NO-SOURCE
+> Task :libcocos2dx:processReleaseJavaRes NO-SOURCE
+> Task :cs:mergeReleaseJavaResource UP-TO-DATE
+> Task :cs:mergeReleaseStartupProfile UP-TO-DATE
+> Task :cs:minifyReleaseWithR8 UP-TO-DATE
+
+> Task :assets_base:stageRuntimeAssets
+STAGED 2421 approved files, 394.5 MiB -> C:\Users\polyp\Desktop\CP\cs\proj.android\assets_base\build\approved-runtime-assets
+
+> Task :assets_base:syncResourcesToAssets UP-TO-DATE
+> Task :assets_base:generateAssetPackManifest UP-TO-DATE
+> Task :cs:processReleaseAssetPackManifests UP-TO-DATE
+> Task :cs:linkReleaseManifestForAssetPacks UP-TO-DATE
+> Task :cs:assetPackReleasePreBundleTask UP-TO-DATE
+> Task :cs:processApplicationManifestReleaseForBundle UP-TO-DATE
+> Task :cs:bundleReleaseResources UP-TO-DATE
+> Task :cs:extractReleaseVersionControlInfo UP-TO-DATE
+> Task :cs:mergeReleaseShaders UP-TO-DATE
+> Task :cs:compileReleaseShaders NO-SOURCE
+> Task :cs:generateReleaseAssets UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseShaders UP-TO-DATE
+> Task :libcocos2dx:compileReleaseShaders NO-SOURCE
+> Task :libcocos2dx:generateReleaseAssets UP-TO-DATE
+> Task :libcocos2dx:packageReleaseAssets UP-TO-DATE
+> Task :cs:mergeReleaseAssets UP-TO-DATE
+> Task :cs:configureNdkBuildRelease[arm64-v8a]
+
+> Task :cs:buildNdkBuildRelease[arm64-v8a][MyGame]
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Cmf.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Cmf.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Cmf.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Cmf.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Cmf.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: 6 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     2 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     6 | #include "Func_Bar.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Func.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Math.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 9 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:1:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.cpp:54:95: warning: implicit conversion from 'float' to 'int' changes value from 1.5 to 1 [-Wliteral-conversion]
+C/C++:    54 |  label->setColor(cocos2d::Color3B::WHITE);label->enableOutline(cocos2d::Color4B(64,37,22,255),1.5f);
+C/C++:       |                                                  ~~~~~~~~~~~~~                                ^~~~
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:828:3: warning: expression result unused [-Wunused-value]
+C/C++:   828 |                 targetX;
+C/C++:       |                 ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Input.cpp:829:3: warning: expression result unused [-Wunused-value]
+C/C++:   829 |                 targetY;
+C/C++:       |                 ^~~~~~~
+C/C++: 9 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     2 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     6 | #include "Func_Bar.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Func.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Map.cpp:204:4: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+C/C++:   204 |                         else if (robin.bossRoom == true) {
+C/C++:       |                         ^
+C/C++: 10 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Demo.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Demo.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Demo.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Demo.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Demo.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Demo.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 7 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Object.cpp:3284:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  3284 | }
+C/C++:       | ^
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Item.cpp:2944:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  2944 | }
+C/C++:       | ^
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:4953:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  4953 | }
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:5039:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  5039 | }
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:5206:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  5206 | }
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:5246:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  5246 | }
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:5308:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  5308 | }
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Combat.cpp:5837:268: warning: array index 3 is past the end of the array (that has type 'HOTKEY[3]' (aka '_hotKey[3]')) [-Warray-bounds]
+C/C++:  5837 |                                                 if (ao[obj].equip[EQUIP_RING].type != EMPTY && (((keyHandle == MK_PLAY || keyHandle == MK_BATTLE || keyHandle == MK_RAID || keyHandle == MK_BOSSRAID) && (obj != raidPlayer || option.gameControl == CONTROL_AI)) || (keyHandle == MK_RAID && obj != raidPlayer)) && ao[obj].hotKey[RINGKEY].frame == 0) {
+C/C++:       |                                                                                                                                                                                                                                                                                                                      ^              ~~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:254:2: note: array 'hotKey' declared here
+C/C++:   254 |         HOTKEY hotKey[MAXHOTKEY];//인게임에서 획득하는
+C/C++:       |         ^
+C/C++: 13 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:2709:5: warning: array index 31 is past the end of the array (that has type 'int[6]') [-Warray-bounds]
+C/C++:  2709 |                                 ao[foe].debuf[DEBUF_STUN0] = 90;
+C/C++:       |                                 ^             ~~~~~~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:214:2: note: array 'debuf' declared here
+C/C++:   214 |         signed int debuf[TOTALDEBUF];
+C/C++:       |         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:4720:19: warning: equality comparison result unused [-Wunused-comparison]
+C/C++:  4720 |                                 sequenceDelay == ATTACKDELAY_REWARD_BATTLE_FILL + 1;
+C/C++:       |                                 ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Battle.cpp:4720:19: note: use '=' to turn this equality comparison into an assignment
+C/C++:  4720 |                                 sequenceDelay == ATTACKDELAY_REWARD_BATTLE_FILL + 1;
+C/C++:       |                                               ^~
+C/C++:       |                                               =
+C/C++: 9 warnings generated.
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:1:12: warning: #pragma once in main file [-Wpragma-once-outside-header]
+C/C++:     1 | <U+FEFF>#pragma once
+C/C++:       |                 ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:2:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     2 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:17:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:7029:47: warning: format specifies type 'int' but the argument has type 'long long' [-Wformat]
+C/C++:  7029 |         sprintf(tempStr, "%s@+%d", textId[TEXT_ATK], ao[ROBIN].ps[PS_DMG]);
+C/C++:       |                               ~~                     ^~~~~~~~~~~~~~~~~~~~
+C/C++:       |                               %lld
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:7040:47: warning: format specifies type 'int' but the argument has type 'long long' [-Wformat]
+C/C++:  7040 |         sprintf(tempStr, "%s@+%d", textId[TEXT_DEF], ao[ROBIN].ps[PS_ARMOR]);
+C/C++:       |                               ~~                     ^~~~~~~~~~~~~~~~~~~~~~
+C/C++:       |                               %lld
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Menu.cpp:7048:57: warning: format specifies type 'int' but the argument has type 'long long' [-Wformat]
+C/C++:  7048 |         sprintf(tempStr, "%s@+%d", textId[TEXT_HERO_PARAM_HP], ao[ROBIN].ps[PS_HP]);
+C/C++:       |                               ~~                               ^~~~~~~~~~~~~~~~~~~
+C/C++:       |                               %lld
+C/C++: 11 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Movement.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Movement.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Movement.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Movement.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Movement.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Movement.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 7 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:1:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:13:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:1044:88: warning: array index 3 is past the end of the array (that has type 'unsigned char[3]') [-Warray-bounds]
+C/C++:  1044 |                                 temp = TEXT_IMGNAME_START + idx - RANK_PART_IMG + ROBIN_PART_IMG + ROBIN_IMG_CNT * costumeImg[3];
+C/C++:       |                                                                                                                    ^          ~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1707:1: note: array 'costumeImg' declared here
+C/C++:  1707 | extern unsigned char costumeImg[MAXPLAYER];
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:5025:43: warning: format specifies type 'long' but the argument has type 'int' [-Wformat]
+C/C++:  5025 |                         sprintf(tempStr, "%s.%ld%s", tempStr2, num2, textId[alphaIdx]);
+C/C++:       |                                              ~~~               ^~~~
+C/C++:       |                                              %d
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:5042:43: warning: format specifies type 'long' but the argument has type 'int' [-Wformat]
+C/C++:  5042 |                         sprintf(tempStr, "%s.%ld%s", tempStr2, num2, textId[alphaIdx]);
+C/C++:       |                                              ~~~               ^~~~
+C/C++:       |                                              %d
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:5049:30: warning: format specifies type 'wchar_t *' but the argument has type 'char *' [-Wformat]
+C/C++:  5049 |                         sprintf(tempStr, "%ls%s", tempStr2, textId[alphaIdx]);
+C/C++:       |                                           ~~~     ^~~~~~~~
+C/C++:       |                                           %s
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:5058:34: warning: format specifies type 'wchar_t *' but the argument has type 'char *' [-Wformat]
+C/C++:  5058 |                         sprintf(tempStr, "%ls.%ld%s", tempStr2, num2, textId[alphaIdx]);
+C/C++:       |                                           ~~~         ^~~~~~~~
+C/C++:       |                                           %s
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:5058:44: warning: format specifies type 'long' but the argument has type 'int' [-Wformat]
+C/C++:  5058 |                         sprintf(tempStr, "%ls.%ld%s", tempStr2, num2, textId[alphaIdx]);
+C/C++:       |                                               ~~~               ^~~~
+C/C++:       |                                               %d
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Graphics.cpp:7433:3: warning: add explicit braces to avoid dangling else [-Wdangling-else]
+C/C++:  7433 |                 else {
+C/C++:       |                 ^
+C/C++: 14 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     2 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     6 | #include "Func_Bar.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Net.cpp:5:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     5 | #include "Func.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Bar.h:2:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     2 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func.h:6:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     6 | #include "Func_Bar.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Sound.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Func.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Roulette.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Roulette.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Roulette.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Roulette.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Roulette.cpp:1:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Roulette.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 7 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Utility.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Utility.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Utility.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Utility.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Utility.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Utility.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 7 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Iap.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Iap.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Iap.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Iap.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Iap.cpp:1:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Iap.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 7 warnings generated.
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:1:12: warning: #pragma once in main file [-Wpragma-once-outside-header]
+C/C++:     1 | <U+FEFF>#pragma once
+C/C++:       |                 ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:2:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:2:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     2 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Gacha.cpp:5:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:377:38: warning: implicit conversion from 'float' to 'int' changes value from 1.8 to 1 [-Wliteral-conversion]
+C/C++:   377 |                 src->enableOutline(Color4B::BLACK, 1.8f);
+C/C++:       |                      ~~~~~~~~~~~~~                 ^~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:786:49: warning: implicit conversion from '_flag' to 'char' changes value from 1381392 to 16 [-Wconstant-conversion]
+C/C++:   786 |         SetFrameTextStr(textId[index], dx, line, zoom, COLOR_BLACK);
+C/C++:       |         ~~~~~~~~~~~~~~~                                ^~~~~~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:841:32: warning: 'sharedFileUtils' is deprecated [-Wdeprecated-declarations]
+C/C++:   841 |         std::string path = FileUtils::sharedFileUtils()->getWritablePath();
+C/C++:       |                                       ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCFileUtils.h:151:5: note: 'sharedFileUtils' has been explicitly marked deprecated here
+C/C++:   151 |     CC_DEPRECATED_ATTRIBUTE static FileUtils* sharedFileUtils() { return getInstance(); }
+C/C++:       |     ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Text.cpp:859:32: warning: 'sharedFileUtils' is deprecated [-Wdeprecated-declarations]
+C/C++:   859 |         std::string path = FileUtils::sharedFileUtils()->getWritablePath();
+C/C++:       |                                       ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCFileUtils.h:151:5: note: 'sharedFileUtils' has been explicitly marked deprecated here
+C/C++:   151 |     CC_DEPRECATED_ATTRIBUTE static FileUtils* sharedFileUtils() { return getInstance(); }
+C/C++:       |     ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: 11 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:1937:2: warning: 'memset' will always overflow; destination buffer has size 10550, but size argument is 21100 [-Wfortify-source]
+C/C++:  1937 |         memset(&rewardItem, 0, sizeof(ITEM) * MAXREWARDITEM * 2);//메인 리워드 아이템
+C/C++:       |         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:4861:11: warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+C/C++:  4861 |         LoadFile(SAVEFILE, saveMem, sizeof(ROBINDATA));
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/FileConstants.h:11:36: note: expanded from macro 'SAVEFILE'
+C/C++:    11 | #define SAVEFILE                   "save.dat"               // 세이브 파일
+C/C++:       |                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:4900:16: warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+C/C++:  4900 |         GameWriteFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
+C/C++:       |                       ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/FileConstants.h:12:36: note: expanded from macro 'OPTIONFILE'
+C/C++:    12 | #define OPTIONFILE                 "option.dat"             // 옵션 파일
+C/C++:       |                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:4997:11: warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+C/C++:  4997 |         LoadFile(OPTIONFILE, (char*)&option, sizeof(OPTION));
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/FileConstants.h:12:36: note: expanded from macro 'OPTIONFILE'
+C/C++:    12 | #define OPTIONFILE                 "option.dat"             // 옵션 파일
+C/C++:       |                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:5021:16: warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+C/C++:  5021 |         GameWriteFile(AIDATAFILE, (char*)&aiUserHouse, sizeof(HOUSE) * TOTALAI);
+C/C++:       |                       ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/FileConstants.h:16:36: note: expanded from macro 'AIDATAFILE'
+C/C++:    16 | #define AIDATAFILE                 "aiData.dat"             // AI 데이터 파일
+C/C++:       |                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_System.cpp:5030:11: warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+C/C++:  5030 |         LoadFile(AIDATAFILE, (char*)&aiUserHouse, sizeof(HOUSE) * TOTALAI);
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/FileConstants.h:16:36: note: expanded from macro 'AIDATAFILE'
+C/C++:    16 | #define AIDATAFILE                 "aiData.dat"             // AI 데이터 파일
+C/C++:       |                                    ^
+C/C++: 13 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:1:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:2:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_Draw.cpp:16428:1: warning: non-void function does not return a value in all control paths [-Wreturn-type]
+C/C++:  16428 | }
+C/C++:        | ^
+C/C++: 8 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:44:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:44:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:44:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:54:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:56:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:56:10: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:    56 | #include "Core.h"
+C/C++:       |          ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:57:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/CoreClass.h:27:15: warning: 'onEnter' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+C/C++:    27 |         virtual void onEnter();
+C/C++:       |                      ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../2d/CCNode.h:1123:18: note: overridden virtual function is here
+C/C++:  1123 |     virtual void onEnter();
+C/C++:       |                  ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:57:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/CoreClass.h:28:15: warning: 'onExit' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+C/C++:    28 |         virtual void onExit();
+C/C++:       |                      ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../2d/CCNode.h:1139:18: note: overridden virtual function is here
+C/C++:  1139 |     virtual void onExit();
+C/C++:       |                  ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:57:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/CoreClass.h:29:15: warning: 'onTouchBegan' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+C/C++:    29 |         virtual bool onTouchBegan(cocos2d::Touch* touch, cocos2d::Event* unused_event);
+C/C++:       |                      ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../2d/CCLayer.h:93:18: note: overridden virtual function is here
+C/C++:    93 |     virtual bool onTouchBegan(Touch *touch, Event *unused_event);
+C/C++:       |                  ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:57:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/CoreClass.h:30:15: warning: 'onTouchMoved' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+C/C++:    30 |         virtual void onTouchMoved(cocos2d::Touch* touch, cocos2d::Event* unused_event);
+C/C++:       |                      ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../2d/CCLayer.h:100:18: note: overridden virtual function is here
+C/C++:   100 |     virtual void onTouchMoved(Touch *touch, Event *unused_event);
+C/C++:       |                  ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:57:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/CoreClass.h:31:15: warning: 'onTouchCancelled' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+C/C++:    31 |         virtual void onTouchCancelled(cocos2d::Touch* touch, cocos2d::Event* unused_event);
+C/C++:       |                      ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../2d/CCLayer.h:114:18: note: overridden virtual function is here
+C/C++:   114 |     virtual void onTouchCancelled(Touch *touch, Event *unused_event);
+C/C++:       |                  ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:57:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/CoreClass.h:32:15: warning: 'onTouchEnded' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+C/C++:    32 |         virtual void onTouchEnded(cocos2d::Touch* touch, cocos2d::Event* unused_event);
+C/C++:       |                      ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../2d/CCLayer.h:107:18: note: overridden virtual function is here
+C/C++:   107 |     virtual void onTouchEnded(Touch *touch, Event *unused_event);
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:737:13: warning: 'ShaderCache' is deprecated [-Wdeprecated-declarations]
+C/C++:   737 |         ShaderCache::getInstance()->addGLProgram(shader_gray, "grayscale");
+C/C++:       |                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:816:1: note: 'ShaderCache' has been explicitly marked deprecated here
+C/C++:   816 | CC_DEPRECATED_ATTRIBUTE typedef GLProgramCache ShaderCache;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:751:13: warning: 'ShaderCache' is deprecated [-Wdeprecated-declarations]
+C/C++:   751 |         ShaderCache::getInstance()->addGLProgram(shader_white, "whitescale");
+C/C++:       |                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:816:1: note: 'ShaderCache' has been explicitly marked deprecated here
+C/C++:   816 | CC_DEPRECATED_ATTRIBUTE typedef GLProgramCache ShaderCache;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:765:13: warning: 'ShaderCache' is deprecated [-Wdeprecated-declarations]
+C/C++:   765 |         ShaderCache::getInstance()->addGLProgram(shader_lighten, "lighten");
+C/C++:       |                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:816:1: note: 'ShaderCache' has been explicitly marked deprecated here
+C/C++:   816 | CC_DEPRECATED_ATTRIBUTE typedef GLProgramCache ShaderCache;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:779:13: warning: 'ShaderCache' is deprecated [-Wdeprecated-declarations]
+C/C++:   779 |         ShaderCache::getInstance()->addGLProgram(shader_spotlight, "spotlight");
+C/C++:       |                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:816:1: note: 'ShaderCache' has been explicitly marked deprecated here
+C/C++:   816 | CC_DEPRECATED_ATTRIBUTE typedef GLProgramCache ShaderCache;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:851:18: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:   851 |         fontImage = new CCImage();
+C/C++:       |                         ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.cpp:1180:21: warning: ISO C++11 does not allow conversion from string literal to 'char *' [-Wwritable-strings]
+C/C++:  1180 |                 else if (LoadFile(SAVEFILE, saveMem, sizeof(ROBINDATA))) {
+C/C++:       |                                   ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/FileConstants.h:11:36: note: expanded from macro 'SAVEFILE'
+C/C++:    11 | #define SAVEFILE                   "save.dat"               // 세이브 파일
+C/C++:       |                                    ^
+C/C++: 19 warnings generated.
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:14:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Config/GameConstants.h:12:9: warning: 'NULL' macro redefined [-Wmacro-redefined]
+C/C++:    12 | #define NULL                       0              // 널 값
+C/C++:       |         ^
+C/C++: C:/Users/polyp/AppData/Local/Android/Sdk/ndk/27.2.12479018/build/../toolchains/llvm/prebuilt/windows-x86_64/lib/clang/18/include/__stddef_null.h:21:9: note: previous definition is here
+C/C++:    21 | #define NULL __null
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:30:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def/EventDef.h:6:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:     6 | typedef enum _event {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:1:
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:20:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:234:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   234 | typedef enum _tip {
+C/C++:       | ^~~~~~~
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Def.h:275:1: warning: typedef requires a name [-Wmissing-declarations]
+C/C++:   275 | typedef enum _BATTLEMODE_DEF {
+C/C++:       | ^~~~~~~
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:1:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:1355:17: warning: 'CCImage' is deprecated [-Wdeprecated-declarations]
+C/C++:  1355 | extern cocos2d::CCImage* fontImage;
+C/C++:       |                 ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../deprecated/CCDeprecated.h:616:1: note: 'CCImage' has been explicitly marked deprecated here
+C/C++:   616 | CC_DEPRECATED_ATTRIBUTE typedef Image CCImage;
+C/C++:       | ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/cocos2d/cocos/3d/../platform/CCPlatformMacros.h:274:52: note: expanded from macro 'CC_DEPRECATED_ATTRIBUTE'
+C/C++:   274 |     #define CC_DEPRECATED_ATTRIBUTE __attribute__((deprecated))
+C/C++:       |                                                    ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:1:13: warning: the current #pragma pack alignment value is modified in the included file [-Wpragma-pack]
+C/C++:     1 | <U+FEFF>#include "Core.h"
+C/C++:       |                  ^
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Core.h:87:9: note: previous '#pragma pack' directive that modifies alignment is here
+C/C++:    87 | #pragma pack (1)
+C/C++:       |         ^
+C/C++: In file included from C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:3:
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Data.h:28:10: warning: non-portable path to file '"Data/ImgData.h"'; specified path differs in case from file name on disk [-Wnonportable-include-path]
+C/C++:    28 | #include "Data/imgData.h"
+C/C++:       |          ^~~~~~~~~~~~~~~~
+C/C++:       |          "Data/ImgData.h"
+C/C++: C:/Users/polyp/Desktop/CP/cs/proj.android/app/jni/../../../Classes/Func_MergeRoulette.cpp:713:102: warning: format specifies type 'int' but the argument has type 'long long' [-Wformat]
+C/C++:   713 |         else std::snprintf(line,sizeof(line),u8"피해 %lld (무기값 ×%d)",(long long)shot.damage,MergeBoard::GearMulOf(g,lv));
+C/C++:       |                                                                    ~~                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+C/C++:       |                                                                    %lld
+C/C++: 8 warnings generated.
+
+> Task :cs:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :libcocos2dx:mergeReleaseNativeLibs NO-SOURCE
+> Task :libcocos2dx:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :cs:writeReleaseAppMetadata UP-TO-DATE
+> Task :cs:compileReleaseArtProfile UP-TO-DATE
+> Task :cs:collectReleaseDependencies UP-TO-DATE
+> Task :cs:configureReleaseDependencies UP-TO-DATE
+> Task :cs:parseReleaseIntegrityConfig UP-TO-DATE
+> Task :cs:validateSigningRelease UP-TO-DATE
+> Task :cs:mergeReleaseNativeLibs
+> Task :cs:stripReleaseDebugSymbols
+> Task :cs:buildReleasePreBundle
+> Task :cs:extractReleaseNativeSymbolTables
+> Task :cs:packageReleaseBundle
+> Task :cs:shrinkBundleReleaseResources
+> Task :cs:signReleaseBundle
+> Task :cs:produceReleaseBundleIdeListingFile
+> Task :cs:createReleaseBundleListingFileRedirect UP-TO-DATE
+> Task :cs:bundleRelease
+
+BUILD SUCCESSFUL in 1m 13s
+73 actionable tasks: 11 executed, 62 up-to-date
+EXIT 0

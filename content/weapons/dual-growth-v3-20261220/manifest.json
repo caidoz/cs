@@ -1,0 +1,3540 @@
+[
+  {
+    "family": "guns",
+    "id": 1,
+    "native_star": 1,
+    "width": 40,
+    "height": 47,
+    "opaque_pixels": 1182,
+    "alpha_coverage_area": 1171.1411764705883,
+    "bounding_rectangle_area": 1880,
+    "art_sha256": "f3024775d8272f382b17fd44ea523b5586e87a9f4157c93b94f5e4a39a83ff88",
+    "shape": "gun",
+    "sword_area_ratio": 0.4497716894977169,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 12,
+    "top": 15,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 2,
+    "native_star": 1,
+    "width": 40,
+    "height": 48,
+    "opaque_pixels": 1298,
+    "alpha_coverage_area": 1286.2549019607843,
+    "bounding_rectangle_area": 1920,
+    "art_sha256": "f2284ba66c2255d82253d6978ca6fda142292d0818ace60075bc47653b7cbc95",
+    "shape": "gun",
+    "sword_area_ratio": 0.48577844311377244,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 12,
+    "top": 14,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 3,
+    "native_star": 1,
+    "width": 42,
+    "height": 52,
+    "opaque_pixels": 1327,
+    "alpha_coverage_area": 1316.5411764705882,
+    "bounding_rectangle_area": 2184,
+    "art_sha256": "17c938f0286d47e2655bf10bdf04f9e8045bf2238325480de100477621fd8e97",
+    "shape": "gun",
+    "sword_area_ratio": 0.42737520128824474,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 11,
+    "top": 10,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 4,
+    "native_star": 1,
+    "width": 43,
+    "height": 57,
+    "opaque_pixels": 1361,
+    "alpha_coverage_area": 1360.713725490196,
+    "bounding_rectangle_area": 2451,
+    "art_sha256": "a18e57fbaae89f1bf26c210977bef9fefb003ce443cd2c1e95e22c7443de1429",
+    "shape": "gun",
+    "sword_area_ratio": 0.35240807871569135,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 10,
+    "top": 5,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 5,
+    "native_star": 1,
+    "width": 46,
+    "height": 58,
+    "opaque_pixels": 1628,
+    "alpha_coverage_area": 1613.6156862745097,
+    "bounding_rectangle_area": 2668,
+    "art_sha256": "1e51e08f272898b13b74d4b8a07f170bf00f03a5ee9a13e55bc00e09a00cffc4",
+    "shape": "gun",
+    "sword_area_ratio": 0.4106962663975782,
+    "cols": 1,
+    "rows": 1,
+    "occupied_cells": 1,
+    "occupied": [
+      [
+        0,
+        0
+      ]
+    ],
+    "left": 9,
+    "top": 4,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 6,
+    "native_star": 2,
+    "width": 34,
+    "height": 78,
+    "opaque_pixels": 1680,
+    "alpha_coverage_area": 1664.0862745098038,
+    "bounding_rectangle_area": 2652,
+    "art_sha256": "696d87bac984620090e07f397ef3fef1872132799ec7090d140aada5603a2064",
+    "shape": "gun",
+    "sword_area_ratio": 0.3905160390516039,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 15,
+    "top": 48,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 7,
+    "native_star": 2,
+    "width": 37,
+    "height": 84,
+    "opaque_pixels": 1706,
+    "alpha_coverage_area": 1697.2980392156862,
+    "bounding_rectangle_area": 3108,
+    "art_sha256": "c58eb152ed761e41eea28ca9006ae009562990c6d9e0c84700a27435aa971760",
+    "shape": "gun",
+    "sword_area_ratio": 0.3902104300091491,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 13,
+    "top": 42,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 8,
+    "native_star": 2,
+    "width": 60,
+    "height": 85,
+    "opaque_pixels": 3348,
+    "alpha_coverage_area": 3288.901960784314,
+    "bounding_rectangle_area": 5100,
+    "art_sha256": "f3eb6fb2d23e5347322879a87b44e63007299cfdbcacd433adf36b7139cce429",
+    "shape": "gun",
+    "sword_area_ratio": 0.6480836236933798,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 2,
+    "top": 41,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 9,
+    "native_star": 2,
+    "width": 65,
+    "height": 86,
+    "opaque_pixels": 4195,
+    "alpha_coverage_area": 4129.0392156862745,
+    "bounding_rectangle_area": 5590,
+    "art_sha256": "665bbfdbd7461627677dc1395d4f93b015c0b3acf02339da63d56629fbcd0b0d",
+    "shape": "gun",
+    "sword_area_ratio": 0.7822114488159612,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 4,
+    "top": 40,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 10,
+    "native_star": 2,
+    "width": 65,
+    "height": 111,
+    "opaque_pixels": 4227,
+    "alpha_coverage_area": 4155.705882352941,
+    "bounding_rectangle_area": 7215,
+    "art_sha256": "016aa4b2eb3dcaa69b031723a125d5de048178a0a155345b971d9e216c809fe9",
+    "shape": "gun",
+    "sword_area_ratio": 0.7382116660845267,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 18,
+    "top": 15,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 11,
+    "native_star": 3,
+    "width": 57,
+    "height": 122,
+    "opaque_pixels": 4262,
+    "alpha_coverage_area": 4172.760784313726,
+    "bounding_rectangle_area": 6954,
+    "art_sha256": "60f500483a62f7c8db87605d79390bc03fc75013914fee2055bb55818f766d7d",
+    "shape": "gun",
+    "sword_area_ratio": 0.6907617504051864,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 3,
+    "top": 4,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 12,
+    "native_star": 3,
+    "width": 74,
+    "height": 124,
+    "opaque_pixels": 4300,
+    "alpha_coverage_area": 4211.070588235294,
+    "bounding_rectangle_area": 9176,
+    "art_sha256": "af1a6f941f2c7059862a4fd4a545a33f81e38217b18bf44fc87141a3593e81fb",
+    "shape": "gun",
+    "sword_area_ratio": 0.6818902632413575,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 12,
+    "top": 2,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 13,
+    "native_star": 3,
+    "width": 67,
+    "height": 125,
+    "opaque_pixels": 4650,
+    "alpha_coverage_area": 4563.6,
+    "bounding_rectangle_area": 8375,
+    "art_sha256": "39caa7ceb6b6f89e4608e5f7d7d5628529199e2d63cbc00ae36127421f537946",
+    "shape": "gun",
+    "sword_area_ratio": 0.7297551789077212,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 17,
+    "top": 1,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 14,
+    "native_star": 3,
+    "width": 71,
+    "height": 126,
+    "opaque_pixels": 5368,
+    "alpha_coverage_area": 5268.658823529412,
+    "bounding_rectangle_area": 8946,
+    "art_sha256": "65d1b51546a155facc802f57f8eddb03a67026bda97d126ea5b20fca6c9c7660",
+    "shape": "gun",
+    "sword_area_ratio": 0.6700786418674323,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "left": 53,
+    "top": 0,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 15,
+    "native_star": 3,
+    "width": 72,
+    "height": 127,
+    "opaque_pixels": 5945,
+    "alpha_coverage_area": 5822.207843137255,
+    "bounding_rectangle_area": 9144,
+    "art_sha256": "d93b919d20224093f682e524c718c46a00a67442234ea817187c5e02b0dbcde0",
+    "shape": "gun",
+    "sword_area_ratio": 0.6962173556622555,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 15,
+    "top": 63,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 16,
+    "native_star": 4,
+    "width": 72,
+    "height": 137,
+    "opaque_pixels": 5975,
+    "alpha_coverage_area": 5870.521568627451,
+    "bounding_rectangle_area": 9864,
+    "art_sha256": "b07f5deeb9c9abbb425ef3b4e3ae40d514b31f88283885cc832255591872ab61",
+    "shape": "gun",
+    "sword_area_ratio": 0.5657608181043462,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 23,
+    "top": 53,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 17,
+    "native_star": 4,
+    "width": 75,
+    "height": 153,
+    "opaque_pixels": 6002,
+    "alpha_coverage_area": 5888.301960784313,
+    "bounding_rectangle_area": 11475,
+    "art_sha256": "f5021599c9bc297b06613f732e14fd112d4e1846b74cc661df1ae2a389e00fbd",
+    "shape": "gun",
+    "sword_area_ratio": 0.5588974764875687,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 11,
+    "top": 37,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 18,
+    "native_star": 4,
+    "width": 71,
+    "height": 164,
+    "opaque_pixels": 6015,
+    "alpha_coverage_area": 5903.956862745098,
+    "bounding_rectangle_area": 11644,
+    "art_sha256": "3429c8a844708d480fcea01651a81588bf4afb02713a7bbbcac40d41e1790802",
+    "shape": "gun",
+    "sword_area_ratio": 0.5566867191115225,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 55,
+    "top": 26,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 19,
+    "native_star": 4,
+    "width": 64,
+    "height": 168,
+    "opaque_pixels": 6080,
+    "alpha_coverage_area": 5952.862745098039,
+    "bounding_rectangle_area": 10752,
+    "art_sha256": "451ceae8cb1da466274844dd5abb39f6c14d985c8689af9985dfc76074683605",
+    "shape": "gun",
+    "sword_area_ratio": 0.5059920106524634,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 8,
+    "top": 22,
+    "empty_cells": 1
+  },
+  {
+    "family": "guns",
+    "id": 20,
+    "native_star": 4,
+    "width": 72,
+    "height": 169,
+    "opaque_pixels": 6677,
+    "alpha_coverage_area": 6530.505882352942,
+    "bounding_rectangle_area": 12168,
+    "art_sha256": "a4c73b9b336a2f2a9e2f2cd8817e8df80dc6b6738a99da6b8de76226933d2a55",
+    "shape": "gun",
+    "sword_area_ratio": 0.44017403915881076,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 6,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 28,
+    "top": 21,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 21,
+    "native_star": 4,
+    "width": 67,
+    "height": 177,
+    "opaque_pixels": 6699,
+    "alpha_coverage_area": 6572.4862745098035,
+    "bounding_rectangle_area": 11859,
+    "art_sha256": "ec0d5a10799afef511e43ac09e49d342c9de5d25336bad3099de1fa5c6c36735",
+    "shape": "gun",
+    "sword_area_ratio": 0.438875786163522,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 58,
+    "top": 13,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 22,
+    "native_star": 4,
+    "width": 115,
+    "height": 178,
+    "opaque_pixels": 14255,
+    "alpha_coverage_area": 13953.03137254902,
+    "bounding_rectangle_area": 20470,
+    "art_sha256": "85393797ca09d290bcedd2a0bc1e2ff2670be19e42ee818c0db37909c1624a19",
+    "shape": "gun",
+    "sword_area_ratio": 0.8285863752615671,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 6,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "left": 6,
+    "top": 12,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 23,
+    "native_star": 5,
+    "width": 124,
+    "height": 208,
+    "opaque_pixels": 14363,
+    "alpha_coverage_area": 14053.866666666667,
+    "bounding_rectangle_area": 25792,
+    "art_sha256": "4a49ac7e7b8a2560fe47d87fb70ce3664e838b1d42845a96ff68500684565aed",
+    "shape": "gun",
+    "sword_area_ratio": 0.7608730200773428,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 2,
+    "top": 46,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 24,
+    "native_star": 5,
+    "width": 119,
+    "height": 209,
+    "opaque_pixels": 15910,
+    "alpha_coverage_area": 15513.474509803922,
+    "bounding_rectangle_area": 24871,
+    "art_sha256": "9a5bfc72a1a8e8e97d0845566aafe216eaff841fe18326baf40c13dd55f938c2",
+    "shape": "gun",
+    "sword_area_ratio": 0.7404821744391696,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 4,
+    "top": 45,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 25,
+    "native_star": 5,
+    "width": 127,
+    "height": 229,
+    "opaque_pixels": 16618,
+    "alpha_coverage_area": 16258.266666666666,
+    "bounding_rectangle_area": 29083,
+    "art_sha256": "a25d07862724e6340aef4294cee96c19c7b1f2b328b58fe63b640026a3c1c364",
+    "shape": "gun",
+    "sword_area_ratio": 0.678895334586159,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 9,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "left": 53,
+    "top": 25,
+    "empty_cells": 3
+  },
+  {
+    "family": "guns",
+    "id": 26,
+    "native_star": 5,
+    "width": 104,
+    "height": 254,
+    "opaque_pixels": 16697,
+    "alpha_coverage_area": 16308.137254901962,
+    "bounding_rectangle_area": 26416,
+    "art_sha256": "80248f985aadcdeae39e6f56f38b3d7f0a7ff9feb05a1b0f0e6c90aa7437f123",
+    "shape": "gun",
+    "sword_area_ratio": 0.6799837100386886,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 12,
+    "top": 0,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 27,
+    "native_star": 5,
+    "width": 130,
+    "height": 280,
+    "opaque_pixels": 21543,
+    "alpha_coverage_area": 21044.2,
+    "bounding_rectangle_area": 36400,
+    "art_sha256": "8e09af1fe4d10b70e1ebd4b4cfe64d12fe822728cfe9f457732a4891e429efa5",
+    "shape": "gun",
+    "sword_area_ratio": 0.6300596630790828,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 11,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 58,
+    "top": 38,
+    "empty_cells": 4
+  },
+  {
+    "family": "guns",
+    "id": 28,
+    "native_star": 5,
+    "width": 160,
+    "height": 281,
+    "opaque_pixels": 23631,
+    "alpha_coverage_area": 23140.81568627451,
+    "bounding_rectangle_area": 44960,
+    "art_sha256": "d34c2515d0e5913e244af67c636e5bcc9df6bf7af9f1fa301bfa5afe2f1c1418",
+    "shape": "gun",
+    "sword_area_ratio": 0.6279496173469388,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 13,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 18,
+    "top": 37,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 29,
+    "native_star": 5,
+    "width": 172,
+    "height": 282,
+    "opaque_pixels": 31930,
+    "alpha_coverage_area": 31392.254901960783,
+    "bounding_rectangle_area": 48504,
+    "art_sha256": "26a3965e61aca7a1512f3821fcd94a33df1d601fe43c6dc1c98c5b0f424acbdc",
+    "shape": "gun",
+    "sword_area_ratio": 0.7118651625273108,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 15,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
+    "left": 10,
+    "top": 36,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 30,
+    "native_star": 6,
+    "width": 167,
+    "height": 339,
+    "opaque_pixels": 32134,
+    "alpha_coverage_area": 31561.486274509803,
+    "bounding_rectangle_area": 56613,
+    "art_sha256": "0fce825bd7468ad97705080ceab881fb23e8f8be25f58c4f8bf05b448d663f4c",
+    "shape": "gun",
+    "sword_area_ratio": 0.674319049817434,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 14,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "left": 12,
+    "top": 43,
+    "empty_cells": 4
+  },
+  {
+    "family": "guns",
+    "id": 31,
+    "native_star": 6,
+    "width": 164,
+    "height": 340,
+    "opaque_pixels": 40009,
+    "alpha_coverage_area": 39332.70196078431,
+    "bounding_rectangle_area": 55760,
+    "art_sha256": "422a41cf625100863ffef4b6bcfdc30118ffd34b7748905220710232a174449d",
+    "shape": "gun",
+    "sword_area_ratio": 0.7343795888399413,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 16,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "left": 18,
+    "top": 42,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 32,
+    "native_star": 6,
+    "width": 172,
+    "height": 355,
+    "opaque_pixels": 40234,
+    "alpha_coverage_area": 39504.92156862745,
+    "bounding_rectangle_area": 61060,
+    "art_sha256": "af049d1d8403a4373db43e9c97e884160d492a582dd4ffb23f8d951aafa8279a",
+    "shape": "gun",
+    "sword_area_ratio": 0.734666301469917,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 18,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "left": 10,
+    "top": 27,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 33,
+    "native_star": 6,
+    "width": 174,
+    "height": 389,
+    "opaque_pixels": 41647,
+    "alpha_coverage_area": 40847.45490196079,
+    "bounding_rectangle_area": 67686,
+    "art_sha256": "7ff886519d87908ce850f10d277954e277bcae1a049a7b83029821a7bce14d07",
+    "shape": "gun",
+    "sword_area_ratio": 0.6805732588162238,
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 19,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "left": 13,
+    "top": 57,
+    "empty_cells": 2
+  },
+  {
+    "family": "guns",
+    "id": 34,
+    "native_star": 6,
+    "width": 183,
+    "height": 439,
+    "opaque_pixels": 46887,
+    "alpha_coverage_area": 45923.03921568627,
+    "bounding_rectangle_area": 80337,
+    "art_sha256": "61f1df56ce9f2a739a39832c08e15d92864e73aa0de6d74805f244f603eb0ecd",
+    "shape": "gun",
+    "sword_area_ratio": 0.6782733230141623,
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 21,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ]
+    ],
+    "left": 4,
+    "top": 7,
+    "empty_cells": 0
+  },
+  {
+    "family": "guns",
+    "id": 35,
+    "native_star": 6,
+    "width": 199,
+    "height": 501,
+    "opaque_pixels": 66032,
+    "alpha_coverage_area": 64914.03921568627,
+    "bounding_rectangle_area": 99699,
+    "art_sha256": "c3229f451a656373b4052f9c83bbe9e3a2f45c0fe77d30852282f6a105adc2c3",
+    "shape": "gun",
+    "sword_area_ratio": 0.677529242766263,
+    "cols": 4,
+    "rows": 8,
+    "occupied_cells": 26,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        1,
+        7
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "left": 55,
+    "top": 9,
+    "empty_cells": 6
+  },
+  {
+    "family": "boomerangs",
+    "id": 1,
+    "native_star": 1,
+    "width": 35,
+    "height": 90,
+    "opaque_pixels": 1852,
+    "alpha_coverage_area": 1824.1764705882354,
+    "bounding_rectangle_area": 3150,
+    "art_sha256": "8d5bfef9af34bf090b8998e2ab57cffed7ef6d07dbeea263a14f43f9c0931e74",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 14,
+    "top": 36,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 2,
+    "native_star": 1,
+    "width": 38,
+    "height": 95,
+    "opaque_pixels": 2074,
+    "alpha_coverage_area": 2041.5882352941176,
+    "bounding_rectangle_area": 3610,
+    "art_sha256": "128a6e830b2231671af609469bbf8ce4930b6d02095b3c757019e797b4f68fb7",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 13,
+    "top": 31,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 3,
+    "native_star": 1,
+    "width": 79,
+    "height": 100,
+    "opaque_pixels": 2911,
+    "alpha_coverage_area": 2869.105882352941,
+    "bounding_rectangle_area": 7900,
+    "art_sha256": "5bb970a8e904f10ecce970007ef0622c8197ef5f327fe03e27daf5c41b39a731",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 24,
+    "top": 26,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 4,
+    "native_star": 1,
+    "width": 47,
+    "height": 117,
+    "opaque_pixels": 2961,
+    "alpha_coverage_area": 2916.133333333333,
+    "bounding_rectangle_area": 5499,
+    "art_sha256": "07e8ee0d8784e054c4a0a3472a90f98a2a7ab47f21efd4241fa0de5bbaef6289",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 8,
+    "top": 9,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 5,
+    "native_star": 1,
+    "width": 87,
+    "height": 118,
+    "opaque_pixels": 3832,
+    "alpha_coverage_area": 3772.913725490196,
+    "bounding_rectangle_area": 10266,
+    "art_sha256": "e304cc2248a40d53b070574588678a07eac96de215244ac1a562f5efa59a8aec",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 20,
+    "top": 8,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 6,
+    "native_star": 2,
+    "width": 91,
+    "height": 119,
+    "opaque_pixels": 4128,
+    "alpha_coverage_area": 4069.1372549019607,
+    "bounding_rectangle_area": 10829,
+    "art_sha256": "bb90da0486fdf6b2b6f4c2f169017c09230e21c60be03e744be25763546cb62e",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 18,
+    "top": 7,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 7,
+    "native_star": 2,
+    "width": 59,
+    "height": 138,
+    "opaque_pixels": 4201,
+    "alpha_coverage_area": 4142.827450980392,
+    "bounding_rectangle_area": 8142,
+    "art_sha256": "7e4af726e2b9ddd9781832479d1744a304ce1e423b23dfd23661ccae682523de",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 52,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 8,
+    "native_star": 2,
+    "width": 103,
+    "height": 139,
+    "opaque_pixels": 5301,
+    "alpha_coverage_area": 5207.270588235294,
+    "bounding_rectangle_area": 14317,
+    "art_sha256": "a1a3fca2fffe061d356b20012c2ccfae9fcd49ec4e4d565cca1a498bf015d2fe",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 12,
+    "top": 51,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 9,
+    "native_star": 2,
+    "width": 105,
+    "height": 143,
+    "opaque_pixels": 5421,
+    "alpha_coverage_area": 5320.38431372549,
+    "bounding_rectangle_area": 15015,
+    "art_sha256": "40bdf71e5328856d7e4c8ca5cca3ace9d84d5af4d2d51cf32dc36a28f65f5c72",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 11,
+    "top": 47,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 10,
+    "native_star": 2,
+    "width": 59,
+    "height": 159,
+    "opaque_pixels": 5508,
+    "alpha_coverage_area": 5413.745098039216,
+    "bounding_rectangle_area": 9381,
+    "art_sha256": "d421ad8c31ae5abddde96567c91f14c46f0c9b8b019f2f9e9ba2fa88a97ef182",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 31,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 11,
+    "native_star": 3,
+    "width": 71,
+    "height": 160,
+    "opaque_pixels": 5853,
+    "alpha_coverage_area": 5742.505882352942,
+    "bounding_rectangle_area": 11360,
+    "art_sha256": "a1360306f223e85c9329995f48fb62a104b85c8aab565b112bc07863027f5e42",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 9,
+    "top": 30,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 12,
+    "native_star": 3,
+    "width": 104,
+    "height": 161,
+    "opaque_pixels": 6401,
+    "alpha_coverage_area": 6288.517647058824,
+    "bounding_rectangle_area": 16744,
+    "art_sha256": "26de3f2ed8479bb600fef083a95ad4418a68ac39c4c234a200e981277dd4e504",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 12,
+    "top": 29,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 13,
+    "native_star": 3,
+    "width": 89,
+    "height": 175,
+    "opaque_pixels": 6587,
+    "alpha_coverage_area": 6470.164705882353,
+    "bounding_rectangle_area": 15575,
+    "art_sha256": "9fdbdcbe86a89ccedaf489df2c45cba962136ab9440df2e653e620fe74fcaf85",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 5,
+    "top": 15,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 14,
+    "native_star": 3,
+    "width": 126,
+    "height": 176,
+    "opaque_pixels": 7074,
+    "alpha_coverage_area": 6950.7764705882355,
+    "bounding_rectangle_area": 22176,
+    "art_sha256": "c5bb30580d39c9ba7a59a0041cd1b7f9c1ea6b43dd44c656c9de94d0ad10f32a",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 14,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 15,
+    "native_star": 3,
+    "width": 124,
+    "height": 181,
+    "opaque_pixels": 7201,
+    "alpha_coverage_area": 7041.3372549019605,
+    "bounding_rectangle_area": 22444,
+    "art_sha256": "6eca584d9c43a99ac5f57969c8e01d55328f4709cae3ab343dbc6d9c723325a3",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 9,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 16,
+    "native_star": 4,
+    "width": 96,
+    "height": 182,
+    "opaque_pixels": 7314,
+    "alpha_coverage_area": 7192.043137254902,
+    "bounding_rectangle_area": 17472,
+    "art_sha256": "8aecfd3f35782bd565f34c735cf1f72543b41f282765775e939bae389d492330",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 9,
+    "top": 8,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 17,
+    "native_star": 4,
+    "width": 114,
+    "height": 183,
+    "opaque_pixels": 7939,
+    "alpha_coverage_area": 7791.909803921569,
+    "bounding_rectangle_area": 20862,
+    "art_sha256": "a0b046b7272555694ea00fdffcc23162807489464156bd5f6a986caf92b70314",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 7,
+    "top": 7,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 18,
+    "native_star": 4,
+    "width": 130,
+    "height": 185,
+    "opaque_pixels": 8347,
+    "alpha_coverage_area": 8197.254901960785,
+    "bounding_rectangle_area": 24050,
+    "art_sha256": "0c734d302207a23ba688cb3e2c3eabf0c5808c9e57e38ad5495d219d13260d84",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 16,
+    "top": 5,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 19,
+    "native_star": 4,
+    "width": 109,
+    "height": 190,
+    "opaque_pixels": 9056,
+    "alpha_coverage_area": 8893.976470588235,
+    "bounding_rectangle_area": 20710,
+    "art_sha256": "3b723b34a10d81254deb6d64289270dd7e0db6fbfd864cb3401b361262f60032",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 6,
+    "top": 0,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 20,
+    "native_star": 4,
+    "width": 145,
+    "height": 195,
+    "opaque_pixels": 10345,
+    "alpha_coverage_area": 10157.98431372549,
+    "bounding_rectangle_area": 28275,
+    "art_sha256": "62aa68e3d5e0f8bc13968094d97983786b4ac6b53ed109ad092e9d0c200a5512",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 7,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "left": 12,
+    "top": 59,
+    "empty_cells": 5
+  },
+  {
+    "family": "boomerangs",
+    "id": 21,
+    "native_star": 4,
+    "width": 153,
+    "height": 203,
+    "opaque_pixels": 10515,
+    "alpha_coverage_area": 10336.070588235294,
+    "bounding_rectangle_area": 31059,
+    "art_sha256": "442eb6693e216eea637bb886a1e1450f78ba73b669524cdb525f482d7836159f",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 18,
+    "top": 51,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 22,
+    "native_star": 4,
+    "width": 73,
+    "height": 238,
+    "opaque_pixels": 10717,
+    "alpha_coverage_area": 10518.596078431372,
+    "bounding_rectangle_area": 17374,
+    "art_sha256": "d959e61967b7e7374bdfee1c272137f4362bbd3e57ce498c4b0f05069212c33d",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 27,
+    "top": 16,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 23,
+    "native_star": 5,
+    "width": 84,
+    "height": 239,
+    "opaque_pixels": 12108,
+    "alpha_coverage_area": 11898.93725490196,
+    "bounding_rectangle_area": 20076,
+    "art_sha256": "d063f4ce2235d59437ef59ec3a3cd7a8a3e807eff8a5d435b66b3e0ce31659d3",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 22,
+    "top": 15,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 24,
+    "native_star": 5,
+    "width": 163,
+    "height": 240,
+    "opaque_pixels": 14228,
+    "alpha_coverage_area": 13997.945098039216,
+    "bounding_rectangle_area": 39120,
+    "art_sha256": "1a3d7cfa50f60f700025582f8c0dd51daf854c05a7efac6a807e45b2603ba2cb",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "left": 7,
+    "top": 14,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 25,
+    "native_star": 5,
+    "width": 118,
+    "height": 267,
+    "opaque_pixels": 14480,
+    "alpha_coverage_area": 14220.317647058824,
+    "bounding_rectangle_area": 31506,
+    "art_sha256": "44a2cbb14cf8747e758f38c61be6ff689ceb230e471707b8334bea6077e3b7df",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 9,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 5,
+    "top": 51,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 26,
+    "native_star": 5,
+    "width": 200,
+    "height": 268,
+    "opaque_pixels": 18642,
+    "alpha_coverage_area": 18358.235294117647,
+    "bounding_rectangle_area": 53600,
+    "art_sha256": "7e359833951da4f429fe91576774903c5a0c036db3c64574dec4e98efcc754c8",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 4,
+    "rows": 5,
+    "occupied_cells": 12,
+    "occupied": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 25,
+    "top": 50,
+    "empty_cells": 8
+  },
+  {
+    "family": "boomerangs",
+    "id": 27,
+    "native_star": 5,
+    "width": 200,
+    "height": 270,
+    "opaque_pixels": 19016,
+    "alpha_coverage_area": 18707.149019607845,
+    "bounding_rectangle_area": 54000,
+    "art_sha256": "121ef59e42955dcdee94165af4d33224788159a9aa4cd2c680a997e540451c6c",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 4,
+    "rows": 5,
+    "occupied_cells": 12,
+    "occupied": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 47,
+    "top": 48,
+    "empty_cells": 8
+  },
+  {
+    "family": "boomerangs",
+    "id": 28,
+    "native_star": 5,
+    "width": 138,
+    "height": 296,
+    "opaque_pixels": 19351,
+    "alpha_coverage_area": 19057.180392156864,
+    "bounding_rectangle_area": 40848,
+    "art_sha256": "a4cb88ac3ba3d4116e282029c07c98ce26cdf7524e9ed31a7989b2fe7528cca3",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 11,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 26,
+    "top": 22,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 29,
+    "native_star": 5,
+    "width": 115,
+    "height": 328,
+    "opaque_pixels": 19695,
+    "alpha_coverage_area": 19297.46274509804,
+    "bounding_rectangle_area": 37720,
+    "art_sha256": "36fd18f211c193f144b95fbb5d414fafdab0415b8de39ada050f286a57cb5494",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 6,
+    "occupied_cells": 11,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 5,
+    "top": 54,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 30,
+    "native_star": 6,
+    "width": 235,
+    "height": 329,
+    "opaque_pixels": 25979,
+    "alpha_coverage_area": 25497.52549019608,
+    "bounding_rectangle_area": 77315,
+    "art_sha256": "8dbad647e0ee034a493809768a40556ac0929d2acd5edc9cb893ffdbfd78d8ec",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 4,
+    "rows": 6,
+    "occupied_cells": 15,
+    "occupied": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 10,
+    "top": 53,
+    "empty_cells": 9
+  },
+  {
+    "family": "boomerangs",
+    "id": 31,
+    "native_star": 6,
+    "width": 128,
+    "height": 369,
+    "opaque_pixels": 26352,
+    "alpha_coverage_area": 25855.337254901962,
+    "bounding_rectangle_area": 47232,
+    "art_sha256": "37dd464883e42eac4b95bd4e931aad65869f27dc0605eba5e18ca0a23d272ac0",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 13,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 4,
+    "top": 13,
+    "empty_cells": 5
+  },
+  {
+    "family": "boomerangs",
+    "id": 32,
+    "native_star": 6,
+    "width": 283,
+    "height": 370,
+    "opaque_pixels": 34693,
+    "alpha_coverage_area": 34050.8862745098,
+    "bounding_rectangle_area": 104710,
+    "art_sha256": "446f208fde68785fed85bd8b89289d8f7be0ea242dc98a8265fa89a6d91ab74c",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 5,
+    "rows": 6,
+    "occupied_cells": 17,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 18,
+    "top": 12,
+    "empty_cells": 13
+  },
+  {
+    "family": "boomerangs",
+    "id": 33,
+    "native_star": 6,
+    "width": 303,
+    "height": 371,
+    "opaque_pixels": 36081,
+    "alpha_coverage_area": 35474.98431372549,
+    "bounding_rectangle_area": 112413,
+    "art_sha256": "659a26a1796dab83ca855ed167ffeb7a387b38140627961907006aa9bff9a295",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 5,
+    "rows": 6,
+    "occupied_cells": 17,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 4,
+    "top": 11,
+    "empty_cells": 13
+  },
+  {
+    "family": "boomerangs",
+    "id": 34,
+    "native_star": 6,
+    "width": 167,
+    "height": 434,
+    "opaque_pixels": 36650,
+    "alpha_coverage_area": 35934.21960784314,
+    "bounding_rectangle_area": 72478,
+    "art_sha256": "68337c6956b4095fb1386b0f0806f1419fa82429992813ee18d90a57f4835940",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 16,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "left": 13,
+    "top": 12,
+    "empty_cells": 5
+  },
+  {
+    "family": "boomerangs",
+    "id": 35,
+    "native_star": 6,
+    "width": 345,
+    "height": 435,
+    "opaque_pixels": 49630,
+    "alpha_coverage_area": 48675.49803921569,
+    "bounding_rectangle_area": 150075,
+    "art_sha256": "253003d185814b4220e3c2c3276ddcfcc016a2fb621ef07f8c8ff01c6a27b55f",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 6,
+    "rows": 7,
+    "occupied_cells": 23,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "left": 16,
+    "top": 11,
+    "empty_cells": 19
+  }
+]

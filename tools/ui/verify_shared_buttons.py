@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs.exe')
 parser.add_argument('--label',default='')
+parser.add_argument('--smooth-font', action='store_true', help='Measure antialiased ink, including partial-coverage edge pixels')
 args = parser.parse_args()
 assert not args.label or all(c.isalnum() or c=='-' for c in args.label)
 for height in (850, 1408):
@@ -48,6 +49,14 @@ for height in (850, 1408):
                                     # These enabled blue action rows use the authored
                                     # 0x333333 plain pixel caption, not retired white ink.
                                     ink = [(xx+x+4, yy+height-top+3) for yy in range(region.height) for xx in range(region.width) if all(abs(c-0x33)<=2 for c in region.getpixel((xx,yy)))]
+                                    if args.smooth_font:
+                                        # Smooth narrow stems can contain no fully opaque
+                                        # pixels. Include their blended edges and exclude
+                                        # the separate notification dot in the corner.
+                                        ink = [(xx, yy) for yy in range(height-top+8, height-top+h-10)
+                                               for xx in range(x+24, x+w-24)
+                                               if max(img.getpixel((xx, yy))[:3])-min(img.getpixel((xx, yy))[:3]) < 50
+                                               and max(img.getpixel((xx, yy))[:3]) < 150]
                                     assert ink, (height, box, 'no text ink')
                                     cx = (min(p[0] for p in ink)+max(p[0] for p in ink))/2
                                     cy = (min(p[1] for p in ink)+max(p[1] for p in ink))/2

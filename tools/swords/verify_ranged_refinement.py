@@ -8,6 +8,10 @@ WORK=ROOT/'content/weapons/ranged-refine-v2-20261219'
 OUT=ROOT/'output/ranged-refine-v2-20261219'
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def verify(published=False):
+    if json.loads((WORK/'guns/manifest.json').read_text())[5]['occupied_cells']==3:
+        from verify_weapon_cell_stages import verify as seven_stage_verify
+        seven_stage_verify(published)
+        return
     records=json.loads((WORK/'manifest.json').read_text(encoding='utf-8'));report={}
     for t,family in [(1,'guns'),(2,'boomerangs')]:
         rows=[v for v in records if v['type']==t];assert [v['id'] for v in rows]==list(range(1,36))
@@ -29,7 +33,9 @@ def verify(published=False):
                 actual=Image.open(ROOT/f'Resources/res/grid_items-grid{v["grid_id"]}.png').convert('RGBA');assert actual.size==grid.size and actual.tobytes()==grid.tobytes()
             art=native.crop(bounds);ratio=min(64/art.width,64/art.height);art=art.resize((round(art.width*ratio),round(art.height*ratio)),Image.Resampling.NEAREST)
             normalized=Image.new('RGBA',(64,64));normalized.alpha_composite(art,((64-art.width)//2,(64-art.height)//2));pixels.append(np.array(normalized))
-        assert all(b>a for a,b in zip(lengths,lengths[1:])),(family,lengths)
+        if t==1:
+            assert [v['occupied_cells'] for v in rows]==[c for c in range(2,9) for _ in range(5)]
+        else:assert all(b>a for a,b in zip(lengths,lengths[1:])),(family,lengths)
         counts=[v['occupied_cells'] for v in rows];assert counts==sorted(counts)
         assert len({digest(WORK/family/'native'/f'w{t}_{v["id"]}.png') for v in rows})==35
         pairs=[]

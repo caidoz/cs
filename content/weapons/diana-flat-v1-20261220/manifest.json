@@ -1,0 +1,1517 @@
+[
+  {
+    "id": 1,
+    "type": 1,
+    "grid_id": 35,
+    "native_star": 1,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 33,
+    "art_height": 39,
+    "opaque_area": 827,
+    "sword_area": 1416,
+    "area_ratio": 0.5840395480225988,
+    "source_aspect": 0.85,
+    "authored_aspect": 0.8461538461538461,
+    "legacy_view": [
+      32,
+      64
+    ],
+    "grip": [
+      0.65625,
+      0.609375
+    ],
+    "grip_pixel": [
+      97,
+      180
+    ],
+    "source": {
+      "source": "before/grid35.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid35.png",
+    "icon_id": 512,
+    "icon_rect": [
+      8,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 2,
+    "type": 1,
+    "grid_id": 36,
+    "native_star": 1,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 35,
+    "art_height": 42,
+    "opaque_area": 1033,
+    "sword_area": 1552,
+    "area_ratio": 0.6655927835051546,
+    "source_aspect": 0.8292682926829268,
+    "authored_aspect": 0.8333333333333334,
+    "legacy_view": [
+      64,
+      64
+    ],
+    "grip": [
+      0.671875,
+      0.625
+    ],
+    "grip_pixel": [
+      99,
+      185
+    ],
+    "source": {
+      "source": "before/grid36.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid36.png",
+    "icon_id": 513,
+    "icon_rect": [
+      272,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 3,
+    "type": 1,
+    "grid_id": 37,
+    "native_star": 1,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 41,
+    "art_height": 51,
+    "opaque_area": 1279,
+    "sword_area": 2055,
+    "area_ratio": 0.6223844282238443,
+    "source_aspect": 0.8095238095238095,
+    "authored_aspect": 0.803921568627451,
+    "legacy_view": [
+      64,
+      64
+    ],
+    "grip": [
+      0.703125,
+      0.640625
+    ],
+    "grip_pixel": [
+      104,
+      190
+    ],
+    "source": {
+      "source": "before/grid37.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid37.png",
+    "icon_id": 514,
+    "icon_rect": [
+      536,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 4,
+    "type": 1,
+    "grid_id": 38,
+    "native_star": 1,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 43,
+    "art_height": 57,
+    "opaque_area": 1409,
+    "sword_area": 2556,
+    "area_ratio": 0.5512519561815337,
+    "source_aspect": 0.7555555555555555,
+    "authored_aspect": 0.7543859649122807,
+    "legacy_view": [
+      32,
+      64
+    ],
+    "grip": [
+      0.71875,
+      0.671875
+    ],
+    "grip_pixel": [
+      106,
+      199
+    ],
+    "source": {
+      "source": "before/grid38.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid38.png",
+    "icon_id": 515,
+    "icon_rect": [
+      800,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 5,
+    "type": 1,
+    "grid_id": 39,
+    "native_star": 1,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 46,
+    "art_height": 58,
+    "opaque_area": 1662,
+    "sword_area": 2659,
+    "area_ratio": 0.6250470101541933,
+    "source_aspect": 0.7906976744186046,
+    "authored_aspect": 0.7931034482758621,
+    "legacy_view": [
+      64,
+      64
+    ],
+    "grip": [
+      0.734375,
+      0.671875
+    ],
+    "grip_pixel": [
+      109,
+      199
+    ],
+    "source": {
+      "source": "before/grid39.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid39.png",
+    "icon_id": 516,
+    "icon_rect": [
+      1064,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 6,
+    "type": 1,
+    "grid_id": 40,
+    "native_star": 2,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 34,
+    "art_height": 78,
+    "opaque_area": 1699,
+    "sword_area": 2978,
+    "area_ratio": 0.5705171255876427,
+    "source_aspect": 0.44155844155844154,
+    "authored_aspect": 0.4358974358974359,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.671875,
+      0.7291666666666666
+    ],
+    "grip_pixel": [
+      99,
+      216
+    ],
+    "source": {
+      "source": "before/grid40.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid40.png",
+    "icon_id": 517,
+    "icon_rect": [
+      1328,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 7,
+    "type": 1,
+    "grid_id": 41,
+    "native_star": 2,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 37,
+    "art_height": 85,
+    "opaque_area": 1748,
+    "sword_area": 3208,
+    "area_ratio": 0.5448877805486284,
+    "source_aspect": 0.4358974358974359,
+    "authored_aspect": 0.43529411764705883,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.609375,
+      0.75
+    ],
+    "grip_pixel": [
+      90,
+      222
+    ],
+    "source": {
+      "source": "before/grid41.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid41.png",
+    "icon_id": 518,
+    "icon_rect": [
+      1592,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 8,
+    "type": 1,
+    "grid_id": 42,
+    "native_star": 2,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 39,
+    "art_height": 86,
+    "opaque_area": 1835,
+    "sword_area": 3727,
+    "area_ratio": 0.49235309900724444,
+    "source_aspect": 0.4533333333333333,
+    "authored_aspect": 0.45348837209302323,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.6875,
+      0.7604166666666666
+    ],
+    "grip_pixel": [
+      102,
+      225
+    ],
+    "source": {
+      "source": "before/grid42.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid42.png",
+    "icon_id": 519,
+    "icon_rect": [
+      1856,
+      8,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 9,
+    "type": 1,
+    "grid_id": 43,
+    "native_star": 2,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 41,
+    "art_height": 87,
+    "opaque_area": 2570,
+    "sword_area": 4254,
+    "area_ratio": 0.6041372825575928,
+    "source_aspect": 0.4722222222222222,
+    "authored_aspect": 0.47126436781609193,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.703125,
+      0.75
+    ],
+    "grip_pixel": [
+      104,
+      222
+    ],
+    "source": {
+      "source": "before/grid43.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid43.png",
+    "icon_id": 520,
+    "icon_rect": [
+      8,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 10,
+    "type": 1,
+    "grid_id": 44,
+    "native_star": 2,
+    "cols": 1,
+    "rows": 2,
+    "cells": 0,
+    "occupied_cells": 2,
+    "width": 37,
+    "height": 74,
+    "art_width": 45,
+    "art_height": 109,
+    "opaque_area": 2578,
+    "sword_area": 4520,
+    "area_ratio": 0.570353982300885,
+    "source_aspect": 0.4146341463414634,
+    "authored_aspect": 0.41284403669724773,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.71875,
+      0.8229166666666666
+    ],
+    "grip_pixel": [
+      106,
+      244
+    ],
+    "source": {
+      "source": "before/grid44.png",
+      "new_flat_repaint": false,
+      "reason": "imagegen output filter rejected twice; retain original identity pending user choice"
+    },
+    "runtime_source": "runtime/grid44.png",
+    "icon_id": 521,
+    "icon_rect": [
+      272,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 11,
+    "type": 1,
+    "grid_id": 45,
+    "native_star": 3,
+    "cols": 1,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "art_width": 44,
+    "art_height": 93,
+    "opaque_area": 2674,
+    "sword_area": 3618,
+    "area_ratio": 0.7390823659480376,
+    "source_aspect": 0.4777327935222672,
+    "authored_aspect": 0.4731182795698925,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.71875,
+      0.6770833333333334
+    ],
+    "grip_pixel": [
+      106,
+      301
+    ],
+    "source": {
+      "source": "source-three.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid45.png",
+    "icon_id": 522,
+    "icon_rect": [
+      536,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 12,
+    "type": 1,
+    "grid_id": 46,
+    "native_star": 3,
+    "cols": 1,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "art_width": 54,
+    "art_height": 94,
+    "opaque_area": 2771,
+    "sword_area": 3897,
+    "area_ratio": 0.7110597895817296,
+    "source_aspect": 0.5737704918032787,
+    "authored_aspect": 0.574468085106383,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.765625,
+      0.6875
+    ],
+    "grip_pixel": [
+      113,
+      305
+    ],
+    "source": {
+      "source": "source-three.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid46.png",
+    "icon_id": 523,
+    "icon_rect": [
+      800,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 13,
+    "type": 1,
+    "grid_id": 47,
+    "native_star": 3,
+    "cols": 1,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "art_width": 56,
+    "art_height": 95,
+    "opaque_area": 3137,
+    "sword_area": 4410,
+    "area_ratio": 0.7113378684807257,
+    "source_aspect": 0.5946502057613169,
+    "authored_aspect": 0.5894736842105263,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.78125,
+      0.6875
+    ],
+    "grip_pixel": [
+      116,
+      305
+    ],
+    "source": {
+      "source": "source-three.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid47.png",
+    "icon_id": 524,
+    "icon_rect": [
+      1064,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 14,
+    "type": 1,
+    "grid_id": 48,
+    "native_star": 3,
+    "cols": 1,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "art_width": 56,
+    "art_height": 96,
+    "opaque_area": 3493,
+    "sword_area": 6187,
+    "area_ratio": 0.564570874414094,
+    "source_aspect": 0.5870445344129555,
+    "authored_aspect": 0.5833333333333334,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.78125,
+      0.6875
+    ],
+    "grip_pixel": [
+      116,
+      305
+    ],
+    "source": {
+      "source": "source-three.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid48.png",
+    "icon_id": 525,
+    "icon_rect": [
+      1328,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 15,
+    "type": 1,
+    "grid_id": 49,
+    "native_star": 3,
+    "cols": 1,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 3,
+    "width": 37,
+    "height": 111,
+    "art_width": 48,
+    "art_height": 108,
+    "opaque_area": 3599,
+    "sword_area": 6507,
+    "area_ratio": 0.5530966651298601,
+    "source_aspect": 0.4473684210526316,
+    "authored_aspect": 0.4444444444444444,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.734375,
+      0.71875
+    ],
+    "grip_pixel": [
+      109,
+      319
+    ],
+    "source": {
+      "source": "source-three.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid49.png",
+    "icon_id": 526,
+    "icon_rect": [
+      1592,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 16,
+    "type": 1,
+    "grid_id": 50,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 58,
+    "art_height": 94,
+    "opaque_area": 3620,
+    "sword_area": 4953,
+    "area_ratio": 0.7308701796890773,
+    "source_aspect": 0.6129032258064516,
+    "authored_aspect": 0.6170212765957447,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.640625,
+      0.78125
+    ],
+    "grip_pixel": [
+      190,
+      231
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid50.png",
+    "icon_id": 527,
+    "icon_rect": [
+      1856,
+      272,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 17,
+    "type": 1,
+    "grid_id": 51,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 61,
+    "art_height": 95,
+    "opaque_area": 3664,
+    "sword_area": 5105,
+    "area_ratio": 0.7177277179236043,
+    "source_aspect": 0.6465753424657534,
+    "authored_aspect": 0.6421052631578947,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.640625,
+      0.78125
+    ],
+    "grip_pixel": [
+      190,
+      231
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid51.png",
+    "icon_id": 528,
+    "icon_rect": [
+      8,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 18,
+    "type": 1,
+    "grid_id": 52,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 64,
+    "art_height": 96,
+    "opaque_area": 3925,
+    "sword_area": 6934,
+    "area_ratio": 0.5660513412171907,
+    "source_aspect": 0.6666666666666666,
+    "authored_aspect": 0.6666666666666666,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.65625,
+      0.78125
+    ],
+    "grip_pixel": [
+      194,
+      231
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid52.png",
+    "icon_id": 529,
+    "icon_rect": [
+      272,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 19,
+    "type": 1,
+    "grid_id": 53,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 61,
+    "art_height": 97,
+    "opaque_area": 4143,
+    "sword_area": 5298,
+    "area_ratio": 0.7819932049830125,
+    "source_aspect": 0.6260162601626016,
+    "authored_aspect": 0.6288659793814433,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.640625,
+      0.78125
+    ],
+    "grip_pixel": [
+      190,
+      231
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid53.png",
+    "icon_id": 530,
+    "icon_rect": [
+      536,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 20,
+    "type": 1,
+    "grid_id": 54,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 63,
+    "art_height": 98,
+    "opaque_area": 4212,
+    "sword_area": 6511,
+    "area_ratio": 0.6469052372907388,
+    "source_aspect": 0.6420765027322405,
+    "authored_aspect": 0.6428571428571429,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.65625,
+      0.7916666666666666
+    ],
+    "grip_pixel": [
+      194,
+      234
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid54.png",
+    "icon_id": 531,
+    "icon_rect": [
+      800,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 21,
+    "type": 1,
+    "grid_id": 55,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 58,
+    "art_height": 100,
+    "opaque_area": 4286,
+    "sword_area": 11839,
+    "area_ratio": 0.36202381957935637,
+    "source_aspect": 0.5819672131147541,
+    "authored_aspect": 0.58,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.640625,
+      0.8020833333333334
+    ],
+    "grip_pixel": [
+      190,
+      237
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid55.png",
+    "icon_id": 532,
+    "icon_rect": [
+      1064,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 22,
+    "type": 1,
+    "grid_id": 56,
+    "native_star": 4,
+    "cols": 2,
+    "rows": 2,
+    "cells": 51,
+    "occupied_cells": 4,
+    "width": 74,
+    "height": 74,
+    "art_width": 76,
+    "art_height": 101,
+    "opaque_area": 5521,
+    "sword_area": 6760,
+    "area_ratio": 0.816715976331361,
+    "source_aspect": 0.7567567567567568,
+    "authored_aspect": 0.7524752475247525,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.6875,
+      0.8020833333333334
+    ],
+    "grip_pixel": [
+      204,
+      237
+    ],
+    "source": {
+      "source": "source-four.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid56.png",
+    "icon_id": 533,
+    "icon_rect": [
+      1328,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 23,
+    "type": 1,
+    "grid_id": 57,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 64,
+    "art_height": 141,
+    "opaque_area": 5534,
+    "sword_area": 8320,
+    "area_ratio": 0.6651442307692308,
+    "source_aspect": 0.45041322314049587,
+    "authored_aspect": 0.45390070921985815,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.65625,
+      0.78125
+    ],
+    "grip_pixel": [
+      194,
+      347
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid57.png",
+    "icon_id": 534,
+    "icon_rect": [
+      1592,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 24,
+    "type": 1,
+    "grid_id": 58,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 68,
+    "art_height": 142,
+    "opaque_area": 6830,
+    "sword_area": 8774,
+    "area_ratio": 0.7784362890357875,
+    "source_aspect": 0.48148148148148145,
+    "authored_aspect": 0.4788732394366197,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.671875,
+      0.78125
+    ],
+    "grip_pixel": [
+      199,
+      347
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid58.png",
+    "icon_id": 535,
+    "icon_rect": [
+      1856,
+      536,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 25,
+    "type": 1,
+    "grid_id": 59,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 74,
+    "art_height": 145,
+    "opaque_area": 6933,
+    "sword_area": 9000,
+    "area_ratio": 0.7703333333333333,
+    "source_aspect": 0.5070993914807302,
+    "authored_aspect": 0.5103448275862069,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.6875,
+      0.78125
+    ],
+    "grip_pixel": [
+      204,
+      347
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid59.png",
+    "icon_id": 536,
+    "icon_rect": [
+      8,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 26,
+    "type": 1,
+    "grid_id": 60,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 76,
+    "art_height": 146,
+    "opaque_area": 7057,
+    "sword_area": 8571,
+    "area_ratio": 0.8233578345583946,
+    "source_aspect": 0.5227272727272727,
+    "authored_aspect": 0.5205479452054794,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.6875,
+      0.7916666666666666
+    ],
+    "grip_pixel": [
+      204,
+      352
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid60.png",
+    "icon_id": 537,
+    "icon_rect": [
+      272,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 27,
+    "type": 1,
+    "grid_id": 61,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 71,
+    "art_height": 147,
+    "opaque_area": 7145,
+    "sword_area": 9267,
+    "area_ratio": 0.7710154310996007,
+    "source_aspect": 0.48333333333333334,
+    "authored_aspect": 0.48299319727891155,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.671875,
+      0.7916666666666666
+    ],
+    "grip_pixel": [
+      199,
+      352
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid61.png",
+    "icon_id": 538,
+    "icon_rect": [
+      536,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 28,
+    "type": 1,
+    "grid_id": 62,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 80,
+    "art_height": 148,
+    "opaque_area": 7569,
+    "sword_area": 9639,
+    "area_ratio": 0.7852474323062558,
+    "source_aspect": 0.5427974947807933,
+    "authored_aspect": 0.5405405405405406,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.703125,
+      0.7916666666666666
+    ],
+    "grip_pixel": [
+      208,
+      352
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid62.png",
+    "icon_id": 539,
+    "icon_rect": [
+      800,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 29,
+    "type": 1,
+    "grid_id": 63,
+    "native_star": 5,
+    "cols": 2,
+    "rows": 3,
+    "cells": 0,
+    "occupied_cells": 6,
+    "width": 74,
+    "height": 111,
+    "art_width": 75,
+    "art_height": 150,
+    "opaque_area": 7922,
+    "sword_area": 12123,
+    "area_ratio": 0.6534686133795266,
+    "source_aspect": 0.5,
+    "authored_aspect": 0.5,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.6875,
+      0.7916666666666666
+    ],
+    "grip_pixel": [
+      204,
+      352
+    ],
+    "source": {
+      "source": "source-five.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid63.png",
+    "icon_id": 540,
+    "icon_rect": [
+      1064,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 30,
+    "type": 1,
+    "grid_id": 64,
+    "native_star": 6,
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "occupied_cells": 8,
+    "width": 74,
+    "height": 148,
+    "art_width": 74,
+    "art_height": 168,
+    "opaque_area": 8059,
+    "sword_area": 12144,
+    "area_ratio": 0.6636198945981555,
+    "source_aspect": 0.43933823529411764,
+    "authored_aspect": 0.44047619047619047,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.6875,
+      0.75
+    ],
+    "grip_pixel": [
+      204,
+      444
+    ],
+    "source": {
+      "source": "source-six.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid64.png",
+    "icon_id": 541,
+    "icon_rect": [
+      1328,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 31,
+    "type": 1,
+    "grid_id": 65,
+    "native_star": 6,
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "occupied_cells": 8,
+    "width": 74,
+    "height": 148,
+    "art_width": 84,
+    "art_height": 169,
+    "opaque_area": 9918,
+    "sword_area": 13777,
+    "area_ratio": 0.7198954779705306,
+    "source_aspect": 0.5,
+    "authored_aspect": 0.4970414201183432,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.703125,
+      0.75
+    ],
+    "grip_pixel": [
+      208,
+      444
+    ],
+    "source": {
+      "source": "source-six.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid65.png",
+    "icon_id": 542,
+    "icon_rect": [
+      1592,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 32,
+    "type": 1,
+    "grid_id": 66,
+    "native_star": 6,
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "occupied_cells": 8,
+    "width": 74,
+    "height": 148,
+    "art_width": 81,
+    "art_height": 170,
+    "opaque_area": 10245,
+    "sword_area": 14378,
+    "area_ratio": 0.712546946724162,
+    "source_aspect": 0.4744525547445255,
+    "authored_aspect": 0.4764705882352941,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.703125,
+      0.75
+    ],
+    "grip_pixel": [
+      208,
+      444
+    ],
+    "source": {
+      "source": "source-six.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid66.png",
+    "icon_id": 543,
+    "icon_rect": [
+      1856,
+      800,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 33,
+    "type": 1,
+    "grid_id": 67,
+    "native_star": 6,
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "occupied_cells": 8,
+    "width": 74,
+    "height": 148,
+    "art_width": 86,
+    "art_height": 176,
+    "opaque_area": 10977,
+    "sword_area": 15552,
+    "area_ratio": 0.7058256172839507,
+    "source_aspect": 0.48731884057971014,
+    "authored_aspect": 0.48863636363636365,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.71875,
+      0.7604166666666666
+    ],
+    "grip_pixel": [
+      213,
+      450
+    ],
+    "source": {
+      "source": "source-six.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid67.png",
+    "icon_id": 544,
+    "icon_rect": [
+      8,
+      1064,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 34,
+    "type": 1,
+    "grid_id": 68,
+    "native_star": 6,
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "occupied_cells": 8,
+    "width": 74,
+    "height": 148,
+    "art_width": 90,
+    "art_height": 196,
+    "opaque_area": 11817,
+    "sword_area": 16048,
+    "area_ratio": 0.7363534396809571,
+    "source_aspect": 0.45811051693404636,
+    "authored_aspect": 0.45918367346938777,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.71875,
+      0.7916666666666666
+    ],
+    "grip_pixel": [
+      213,
+      469
+    ],
+    "source": {
+      "source": "source-six.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid68.png",
+    "icon_id": 545,
+    "icon_rect": [
+      272,
+      1064,
+      256,
+      256
+    ]
+  },
+  {
+    "id": 35,
+    "type": 1,
+    "grid_id": 69,
+    "native_star": 6,
+    "cols": 2,
+    "rows": 4,
+    "cells": 0,
+    "occupied_cells": 8,
+    "width": 74,
+    "height": 148,
+    "art_width": 97,
+    "art_height": 205,
+    "opaque_area": 13015,
+    "sword_area": 20320,
+    "area_ratio": 0.640501968503937,
+    "source_aspect": 0.47237076648841353,
+    "authored_aspect": 0.47317073170731705,
+    "legacy_view": [
+      64,
+      96
+    ],
+    "grip": [
+      0.734375,
+      0.8020833333333334
+    ],
+    "grip_pixel": [
+      217,
+      475
+    ],
+    "source": {
+      "source": "source-six.png",
+      "new_flat_repaint": true
+    },
+    "runtime_source": "runtime/grid69.png",
+    "icon_id": 546,
+    "icon_rect": [
+      536,
+      1064,
+      256,
+      256
+    ]
+  }
+]

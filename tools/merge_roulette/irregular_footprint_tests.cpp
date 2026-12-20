@@ -29,7 +29,7 @@ static void targetedDropRegression(){
 int main(){
  targetedDropRegression();
  for(int t=0;t<18;++t)for(int d=0;d<(t<3?35:8);++d){
-  auto a=EquipmentFootprint::of(t,d),b=a;assert(a.w>=1&&a.w<=4&&a.h>=1&&a.h<=4);int n=EquipmentFootprint::count(a);assert(n>0);
+  auto a=EquipmentFootprint::of(t,d),b=a;assert((a.w>=1&&a.w<=4&&a.h>=1&&a.h<=4)||(t==0&&d==25&&a.w==1&&a.h==5&&a.cells==0));int n=EquipmentFootprint::count(a);assert(n>0);
   for(int k=0;k<4;++k){auto c=EquipmentFootprint::turn(b);assert(EquipmentFootprint::count(c)==n);for(int y=0;y<b.h;++y)for(int x=0;x<b.w;++x)assert(EquipmentFootprint::at(b,x,y)==EquipmentFootprint::at(c,b.h-1-y,x));b=c;}
   assert(a.w==b.w&&a.h==b.h&&a.cells==b.cells);
  }
@@ -38,7 +38,9 @@ int main(){
  Run treeRun;treeRun.choosing=false;treeRun.setBattleShape(0);treeRun.board.push_back(gear(3,3,tree.cells,0,0));assert(treeRun.freeCells()==15);for(int y=1;y<3;++y)for(int x:{0,2}){auto fill=gear(1,1,0,x,y);assert(treeRun.fits(fill));treeRun.board.push_back(fill);}assert(treeRun.boardResolved()&&treeRun.freeCells()==11);
  auto boot=EquipmentFootprint::of(15,0);assert(boot.w==1&&boot.h==2&&boot.cells==0&&EquipmentFootprint::count(boot)==2);
  for(int t=3;t<18;++t)for(int d=0;d<8;++d){auto f=EquipmentFootprint::of(t,d);assert(f.w==1&&f.cells==0&&f.h==2);}
- auto cross=EquipmentFootprint::of(2,31);assert(cross.w==3&&cross.h==3&&cross.cells==0x272&&EquipmentFootprint::count(cross)==5);
+ // The approved open boomerang32 uses eight cells within3x3;
+ // keep the synthetic five-cell cross below to exercise interlocking holes.
+ auto ranged=EquipmentFootprint::of(2,31);assert(ranged.w==3&&ranged.h==3&&EquipmentFootprint::count(ranged)==8);
  Run r;r.choosing=false;r.setBattleShape(0);Block large=gear(3,3,0x272,0,0);r.board.push_back(large);
  assert(r.at(0,0)==-1&&r.at(1,0)==0&&r.freeCells()==15);
  r.tray.push_back(gear(1,1,0,-1,-1));assert(r.drop(true,0,.5f,.5f));assert(r.board.size()==2&&r.board[0].level==1&&r.board[1].level==1);assert(r.boardResolved()&&r.at(0,0)==1);

@@ -1,0 +1,53 @@
+{
+  "tag": "social-20261210-3468411000",
+  "started_utc": "2026-12-09T19:28:12Z",
+  "stage_prepared": true,
+  "pending_migrations": [
+    "015_async_siege.sql",
+    "016_store_value.sql",
+    "017_player_safety.sql",
+    "018_social_hub.sql",
+    "019_social_help_clock.sql",
+    "020_social_profile_picture.sql"
+  ],
+  "production_schema_before": 14,
+  "binary_sha256": "3dc377b7fe4ca57085a0673bb48060a0704fb7493dcdb09bc69328181db0d59d",
+  "stage_schema": 20,
+  "stage_api_qa": [
+    "unauthenticated 401",
+    "friend request and accept",
+    "atomic gift once and replay",
+    "guild membership and leadership permission",
+    "six concurrent helpers: exactly five grants",
+    "server-owned photo metadata",
+    "cold restart preserves committed wallet and receipt",
+    "report deduplication and block/unblock"
+  ],
+  "stage_test_account_count": 8,
+  "backup_path": "/opt/insam/deployments/social-20261210-3468411000/backup",
+  "backup_sha256": "6bfbf68faa1f7f8b71ba60bf71b983c89b8aed342f8c2012d6cf8c916766feb4",
+  "backup_bytes": 537894,
+  "previous_binary_sha256": "7cd16e3159904bbddd483a9da546729349f95e983371a6d39fbcc741ff507770",
+  "production_deployed": true,
+  "schema_after": 20,
+  "existing_player_data_unchanged": true,
+  "original_env_unchanged": true,
+  "maintenance_seconds": 6.47,
+  "deployed_utc": "2026-12-09T19:30:07Z",
+  "production_api_qa": [
+    "unauthenticated 401",
+    "friend request and accept",
+    "atomic gift once and replay",
+    "guild membership and leadership permission",
+    "report deduplication and block/unblock"
+  ],
+  "production_test_account_count": 2,
+  "stage_cleaned": true,
+  "postdeploy_probe_pairs": 20,
+  "postdeploy_probe_failures": 0,
+  "median_probe_pair_ms": 17.1,
+  "production_accounts_after_cleanup": 31,
+  "production_players_after_cleanup": 29,
+  "qa_accounts_removed": true,
+  "postdeploy_systemd_errors": 0
+}

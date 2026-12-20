@@ -1,0 +1,527 @@
+[
+  {
+    "family": "guns",
+    "id": 1,
+    "height_hint": 58,
+    "area_hint": 1787,
+    "width_hint": 49
+  },
+  {
+    "family": "guns",
+    "id": 2,
+    "height_hint": 63,
+    "area_hint": 1817,
+    "width_hint": 43
+  },
+  {
+    "family": "guns",
+    "id": 3,
+    "height_hint": 65,
+    "area_hint": 2111,
+    "width_hint": 53
+  },
+  {
+    "family": "guns",
+    "id": 4,
+    "height_hint": 67,
+    "area_hint": 2626,
+    "width_hint": 70
+  },
+  {
+    "family": "guns",
+    "id": 5,
+    "height_hint": 74,
+    "area_hint": 2696,
+    "width_hint": 60
+  },
+  {
+    "family": "guns",
+    "id": 6,
+    "height_hint": 78,
+    "area_hint": 2925,
+    "width_hint": 60
+  },
+  {
+    "family": "guns",
+    "id": 7,
+    "height_hint": 82,
+    "area_hint": 2973,
+    "width_hint": 66
+  },
+  {
+    "family": "guns",
+    "id": 8,
+    "height_hint": 85,
+    "area_hint": 3513,
+    "width_hint": 77
+  },
+  {
+    "family": "guns",
+    "id": 9,
+    "height_hint": 87,
+    "area_hint": 3647,
+    "width_hint": 59
+  },
+  {
+    "family": "guns",
+    "id": 10,
+    "height_hint": 95,
+    "area_hint": 3894,
+    "width_hint": 80
+  },
+  {
+    "family": "guns",
+    "id": 11,
+    "height_hint": 100,
+    "area_hint": 4196,
+    "width_hint": 71
+  },
+  {
+    "family": "guns",
+    "id": 12,
+    "height_hint": 107,
+    "area_hint": 4288,
+    "width_hint": 81
+  },
+  {
+    "family": "guns",
+    "id": 13,
+    "height_hint": 115,
+    "area_hint": 4333,
+    "width_hint": 68
+  },
+  {
+    "family": "guns",
+    "id": 14,
+    "height_hint": 117,
+    "area_hint": 5447,
+    "width_hint": 76
+  },
+  {
+    "family": "guns",
+    "id": 15,
+    "height_hint": 135,
+    "area_hint": 5807,
+    "width_hint": 69
+  },
+  {
+    "family": "guns",
+    "id": 16,
+    "height_hint": 148,
+    "area_hint": 7181,
+    "width_hint": 79
+  },
+  {
+    "family": "guns",
+    "id": 17,
+    "height_hint": 151,
+    "area_hint": 7303,
+    "width_hint": 89
+  },
+  {
+    "family": "guns",
+    "id": 18,
+    "height_hint": 198,
+    "area_hint": 7347,
+    "width_hint": 66
+  },
+  {
+    "family": "guns",
+    "id": 19,
+    "height_hint": 201,
+    "area_hint": 8171,
+    "width_hint": 68
+  },
+  {
+    "family": "guns",
+    "id": 20,
+    "height_hint": 205,
+    "area_hint": 10315,
+    "width_hint": 80
+  },
+  {
+    "family": "guns",
+    "id": 21,
+    "height_hint": 211,
+    "area_hint": 10380,
+    "width_hint": 83
+  },
+  {
+    "family": "guns",
+    "id": 22,
+    "height_hint": 215,
+    "area_hint": 11699,
+    "width_hint": 82
+  },
+  {
+    "family": "guns",
+    "id": 23,
+    "height_hint": 225,
+    "area_hint": 12836,
+    "width_hint": 107
+  },
+  {
+    "family": "guns",
+    "id": 24,
+    "height_hint": 252,
+    "area_hint": 14610,
+    "width_hint": 88
+  },
+  {
+    "family": "guns",
+    "id": 25,
+    "height_hint": 286,
+    "area_hint": 16645,
+    "width_hint": 98
+  },
+  {
+    "family": "guns",
+    "id": 26,
+    "height_hint": 356,
+    "area_hint": 16697,
+    "width_hint": 81
+  },
+  {
+    "family": "guns",
+    "id": 27,
+    "height_hint": 361,
+    "area_hint": 23251,
+    "width_hint": 102
+  },
+  {
+    "family": "guns",
+    "id": 28,
+    "height_hint": 366,
+    "area_hint": 25590,
+    "width_hint": 128
+  },
+  {
+    "family": "guns",
+    "id": 29,
+    "height_hint": 371,
+    "area_hint": 30501,
+    "width_hint": 126
+  },
+  {
+    "family": "guns",
+    "id": 30,
+    "height_hint": 396,
+    "area_hint": 32405,
+    "width_hint": 145
+  },
+  {
+    "family": "guns",
+    "id": 31,
+    "height_hint": 401,
+    "area_hint": 37046,
+    "width_hint": 145
+  },
+  {
+    "family": "guns",
+    "id": 32,
+    "height_hint": 450,
+    "area_hint": 37240,
+    "width_hint": 124
+  },
+  {
+    "family": "guns",
+    "id": 33,
+    "height_hint": 495,
+    "area_hint": 41612,
+    "width_hint": 141
+  },
+  {
+    "family": "guns",
+    "id": 34,
+    "height_hint": 561,
+    "area_hint": 47006,
+    "width_hint": 140
+  },
+  {
+    "family": "guns",
+    "id": 35,
+    "height_hint": 585,
+    "area_hint": 66273,
+    "width_hint": 201
+  },
+  {
+    "family": "boomerangs",
+    "id": 1,
+    "height_hint": 90,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "brown wood with brass bands"
+  },
+  {
+    "family": "boomerangs",
+    "id": 2,
+    "height_hint": 98,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "ivory bone tips and red leather binding"
+  },
+  {
+    "family": "boomerangs",
+    "id": 3,
+    "height_hint": 106,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "dark steel blades with brown wrapped center"
+  },
+  {
+    "family": "boomerangs",
+    "id": 4,
+    "height_hint": 114,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "silver blades with blue and ochre gold inlays"
+  },
+  {
+    "family": "boomerangs",
+    "id": 5,
+    "height_hint": 122,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "emerald jade blades with gold edging and teal gem"
+  },
+  {
+    "family": "boomerangs",
+    "id": 6,
+    "height_hint": 130,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "ochre gold feather-edged blades and blue jewel"
+  },
+  {
+    "family": "boomerangs",
+    "id": 7,
+    "height_hint": 138,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "black steel with muted gold trim"
+  },
+  {
+    "family": "boomerangs",
+    "id": 8,
+    "height_hint": 152,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "silver axe-like tips, blue central jewel and gold spine"
+  },
+  {
+    "family": "boomerangs",
+    "id": 9,
+    "height_hint": 160,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "ivory bat-bone blade edges, dark web texture and red gem"
+  },
+  {
+    "family": "boomerangs",
+    "id": 10,
+    "height_hint": 168,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "silver blades, blue edge inlays and gold binding"
+  },
+  {
+    "family": "boomerangs",
+    "id": 11,
+    "height_hint": 176,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "purple obsidian with violet blade tips"
+  },
+  {
+    "family": "boomerangs",
+    "id": 12,
+    "height_hint": 184,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "orange-red phoenix feather edges with bright yellow core"
+  },
+  {
+    "family": "boomerangs",
+    "id": 13,
+    "height_hint": 192,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "magenta purple blades with small gold studs"
+  },
+  {
+    "family": "boomerangs",
+    "id": 14,
+    "height_hint": 200,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "pale blue angular ice crystal blades and blue gem"
+  },
+  {
+    "family": "boomerangs",
+    "id": 15,
+    "height_hint": 214,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "acid green chitin blades with small purple poison nodes"
+  },
+  {
+    "family": "boomerangs",
+    "id": 16,
+    "height_hint": 222,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "black steel blue inlay and small gold rivets"
+  },
+  {
+    "family": "boomerangs",
+    "id": 17,
+    "height_hint": 230,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "red demonic blades with ivory skull clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 18,
+    "height_hint": 238,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "royal blue blades, gold edging and blue diamond clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 19,
+    "height_hint": 246,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "gold spine with red alternating sawteeth"
+  },
+  {
+    "family": "boomerangs",
+    "id": 20,
+    "height_hint": 254,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "red-orange feathered phoenix blade tips"
+  },
+  {
+    "family": "boomerangs",
+    "id": 21,
+    "height_hint": 262,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "green enamel gold spine and tiny dragon-head decoration at each of the TWO tips"
+  },
+  {
+    "family": "boomerangs",
+    "id": 22,
+    "height_hint": 276,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "ochre gold claw-edge blades and bright blue small clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 23,
+    "height_hint": 284,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "swept purple blades with gold edges and red clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 24,
+    "height_hint": 292,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "articulated ochre gold chain-link spine with chunky tip caps, OPEN single chain not an arch"
+  },
+  {
+    "family": "boomerangs",
+    "id": 25,
+    "height_hint": 300,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "ivory feather-edged blades with gold spine and blue gem"
+  },
+  {
+    "family": "boomerangs",
+    "id": 26,
+    "height_hint": 308,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "purple obsidian broad blades with violet engraved lines"
+  },
+  {
+    "family": "boomerangs",
+    "id": 27,
+    "height_hint": 316,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "orange fire-edged steel with gold center clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 28,
+    "height_hint": 324,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "silver crescent-edged blades and purple gold center clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 29,
+    "height_hint": 338,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "cobalt blue crystalline blades with gold scroll edging"
+  },
+  {
+    "family": "boomerangs",
+    "id": 30,
+    "height_hint": 346,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "dark purple hooked edges and small violet central jewel"
+  },
+  {
+    "family": "boomerangs",
+    "id": 31,
+    "height_hint": 354,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "ivory gold feather blades with small blue gem clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 32,
+    "height_hint": 362,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "blue upper blade and green-red lower blade joined by gold clasp"
+  },
+  {
+    "family": "boomerangs",
+    "id": 33,
+    "height_hint": 370,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "black volcanic blades with red lava fissures"
+  },
+  {
+    "family": "boomerangs",
+    "id": 34,
+    "height_hint": 378,
+    "shape": "vertical",
+    "centerline_turn_degrees": 31.3,
+    "motif": "blue gold mechanical etched blades with narrow gear details"
+  },
+  {
+    "family": "boomerangs",
+    "id": 35,
+    "height_hint": 386,
+    "shape": "open-bend",
+    "centerline_turn_degrees": 65.4,
+    "motif": "ivory gold ornate blade pair with small antler accents at center and ruby clasp"
+  }
+]

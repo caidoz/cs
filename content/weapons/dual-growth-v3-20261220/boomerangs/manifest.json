@@ -1,0 +1,1789 @@
+[
+  {
+    "family": "boomerangs",
+    "id": 1,
+    "native_star": 1,
+    "width": 35,
+    "height": 90,
+    "opaque_pixels": 1852,
+    "alpha_coverage_area": 1824.1764705882354,
+    "bounding_rectangle_area": 3150,
+    "art_sha256": "8d5bfef9af34bf090b8998e2ab57cffed7ef6d07dbeea263a14f43f9c0931e74",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 14,
+    "top": 36,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 2,
+    "native_star": 1,
+    "width": 38,
+    "height": 95,
+    "opaque_pixels": 2074,
+    "alpha_coverage_area": 2041.5882352941176,
+    "bounding_rectangle_area": 3610,
+    "art_sha256": "128a6e830b2231671af609469bbf8ce4930b6d02095b3c757019e797b4f68fb7",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 13,
+    "top": 31,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 3,
+    "native_star": 1,
+    "width": 79,
+    "height": 100,
+    "opaque_pixels": 2911,
+    "alpha_coverage_area": 2869.105882352941,
+    "bounding_rectangle_area": 7900,
+    "art_sha256": "5bb970a8e904f10ecce970007ef0622c8197ef5f327fe03e27daf5c41b39a731",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 24,
+    "top": 26,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 4,
+    "native_star": 1,
+    "width": 47,
+    "height": 117,
+    "opaque_pixels": 2961,
+    "alpha_coverage_area": 2916.133333333333,
+    "bounding_rectangle_area": 5499,
+    "art_sha256": "07e8ee0d8784e054c4a0a3472a90f98a2a7ab47f21efd4241fa0de5bbaef6289",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 2,
+    "occupied_cells": 2,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 8,
+    "top": 9,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 5,
+    "native_star": 1,
+    "width": 87,
+    "height": 118,
+    "opaque_pixels": 3832,
+    "alpha_coverage_area": 3772.913725490196,
+    "bounding_rectangle_area": 10266,
+    "art_sha256": "e304cc2248a40d53b070574588678a07eac96de215244ac1a562f5efa59a8aec",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 20,
+    "top": 8,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 6,
+    "native_star": 2,
+    "width": 91,
+    "height": 119,
+    "opaque_pixels": 4128,
+    "alpha_coverage_area": 4069.1372549019607,
+    "bounding_rectangle_area": 10829,
+    "art_sha256": "bb90da0486fdf6b2b6f4c2f169017c09230e21c60be03e744be25763546cb62e",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 2,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "left": 18,
+    "top": 7,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 7,
+    "native_star": 2,
+    "width": 59,
+    "height": 138,
+    "opaque_pixels": 4201,
+    "alpha_coverage_area": 4142.827450980392,
+    "bounding_rectangle_area": 8142,
+    "art_sha256": "7e4af726e2b9ddd9781832479d1744a304ce1e423b23dfd23661ccae682523de",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 52,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 8,
+    "native_star": 2,
+    "width": 103,
+    "height": 139,
+    "opaque_pixels": 5301,
+    "alpha_coverage_area": 5207.270588235294,
+    "bounding_rectangle_area": 14317,
+    "art_sha256": "a1a3fca2fffe061d356b20012c2ccfae9fcd49ec4e4d565cca1a498bf015d2fe",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 12,
+    "top": 51,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 9,
+    "native_star": 2,
+    "width": 105,
+    "height": 143,
+    "opaque_pixels": 5421,
+    "alpha_coverage_area": 5320.38431372549,
+    "bounding_rectangle_area": 15015,
+    "art_sha256": "40bdf71e5328856d7e4c8ca5cca3ace9d84d5af4d2d51cf32dc36a28f65f5c72",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 11,
+    "top": 47,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 10,
+    "native_star": 2,
+    "width": 59,
+    "height": 159,
+    "opaque_pixels": 5508,
+    "alpha_coverage_area": 5413.745098039216,
+    "bounding_rectangle_area": 9381,
+    "art_sha256": "d421ad8c31ae5abddde96567c91f14c46f0c9b8b019f2f9e9ba2fa88a97ef182",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 1,
+    "rows": 3,
+    "occupied_cells": 3,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 31,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 11,
+    "native_star": 3,
+    "width": 71,
+    "height": 160,
+    "opaque_pixels": 5853,
+    "alpha_coverage_area": 5742.505882352942,
+    "bounding_rectangle_area": 11360,
+    "art_sha256": "a1360306f223e85c9329995f48fb62a104b85c8aab565b112bc07863027f5e42",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 9,
+    "top": 30,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 12,
+    "native_star": 3,
+    "width": 104,
+    "height": 161,
+    "opaque_pixels": 6401,
+    "alpha_coverage_area": 6288.517647058824,
+    "bounding_rectangle_area": 16744,
+    "art_sha256": "26de3f2ed8479bb600fef083a95ad4418a68ac39c4c234a200e981277dd4e504",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 12,
+    "top": 29,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 13,
+    "native_star": 3,
+    "width": 89,
+    "height": 175,
+    "opaque_pixels": 6587,
+    "alpha_coverage_area": 6470.164705882353,
+    "bounding_rectangle_area": 15575,
+    "art_sha256": "9fdbdcbe86a89ccedaf489df2c45cba962136ab9440df2e653e620fe74fcaf85",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 5,
+    "top": 15,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 14,
+    "native_star": 3,
+    "width": 126,
+    "height": 176,
+    "opaque_pixels": 7074,
+    "alpha_coverage_area": 6950.7764705882355,
+    "bounding_rectangle_area": 22176,
+    "art_sha256": "c5bb30580d39c9ba7a59a0041cd1b7f9c1ea6b43dd44c656c9de94d0ad10f32a",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 14,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 15,
+    "native_star": 3,
+    "width": 124,
+    "height": 181,
+    "opaque_pixels": 7201,
+    "alpha_coverage_area": 7041.3372549019605,
+    "bounding_rectangle_area": 22444,
+    "art_sha256": "6eca584d9c43a99ac5f57969c8e01d55328f4709cae3ab343dbc6d9c723325a3",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 2,
+    "top": 9,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 16,
+    "native_star": 4,
+    "width": 96,
+    "height": 182,
+    "opaque_pixels": 7314,
+    "alpha_coverage_area": 7192.043137254902,
+    "bounding_rectangle_area": 17472,
+    "art_sha256": "8aecfd3f35782bd565f34c735cf1f72543b41f282765775e939bae389d492330",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 9,
+    "top": 8,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 17,
+    "native_star": 4,
+    "width": 114,
+    "height": 183,
+    "opaque_pixels": 7939,
+    "alpha_coverage_area": 7791.909803921569,
+    "bounding_rectangle_area": 20862,
+    "art_sha256": "a0b046b7272555694ea00fdffcc23162807489464156bd5f6a986caf92b70314",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 7,
+    "top": 7,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 18,
+    "native_star": 4,
+    "width": 130,
+    "height": 185,
+    "opaque_pixels": 8347,
+    "alpha_coverage_area": 8197.254901960785,
+    "bounding_rectangle_area": 24050,
+    "art_sha256": "0c734d302207a23ba688cb3e2c3eabf0c5808c9e57e38ad5495d219d13260d84",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 3,
+    "occupied_cells": 5,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 16,
+    "top": 5,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 19,
+    "native_star": 4,
+    "width": 109,
+    "height": 190,
+    "opaque_pixels": 9056,
+    "alpha_coverage_area": 8893.976470588235,
+    "bounding_rectangle_area": 20710,
+    "art_sha256": "3b723b34a10d81254deb6d64289270dd7e0db6fbfd864cb3401b361262f60032",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 3,
+    "occupied_cells": 4,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "left": 6,
+    "top": 0,
+    "empty_cells": 2
+  },
+  {
+    "family": "boomerangs",
+    "id": 20,
+    "native_star": 4,
+    "width": 145,
+    "height": 195,
+    "opaque_pixels": 10345,
+    "alpha_coverage_area": 10157.98431372549,
+    "bounding_rectangle_area": 28275,
+    "art_sha256": "62aa68e3d5e0f8bc13968094d97983786b4ac6b53ed109ad092e9d0c200a5512",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 7,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "left": 12,
+    "top": 59,
+    "empty_cells": 5
+  },
+  {
+    "family": "boomerangs",
+    "id": 21,
+    "native_star": 4,
+    "width": 153,
+    "height": 203,
+    "opaque_pixels": 10515,
+    "alpha_coverage_area": 10336.070588235294,
+    "bounding_rectangle_area": 31059,
+    "art_sha256": "442eb6693e216eea637bb886a1e1450f78ba73b669524cdb525f482d7836159f",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 18,
+    "top": 51,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 22,
+    "native_star": 4,
+    "width": 73,
+    "height": 238,
+    "opaque_pixels": 10717,
+    "alpha_coverage_area": 10518.596078431372,
+    "bounding_rectangle_area": 17374,
+    "art_sha256": "d959e61967b7e7374bdfee1c272137f4362bbd3e57ce498c4b0f05069212c33d",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 27,
+    "top": 16,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 23,
+    "native_star": 5,
+    "width": 84,
+    "height": 239,
+    "opaque_pixels": 12108,
+    "alpha_coverage_area": 11898.93725490196,
+    "bounding_rectangle_area": 20076,
+    "art_sha256": "d063f4ce2235d59437ef59ec3a3cd7a8a3e807eff8a5d435b66b3e0ce31659d3",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ]
+    ],
+    "left": 22,
+    "top": 15,
+    "empty_cells": 0
+  },
+  {
+    "family": "boomerangs",
+    "id": 24,
+    "native_star": 5,
+    "width": 163,
+    "height": 240,
+    "opaque_pixels": 14228,
+    "alpha_coverage_area": 13997.945098039216,
+    "bounding_rectangle_area": 39120,
+    "art_sha256": "1a3d7cfa50f60f700025582f8c0dd51daf854c05a7efac6a807e45b2603ba2cb",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 4,
+    "occupied_cells": 8,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "left": 7,
+    "top": 14,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 25,
+    "native_star": 5,
+    "width": 118,
+    "height": 267,
+    "opaque_pixels": 14480,
+    "alpha_coverage_area": 14220.317647058824,
+    "bounding_rectangle_area": 31506,
+    "art_sha256": "44a2cbb14cf8747e758f38c61be6ff689ceb230e471707b8334bea6077e3b7df",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 5,
+    "occupied_cells": 9,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 5,
+    "top": 51,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 26,
+    "native_star": 5,
+    "width": 200,
+    "height": 268,
+    "opaque_pixels": 18642,
+    "alpha_coverage_area": 18358.235294117647,
+    "bounding_rectangle_area": 53600,
+    "art_sha256": "7e359833951da4f429fe91576774903c5a0c036db3c64574dec4e98efcc754c8",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 4,
+    "rows": 5,
+    "occupied_cells": 12,
+    "occupied": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 25,
+    "top": 50,
+    "empty_cells": 8
+  },
+  {
+    "family": "boomerangs",
+    "id": 27,
+    "native_star": 5,
+    "width": 200,
+    "height": 270,
+    "opaque_pixels": 19016,
+    "alpha_coverage_area": 18707.149019607845,
+    "bounding_rectangle_area": 54000,
+    "art_sha256": "121ef59e42955dcdee94165af4d33224788159a9aa4cd2c680a997e540451c6c",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 4,
+    "rows": 5,
+    "occupied_cells": 12,
+    "occupied": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 47,
+    "top": 48,
+    "empty_cells": 8
+  },
+  {
+    "family": "boomerangs",
+    "id": 28,
+    "native_star": 5,
+    "width": 138,
+    "height": 296,
+    "opaque_pixels": 19351,
+    "alpha_coverage_area": 19057.180392156864,
+    "bounding_rectangle_area": 40848,
+    "art_sha256": "a4cb88ac3ba3d4116e282029c07c98ce26cdf7524e9ed31a7989b2fe7528cca3",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 5,
+    "occupied_cells": 11,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ]
+    ],
+    "left": 26,
+    "top": 22,
+    "empty_cells": 4
+  },
+  {
+    "family": "boomerangs",
+    "id": 29,
+    "native_star": 5,
+    "width": 115,
+    "height": 328,
+    "opaque_pixels": 19695,
+    "alpha_coverage_area": 19297.46274509804,
+    "bounding_rectangle_area": 37720,
+    "art_sha256": "36fd18f211c193f144b95fbb5d414fafdab0415b8de39ada050f286a57cb5494",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 2,
+    "rows": 6,
+    "occupied_cells": 11,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 5,
+    "top": 54,
+    "empty_cells": 1
+  },
+  {
+    "family": "boomerangs",
+    "id": 30,
+    "native_star": 6,
+    "width": 235,
+    "height": 329,
+    "opaque_pixels": 25979,
+    "alpha_coverage_area": 25497.52549019608,
+    "bounding_rectangle_area": 77315,
+    "art_sha256": "8dbad647e0ee034a493809768a40556ac0929d2acd5edc9cb893ffdbfd78d8ec",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 4,
+    "rows": 6,
+    "occupied_cells": 15,
+    "occupied": [
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 10,
+    "top": 53,
+    "empty_cells": 9
+  },
+  {
+    "family": "boomerangs",
+    "id": 31,
+    "native_star": 6,
+    "width": 128,
+    "height": 369,
+    "opaque_pixels": 26352,
+    "alpha_coverage_area": 25855.337254901962,
+    "bounding_rectangle_area": 47232,
+    "art_sha256": "37dd464883e42eac4b95bd4e931aad65869f27dc0605eba5e18ca0a23d272ac0",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 6,
+    "occupied_cells": 13,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 4,
+    "top": 13,
+    "empty_cells": 5
+  },
+  {
+    "family": "boomerangs",
+    "id": 32,
+    "native_star": 6,
+    "width": 283,
+    "height": 370,
+    "opaque_pixels": 34693,
+    "alpha_coverage_area": 34050.8862745098,
+    "bounding_rectangle_area": 104710,
+    "art_sha256": "446f208fde68785fed85bd8b89289d8f7be0ea242dc98a8265fa89a6d91ab74c",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 5,
+    "rows": 6,
+    "occupied_cells": 17,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 18,
+    "top": 12,
+    "empty_cells": 13
+  },
+  {
+    "family": "boomerangs",
+    "id": 33,
+    "native_star": 6,
+    "width": 303,
+    "height": 371,
+    "opaque_pixels": 36081,
+    "alpha_coverage_area": 35474.98431372549,
+    "bounding_rectangle_area": 112413,
+    "art_sha256": "659a26a1796dab83ca855ed167ffeb7a387b38140627961907006aa9bff9a295",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 5,
+    "rows": 6,
+    "occupied_cells": 17,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ]
+    ],
+    "left": 4,
+    "top": 11,
+    "empty_cells": 13
+  },
+  {
+    "family": "boomerangs",
+    "id": 34,
+    "native_star": 6,
+    "width": 167,
+    "height": 434,
+    "opaque_pixels": 36650,
+    "alpha_coverage_area": 35934.21960784314,
+    "bounding_rectangle_area": 72478,
+    "art_sha256": "68337c6956b4095fb1386b0f0806f1419fa82429992813ee18d90a57f4835940",
+    "shape": "vertical",
+    "sword_area_ratio": null,
+    "cols": 3,
+    "rows": 7,
+    "occupied_cells": 16,
+    "occupied": [
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "left": 13,
+    "top": 12,
+    "empty_cells": 5
+  },
+  {
+    "family": "boomerangs",
+    "id": 35,
+    "native_star": 6,
+    "width": 345,
+    "height": 435,
+    "opaque_pixels": 49630,
+    "alpha_coverage_area": 48675.49803921569,
+    "bounding_rectangle_area": 150075,
+    "art_sha256": "253003d185814b4220e3c2c3276ddcfcc016a2fb621ef07f8c8ff01c6a27b55f",
+    "shape": "open-bend",
+    "sword_area_ratio": null,
+    "cols": 6,
+    "rows": 7,
+    "occupied_cells": 23,
+    "occupied": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "left": 16,
+    "top": 11,
+    "empty_cells": 19
+  }
+]

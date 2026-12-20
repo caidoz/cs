@@ -1,41 +1,25 @@
-"""Sword-only authored growth: visual bulk and occupied cells advance together.
-
-Identity IDs never move in saves. The explicitly separate growth presentation
-puts both four-cell polearms before the original five-cell tree.
-"""
+"""Sword authoring for seven occupied-cell stages; stable IDs and original tree."""
 from pathlib import Path
 import argparse,json,shutil
 import cv2
 import numpy as np
 from PIL import Image,ImageDraw
 import build_growth_swords as legacy
+import weapon_cell_stages as stages
 
 ROOT=legacy.ROOT
 WORK=ROOT/'content/swords/grandeur-v3-20261219'
 OUT=ROOT/'output/sword-grandeur-20261219'
-ORDER=list(range(1,21))+[26,21]+list(range(22,26))+list(range(27,36))
-SOURCE_CELL=37  # One authored source-pixel unit for every revised sword.
+ORDER=stages.SWORD_ORDER
+SOURCE_CELL=37
 
-
-def shape(n):
-    if n<=3:return 1,2
-    if n in (18,26):return 1,4
-    if n==21:return 3,3
-    if n<21:return 2,2
-    if n<30:return 2,3
-    return 2,4
-
+def shape(n):return stages.shape(n,True)[:2]
 
 def box(n):
-    if n<=3:return (30+2*(n-1),60+3*(n-1))
-    if n in (18,26):return 32,116
-    if n<21:
-        rank=[i for i in range(4,21) if i!=18].index(n)
-        return 62+round(rank*10/15),66+round(rank*6/15)
-    if n<30:
-        rank=[22,23,24,25,27,28,29].index(n)
-        return 68+round(rank*4/6),104+round(rank*5/6)
-    return 70+round((n-30)*2/5),140+round((n-30)*6/5)
+    c,r,_=stages.shape(n,True)
+    rank=ORDER.index(n)%5
+    if n in (18,26):return 34,122
+    return c*37-8+rank, r*37-10+rank
 
 
 def extract_atlas(atlas):
@@ -65,6 +49,9 @@ def count(r):return r['cells'].bit_count() if r['cells'] else r['cols']*r['rows'
 
 
 def build(apply=False):
+    if (ROOT/'content/swords/approved-b-v10-20261220/runtime/manifest.json').exists():
+        from install_approved_sword_catalog import main as approved
+        return approved(apply)
     WORK.mkdir(parents=True,exist_ok=True);OUT.mkdir(parents=True,exist_ok=True)
     for name in ('native','grid'):(WORK/name).mkdir(exist_ok=True)
     source=ROOT/'content/swords/growth-v2-20261219'
@@ -75,7 +62,7 @@ def build(apply=False):
     poles=Image.open(WORK/'spears-source.png').convert('RGBA');pc=legacy.boundaries(poles,2,0)
     records=[]
     for n in range(1,36):
-        cols,rows=shape(n);width,height=cols*SOURCE_CELL,rows*SOURCE_CELL
+        cols,rows,mask=stages.shape(n,True);width,height=cols*SOURCE_CELL,rows*SOURCE_CELL
         if n==21:
             original=json.loads((WORK/'preserved-tree.json').read_text())
             grid=Image.open(WORK/'preserved-tree-grid.png').convert('RGBA')
@@ -94,12 +81,11 @@ def build(apply=False):
             bw,bh=box(n);scale=min(bw/tile.width,bh/tile.height)
             aw,ah=round(tile.width*scale),round(tile.height*scale)
             item=tile.resize((aw,ah),Image.Resampling.NEAREST)
-            native=Image.new('RGBA',(width,height));left=(width-aw)//2;top=(height-ah)//2
-            native.alpha_composite(item,(left,top))
+            native,left,top,aw,ah=stages.place(item,cols,rows,mask)
             alpha=native.getchannel('A')
             candidates=[(x,y) for y in range(top+ah-14,top+ah) for x in range(width) if alpha.getpixel((x,y))>96]
             px,py=min(candidates,key=lambda p:abs(p[0]+.5-width/2)*3+abs(p[1]+.5-(top+ah-5)))
-            r=dict(id=n,cols=cols,rows=rows,cells=0,width=width,height=height,pivotX=px+.5,pivotY=py+.5,
+            r=dict(id=n,cols=cols,rows=rows,cells=mask,width=width,height=height,pivotX=px+.5,pivotY=py+.5,
                    shape=f'{cols}x{rows}',source_aspect=tile.width/tile.height,authored_aspect=aw/ah,
                    target_bounds=[bw,bh],authored_bounds=[aw,ah])
             grid=native.resize((width*4,height*4),Image.Resampling.NEAREST)
@@ -120,7 +106,7 @@ def build(apply=False):
     h+='inline int GetSwordGrowthDetail(int rank){return rank>=0&&rank<35?swordGrowthOrder[rank]:-1;}\n'
     (WORK/'SwordSprites.h').write_text(h,encoding='utf-8')
     sheet=Image.new('RGBA',(1540,1570),'#19272e');draw=ImageDraw.Draw(sheet)
-    draw.text((14,10),'SWORD GROWTH / 2 -> 4 -> 5 -> 6 -> 8 CELLS / ONE COMMON SCALE',fill='#e8d49d')
+    draw.text((14,10),'SWORD GROWTH / 2 -> 3 -> 4 -> 5 -> 6 -> 7 -> 8 CELLS / ONE COMMON SCALE',fill='#e8d49d')
     for i,r in enumerate(ordered):
         tx,ty=i%7*220,40+i//7*304;cols,rows=r['cols'],r['rows']
         draw.text((tx+8,ty+8),f'{i+1:02d} / ID{r["id"]:02d} / {r["occupied_cells"]} cells',fill='#e8d49d')

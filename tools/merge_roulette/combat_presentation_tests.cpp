@@ -1,8 +1,25 @@
 ﻿#include "../../Classes/MergeCombatPresentation.h"
 #include "../../Classes/MergeCastleTransition.h"
+#include "../../Classes/CombatTextPresentation.h"
+#include "../../Classes/CombatLogPresentation.h"
 #include <cassert>
 #include <iostream>
 int main() {
+    {
+        CombatText::Turn turn;assert(!turn.visible());
+        turn.show(false);assert(turn.visible()&&turn.side==0&&CombatText::slide(0)==1);
+        turn.advance(.2f);turn.show(false);assert(turn.age==.2f);
+        assert(CombatText::slide(.2f)==0);
+        turn.show(true);assert(turn.side==1&&turn.age==0);
+        float previous=2;
+        for(int i=0;i<=500;++i){float age=i/1000.f;const float x=CombatText::slide(age);assert(x<=previous+.00001f);previous=x;}
+        turn.advance(CombatText::Duration);assert(!turn.visible());
+        assert(CombatText::Duration<=.51f&&CombatText::alpha(CombatText::Duration)==0);
+        CombatLog::Feed feed;feed.push(CombatLog::Healing,2,100,7);feed.push(CombatLog::Healing,2,22,7);
+        feed.push(CombatLog::StrengthUp,2,37,7);feed.push(CombatLog::ShieldRestored,2,64,7);
+        assert(feed.entries.size()==3&&feed.entries[0].amount==122&&feed.entries[0].hits==2);
+        feed.advance(CombatText::PopupLife);assert(CombatText::popupAlpha(feed.entries[0].age)==0);
+    }
     MergeCombat::WaveTransition travel;assert(!travel.active()&&travel.incomingVisible());
     travel.begin();assert(travel.defeatedVisible()&&!travel.incomingVisible());
     float distance=0,lastX=1000;

@@ -17,6 +17,29 @@ Roster fullRoster() {
 }
 int main(int argc,char**) {
     {
+        for(int hero=0;hero<3;++hero){
+            Run r;r.choosing=false;Block weak=block(Sword,1,0,0);weak.weaponHero=hero;
+            Block worn=block(Sword,2,1,0);worn.weaponHero=hero;r.board={weak,worn};
+            const auto before=r.encode();assert(!r.discard(false,1)&&std::string(r.lastFail)=="equipped_weapon"&&r.encode()==before);
+            assert(r.discard(false,0)&&r.board.size()==1);
+            const auto only=r.encode();assert(!r.discard(false,0)&&r.encode()==only);
+            weak.x=weak.y=-1;weak.visualW=hero?1:0;weak.visualH=hero?2:0;
+            r.tray.push_back(weak);assert(r.discard(true,0));
+            r.board.clear();r.tray={weak};const auto last=r.encode();
+            assert(!r.discard(true,0)&&std::string(r.lastFail)=="last_weapon"&&r.encode()==last);
+            Block other=weak;other.weaponHero=(hero+1)%3;other.visualW=other.weaponHero?1:0;other.visualH=other.weaponHero?2:0;r.tray.push_back(other);
+            assert(!r.discard(true,0)); // Another weapon class cannot replace this one.
+            r.tray.push_back(weak);assert(r.discard(true,0));
+            Run restored;assert(restored.decode(r.encode())&&!restored.discard(true,1));
+        }
+        Run r;r.choosing=false;Block a=block(Sword,2,0,0),b=block(Sword,2,1,0);
+        a.ownedPower=30;b.ownedPower=50;r.board={a,b};
+        assert(!r.discard(false,1)&&r.discard(false,0));
+        r.tray={block(Armor,1)};assert(r.discard(true,0));
+        std::cout<<"PASS equipped and last sword/gun/boomerang reject discard without changing save; spare weapons and armor remain discardable\n";
+    }
+
+    {
         Run r;r.choosing=false;r.setVitals(100,20);r.lives=100;r.guard=10;
         r.setCastleHealth(200);r.enemyHp=r.enemyMax=1000;r.enemyAttack=150;r.wave=0;
         r.takeCounter();
@@ -267,6 +290,8 @@ int main(int argc,char**) {
             if(full.shape.contains(x,y))full.board.push_back(block(Armor,1,x,y));
         assert(full.freeCells()==0&&full.canSpin()&&full.spin()&&full.tray.size()==3);
         const auto pending=full.encode();assert(!full.spin()&&full.encode()==pending);
+        // Overflow/discard fixture uses expendable armor; weapon safety is separate.
+        for(auto& b:full.tray)b.family=Armor;
         assert(full.discard(true,0)&&full.tray.size()==2&&!full.canSpin());
         assert(!full.discard(true,99));
         while(!full.tray.empty())assert(full.discard(true,0));

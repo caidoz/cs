@@ -4,6 +4,7 @@
 #include <fstream>
 #include <string>
 #include <cmath>
+#include <chrono>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -22,7 +23,15 @@ inline void setup(){
  long long remainder=0;if(file>>remainder){if(remainder<0||remainder>=60)std::abort();s.frames=remainder;}
  s.output=output;s.ready=true;
 }
-inline long now(){setup();return (long)(state().base+state().frames/60);}
+inline long now(){
+ setup();
+ if(const char* start=std::getenv("CS_QA_NATIVE_REALTIME_START_UNIX")){
+  const char* epoch=std::getenv("CS_QA_NATIVE_REALTIME_EPOCH");if(!epoch)std::abort();
+  const double wall=std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+  return (long)(std::atoll(epoch)+std::max(0.,wall-std::atof(start)));
+ }
+ return (long)(state().base+state().frames/60);
+}
 inline void flush(){if(!enabled())return;setup();const auto tmp=state().output+".tmp";{std::ofstream out(tmp);out<<state().base<<' '<<state().frames<<' '<<now()<<'\n';out.flush();if(!out)return;}MoveFileExA(tmp.c_str(),state().output.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);}
 inline void freeze(){if(!enabled())return;state().frozen=true;flush();}
 struct FixedDirector: cocos2d::Director {
@@ -38,7 +47,7 @@ inline void frame(){
 }
 inline void install(){
  if(!enabled())return;setup();auto* director=cocos2d::Director::getInstance();
- director->setAnimationInterval(1.f/600.f);
+ director->setAnimationInterval(std::getenv("CS_QA_NATIVE_REALTIME_START_UNIX")?1.f/30.f:1.f/600.f);
  director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_BEFORE_UPDATE,[](cocos2d::EventCustom*){frame();});
 }
 }

@@ -4066,6 +4066,7 @@ const char* const textId[] = {
 	"portrait-castle-20",
 	"portrait-castle-interior-20",
 	"turret-energy-atlas",
+	"combat-text-native",
 
 
 	"인벤토리",//TEXT_GAMEMENU_SINGLEINVEN
