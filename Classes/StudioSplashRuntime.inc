@@ -45,24 +45,25 @@ void drawStudioSplash(float age,int width){
  SetAlpha(32);SetColor(0);MemRect(0,DY,width,DY,COLOR_WHITE);
  const int sx=imgArray[IMG_LOGO*4],sy=imgArray[IMG_LOGO*4+1];
  const int w=imgArray[IMG_LOGO*4+2],h=imgArray[IMG_LOGO*4+3];
- const float center=width*.5f,top=DY*.5f+h*.5f+18;
+ const auto placement=StudioSplash::layout(width,DY,w,h);
+ const float center=width*.5f,top=placement.top,z=placement.zoom;
  const int cw=w/3,ch=h/4;
  if(age<StudioSplash::AssembleEnd){
   for(int i=0;i<8;++i){
    const auto cell=StudioSplash::Cells[i];const auto p=StudioSplash::tile(i,age);
-   const float cx=center-w*.5f+(cell.col+.5f)*cw+p.x;
-   const float cy=top-(cell.row+.5f)*ch+p.y;
+   const float cx=center-placement.w*.5f+((cell.col+.5f)*cw+p.x)*z;
+   const float cy=top-((cell.row+.5f)*ch-p.y)*z;
    if(p.alpha<=0)continue;
    // The legacy SetAlpha adapter floors opacity at 4/32. This local effect
    // needs the full 0..32 range during assembly, without changing that API.
    m_lgrpAlpha=(int)std::round(32*p.alpha);
    DrawImage(cw,ch,sx+cell.col*cw,sy+cell.row*ch,
-       (int)std::round(cx-cw*p.zoom*.5f),(int)std::round(cy+ch*p.zoom*.5f),
-       false,0,0,0,0,p.zoom,sprite[LOGO_IMG],LOGO_IMG);
+       (int)std::round(cx-cw*p.zoom*z*.5f),(int)std::round(cy+ch*p.zoom*z*.5f),
+       false,0,0,0,0,p.zoom*z,sprite[LOGO_IMG],LOGO_IMG);
   }
  }else{
   m_lgrpAlpha=(int)std::round(32*StudioSplash::opacity(age));
-  DrawArray(IMG_LOGO,(int)(center-w*.5f),(int)top,1.f);
+  DrawArray(IMG_LOGO,(int)(center-placement.w*.5f),(int)top,z);
  }
  // A single diagonal glint, clipped to each native colored block.
  if(age>=.92f&&age<1.42f){
@@ -74,12 +75,12 @@ void drawStudioSplash(float age,int width){
    if(right<=left)continue;
    SetAlpha((int)(9*StudioSplash::opacity(age)));
    DrawImage(right-left,std::min(4,ch-yy),sx+cell.col*cw+left,sy+cell.row*ch+yy,
-       (int)(center-w*.5f)+cell.col*cw+left,(int)top-cell.row*ch-yy,
-       false,0,0,0,m_lgrpAlpha,1.f,sprite[LOGO_IMG],LOGO_IMG);
+       (int)(center-placement.w*.5f+(cell.col*cw+left)*z),(int)(top-(cell.row*ch+yy)*z),
+       false,0,0,0,m_lgrpAlpha,z,sprite[LOGO_IMG],LOGO_IMG);
   }
  }
  SetColor(0);m_lgrpAlpha=(int)std::round(32*StudioSplash::wordOpacity(age));SetFontColor(PixelTextStyle::Dark);
- StudioWordmark::draw((int)center,(int)(top-h-20-StudioSplash::wordLift(age)));
+ StudioWordmark::draw((int)center,(int)(placement.wordTop-StudioSplash::wordLift(age)));
  SetAlpha(alpha);SetColor(color);SetFontColor(font);
 }
 

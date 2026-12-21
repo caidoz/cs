@@ -6,6 +6,7 @@ import os
 import subprocess
 import time
 from PIL import Image, ImageChops, ImageStat
+import numpy as np
 
 ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
@@ -41,11 +42,20 @@ for width,height in ((640,850),(640,1408),(1280,720)):
    assert all(im.size==(width,height) for im in images)
    # Full opacity, no sweep: the assembled mark must preserve its native pixels.
    original=Image.open(ROOT/'Resources/res/logo.png').convert('RGB')
-   left=width//2-original.width//2;top=height//2-original.height//2-18
-   settled=images[14].crop((left,top,left+original.width,top+original.height))
-   error=sum(ImageStat.Stat(ImageChops.difference(original,settled)).mean)/3
-   assert error<2.5,(dest,error)
-   caption=images[14].crop((left,top+original.height+10,left+original.width,top+original.height+75))
+   # Independent actual-pixel assertions: both 640-wide phone shapes show
+   # a 128px mark; a doubled-width viewport shows 256px, never height-based zoom.
+   pixels=np.asarray(images[14]).astype(int)
+   colored=(pixels.max(axis=2)-pixels.min(axis=2)>45)&(pixels.min(axis=2)<230)
+   ys,xs=np.where(colored);visibleWidth=int(xs.max()-xs.min()+1)
+   assert abs(visibleWidth-(128 if width==640 else 256))<=2,(dest,visibleWidth)
+   z=(128 if width==640 else 256)/original.width
+   markW=round(original.width*z);markH=round(original.height*z)
+   left=(width-markW)//2;top=height-int(height*.5+(original.height*z+39)*.5)
+   settled=images[14].crop((left,top,left+markW,top+markH))
+   expected=original.resize((markW,markH),Image.Resampling.NEAREST)
+   error=sum(ImageStat.Stat(ImageChops.difference(expected,settled)).mean)/3
+   assert error<4.5,(dest,error)
+   caption=images[14].crop((width//2-110,top+markH+10,width//2+110,top+markH+65))
    assert sum(max(pixel)<160 for pixel in caption.getdata())>80,'Studio wordmark is invisible'
    # Early assembly differs; completion and delayed loading keep the final pose.
    assert images[2].tobytes()!=images[14].tobytes()
@@ -57,7 +67,7 @@ for width,height in ((640,850),(640,1408),(1280,720)):
    info=title.crop((12,12,242,66))
    assert sum(min(p)>140 for p in info.getdata())>50,'Title metadata is missing'
    results.append({'width':width,'height':height,'path':str(dest.relative_to(ROOT)),
-                   'captures':24,'native_logo_mean_error':error})
+                   'captures':24,'native_logo_mean_error':error,'visible_mark_width':visibleWidth})
    print(f'PASS {width}x{height}: 24 native captures, final pose held, no early metadata, title info visible',flush=True)
   finally:
    if proc.poll() is None:proc.terminate()

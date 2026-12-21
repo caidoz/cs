@@ -6,6 +6,12 @@
 namespace StudioSplash {
 constexpr float Duration=2.20f;
 constexpr float AssembleEnd=.85f;
+struct Layout {float zoom,w,h,top,wordTop;};
+inline Layout layout(int width,int height,int sourceW,int sourceH){
+ const float w=width*.20f,zoom=w/std::max(1,sourceW),h=sourceH*zoom;
+ const float top=height*.5f+(h+18.f+21.f)*.5f;
+ return {zoom,w,h,top,top-h-18.f};
+}
 inline float unit(float x){return std::max(0.f,std::min(1.f,x));}
 inline float smooth(float x){x=unit(x);return x*x*(3-2*x);}
 // Keep the fully assembled final pose visible until the title actually replaces it.

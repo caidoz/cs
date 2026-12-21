@@ -4,6 +4,9 @@
 
 int main(){
  using namespace StudioSplash;
+ const auto shortPhone=layout(640,850,192,256),tallPhone=layout(640,1408,192,256);
+ assert(shortPhone.w==128&&tallPhone.w==128&&shortPhone.zoom==tallPhone.zoom);
+ assert(layout(1280,720,192,256).w==256);
  for(int fps:{30,60,120}){
   Clock clock;int draws=0;
   while(!clock.finished()){clock.advance(1.f/fps);assert(++draws<fps*3);}
