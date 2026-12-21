@@ -181,6 +181,11 @@ void DrawCrewStrategySpotlight(const int rects[2][4],int count,float age,bool dr
  }
  SetAlpha(savedAlpha);
 }
+void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height){
+ const float scale=DX/640.f;
+ CastleGuide::GuideFrame(x,top,width,height,CastleGuide::GuideClock());
+ CastleGuide::Speech(text,x+(int)(12*scale),top-(int)(5*scale),width-(int)(24*scale),height-(int)(10*scale),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
+}
 bool CastleModeGuideAllowed(){return getenv("CS_MODE_TUTORIAL_REVIEW")||!CastleGuide::DisabledReview();}
 //본 것으로 남긴다. 검증 실행은 계정에 저장하지 않는다.
 void CastleModeGuideDone(int bit){if(getenv("CS_MODE_TUTORIAL_REVIEW"))gCastleTutorialHints|=bit;else CastleTutorialHintMark(bit);}

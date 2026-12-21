@@ -11,6 +11,7 @@ import (
 )
 
 func TestStoreReviewPlayerSafety(t *testing.T) {
+	enableTestFeatures(t)
 	if os.Getenv("CS_TEST_STORE_REVIEW") != "1" {
 		t.Skip("isolated review database required")
 	}

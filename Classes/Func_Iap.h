@@ -80,6 +80,7 @@ void IapRestorePurchases(void);
 bool IapRestoreRecent(void);
 // False until a real store SDK, localized price and receipt verifier are connected.
 bool IapCanPurchase(int product);
+bool IapProductVisible(int product);
 
 //지금 결제가 도는 중인가. 도는 동안에는 상점 버튼을 잠가야 한다.
 bool IapIsBusy(void);

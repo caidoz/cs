@@ -1,4 +1,4 @@
-// Capture the same real contact frame with particles on/off. Pixel differences
+﻿// Capture the same real contact frame with particles on/off. Pixel differences
 // must prove visible output; an emitter count alone cannot establish that.
 void hitParticleVisibilityReview(const Layout& l){
  static int phase=0,frames=0;
@@ -71,7 +71,7 @@ void combatFeelReview(const Layout& l){
   return;
  }
  if(impactSeen&&!stopSeen&&cuteCameraAge>=5&&cuteCameraAge<10){
-  stopSeen=true;reviewTrace(cuteCameraZoom()>1.f&&cuteCameraZoom()<=1.0451f&&battleSceneZoom==1.f?"PASS bounded arena zoom and fixed UI":"FAIL arena camera scope");capture("camera");
+  stopSeen=true;reviewTrace(cuteCameraZoom()>1.f&&cuteCameraZoom()<=(combatFocusGain>.001f?1.3601f:1.0451f)&&battleSceneZoom==1.f?"PASS bounded arena zoom and fixed UI":"FAIL arena camera scope");capture("camera");
  }
  if(action.index>=0){
   const int first=action.contacts.empty()?100000:action.contacts.front();

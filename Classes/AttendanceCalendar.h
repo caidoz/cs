@@ -48,9 +48,10 @@ inline Progression::Reward baseReward(int date,int days){
  switch((date-1)%7){case 0:return {500,0,0};case 1:return {0,0,10};case 2:return {0,25,0};
  case 3:return {1000,0,0};case 4:return {0,0,15};case 5:return {0,50,0};default:return {0,100,0};}
 }
-inline Progression::Reward reward(int date,int days){
+inline Progression::Reward reward(int date,int days,bool heroAvailable=true){
  auto r=baseReward(date,days);
- if(date>0&&date<=CycleDays)r.heroFragments=date==CycleDays?10:date%7==0?5:0;
+ const int fragments=date>0&&date<=CycleDays?(date==CycleDays?10:date%7==0?5:0):0;
+ if(heroAvailable&&fragments){r={};r.heroFragments=fragments;}
  return r;
 }
 inline void mark(int* state,long long now,int date){

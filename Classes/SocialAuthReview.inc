@@ -51,9 +51,9 @@ bool review(int){
  if(step==55){check(available(LOGIN_GOOGLE)&&available(LOGIN_APPLE),"server enables only configured Google and Apple providers");check(tap(Google,true)&&!busy(),"Core drag never starts social login");}
  if(step==65){check(tap(Google)&&busy(),"Core release begins browser authorization for account link");}
  if(step==70){check(gNetUserId==111&&robin.gold==wallet,"starting authorization never replaces account or wallet");}
- if(step==240){check(!busy()&&message.find(u8"완료")!=std::string::npos&&gNetUserId==111&&robin.gold==wallet,"loopback handoff links authenticated account without copying save");}
+ if(step==240){check(!busy()&&message.find("Account linked.")!=std::string::npos&&gNetUserId==111&&robin.gold==wallet,"loopback handoff links authenticated account without copying save");}
  if(step==250){check(tap(Apple)&&busy(),"Apple uses same actual browser bridge");}
- if(step==410){check(!busy()&&gNetUserId==111&&robin.gold==wallet&&message.find(u8"다른")!=std::string::npos,"already linked social account fails without merging progress");}
+ if(step==410){check(!busy()&&gNetUserId==111&&robin.gold==wallet&&message.find("another")!=std::string::npos,"already linked social account fails without merging progress");}
  if(step==420){check(tap(Apple)&&busy(),"retry begins independent flow");}
  if(step==435){check(tap(Cancel)&&!busy()&&gNetUserId==111&&robin.gold==wallet,"Core cancel preserves account and does not fall back to guest");}
  if(step==455){check(gNetUserId==111&&robin.gold==wallet,"late callback after cancel cannot switch accounts");expireReview();}

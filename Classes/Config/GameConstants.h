@@ -9,7 +9,9 @@
 
 // ---
 #define PLAYERCNT                  1              // 플레이어 수
+#ifndef NULL
 #define NULL                       0              // 널 값
+#endif
 #define EMPTY                      0xFF           // 빈 슬롯 (unsigned char)
 #define EMPTYINT                   0xFFFFFF       // 빈 슬롯 (int)
 #define MAXLV                      65535          // 최대 레벨

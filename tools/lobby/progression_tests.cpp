@@ -1,4 +1,4 @@
-#include "../../Classes/ProgressionEconomy.h"
+﻿#include "../../Classes/ProgressionEconomy.h"
 #include "../../Classes/AttendanceCalendar.h"
 #include "../../Classes/SeasonPass.h"
 #include "../../Classes/DailySupplyModel.h"
@@ -48,9 +48,11 @@ int main(int argc,char** argv){
   sync(allLegacy,dec);assert(completed(allLegacy)==30&&!canClaim(allLegacy,dec,1));
   sync(allLegacy,dec+86400);assert(canClaim(allLegacy,dec+86400,1));
   assert(bit(31)==0x40000000u&&bit(32)==0);
-  assert(reward(30,30).gems==300&&reward(30,30).heroFragments==10&&reward(7,30).gems==100);
+  assert(reward(30,30).gems==0&&reward(30,30).heroFragments==10&&reward(7,30).gems==0);
   for(int d:{7,14,21,28})assert(reward(d,30).heroFragments==5);
-  assert(reward(31,31).gems==0&&reward(28,28).gems==100);
+  assert(reward(31,31).gems==0&&reward(28,28).gems==0);
+  assert(AttendanceCalendar::reward(7,30,false).gems==100&&AttendanceCalendar::reward(30,30,false).gems==300);
+  for(int d=1;d<=30;++d){const auto r=reward(d,30);assert((r.heroFragments>0)+(r.gold>0)+(r.gems>0)+(r.energy>0)==1);}
   assert(reward(1,31).gold==500&&reward(2,31).energy==10&&reward(32,31).gems==0);
  }
  if(argc>1&&!std::strcmp(argv[1],"--attendance-only")){std::puts("PASS 30-claim attendance: migration, skips, month boundaries, daily gate, clock rollback, cycle restart and rewards");return 0;}

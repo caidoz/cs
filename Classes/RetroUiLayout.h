@@ -12,8 +12,8 @@ inline Rect Dialog(int width,int height){
   return {(width-w)/2,(height+h)/2,w,h};
  }
  const float s=width/640.f;const int side=(int)(16*s),gap=(int)(8*s);
- const int top=height-(int)(66*s)-gap,bottom=PortraitGame::lobby(width,height).navTop+gap;
- const int referenceHeight=(int)(width*1.33f)-(int)(66*s)-gap-bottom;
+ const int top=height-AdaptiveUi::portraitTopInset(width,height)-(int)(66*s)-gap,bottom=PortraitGame::lobby(width,height).navTop+gap;
+ const int referenceHeight=(int)(width*1.33f)-(int)(66*s)-gap-bottom+AdaptiveUi::portraitBottomInset(width,height);
  const int h=std::max(1,std::min(referenceHeight,top-bottom));
  return {side,(top+bottom+h)/2,width-2*side,h};
 }

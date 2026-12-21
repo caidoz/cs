@@ -1,6 +1,11 @@
-#include "UiViewportSizing.h"
+﻿#include "UiViewportSizing.h"
 // Title controls are separate from artwork and survive InitMenu during bootstrap.
 namespace TitleLogin {
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+static constexpr bool AppleFirst=false;
+#else
+static constexpr bool AppleFirst=true;
+#endif
 static bool requested=false;
 static bool resetPending=false;
 static int ticks=0;
@@ -15,11 +20,11 @@ static int process=0,resource=0;
 static double processStarted=0;
 static const int loginImages[]={PORTRAIT_NIGHT_IMG,PORTRAIT_CAMPFIRE_IMG,HYBRID_TITLE_LOGO_IMG,LOBBY_NAV_SHOP_IMG,LOBBY_NAV_EQUIP_IMG};
 static const char* Status(){
- static const char* online[]={u8"서버에 연결하고 있습니다",u8"계정을 확인하고 있습니다",u8"모험 데이터를 받아오고 있습니다",u8"배경과 캐릭터 이미지를 확인하고 있습니다",u8"이미지를 화면에 준비하고 있습니다",u8"로비와 사운드를 준비하고 있습니다",u8"출발 준비가 끝났습니다"};
+ static const char* online[]={"Connecting to the server...","Checking your account...","Loading your castle...","Checking game resources...","Preparing images...","Preparing the lobby...","Ready to play"};
  if(NetLoginUsesLocalData()){
-  if(process==0)return u8"기기의 접속 정보를 확인하고 있습니다";
-  if(process==1)return u8"게스트 계정을 확인하고 있습니다";
-  if(process==2)return u8"기기에 저장된 모험을 불러오고 있습니다";
+  if(process==0)return "Checking this device...";
+  if(process==1)return "Checking your guest account...";
+  if(process==2)return "Loading saved progress...";
  }
  return online[process];
 }
@@ -27,7 +32,7 @@ static void DrawRail(int x,int w){
  const int cy=24;
  SetFontColor(COLOR_WHITE);
  const bool delayed=elapsed-processStarted>8.0&&process<6;
- CenterTextStrSolid(delayed?u8"처리가 지연되고 있습니다. 잠시 기다려 주세요.":Status(),DX/2,110,.48f);
+ CenterTextStrSolid(delayed?"This is taking longer than usual. Please wait.":Status(),DX/2,110,.48f);
  // Solid pixel rails and sleepers, without a conventional percentage bar.
  for(int i=0;i<w;i+=16)MemRect(x+i,cy+1,4,13,0x46545D);
  MemRect(x,cy, w,2,0x91A3AA);
@@ -73,11 +78,17 @@ static void DrawRail(int x,int w){
 static void Button(int x,int y,int w,int h,const char* label,int command,bool enabled){
  UiButtonStyle style;style.fill=0x29483E;
  const float oldX=uiSceneMotionX;
- if(drawHandle==MD_TITLE&&titleLobbyClock<0){const int slot=command==TOUCH_FUNC_TITLE_LOGIN_GOOGLE?0:command==TOUCH_FUNC_TITLE_LOGIN_APPLE?1:2;uiSceneMotionX=DX*(1.f-TitleEntranceEase(.80f+slot*.13f,1.65f+slot*.13f));}
- DrawUiButton(x,y,w,h,label,command,false,enabled,style);uiSceneMotionX=oldX;
+ if(drawHandle==MD_TITLE&&titleLobbyClock<0){const int first=AppleFirst?TOUCH_FUNC_TITLE_LOGIN_APPLE:TOUCH_FUNC_TITLE_LOGIN_GOOGLE;const int second=AppleFirst?TOUCH_FUNC_TITLE_LOGIN_GOOGLE:TOUCH_FUNC_TITLE_LOGIN_APPLE;const int slot=command==first?0:command==second?1:2;uiSceneMotionX=DX*(1.f-TitleEntranceEase(.80f+slot*.13f,1.65f+slot*.13f));}
+ if(command==TOUCH_FUNC_TITLE_LOGIN_APPLE||command==TOUCH_FUNC_TITLE_LOGIN_GOOGLE||command==TOUCH_FUNC_TITLE_LOGIN_GUEST){
+  UiAction::Button b;b.surface=UiAction::SignInProvider;b.text=label;b.command=command;b.enabled=enabled;
+  if(command!=TOUCH_FUNC_TITLE_LOGIN_GUEST)b.primary.image=UiSignInProviderImage(command==TOUCH_FUNC_TITLE_LOGIN_APPLE);
+  DrawUiActionButton(x,y,w,h,b);
+ }else DrawUiButton(x,y,w,h,label,command,false,enabled,style);
+ uiSceneMotionX=oldX;
 }
 static void Draw(){
  AdaptiveUi::TitleScope adaptiveTitle;
+ GameLocalization::RawScope englishLogin;
  UnSectionClip(false);ResetRectPoint();
  // Remote bootstrap opens MENU_LOGIN before the legacy title-frame switch can
  // clear its initial input lock. Visible, settled login controls own that lock.
@@ -85,26 +96,38 @@ static void Draw(){
  const bool large=AdaptiveUi::enabled();const float uiScale=large?AdaptiveUi::lobbyUiScale():1.f;
  const auto& viewport=AdaptiveUi::state();
  const auto group=UiViewportSizing::title(DY,viewport.layout.width*viewport.dpPerLogical,viewport.layout.height*viewport.dpPerLogical,viewport.dpPerLogical,large,uiScale);
- const int w=group.width,h=group.height,gap=group.gap,x=(DX-w)/2,guestY=group.bottom;
- if(!requested&&!resetPending){UiAction::Button settings;settings.content=UiAction::Text;settings.text=u8"설정";settings.surface=UiAction::Secondary;settings.command=TOUCH_FUNC_TITLE_OPTION;
+ const int h=std::max(group.height,(int)std::ceil(56.f/std::max(.1f,viewport.dpPerLogical)));
+ const int w=std::max(group.width,(int)std::ceil(h*4.5f)),gap=group.gap,x=(DX-w)/2,guestY=std::max(group.bottom,40+h+gap+h);
+ SetFontColor(COLOR_WHITE);
+ FittedTextStrSolid("\u00a9 2026 BIG PIXEL. All rights reserved.",DX/2,28,DX-32,17,.50f,CENTER);
+ if(!requested&&!resetPending){
+  const char* labels[]={"Terms of Service","Privacy Policy"};
+  const int commands[]={TOUCH_FUNC_TITLE_TERMS_SERVICE,TOUCH_FUNC_TITLE_TERMS_PRIVACY};
+  for(int i=0;i<2;++i){UiAction::Button legal;legal.surface=UiAction::AuthenticationLink;legal.text=labels[i];legal.command=commands[i];
+   DrawUiActionButton(x+i*w/2,40+h,w/2,h,legal);}
+ }
+ if(!requested&&!resetPending){
+  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_TITLE_OPTION;
+  settings.primary.paint=DrawUiSettingsArtwork;
   const float settingsOffset=AdaptiveUi::state().uiOffsetX;AdaptiveUi::state().uiOffsetX=0;
-  DrawUiActionButton(16,DY-16,(int)(128*uiScale),large?std::max(48,(int)std::ceil(AdaptiveUi::minimumTouch())):48,settings);
-  AdaptiveUi::state().uiOffsetX=settingsOffset;}
- if(resetPending){Button(x,guestY,w,h,"초기화 중",TOUCH_FUNC_TITLE_RESET_SAVE,false);return;}
+  const int settingsEdge=56;
+  DrawUiActionButton(DX-16-settingsEdge,DY-16,settingsEdge,settingsEdge,settings);
+  AdaptiveUi::state().uiOffsetX=settingsOffset;
+ }
+ if(resetPending){Button(x,guestY,w,h,"Resetting...",TOUCH_FUNC_TITLE_RESET_SAVE,false);return;}
  if(requested){
   if(SocialAuth::busy()){
    SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY+148,DX-64,60,.65f,CENTER);
-   Button(x,guestY,w,h,u8"로그인 취소",1900000903,true);return;
+   Button(x,guestY,w,h,"Cancel sign-in",1900000903,true);return;
   }
   DrawRail(32,DX-64);return;
  }
- int row=1;
- Button(x,guestY+(h+gap)*row++,w,h,"Google 로그인",TOUCH_FUNC_TITLE_LOGIN_GOOGLE,NetLoginProviderAvailable(LOGIN_GOOGLE));
- Button(x,guestY+(h+gap)*row++,w,h,"Apple 로그인",TOUCH_FUNC_TITLE_LOGIN_APPLE,NetLoginProviderAvailable(LOGIN_APPLE));
- Button(x,guestY,w,h,"게스트 로그인",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
- if(!SocialAuth::message.empty()){SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY-54,DX-48,40,.48f,CENTER);}
+ Button(x,guestY+(h+gap)*(AppleFirst?1:2),w,h,"Sign in with Google",TOUCH_FUNC_TITLE_LOGIN_GOOGLE,NetLoginProviderAvailable(LOGIN_GOOGLE));
+ Button(x,guestY+(h+gap)*(AppleFirst?2:1),w,h,"Sign in with Apple",TOUCH_FUNC_TITLE_LOGIN_APPLE,NetLoginProviderAvailable(LOGIN_APPLE));
+ Button(x,guestY,w,h,"Continue as Guest",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
+ if(!SocialAuth::message.empty()){SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY+3*(h+gap)+30,DX-48,40,.48f,CENTER);}
 #if defined(GAMEDEBUG) && !CS_STORE_RELEASE && !defined(CS_STEAM_PC)
- if(!getenv("CS_HIDE_DEBUG"))Button(DX-110,DY-14,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
+ if(!getenv("CS_HIDE_DEBUG"))Button(DX-110,DY-76,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
 #endif
  if(titleEntranceClock<1.95f&&titleLobbyClock<0)ResetRectPoint();
 }

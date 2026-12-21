@@ -17,8 +17,43 @@ void Label(const char* text,int x,int y,int width,float size=.75f,int color=COLO
  SetFontColor(color);FittedTextStrSolid(text,x,y,width,64,size,CENTER,false);   //실제 글꼴 폭으로 칸 안에 맞춘다
 }
 void Button(const char* text,int x,int y,int w,int h,int command,bool enabled=true,bool selected=false) {
- UiButtonStyle style;style.fill=selected?0x17653E:0x17444A;
+ UiButtonStyle style;style.fill=selected?RaisedButton::Yellow:RaisedButton::Blue;
  DrawUiButton(x,y,w,h,text,command,selected,enabled,style);
+}
+// Each offer keeps its title, authored artwork, exact rewards and action together.
+// Shared raised buttons retain the existing progression commands and purchase flow.
+void PackageCard(int product,const char* title,const Progression::Reward& rewards,const char* detail,int x,int top,int w,int command,bool owned=false){
+ const int h=248;
+ const auto surface=[](int left,int upper,int width,int height,int color){
+  MemRect(left+6,upper,width-12,height,color);
+  MemRect(left+2,upper-3,width-4,height-6,color);
+  MemRect(left,upper-7,width,height-14,color);
+ };
+ surface(x,top-5,w,h,0x0A172B);
+ surface(x,top,w,h-5,0x8AABD0);
+ surface(x+3,top-3,w-6,h-11,0xF1E8D5);
+ MemRect(x+3,top-h+78,w-6,70,0xE2D6BD);
+ MemRect(x+4,top-4,w-8,46,0x275F9A);
+ MemRect(x+8,top-6,w-16,2,0x7CB7DF);
+ DrawUiOutlinedText(title,x+16,top-13,w-32,30,23,0xFFFFFF);
+ DrawIapProductArtwork(product,x+22,top-65,128);
+ DrawUiOutlinedText(detail,x+164,top-62,w-182,30,16,PixelTextStyle::Dark);
+ const int gap=10,chip=86,left=x+164,space=w-182;
+ const long long amounts[]={rewards.gold,rewards.gems,rewards.energy};
+ int count=0;for(auto n:amounts)if(n>0)++count;
+ int slot=0;const int start=left+Max(0,(space-count*chip-(count-1)*gap)/2);
+ for(int kind=0;kind<3;++kind)if(amounts[kind]>0){
+  const int px=start+slot++*(chip+gap);
+  DrawRenewalPanel(px,top-99,chip,76,0x24476A,0x6C94B8);
+  ProgressionUi::rewardChip(kind,amounts[kind],px+2,top-101,chip-4,72);
+ }
+ const int buttonW=208,buttonH=56;
+ UiButtonStyle style;style.fill=owned?RaisedButton::Green:RaisedButton::Yellow;
+ DrawUiButton(x+w-buttonW-18,top-h+64,buttonW,buttonH,owned?u8"보상 보기":ProgressionUi::price(product),ProgressionUi::command(command),false,true,style);
+ if(rewards.boxes>0){
+  char extra[80];snprintf(extra,sizeof(extra),u8"상자 %d · 재료 %d",rewards.boxes,rewards.material);
+  DrawUiOutlinedText(extra,x+16,top-h+47,w-buttonW-48,28,15,PixelTextStyle::Dark);
+ }else DrawUiOutlinedText(owned?u8"이용 중":u8"상세 보기",x+20,top-h+47,136,28,16,PixelTextStyle::Dark);
 }
 void OfferFooter(const char* title,const char* price,int x,int top,int width,int command,int fill){
  const int buttonWidth=160,gap=16,labelWidth=width-buttonWidth-gap;
@@ -182,29 +217,25 @@ void Draw(float x,float y,float w,float h,float zoom) {
   for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%columns)*(boxW+8),cy-(k/columns)*pitch,boxW,cardH,1);
   cy-=pitch*2+24;
   cy-=ProgressionUi::supply((int)x+pad,cy,inner,false);
- } else if(tab==ShopCatalog::Packages) {
-  // Pass merchandise leads the package catalog; free attendance lives in the lobby.
-  Label(u8"30일 시즌 패스",(int)(x+w/2),cy-12,inner,.68f,0xFFE284);cy-=48;
-  for(int pass=0;pass<3;++pass){
-   DrawRenewalPanel((int)x+pad,cy+10,inner,190,0x0F1C25,0x526B7B);
-   ProgressionUi::passSaleArtwork(pass,(int)x+pad+(inner-ProgressionUi::ProductBannerWidth)/2,cy);
-   cy-=ProgressionUi::ProductBannerHeight+10;
-   const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
-   OfferFooter(ProgressionUi::passNames[pass],owned?u8"보상 보기":ProgressionUi::price(IAP_ADV_PASS+pass),
-    (int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,10+pass,owned?RaisedButton::Green:RaisedButton::Yellow);cy-=62;
-  }
-  DrawRenewalPanel((int)x+pad,cy+10,inner,318,0x0F1C25,0x526B7B);
-  ProgressionUi::promotion(0,(int)x+pad,cy,inner,248,true);cy-=260;
-  OfferFooter(u8"초심자 패키지",ProgressionUi::price(IAP_STARTER),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,19,RaisedButton::Yellow);cy-=68;
-  for(int who=0;who<3;++who){
-   DrawRenewalPanel((int)x+pad,cy+10,inner,318,0x0F1C25,0x526B7B);
-   ProgressionUi::promotion(who,(int)x+pad,cy,inner,248);cy-=260;
-   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
-   OfferFooter(caption,ProgressionUi::price(IAP_ROBIN_GROWTH+who),(int)x+((int)w-ProgressionUi::ProductBannerWidth)/2,cy,ProgressionUi::ProductBannerWidth,13+who,RaisedButton::Blue);cy-=64;
-  }
-  Label(u8"영구 성장",(int)(x+w/2),cy-8,inner,.65f);cy-=42;
-  ProgressionUi::gridOffer((int)x+pad,cy,inner);cy-=ProgressionUi::GridOfferHeight+20;
   DailySupplyOffer((int)x+pad,cy,inner);cy-=200;
+ } else if(tab==ShopCatalog::Packages) {
+  Label(u8"30일 시즌 패스",(int)(x+w/2),cy-8,inner,.68f,0xFFE284);cy-=48;
+  for(int pass=0;pass<3;++pass){
+   const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
+   if(!IapProductVisible(IAP_ADV_PASS+pass)&&!owned)continue;
+   Progression::Reward total={};
+   for(int tier=0;tier<Progression::Tiers;++tier){const auto free=Progression::reward(pass,tier,false),paid=Progression::reward(pass,tier,true);total.gold+=free.gold+paid.gold;total.gems+=free.gems+paid.gems;total.energy+=free.energy+paid.energy;total.boxes+=free.boxes+paid.boxes;total.material+=free.material+paid.material;}
+   PackageCard(IAP_ADV_PASS+pass,ProgressionUi::passNames[pass],total,u8"30일 · 무료 + 프리미엄 보상",(int)x+pad,cy,inner,10+pass,owned);cy-=266;
+  }
+  Label(u8"성장 패키지",(int)(x+w/2),cy-8,inner,.68f,0xFFE284);cy-=48;
+  if(IapProductVisible(IAP_STARTER)){
+   PackageCard(IAP_STARTER,u8"초심자 패키지",{0,2000,300},u8"계정 1회 · 즉시 지급",(int)x+pad,cy,inner,19);cy-=266;
+  }
+  for(int who=0;who<3;++who){
+   if(!IapProductVisible(IAP_ROBIN_GROWTH+who))continue;
+   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
+   PackageCard(IAP_ROBIN_GROWTH+who,caption,Progression::heroTotal(),u8"Lv.1 · 10 · 20 · 30 달성 보상",(int)x+pad,cy,inner,13+who);cy-=266;
+  }
  } else {
   //---- 재화 ----
   //
@@ -213,6 +244,7 @@ void Draw(float x,float y,float w,float h,float zoom) {
   DrawMenuPlaque("다이아",(int)x+inner/6,cy,inner*2/3,48,.94f);cy-=62;
   const int columns=3,cardW=(inner-16)/columns,cardH=202,pitch=cardH+10;
   for(int i=IAP_COIN_01;i<=IAP_COIN_06;++i) {
+   if(!IapProductVisible(i))continue;
    ShopCard(i,x+pad+(shown%columns)*(cardW+8),cy-(shown/columns)*pitch,cardW,cardH,1);++shown;++currencyCardsDrawn;
   }
   cy-=((shown+columns-1)/columns)*pitch+14;shown=0;

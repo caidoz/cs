@@ -17,6 +17,11 @@ int main(){
  for(int requested:{20,32,40,48,54,64,120,600})
   for(SizeRole role:{AutoSize,PriceSize,StandardSize,PrimarySize})assert(Sizing::height(role,requested)==48);
  assert(Sizing::height(CompactSize,100)==32);
+ const auto start=Sizing::bounds(188,184,264,72,LobbyStartSize,1.f,136);
+ assert(start.x==188&&start.top==184&&start.w==264&&start.h==72);
+ assert(start.top-start.h==112); // Original bottom edge; retain clearance above selected dock.
+ assert(Sizing::height(LanguageChoiceSize,48)==64&&Sizing::height(LanguageChoiceSize,96)==96);
+ assert(PixelTextStyle::On(RaisedButton::palette(0x53616B).face)==PixelTextStyle::Light);
  assert(Sizing::width(400,ContentWidth,true)==400);
  for(float scale:{.75f,1.f,1.5f}){
   auto b=Sizing::bounds(0,200,(int)(600*scale),(int)(180*scale),AutoSize,scale,70);

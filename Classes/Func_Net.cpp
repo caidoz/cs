@@ -2510,6 +2510,15 @@ void NetOpenTerms(bool privacy)
 	if (url == NULL || url[0] == 0)
 		return;
 
+#ifdef GAMEDEBUG
+ if(const char* directory=getenv("CS_TITLE_BRAND_REVIEW_PATH")){
+  const char* account=getenv("CS_QA_ACCOUNT_PATH");
+  if(getenv("CS_DEBUG_LOCAL_SAVE")&&account&&std::string(account).find("/output/title-brand-20261221/")!=std::string::npos){
+   FILE* audit=fopen((std::string(directory)+"policy-links.tsv").c_str(),"a");
+   if(audit){fprintf(audit,"%s\t%s\n",privacy?"privacy":"terms",url);fclose(audit);}return;
+  }
+ }
+#endif
 	Application::getInstance()->openURL(url);
 }
 

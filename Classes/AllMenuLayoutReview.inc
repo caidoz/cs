@@ -1,4 +1,4 @@
-#include "UiLayoutProbe.h"
+﻿#include "UiLayoutProbe.h"
 #include "TitleLobbyMotion.h"
 #include "Mailbox.h"
 #include "SocialHub.h"
@@ -40,6 +40,7 @@ static bool AllMenuLayoutReview(const char* directory){
   {"settings",TOUCH_FUNC_SETTING},
   {"settings-language",TOUCH_FUNC_SETTING,TOUCH_FUNC_OPTION_LANGUAGE},
   {"settings-sound-toggle",TOUCH_FUNC_SETTING,TOUCH_FUNC_OPTION_BGM,TOUCH_FUNC_OPTION_BGM},
+  {"settings-language-select",TOUCH_FUNC_SETTING,TOUCH_FUNC_OPTION_LANGUAGE,TOUCH_FUNC_OPTION_LANGUAGE_SELECT+1},
   {"account-level",TOUCH_FUNC_POPUP_LVUPREWARD},
   {"mailbox",1900000800},
   {"social-friends",-40}, {"social-ranking",-40,-50},
@@ -70,6 +71,7 @@ static bool AllMenuLayoutReview(const char* directory){
   if(getenv("CS_ALL_MENU_ONLY_TITLE"))index=(int)(sizeof(cases)/sizeof(cases[0]))-2;
   if(getenv("CS_ALL_MENU_ONLY_EVENTS"))index=17;
   if(getenv("CS_ALL_MENU_ONLY_CASTLE"))index=22;
+  if(getenv("CS_ALL_MENU_ONLY_SETTINGS"))index=26;
   NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);
   // Prepared list contents test scrolling, never natural acquisition or grants.
   ITEM club={};for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_SWORD&&robin.inven[n].count){club=robin.inven[n];break;}
@@ -116,7 +118,11 @@ static bool AllMenuLayoutReview(const char* directory){
  if(step==31&&sample.a==-35&&!retry&&!entered)action(-35);
  if(step==19)action(sample.b);
  if(step==26)action(sample.c);
+ if(step==26&&!std::strcmp(sample.name,"settings-sound-toggle"))action(-2);
  if(step==34){
+  if(!std::strcmp(sample.name,"settings-sound-toggle"))
+   log(scT[MENU_SETTING]==0||scY[MENU_SETTING]>0?"PASS":"FAIL","settings body scroll reaches lower actions when content overflows");
+  if(!std::strcmp(sample.name,"settings-language-select"))log(option.language==1?"PASS":"FAIL","real Core language choice changes the saved option");
   const auto quote=[](const std::string& value){std::string result="\"";for(char c:value){if(c=='"'||c=='\\'){result+='\\';result+=c;}else if((unsigned char)c<32)result+=' ';else result+=c;}return result+'"';};
   char stem[100];snprintf(stem,sizeof(stem),"cycle-%03d-%02d-%s",cycle,index,sample.name);
   std::ofstream out(std::string(directory)+stem+".json");const auto& state=AdaptiveUi::state();
@@ -140,7 +146,7 @@ static bool AllMenuLayoutReview(const char* directory){
  }
  if(step==59){
   ++index;
-  if((getenv("CS_ALL_MENU_ONLY_EVENTS")&&index==22)||(getenv("CS_ALL_MENU_ONLY_CASTLE")&&index==26)){finished=true;CastleReviewTrace("DONE all-menu native review");return true;}
+  if((getenv("CS_ALL_MENU_ONLY_EVENTS")&&index==22)||(getenv("CS_ALL_MENU_ONLY_CASTLE")&&index==26)||(getenv("CS_ALL_MENU_ONLY_SETTINGS")&&index==30)){finished=true;CastleReviewTrace("DONE all-menu native review");return true;}
   if(index==(int)(sizeof(cases)/sizeof(cases[0]))){index=0;++cycle;log("CYCLE","complete");
    const int profiles[][2]={{480,638},{430,946},{884,981},{1024,923},{1024,1366},{1366,1024},{884,1029},{1024,880},{640,850}};
    const auto& next=profiles[cycle%9];cocos2d::Director::getInstance()->getOpenGLView()->setFrameSize(next[0],next[1]);

@@ -63,6 +63,15 @@ free = free.replace(needle, ''' if(phase==80){
  }''')
 (OUT / 'QAMarathon.f2p.inc').write_text(free, encoding='utf-8')
 review = (ROOT / 'Classes/RailStoryReview.inc').read_text(encoding='utf-8')
+needle = '  if(!active){if(resumePromptOpen)'
+assert review.count(needle) == 1
+review = review.replace(needle, '''  if(QANativeClock::enabled()&&SupplyScene::open){
+   for(const auto& target:SupplyScene::targets)if(target.command==2){
+    tapBox(target.box);cooldown=30;trace("OBS native campaign confirms visible supply preparation through Core input");return false;
+   }
+   return false;
+  }
+''' + needle, 1)
 review = review.replace('#include "QAMarathon.inc"', '#include "' + (OUT / 'QAMarathon.f2p.inc').as_posix() + '"')
 review = review.replace('static void trace(const char* line){',
                         'static void trace(const char* line){if(QANativeClock::enabled()){if(std::string(line).find("OBS resumed actual saved account")!=std::string::npos||std::string(line).find("PASS fresh account owns ")==0)QANativeClock::state().running=true;if(std::string(line)=="DONE rail story review"){SaveGame();NetSuspend();QANativeClock::freeze();}}')

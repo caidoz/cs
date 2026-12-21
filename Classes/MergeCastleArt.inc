@@ -1,4 +1,4 @@
-// Runtime source rectangles refer to original generated PNGs, never screenshot strips.
+﻿// Runtime source rectangles refer to original generated PNGs, never screenshot strips.
 void artCut(int img,const MergeCastleArt::Rect& r,const Box& b) {
     if(!sprite[img])LoadImg(img);
     if(sprite[img]&&r.w>0&&r.h>0&&b.w>0&&b.h>0)
@@ -42,7 +42,7 @@ void nineSlice(int img,const MergeCastleArt::Rect& f,const Box& b,int edge){
   DrawImageScale(w,h,sx[c],sy[r],x0,y0,false,0,0,0,0,dw/(float)w,dh/(float)h,sprite[img],img);
  }
 }
-void portraitTile(const Box& b,float angle);
+void portraitTile(const Box& b,float angle,bool warehouse=false);
 void padArt(int index,const Box& b,float angle=0){
  (void)index;(void)angle;const int img=PORTRAIT_UI_FIRST_IMG+1;
  if(!sprite[img])LoadImg(img);if(!sprite[img])return;

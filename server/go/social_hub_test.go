@@ -486,6 +486,7 @@ func TestSocialPublicLevelsMatchHUDAndGuildScoreViews(t *testing.T) {
 }
 
 func TestSocialHTTPAuthority(t *testing.T) {
+	enableTestFeatures(t)
 	s := linkTestStore(t)
 	ctx := context.Background()
 	var db string

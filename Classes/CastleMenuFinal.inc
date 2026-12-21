@@ -21,7 +21,7 @@ static void GoldPair(long long needed,long long owned,int left,int top,int width
  DrawTextStrSystem("보유",left+width/2,top-4,.62f,LEFT,false);
  DrawGoldAmount(owned,left+width/2+46,top,width/2-58,LEFT);
 }
-static int HeaderTop(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
+static int HeaderTop(){return DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int BodyTop(){return HeaderTop()-54;}
 static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int PreviewHeight(){return AdaptiveUi::splitControls()?128:320;}

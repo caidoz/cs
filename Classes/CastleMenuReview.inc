@@ -1,4 +1,6 @@
 #ifdef GAMEDEBUG
+#include "CrewPreset.h"
+const char* CrewPresetLockNotice();
 // Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
 #include "Data/InventoryCannonSprites.h"
 #include "GoldAmountFormat.h"
@@ -41,6 +43,7 @@ bool CastleFacilityCompletionNativeReview(const char* path);
 bool CastleDamageNativeReview(const char* path);
 bool EquipmentMergeNativeReview(const char* path);
 bool BattleSupplyNativeReview(const char* path);
+bool FeatureReleaseNativeReview(const char* path);
 #include <chrono>
 #include "CurrentVersionTour.inc"
 #include "AccountLevelReview.inc"
@@ -55,10 +58,11 @@ static void CastleMenuReviewStep()
 {
     if(getenv("CS_QA_CASTLE_EFFECTS"))return;
     if(getenv("CS_QA_ACCOUNT_DELETE")||getenv("CS_QA_LIVEOPS_READONLY"))return;
-    if(getenv("CS_ASYNC_SIEGE_REVIEW")||getenv("CS_SOCIAL_HUB_REVIEW"))return;
+    if(getenv("CS_ASYNC_SIEGE_REVIEW")||getenv("CS_SOCIAL_HUB_REVIEW")||getenv("CS_EXPEDITION_ENTRY_REVIEW"))return;
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(FeatureReleaseNativeReview(path))return;
     if(BattleSupplyNativeReview(path))return;
     if(AccountUpgradeNativeReview(path))return;
     if(CrewChestUnlockNativeReview(path))return;
@@ -351,6 +355,26 @@ static void CastleMenuReviewStep()
         if(tick==2&&getenv("CS_CREW_ROOM_REVIEW")){for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<gTotalCrew;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}}
         if(tick==20){touchFunc(TOUCH_FUNC_POPUP_CREWLIST);PlayKey(PLAYER);systemKey=0;}
         if(tick==35){menuItem=100;menuDepth=getenv("CS_CREW_ROOM_REVIEW")?0:1;}
+        if(getenv("CS_CREW_LOCK_NOTICE_REVIEW")){
+         static std::string unchanged;static bool pending=false;
+         const auto click=[](int command){for(int n=touchIndex-1;n>=0;--n)if(touchRect[n][4]==command){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(core){cocos2d::Touch touch;touch.setTouchInfo(993,touchRect[n][0]+touchRect[n][2]/2,DY-touchRect[n][1]+touchRect[n][3]/2);core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);}return;}CastleReviewTrace("FAIL locked slot touch area missing");};
+         const auto capture=[&](const char* name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS lock notice capture":"FAIL lock notice capture");},std::string(path)+name+".png");};
+         const auto notice=[&](const char* expected){CastleReviewTrace(std::string(CrewPresetLockNotice())==expected?"PASS touch shows the correct collection notice":"FAIL locked slot notice");CastleReviewTrace(QAAccountSnapshot()==unchanged?"PASS locked slot preserves account and preset":"FAIL locked touch changed account");};
+         if(tick==36){const int ids[]={3,6,11};for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<3;++c){ITEM item={};item.type=ITEM_CREW;item.detail=ids[c];item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}robin.progression[Progression::Collection]=3;robin.progression[31]=CrewPreset::set(0,0,3);for(auto& log:gameLog)log.active=false;}
+         if(tick==40){unchanged=QAAccountSnapshot();CastleReviewTrace(!CrewPresetLockNotice()[0]?"PASS no collection notice before touch":"FAIL automatic collection notice");}
+         if(tick==45)capture("crew-locked-idle");
+         if(tick==50)click(TOUCH_FUNC_CREW_PRESET+1);
+         if(tick==51)notice(u8"동료 10종 수집 시 개방됩니다.");
+         if(tick==75)capture("crew-locked-10-notice");
+         if(tick==90)click(TOUCH_FUNC_CREW_PRESET+2);
+         if(tick==91)notice(u8"동료 30종 수집 시 개방됩니다.");
+         if(tick==115)capture("crew-locked-30-notice");
+         if(tick==140)click(TOUCH_FUNC_CREW_PRESET);
+         if(tick==145)click(TOUCH_FUNC_ITEMDETAIL+102);
+         if(tick==150)CastleReviewTrace(CrewPreset::get(robin.progression[31],0)==11?"PASS unlocked slot still replaces through Core touch":"FAIL unlocked preset replacement");
+         if(tick==170){CastleReviewTrace("DONE crew lock notice review");}
+         return;
+        }
         if(getenv("CS_CREW_PRESET_REVIEW")){
          if(tick==36){robin.progression[7]=64;robin.heroFragments[1]=robin.heroFragments[2]=100;}
          const auto click=[](int command){for(int n=touchIndex-1;n>=0;--n)if(touchRect[n][4]==command){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(core){cocos2d::Touch touch;touch.setTouchInfo(993,touchRect[n][0]+touchRect[n][2]/2,DY-touchRect[n][1]+touchRect[n][3]/2);core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);}return;}CastleReviewTrace("FAIL preset touch area missing");};

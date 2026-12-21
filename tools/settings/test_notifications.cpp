@@ -17,5 +17,13 @@ int main(){
  v.energyStamp=1;assert(plan(v).empty()); // Already recovered, no stale reminder.
  v.now=std::numeric_limits<long long>::max();v.energyStamp=v.now-20;assert(plan(v)[0].seconds==220);
  v.interval=std::numeric_limits<int>::max();assert(plan(v).empty());
+ v.interval=60;v.now=1000;v.energyStamp=980;v.repairUntil=1180;
+ p=plan(v);assert(p.size()==2&&p[1].tag==RepairTag&&p[1].seconds==180);
+ v.off=1<<Construction;assert(plan(v).size()==1);v.off=0;
+ v.repairUntil=-1180;assert(plan(v).size()==1); // Settled repair receipt.
+ v.repairUntil=1000;assert(plan(v).size()==1);
+ v.repairUntil=605801;assert(plan(v).size()==1);
+ v.repairUntil=1180;v.construction=true;v.until=1100;
+ p=plan(v);assert(p.size()==3&&p[0].tag!=p[1].tag&&p[1].tag!=p[2].tag);
  v.now=0;assert(plan(v).empty());puts("PASS notification policy: independent tags, opt-out, overflow energy, real deadlines, clock bounds");
 }

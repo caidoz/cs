@@ -5,6 +5,12 @@
 #include "CelebrationAudio.h"
 #include "TurretAudioPlan.h"
 #include "StoreVideoCapture.h"
+#include "HapticFeedbackPolicy.h"
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+#include "platform/android/jni/JniHelper.h"
+#elif CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+#include "AppleNativeBridge.h"
+#endif
 #include <chrono>
 #include <vector>
 #include <algorithm>
@@ -29,7 +35,7 @@ namespace BgmPlayback {
 int current=-1,outgoing=-1,scene=-1,reviewScene=-1,starts=0;
 float age=.75f,outgoingVolume=0;
 constexpr float Fade=.75f;
-float gain(){return !std::getenv("CS_QA_BOSS_DEMO")&&(std::getenv("CS_BGM_REVIEW")||std::getenv("CS_BATTLE_MENU_REVIEW"))?0.f:VOLUME_BGM;}
+float gain(){return !std::getenv("CS_QA_BOSS_DEMO")&&(std::getenv("CS_BGM_REVIEW")||std::getenv("CS_BATTLE_MENU_REVIEW"))?0.f:VOLUME_BGM*(scene==GameBgm::MinorBoss?.70f:1.f);}
 void stop(){
  if(current>=0)AudioEngine::stop(current);
  if(outgoing>=0)AudioEngine::stop(outgoing);
@@ -141,13 +147,27 @@ void EffectSound(int music){
  else if(music>=0)PlayMusic(music);
 }
 
-void Vibration(void)
-{
-	if (option.vibration && vibrationFrame == 0) {
-		vibrationFrame = FPS;
-		cocos2d::Device::vibrate(0.01f);
-	}
+bool VibrationSupported(){
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+ return cocos2d::JniHelper::callStaticBooleanMethod("org/cocos2dx/cpp/AppActivity","gameHapticsSupported");
+#elif CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+ return CSHapticsSupported();
+#else
+ return false;
+#endif
 }
+void LightHaptic(){
+ if(!option.vibration)return;
+ static HapticFeedback::Gate gate;
+ const double now=std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
+ if(!gate.accept(option.vibration,VibrationSupported(),now))return;
+#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+ cocos2d::JniHelper::callStaticVoidMethod("org/cocos2dx/cpp/AppActivity","gameLightHaptic");
+#elif CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+ CSLightHaptic();
+#endif
+}
+void Vibration(void){LightHaptic();}
 
 #include "GameBgmReview.inc"
 #include "TurretAudioReview.inc"

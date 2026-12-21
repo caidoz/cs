@@ -1,4 +1,4 @@
-void combatTextReview(const Layout& l){
+﻿void combatTextReview(const Layout& l){
  static int phase=0,warmup=0;static std::string model,account;
  if(reviewCapturePending||phase>=14)return;
  if(phase==0){
@@ -7,9 +7,10 @@ void combatTextReview(const Layout& l){
   if(++warmup<120)return; // Let the real boarding/costume/vitals synchronization settle first.
   combatNumbers.clear();combatNotices.clear();combatLog.clear();combatTurnText.reset();
   model=run.encode();account=QAAccountSnapshot();++damageNumberGroup;
-  combatLog.push(CombatLog::Healing,2,122,damageNumberGroup);
+  const bool zero=std::getenv("CS_COMBAT_ZERO_REVIEW")!=nullptr;
+  combatLog.push(CombatLog::Healing,2,zero?0:122,damageNumberGroup);
   combatLog.push(CombatLog::StrengthUp,2,37,damageNumberGroup);
-  combatLog.push(CombatLog::ShieldRestored,2,64,damageNumberGroup);
+  combatLog.push(CombatLog::ShieldRestored,2,zero?0:64,damageNumberGroup);
   combatLog.advance(.12f);
   reviewTrace(model==run.encode()&&account==QAAccountSnapshot()?"PASS stat sprite feed preserves combat model and ownership":"FAIL stat sprite model changed");
   phase=1;return;

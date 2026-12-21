@@ -6,6 +6,7 @@ assumed wins or fixed combat RNG. Windows Debug native, not a device test.
 import argparse
 import datetime as dt
 import hashlib
+import itertools
 import json
 import os
 from pathlib import Path
@@ -15,6 +16,11 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+class CampaignSliceComplete(Exception):
+    """Stop only after a native phase has committed its evidence and save."""
+
 sys.path.insert(0, str(ROOT / 'server/tools'))
 from split_dump import parse
 sys.path.insert(0, str(ROOT / 'tools/balance'))
@@ -154,6 +160,8 @@ def main():
     p.add_argument('--minutes', type=int, default=30)
     p.add_argument('--visits', type=int, default=2)
     p.add_argument('--resume', action='store_true')
+    p.add_argument('--continuous', action='store_true', help='Continue this account until the explicit stop file, including after the final castle')
+    p.add_argument('--stop-file', type=Path, help='Stop between completed native phases; never abandon an in-flight paid action')
     p.add_argument('--visible', action='store_true', help='Show the actual native game window during each serial campaign phase.')
     p.add_argument('--capture-running-dust', action='store_true', help='Capture the first two real combat phases for foot-dust diagnosis; never changes the account or battle.')
     p.add_argument('--phase-timeout', type=int, default=1200)
@@ -166,7 +174,10 @@ def main():
     p.add_argument('--wall-start-unix',type=float,help='Shared real-time observation start; game calendar follows real time')
     p.add_argument('--purchase-set',choices=('full','starter-growth'),default='full')
     p.add_argument('--phase-limit',type=int,help='Stop at a safe completed phase so paired lanes can alternate')
+    p.add_argument('--native-phases',nargs='+',choices=('claims','extras','merge','loadout','growth','combat','inspect'),help='Resume an existing account for explicitly named native phases')
     a = p.parse_args()
+    if a.native_phases:
+        assert a.resume, 'Named native phases require an existing account; never reset it'
     out = (a.output or ROOT / 'output/rail-story/f2p-native-campaign-20261215').resolve()
     assert out.is_relative_to(ROOT / 'output/rail-story') and out.name.startswith('f2p-native-')
     if a.paid_survival:
@@ -249,6 +260,7 @@ def main():
         state['executable'] = build['exe']
         state['executable_sha256'] = build['exe_sha256']
     start_wall = time.monotonic()
+    initial_phase_count = len(state['phases'])
     prior_wall = state['actual_wall_seconds']
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
@@ -271,8 +283,16 @@ def main():
     dust_capture_phases = 0
     def run(kind):
         nonlocal dust_capture_phases
+        if a.stop_file and a.stop_file.exists():
+            raise CampaignSliceComplete()
         number = len(state['phases'])
         phase = out / f'{number:05d}-day{state["day"]:03d}-{kind}'
+        # Keep interrupted phase evidence when an external supervisor resumes.
+        while phase.exists():
+            skipped=state.setdefault('interrupted_phase_directories',[])
+            if str(phase.relative_to(ROOT)) not in skipped:skipped.append(str(phase.relative_to(ROOT)))
+            number+=1
+            phase=out / f'{number:05d}-day{state["day"]:03d}-{kind}'
         phase.mkdir(exist_ok=False)
         clock_input, clock_output = phase / 'clock.txt', phase / 'clock-progress.txt'
         if a.wall_start_unix:state['clock']=calendar_now()
@@ -418,9 +438,30 @@ def main():
             raise RuntimeError('Native phase did not complete: ' + str(phase))
         if discarded:
             raise RuntimeError('A maintenance input discarded an unfinished paid sortie')
+        if a.phase_limit and not a.session_minutes and len(state['phases'])-initial_phase_count>=a.phase_limit:
+            raise CampaignSliceComplete()
         return row
 
+    state['continuous_until_user_stop']=a.continuous
+    state['stop_file']=str(a.stop_file) if a.stop_file else None
     save(status='running', active=None)
+    if a.native_phases:
+        try:
+            for kind in a.native_phases:
+                if kind!='combat' and state.get('latest',state['initial'])['run']:
+                    raise RuntimeError('Finish the saved paid sortie before maintenance phases')
+                run(kind)
+            save(status='requested_native_phases_completed',active=None)
+            live_report(state,out)
+            return
+        except CampaignSliceComplete:
+            save(status='requested_phase_slice_completed',active=None)
+            live_report(state,out)
+            return
+        except BaseException:
+            save(status='stopped_for_actual_failure_or_harness_review',active=None)
+            live_report(state,out)
+            raise
     if a.fresh and not a.resume:
         run('opening')
     if a.paid_survival and not state.get('paid_setup_complete'):
@@ -475,7 +516,8 @@ def main():
             live_report(state,out);raise
     resume_day, resume_visit = state['day'], state['visit']
     try:
-        for day in range(state['day'], a.days + 1):
+        calendar=itertools.count(state['day']) if a.continuous else range(state['day'], a.days + 1)
+        for day in calendar:
             state['day'] = day
             day_prior = sum(row['game_seconds'] for row in state['phases'] if row['day'] == day)
             day_start_active = state['simulated_active_seconds'] - day_prior
@@ -520,7 +562,7 @@ def main():
                         policies = ('growth', 'budget', 'attack-only')
                         state['next_policy'] = policies[(policies.index(state.get('next_policy', 'growth')) + 1) % len(policies)]
                         break  # keep the actual loss; use next visit's real free growth
-                    if state['latest']['player'].get('castle') == '18' and any('OBS normal confirmed wave=14' in (ROOT / row['path'] / 'phases.log').read_text(encoding='utf-8', errors='replace') for row in state['phases'][-8:] if row['kind'] == 'combat' and row['castle_before'] == 18):
+                    if not a.continuous and state['latest']['player'].get('castle') == '18' and any('OBS normal confirmed wave=14' in (ROOT / row['path'] / 'phases.log').read_text(encoding='utf-8', errors='replace') for row in state['phases'][-8:] if row['kind'] == 'combat' and row['castle_before'] == 18):
                         save(status='actual_final_castle_boss_defeated')
                         return
                 save(last_visit_actual_game_seconds=state['simulated_active_seconds'] - visit_start)
@@ -531,6 +573,10 @@ def main():
             live_report(state, out)
         save(status='requested_calendar_days_completed')
         live_report(state, out)
+    except CampaignSliceComplete:
+        save(status='requested_phase_slice_completed',active=None)
+        live_report(state,out)
+        return
     except BaseException:
         save(status='stopped_for_actual_failure_or_harness_review', active=None)
         live_report(state, out)

@@ -1,14 +1,29 @@
-#include "NativeInterface.h"
+﻿#include "NativeInterface.h"
+#include "AppleNativeBridge.h"
+#include "NativeUtf8Copy.h"
 #if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
 #import <AVFoundation/AVFoundation.h>
 #import <UserNotifications/UserNotifications.h>
 #import <dispatch/dispatch.h>
 #import <UIKit/UIKit.h>
+#import <CoreHaptics/CoreHaptics.h>
 #import <StoreKit/StoreKit.h>
 #include <atomic>
 namespace {
 std::atomic<bool> notificationAllowed{false};
 NSString* NotificationIdentifier(int tag){return [NSString stringWithFormat:@"castle-survivor.%d",tag];}
+}
+extern "C" bool CSHapticsSupported(){
+ return [CHHapticEngine capabilitiesForHardware].supportsHaptics;
+}
+extern "C" void CSLightHaptic(){
+ if(!CSHapticsSupported())return;
+ dispatch_async(dispatch_get_main_queue(),^{
+  if([UIApplication sharedApplication].applicationState!=UIApplicationStateActive)return;
+  static UISelectionFeedbackGenerator* tick=nil;
+  if(!tick)tick=[[UISelectionFeedbackGenerator alloc] init];
+  [tick selectionChanged];[tick prepare];
+ });
 }
 extern "C" bool CSNotificationAllowed(){
  [[UNUserNotificationCenter currentNotificationCenter] getNotificationSettingsWithCompletionHandler:^(UNNotificationSettings* settings){
@@ -158,14 +173,7 @@ void IapStart() {
  if (need) IapRequestProducts();
 }
 int IapCopy(NSString* text, char* out, int cap) {
- if (!out || cap <= 0) return 0;
- const char* utf8 = text.UTF8String;
- if (!utf8) { out[0] = 0; return 0; }
- int n = (int)strlen(utf8);
- if (n >= cap) n = cap - 1;
- memcpy(out, utf8, n);
- out[n] = 0;
- return n;
+ return NativeUtf8Copy::copy(text.UTF8String,out,cap);
 }
 }
 
@@ -225,6 +233,7 @@ extern "C" bool CSIapBuy(const char* identifier) {
  IapStart();
  if (!identifier || ![SKPaymentQueue canMakePayments]) return false;
  NSString* productId = [NSString stringWithUTF8String:identifier];
+ if (!productId) return false;
  SKProduct* product = nil;
  @synchronized(iapLock) {
   product = iapProducts[productId];
@@ -257,6 +266,7 @@ extern "C" int CSIapPoll(char* out, int cap) {
 extern "C" void CSIapFinish(const char* order, bool ok) {
  if (!order) return;
  NSString* key = [NSString stringWithUTF8String:order];
+ if (!key) return;
  SKPaymentTransaction* t = nil;
  @synchronized(iapLock) {
   t = iapOpen[key] ? IAP_HOLD(iapOpen[key]) : nil;

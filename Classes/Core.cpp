@@ -11,7 +11,7 @@
 #include "Mailbox.h"
 #include "SocialAuth.h"
 #include "NativeInterface.h"
-#include "UiScrollKinetics.h"
+#include "UiScrollKinetics.h"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
 #include "ui/CocosGUI.h"
 #include <iostream>
 #include "ui/UIWebView.h"
@@ -63,7 +63,6 @@ USING_NS_CC_EXT;
 #include "CoreClass.h"
 #include "GameDetailSheet.h"
 // 전역 변수 정의 (한 번만)
-//#include "Net.h"
 
 /*----------------------------------------------------------------------------
 **			FUCTION PROTOTYPES
@@ -134,6 +133,7 @@ bool Core::onTouchBegan(Touch* touch, Event* unused_event)
  {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(0,touch->getID(),p.x,p.y))return true;}
 
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(0,touch->getID(),buttonPoint.x,buttonPoint.y);}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SettingsOptionsTouch(0,touch->getID(),p.x,p.y))return true;}
 	int i;
 	auto touchPoint = AdaptiveUi::controlPoint(touch);
 	if(SocialAuth::touch(0,touch->getID(),touchPoint.x,touchPoint.y))return true;
@@ -213,6 +213,7 @@ void Core::onTouchMoved(Touch* touch, Event* unused_event)
  {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(1,touch->getID(),p.x,p.y))return;}
 
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(1,touch->getID(),buttonPoint.x,buttonPoint.y);}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SettingsOptionsTouch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(1,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(NicknameUi::touch(1,touch->getID(),p.x,p.y))return;}
@@ -488,6 +489,7 @@ void Core::onTouchCancelled(Touch* touch, Event* unused_event)
  {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(3,touch->getID(),p.x,p.y))return;}
 
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(3,touch->getID(),buttonPoint.x,buttonPoint.y);}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SettingsOptionsTouch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(3,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(NicknameUi::touch(3,touch->getID(),p.x,p.y))return;}
@@ -593,6 +595,7 @@ void Core::onTouchEnded(Touch* touch, Event *unused_event)
  {auto p=AdaptiveUi::controlPoint(touch);if(AccountUpgradeTouch(2,touch->getID(),p.x,p.y))return;}
 
 	{auto buttonPoint=AdaptiveUi::controlPoint(touch);UiButtonPointer(2,touch->getID(),buttonPoint.x,buttonPoint.y);}
+ {auto p=AdaptiveUi::controlPoint(touch);if(SettingsOptionsTouch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(SocialAuth::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(Mailbox::touch(2,touch->getID(),p.x,p.y))return;}
 	{auto p=AdaptiveUi::controlPoint(touch);if(NicknameUi::touch(2,touch->getID(),p.x,p.y))return;}
@@ -1488,6 +1491,7 @@ bool PhoneViewportCaptureDraw();
 void PaintClet(int x, int y, int w, int h)
 {
     if(PhoneViewportCaptureDraw())return;
+    if(TitleBrandReviewDraw())return;
 
 	// Separate TURNRPG loop: never run Play()/GridTest or realtime combat beneath it.
 	if (getenv("CS_MERGE_REVIEW") && !getenv("CS_ALL_MENU_REVIEW") && drawHandle==MD_TITLE && !MergeRouletteActive()) {
@@ -2362,6 +2366,8 @@ void PaintClet(int x, int y, int w, int h)
 		}
 	}
 
+	// Title metadata belongs to the scene, beneath modal dimming and popup frames.
+	VersionDraw();
 	//가챠는 자체 전체화면 입력을 쓴다. 상점에서 진입하면 아래쪽
 	//SHOPINFO 팝업이 스택에 남아 있는데, 이를 여기서 그리면 GachaDraw가
 	//등록한 카드 터치 영역을 ResetRectPoint로 모두 지워버린다.
@@ -2891,7 +2897,6 @@ void PaintClet(int x, int y, int w, int h)
 	AccountUpgradeDraw(cocos2d::Director::getInstance()->getDeltaTime());
 	NetIndicatorDraw();
 
-	VersionDraw();
 #ifdef GAMEDEBUG
 	if (popUpCnt == 0 && !MenuRenewalDungeonOpen() && !RailStoryOverlayActive()) StageBgDebugDrawButton();
 #endif

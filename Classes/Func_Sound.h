@@ -13,6 +13,8 @@ int GameBgmStartCount();
 bool GameTurretSfxNativeReview(const char* path);
 void TimerMusic(void);
 void EffectSound(int);
+bool VibrationSupported();
+void LightHaptic();
 void Vibration(void);
 
 #endif

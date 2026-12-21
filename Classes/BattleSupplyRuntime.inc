@@ -2,6 +2,8 @@
 namespace SupplyScene {
 bool open=false,ready=false;
 int page=0,tab=0,selected=-1,pointer=-1,pressed=-1;
+int warehouseHero=0;
+void selectWarehouseHero(int h);
 float downX=0,downY=0;
 Run formation;
 std::vector<int> sources; // -1: protected basic card, otherwise physical inventory slot.
@@ -45,7 +47,9 @@ bool itemBlock(int n,Block& b,bool catalogue=false){
     MergeBoardGearShape(&item,&b.ownedW,&b.ownedH,&b.cells);b.geometryExplicit=true;
     return b.ownedPower>0;
 }
-int used(){int value=0;for(int i=0;i<(int)sources.size();++i)if(sources[i]>=0)value+=BattleSupply::cost(formation.board[i].level);return value;}
+// Supply covers the entire sortie, including protected defaults and overflow.
+// Inventory provenance controls removal/ownership, never whether a card costs supply.
+int used(){return BattleSupply::total(formation.board)+BattleSupply::total(formation.tray);}
 int chosen(int n){int count=0;for(int source:sources)count+=source==n;return count;}
 bool basic(const ITEM& item){
     if(item.type==ITEM_CREW){
@@ -107,12 +111,12 @@ Box cardBox(const Block& b,const Layout& l){
     return {l.board.x+r.x*l.cell,l.board.y-r.y*l.cellH,r.w*l.cell,r.h*l.cellH};
 }
 void action(int command){
+    if(command>=10&&command<=12){selectWarehouseHero(command-10);return;}
     if(command==1){open=ready=false;selected=-1;targets.clear();PlayMusic(M_CLOSEWINDOW);return;}
     if(command==2){
         if(!validate()){reject(u8"보유품과 보드 배치를 다시 확인해 주세요.");return;}
         ready=true;open=false;targets.clear();
-        if(EarlyModeUnlocked(EarlyProgression::Siege)&&!MergeTutorialLive())AsyncSiegeEncounterOpen();
-        else if(!MergeRouletteContinueNormalSortie()){open=true;ready=false;}
+        if(!MergeRouletteContinueNormalSortie()){open=true;ready=false;}
         return;
     }
     if(command==3||command==4){tab=command-3;page=0;notice.clear();return;}

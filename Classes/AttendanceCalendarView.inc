@@ -12,8 +12,7 @@ void attendanceView(int x,int top,int w,int bottom){
  const int gridTop=top-180,fragmentHero=HeroFragmentRewardTarget();
  int rowTop[6],rowHeight[6],content=0;
  for(int row=0;row<6;++row){
-  bool extra=false;for(int col=0;col<5;++col)extra|=fragmentHero>=0&&AttendanceCalendar::reward(row*5+col+1,30).heroFragments>0;
-  rowTop[row]=content;rowHeight[row]=extra?226:126;content+=rowHeight[row]+gap;
+  rowTop[row]=content;rowHeight[row]=126;content+=rowHeight[row]+gap;
  }
  const int visible=std::max(1,gridTop-bottom-82);content-=gap;
  scT[MENU_SHOP]=std::max(0,content-visible);
@@ -30,11 +29,11 @@ void attendanceView(int x,int top,int w,int bottom){
   if(today)MemRectFrameThick(lx,ty,cw,ch,0xFFE284,3);
   const auto number=std::to_string(date);DrawUiOutlinedText(number.c_str(),lx+5,ty-4,26,20,16);
   if(today)DrawUiOutlinedText(u8"오늘",lx+cw-37,ty-4,34,20,13,0xFFE284);
-  const auto r=AttendanceCalendar::reward(date,30);
+  const auto r=AttendanceCalendar::reward(date,30,fragmentHero>=0);
   const int oldAlpha=m_lgrpAlpha;if(done)SetAlpha(14);
   const int iconX=lx+(cw-94)/2;
-  rewardChip(r.gold?0:r.gems?1:2,r.gold?r.gold:r.gems?r.gems:r.energy,iconX,ty-26,94,94);
-  if(fragmentHero>=0&&r.heroFragments>0)DrawHeroFragmentRewardCard(fragmentHero,r.heroFragments,iconX,ty-126,94,94,false);
+  if(r.heroFragments>0)DrawHeroFragmentRewardCard(fragmentHero,r.heroFragments,iconX,ty-26,94,94,false,false);
+  else rewardChip(r.gold?0:r.gems?1:2,r.gold?r.gold:r.gems?r.gems:r.energy,iconX,ty-26,94,94);
   SetAlpha(oldAlpha);
   if(done){
    const int age=frame-attendanceStampFrame;

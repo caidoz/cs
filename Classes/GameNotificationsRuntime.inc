@@ -1,10 +1,9 @@
-#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+﻿#if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 #include "platform/android/jni/JniHelper.h"
 #endif
 #if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
 #include "NativeInterface.h"
-extern "C" bool CSNotificationAllowed();
-extern "C" void CSNotificationSettings();
+#include "AppleNativeBridge.h"
 #endif
 namespace GameNotifications {
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
@@ -46,7 +45,7 @@ void cancel(){
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
  call("cancelGameReminders");
 #elif CC_TARGET_PLATFORM == CC_PLATFORM_IOS
- NativeInterface::Noti_cancel(EnergyTag);NativeInterface::Noti_cancel(ConstructionTag);
+ NativeInterface::Noti_cancel(EnergyTag);NativeInterface::Noti_cancel(ConstructionTag);NativeInterface::Noti_cancel(RepairTag);
 #endif
 }
 void background(){
@@ -56,8 +55,11 @@ void background(){
 #endif
  Input input;input.enabled=true;input.off=option.pushAlarmOff;input.now=MC_knlCurrentTimeStamp();input.energy=robin.heart;input.cap=GetInitHeart();input.energyStamp=robin.heartTimeStamp;input.amount=GetHeartAmount();input.interval=CastleEnergyRecoverySeconds();
  input.construction=CastleConstructionBusy();input.committed=robin.castleConstruction.committed!=0;input.until=robin.castleConstruction.until;
+ // Repairs share the construction opt-out, but have their own OS identifier.
+ // Only one repair can run at a time; choose the last deadline defensively.
+ for(const auto until:robin.castleRepair.until)if(until>input.repairUntil)input.repairUntil=until;
  for(const auto& item:plan(input)){
-  const char* body=GameLocalization::text(item.kind==Energy?u8"에너지가 모두 회복되었습니다.":u8"성 공사가 완료되었습니다.");
+  const char* body=GameLocalization::text(item.kind==Energy?u8"에너지가 모두 회복되었습니다.":(item.kind==Repair?u8"성 수리가 완료되었습니다.":u8"성 공사가 완료되었습니다."));
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
   cocos2d::JniMethodInfo m;if(method(m,"scheduleGameReminder","(Ljava/lang/String;Ljava/lang/String;II)V")){
    jstring title=m.env->NewStringUTF(GameLocalization::text(u8"캐슬 서바이버")),message=m.env->NewStringUTF(body);

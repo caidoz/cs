@@ -154,10 +154,11 @@ inline EnemyPattern enemyPattern(const signed short* row,int turn,int validMask=
     result.hits=p[4];result.range=p[5];
     return result;
 }
-inline float enemyAttackPosition(float home,float target,int range,float zoom,bool canMove) {
+constexpr float EnemyFormationSpacing=86.f;
+inline float enemyAttackPosition(float home,float target,int range,float zoom,bool canMove,float frontClearance=0) {
     // Same origin-to-origin distance and zoom as ENEMYMOVETURN. Never move closer
     // when already in range; stationary approach states stay at their home position.
-    return canMove?std::min(home,target+std::max(0,range)*zoom):home;
+    return canMove?std::min(home,target+std::max(frontClearance,std::max(0,range)*zoom)):home;
 }
 // Defeat, travel with an empty deck, incoming monster, then a short ready hold.
 struct WaveTransition {
@@ -264,6 +265,23 @@ inline DeckPosition formationPosition(int col,int row,int w,int h,int columns,in
  // All grounded residents share the captain's rail baseline. Their native
  // motion can still jump or fly without moving the formation's foot anchor.
  return {direction<0?viewportWidth-x:x,ground};
+}
+// Resolve only occupied seats. A lower row must not erase almost all of the
+// next column's spacing. Retain board order, ground and native actor zoom.
+inline std::vector<DeckPosition> separateFormation(std::vector<DeckPosition> positions,
+ int viewportWidth,float heroX,float scale,int direction,int rearHeroes){
+ if(positions.size()<2)return positions;
+ const float captain=direction<0?viewportWidth-heroX:heroX;
+ const float front=captain-(DeckGap+rearHeroes*HeroRearSpacing)*scale;
+ const float left=std::min(front,20.f*scale);
+ const float gap=std::min(DeckGap*scale,std::max(0.f,front-left)/(positions.size()-1));
+ std::vector<int> order;for(int i=0;i<(int)positions.size();++i){order.push_back(i);if(direction<0)positions[i].x=viewportWidth-positions[i].x;}
+ std::stable_sort(order.begin(),order.end(),[&](int a,int b){return positions[a].x<positions[b].x;});
+ for(int i=0;i<(int)order.size();++i)positions[order[i]].x=std::max(i?positions[order[i-1]].x+gap:left,std::min(front,positions[order[i]].x));
+ positions[order.back()].x=std::min(front,positions[order.back()].x);
+ for(int i=(int)order.size()-2;i>=0;--i)positions[order[i]].x=std::min(positions[order[i]].x,positions[order[i+1]].x-gap);
+ if(direction<0)for(auto& p:positions)p.x=viewportWidth-p.x;
+ return positions;
 }
 inline DeckPosition position(int index,int count,float right,float ground,float scale,float availableWidth) {
     const float step=std::min(DeckGap*scale,std::max(0.f,availableWidth)/std::max(1,count-1));

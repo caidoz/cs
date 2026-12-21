@@ -43,9 +43,12 @@ static void RenewalCrewDraw(){
   if(menuDepth==0)SetRectPoint(x,y,pitch-8,slotH,TOUCH_FUNC_MENUX_1+i);
  }
  DrawPixelPanel(32,top-preview+4,DX-64,80,0x123D43,0xF2C17D);
- char text[100];SetFontColor(0xF2E7CB);sprintf(text,"보유 동료 %d종 · 공용 진형 %d칸",ownedKinds,20+4*Max(0,Min(4,ProgressionGridLevel())));
- CenterTextStrSolid(text,DX/2,top-preview-12,1.f);
- SetFontColor(0xAEC4B9);CenterTextStrSolid("동료는 전투 중 뽑아 진형에 배치합니다",DX/2,top-preview-46,.62f);
+ char text[100];SetFontColor(0xF2E7CB);sprintf(text,u8"보유 동료 %d종",ownedKinds);
+ CenterTextStrSolid(text,(DX-170)/2,top-preview-10,.85f);
+ sprintf(text,u8"공용 진형 %d칸 · 전투 중 배치",20+4*Max(0,Min(4,ProgressionGridLevel())));
+ SetFontColor(0xAEC4B9);FittedTextStrSolid(text,(DX-170)/2,top-preview-44,DX-240,24,.58f,CENTER,false);
+ UiAction::Button formation;formation.text=u8"진형 관리";formation.command=TOUCH_FUNC_PROGRESSION+154;formation.surface=UiAction::Secondary;
+ DrawUiActionButton(DX-190,top-preview-10,148,48,formation);
  Tabs(top-preview-86);
  const int cols=4,pitchX=(DX-32)/cols,cell=pitchX-28,rowH=128,height=Max(1,listTop-EquipmentV2::Bottom());
  scT[MENU_CREW]=Max(0,((count+cols-1)/cols)*rowH-height);scY[MENU_CREW]=Min(scT[MENU_CREW],Max(0,scY[MENU_CREW]));

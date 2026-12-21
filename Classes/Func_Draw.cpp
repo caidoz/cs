@@ -1,11 +1,18 @@
 ﻿#include "Core.h"
 #include "AdaptiveLayout.h"
 #include <chrono>
+#ifdef GAMEDEBUG
+#include <fstream>
+#endif
 #include "GameBgm.h"
 #include "SocialAuth.h"
 #include "SupportCode.h"
 #include "TitleLobbyMotion.h"
 #include "Data.h"
+#include "StudioSplashPresentation.h"
+#include "PixelTextStyle.h"
+#include "GameLocalization.h"
+#include "Content.h"
 #include "Data/CmfData.h"
 #include "Data/CmfBlob.h"
 #include "Func.h"
@@ -447,47 +454,48 @@ void DumpCmfStep(void)
 #endif
 
 
+static unsigned studioSplashLastDrawFrame=~0u;
+static bool studioSplashRestoreStatsPending=false;
+#ifdef GAMEDEBUG
+void StudioSplashTitleCapture();
+#endif
 void VersionDraw(void)
 {
 	//타이틀에서 문의/세이브 확인에 필요한 버전, 계정, 데이터 리비전을
 	//한 번에 확인한다. 화면 최상단 안전 여백 바로 아래에 고정한다.
 	//문의 코드(CS-XXXX-XXXX)는 로그인된 뒤 늘 보인다. 고객센터가 이 코드로
 	//계정을 찾는다(Classes/SupportCode.h, server/go/supportcode.go).
-	if (drawHandle != MD_TITLE)
+	if (drawHandle != MD_TITLE||studioSplashLastDrawFrame==cocos2d::Director::getInstance()->getTotalFrames())
 		return;
 
-	const int x = 5 * _2X;
-	const int y = DY - 5 * _2X;
-	const bool details=getenv("CS_DEBUG_CONTROLS")!=NULL;
-	const std::string code = SupportCode::Encode(gNetUserId);
-	const bool showCode = !code.empty();
-	const int w = details?154*_2X:(showCode?96*_2X:128);
-	const int h = details?(43+(showCode?13:0))*_2X:(showCode?27*_2X:28);
-	char account[64];
-	char revision[64];
-	sprintf(account, "User ID  %lld", gNetUserId);
-	sprintf(revision, "Data revision  %lld", gNetRevision);
-
-	SetAlpha(14);
-	MemRect(x, y, w, h, COLOR_BLACK);
-	SetAlpha(32);
-	SetFontColor(COLOR_WHITE);
-	DrawText(TEXT_VERSION, x + 7 * _2X, y - 5 * _2X, 0.72f);
-	int line = 18;
-	if (showCode) {
-		DrawTextStrSystem(code.c_str(), x + 7 * _2X, y - line * _2X,
-			0.58f, LEFT, true);
-		line += 13;
-	}
-	if(!details)return;
-	DrawTextStrSystem(account, x + 7 * _2X, y - line * _2X,
-		0.58f, LEFT, true);
-	DrawTextStrSystem(revision, x + 7 * _2X, y - (line + 13) * _2X,
-		0.58f, LEFT, true);
+ GameLocalization::RawScope englishInfo;
+ AdaptiveUi::Bypass fixedInfo;
+ const int x=12,y=DY-12,width=230,line=18;
+ const std::string code=SupportCode::Encode(gNetUserId);
+ const char* version=TEXTPTR(TEXT_VERSION);if(std::strncmp(version,"ver ",4)==0)version+=4;
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+ const std::string nativeVersion=cocos2d::Application::getInstance()->getVersion();
+ if(!nativeVersion.empty())version=nativeVersion.c_str();
+#endif
+ char game[80],user[96],content[80];
+ std::snprintf(game,sizeof(game),"Game ver : %s",version);
+ std::snprintf(user,sizeof(user),"User ID : %s",code.empty()?"Not signed in":code.c_str());
+ const long long revision=ContentActiveVersion();
+ if(revision>0)std::snprintf(content,sizeof(content),"Content ver : %lld",revision);
+ else std::snprintf(content,sizeof(content),"Content ver : Bundled");
+ const int oldAlpha=m_lgrpAlpha,oldFont=fontColor;
+ SetAlpha(12);MemRect(x-4,y+4,width+8,3*line+6,0x050B14);SetAlpha(32);SetFontColor(COLOR_WHITE);
+ for(int i=0;i<3;++i)FittedTextStrSolid(i==0?game:i==1?user:content,x,y-i*line,width,16,.50f,LEFT);
+ SetAlpha(oldAlpha);SetFontColor(oldFont);
+#ifdef GAMEDEBUG
+ StudioSplashTitleCapture();
+#endif
 }
 
+#include "StudioSplashRuntime.inc"
 void LogoDraw(void)
 {
+	studioSplashLastDrawFrame=cocos2d::Director::getInstance()->getTotalFrames();
 	AdaptiveUi::Bypass splash;
 	const int splashWidth=AdaptiveUi::enabled()?(int)AdaptiveUi::state().layout.width:DX;
 	UnSectionClip(true);
@@ -496,10 +504,17 @@ void LogoDraw(void)
 	int i;
 	std::string fileName;
 
-	MemRect(0, DY, splashWidth, DY, COLOR_WHITE);
-
-	DrawArray(IMG_LOGO, splashWidth / 2 - imgArray[IMG_LOGO * 4 + 2] / 2, DY / 2 + imgArray[IMG_LOGO * 4 + 3] / 2, 1.0f);
-	DrawAlphaFrame(splashWidth / 2 - GetAlphaWidth(ALPHA_BIGPIXEL, FONT_SMALL, 1.0f) / 2, DY / 2 - imgArray[IMG_LOGO * 4 + 3] / 2 - 8, ALPHA_BIGPIXEL, frame, FONT_SMALL, false, 1.0f);
+	if(frame==0){
+	 studioSplashClock=StudioSplash::Clock();
+	 studioSplashStats=cocos2d::Director::getInstance()->isDisplayStats();
+	}
+	cocos2d::Director::getInstance()->setDisplayStats(false);
+	studioSplashClock.advance(cocos2d::Director::getInstance()->getDeltaTime());
+	float age=studioSplashClock.age;
+#ifdef GAMEDEBUG
+	if(StudioSplashReview::path())age=StudioSplashReview::age();
+#endif
+	drawStudioSplash(age,splashWidth);
 
 	switch (frame) {
 	case 1:
@@ -677,11 +692,29 @@ void LogoDraw(void)
 		break;
 
 	case 40:
-		GotoTitle();
 		break;
 		//case 16:
 		//	DrawGoldNum(9876543210, DX / 2, DY / 2, RIGHT, 0, -1, true, 1, gScreenBuffer, gScreenLayer, false);
 		//	break;
+	}
+	// Loading jobs finish once. Later draws only finish the short brand reveal.
+	if(frame>=40){
+#ifdef GAMEDEBUG
+	 if(StudioSplashReview::path()){
+	  StudioSplashReview::capture();
+	  if(!StudioSplashReview::complete())return;
+	 }
+#endif
+	 if(studioSplashClock.finished()){
+	  GotoTitle();
+	  studioSplashRestoreStatsPending=true;
+#ifdef GAMEDEBUG
+	  if(StudioSplashReview::path()){
+	   StudioSplashReview::log(drawHandle==MD_TITLE?"PASS splash hands off to title after loading":"FAIL splash title handoff");
+	   StudioSplashReview::captureHandoff();
+	  }
+#endif
+	 }
 	}
 }
 
@@ -1440,7 +1473,7 @@ namespace
 
 void TitleTermsCommand(int command)
 {
-	if (!NetTermsPending())
+	if (!NetTermsPending() && command != TOUCH_FUNC_TITLE_TERMS_SERVICE && command != TOUCH_FUNC_TITLE_TERMS_PRIVACY)
 		return;
 
 	switch (command) {
@@ -1526,6 +1559,7 @@ void TitlePhoneViewportDraw(){
  TitleLogin::requested=TitleLogin::resetPending=false;
  DrawCastleSurvivorTitleArt();TitleLogin::Draw();
 }
+#include "TitleBrandReview.inc"
 void DrawTitleCampOverlay(){
  const int previous=drawHandle;drawHandle=MD_TITLE;DrawCastleSurvivorTitleLogo(true);VersionDraw();TitleLogin::Draw();drawHandle=previous;
 }
@@ -1539,6 +1573,10 @@ void DrawTitleLobbyDeparture(){
 }
 void TitleDraw(void)
 {
+ if(studioSplashRestoreStatsPending){
+  cocos2d::Director::getInstance()->setDisplayStats(studioSplashStats);
+  studioSplashRestoreStatsPending=false;
+ }
 #ifdef GAMEDEBUG
 	if (TitleCastleDebugDraw()) return;
 #endif
@@ -11789,7 +11827,7 @@ void GNBDraw(int x, int y)
 	//자리는 배지(bar[BAR_CASTLE])에서 잰다. 보스전 진입으로 배지가 화면
 	//밖으로 밀리면 이 버튼도 같이 밀려야 한다.
 #if SHOW_PVP_TEST_BUTTON
-	if (curMenu == MENU_PLAY && drawHandle == MD_PLAY) {
+	if (FeatureAvailability::pvp() && curMenu == MENU_PLAY && drawHandle == MD_PLAY) {
 		const int pvpW = 56 * _2X;
 		const int pvpH = 26 * _2X;
 		const int pvpX = (int)(xOffset + bar[BAR_CASTLE].x) - pvpW / 2;

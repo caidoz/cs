@@ -52,6 +52,7 @@ std::string MergeRouletteAsyncDefenseProfile(){
  curHero=oldHero;ao[PLAYER]=actor;extraArmor=oldArmor;configure();ao[PLAYER]=actor;extraArmor=oldArmor;return b.GetString();
 }
 bool MergeRouletteBeginAsyncSiege(const std::string& raw,const std::string& name,const std::string& picture){
+ if(!FeatureAvailability::pvp()&&AsyncSiege::battle.empty())return false;
  if(active||raw.size()>65536||!EarlyModeUnlocked(EarlyProgression::Siege))return false;
  rapidjson::Document d;if(d.Parse(raw.c_str()).HasParseError()||!d.IsObject())return false;
  const bool automatic=asyncRead(d,"version")==2;Stats savedStats;

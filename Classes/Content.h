@@ -106,6 +106,8 @@ void ContentUpdateStep(void);
 
 //진행 상태. doneFiles/totalFiles 는 화면에 띄울 때 쓴다.
 ContentState ContentPoll(int* doneFiles, int* totalFiles);
+// Version of the content source actually selected at boot; zero means bundled.
+long long ContentActiveVersion(void);
 
 //끝날 때 부른다. 받던 중이면 그만둔다.
 void ContentShutdown(void);

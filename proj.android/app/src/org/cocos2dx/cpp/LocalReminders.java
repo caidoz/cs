@@ -9,8 +9,8 @@ import android.os.Build;
 /** Local, opt-in reminders only. No remote messaging service or reward grants. */
 public final class LocalReminders extends BroadcastReceiver {
     private static final String CHANNEL="game_reminders", PREFS="local_reminders";
-    private static final int[] IDS={501,502};
-    private static boolean own(int id){return id==501||id==502;}
+    private static final int[] IDS={501,502,503};
+    private static boolean own(int id){return id==501||id==502||id==503;}
     static boolean allowed(Context c){
         return (Build.VERSION.SDK_INT<33||c.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED)
             && c.getSystemService(NotificationManager.class).areNotificationsEnabled();

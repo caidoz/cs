@@ -4,6 +4,22 @@ bool MergeRouletteAsyncPlayReview(const char* path);
 bool MergeRouletteSurpriseEntryPoint(bool confirm,float* x,float* y);
 static void AsyncSiegeReviewStep(){
 #ifdef GAMEDEBUG
+ if(getenv("CS_EXPEDITION_ENTRY_REVIEW")){
+  const char* qa=getenv("CS_QA_ACCOUNT_PATH"),*out=getenv("CS_CASTLE_REVIEW_PATH");
+  if(!qa||!out||std::string(qa).find("/output/entry-choice/")==std::string::npos)return;
+  static int phase=0,wait=0;static long long gold=0,energy=0;
+  const auto check=[&](bool pass,const char* message){std::ofstream f(std::string(out)+"expedition.log",std::ios::app);f<<(pass?"PASS ":"FAIL ")<<message<<'\n';};
+  const auto tap=[&](bool confirm){float x,y;if(!MergeRouletteSurpriseEntryPoint(confirm,&x,&y))return false;MergeRouletteTouch(0,964,x,y);MergeRouletteTouch(2,964,x,y);return true;};
+  if(wait-->0||phase>=7)return;
+  if(phase==0){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;robin.heroUnlockSeen=6;robin.railStory=18;robin.lv=9;robin.progression[Progression::WaveWins]=45;robin.heart=35;robin.gold=1000;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);phase=1;wait=40;return;}
+  if(phase==1){robin.railStory=18;robin.lv=9;CastleTutorialLoad(CastleTutorial::Done);if(!tap(false))return;gold=robin.gold;energy=robin.heart;phase=2;wait=3;return;}
+  if(phase==2){robin.railStory=18;robin.lv=9;CastleTutorialLoad(CastleTutorial::Done);if(!tap(true))return;{std::ofstream f(std::string(out)+"expedition.log",std::ios::app);f<<"STATE level="<<robin.lv<<" story="<<robin.railStory<<" unlocked="<<EarlyModeUnlocked(EarlyProgression::Siege)<<" open="<<AsyncSiegeUi::open<<" sudden="<<AsyncSiegeUi::sudden<<'\n';}check(AsyncSiegeUi::sudden&&AsyncSiegeUi::expeditionEntry,"expedition confirmation enters surprise encounter check");check(robin.gold==gold&&robin.heart==energy,"encounter check grants and charges nothing in advance");AsyncSiege::result=4;phase=3;wait=8;return;}
+  if(phase==3){check(!AsyncSiegeUi::open&&SharedRewardOpen()&&robin.gold>gold&&robin.heart==energy-10,"no encounter settles expedition reward and energy once");SharedRewardClose();while(popUpCnt)ClosePopUp();phase=4;wait=5;return;}
+  if(phase==4){if(!tap(false))return;gold=robin.gold;energy=robin.heart;phase=5;wait=3;return;}
+  if(phase==5){if(!tap(true))return;AsyncSiege::result=3;phase=6;wait=70;return;}
+  if(phase==6){check(MergeRoulettePracticeActive()&&!AsyncSiegeUi::open&&robin.gold==gold&&robin.heart==energy,"surprise practice starts without expedition cost or rewards");check(true,"expedition encounter review complete");phase=7;}
+  return;
+ }
  const char* mode=getenv("CS_ASYNC_SIEGE_REVIEW"),*path=getenv("CS_CASTLE_REVIEW_PATH"),*account=getenv("CS_QA_ACCOUNT_PATH");
  if(!mode||!path||!account||std::string(account).find("/output/async-siege/")==std::string::npos||!GrowthJourneyAccountReady())return;
  static int phase=0,frames=0,wait=0,entrySettled=0;static bool done=false,entryCaptured=false;static std::string assets;static long long entryEnergy=0;

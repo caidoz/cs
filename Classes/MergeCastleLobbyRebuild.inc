@@ -20,6 +20,7 @@ int drawnFrontCover=-1;
 Box drawnFrontCoverBounds={0,0,0,0};
 Box drawnFrontInnerBounds={0,0,0,0};
 float castleWheelTravel=0.f;
+float titleCastleWheelTravel=0.f;
 float castleWheelAngle(float radius){return std::fmod(castleWheelTravel/std::max(1.f,radius)*57.2957795f,360.f);}
 float drawnWheelContact[2]={};
 void drawPortraitWheel(int c,int x,int baseline,float z,float angle,int side=0){
@@ -35,8 +36,8 @@ void drawPortraitWheel(int c,int x,int baseline,float z,float angle,int side=0){
 }
 void drawPortraitFarWheels(int c,const Box& hull,float z,float travel,bool mirror=false,bool rollLeft=false,int tint=0xABB3C0){
  const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
- const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
- const float angle=(mirror||rollLeft?-1.f:1.f)*std::fmod(std::max(0.f,travel)/std::max(1.f,size.height*z*.5f)*57.2957795f,360.f);
+ // drawPortraitWheel registers the opaque rim to WheelSize, excluding padding.
+ const float angle=(mirror||rollLeft?-1.f:1.f)*std::fmod(std::max(0.f,travel)/std::max(1.f,PortraitCastleArt::WheelSize(c)*z*.5f)*57.2957795f,360.f);
  const int previous=baseColor;SetColor(tint);
  const float depth=PortraitCastleArt::Sizes[c].w/256.f;
  const int count=PortraitCastleArt::WheelCount(c);
@@ -222,8 +223,13 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
 
 Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);const int w=(int)(360*l.scale);return {(DX-w)/2,p.startTop-(int)(10*l.scale),w,(int)(64*l.scale)};}
 //출정 단추 둘. 이름은 단추 위(영역의 윗부분)에 두고, 이 네모는 누르는 단추 자리다.
-Box lobbyStart(const Layout& l){if(AdaptiveUi::wideLobby()){const float k=AdaptiveUi::lobbyUiScale();const int w=(int)(176*k);return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyActionTop(),w,AdaptiveUi::lobbyButtonHeight(64)};}Box b=lobbyEntryArea(l);b.w=(int)(176*l.scale);b.x=(DX-b.w)/2;b.y=(int)(160*l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::PrimaryHeight,l.scale);return b;}
-Box lobbyUtilityBox(const Layout& l,int slot){if(AdaptiveUi::wideLobby()){const Box start=lobbyStart(l);const float k=AdaptiveUi::lobbyUiScale();const int gap=(int)(16*k),w=(int)(176*k);return {slot?start.x+start.w+gap:start.x-w-gap,start.y,w,start.h};}Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=UiAction::Sizing::px(252,l.scale);b.h=UiAction::Sizing::px(UiAction::Sizing::LobbyUtilityHeight,l.scale);return b;}
+int lobbyStartLift(const Layout& l){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyButtonHeight(64)/2:UiAction::Sizing::px(24,l.scale);}
+Box lobbyStart(const Layout& l){
+ if(AdaptiveUi::wideLobby()){const float k=AdaptiveUi::lobbyUiScale();const int w=(int)(264*k),rise=lobbyStartLift(l);return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyActionTop()+rise,w,AdaptiveUi::lobbyButtonHeight(64)+rise};}
+ Box b=lobbyEntryArea(l);b.w=UiAction::Sizing::px(264,l.scale);b.x=(DX-b.w)/2;
+ b.y=UiAction::Sizing::px(184,l.scale)+AdaptiveUi::portraitBottomInset(DX,DY);b.h=UiAction::Sizing::px(72,l.scale);return b;
+}
+Box lobbyUtilityBox(const Layout& l,int slot){if(AdaptiveUi::wideLobby()){const Box start=lobbyStart(l);const float k=AdaptiveUi::lobbyUiScale();const int gap=(int)(16*k),w=(int)(176*k);return {slot?start.x+start.w+gap:start.x-w-gap,start.y,w,AdaptiveUi::lobbyButtonHeight(64)};}Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=UiAction::Sizing::px(252,l.scale)+lobbyStartLift(l)+AdaptiveUi::portraitBottomInset(DX,DY);b.h=UiAction::Sizing::px(UiAction::Sizing::LobbyUtilityHeight,l.scale);return b;}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
@@ -310,8 +316,10 @@ void drawPortraitHabitatShell(int castle,const Box& hull){
 }
 void drawCastleHull(const Layout& l,bool combat){
  (void)combat;const int c=std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage));
- castleWheelTravel=castleScrollSeconds*110.f*l.scale;
  const Box hull=portraitCastleBox(l);
+ // Match the title hull's eased displacement; retain the final phase when parked.
+ if(titleCampOnly)titleCastleWheelTravel=(hull.x+hull.w+20*l.scale)*TitleEntranceEase(0.f,2.4f)+TitleCruise::distance(titleEntranceClock)*l.scale;
+ castleWheelTravel=titleCampOnly?castleScrollSeconds*110.f*l.scale+titleCastleWheelTravel:visualCastleScrollSeconds()*110.f*l.scale;
  drawnPortraitWheelBaseline=hull.y-hull.h;drawnPortraitTurret=-1;
  if(!nativeTitleBodyOnly&&!portraitAssembledSample())drawPortraitFarWheels(c,hull,portraitCastleZoom(l),castleWheelTravel,portraitCastleMirrored());
  drawnPortraitInterior=-1;
@@ -323,7 +331,7 @@ void drawCastleHull(const Layout& l,bool combat){
   const int img=PORTRAIT_WHEEL_FIRST_IMG+c;if(!sprite[img])LoadImg(img);
   if(sprite[img]){const auto sz=sprite[img]->getTexture()->getContentSizeInPixels();const float z=portraitCastleZoom(l);
    const int count=PortraitCastleArt::WheelCount(c);for(int i=0;i<count;++i){const float at=PortraitCastleArt::WheelAt(c,i);
-    drawPortraitWheel(c,hull.x+(int)(hull.w*(portraitCastleMirrored()?1.f-at:at)),hull.y-hull.h,z,(portraitCastleMirrored()?-1.f:1.f)*castleWheelAngle(sz.height*z*.5f));}}
+    drawPortraitWheel(c,hull.x+(int)(hull.w*(portraitCastleMirrored()?1.f-at:at)),hull.y-hull.h,z,(portraitCastleMirrored()?-1.f:1.f)*castleWheelAngle(PortraitCastleArt::WheelSize(c)*z*.5f));}}
  }
  // Lobby doorway and boarding actors belong behind the turret carriage.
  if(combat&&!siegeActive&&castleSortieDoorOpen()>0)drawCampGateBack(campGateBox(l),1);
@@ -353,7 +361,7 @@ void classicLobbyNavIcon(int index,const Box& b){
 }
 void drawLobbyStartButton(const Box& b){
  const int quote=EarlyBattleEntryCost();char cost[16];if(quote)std::snprintf(cost,sizeof(cost),"%d",quote);else std::snprintf(cost,sizeof(cost),u8"무료");
- auto ui=sortieButton(u8"\uc804\ud22c \uc2dc\uc791",ICON_EVENT_2SWORD,quote,RaisedButton::Green);ui.text=cost;
+ auto ui=sortieButton(u8"\uc804\ud22c \uc2dc\uc791",ICON_EVENT_2SWORD,quote,RaisedButton::Green);ui.text=cost;ui.sizeRole=UiAction::LobbyStartSize;
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);

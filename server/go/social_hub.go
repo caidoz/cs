@@ -539,6 +539,10 @@ func (s *server) handleSocial(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(405)
 		return
 	}
+	if !releaseFeatures().SocialFriends {
+		featureClosed(w, "social_friends")
+		return
+	}
 	user, ok := s.auth(w, r)
 	if !ok {
 		return

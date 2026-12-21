@@ -6,10 +6,10 @@ constexpr int Version=1,Fields=12,JournalSize=4096;
 enum Mode { GearDungeon, CrewDungeon, CastleShooter, Modes };
 enum Milestone { Grid20,Gunner,Grid24,Grid28,Hunter,Milestones };
 struct State {
- int version=0,activeDays=0,lastActiveDay=0,claims=0;
- int rewardDay[3]={},bestTier[3]={},reserved[2]={};
+ std::int32_t version=0,activeDays=0,lastActiveDay=0,claims=0;
+ std::int32_t rewardDay[3]={},bestTier[3]={},reserved[2]={};
 };
-static_assert(sizeof(State)==Fields*sizeof(int),"Journey transport uses twelve fixed integer fields");
+static_assert(sizeof(State)==48,"Journey transport uses twelve fixed integer fields");
 inline int milestoneDay(int n){const int days[]={7,10,14,28,30};return n>=0&&n<Milestones?days[n]:0;}
 inline int gems(int n){return n==Grid20?3000:n==Grid24?8000:n==Grid28?15000:0;}
 inline int hero(int n){return n==Gunner?1:n==Hunter?2:-1;}
@@ -42,3 +42,4 @@ void GrowthJourneySuspend();
 bool GrowthJourneyCombatRunning();
 
 bool GrowthJourneyIsOpen();
+bool GrowthJourneyModeVisible(int mode);

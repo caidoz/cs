@@ -1,4 +1,4 @@
-// Isolated native QA: every settings action uses Core pointer release dispatch.
+﻿// Isolated native QA: every settings action uses Core pointer release dispatch.
 static bool settingsTour(){
  static int stage=0,delay=60,index=0,scene=0,savedBgm=0,savedSe=0,savedVibration=0,starts=0,linkIndex=0;
  static long long gold=0;static bool failed=false;static int headerWait=0;
@@ -42,7 +42,9 @@ static bool settingsTour(){
  if(stage==3){check(option.bgm!=savedBgm,"music toggles once on release");check(option.se==savedSe,"music toggle preserves effect setting");check(option.bgm||GameBgmVoiceCount()==0,"music mute stops current and crossfade voices");click(TOUCH_FUNC_OPTION_BGM);stage=4;return false;}
  if(stage==4){check(option.bgm==savedBgm,"music toggle restores original setting");click(TOUCH_FUNC_OPTION_SE);stage=5;return false;}
  if(stage==5){check(option.se!=savedSe,"sound effect toggle works");click(TOUCH_FUNC_OPTION_SE);stage=6;return false;}
- if(stage==6){check(option.se==savedSe,"effect toggle restores original setting");click(TOUCH_FUNC_OPTION_VIBRATION);stage=7;return false;}
+ if(stage==6){check(option.se==savedSe,"effect toggle restores original setting");
+  if(!VibrationSupported()){Box b;check(!RailStory::find(TOUCH_FUNC_OPTION_VIBRATION,&b),"unsupported haptics has no setting target");stage=8;return false;}
+  click(TOUCH_FUNC_OPTION_VIBRATION);stage=7;return false;}
  if(stage==7){check(option.vibration!=savedVibration,"vibration toggle works in current scene");click(TOUCH_FUNC_OPTION_VIBRATION);stage=8;return false;}
  if(stage==8){check(option.vibration==savedVibration,"vibration restores original setting");starts=GameBgmStartCount();capture(scene?"qa-title-settings":"qa-lobby-settings");stage=9;delay=20;return false;}
  if(stage==9){check(GameBgmStartCount()==starts,"settings redraw does not restart music");click(TOUCH_FUNC_OPTION_LANGUAGE);stage=10;return false;}
@@ -66,7 +68,11 @@ static bool settingsTour(){
   // Persist a recognizable option combination for independent process reload QA.
   if(option.bgm){click(TOUCH_FUNC_OPTION_BGM);return false;}
   if(option.se){click(TOUCH_FUNC_OPTION_SE);return false;}
-  if(!option.vibration){click(TOUCH_FUNC_OPTION_VIBRATION);return false;}
+  if(!option.vibration){
+   if(VibrationSupported()){click(TOUCH_FUNC_OPTION_VIBRATION);return false;}
+   // Isolated persistence fixture also covers stored options from capable devices.
+   option.vibration=true;SaveOption();
+  }
   char out[200];snprintf(out,sizeof(out),"OBS option layout size=%d language_offset=%d language=%d bgm=%d se=%d vibration=%d",(int)sizeof(option),(int)offsetof(OPTION,language),option.language,option.bgm,option.se,option.vibration);trace(out);
   trace(failed?"FAIL settings tour":"PASS title and lobby settings actions and all locales");return true;
  }

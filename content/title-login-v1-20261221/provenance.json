@@ -1,0 +1,14 @@
+{
+  "sources": {
+    "login-apple-web-en.png": "https://appleid.cdn-apple.com/appleid/button?width=180&height=40&color=white&border=true&border_radius=4&scale=4&locale=en_US&type=sign-in",
+    "login-google-web-en.png": "https://developers.google.com/static/identity/images/signin-assets.zip",
+    "login-apple-ios-en.png": "https://appleid.cdn-apple.com/appleid/button?width=188&height=44&color=white&border=true&border_radius=4&scale=4&locale=en_US&type=sign-in",
+    "login-google-ios-en.png": "https://developers.google.com/static/identity/images/signin-assets.zip"
+  },
+  "sha256": {
+    "login-apple-ios-en.png": "a7ebc72fb860d7679bce667c6b8d83adbd19de45d2c18a698ff97405023b681c",
+    "login-apple-web-en.png": "c5b67a30072e6cdb50f1d2603d1c3a546e1a0c6577d2f6599a23c4687de940fd",
+    "login-google-ios-en.png": "d7336b22bbffc93f15f9a072e3626f03ffa6e2c5f4dc283ecf8f94927d52e26b",
+    "login-google-web-en.png": "e048546f162b43a5f3809796f88df02a8e13f07ca1280a9c1635018956e05c05"
+  }
+}

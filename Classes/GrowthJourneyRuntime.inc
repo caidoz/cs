@@ -22,7 +22,7 @@ static int today(){return Progression::day(MC_knlCurrentTimeStamp());}
 static void recordWin(){if(run.status==1){run.day=std::max(run.day,today());GrowthJourneyRecordActivity();}}
 static bool validCatalog(const JourneyChallenge::Run& value){for(int n=0;n<value.cardCount;++n){const auto& card=value.cards[n];if(value.mode==0&&(card.type<0||card.type>=ITEM_NECK||card.detail>=itemStartCnt[card.type+1]-itemStartCnt[card.type]))return false;}return true;}
 // Temporarily disconnected from player screens; stable mode/save IDs remain.
-static bool visibleMode(int mode){return mode>=0&&mode<GrowthJourney::CastleShooter;}
+static bool visibleMode(int mode){return mode>=0&&mode<GrowthJourney::Modes&&(mode!=GrowthJourney::CastleShooter||FeatureAvailability::shooter());}
 static const char* modeName(int mode){return mode==0?u8"장비 합성 도전":mode==1?u8"동료 합성 도전":u8"질주하는 성";}
 static const char* milestoneName(int n){const char* names[]={u8"첫 진형 확장 자금",u8"거너 합류",u8"두 번째 진형 확장 자금",u8"세 번째 진형 확장 자금",u8"부메랑헌터 합류"};return names[n];}
 static void text(const std::string& value,int x,int top,int w,int h,PixelTextStyle::Size role=PixelTextStyle::Medium){DrawUiTextBox(value.c_str(),x,top,w,h,0xFFFFFF,UiTextSizeZoom(role));}
@@ -83,7 +83,7 @@ static void begin(int mode){
 }
 static void act(int cmd){
  if(cmd==1){if(inRun){paused=true;held.clear();checkpoint();}else close();return;}
- if(cmd==2){paused=false;return;}
+ if(cmd==2){if(!visibleMode(run.mode))return;paused=false;return;}
  if(cmd==3){robin.journeyChallenge[0]=0;inRun=false;paused=false;held.clear();checkpoint();return;}
  if(cmd==4){if(!reward())return;if(inRun){robin.journeyChallenge[0]=0;inRun=false;checkpoint();}return;}
  if(cmd==5){page=(page+1)%GrowthJourney::Milestones;return;}
@@ -133,10 +133,12 @@ void GrowthJourneyDrawLobby(){
  // Entry uses the existing authored event rail, without overlapping construction.
 }
 bool GrowthJourneyIsOpen(){return JourneyUi::open;}
+bool GrowthJourneyModeVisible(int mode){return JourneyUi::visibleMode(mode);}
 void GrowthJourneyOpen(){if(robin.railStory<18)return;GrowthJourney::initialize(robin.growthJourney);JourneyUi::open=true;JourneyUi::notice.clear();JourneyUi::page=0;mustRefresh=true;}
 bool GrowthJourneyHasClaimable(){for(int n=0;n<GrowthJourney::Milestones;++n)if(GrowthJourney::claimable(robin.growthJourney,n))return true;return false;}
 bool GrowthJourneyDraw(){
  using namespace JourneyUi;if(!open)return false;
+ if(inRun&&run.mode==GrowthJourney::CastleShooter&&!FeatureAvailability::shooter()){checkpoint();close();return false;}
  targets.clear();ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101820);const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);if(!inRun||paused||run.status||run.mode==2)DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
  if(inRun){
   if(!paused&&!run.status&&run.mode==2){const float dt=cocos2d::Director::getInstance()->getDeltaTime();if(running&&std::isfinite(dt)&&dt>0&&dt<.25f){accumulator+=dt;int move=0;bool jump=false;for(auto p:held){move+=p.second==60?-1:p.second==62?1:0;jump|=p.second==61;}while(accumulator>=1.f/60){run.step(std::max(-1,std::min(1,move)),jump);accumulator-=1.f/60;}if(run.status==1)recordWin();if(run.age-checkpointAge>=300||run.status){checkpoint();checkpointAge=run.age;}}}

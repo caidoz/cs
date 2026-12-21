@@ -54,6 +54,13 @@ static long long sVersion = 0;
 //
 //받을 것을 고를 때 쓴다. 앱 안에 이미 같은 파일이 있으면 받을 이유가 없다.
 static long long sBundledVer = 0;
+long long ContentActiveVersion(void){
+#ifdef _DEBUG
+ return sBundledVer;
+#else
+ return sVersion>0?sVersion:sBundledVer;
+#endif
+}
 static std::vector<ContentFile> sBundled;
 
 //전부 게임 루프 하나만 건드린다. 딴 실이 없으므로 잠글 것도 없다.

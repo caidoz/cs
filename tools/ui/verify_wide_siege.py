@@ -6,7 +6,7 @@ p=argparse.ArgumentParser();p.add_argument('--width',type=int,default=1280);p.ad
 out=ROOT/'output'/('wide-pvp-'+str(a.width)+'x'+str(a.height)+'-'+str(time.time_ns()));(out/'account').mkdir(parents=True)
 env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
 env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_PATH=out.as_posix()+'/',CS_MERGE_REVIEW_HEIGHT=str(a.height),
- CS_CREW_SKILL_SAMPLE='hero',CS_QA_WIDE_SIEGE_AUDIT='1',CS_ADAPTIVE_WIDTH=str(a.width),CS_ADAPTIVE_HEIGHT=str(a.height),
+ CS_CREW_SKILL_SAMPLE='hero',CS_QA_WIDE_SIEGE_AUDIT='1',CS_PREVIEW_ADAPTIVE='1',CS_ADAPTIVE_WIDTH=str(a.width),CS_ADAPTIVE_HEIGHT=str(a.height),
  CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(out/'account').as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
 print(out,flush=True)

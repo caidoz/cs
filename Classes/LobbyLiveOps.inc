@@ -1,5 +1,6 @@
 #include "RetroLobbyIcons.inc"
 #include "Data/LobbyLiveOps.h"
+#include "SeasonPass.h"
 namespace LiveOpsUi {
 static int first[2]={0,0},selected=-1,column=0,owner=-1,pressed=-1,downFirst=0;
 static float downY=0;static bool dragged=false;
@@ -13,12 +14,23 @@ static bool ProductionCatalog(){
  return false;
 #endif
 }
-static int CatalogCount(int c){return LobbyLiveOps::DisplayCount(c,ProductionCatalog());}
-static int CatalogIndex(int c,int index){return LobbyLiveOps::DisplayIndex(c,index,ProductionCatalog());}
+static bool OfferVisible(int c,int entry){
+ if(!c&&entry>=1&&entry<=3)return IapProductVisible(IAP_ADV_PASS+entry-1)||SeasonPass::owned(robin.progressionOwned[entry-1],MC_knlCurrentTimeStamp());
+ if(!c)return true;
+ if(entry==0)return IapProductVisible(IAP_STARTER);
+ if(entry==3)return IapProductVisible(IAP_PASS_GROWTH)||IapGrowthPass();
+ if(entry==4)return IapProductVisible(IAP_PASS_HEART)||IapHeartPass();
+ if(entry==12)return IapProductVisible(IAP_GRID_32);
+ if(entry==5){for(int p=0;p<3;++p)if(IapProductVisible(IAP_ADV_PASS+p)||SeasonPass::owned(robin.progressionOwned[p],MC_knlCurrentTimeStamp()))return true;return false;}
+ if(entry==13||entry==14){for(int h=0;h<3;++h)if(IapProductVisible(IAP_ROBIN_GROWTH+h))return true;return false;}
+ return true;
+}
+static int CatalogCount(int c){int count=0;for(int n=0;n<LobbyLiveOps::DisplayCount(c,ProductionCatalog());++n)if(OfferVisible(c,LobbyLiveOps::DisplayIndex(c,n,ProductionCatalog())))++count;return count;}
+static int CatalogIndex(int c,int index){for(int n=0;n<LobbyLiveOps::DisplayCount(c,ProductionCatalog());++n){const int entry=LobbyLiveOps::DisplayIndex(c,n,ProductionCatalog());if(OfferVisible(c,entry)&&index--==0)return entry;}return -1;}
 static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
 static float RailScale(){return DX/640.f*(AdaptiveUi::wideLobby()?AdaptiveUi::lobbyUiScale():1.f);}
-static int Slots(){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyEventSlots():std::max(1,std::min(9,(int)((DY/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-256)/108)));}
-static Box Rail(int c){const float s=RailScale();const int surface=AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX;return {c?surface-(int)(88*s):(int)(8*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop():DY-(int)(132*s),(int)(80*s),(int)((24+std::min(Slots(),CatalogCount(c))*108)*s)};}
+static int Slots(){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyEventSlots():std::max(1,std::min(9,(int)(((DY-AdaptiveUi::portraitTopInset(DX,DY))/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-256)/108)));}
+static Box Rail(int c){const float s=RailScale();const int surface=AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX;return {c?surface-(int)(88*s):(int)(8*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop():DY-(int)(132*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(80*s),(int)((24+std::min(Slots(),CatalogCount(c))*108)*s)};}
 static Box Tile(int c,int n){Box b=Rail(c);const float s=RailScale();b.y-=(int)((24+n*108)*s);b.h=(int)(100*s);return b;}
 static Box Modal(){const auto r=RetroUi::Dialog(DX,DY);return {r.x,r.top,r.w,r.h};}
 static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return {r.x,r.top,r.w,r.h};}
@@ -52,6 +64,7 @@ static void Draw(bool departing=false){
   }
  }
  uiSceneMotionX=savedMotionX;
+ if(selected>=0&&!OfferVisible(column,selected))selected=-1;
  if(selected<0)return;
  ResetRectPoint();SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(ALPHA_MAX);
  const Box b=Modal();DrawUiPopupFrame(b.x,b.y,b.w,b.h);const auto& e=LobbyLiveOps::At(column,selected);const int cx=b.x+b.w/2;
@@ -85,7 +98,7 @@ static void Draw(bool departing=false){
  const Box go=Go();char text[100];std::snprintf(text,sizeof(text),u8"%s 바로가기",RouteName(e.route));DrawUiButton(go.x,go.y,go.w,go.h,text,0);
  Fit(u8"신규 보상과 상품은 정식 개최 / 출시 후 이용",cx,b.y-b.h+(int)(50*s),b.w-(int)(40*s),.36f,0xA9BBC7);
 }
-static void Navigate(){const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(column,selected).route;const bool package=column!=0;const int entry=selected;selected=-1;
+static void Navigate(){if(selected<0||!OfferVisible(column,selected)){selected=-1;return;}const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(column,selected).route;const bool package=column!=0;const int entry=selected;selected=-1;
  if(r==LobbyLiveOps::Monsters){MonsterJournalOpen();return;}
  if(!package&&entry==4){GrowthJourneyOpen();return;}
  if(r==LobbyLiveOps::Expedition){entryChoiceOpen=true;return;}
@@ -93,10 +106,10 @@ static void Navigate(){const auto r=column?LobbyLiveOps::Shop:LobbyLiveOps::At(c
  touchFunc(key);PlayKey(PLAYER);systemKey=0;
  if(package){
   ShopOpenPackageTab(entry);
-  if(entry==0)ProgressionOpen(9);
-  else if(entry==5){int view=0;for(int p=0;p<3;++p)if(ProgressionHasClaimable(p)){view=p;break;}ProgressionOpen(view);}
-  else if(entry==14){int view=3;for(int who=0;who<3;++who)if(ProgressionHasClaimable(3+who)){view=3+who;break;}ProgressionOpen(view);}
- }else if(entry<4){ShopOpenPackageTab(0);ProgressionOpen(entry==0?7:entry-1);}
+  if(entry==0)ProgressionOpenFromLobby(9);
+  else if(entry==5){int view=0;for(int p=0;p<3;++p)if(ProgressionHasClaimable(p)){view=p;break;}ProgressionOpenFromLobby(view);}
+  else if(entry==14){int view=3;for(int who=0;who<3;++who)if(ProgressionHasClaimable(3+who)){view=3+who;break;}ProgressionOpenFromLobby(view);}
+ }else if(entry<4){ShopOpenPackageTab(0);ProgressionOpenFromLobby(entry==0?7:entry-1);}
 }
 static bool Touch(int phase,int id,float x,float y){
  if(!Visible())return false;const float s=DX/640.f;

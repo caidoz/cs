@@ -1,12 +1,14 @@
 ﻿#pragma once
 
 bool LobbySectionOwnsPopups();
+void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height);
 // Draw핸들
 void DrawWindow3(int x, int y, int w, int h, int index, float zoom);
 void DrawWindow4(int x, int y, int w, int h, int index, float zoom);
 void DrawWindow5(int x, int y, int w, int h, int mapIdx, float zoom, int mapOffsetY);
 
 void VersionDraw(void);
+bool TitleBrandReviewDraw();
 //동료가 걷는 그림을 가졌는가. cmf 이동표 State 1 을 본다(Func_Draw.cpp 주석 참조).
 //걷는다면 outFrames 장의 모션 번호 배열을 outMotions 로 준다. CmfRead 뒤에 불러야 한다.
 bool CrewWalkMotion(int cmf, int type, int& outFrames, const signed short*& outMotions);

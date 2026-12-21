@@ -15,10 +15,18 @@ int main(){
             assert(AccountLevel::normalizedTotal(n,total)==total&&AccountLevel::advance(n,total)==n);
         }
     }
-    const int levels[]={1,5,10,15,20,25,30,40,50};
-    const int amounts[]={4,6,8,10,12,14,16,18,20};
-    for(int i=0;i<9;++i){assert(BattleSupply::allowance(levels[i]-1)==amounts[i]);if(i)assert(BattleSupply::allowance(levels[i]-2)==amounts[i-1]);}
-    for(int star=1;star<=6;++star){assert(BattleSupply::cost(star)==star);assert(BattleSupply::cost(star,true)==0);}
+    assert(BattleSupply::allowance(-1)==10&&BattleSupply::allowance(0)==10);
+    for(int lv=0;lv<100;++lv){assert(BattleSupply::allowance(lv)==10+lv);assert(BattleSupply::nextLevel(lv)==(lv<99?lv+2:0));}
+    assert(BattleSupply::allowance(1000)==109);
+    for(int star=1;star<=6;++star){assert(BattleSupply::cost(star)==star);assert(BattleSupply::cost(star,true)==star);}
+    {Block basic;basic.level=1;Block companion;companion.level=4;Block added;added.level=3;
+     std::vector<Block> cards={basic,companion,added},overflow;
+     assert(BattleSupply::total(cards)==8);
+     cards[0].rot=true;cards[0].x=3;cards[0].y=2;assert(BattleSupply::total(cards)==8);
+     cards.pop_back();assert(BattleSupply::total(cards)==5);
+     overflow.push_back(companion);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)==9);
+     cards.push_back(basic);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)==BattleSupply::allowance(0));
+     cards.push_back(basic);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)>BattleSupply::allowance(0));}
     for(int lv=0;lv<100;++lv){assert(BattleShape(0,0).width*4==20);assert(BattleShape(lv,4).width*4==36);}
     MergeBoard::ResetGearShapes();MergeBoard::SetGearShape(0,1,1,2);MergeBoard::SetGearShape(1,4,1,2);
     Run initial;initial.setBattleShape(0,0);initial.rng=12345;
@@ -42,5 +50,5 @@ int main(){
     assert(holes.start({Sword,Armor,Boots},nullptr,false,false,nullptr,nullptr,&board,&tray));
     assert(holes.boardResolved()&&holes.at(0,1)==1&&holes.at(1,1)==0&&holes.at(2,2)==-1);
     assert(restored.decode(holes.encode())&&restored.boardResolved()&&restored.board[0].cells==0x722);
-    std::puts("PASS supply thresholds, star costs, paid capacity, exact preparation, atomic rejection, overflow, save reload and legacy opening");
+    std::puts("PASS linear supply levels, star costs, paid capacity, exact preparation, atomic rejection, overflow, save reload and legacy opening");
 }

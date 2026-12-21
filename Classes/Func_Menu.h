@@ -260,6 +260,7 @@ void ProgressionBossWin();
 bool HeroFragmentSourcesNativeReview();
 void ProgressionWaveWin();
 void ProgressionOpen(int view);
+void ProgressionOpenFromLobby(int view);
 void MonsterJournalOpen();
 bool MonsterJournalCommand(int command);
 int ProgressionActiveView();
@@ -311,4 +312,5 @@ bool CastleConstructionReviewPrepare(int kind,int castle,bool committed,int part
 void DrawCastleRepairPart(int castle,int part,int x,int top,int width,int height);
 
 bool CrewPresetCommand(int func);
+bool SettingsOptionsTouch(int phase,int id,float x,float y);
 int CrewPresetCollectedCount();

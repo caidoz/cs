@@ -2745,23 +2745,12 @@ static void DrawOptionRowLabel(int iconSx, int iconSy, const char* label, float 
 //ON/OFF 토글. 오른쪽 끝에 붙는다.
 static void DrawOptionToggle(bool on, float rightX, float centerY, float toggleH, int touchFunc)
 {
-	float sc = toggleH / (float)OPT_TOGGLE_H;
-	float toggleW = (float)OPT_TOGGLE_W * sc;
-	float tx = rightX - toggleW;
-	float ty = centerY + toggleH / 2;
-
-	toggleW=Max(112.f,toggleW);tx=rightX-toggleW;
-	UiButtonStyle style;style.fill=on?RaisedButton::Green:0x53616B;
-	// Artwork only: the shared control owns frame, caption and input.
-	style.icon=on?+[](int x,int y,int size){
-		MemRect(x,y,size,size,0x173923);
-		MemRect(x+size/5,y-size/5,size*3/5,size*3/5,0xB9FF74);
-		MemRect(x+size/3,y-size/4,size/4,size/4,0xF0FFD5);
-	}:+[](int x,int y,int size){
-		MemRect(x,y,size,size,0x202B33);
-		MemRect(x+size/5,y-size/5,size*3/5,size*3/5,0x65737C);
-	};
-	DrawUiButtonIcon(tx,ty,toggleW,toggleH,0,on?"ON":"OFF",touchFunc,on,true,style);
+ const float width=UiAction::Sizing::SmallWidthPixels*(DX/640.f);
+ GameLocalization::RawScope fixedToggleLabels;
+ UiAction::Button action;action.surface=UiAction::Secondary;action.text=on?"ON":"OFF";
+ action.command=touchFunc;action.fill=on?RaisedButton::Green:0x53616B;
+ action.selected=on;action.widthRole=UiAction::SmallWidth;
+ DrawUiActionButton((int)(rightX-width),(int)(centerY+toggleH/2),width,toggleH,action);
 }
 
 //환경설정에서 갈라져 나오는 창들의 공통 껍데기.
@@ -2821,20 +2810,41 @@ static void DrawOptionSubWindow(const char* title, int badgeX, float x, float y,
 //언어 설정. 국기 + 그 언어로 쓴 이름을 2열로 늘어놓는다.
 void OptionLanguageDraw(int x, int y, float zoom)
 {
- const float w=POPUPWINDOWSIZE_X*zoom,h=std::min(POPUPWINDOWSIZE_Y*zoom,528.f*zoom);
- y=std::min(y,(int)((DY+h)/2));
- float left,top,width,height;DrawOptionSubWindow(u8"\uC5B8\uC5B4 \uC124\uC815",OPT_BADGE_GLOBE,x,y,w,h,&left,&top,&width,&height);
- const float gap=8*zoom,cw=(width-24*zoom-gap)/2,rh=UiAction::Sizing::StandardHeight*zoom;
+ (void)x;(void)y;(void)zoom;
+ const float s=DX/640.f,dp=std::max(.1f,AdaptiveUi::state().dpPerLogical);
+ const int gap=(int)(8*s),pad=(int)(12*s),cw=(int)(304*s);
+ // Fill the same baseline phone height as the parent settings popup.
+ const int minimumRow=std::max((int)(64*s),(int)std::ceil(48.f/dp));
+ const int closeEdge=std::max((int)(48*s),(int)std::ceil(48.f/dp));
+ const int header=std::max((int)(100*s),closeEdge+2*pad);
+ const int w=2*cw+gap+2*pad;
+ const int h=std::min(DY-(int)(32*s),std::max((int)(800*s),header+6*minimumRow+5*gap+(int)(20*s)));
+ const int rh=std::max(minimumRow,(h-header-5*gap-(int)(20*s))/6);
+ const int left=(DX-w)/2,top=(DY+h)/2;
+ ResetRectPoint();SetAlpha(ALPHA_MAX);SetColor(0);
+ DrawUiPanel(left,top,w,h,0,0,PopupPanel);
+ if(!sprite[OPTION_IMG])LoadImg(OPTION_IMG);
+ const float badgeScale=40*s/OPT_BADGE_H;
+ DrawOptionPart(OPT_BADGE_GLOBE,OPT_BADGE_Y,OPT_BADGE_W,OPT_BADGE_H,
+  DX/2-OPT_BADGE_W*badgeScale/2,top+20*s,badgeScale);
+ SetFontColor(COLOR_WHITE);
+ FittedTextStrSolid(u8"언어 설정",DX/2,top-30*s,w-2*(closeEdge+pad),40*s,1.f*s,CENTER);
+ UiAction::Button close;close.surface=UiAction::PopupClose;close.command=TOUCH_FUNC_POPUP_CLOSE;
+ DrawUiActionButton(left+w-pad-closeEdge,top-pad,closeEdge,closeEdge,close);
  for(int i=0;i<TOTALLANGUAGE;++i){
-  UiAction::Button choice;choice.surface=UiAction::SelectionTab;choice.content=UiAction::IconText;choice.sizeRole=UiAction::StandardSize;
-  choice.text=GameLocalization::name(i);choice.command=TOUCH_FUNC_OPTION_LANGUAGE_SELECT+i;choice.selected=option.language==i;choice.primary.tag=i;
+  UiAction::Button choice;choice.surface=UiAction::PopupAction;choice.content=UiAction::IconText;
+  choice.sizeRole=UiAction::LanguageChoiceSize;choice.widthRole=UiAction::LargeWidth;
+  choice.text=GameLocalization::name(i);choice.command=TOUCH_FUNC_OPTION_LANGUAGE_SELECT+i;
+  choice.selected=option.language==i;choice.fill=choice.selected?RaisedButton::Yellow:0x53616B;choice.primary.tag=i;
   choice.primary.paint=[](int ix,int iy,int size,int language){
-   const float scale=size/(float)OPT_FLAG_W;const int height=(int)(OPT_FLAG_H*scale);
-   DrawOptionPart(optionLangFlagX[language],language<6?OPT_FLAGROW0:OPT_FLAGROW1,OPT_FLAG_W,OPT_FLAG_H,ix,iy-(size-height)/2,scale);
+   const float scale=size/(float)OPT_FLAG_W;const int flagHeight=(int)(OPT_FLAG_H*scale);
+   DrawOptionPart(optionLangFlagX[language],language<6?OPT_FLAGROW0:OPT_FLAGROW1,
+    OPT_FLAG_W,OPT_FLAG_H,ix,iy-(size-flagHeight)/2,scale);
   };
-   GameLocalization::RawScope nativeLanguageName;
-   DrawUiActionButton(left+12*zoom+(cw+gap)*(i%2),top-12*zoom-(rh+gap)*(i/2),cw,rh,choice);
+  GameLocalization::RawScope nativeLanguageName;
+  DrawUiActionButton(left+pad+(cw+gap)*(i%2),top-header-(rh+gap)*(i/2),cw,rh,choice);
  }
+ SetFontColor(COLOR_WHITE);
 }
 
 //알림 설정. 전체 스위치 하나와 종류별 스위치들.
@@ -4988,7 +4998,7 @@ static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
 
 void CrewMenuDraw(int x, int y, float zoom)
 {
- if(drawHandle==MD_LOBBY)y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
+ if(drawHandle==MD_LOBBY)y=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
  int i,j;
  if(AdaptiveUi::centeredMenu())x=AdaptiveUi::menuLeft();
  const float WINX=(AdaptiveUi::centeredMenu()?AdaptiveUi::menuWidth():DX)*zoom;
@@ -5006,6 +5016,10 @@ void CrewMenuDraw(int x, int y, float zoom)
   DrawHand(x+54-imgArray[IMG_HAND1*4+2]*2,y-28+imgArray[IMG_HAND1*4+3]*2,robin.playtime/MOTIONDIV,2.f);
  }
  const int sceneHeight=(int)(208*zoom);
+ if(drawHandle==MD_LOBBY&&menuDepth==0){
+  UiAction::Button formation;formation.text=u8"진형 관리";formation.command=TOUCH_FUNC_PROGRESSION+154;formation.surface=UiAction::Secondary;
+  DrawUiActionButton(x+(int)WINX-170,y-6,154,44,formation);
+ }
  DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom,true);
  DrawCrewPresetPlatforms(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom);
  const float listOffset=292;
@@ -5156,14 +5170,8 @@ void DrawButton(int x,int y,int color,int size,int icon,int text,bool ani,float 
 
 // Ownership stays visible even when cards have no decorative background.
 static void DrawOwnedCardBar(int x,int top,int width,int height,long long owned,long long needed,int rank){
- if(width<8||height<4)return;
- const int color=QuietCard::Color(rank);
- MemRect(x,top,width,height,0x15232D);
- const int fill=needed>0?(int)((width-2)*Min(1.0,Max(0.0,owned/(double)needed))):(owned>0?width-2:0);
- if(fill>0)MemRect(x+1,top-1,fill,height-2,0x305A61);
- MemRectFrame(x,top,width,height,color);
- char label[64];if(needed>0)snprintf(label,sizeof(label),"%lld / %lld",owned,needed);else snprintf(label,sizeof(label),"x%lld",owned);
- SetFontColor(COLOR_WHITE);FittedTextStrSolid(label,x+width/2,top+1,width-6,height+2,1.f,CENTER,false);
+ (void)rank;
+ DrawUnitCardProgress(x,top,width,height,owned,needed);
 }
 
 void DrawItemCardBack(
@@ -5576,7 +5584,7 @@ static int CodexContentHeight(void)
 //---- 로비 도감 페이지의 줄 자리 ----
 //
 //머리줄(뒤로가기 · 제목) 아래에 탭, 모은 수, 거르개, 목록 순서다.
-static int CodexLobbyTop(void){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
+static int CodexLobbyTop(void){return DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int CodexLobbyListTop(void){return CodexLobbyTop()-200;}
 static int CodexLobbyListBottom(void){return MergeRouletteBottomNavHeight()+10;}
 
@@ -6013,7 +6021,7 @@ static void EquipSellBtnDraw(void)
 static void EquipTabDraw(float zoom)
 {
 	int i, x, y, w, h;
-	const int headY=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-11*_2X;
+	const int headY=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-11*_2X;
 	SetFontColor(COLOR_WHITE);
 	CenterTextStrSolid(kEquipTabName[curEquipTab],DX/2+16*_2X,headY-6*_2X,1.0f);
 	DrawMenuBackButton(12,headY,TOUCH_FUNC_POPUP_CLOSE);
@@ -6037,7 +6045,7 @@ static void EquipTabDraw(float zoom)
 void CollectionsDraw(int x, int y, float zoom)
 {
 	if(curEquipTab==EQUIPTAB_GEAR){EquipmentMenuV2Draw();return;}
-	if(drawHandle==MD_LOBBY) y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
+	if(drawHandle==MD_LOBBY) y=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;
 	int i, j;
 	float OUTTHICK = (float)5 * zoom;
 	float INTTHICK = (float)5 * zoom;
@@ -7147,7 +7155,7 @@ void ShopDraw(int x,int y,float zoom)
 	const int ratesY=scY[MENU_SHOP],ratesLimit=scT[MENU_SHOP];
 	if(rates){scY[MENU_SHOP]=ShopRatesScroll::shopY;scT[MENU_SHOP]=ShopRatesScroll::shopLimit;}
 	// Keep full-page rows at their final width during the popup entrance.
-	if(drawHandle==MD_LOBBY){x=xOffset;zoom=1.f;y=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;}
+	if(drawHandle==MD_LOBBY){x=xOffset;zoom=1.f;y=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;}
 	const int width=(int)(DX*zoom),height=(int)(y*zoom);
 	ResetRectPoint();DrawPixelPanel(x,y,width,height);
 	DrawMenuReferencePanel(x,y,width,(int)(58*zoom),0,0x10383D,0x49777A);

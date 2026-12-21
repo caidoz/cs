@@ -90,7 +90,7 @@ def inspect():
   else:
    signature=(ROOT/approved[apple]['source']).read_bytes()[:12]
    if not (signature.startswith(b'RIFF') if apple.endswith('.wav') else signature[4:8]==b'ftyp'):errors.append('Wrong Apple audio format: '+apple)
- notes+=['Release integration remains separate: iOS store purchase adapter is a stub; rewarded ads have only an Android bridge.',
+ notes+=['Release integration remains separate: the iOS StoreKit bridge requires device purchase/restore checks; rewarded ads have only an Android bridge.',
          'Run webview_audit.py on the prepared engine and built app; this graph audit alone does not certify WebView behavior.',
          'Verify production guest authentication and recovery on device; local debug flags and loopback fixtures do not certify service connectivity.']
  notes+=['Apple SDK / Objective-C++ compilation / code signing / device launch require macOS and Xcode.',

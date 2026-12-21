@@ -34,6 +34,11 @@ bool rewardRevealReview(){
     if(found)mixed[wanted-1]=true;
    }if(n==3&&i==0){e.type=ITEM_CREW;e.detail=0;e.count=1;}rewards.push_back(e);
   }
+  if(std::getenv("CS_REWARD_GEAR_PREVIEW_REVIEW")){
+   rewards.clear();RewardPopup::Entry gold;gold.type=ITEM_GOLD;gold.count=160;rewards.push_back(gold);
+   const int details[5]={1,10,15,22,34};
+   for(int k=0;k<5;++k){RewardPopup::Entry e;e.type=ITEM_SWORD;e.detail=details[k];e.lv=0;e.enhancement=k;rewards.push_back(e);}
+  }
   RewardPopup::drawButton=rewardButton;RewardPopup::show(u8"보상",rewards,u8"확인",DX*.85f,layout().ground+40*DX/640.f);
   if(n==30){bool all=true;for(bool present:mixed)all=all&&present;reviewTrace(all?"PASS sample mixes all six native star tiers":"FAIL missing star tiers");}
   RewardReveal::Layout l(DX,DY,n),one(DX,DY,1);

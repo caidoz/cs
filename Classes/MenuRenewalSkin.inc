@@ -77,11 +77,27 @@ void DrawMenuPlaque(const char* text,int x,int top,int w,int h,float size){
 }
 
 // Shared menu navigation: one large, left-aligned back action.
+// Google Material Icons arrow_back (Apache-2.0), rasterized from its 24px path.
+static void DrawMenuBackArrow(int x,int top,int size,int){
+ static const float points[][2]={{20,11},{7.83f,11},{13.42f,5.41f},{12,4},{4,12},{12,20},{13.41f,18.59f},{7.83f,13},{20,13}};
+ const int ink=baseColor?baseColor:0xFFFFFF;
+ for(int row=0;row<size;++row){
+  const float sy=(row+.5f)*24.f/size;float lo=24,hi=0;
+  for(int i=0,j=8;i<9;j=i++){
+   const auto& a=points[j];const auto& b=points[i];
+   if((a[1]>sy)!=(b[1]>sy)){const float at=a[0]+(sy-a[1])*(b[0]-a[0])/(b[1]-a[1]);lo=std::min(lo,at);hi=std::max(hi,at);}
+  }
+  const int l=(int)std::ceil(lo*size/24.f-.5f),r=(int)std::ceil(hi*size/24.f-.5f);
+  if(r>l)MemRect(x+l,top-row,r-l,1,ink);
+ }
+}
 void DrawMenuBackButton(int x,int top,int command){
+ UiAction::Button back;back.surface=UiAction::Secondary;back.content=UiAction::IconText;
+ back.sizeRole=UiAction::HeaderToolSize;back.command=command;back.primary.paint=DrawMenuBackArrow;
  if(AdaptiveUi::enabled()&&top>=DY-100){
   const int edge=(int)std::ceil(AdaptiveUi::minimumTouch());
-  DrawUiButton(AdaptiveUi::centeredMenu()?AdaptiveUi::menuLeft()+12:x,DY-66,std::max(84,edge),edge,u8"\u2039",command);
- }else DrawUiButton(x,top,84,48,u8"\u2039",command);
+  DrawUiActionButton(AdaptiveUi::centeredMenu()?AdaptiveUi::menuLeft()+12:x,DY-66,std::max(56,edge),std::max(56,edge),back);
+ }else DrawUiActionButton(x,top,56*(DX/640.f),56*(DX/640.f),back);
 }
 // Rectangular, source-cropped background quads never bleed across window chrome.
 void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int sh,int x,int top,int w,int h){

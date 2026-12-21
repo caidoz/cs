@@ -31,7 +31,7 @@ static MeterFrame meterFrame(const UpgradeEvent& e,float age){
  }
  return {e.afterLevel,e.after,false,0};
 }
-static bool visible(){return (drawHandle==MD_LOBBY||drawHandle==MD_GAMEMENU)&&!CastleConstructionPresentationActive()&&!SharedRewardOpen()&&!GrowthJourneyIsOpen()&&!SocialAuth::modal();}
+static bool visible(){return (drawHandle==MD_LOBBY||drawHandle==MD_GAMEMENU)&&!MergeRoulettePreparationOpen()&&!CastleConstructionPresentationActive()&&!SharedRewardOpen()&&!GrowthJourneyIsOpen()&&!SocialAuth::modal();}
 }
 bool AccountUpgradeActive(){return !AccountUpgradeFx::queue.empty()&&AccountUpgradeFx::visible();}
 void AccountUpgradeReset(){AccountUpgradeFx::queue.clear();AccountUpgradeFx::finger=-1;}
@@ -58,6 +58,9 @@ bool AccountUpgradeTouch(int phase,int id,float x,float y){
 }
 void AccountUpgradeDraw(float delta){
  using namespace AccountUpgradeFx;if(!visible())return;
+ // A tall settings modal owns its header; the idle meter must stay behind it.
+ if(queue.empty())for(int i=0;i<popUpCnt;++i)
+  if(popUp[i].type==POPUPTYPE_OPTION||popUp[i].type==POPUPTYPE_OPTION_LANGUAGE)return;
  const float s=DX/640.f;UpgradeEvent* event=queue.empty()?nullptr:&queue.front();
  if(event&&std::isfinite(delta)&&delta>0)event->age+=std::min(.1f,delta);
  const float age=event?event->age:10.f;
@@ -69,7 +72,7 @@ void AccountUpgradeDraw(float delta){
  const int oldAlpha=m_lgrpAlpha;SetAlpha(32);SetColor(0);
  // Shared star meter keeps its existing profile entry and reward-flight destination.
  {AdaptiveUi::HeaderScope header;
- const int x=(int)(12*s),top=DY-(int)(10*s),w=(int)(ResourceHeaderLayout::Cells[0].w*s),h=(int)(ResourceHeaderLayout::Height*s);
+ const int x=(int)(12*s),top=ResourceHeaderLayout::top(DX,DY),w=(int)(ResourceHeaderLayout::Cells[0].w*s),h=(int)(ResourceHeaderLayout::Height*s);
  MemRect(x+3*s,top-3*s,w-6*s,h-6*s,0x10252D);
  if(!event)SetRectPoint(x,top,w,h,TOUCH_FUNC_POPUP_LVUPREWARD);
  const float pulse=event?.10f*meter.glow:0.f,starSize=ResourceHeaderLayout::StarSize*s*(1+pulse);
@@ -94,10 +97,15 @@ void AccountUpgradeDraw(float delta){
   const int count=std::min(10,std::max(3,event->stars/3));
   for(int i=0;i<count;++i){const float t=(age-i*.035f)/.65f;if(t<0||t>1)continue;const float u=ease(t);
    const float sx=event->x*DX+(i%3-1)*16*s,sy=event->y*DY+(i/3)*12*s;
-   float tx=ResourceHeaderLayout::StarCenterX*s,ty=DY-(ResourceHeaderLayout::Top+ResourceHeaderLayout::StarCenterDrop)*s;
-   if(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiScale==1){const float k=AdaptiveUi::headerUiScale();tx=AdaptiveUi::headerInfoOffset()+tx*k;ty=DY-(DY-ty)*k;}
+   float tx=ResourceHeaderLayout::StarCenterX*s,ty=ResourceHeaderLayout::top(DX,DY)-ResourceHeaderLayout::StarCenterDrop*s;
+   float destinationScale=1.f;
+   if(AdaptiveUi::wideLobby()&&AdaptiveUi::state().uiScale==1){const float k=AdaptiveUi::headerUiScale();destinationScale=k;tx=AdaptiveUi::headerInfoOffset()+tx*k;ty=DY-(DY-ty)*k;}
    const float px=sx+(tx-sx)*u+std::sin(t*3.14159265f)*50*s,py=sy+(ty-sy)*u;
-   DrawIcon(ICON_STAR,px-ITEMICONSIZE*.25f*s,py+ITEMICONSIZE*.25f*s,.5f*s,COLOR_WHITE,false,false,true);
+   // Start visibly large, expand during takeoff, then join the header star
+   // at its actual displayed size and shared centre. Rewards/timing are unchanged.
+   const float growth=.85f+.70f*ease(t/.30f)-.55f*ease((t-.45f)/.55f);
+   const float size=ResourceHeaderLayout::StarSize*s*growth*(1+(destinationScale-1)*u);
+   DrawIcon(ICON_STAR,px-size/2,py+size/2,size/(float)ITEMICONSIZE,COLOR_WHITE,false,false,true);
   }
   SetFontColor(0xF2D17C);char text[64];snprintf(text,sizeof(text),u8"성장 별 +%d",event->stars);CenterTextStrSolid(text,event->x*DX,event->y*DY-40*s,.75f*s);
  }

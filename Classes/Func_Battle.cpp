@@ -1,5 +1,6 @@
 ﻿#include "BoomerangCostume.h"
 #include "Core.h"
+#include "PortraitSafeInsets.h"
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
@@ -6446,6 +6447,7 @@ void SetScreenRatio(void)
 
 	GNBHEIGHT += NORCH_HEIGHT;
 	BOTTOMMENUHEIGHT += HOMEBAR_HEIGHT;
+	PortraitSafeInsets::setNative(DX,NORCH_HEIGHT,HOMEBAR_HEIGHT);
 
 #ifndef CENTERDISPLAY
 	if (SCREENRATIO <= 150)

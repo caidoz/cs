@@ -132,10 +132,10 @@ void drawPortraitLobby(const Layout& l){
  const int stage=std::max(0,std::min(18,run.stage));
  char line[96];
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-160*s*(1.f-TitleLobbyEase(.64f,1.1f)):0);
- const int nameCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box castleTag={nameCenter-(int)(150*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyActionTop()+(int)(100*AdaptiveUi::lobbyUiScale()):p.statsTop+(int)(36*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
+ const int nameCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box castleTag={nameCenter-(int)(150*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyActionTop()+(int)(100*AdaptiveUi::lobbyUiScale()):p.statsTop+(int)(44*s),(int)(300*s),(int)(28*s)};portraitSkin(4,castleTag);
  label(PortraitCastleArt::Names[stage],nameCenter,castleTag.y-(int)(3*s),.48f,0xF3E4A5);
  uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
- const int regionCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box destination={regionCenter-(int)(224*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRegionTop():DY-(int)(74*s),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
+ const int regionCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box destination={regionCenter-(int)(224*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRegionTop():DY-(int)(74*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(448*s),(int)(24*s)};portraitSkin(4,destination);
  std::snprintf(line,sizeof(line),u8"모험 지역 · %s · %02d / 15",RaidRegionScenery::name(stage),std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
  DrawUiOutlinedText(line,destination.x,destination.y,destination.w,destination.h,18,0xEFE5BF);
  uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
@@ -144,14 +144,18 @@ void drawPortraitLobby(const Layout& l){
  drawLobbyBottomNav(0,true);
  // Existing expeditions/PVP remain reachable; upgrades keep their existing UI.
  uiSceneMotionY=exitMotion(3);
+ if(FeatureAvailability::pvp()){
  Box pvp=lobbyPvp(l);
  UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"공성전";siege.textZoom=.65f;siege.iconSize=64;
  siege.primary.paint=[](int x,int top,int n,int){const int alpha=m_lgrpAlpha,p=std::max(1,n/32);SetAlpha(alpha*22/32);for(int k=0;k<10;++k){const float a=k*.6283185f+ticks*.018f;const int r=(int)(n*.46f);MemRect(x+n/2+(int)(std::cos(a)*r)-p,top-n/2+(int)(std::sin(a)*r)+p,2*p,2*p,k%3?0x58B7D9:0xC6F4FF);}SetAlpha(alpha);const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
  DrawUiActionButton(pvp.x,pvp.y,pvp.w,pvp.h,siege);
+ }
+ if(FeatureAvailability::social()){
  const Box social=lobbySocial(l);UiAction::Button friends;friends.content=UiAction::IconText;friends.surface=UiAction::Shortcut;friends.text=u8"소셜";friends.iconSize=64;friends.textZoom=.65f;
  friends.primary.paint=[](int x,int top,int n,int){auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage("res/social-friends.png");if(texture){const auto d=texture->getContentSizeInPixels();DrawMenuBackdropCrop(texture,0,0,(int)d.width,(int)d.height,x,top,n,n);}};
  DrawUiActionButton(social.x,social.y,social.w,social.h,friends);
  if(SocialHub::unread()){const int p=std::max(2,(int)(6*s));MemRect(social.x+social.w-p*2,social.y,p*2,p*2,0xED6250);}
+ }
  if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}
  uiSceneMotionY=0;
  // MergeRouletteTouch owns the PVP hit box.
@@ -159,7 +163,7 @@ void drawPortraitLobby(const Layout& l){
 
 void drawPortraitTopbar(){
  AdaptiveUi::HeaderScope adaptiveHeader;
- const float s=DX/640.f;const int top=DY-(int)(10*s),h=(int)(56*s);
+ const float s=DX/640.f;const int top=ResourceHeaderLayout::top(DX,DY),h=(int)(56*s);
  for(int i=0;i<4;++i){const auto f=ResourceHeaderLayout::Cells[i];portraitSkin(4,{(int)(f.x*s),top,(int)(f.w*s),h});}
  char n[64];
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
@@ -169,8 +173,10 @@ void drawPortraitTopbar(){
  const int toolDrop=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolDrop(1):0)*s);
  const int shieldX=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(1):512)*s);
  // Keep the original silver shield artwork; solid=0 removes the added white rim.
+ if(FeatureAvailability::pvp()){
  SetRectPoint(shieldX,top-toolDrop,(int)(56*s),h,1900000790);
  DrawIcon(ICON_SHIELD,shieldX+(int)(10*s),top-toolDrop-(int)(10*s),36*s/(float)ITEMICONSIZE,0,false,false,1.f);
+ }
 
  // The second tool row shares space with menu close controls. It belongs to
  // the unobstructed lobby; never cover a construction comparison's close X.

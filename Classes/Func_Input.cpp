@@ -1420,6 +1420,7 @@ void PlayKey(int obj)
 				false, false, false, false, false);
 			break;
 		case AVK_LEADERBOARD:
+			if(!FeatureAvailability::social())break;
 			curMenuBack = curMenu;
 			curMenu = MENU_LEADERBOARD;
 			menuDepth = 0;
@@ -1432,6 +1433,7 @@ void PlayKey(int obj)
 				false, false, false, false, false);
 			break;
 		case AVK_FRIENDS:
+			if(!FeatureAvailability::social())break;
 			curMenuBack = curMenu;
 			curMenu = MENU_FRIENDS;
 			menuDepth = 0;
@@ -1444,6 +1446,7 @@ void PlayKey(int obj)
 				false, false, false, false, false);
 			break;
 		case AVK_INVITEFRIENDS:
+			if(!FeatureAvailability::social())break;
 			curMenuBack = curMenu;
 			curMenu = MENU_INVITEFREINDS;
 			menuDepth = 0;
@@ -1496,6 +1499,7 @@ void PlayKey(int obj)
 			}
 			break;
 		case AVK_EVENT_PVP:
+			if(!FeatureAvailability::pvp())break;
 			if (autoPlay == true) {
 				autoPlay = false;
 			}

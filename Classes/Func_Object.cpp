@@ -1078,8 +1078,11 @@ void DrawPlayer(OBJECT* pObj, int motion, int x, int y, int dirF, float zoom, fl
                     const float cx=x+hx*cos(rad)-hy*sin(rad)+imgOffsetX;
                     const float cy=y-hx*sin(rad)-hy*cos(rad)+imgOffsetY;
                     const float ax=grips[index][0],ay=1.f-grips[index][1];
+                    // Turn clockwise in the right-facing reference pose, then
+                    // mirror the whole shoulder-rest pose when facing left.
+                    const float heldRotation=rotation+(dirX?-partsRotation:partsRotation)+(dirX?BoomerangCostume::HeldAngle:-BoomerangCostume::HeldAngle);
                     RotateImage((int)texW,(int)texH,0,0,(int)cx,(int)cy,dirX,
-                        rotation+(dirX?-partsRotation:partsRotation),pxl,tempAlpha,magnify,
+                        heldRotation,pxl,tempAlpha,magnify,
                         Vec2(dirX?1.f-ax:ax,ay),sprite[imgFile],imgFile);
                     cPtr+=4;--i;continue;
                 }

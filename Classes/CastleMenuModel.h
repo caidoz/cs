@@ -10,7 +10,7 @@ enum { Count=10, VisualCount=19, Categories=5, MaxLevel=5 };
 struct Progress {
  int version; unsigned int owned;
  unsigned char parts[Count][Categories],rooms[Count][Categories];
- template<class Archive> void serialize(Archive& ar) { ar(version,owned,parts,rooms); }
+
 };
 inline int Clamp(int c) { return c<0?0:c>=Count?Count-1:c; }
 inline int ClampVisual(int c){return c<0?0:c>=VisualCount?VisualCount-1:c;}

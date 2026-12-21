@@ -7,7 +7,7 @@
 // artwork only: no captions, frames, touch registration or disabled-state policy.
 namespace UiAction {
 enum Content { Text, IconText, SplitIcons };
-enum Surface { Raised, LobbyNavigation, Shortcut, PopupClose, SelectionTab, Secondary, PopupAction };
+enum Surface { Raised, LobbyNavigation, Shortcut, PopupClose, SelectionTab, Secondary, PopupAction, SignInProvider, AuthenticationLink };
 enum TitleAlign { TitleCenter, TitleLeft, TitleRight };
 #pragma pack(push, 4)
 struct Icon {
@@ -53,6 +53,7 @@ inline Placement place(Content type,int width,int size,int textWidth,int pad,int
 }
 }
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& button);
+int UiSignInProviderImage(bool apple);
 void DrawUiOutlinedIcon(const UiAction::Icon& icon,int x,int top,int size,bool enabled=true);
 void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixels=22,int color=0xFFFFFF);
 // Shared content feedback; no input or item-grant behavior.
@@ -60,3 +61,6 @@ void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable);
 void DrawUiRedDot(int centerX,int centerY,bool visible=true);
 // Artwork-only callback for rewarded-video actions; the button owns its frame.
 void DrawUiVideoArtwork(int x,int top,int size,int tag);
+
+// Same native gear artwork for title and in-game settings tools.
+void DrawUiSettingsArtwork(int x,int top,int size,int tag);

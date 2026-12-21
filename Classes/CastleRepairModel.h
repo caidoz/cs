@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
 #include <cstdint>
 #include <limits>
@@ -6,13 +6,13 @@ namespace CastleRepair {
 enum { Parts=25,Turret=24,DailyInvasions=5,DailyLosses=3 };
 #pragma pack(push,1)
 struct State {
- int version=0,castle=0,day=0,invasions=0,losses=0,liability=0;
+ std::int32_t version=0,castle=0,day=0,invasions=0,losses=0,liability=0;
  int64_t lastResult=0;
  unsigned char damage[Parts]={};
  int64_t until[Parts]={};
  int32_t raidProofDay=0; // Appended: preserve the raw-save prefix and starter ownership.
  int64_t materialIncomeTs=0;
- template<class A>void serialize(A& a){a(version,castle,day,invasions,losses,liability,lastResult,damage,until,raidProofDay,materialIncomeTs);}
+
 };
 #pragma pack(pop)
 static_assert(sizeof(State)==269,"Repair flag transport must be identical on Win32 and Android");

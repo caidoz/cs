@@ -1,4 +1,4 @@
-// Opt-in, isolated interactive fixtures. Uses the real action and damage paths.
+﻿// Opt-in, isolated interactive fixtures. Uses the real action and damage paths.
 bool crewSkillSampleEnabled(){return review&&(std::getenv("CS_CREW_SKILL_SAMPLE")||std::getenv("CS_CREW_SKILL_MATRIX"));}
 int crewSampleMode=2,crewSampleBuffer=-1,crewSampleRecipient=61,crewSampleMultiplier=1;
 long long crewSampleBase=0,crewSampleBoosted=0;
@@ -51,7 +51,7 @@ void drawSkillValidationLabel();
 void drawCrewSkillSample(){
  if(getenv("CS_QA_FOGRA_REVIEW")){label(u8"QA 준비계정",DX/2,DY-64,.36f,0xBEE6D5);return;}
  if(getenv("CS_SKILL_FULL_AUDIT")){drawSkillValidationLabel();return;}
- if(getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW")||getenv("CS_REGIONAL_TACTICS_REVIEW")||getenv("CS_REGIONAL_PLAYTHROUGH"))return;
+ if(getenv("CS_SKILL_TITLE_REVIEW")||getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW")||getenv("CS_REGIONAL_TACTICS_REVIEW")||getenv("CS_REGIONAL_PLAYTHROUGH"))return;
  if(!crewSkillSampleEnabled())return;crewSkillSampleMeasure();const float s=DX/640.f;
  if(std::getenv("CS_CREW_SKILL_MATRIX")){
   char title[160];std::snprintf(title,sizeof(title),"ALL SKILLS / hero %d / request %d / direct %d",curHero,crewMatrixRequest,crewMatrixDirect);
@@ -105,7 +105,7 @@ void crewSkillSampleReview(const Layout& l){
  if(std::getenv("CS_COMBAT_FX_REVIEW")){combatFeelReview(l);return;}
  if(std::getenv("CS_CREW_SKILL_MATRIX")){crewSkillMatrixReview(l);return;}
  if(!std::getenv("CS_CREW_SKILL_SAMPLE_TEST"))return;
- static int phase=0,frames=0;static bool heroSeen=false,buffVerified=false;
+ static int phase=0,frames=0;static bool heroSeen=false,buffVerified=false;static int titleStage=0;
  if(reviewCapturePending||phase==3)return;
  if(phase==0){
   bool fits=run.board.size()==(crewSampleMode?2:1);for(int i=0;i<(int)run.board.size();++i)fits=fits&&run.fits(run.board[i],i);
@@ -133,10 +133,22 @@ void crewSkillSampleReview(const Layout& l){
    reviewTrace(action.heroStart==SkillHandoff::HeroStart&&action.contactIndex==0?"PASS icon handoff precedes native hero action and contacts":"FAIL premature handoff action");return;
   }
  }
+ if(getenv("CS_SKILL_TITLE_REVIEW")){
+  if(titleStage==0&&combatSkillTitle.visible()&&combatSkillTitle.age>=.02f){
+   reviewTrace("PASS skill title enters at actual hero activation");reviewCapture("skill-title-enter");titleStage=1;return;
+  }
+  if(titleStage==1&&combatSkillTitle.visible()&&combatSkillTitle.age>=.10f){
+   reviewTrace(combatSkillTitle.opacity()>.8f?"PASS skill title holds briefly":"FAIL skill title opacity");reviewCapture("skill-title-hold");titleStage=2;return;
+  }
+  if(titleStage==2&&!combatSkillTitle.visible()){
+   reviewTrace(combatSkillTitle.age>=CombatText::SkillTitle::Life?"PASS skill title expires independently of native action":"FAIL skill title expiry");reviewCapture("skill-title-gone");titleStage=3;return;
+  }
+ }
  if(crewSampleMode!=1&&!heroSeen&&!action.heroMotion.empty()&&action.kind==HEROSKILL&&action.time.elapsed>=action.heroStart){
   heroSeen=true;reviewTrace(action.heroMotion.size()>1?"PASS NPC requests full native hero skill motion":"FAIL hero skill fell back to idle");reviewCapture("skill-sample-hero");
  }
  if(!run.attacking){
+  if(getenv("CS_SKILL_TITLE_REVIEW")&&titleStage!=3)return;
   reviewTrace((crewSampleMode==1||heroSeen)&&(!crewSampleMode||buffVerified)&&run.nextShot==(int)run.shots.size()?"PASS sample resolves each NPC once including the buffed recipient":"FAIL incomplete skill sample");
   reviewCapture("skill-sample-complete");reviewTrace("DONE crew skill sample");phase=3;
  }

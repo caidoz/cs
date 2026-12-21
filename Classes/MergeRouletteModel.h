@@ -1,5 +1,9 @@
 ﻿#pragma once
-#pragma pack(push, 8)
+// Dependencies must retain the platform ABI even when this model is included
+// from a packed save declaration. ARM64 libc++ std::function is 16-byte aligned;
+// parsing it under pack(8) changes Cocos Node/RenderTexture field offsets.
+#pragma pack(push)
+#pragma pack()
 // TURNRPG run state. No engine globals, persistent equipment or ACTIONRPG data.
 //
 // 합성은 6단 = 성급이다. 계열(family)은 역할군 4 + 코스튬 장비 6.
@@ -28,6 +32,9 @@
 #include "CounterStrikeBudget.h"
 #include "Data/CrewSkillTurns.h"
 #include "Data/CombatEffectTiming.h"
+#pragma pack(pop)
+
+#pragma pack(push, 8)
 
 namespace MergeRoulette {
 enum { Width=12, Height=6, Cells=Width*Height, MaxLevel=BLOCK_LV_MAX, SpinLimit=BOARD_SPINS,

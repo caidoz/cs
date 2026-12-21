@@ -49,6 +49,7 @@ static std::string errorText(const std::string& e){
 void cancel(){if(holding())return;++generation;busy=false;result=0;wantStatus=false;}
 void refresh(){wantStatus=true;notice.clear();}
 bool request(const std::string& action,long long target,long long id,const std::string& text,const std::string& scope,long long cursor){
+ if(!FeatureAvailability::social()){notice=u8"친구 메뉴는 추후 오픈 예정입니다.";return false;}
  if(busy||!online()){if(!online())notice=u8"온라인 연결 후 친구와 성단을 이용할 수 있습니다.";return false;}
  rapidjson::StringBuffer b;rapidjson::Writer<rapidjson::StringBuffer>w(b);w.StartObject();w.Key("action");w.String(action.c_str());w.Key("target");w.Int64(target);w.Key("id");w.Int64(id);w.Key("text");w.String(text.c_str());w.Key("scope");w.String(scope.c_str());w.Key("cursor");w.Int64(cursor);w.Key("revision");w.Int64(gNetRevision);w.EndObject();
  auto* req=new(std::nothrow)network::HttpRequest();if(!req)return false;
@@ -58,6 +59,11 @@ bool request(const std::string& action,long long target,long long id,const std::
   if(gen!=generation)return;busy=false;if(user!=gNetUserId||token!=sToken){if(action=="claim"){pendingClaim=0;reconcile=true;sNeedReload=true;sReloadWait=0;sReloadTry=0;}else wantStatus=true;return;}lastAction=action;
   const int http=response?(int)response->getResponseCode():0;rapidjson::Document d;const auto* bytes=response?response->getResponseData():nullptr;
   const bool valid=bytes&&!d.Parse(bytes->data(),bytes->size()).HasParseError()&&d.IsObject();
+  if(valid&&str(d,"error")=="feature_closed"){
+   FeatureAvailability::acceptStatus(std::string(bytes->begin(),bytes->end()));pendingClaim=0;
+   if(action=="claim"){reconcile=true;sNeedReload=true;sReloadWait=0;sReloadTry=0;}
+   result=-1;notice=u8"친구 메뉴는 추후 오픈 예정입니다.";return;
+  }
   if(action=="claim"){
    if(http==200&&valid){NetTableMap tables;long long uid=0,rev=0;const auto dump=str(d,"dump");
     if(!dump.empty()&&NetParseDump(dump,tables,&uid,&rev)&&uid==user&&rev>=gNetRevision&&!sDirty&&ServerWriteFile(SERVERDBFILE,dump)){
@@ -73,6 +79,7 @@ bool request(const std::string& action,long long target,long long id,const std::
  });network::HttpClient::getInstance()->send(req);req->release();return true;
 }
 bool claim(long long id){
+ if(!FeatureAvailability::social())return false;
  if(id<=0||holding()||busy||!online()||IapIsBusy())return false;
  SaveGame();if(!NetCheckpoint()){notice=u8"진행 상황을 저장하지 못했습니다. 다시 시도해 주세요.";return false;}
  pendingClaim=id;NetFlush();notice=u8"진행 상황을 저장하고 도움을 받습니다.";return true;
@@ -81,6 +88,7 @@ void tick(){
  if(owner!=gNetUserId){owner=gNetUserId;++generation;busy=false;result=0;pendingClaim=0;reconcile=false;wantStatus=SocialHubIsOpen();people.clear();members.clear();gifts.clear();guilds.clear();help.clear();guild=Guild();code.clear();notice.clear();sent=received=friendCount=pendingFriends=pendingGifts=0;serverNow=nextHelp=0;serverReceivedAt=clock();lastPoll=-1000;}
  if(busy)return;
  if(reconcile){if(!NetIsBusy()&&!sNeedReload&&!sNeedRelogin){if(sLastReq==NETREQ_LOAD&&sLastResult==NETRESULT_OK){reconcile=false;wantStatus=true;notice=u8"계정의 수령 상태를 확인했습니다.";}else{sNeedReload=true;sReloadWait=NETRELOAD_WAIT;sReloadTry=0;}}return;}
+ if(!FeatureAvailability::social()){pendingClaim=0;wantStatus=false;return;}
  if(pendingClaim>0){if(NetIsBusy()||sDirty||sNeedReload||sNeedRelogin||IapIsBusy()){NetFlush();if(sSaveWait>0){pendingClaim=0;notice=u8"저장 연결 후 다시 받아 주세요.";}return;}request("claim",0,pendingClaim);return;}
  if(wantStatus&&online()){wantStatus=false;request("status");lastPoll=clock();return;}
  if(!SocialHubIsOpen()&&online()&&clock()-lastPoll>60){lastPoll=clock();request("summary");}

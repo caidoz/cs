@@ -202,7 +202,7 @@ static bool normalEncounter(){
  static std::string mergeAttemptBoard;static std::set<std::pair<int,int>> rejectedMergeTouches;
  const auto currentMergeBoard=run.encode();if(mergeAttemptBoard!=currentMergeBoard){mergeAttemptBoard=currentMergeBoard;rejectedMergeTouches.clear();}
  const bool attackOnly=getenv("CS_QA_PLAY_POLICY")&&std::string(getenv("CS_QA_PLAY_POLICY"))=="attack-only";
- if(!attackOnly)for(int a=0;a<(int)run.board.size();++a)for(int b=a+1;b<(int)run.board.size();++b){Block result;const Box source=visibleCell(a,l),target=visibleCell(b,l);if(!rejectedMergeTouches.count({a,b})&&source.w&&target.w&&run.mergedPreview(b,run.board[a],a,result)){
+ if(!attackOnly||!run.boardResolved()||!run.tray.empty())for(int a=0;a<(int)run.board.size();++a)for(int b=a+1;b<(int)run.board.size();++b){Block result;const Box source=visibleCell(a,l),target=visibleCell(b,l);if(!rejectedMergeTouches.count({a,b})&&source.w&&target.w&&run.mergedPreview(b,run.board[a],a,result)){
   const auto seq=run.mergeSeq;const int family=result.family,level=result.level;const auto inventory=QAAccountSnapshot();
   queueVisibleDrag(source,target,[a,b,seq,family,level,inventory](){if(run.mergeSeq!=seq){++merges;char line[180];if(family<Roles)snprintf(line,sizeof(line),"PASS actual Core battle crew merge family=%d star=%d crew=%d inventory_unchanged=%d",family,level,run.mergeResult.crew,inventory==QAAccountSnapshot());else snprintf(line,sizeof(line),"PASS actual Core battle gear merge family=%d star=%d inventory_unchanged=%d",family,level,inventory==QAAccountSnapshot());trace(line);}else{rejectedMergeTouches.insert({a,b});trace("OBS planned merge touch rejected; skip this pair until board changes");}});cooldown=24;return false;
  }}
@@ -213,12 +213,19 @@ static bool normalEncounter(){
     const auto before=run.encode();queueVisibleDrag(source,{l.board.x+(x+grabX)*l.cell,l.board.y-(y+grabY)*l.cellH,l.cell,l.cellH},[before](){trace(run.encode()!=before?"OBS moved overlapping battle card into actual empty cells through visible drag":"FAIL visible board move rejected");},true);cooldown=24;return false;
    }
   }
-  int discard=-1;for(int i=0;i<(int)run.board.size();++i)if(visibleCell(i,l).w&&(discard<0||run.board[i].level<run.board[discard].level))discard=i;
+  int discard=-1;for(int i=0;i<(int)run.board.size();++i)if(!run.discardBlockReason(false,i)&&visibleCell(i,l).w&&(discard<0||run.board[i].level<run.board[discard].level))discard=i;
   if(discard>=0){const auto count=run.board.size();queueVisibleDrag(visibleCell(discard,l),rouletteTrash(l),[count](){trace(run.board.size()+1==count?"PASS visible overflow discard removes exactly one battle card through Core release":"FAIL visible overflow discard count");},true);cooldown=24;return false;}
  }
  if(!run.tray.empty()){
   const auto item=run.tray[0];bool fits=false;for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x){auto b=item;b.x=x;b.y=y;fits|=run.fits(b);}
-  if(fits)tapBox(slotWindow(l.slot,0));else{queueVisibleDrag(slotWindow(l.slot,0),rouletteTrash(l),[](){trace("OBS discarded unplaceable pending battle card through visible Core drag");},true);}cooldown=24;return false;
+  if(fits)tapBox(slotWindow(l.slot,0));
+  else if(!run.discardBlockReason(true,0)){queueVisibleDrag(slotWindow(l.slot,0),rouletteTrash(l),[](){trace("OBS discarded unplaceable pending battle card through visible Core drag");},true);}
+  else {
+   int discard=-1;for(int i=0;i<(int)run.board.size();++i)if(!run.discardBlockReason(false,i)&&visibleCell(i,l).w&&(discard<0||run.board[i].level<run.board[discard].level))discard=i;
+   if(discard<0){trace("FAIL protected overflow has no visible legal discard or merge");return true;}
+   queueVisibleDrag(visibleCell(discard,l),rouletteTrash(l),[](){trace("OBS freed a discardable board card while preserving the protected pending weapon");},true);
+  }
+  cooldown=24;return false;
  }
  const long long hit=run.preview(stats);
  const bool marathon=getenv("CS_QA_MARATHON")!=nullptr;

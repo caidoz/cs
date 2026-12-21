@@ -10,6 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--exe', default='cs.facility-focus-review.exe')
 parser.add_argument('--height', type=int, default=0)
 parser.add_argument('--stress-input', action='store_true')
+parser.add_argument('--body-scale', action='store_true')
 parser.add_argument('--castle',type=int,default=4)
 parser.add_argument('--part',type=int,default=2)
 args = parser.parse_args()
@@ -28,6 +29,8 @@ for height in ([args.height] if args.height else [850, 1408]):
         env.update(CS_FACILITY_INPUT_STRESS='1',CS_DEBUG_LOCAL_SAVE='1',
                    CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(height),
                    CS_CASTLE_INTERIOR_PARTS_REVIEW='1')
+    if args.body_scale:
+        env['CS_INTERIOR_BODY_SCALE_REVIEW']='1'
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
@@ -42,6 +45,9 @@ for height in ([args.height] if args.height else [850, 1408]):
                 if 'FAIL' in checks:
                     raise RuntimeError(checks)
                 if 'DONE facility completion focus review' in checks:
+                    if args.body_scale:
+                        assert 'PASS indoor body calibration matches live native catalog' in checks, checks
+                        assert 'PASS first upgraded room displays owned residents at shared body scale' in checks, checks
                     assert checks.count('PASS facility focus capture') == 6, checks
                     if args.stress_input:
                         assert checks.count('PASS zoom focus blocks 96 Core') == 2, checks

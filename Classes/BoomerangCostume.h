@@ -6,4 +6,5 @@ inline float Scale(int detail) {
  return 1.f+late*.02f;
 }
 constexpr float HandLowering=18.f;
+constexpr float HeldAngle=90.f;
 }

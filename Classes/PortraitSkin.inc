@@ -1,8 +1,9 @@
-// Only the newly authored portrait library supplies surfaces and UI icons.
+﻿// Only the newly authored portrait library supplies surfaces and UI icons.
 void portraitSkin(int kind,const Box& b,bool sliced=true){
  (void)sliced;DrawUiRetroSurface(b.x,b.y,b.w,b.h,kind==3,true);
 }
 void portraitGlyph(int glyph,const Box& b){
+ if(glyph==8){const int n=std::min(b.w,b.h);DrawUiSettingsArtwork(b.x+(b.w-n)/2,b.y-(b.h-n)/2,n,0);return;}
  // Premium currency always uses the same blue diamond as prices and reward chips.
  if(glyph==6||glyph==7||glyph==3){const int size=std::min(b.w,b.h);DrawUiCurrencyArtwork(glyph==6?UiAction::GoldResource:glyph==7?UiAction::GemResource:UiAction::EnergyResource,b.x+(b.w-size)/2,b.y-(b.h-size)/2,size);return;}
  const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
@@ -16,8 +17,9 @@ void portraitGlyph(int glyph,const Box& b){
 }
 bool enemyBoardTint=false;   //공성전: 상대의 판은 붉은 칸으로 그린다
 int drawnPortraitGridTiles=0;
-void portraitTile(const Box& b,float angle){
+void portraitTile(const Box& b,float angle,bool warehouse){
  ++drawnPortraitGridTiles;
+ if(warehouse&&angle==0){DrawUiPanel(b.x,b.y,b.w,b.h,0x292D32,0x6B727B,NeutralPanel);return;}
  const int depthColor=enemyBoardTint?0x5A1E22:0x24464E,faceColor=enemyBoardTint?0xFF7C72:0xD0FFFF;
  const int img=PORTRAIT_UI_FIRST_IMG+1;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
@@ -87,7 +89,7 @@ Box portraitBackdropBox(int ground){
  const int img=PORTRAIT_NIGHT_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return {0,0,0,0};
  const auto size=sprite[img]->getTexture()->getContentSizeInPixels();
  const float z=std::max(AdaptiveUi::sceneWidth()/size.width,(DY-70*s-fixedGround)/(.825f*size.height));
- return {-(int)std::fmod(castleScrollSeconds*110.f*s,std::max(1.f,size.width*z-AdaptiveUi::sceneWidth()+1)),
+ return {-(int)std::fmod(visualCastleScrollSeconds()*110.f*s,std::max(1.f,size.width*z-AdaptiveUi::sceneWidth()+1)),
   fixedGround+(int)(size.height*.825f*z),(int)(size.width*z),(int)(size.height*z)};
 }
 int portraitBridgeTop=0,portraitBridgeBottom=0;
@@ -99,7 +101,7 @@ void portraitArchBridge(int top,int bottom){
  const auto& cycle=StageRailArt::Cycles[region];
  const int sourceTop=50,sourceWidth=cycle[1]-cycle[0],sourceHeight=cycle[3]-90-sourceTop;
  const float s=DX/640.f,z=.40f*s;
- const int period=std::max(1,(int)(sourceWidth*z)),offset=(int)std::fmod(castleScrollSeconds*110*s,(float)period);
+ const int period=std::max(1,(int)(sourceWidth*z)),offset=(int)std::fmod(visualCastleScrollSeconds()*110*s,(float)period);
  const int left=clipX,right=clipX2,upper=clipY,lower=clipY2,alpha=m_lgrpAlpha;
  clipY=std::min(clipY,top);clipY2=std::max(clipY2,bottom);
  auto* stone=sprite[img]->getTexture();
@@ -150,7 +152,7 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
  }else{
   double sceneryHour=0.0;
   if(review&&std::getenv("CS_RAID_SCENERY_HOUR"))sceneryHour=std::atof(std::getenv("CS_RAID_SCENERY_HOUR"));
-  DrawRaidRegionBackdrop(run.stage,ground,castleScrollSeconds,sceneryHour);
+  DrawRaidRegionBackdrop(run.stage,ground,visualCastleScrollSeconds(),sceneryHour);
  }
  demonRealmBack(ground);
  {
@@ -162,7 +164,7 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
    portraitRailTop=top;portraitRailBottom=top-(int)(q.height*rz);
    if(!sample)portraitArchBridge(foregroundLane?ground-(int)(PortraitRailFrontDepth*s):top-(int)(q.height*rz)+1,bridgeBottom+(!active?(int)portraitCameraY:0));
    const int period=std::max(1,(int)(q.width*rz));
-   const int offset=(int)std::fmod(castleScrollSeconds*110.f*s,(float)period);
+   const int offset=(int)std::fmod(visualCastleScrollSeconds()*110.f*s,(float)period);
    if(sample||!foregroundLane)for(int x=-offset;x<AdaptiveUi::sceneWidth();x+=period)
     DrawImage((int)q.width,(int)q.height,0,0,x,top,false,0,0,0,0,rz,sprite[road],road);
   }
@@ -177,7 +179,7 @@ void portraitRailForeground(int ground,float worldZoom){
  const int img=PORTRAIT_RAIL_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
  const auto q=sprite[img]->getTexture()->getContentSizeInPixels();const float s=DX/640.f;
  const int period=std::max(1,(int)(q.width*s));
- const int offset=(int)std::fmod(castleScrollSeconds*110.f*s,(float)period);
+ const int offset=(int)std::fmod(visualCastleScrollSeconds()*110.f*s,(float)period);
  const float gauge=portraitRailGauge(worldZoom);
  if(siegeActive){
   const int top=ground+(int)std::ceil(std::max(40*s,gauge+12*s)),bottom=ground-(int)(14*s);

@@ -14,7 +14,7 @@ static EquipmentMergePlan mergePlan;
 static int mergeScroll=0,mergeLimit=0;
 static bool mergeChanged=false;
 static int Bottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
-static int Top(){return DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
+static int Top(){return DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int HeroHeaderHeight(){return AdaptiveUi::enabled()?std::max(58,(int)std::ceil(AdaptiveUi::minimumTouch())+12):58;}
 static int HeroStripHeight(){return AdaptiveUi::enabled()?std::max(76,48+(int)std::ceil(AdaptiveUi::minimumTouch())):76;}
 static int PreviewHeight(){return Min(420,Max(250,(Top()-16)/2));}
@@ -49,25 +49,22 @@ static void HeroStrip(){
   const bool unlocked=IsGetHero(h);
   const int x=AdaptiveUi::menuLeft()+24+shown*(HeroWidth()+10)-heroOffset;
   ++shown;
-  DrawPixelPanel(x,HeroY(),HeroWidth(),HeroStripHeight(),h==curHero?0x225E61:0x12383E,h==curHero?0xF2C17D:0x86ADAD);
+  DrawUnitCardFrame(x,HeroY(),HeroWidth(),HeroStripHeight(),4,h==curHero,!unlocked);
   OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=h;
   for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
   DrawPlayer(&portrait,0,x+32,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
   SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-16,HeroWidth()-72,28,UiTextSizeZoom(PixelTextStyle::Medium),CENTER,false);
   if(!unlocked){
-   const auto amount=std::to_string(HeroFragmentCount(h))+" / "+std::to_string(HeroFragmentRequired(h));
-   FittedTextStrSolid(amount.c_str(),x+64+(HeroWidth()-72)/2,HeroY()-44,HeroWidth()-72,26,UiTextSizeZoom(PixelTextStyle::Small),CENTER,false);
-   const int bx=x+8,by=HeroY()-64,bw=HeroWidth()-16;
-   const float progress=std::min(1.f,HeroFragmentCount(h)/(float)std::max(1,HeroFragmentRequired(h)));
-   DrawRenewalPanel(bx,by,bw,10,0x0A151E,0x597986);
-   if(progress>0)MemRect(bx+2,by-2,std::max(1,(int)((bw-4)*progress)),6,0x59CAD3);
+   DrawUnitCardProgress(x+66,HeroY()-42,HeroWidth()-74,24,HeroFragmentCount(h),HeroFragmentRequired(h));
   }
   if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),HeroStripHeight()-4,TOUCH_FUNC_SELECT_HERO+h);
   if(unlocked&&menuDepth==0){
-   const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h))+(HeroGrowthLevel(h)>=HeroFragmentGrowth::MaxLevel?"":" +");
-   UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text=level.c_str();upgrade.command=HeroGrowthOpen+h;
+   const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h));
+   UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text="";upgrade.command=HeroGrowthOpen+h;
    DrawUiActionButton(x+66,HeroY()-40,HeroWidth()-74,AdaptiveUi::enabled()?(int)std::ceil(AdaptiveUi::minimumTouch()):28,upgrade);
+   DrawUiOutlinedText(level.c_str(),x+4,HeroY()-4,58,18,12);
+   DrawUnitCardProgress(x+70,HeroY()-44,HeroWidth()-82,20,HeroGrowthAvailableFragments(h),HeroFragmentGrowth::fragments(HeroGrowthLevel(h)));
   }
   DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
@@ -149,7 +146,7 @@ bool EquipmentMenuV2MergeCommand(int cmd){
  if(cmd==1900000301){
   const auto fresh=BuildEquipmentMergePlan();
   if(fresh.fingerprint!=mergePlan.fingerprint){mergePlan=fresh;mergeScroll=0;mergeChanged=true;return true;}
-  if(fresh.ready&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){mergeOpen=false;const int count=MergeItems(true);UiAttentionInvalidate();PlayMusic(count>0?M_CARDSPLIT:M_ERROR);}return true;
+  if(fresh.ready&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT)){mergeOpen=false;const int count=MergeItems(true);UiAttentionInvalidate();if(count>0)LightHaptic();PlayMusic(count>0?M_CARDSPLIT:M_ERROR);}return true;
  }return true;
 }
 

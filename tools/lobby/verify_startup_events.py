@@ -1,4 +1,4 @@
-"""Run actual Core pointer navigation in an isolated startup-announcement account."""
+"""Verify direct attendance opening and automatic claims in an isolated account."""
 from pathlib import Path
 import os
 import subprocess
@@ -19,7 +19,7 @@ startup=subprocess.STARTUPINFO()
 startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW
 startup.wShowWindow=0
 with (out/'native.log').open('w') as log:
-    process=subprocess.Popen([str(ROOT/'proj.win32/Debug.win32/cs.exe')],cwd=ROOT/'Resources',
+    process=subprocess.Popen([os.environ.get('CS_STARTUP_REVIEW_EXE', str(ROOT/'proj.win32/Debug.win32/cs.exe'))],cwd=ROOT/'Resources',
                              env=env,startupinfo=startup,stdout=log,stderr=log)
     try:
         deadline=time.monotonic()+90

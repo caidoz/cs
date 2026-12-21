@@ -22,6 +22,7 @@
 #include <sstream>
 #include "QuietCardStyle.h"
 #include "RaisedButtonStyle.h"
+#include "HeroFragmentGrowth.h"
 // Opaque pixel-cut surfaces keep the scene from showing through the card.
 static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color){
  if(w<=0||h<=0)return;
@@ -60,7 +61,38 @@ static bool DrawNativeCardScene(int x,int top,int w,int h,int radius,int shape,i
  }
  clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;return true;
 }
+void DrawUnitCardFrame(int x,int top,int w,int h,int rank,bool selected,bool locked){
+ if(w<16||h<20)return;
+ const int p=Max(1,DX/640),r=Max(6*p,Min(w,h)/12);
+ const int colors[]={0x77B7DE,0x7BAFE7,0xB38BEA,0xE9BA5F,0xE9A3E1,0xF0D17C};
+ const int rim=locked?0x8698AA:selected?0xFFE284:colors[Max(0,Min(5,rank-1))];
+ CardSurface(x,top-4*p,w,h,r,0,0x090F1A);
+ CardSurface(x,top,w,h-3*p,r,0,0x1A273D);
+ CardSurface(x+p,top-p,w-2*p,h-5*p,r-p,0,0xE5F0F6);
+ CardSurface(x+3*p,top-3*p,w-6*p,h-9*p,Max(0,r-3*p),0,rim);
+ CardSurface(x+6*p,top-6*p,w-12*p,h-15*p,Max(0,r-6*p),0,locked?0x34465B:0x28557C);
+ const int body=Max(1,h-21*p);
+ for(int band=0;band<8;++band){
+  const int shade=locked?0x34465B:0x28557C;
+  const int step=band*2;
+  MemRect(x+7*p,top-9*p-band*body/8,w-14*p,Max(1,body/8),shade+step*0x010101);
+ }
+ const int footer=Min(h/3,48*p);
+ MemRect(x+6*p,top-h+footer+8*p,w-12*p,footer,0x192C46);
+ if(selected)MemRect(x+r,top-2*p,w-2*r,2*p,0xFFF4B8);
+}
+void DrawUnitCardProgress(int x,int top,int w,int h,long long have,long long need){
+ if(w<8||h<6)return;
+ const bool ready=need>0&&have>=need;
+ const int fill=need>0?(int)((w-4)*std::min(1.0,std::max(0.0,have/(double)need))):w-4;
+ MemRect(x,top,w,h,0x0A1729);
+ MemRectFrameThick(x,top,w,h,0x8CA9C4,1);
+ if(fill>0){MemRect(x+2,top-2,fill,h-4,ready?0x65B72F:0x269BC8);MemRect(x+2,top-2,fill,Max(1,(h-4)/3),ready?0xB6EB71:0x72D9F0);}
+ char amount[80];if(need>0)snprintf(amount,sizeof(amount),"%lld / %lld",have,need);else snprintf(amount,sizeof(amount),"MAX");
+ DrawUiOutlinedText(amount,x+2,top,w-4,h,Min(18,Max(10,h-3)));
+}
 void DrawIllustratedCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType,int backgroundIndex,int borderTint){
+ if(itemType==ITEM_CREW){DrawUnitCardFrame(x,top,w,h,rank,selected,false);return;}
  if(w<8||h<8)return;
  const int p=Max(1,DX/640),edge=Max(2*p,Min(6*p,Min(w,h)/24));
  const bool crew=itemType==ITEM_CREW,gold=itemType==ITEM_GOLD,energy=itemType==ITEM_HEART;
@@ -1209,6 +1241,10 @@ std::string  GetResourceName(int type, int idx)
 	case RES_IMG:
 	{
         if(idx==COMBAT_TEXT_NATIVE_IMG)return "res/combat-text-native.png";
+        if(idx==LOGIN_APPLE_WEB_IMG)return "res/login-apple-web-en.png";
+        if(idx==LOGIN_GOOGLE_WEB_IMG)return "res/login-google-web-en.png";
+        if(idx==LOGIN_APPLE_IOS_IMG)return "res/login-apple-ios-en.png";
+        if(idx==LOGIN_GOOGLE_IOS_IMG)return "res/login-google-ios-en.png";
         if(WeaponArtworkView::Id(idx)>=0)return "res/grid_items-grid"+std::to_string(WeaponArtworkView::Id(idx))+".png";
 		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[CastleInteriorParts::PartIndex(idx-CASTLE_INTERIOR_PART_FIRST_IMG)];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
 		if(idx>=PORTRAIT_UI_FIRST_IMG&&idx<=PORTRAIT_UI_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-ui-%02d.png",idx-PORTRAIT_UI_FIRST_IMG);return n;}
@@ -1483,6 +1519,20 @@ bool DrawItemSeriesInBox(int icon,int x,int y,int w,int h,int alpha,bool rotate)
     return true;
 }
 
+// Reward UI thumbnail only. Board/inventory/held artwork retains its fixed zoom.
+bool DrawRewardGearThumbnail(int type,int detail,int x,int y,int w,int h) {
+    const int id=GridItems::FromItem(type,detail);
+    if(id<0||id>=225||w<=0||h<=0)return false;
+    const int img=GRID_ITEM_FIRST_IMG+id;
+    if(!sprite[img])LoadImg(img);
+    if(!sprite[img])return false;
+    const auto& b=WeaponCardBounds::Artwork[id];
+    const int sw=b.right-b.left,sh=b.bottom-b.top;
+    if(sw<=0||sh<=0)return false;
+    const float z=std::min(w/(float)sw,h/(float)sh);
+    RotateImage(sw,sh,b.left,b.top,x+w/2,y-h/2,false,0,0,m_lgrpAlpha,z,Vec2(.5f,.5f),sprite[img],img);
+    return true;
+}
 bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate,int contentBottomInset) {
     rotate+=EquipmentFootprint::artworkTurns(type);
     const int id=GridItems::FromItem(type,detail);
@@ -6745,12 +6795,44 @@ void HitCountCheck(OBJECT* pObj)
 	}
 }
 
-// Shared original combat count + authored HIT artwork; x is the number's right edge.
+// Combat-only atlas path. Ordinary readable UI adapters above remain unchanged.
+namespace NativeHitCombo {
+constexpr int HitX=430,HitY=358,HitW=48,HitH=22;
+constexpr float HitZoom=32.f/HitH; // Keep the current caption height and native aspect.
+void goldNumber(int count,int x,int y,float zoom){
+ float right=(float)x;int digit=0;
+ const auto glyph=[&](int w,int h,int sx,int sy,float gx,float gy){
+  for(int pass=0;pass<5;++pass){
+   SetColor(pass<4?COLOR_BROWN:0);
+   const float dx=pass<4?solidPosition[2*pass]*zoom:0,dy=pass<4?solidPosition[2*pass+1]*zoom:0;
+   DrawImage(w,h,sx,sy,gx+dx,gy+dy,false,0,0,0,m_lgrpAlpha,zoom,sprite[GOLDFONT_IMG],GOLDFONT_IMG);
+  }
+ };
+ do{
+  if(digit&&digit%3==0){right-=16*zoom;glyph(17,21,191,381,right,y-30*zoom);}
+  const int n=count%10;right-=(goldNumData[n]-_2X)*zoom;
+  glyph(goldNumData[n],goldNumData[10+n],goldNumData[20+n],goldNumData[30+n],right,(float)y);
+  count/=10;++digit;
+ }while(count>0);
+}
+}
+float GetHitComboNumberWidth(int count,float zoom){
+ if(count<=0)return 0;float width=0;int digits=0;
+ do{width+=goldNumData[count%10]-_2X;count/=10;++digits;}while(count>0);
+ return (width+(digits-1)/3*16)*1.2f*zoom;
+}
+float GetHitComboCaptionWidth(float zoom){return (4*_2X+NativeHitCombo::HitW*NativeHitCombo::HitZoom)*zoom;}
+// x is the number's right edge, as in the original combat renderer.
 void DrawHitCombo(int count, int x, int y, float zoom)
 {
     if(count<=0)return;
-    DrawGoldNum(count,x,y,RIGHT,false,false,true,1.2f*zoom);
-    DrawGoldAlpha(x+4*_2X*zoom,y-4*_2X*zoom,ALPHA_HIT,FONT_GOLD_LARGE,.8f*zoom,LEFT,false,false);
+    if(!sprite[GOLDFONT_IMG])LoadImg(GOLDFONT_IMG);if(!sprite[EFFECT_IMG])LoadImg(EFFECT_IMG);
+    if(!sprite[GOLDFONT_IMG]||!sprite[EFFECT_IMG])return;
+    const int color=baseColor,gray=grayScale;grayScale=0;
+    NativeHitCombo::goldNumber(count,x,y,1.2f*zoom);SetColor(0);
+    DrawImage(NativeHitCombo::HitW,NativeHitCombo::HitH,NativeHitCombo::HitX,NativeHitCombo::HitY,
+     x+4*_2X*zoom,y-4*_2X*zoom,false,0,0,0,m_lgrpAlpha,NativeHitCombo::HitZoom*zoom,sprite[EFFECT_IMG],EFFECT_IMG);
+    grayScale=gray;SetColor(color);
 }
 
 void DrawHitCount(OBJECT* pObj, int x, int y, float zoom)

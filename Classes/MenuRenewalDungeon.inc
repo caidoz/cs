@@ -12,8 +12,8 @@ bool MenuRenewalCommand(int command){
 }
 static void MenuRenewalDungeonDraw(bool behindModal=false){
  if(!gRenewDungeon||(!behindModal&&popUpCnt>0))return; // Settings/alerts stay above this page.
- ResetRectPoint();const int top=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;
- const int bottom=BOTTOMMENUHEIGHT+12,available=top-bottom;
+ ResetRectPoint();const int top=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;
+ const int bottom=MergeRouletteBottomNavHeight()+12,available=top-bottom;
  DrawPixelPanel(0,top,DX,available,0x0D3038,0xC5A269);
  const int artTop=top-58,artH=Max(190,Min(430,available*48/100));
  const int scene=MENU_RENEWAL_DUNGEON_IMG;if(!sprite[scene])LoadImg(scene);

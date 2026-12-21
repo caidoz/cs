@@ -1,0 +1,55 @@
+{
+  "mode": "built-in image_gen, transparent-background edits",
+  "selected": [
+    {
+      "gun_id": 11,
+      "file": "source-11.png",
+      "output": "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-8ec4a52b-9067-41b0-8fde-0d91c7dfc848.png",
+      "references": [
+        "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-ad335459-2259-42b8-b8a9-76c410af359e.png",
+        "before/grid45.png"
+      ],
+      "prompt": "Precise object edit: image1 edit target, image2 original. Barrel TOO LONG AND THIN. Shorten ONLY straight central barrel about30%, preserve muzzle ornaments receiver/grip current widths/heights. Overall painted about3 times taller than wide (2.9?3.15), not4. Keep gold antler muzzle crown, FOUR blue jewels, gold receiver/right trigger guard. Exact barrel count, rich coarse modeled pixel material, upright transparent no extra objects. Redraw shorter connected barrel rather than stretch."
+    },
+    {
+      "gun_id": 12,
+      "file": "source-12.png",
+      "output": "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-c4f3ade1-8fbd-447a-b87e-6d8f9c37e50d.png",
+      "references": [
+        "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-e280951e-3321-47a1-b435-ce41579fd152.png",
+        "before/grid46.png"
+      ],
+      "prompt": "Precise object edit existing fantasy inventory sprite. Preserve brown wood, silver cap/ornate lock, gold trigger guard, curved lower-right grip, colors/chunky pixels. Shorten only long straight brown upper barrel/body about12%, bring receiver/grip up naturally. NOT30% or half. Final silhouette about3.4 tall/wide. Ornaments current dimensions, connected cylinder. Upright antique single-barrel pistol prop, transparent, no text/grid/frame/ground/scene/glow/objects."
+    },
+    {
+      "gun_id": 13,
+      "file": "source-13.png",
+      "output": "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-3e2f2b17-d89a-43b0-a5f5-3707e0d4226a.png",
+      "references": [
+        "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-8a6472bf-a240-4cea-82f0-d4a263d71490.png",
+        "before/grid47.png"
+      ],
+      "prompt": "Precise object edit preserve exact three silver parallel barrels, round blue muzzle, blue ice flower near bottom, lower-right gold/blue grip, pixel texture/colors/ornaments. SMALL correction shorten only long straight central barrel12?15%, nothalf/not30%. Overall painted3.3?3.5:1, current ornament/grip dimensions, connected mass, coarse modeled pixel materials, exact barrel count, one upright transparent sprite, no text/grid/frame/shadow/glow."
+    },
+    {
+      "gun_id": 14,
+      "file": "source-14.png",
+      "output": "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-8c0f3800-e7c2-4f78-9de5-4294e655690f.png",
+      "references": [
+        "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-4426eb01-60dc-44ae-a5bb-e1af41a66f0b.png",
+        "Resources/res/grid_items-grid48.png (archived in before/grid48.png)"
+      ],
+      "prompt": "Use case: precise-object-edit. Image 1 is the edit target, Image 2 is the original identity reference. Correct Image 1: its straight middle column is MUCH TOO LONG and reads as a staff. SHORTEN THAT MIDDLE GOLD/BLUE BARREL COLUMN by about 65 percent. Keep the same ice-crystal bouquet width and height, same top blue-and-gold jewel assembly, same bottom round gold receiver and lower-right curved silver pistol grip. The final painted weapon bounding box must be only 2.5 to 2.8 times as tall as it is wide, NOT the roughly 5:1 of Image 1. Make it a compact long-barrel fantasy pistol, still taller than Image 2 but NOT a rod, wand, staff or spear. One short strong connected cylindrical gold barrel extension in the middle, no tiny thin shaft, no extra length. Keep modeled original golden metal, blue ice and jewels and silver grip, coarse pixel-art clusters. Perfectly vertical front-on sprite, transparent background, single weapon only, NO text, NO frame, NO grid, NO shadows on a floor. Aim for about 2.65:1 painted height-to-width ratio; actual object not canvas ratio."
+    },
+    {
+      "gun_id": 15,
+      "file": "source-15.png",
+      "output": "C:/Users/polyp/.codex/generated_images/01a293f1-b378-7702-a278-eaa268195206/exec-3e043680-b6bd-4ebe-adac-89c3025c7fd9.png",
+      "references": [
+        "Resources/res/grid_items-grid49.png (archived in before/grid49.png)"
+      ],
+      "prompt": "Use case: precise-object-edit. Edit the attached single red-coil fantasy pistol game sprite. Retain this exact weapon identity: upright small horned golden muzzle cap, FIVE thick red/orange ribbed barrel segments, dark recesses between ribs, boxy brass lower receiver with round rivet and the small hooked golden pistol grip extending lower-right. This is a single-barrel energy pistol, not a staff, sword, rod or character. Re-author the barrel/body to be moderately longer and slender so the entire painted weapon height is approximately 3.0 to 3.3 times its maximum width, versus the old ~2.25. Keep the five red rib segments substantial and connect them with coherent cylindrical dark steel/brass barrel material, rather than adding a thin stick. Preserve the current coarse pixel-art clusters, dark purple outline, rich warm red/orange paint, golden brass material, upper-left highlights, connected material shading. No extra horns, no extra coils, no jewels, no change of grip orientation. Perfectly upright front-on isolated game sprite, real transparent background, no scene, no text, no grid/frame/shadow/glow. Return ONE sprite only, with enough transparent margin on all sides."
+    }
+  ],
+  "registration": "Uniform nearest-neighbor native-aspect exports: IDs11..15 at128,139,142,143,144 authored pixels;148 source pixels per64 logical cell. No runtime item zoom or fitting."
+}

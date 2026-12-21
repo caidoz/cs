@@ -15,6 +15,10 @@
       "target": "fonts/CastleUiFallback-Medium.ttf"
     },
     {
+      "source": "Resources/fonts/MaterialIcons-LICENSE.txt",
+      "target": "fonts/MaterialIcons-LICENSE.txt"
+    },
+    {
       "source": "Resources/fonts/Pretendard-LICENSE.txt",
       "target": "fonts/Pretendard-LICENSE.txt"
     },
@@ -8720,48 +8724,48 @@
     },
     {
       "target": "res/grid_items-grid45.png",
-      "source": "asset_library/production/runtime-6e943728ea9bf2b90b42ee042f0d7cb24923b48900aebdc53b90deb2528d9e48.webp",
-      "original_source": "asset_library/production/weapon-volume-v2-20261220/grid45.png",
+      "source": "asset_library/production/runtime-1c8b0fcc213d80022f155aa4e7a778d00ba6c4cffdf00f9f8ba67f6ddbaea29a.webp",
+      "original_source": "asset_library/production/gun-visible-length-v1-20261221/grid45.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3597487b6231b9deab687b47a0b08f2319971c9e1496e884139ad94177352ea4",
-      "original_sha256": "7795834e3b7dbc2c0bf88c0e1af058dbfbd7a9f9b0a0fef2053624c918bf7d5d",
-      "encoded_sha256": "d0f0455153965a957bba5d15b8faf20b2cfdf26f52def0362e4a5053498f690e"
+      "rgba_sha256": "4971386e4fa7de43cb5bd62691d72df8f420e7d58088c781ebb53910de0c8efd",
+      "original_sha256": "37fe8ff668cec10cf65c14fd5b2488c0ee37c9323980274322ea5f59531b8901",
+      "encoded_sha256": "7ddcddb7ac5dc70093efca8afb52b391185f27407ddc04e1bc9ef169eb254905"
     },
     {
       "target": "res/grid_items-grid46.png",
-      "source": "asset_library/production/runtime-560b077dfb22337338ed745f4cb26c7683ce57212f13982e69ed2c5c844bf965.webp",
-      "original_source": "asset_library/production/weapon-volume-v2-20261220/grid46.png",
+      "source": "asset_library/production/runtime-decb61325f9f678f1fffc25f9677a9348a68391da734f08ba1593ea59930ed7f.webp",
+      "original_source": "asset_library/production/gun-visible-length-v1-20261221/grid46.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "cafcfb91fd5e6898af49fa6956486a4e973c97fc07644e813612983114426a4c",
-      "original_sha256": "2128a7759986b948d54a6be054dc53e70277b464d0c663ae944d259b6568ec85",
-      "encoded_sha256": "f01f6fb334a51236abdd86025902e3bacb342f41b0cd60c4d94a4902dc4cb5e4"
+      "rgba_sha256": "c127d56005bdeabc72d43321fbfe53675ba98d29653cb6bfb88d20e9dd7ced51",
+      "original_sha256": "ac96f8a178cf011ee6ea02e39a18dc3d54b0c6c0fb8a1db0b71d5c4842d614ac",
+      "encoded_sha256": "958e7ff892c35fba4ff0aa5562fb6d829bd611896b6ed370885be43a31a22f05"
     },
     {
       "target": "res/grid_items-grid47.png",
-      "source": "asset_library/production/runtime-9e39c8219b89f34683d917b69cbf3b98cef128089af0bd01e18e0fdfcc8a3964.webp",
-      "original_source": "asset_library/production/weapon-volume-v2-20261220/grid47.png",
+      "source": "asset_library/production/runtime-55e0bc2f23fc0fa137cc68e3db0488214cf448048d27c1f845039282888a212e.webp",
+      "original_source": "asset_library/production/gun-visible-length-v1-20261221/grid47.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "067034e796ff08217eb2b0385c991277130e1da9eb64363a9a0cc9714c3de45b",
-      "original_sha256": "5aeaa71d429b84ccc685387f797191da40071f0554af43520c837f6d995ce1b6",
-      "encoded_sha256": "742535b6e269433aa9d26ea6049a7a81ea107a3e638761286c9d7347987bb13d"
+      "rgba_sha256": "37a0ab3ab696ebeffaf7401cf3c669c2935c6d1c42d354d95bef73aed197cf23",
+      "original_sha256": "84f2663fd7ed55ebd4882aed21f69d6cd91717c6c9150727cedbd077950d1810",
+      "encoded_sha256": "9b3f586fcce9337eb2c66c90fdaa062163bb7526ab0948915ef8f56f2b861504"
     },
     {
       "target": "res/grid_items-grid48.png",
-      "source": "asset_library/production/runtime-25095a6381b9f42c512c2dee68570c2ccae235429a33c1d2e62c9efff32163c4.webp",
-      "original_source": "asset_library/production/weapon-volume-v2-20261220/grid48.png",
+      "source": "asset_library/production/runtime-e21c3164ef5c85cced58bd0698fecfb737e49175d1ca76f4fbb55a91bbbc45a3.webp",
+      "original_source": "asset_library/production/gun-visible-length-v1-20261221/grid48.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "0f676e0cf7267c87adcb754a22adad030dd7db850cee0cb69163ef705b5adf76",
-      "original_sha256": "e8e3a8afe44c82c9717d78eb8b530b706a595ee24dfa76e68001af2c2920bd46",
-      "encoded_sha256": "ea82fa84f86026bd8a36d3849d22a3df1ad0a799832560f9015446d7a8f2e89b"
+      "rgba_sha256": "595cb2d3b962c18c8296c74711830e4ef3c2f01da2222f0dd7974f87e7b716f2",
+      "original_sha256": "f3f4364515b662743afb16b2c46b4e855ad32a1c28d01b6cce9f768c5317a56b",
+      "encoded_sha256": "1fb7a2db3b615269ef2ae56e9b6e36bf60b9c725bfaf56b935c33fad32cda899"
     },
     {
       "target": "res/grid_items-grid49.png",
-      "source": "asset_library/production/runtime-2b1836059179312b3bf72d602e0a371ce7859be2f90788dbec85af71700cf504.webp",
-      "original_source": "asset_library/production/weapon-volume-v2-20261220/grid49.png",
+      "source": "asset_library/production/runtime-56b0911029737780380033f1fbe7003c339c06d936540cb39c6c149eaf21df2d.webp",
+      "original_source": "asset_library/production/gun-visible-length-v1-20261221/grid49.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "368f0dd759e0691e7ed8b2ee8ae53380f1a48aa94d45dbfd3b6caa4c281c339c",
-      "original_sha256": "2cc9e6ecfd153698a2acbe5c84b5f86051f14111dc27f4e6650e5bc7c11a73d6",
-      "encoded_sha256": "2d387967b508c3df95e4a83542e9f07afad4ed1f37c2cc27eaecb653b9f063f0"
+      "rgba_sha256": "7061f60859613eb3ca574ac178a19c5e0c7cdbb0e4a4e296745305ceb463b624",
+      "original_sha256": "ff2974f5953e64ea34bd26a1ba56b2511bbb433bac13a3fa8154ba3e3b768b58",
+      "encoded_sha256": "f9fe62c95e6cdfad80c5eed8b73e4ab9aa3985352e167b45e5853c60fb11b09f"
     },
     {
       "target": "res/grid_items-grid5.png",
@@ -9602,12 +9606,12 @@
     },
     {
       "target": "res/i8.png",
-      "source": "asset_library/production/runtime-823bf086ef9cdbd11a97498ec1e57ae6f5ebce157bd65bde328eabc4dab718ca.webp",
-      "original_source": "asset_library/production/boomerang-volume-v3-20261220/i8.png",
+      "source": "asset_library/production/runtime-3e81a48a7b547eec15f5e73a60401dc77a7e940b180b8af8cd8a26fed790d8d1.webp",
+      "original_source": "asset_library/production/gun-visible-length-v1-20261221/i8.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "38197de0cd567abc755efffb79b040fb9a4d9b9cc31dd524941e767d0bb9aeca",
-      "original_sha256": "2181bea658bfeb50d6103f8cd328eff5ff0e67eb197a19ac5cb3aa899bc3772d",
-      "encoded_sha256": "8d03ecb4546d0ef814318b7edb4502e534ddfce901f61848824c7cc0d7a8ad76"
+      "rgba_sha256": "3c4d99d28ef3e92ad5b9bf7915c2bc84bf077b42b2bd86995425031ca5f48e73",
+      "original_sha256": "154ce1ee25b8ada40918b3c3f24d4fa860b7eb91330fc4e8b76f431f382f5c41",
+      "encoded_sha256": "cb619f8357af86564b3e4b434b13cea421469f492c17cb58239102dbe55139c6"
     },
     {
       "target": "res/i9.png",
@@ -10159,6 +10163,42 @@
       "rgba_sha256": "21b3bc3a862aa9b9aedae3fde89a3a930b55fcc919c9ca01210e902ba4945c1f",
       "original_sha256": "02022407763265c32cfdf7e448c715bbedb18c864223dc37a5403bd6aef3d5f7",
       "encoded_sha256": "20b32219180ba0b4583018f31e265c69d4b791d99a5b1ffbdb3bf335d39c74a5"
+    },
+    {
+      "source": "asset_library/production/runtime-57d171353f91f5e1bb469aff159dc92d6a296f01d8cacb2198b98fc917b5cdf5.webp",
+      "target": "res/login-apple-ios-en.png",
+      "original_source": "asset_library/production/login-apple-ios-en.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "018ce6b470d8933f0f7af19d7edd1a5e8e2bd899da733a4e0b9e23c9c3a50776",
+      "original_sha256": "a7ebc72fb860d7679bce667c6b8d83adbd19de45d2c18a698ff97405023b681c",
+      "encoded_sha256": "3b6b1b9ec9d3c1c8228d54393868fe62ab73782bcd3ba3b4f1ecb858d8ac30dd"
+    },
+    {
+      "source": "asset_library/production/runtime-752cefa41de2ed03d747b27b9251ba9657adad25ce68a794f207c5a9cbc320ff.webp",
+      "target": "res/login-apple-web-en.png",
+      "original_source": "asset_library/production/login-apple-web-en.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "54e11cb1f834459e9b6618c0fcff45e4162bdc79b0797723c3a8d14e9de7ddc0",
+      "original_sha256": "c5b67a30072e6cdb50f1d2603d1c3a546e1a0c6577d2f6599a23c4687de940fd",
+      "encoded_sha256": "c3633c96a794c987403dcf4c97c858e6ac9a724b35c517cfc8f661cf2a0d90e1"
+    },
+    {
+      "source": "asset_library/production/runtime-cffcefd0867f1ded1488421b5af182dc130cab3627e9c17edf231c04e41d06e5.webp",
+      "target": "res/login-google-ios-en.png",
+      "original_source": "asset_library/production/login-google-ios-en.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "60aef2fdf6743cda845fc6e6619603cce90b967339f1750331b1218719fd91a4",
+      "original_sha256": "d7336b22bbffc93f15f9a072e3626f03ffa6e2c5f4dc283ecf8f94927d52e26b",
+      "encoded_sha256": "8f80d37f7111e110c87d48d28a4418a8cf7a8adc24b4e21badd652dc61e5e40a"
+    },
+    {
+      "source": "asset_library/production/runtime-32238c61052c728f08abaf34c12649f2bc4517bfa731660e539b0c9f6ff91420.webp",
+      "target": "res/login-google-web-en.png",
+      "original_source": "asset_library/production/login-google-web-en.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "40d4dda96757b2c52252e282b2aebb1dfdde1760044821541b3db5960f00bf5c",
+      "original_sha256": "e048546f162b43a5f3809796f88df02a8e13f07ca1280a9c1635018956e05c05",
+      "encoded_sha256": "e2c7bca8abe4a7709c92eae7e7484414d2758b18d38a1d11b8343888b04edf96"
     },
     {
       "source": "asset_library/production/runtime-9bd09d37fd707153557e4a70e2a4d6b0d2bfad7fd15641d07816a8fe03f67c0f.webp",
@@ -12453,6 +12493,10 @@
       "rgba_sha256": "864ceaa1784d345a0402d66d9aaadd1e733125d4d151654ed51dd71ec148bcab",
       "original_sha256": "fca1555618d6728430230a572b99c5e98858bef9089fdc0219925a90abfde05b",
       "encoded_sha256": "6d30ce9947bb135d5038d2de56dd837b86502289dfcfab99369a28897844b7db"
+    },
+    {
+      "source": "asset_library/production/sfx-studio-logo.wav",
+      "target": "res/sfx-studio-logo.wav"
     }
   ],
   "max_image_bytes": 209715200

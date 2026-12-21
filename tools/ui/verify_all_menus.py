@@ -8,12 +8,13 @@ p = argparse.ArgumentParser()
 p.add_argument('--seconds', type=int, default=180)
 p.add_argument('--until-utc')
 p.add_argument('--once', action='store_true')
+p.add_argument('--adaptive', action='store_true', help='Explicit tablet/foldable simulation; default is phone preview')
 p.add_argument('--width', type=int, default=640)
 p.add_argument('--height', type=int, default=850)
 p.add_argument('--exe', default='cs.menu-qa.exe')
 p.add_argument('--max-castle', action='store_true')
 p.add_argument('--popup-motion', action='store_true')
-p.add_argument('--group', choices=('title','events','castle'))
+p.add_argument('--group', choices=('title','events','castle','settings'))
 a = p.parse_args()
 if a.until_utc: a.seconds=max(1,int((datetime.fromisoformat(a.until_utc)-datetime.now(timezone.utc)).total_seconds()))
 out = ROOT / 'output' / ('menu-qa-20261214-' + str(time.time_ns()))
@@ -25,6 +26,7 @@ env.update(CS_DEBUG_LOCAL_SAVE='1', CS_QA_ACCOUNT_PATH=(out/'account').as_posix(
            CS_CASTLE_INTERIOR_PARTS_REVIEW='1', CS_ALL_MENU_REVIEW='1',
            CS_ADAPTIVE_WIDTH=str(a.width), CS_ADAPTIVE_HEIGHT=str(a.height),
            CS_MERGE_REVIEW_HEIGHT=str(a.height), CS_HIDE_DEBUG='1', CS_SOCIAL_REVIEW_URL='')
+if a.adaptive: env['CS_PREVIEW_ADAPTIVE']='1'
 if a.once: env['CS_ALL_MENU_ONCE']='1'
 if a.group: env['CS_ALL_MENU_ONLY_'+a.group.upper()]='1'
 if a.max_castle: env['CS_ALL_MENU_MAX_CASTLE']='1'

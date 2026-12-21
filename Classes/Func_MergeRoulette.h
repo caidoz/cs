@@ -1,5 +1,6 @@
 ﻿#pragma once
 bool MergeRouletteActive();
+bool MergeRoulettePreparationOpen();
 bool MergeRouletteLiveOpsReviewRect(int column,int index,float* x,float* y);
 bool MergeRouletteLiveOpsPreviewOpen();
 bool MergeRouletteEntryChoiceReviewReady();

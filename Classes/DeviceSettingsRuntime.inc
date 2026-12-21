@@ -1,4 +1,4 @@
-namespace DeviceSettings {
+﻿namespace DeviceSettings {
 bool adPrivacyRequired(){
 #ifdef GAMEDEBUG
  if(getenv("CS_QA_STORE_REVIEW")){const char* path=getenv("CS_QA_ACCOUNT_PATH");if(path&&std::string(path).find("/output/store-review/")!=std::string::npos)return true;}
@@ -31,7 +31,7 @@ bool DeviceOptionKey(int key){
  bool handled=true,changed=true;
  if(key==AVK_OPTION_BGM){option.bgm=!option.bgm;if(option.bgm)TimerMusic();else Stop();}
  else if(key==AVK_OPTION_SE){option.se=!option.se;if(!option.se)StopGameSfx();}
- else if(key==AVK_OPTION_VIBRATION){option.vibration=!option.vibration;vibrationFrame=0;if(option.vibration)Vibration();}
+ else if(key==AVK_OPTION_VIBRATION){if(!VibrationSupported()){systemKey=0;return true;}option.vibration=!option.vibration;vibrationFrame=0;if(option.vibration)LightHaptic();}
  else if(key==AVK_OPTION_NICKNAME){Nickname::openRequested=true;changed=false;}
  else if(key>=AVK_OPTION_LANGUAGE_SELECT&&key<AVK_OPTION_LANGUAGE_SELECT+TOTALLANGUAGE){const auto language=(unsigned char)(key-AVK_OPTION_LANGUAGE_SELECT);if(language!=option.language){option.language=language;RefreshLocalizedTextLayout();}}
  else if(key>=AVK_OPTION_PUSHALARM_TYPE&&key<AVK_OPTION_PUSHALARM_TYPE+TOTAL_PUSHALARM){

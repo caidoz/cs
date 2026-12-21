@@ -199,7 +199,7 @@ bool raidBossStands(int npc){
 #include "MergeBossRaidShop.inc"
 #include "MergeBossRaidHeroes.inc"
 #include "MergeBossRaidGuide.inc"
-Box autoBox(){const float s=scale();return {(int)(18*s),DY-(int)(174*s),(int)(128*s),(int)(44*s)};}
+Box autoBox(){const float s=scale();return {(int)(18*s),DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(174*s),(int)(128*s),(int)(44*s)};}
 void advanceAuto(float dt){
     if(!autoMode||confirming||guide.running()||state.over()||RewardPopup::open()||finger>=0||listFinger>=0||cameraFinger>=0)return;
     autoThink=std::max(0.f,autoThink-dt);
@@ -753,13 +753,13 @@ void drawBars(){
     if(state.minionTotal>0)std::snprintf(title,sizeof(title),u8"%s · 처치 %d/%d  %02d:%02d%s",textId[TEXT_MONSTERNAME_START+bossLook.npc],state.slain(),state.waveSize(),seconds/60,seconds%60,angry?u8" · 광폭!":"");
     else std::snprintf(title,sizeof(title),u8"%s   %02d:%02d%s",textId[TEXT_MONSTERNAME_START+bossLook.npc],seconds/60,seconds%60,wave);
     //큰 성은 제목과 보스 막대 뒤까지 올라온다. 글자가 읽히도록 어둡게 깐다.
-    {const int saved=m_lgrpAlpha;SetAlpha(22);mergeRect(0,DY,DX,(int)(116*s),0x0A0F16);SetAlpha(saved);}
-    boxLabel(title,(DX-(int)(60*s))/2,DY-(int)(14*s),DX-(int)(110*s),angry?0xFF8A72:0xFFE9B3);
+    {const int saved=m_lgrpAlpha;SetAlpha(22);mergeRect(0,DY,DX,AdaptiveUi::portraitTopInset(DX,DY)+(int)(116*s),0x0A0F16);SetAlpha(saved);}
+    boxLabel(title,(DX-(int)(60*s))/2,DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(14*s),DX-(int)(110*s),angry?0xFF8A72:0xFFE9B3);
     if(state.waveRegion>=0){const auto& b=BattleStrategy::boss(state.strategyKind());char cue[160];
         std::snprintf(cue,sizeof(cue),u8"%s · %s",b.name,(ticks/180)%2?BattleStrategy::raidHint(state.strategyKind()):u8"공병: 대포 강화 · 치유: 생존 · 연타: 광역");
-        label(cue,DX/2,DY-(int)(112*s),.55f,0xFFF3D9);
+        label(cue,DX/2,DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(112*s),.55f,0xFFF3D9);
     }
-    portraitStat({(int)(30*s),DY-(int)(62*s),DX-(int)(54*s),(int)(48*s)},2,bossHp,boss?bossMax:keptMax,true);
+    portraitStat({(int)(30*s),DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(62*s),DX-(int)(54*s),(int)(48*s)},2,bossHp,boss?bossMax:keptMax,true);
     const Box out=exitBox();
     DrawUiButton(out.x,out.y,out.w,out.h,"II",0);
     if(!state.over()){
@@ -855,13 +855,13 @@ void draw(){
     const BossRaid::Enemy* boss=state.boss();
     if(boss&&boss->windup>0&&(ticks/6)%2==0){
         //성이 화면을 크게 차지하므로 경고는 보스 막대 아래 가운데에 띄운다.
-        label(u8"거대 공격!",DX*2/3,DY-(int)(130*s),.8f,0xFF7A66);
+        label(u8"거대 공격!",DX*2/3,DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(130*s),.8f,0xFF7A66);
     }
     drawBars();
     drawShop();
     drawCoins();   //전장에서 골드 칸까지 아래 화면 위를 날아간다
     if(messageTime>0&&!message.empty()){
-        const Box toast={(int)(24*s),DY-(int)(118*s),DX-(int)(48*s),(int)(46*s)};   //성 안의 동료를 가리지 않게 보스 막대 아래
+        const Box toast={(int)(24*s),DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(118*s),DX-(int)(48*s),(int)(46*s)};   //성 안의 동료를 가리지 않게 보스 막대 아래
         panel(toast,0x352332,0xDD957B);
         boxLabel(message.c_str(),DX/2,toast.y-(int)(9*s),toast.w-(int)(24*s),0xFFE6C0);
     }

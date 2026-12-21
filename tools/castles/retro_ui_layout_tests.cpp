@@ -5,7 +5,7 @@ int main(){
  for(int width:{320,640,960,1280})for(float ratio:{1.33f,2.2f}){
   const auto r=RetroUi::Dialog(width,(int)(width*ratio));const auto close=RetroUi::Close(r,width);
   const float scale=width/640.f;
-  const int safeTop=(int)(width*ratio)-(int)(66*scale)-(int)(8*scale),safeBottom=PortraitGame::lobby(width,(int)(width*ratio)).navTop+(int)(8*scale);
+  const int safeTop=(int)(width*ratio)-AdaptiveUi::portraitTopInset(width,(int)(width*ratio))-(int)(66*scale)-(int)(8*scale),safeBottom=PortraitGame::lobby(width,(int)(width*ratio)).navTop+(int)(8*scale);
   assert(r.top<=safeTop&&r.top-r.h>=safeBottom);
   assert(r.h==RetroUi::Dialog(width,(int)(width*1.33f)).h);
   assert(std::abs((r.top+r.top-r.h)-(safeTop+safeBottom))<=1);

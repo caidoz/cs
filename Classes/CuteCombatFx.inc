@@ -1,4 +1,4 @@
-// Procedural transient blocks: shared by skills, cannon and roulette. No runtime art.
+﻿// Procedural transient blocks: shared by skills, cannon and roulette. No runtime art.
 enum class ImpactKind { Blunt, Slash, Pierce, Fire, Ice, Energy, Blast, Guard, Poison };
 struct CuteBurst{float x,y;int age,color,count;float power;bool healing;bool hit=false;ImpactKind kind=ImpactKind::Blunt;bool rapid=false;};
 std::vector<CuteBurst> cuteBursts;
@@ -6,7 +6,9 @@ bool hitParticleReviewFrozen=false,hitParticleReviewHidden=false;
 int cuteRapidAge=100,cuteRapidDir=1;
 int cuteHitStop=0,cuteRecoilAge=100,cuteHealAge=100,cuteAllyAge=100,cuteCameraAge=100;
 float cuteImpactPower=1.f,cuteCameraGain=0.f,cuteCameraX=0.f,cuteCameraY=0.f;
+float combatFocusGain=0.f;
 float cuteCameraZoom(){
+ if(combatFocusGain>.001f)return 1.f+combatFocusGain;
  if(cuteCameraAge>=40)return 1.f;
  const float attack=std::min(1.f,cuteCameraAge/5.f),release=std::max(0.f,std::min(1.f,1.f-(cuteCameraAge-5)/35.f));
  return 1.f+cuteCameraGain*attack*attack*(3-2*attack)*release*release*(3-2*release);
@@ -22,6 +24,16 @@ struct BattleSceneScope {
   hitZoom=battleSceneZoom;hitZoomCX=cuteCameraX;hitZoomCY=cuteCameraY;worldDrawing=true;
  }
  ~BattleSceneScope(){battleSceneZoom=previous;hitZoom=previousHit;hitZoomCX=previousX;hitZoomCY=previousY;worldDrawing=previousWorld;}
+};
+// The adaptive route draws directly; the portrait route zooms its completed buffer.
+struct CombatDirectZoomScope {
+ float zoom=battleSceneZoom,hit=hitZoom,x=hitZoomCX,y=hitZoomCY;
+ bool world=worldDrawing;
+ explicit CombatDirectZoomScope(bool enabled){
+  if(enabled){battleSceneZoom=std::abs(bossCameraPanY())>.001f?1.f:cuteCameraZoom();
+   hitZoom=battleSceneZoom;hitZoomCX=cuteCameraX;hitZoomCY=cuteCameraY;worldDrawing=true;}
+ }
+ ~CombatDirectZoomScope(){battleSceneZoom=zoom;hitZoom=hit;hitZoomCX=x;hitZoomCY=y;worldDrawing=world;}
 };
 int cuteShade(int rgb,float scale){int out=0;for(int shift:{0,8,16})out|=std::min(255,(int)(((rgb>>shift)&255)*scale))<<shift;return out;}
 void cuteFace(const cocos2d::Vec2* p,int color){

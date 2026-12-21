@@ -2,6 +2,7 @@
 #include "BossAttackCamera.h"
 #include "PortraitGameLayout.h"
 #include "UiViewportSizing.h"
+#include "SignInButtonMetrics.h"
 #include "CombatGridProjection.h"
 #include "RetroUiLayout.h"
 #include <cassert>
@@ -161,7 +162,10 @@ int main(){
   {HeaderScope header;float x=12,y=state().layout.height-10;point(x,y);
    assert(std::abs(x-(headerInfoOffset()+12*headerUiScale()))<.01f);
    float right=508,roof=state().layout.height-10;point(right,roof);
-   assert(std::abs((x+right)*.5f-state().layout.width*.5f)<.01f);
+   // Resource cells may shift left to reserve both settings and mail tools.
+   // Preserve readable size and no overlap instead of requiring exact centering.
+   assert(x>=11&&right<=state().layout.width-11);
+   assert((x+right)*.5f<=state().layout.width*.5f+.01f);
    float tool=headerToolX(0),toolTop=state().layout.height-10;point(tool,toolTop);
    assert(tool>=right+15&&tool+56*headerUiScale()<=state().layout.width-11);
    float mail=headerToolX(1),mailTop=state().layout.height-10-headerToolDrop(1);point(mail,mailTop);
@@ -179,8 +183,10 @@ int main(){
  for(float dp:{.45f,.55f,.614f,.8f,1.f,1.5f,2.f})for(float style:{1.f,1.35f,1.67f,1.97f}){
   const auto g=UiViewportSizing::title(1400,1280*dp,1400*dp,dp,true,style);
   assert(g.height*dp>=47.99f&&g.width<=576&&g.zoom>=.85f&&g.zoom<=1.35f);
-  const auto rendered=UiAction::Sizing::bounds(0,g.bottom,g.width,g.height,UiAction::AutoSize,style);
-  assert(rendered.h==g.height&&g.bottom-g.height>=28&&g.bottom+2*(g.height+g.gap)<1400);++checks;
+  // Provider artwork owns its geometry instead of ordinary AutoSize bounds.
+  const int face=SignInButtonMetrics::targetHeight(g.height,dp);
+  const int guestTop=std::max(g.bottom,40+face+g.gap+face);
+  assert(face>=g.height&&face*dp>=55.99f&&guestTop-face>=28&&guestTop+2*(face+g.gap)<1400);++checks;
  }
  const auto retina2=UiViewportSizing::title(1387,786.f/2,1704.f/2,393.f/640,false,1);
  const auto retina3=UiViewportSizing::title(1387,1179.f/3,2556.f/3,393.f/640,false,1);

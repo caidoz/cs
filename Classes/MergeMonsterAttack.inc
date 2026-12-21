@@ -1,3 +1,23 @@
+// Native CMF origins are not body centres. Include the forward neutral body
+// extent and every living front seat before moving the whole formation.
+float enemyApproachClearance(const Layout& l,int npc,int cmf,bool includeRange){
+    float clearance=0;
+    const auto include=[&](int memberNpc,int memberCmf,int seat,bool leader){
+        if(cmfLoaded[memberCmf]!=memberCmf)CmfRead(memberCmf,memberCmf);
+        const int motion=NativeRig::idle(memberNpc,crewPos[memberNpc*5]);
+        const auto* b=cmfMotionImgSize[memberCmf]+motion*4;
+        const float forward=std::max(0,(int)b[0]+b[2])*monsterZoom(l,memberNpc,memberCmf,leader);
+        const float offset=MergeCombat::EnemyFormationSpacing*seat*l.scale;
+        const float nativeRange=includeRange?std::max(0,enemyTurn.pattern.range)*monsterZoom(l,npc,cmf):0;
+        clearance=std::max(clearance,offset+std::max(nativeRange,24*l.scale+forward));
+    };
+    if(run.enemyHp>0)include(npc,cmf,0,true);
+    if(run.groupCount>1)for(const auto& unit:run.monsterObjects)if(unit.hp>0){
+        const int memberNpc=run.memberNpc(unit.steps),memberCmf=enemyData[memberNpc*ENEMYDATASIZE+ENEMYDATA_CMF];
+        include(memberNpc,memberCmf,unit.steps,false);
+    }
+    return clearance;
+}
 // One native attack animation per active part weapon, never more than three.
 void beginEnemyTurn(){
     FograCombat::enabled=false;resetNativeEnemyProjectiles();
@@ -12,6 +32,7 @@ void beginEnemyTurn(){
     run.nativeBossSlot=boss?nativeEnemyPattern(npc,cmf,run.monsterActionTurn).index:-1;
     enemyTurn.rawDamage=run.counterHit();enemyTurn.damage=run.counterDamage();
     if(boss)enemyTurn.hits=1; // One whole native pattern per boss turn, not every weapon pattern.
+    bool nativeWalkTiming=false;
     if(cmf>=0&&cmf<MAXCMF){
         if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
         if(FograCombat::fogra(npc)&&run.enemyHp>0&&(!run.tactical()||run.enemyDebuff[3]==0)){FograCombat::begin(npc,cmf,layout());prepareBossCamera();return;}
@@ -39,13 +60,15 @@ void beginEnemyTurn(){
         }
         const Layout layoutNow=layout();enemyTurn.homeX=monsterHomeX(layoutNow,npc,cmf);
         const bool canMove=!enemyTurn.walkDistance.empty()&&enemyTurn.walkDistance.back()>0;
-        enemyTurn.attackX=MergeCombat::enemyAttackPosition(enemyTurn.homeX,(float)monsterHeroX(layoutNow),enemyTurn.pattern.range,monsterZoom(layoutNow,npc,cmf),canMove);
-        if(railBossScene())enemyTurn.attackX=enemyTurn.homeX;
+        const float legacyHome=run.groupCount>1?DX*.85f+(int)(MergeCombat::BattleStartRetreat*layoutNow.scale):enemyTurn.homeX;
+        nativeWalkTiming=MergeCombat::enemyAttackPosition(legacyHome,(float)monsterHeroX(layoutNow),enemyTurn.pattern.range,monsterZoom(layoutNow,npc,cmf),canMove)<legacyHome;
+        enemyTurn.attackX=MergeCombat::enemyAttackPosition(enemyTurn.homeX,(float)monsterHeroX(layoutNow),enemyTurn.pattern.range,monsterZoom(layoutNow,npc,cmf),canMove,enemyApproachClearance(layoutNow,npc,cmf,true));
+        if(railBossScene()){enemyTurn.attackX=enemyTurn.homeX;nativeWalkTiming=false;}
         enemyTurn.moves=enemyTurn.attackX<enemyTurn.homeX;
         enemyTurn.prepares=enemyTurn.pattern.index>=0&&enemyTurn.pattern.approach!=enemyAttackPattern[npc*ATTACKPATTERNTOTALDATASIZE];
     }
-    const int approach=enemyTurn.moves||enemyTurn.prepares?(int)enemyTurn.walk.size():0;
-    const int back=enemyTurn.moves&&enemyTurn.back.empty()?approach:(int)enemyTurn.back.size();
+    const int approach=nativeWalkTiming||enemyTurn.prepares?(int)enemyTurn.walk.size():0;
+    const int back=nativeWalkTiming&&enemyTurn.back.empty()?approach:(int)enemyTurn.back.size();
     enemyTurn.phases.begin(approach,(int)enemyTurn.motion.size(),back,std::max(12,(int)enemyTurn.rest.size()));
     if(enemyTurn.impacts.empty())enemyTurn.impacts.push_back(enemyTurn.phases.impact());
     else for(int& frame:enemyTurn.impacts)frame+=approach;

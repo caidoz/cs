@@ -2,6 +2,15 @@ import org.gradle.internal.os.OperatingSystem
 
 apply plugin: 'com.android.application'
 
+// Opt-in single APK for USB/messenger testing; Play bundles keep asset delivery.
+def standaloneApk = project.findProperty('CS_STANDALONE_APK') == 'true'
+if (standaloneApk) {
+    evaluationDependsOn(':assets_base')
+    tasks.matching { it.name == 'preBuild' }.configureEach {
+        dependsOn project(':assets_base').tasks.named('syncResourcesToAssets')
+    }
+}
+
 // A bitmap may compile with an adaptive-icon reference yet crash before the
 // first Activity on API 23-30. Resolve all resource variants before packaging.
 def launchRepo = rootProject.projectDir.parentFile
@@ -38,7 +47,7 @@ android {
     ndkVersion PROP_NDK_VERSION
 
     // Resources 전체는 설치 시점 에셋 팩(:assets_base)으로 나간다. 기본 모듈에는 담지 않는다.
-    assetPacks = [":assets_base"]
+    assetPacks = standaloneApk ? [] : [":assets_base"]
 
     lint {
         checkReleaseBuilds true
@@ -47,7 +56,9 @@ android {
 
     packagingOptions {
         jniLibs {
-            useLegacyPackaging false
+            // Compress native libraries for file delivery; Android extracts
+            // them at install time. Play delivery keeps its mmap-friendly form.
+            useLegacyPackaging standaloneApk
         }
     }
 
@@ -96,6 +107,7 @@ android {
     }
 
     sourceSets.main {
+        if (standaloneApk) assets.srcDir project(':assets_base').file('src/main/assets')
         java.srcDir "src"
         res.srcDir "res"
         manifest.srcFile "AndroidManifest.xml"

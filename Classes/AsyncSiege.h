@@ -33,6 +33,7 @@ bool AsyncSiegeTouch(int phase,int id,float x,float y);
 bool AsyncSiegeBack();
 bool AsyncSiegeIsOpen();
 bool AsyncSiegeReviewPractice();
-void AsyncSiegeEncounterOpen();
+void AsyncSiegeEncounterOpen(bool expedition=false);
+bool MergeRouletteContinueNormalExpedition();
 bool MergeRouletteContinueNormalSortie();
 bool MergeRoulettePracticeActive();

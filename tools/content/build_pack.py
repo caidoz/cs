@@ -26,6 +26,8 @@ Classes/Data/ 의 .h/.cpp 중 하나라도 팩보다 새로우면 다시 낸다.
 """
 import argparse
 import os
+import re
+from pathlib import Path
 import subprocess
 import sys
 
@@ -52,24 +54,24 @@ def bases():
     return out
 
 
+def source_dependencies():
+    """Follow local includes: enum edits must rebuild packed demo text IDs too."""
+    root=Path(CT.CLASSES)
+    pending=[p for p in Path(DATA).iterdir() if p.suffix in ('.h','.cpp','.inc') and p.name!='DataList.h']
+    seen=set()
+    while pending:
+        path=pending.pop().resolve()
+        if path in seen or path.name=='DataList.h':continue
+        seen.add(path)
+        for name in re.findall(r'^\s*#\s*include\s*"([^"\n]+)"',path.read_text(encoding='utf-8-sig',errors='replace'),re.M):
+            for candidate in (path.parent/name,root/name):
+                if candidate.is_file():
+                    pending.append(candidate);break
+    return seen
+
+
 def newest_source():
-    """Classes/Data 안에서 가장 최근에 고쳐진 파일. (시각, 이름)"""
-    best = (0, None)
-
-    for n in sorted(os.listdir(DATA)):
-        if not (n.endswith('.h') or n.endswith('.cpp')):
-            continue
-
-        #생성물이다. 이것 때문에 다시 낼 필요는 없다.
-        if n == 'DataList.h':
-            continue
-
-        t = os.path.getmtime(os.path.join(DATA, n))
-
-        if t > best[0]:
-            best = (t, n)
-
-    return best
+    return max(((p.stat().st_mtime,str(p.relative_to(Path(ROOT)))) for p in source_dependencies()),default=(0,None))
 
 
 def main():

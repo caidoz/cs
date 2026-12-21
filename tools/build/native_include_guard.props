@@ -11,6 +11,8 @@
        those logs or the filesystem timestamp alone. Engine projects are not
        affected; unchanged native includes keep the same command line. -->
   <Target Name="CsComputeNativeIncludeRevision" BeforeTargets="ClCompile">
+    <Exec WorkingDirectory="$(ProjectDir).." Command="&quot;$(CsNativeInputPython)&quot; &quot;$(ProjectDir)..\tools\merge_roulette\check_outdoor_companion_scale.py&quot;" />
+    <Exec WorkingDirectory="$(ProjectDir).." Command="&quot;$(CsNativeInputPython)&quot; &quot;$(ProjectDir)..\tools\merge_roulette\check_native_hit_combo.py&quot;" />
     <MakeDir Directories="$(IntDir)" />
     <Exec WorkingDirectory="$(ProjectDir)" Command="&quot;$(CsNativeInputPython)&quot; &quot;$(CsNativeInputTool)&quot; --root &quot;$(CsNativeInputRoot)&quot; --output &quot;$(IntDir)cs-native-includes.sha256&quot;" />
     <ReadLinesFromFile File="$(IntDir)cs-native-includes.sha256">

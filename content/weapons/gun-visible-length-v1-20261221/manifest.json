@@ -1,0 +1,181 @@
+{
+  "records": [
+    {
+      "id": 11,
+      "grid_id": 45,
+      "before_bounds": [
+        23,
+        113,
+        125,
+        328
+      ],
+      "after_bounds": [
+        28,
+        74,
+        118,
+        370
+      ],
+      "before_height": 93.166666595,
+      "displayed_height": 128.266666568,
+      "displayed_cells": 2.004166665125,
+      "area_before": 14262,
+      "area_after": 14997,
+      "grip": [
+        44,
+        72
+      ],
+      "opaque_grip_pixel": [
+        102,
+        333
+      ],
+      "icon_rect": [
+        536,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 12,
+      "grid_id": 46,
+      "before_bounds": [
+        12,
+        113,
+        136,
+        331
+      ],
+      "after_bounds": [
+        28,
+        60,
+        120,
+        382
+      ],
+      "before_height": 94.466666594,
+      "displayed_height": 139.533333226,
+      "displayed_cells": 2.18020833165625,
+      "area_before": 14825,
+      "area_after": 15224,
+      "grip": [
+        45,
+        74
+      ],
+      "opaque_grip_pixel": [
+        104,
+        342
+      ],
+      "icon_rect": [
+        800,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 13,
+      "grid_id": 47,
+      "before_bounds": [
+        9,
+        111,
+        139,
+        331
+      ],
+      "after_bounds": [
+        25,
+        58,
+        123,
+        386
+      ],
+      "before_height": 95.33333326,
+      "displayed_height": 142.13333322399998,
+      "displayed_cells": 2.2208333316249997,
+      "area_before": 16796,
+      "area_after": 16825,
+      "grip": [
+        46,
+        75
+      ],
+      "opaque_grip_pixel": [
+        106,
+        347
+      ],
+      "icon_rect": [
+        1064,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 14,
+      "grid_id": 48,
+      "before_bounds": [
+        9,
+        111,
+        139,
+        333
+      ],
+      "after_bounds": [
+        28,
+        56,
+        118,
+        386
+      ],
+      "before_height": 96.199999926,
+      "displayed_height": 142.99999989,
+      "displayed_cells": 2.23437499828125,
+      "area_before": 18730,
+      "area_after": 18664,
+      "grip": [
+        44,
+        75
+      ],
+      "opaque_grip_pixel": [
+        102,
+        347
+      ],
+      "icon_rect": [
+        1328,
+        272,
+        256,
+        256
+      ]
+    },
+    {
+      "id": 15,
+      "grid_id": 49,
+      "before_bounds": [
+        18,
+        97,
+        129,
+        347
+      ],
+      "after_bounds": [
+        28,
+        56,
+        118,
+        389
+      ],
+      "before_height": 108.33333325,
+      "displayed_height": 144.299999889,
+      "displayed_cells": 2.254687498265625,
+      "area_before": 19208,
+      "area_after": 19190,
+      "grip": [
+        44,
+        76
+      ],
+      "opaque_grip_pixel": [
+        102,
+        352
+      ],
+      "icon_rect": [
+        1592,
+        272,
+        256,
+        256
+      ]
+    }
+  ],
+  "scope": "Three-star guns11..15: gradual visible height above two cells, native35-ID area order, exact existing masks/shared zoom/legacy aliases",
+  "atlas_other_pixels_unchanged": true
+}

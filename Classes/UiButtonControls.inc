@@ -3,6 +3,7 @@
 #include <cstring>
 #include "PixelTextStyle.h"
 #include "DeviceSettings.h"
+#include "SignInButtonMetrics.h"
 #include "UiLayoutProbe.h"
 namespace UiControls {
 float standardTextZoom(float requested){return UiTextSizeZoom(PixelTextStyle::NearestSize(requested*(FONT_HEIGHT+_2X)/(DX/640.f)));}
@@ -136,7 +137,11 @@ bool UiButtonPressed(int x,int top,int w,int h){
 }
 // Popup panels remain independent from action-button surfaces.
 bool DrawUiPanel(int x,int top,int w,int h,int fill,int edge,UiPanelStyle style){
- if(style==ContentPanel)return UiContentSurface(x,top,w,h,fill,edge);
+ if(style==TranslucentPopupPanel){
+  const int alpha=m_lgrpAlpha;SetAlpha(alpha*3/4);
+  UiPopupSurface(x,top,w,h);SetAlpha(alpha);return true;
+ }
+ if(style==ContentPanel||style==NeutralPanel)return UiContentSurface(x,top,w,h,fill,edge,style==NeutralPanel);
  UiPopupSurface(x,top,w,h);return true;
 }
 //---- 단순 팝업(확인 / 예·아니오) ----
@@ -286,6 +291,22 @@ void DrawUiVideoArtwork(int x,int top,int size,int){
  for(int row=0;row<7;++row){const int half=3-std::abs(row-3);MemRect(left+5*p,upper-(2+row)*p,(half+1)*p,p,dark);}
  for(int side=0;side<2;++side)for(int row=0;row<3;++row)MemRect(left+(side?12:1)*p,upper-(2+row*3)*p,p,p,dark);
 }
+void DrawUiSettingsArtwork(int x,int top,int size,int){
+ const int img=PORTRAIT_ICONS_IMG;if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const auto source=sprite[img]->getTexture()->getContentSizeInPixels();
+ const int ch=(int)source.height/3,w=324-77,h=282-36;
+ const float z=std::min(size/(float)w,size/(float)h);
+ const int dw=(int)(w*z),dh=(int)(h*z);
+ DrawImageScale(w,h,77,2*ch+36,x+(size-dw)/2,top-(size-dh)/2,
+  false,0,0,0,0,dw/(float)w,dh/(float)h,sprite[img],img);
+}
+int UiSignInProviderImage(bool apple){
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+ return apple?LOGIN_APPLE_IOS_IMG:LOGIN_GOOGLE_IOS_IMG;
+#else
+ return apple?LOGIN_APPLE_WEB_IMG:LOGIN_GOOGLE_WEB_IMG;
+#endif
+}
 void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& requested){
  UiAction::Button button=requested;
  if(button.surface==UiAction::Raised)button.surface=UiControls::surface(button.command);
@@ -306,8 +327,24 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  const int requestedX=x,requestedTop=top,requestedWidth=w,requestedHeight=h;
  const int oldAlpha=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale,oldFont=fontColor;
  const float s=DX/640.f;
- const bool raised=b.surface==UiAction::Raised||b.surface==UiAction::PopupAction;
- const bool flat=b.surface==UiAction::SelectionTab||b.surface==UiAction::Secondary;
+ const bool raised=b.surface==UiAction::Raised||b.surface==UiAction::PopupAction||b.surface==UiAction::Secondary;
+ const bool flat=b.surface==UiAction::SelectionTab;
+ int providerPaintHeight=h;
+ if(b.surface==UiAction::SignInProvider){
+  h=SignInButtonMetrics::targetHeight(h,AdaptiveUi::state().dpPerLogical);
+#if CC_TARGET_PLATFORM == CC_PLATFORM_IOS
+  providerPaintHeight=SignInButtonMetrics::paintHeight(h,AdaptiveUi::state().dpPerLogical,true);
+  float aspect=188.f/44.f;
+#else
+  providerPaintHeight=h;
+  float aspect=4.5f;
+#endif
+  if(b.primary.image>0){
+   if(!sprite[b.primary.image])LoadImg(b.primary.image);
+   if(sprite[b.primary.image]){const auto n=sprite[b.primary.image]->getTexture()->getContentSizeInPixels();aspect=n.width/n.height;}
+  }
+  const int faceWidth=(int)std::round(providerPaintHeight*aspect);x+=(w-faceWidth)/2;w=faceWidth;
+ }
  if(b.surface==UiAction::LobbyNavigation)h=UiAction::Sizing::navigationHeight(h,b.selected);
  const std::string amount=b.amount>=0?UiAction::Sizing::amount(b.amount):b.text?b.text:"";
  const char* text=amount.c_str();
@@ -328,7 +365,10 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
    if(requestedWidth>=edge&&requestedHeight>=edge){x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;}
   }
  }else if(b.surface==UiAction::PopupClose){
-  const int edge=AdaptiveUi::centeredMenu()?std::max(UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),std::min(w,h)):UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
+  int edge=AdaptiveUi::centeredMenu()?std::max(UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),std::min(w,h)):UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s);
+  const int minimum=(int)std::ceil(48.f/std::max(.1f,AdaptiveUi::state().dpPerLogical));
+  if(requestedWidth>=minimum&&requestedHeight>=minimum)edge=std::max(edge,minimum);
+  x+=(w-edge)/2;top+=(edge-h)/2;w=h=edge;
  }
  const int pad=UiAction::Sizing::px(role==UiAction::ToolSize?UiAction::Sizing::Gap:UiAction::Sizing::Padding,s),gap=UiAction::Sizing::px(UiAction::Sizing::Gap,s);
  const int vpad=std::max(1,std::min((int)(role==UiAction::HeaderToolSize?2*s:h<=32*s?4*s:6*s),h/6));
@@ -364,16 +404,48 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  }
  const bool pressed=b.enabled&&(b.pressed||UiButtonPressed(x,top,w,h));
  const int down=pressed&&raised?RaisedButton::press(h,RetroUi::Pixel(DX)):0;
+ if(b.surface==UiAction::SignInProvider){
+  // Official complete artwork owns typography, mark, colors and corner radii.
+  // Never recolor, outline, stretch or replace a provider's identity.
+  const int paintTop=top-(h-providerPaintHeight)/2,paintHeight=providerPaintHeight;
+  SetColor(0);grayScale=0;
+  if(b.primary.image>0&&sprite[b.primary.image]){
+   sprite[b.primary.image]->getTexture()->setAntiAliasTexParameters();
+   const auto n=sprite[b.primary.image]->getTexture()->getContentSizeInPixels();
+   DrawImage((int)n.width,(int)n.height,0,0,x,paintTop,false,0,0,0,0,paintHeight/n.height,sprite[b.primary.image],b.primary.image);
+  }else{
+   UiControls::rounded(x,paintTop,w,paintHeight,0x78828E,std::max(2,paintHeight/10));
+   UiControls::rounded(x+1,paintTop-1,w-2,paintHeight-2,pressed?0x303740:0x414953,std::max(1,paintHeight/10-1));
+   SetFontColor(COLOR_WHITE);
+   GameLocalization::RawScope english;
+   FittedTextStrSolid(text,x+w/2,paintTop-(int)(paintHeight*.22f),w-24,paintHeight*.58f,.66f*s,CENTER);
+  }
+  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
+#ifdef GAMEDEBUG
+  if(const char* directory=getenv("CS_TITLE_BRAND_REVIEW_PATH")){
+   FILE* audit=fopen((std::string(directory)+"buttons.tsv").c_str(),"a");
+   if(audit){fprintf(audit,"%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.5f\t%d\t%s\t%s\n",option.language,b.command,x,top,w,h,b.primary.image,AdaptiveUi::state().dpPerLogical,b.enabled?1:0,b.text?b.text:"",b.primary.image?GetResourceName(RES_IMG,b.primary.image).c_str():"guest");fclose(audit);}
+  }
+#endif
+  grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);SetFontColor(oldFont);return;
+ }
+ if(b.surface==UiAction::AuthenticationLink){
+  GameLocalization::RawScope english;
+  SetColor(0);SetFontColor(COLOR_WHITE);
+  FittedTextStrSolid(text,x+w/2,top-h/2+8,w-16,16,.5f*s,CENTER);
+  const int line=std::min(w-16,(int)(UiControls::width(text)*.5f*s));
+  MemRect(x+(w-line)/2,top-h/2-10,line,1,COLOR_WHITE);
+  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
+  grayScale=oldGray;SetColor(oldColor);SetAlpha(oldAlpha);SetFontColor(oldFont);return;
+ }
  SetColor(0);grayScale=b.enabled?0:32;
  if(raised)UiControls::raised(x,top,w,h,b.fill,b.enabled,pressed,b.selected);
  else if(flat){
-  const bool selected=b.surface==UiAction::SelectionTab&&b.selected;
-  const int edge=std::max(1,(int)(2*s)),radius=std::max(2,(int)(4*s));
-  UiControls::rounded(x,top,w,h,!b.enabled?0x555555:selected?0xD5B36C:0x425563,radius);
-  UiControls::rounded(x+edge,top-edge,w-2*edge,h-2*edge,!b.enabled?0x353535:selected?0xE7D7AC:pressed?0x293E4C:0x14232F,std::max(1,radius-edge));
-  if(selected)MemRect(x+edge,top-h+std::max(2,(int)(4*s)),w-2*edge,std::max(2,(int)(4*s)),0xD5A54A);
+  const bool selected=b.selected;
+  UiControls::raised(x,top,w,h,selected?RaisedButton::Yellow:RaisedButton::Blue,b.enabled,pressed,selected);
  }
  else if(b.surface==UiAction::PopupClose){
+  UiControls::raised(x,top,w,h,0x53616B,b.enabled,pressed,false);
   const int cell=std::max(1,UiAction::Sizing::px(UiAction::Sizing::CloseMark,s)/9),extent=9*cell,left=x+(w-extent)/2,upper=top-(h-extent)/2;
   for(int row=0;row<9;++row)for(int col=0;col<9;++col)
    if(std::abs(row-col)<=1||std::abs(row+col-8)<=1)MemRect(left+col*cell,upper-row*cell,cell,cell,b.enabled?0xE85454:0x888888);

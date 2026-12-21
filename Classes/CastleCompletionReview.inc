@@ -1,7 +1,7 @@
-#include "QACompletionRestart.inc"
+﻿#include "QACompletionRestart.inc"
 bool CastleCompletionNativeReview(const char* path){
  if(QACompletionRestart(path))return true;
- if(!getenv("CS_CONSTRUCTION_REVIEW"))return false;
+ if(!getenv("CS_CONSTRUCTION_REVIEW")&&!getenv("CS_REGION_UNLOCK_REVIEW"))return false;
  static int scenario=-1,shot=0;static bool pending=false,done=false;
  auto trace=[&](const char* t){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<t<<'\n';};
  if(done||pending)return true;
@@ -22,8 +22,8 @@ bool CastleCompletionNativeReview(const char* path){
   clothOk=clothOk&&heap.phase==CastleRevealCurtain::Piled&&heap.seam[0]>400&&heap.alpha==1;
   trace(clothOk?"PASS seven sequential cloth folds cover during construction and fall into a grounded pile before fading":"FAIL curtain motion contract");
   trace(CastleConstructionTransactionReview()?"PASS paid once delayed stats network roundtrip all 19 castles":"FAIL construction transactions");
-  trace(EncounterLootNativeReview()?"PASS 10260 native encounter drops all classes and regions without grants":"FAIL encounter drop rules");
-  scenario=0;trace(CastleConstructionReviewPrepare(3,0,false)?"PASS begin full castle construction":"FAIL full construction start");
+  if(!getenv("CS_REGION_UNLOCK_REVIEW"))trace(EncounterLootNativeReview()?"PASS 10260 native encounter drops all classes and regions without grants":"FAIL encounter drop rules");
+  scenario=0;trace(CastleConstructionReviewPrepare(3,getenv("CS_REGION_UNLOCK_REVIEW")?1:0,false)?"PASS begin full castle construction":"FAIL full construction start");
   active=true;drawHandle=MD_PLAY;const bool deferred=!CastleCompletionScene::draw()&&!CastleCompletionScene::open();active=false;drawHandle=MD_LOBBY;
   trace(deferred?"PASS completed castle presentation never interrupts combat":"FAIL battle deferral");
   CastleCompletionScene::age=-1;return true;
@@ -46,7 +46,7 @@ bool CastleCompletionNativeReview(const char* path){
   cocos2d::utils::captureScreen([&](bool ok,const std::string&){pending=false;std::ofstream f(std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"phases.log",std::ios::app);f<<(ok?"PASS construction capture":"FAIL construction capture")<<'\n';},std::string(path)+name);return true;
  }
  if(scenario<2&&shot==shots&&t>=19.2f){
-  const auto gold=robin.gold;const int expected=scenario==0?1:18;
+  const auto gold=robin.gold;const int expected=scenario==0?(getenv("CS_REGION_UNLOCK_REVIEW")?2:1):18;
   bool ok=robin.castle==expected&&robin.castleConstruction.committed&&CastleConstructionCommit()&&robin.gold==gold;
   const float s=DX/640.f;CastleCompletionScene::touch(0,996,DX/2,56*s);CastleCompletionScene::touch(2,996,DX/2,56*s);
   ok=ok&&!CastleConstructionBusy()&&!CastleCompletionScene::open();trace(ok?"PASS reveal acknowledged with no repeated grant":"FAIL reveal acknowledgement");

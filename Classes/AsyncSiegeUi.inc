@@ -3,7 +3,7 @@ namespace AsyncSiegeUi {
 static bool open=false;
 static int page=0,pointer=-1,pressed=-1;
 static bool autoPublish=false;
-static bool sudden=false,encounterSent=false;
+static bool sudden=false,encounterSent=false,expeditionEntry=false;
 static int retryEncounter=0,revealFrames=0;
 static long long safetyTarget=0;
 static std::string safetyName;
@@ -29,6 +29,7 @@ static void act(int command){
 }
 }
 void AsyncSiegeOpen(){
+ if(!FeatureAvailability::pvp())return;
  Funnel::Mark(Funnel::SiegeOpen);
  if(robin.railStory<18||!EarlyModeUnlocked(EarlyProgression::Siege))return;
  AsyncSiegeUi::sudden=false;AsyncSiegeUi::open=true;AsyncSiegeUi::page=0;AsyncSiegeUi::pointer=AsyncSiegeUi::pressed=-1;AsyncSiegeUi::targets.clear();AsyncSiegeUi::safetyTarget=0;
@@ -39,9 +40,10 @@ void AsyncSiegeOpen(){
  else if(robin.nickname.empty()){Nickname::openRequested=true;AsyncSiege::notice=u8"먼저 성주의 이름을 등록해 주세요.";}
  mustRefresh=true;
 }
-void AsyncSiegeEncounterOpen(){
+void AsyncSiegeEncounterOpen(bool expedition){
+ if(!FeatureAvailability::pvp()){if(expedition)MergeRouletteContinueNormalExpedition();else MergeRouletteContinueNormalSortie();return;}
  AsyncSiegeOpen();if(!AsyncSiegeUi::open)return;
- using namespace AsyncSiegeUi;sudden=true;encounterSent=false;retryEncounter=revealFrames=0;
+ using namespace AsyncSiegeUi;expeditionEntry=expedition;sudden=true;encounterSent=false;retryEncounter=revealFrames=0;
  autoPublish=false;SaveGame();NetCheckpoint();NetFlush();
  if(AsyncSiege::practiceAvailable){
   // Offline practice scheduling has a separate clock hash, never combat RNG.
@@ -53,6 +55,13 @@ bool AsyncSiegeIsOpen(){return AsyncSiegeUi::open;}
 bool AsyncSiegeBack(){if(!AsyncSiegeUi::open)return false;if(!AsyncSiegeUi::sudden&&!AsyncSiege::damageCardCount())AsyncSiegeUi::act(1);return true;}
 bool AsyncSiegeDraw(){
  using namespace AsyncSiegeUi;
+ if(!FeatureAvailability::pvp()&&AsyncSiege::result==2&&!AsyncSiege::battle.empty()&&!MergeRouletteActive()){open=true;sudden=autoPublish=false;}
+ if(!FeatureAvailability::pvp()&&open&&!AsyncSiege::walletInFlight()&&AsyncSiege::battle.empty()&&AsyncSiege::pendingBattle.empty()&&!AsyncSiege::damageCardCount()){
+  const bool continueDeparture=sudden,expedition=expeditionEntry;
+  open=sudden=autoPublish=false;targets.clear();AsyncSiege::cancelStart();
+  if(continueDeparture){if(expedition)MergeRouletteContinueNormalExpedition();else MergeRouletteContinueNormalSortie();}
+  return false;
+ }
  if(AsyncSiege::damageCardCount()>0&&!MergeRouletteActive()){open=true;sudden=autoPublish=false;}
  if(!open)return false;
  if(AsyncSiege::damageCardCount()>0){
@@ -63,7 +72,7 @@ bool AsyncSiegeDraw(){
  }
  if(autoPublish&&!AsyncSiege::busy&&!robin.nickname.empty()){autoPublish=false;AsyncSiege::publish();}
  if(sudden){
-  if(AsyncSiege::result==4){open=sudden=false;AsyncSiege::result=0;MergeRouletteContinueNormalSortie();AsyncSiege::completeEncounter();return false;}
+  if(AsyncSiege::result==4){open=sudden=false;AsyncSiege::result=0;if(expeditionEntry)MergeRouletteContinueNormalExpedition();else MergeRouletteContinueNormalSortie();AsyncSiege::completeEncounter();return false;}
   if((AsyncSiege::result==2||AsyncSiege::result==3)&&++revealFrames>=45){
    const bool practice=AsyncSiege::result==3;AsyncSiege::result=0;
    if(practice){AsyncSiege::battle.clear();Funnel::Mark(Funnel::SiegePractice);MergeRouletteBeginSiege();}

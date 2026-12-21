@@ -1,5 +1,6 @@
 // Included by Func_Net.cpp after the save scheduler, so claiming can flush all
 // local progress before asking the server to mutate the authoritative account.
+#include "FeatureAvailability.inc"
 namespace Mailbox {
 std::vector<Letter> letters;std::vector<Reward> reveal;Service service;std::string notice;
 bool opened=false,working=false,loaded=false;int selected=-1;
@@ -26,6 +27,7 @@ bool boolean(const rapidjson::Value& v,const char* key){return v.IsObject()&&v.H
 bool parse(const std::string& text,bool mail){
  rapidjson::Document d;d.Parse<0>(text.c_str());if(d.HasParseError()||!d.IsObject())return false;
  if(num(d,"now")>0)wallOffset=num(d,"now")-(long long)time(nullptr);
+ if(!mail)FeatureAvailability::acceptStatus(text);
  if(d.HasMember("maintenance")&&d["maintenance"].IsObject()){const auto& m=d["maintenance"];service.title=str(m,"title");service.message=str(m,"message");service.starts=num(m,"starts_at");service.ends=num(m,"ends_at");service.enabled=boolean(m,"enabled");
   IapSetVerificationReady(!maintenance()&&d.HasMember("billing")&&d["billing"].IsObject()&&boolean(d["billing"],"android"));}
  if(mail){

@@ -1,8 +1,15 @@
 namespace CrewPresetMenu {
 static int selected=-1;
+static char notice[256]={};
+static int noticeUntil=0;
 static int collected(){return Max((int)CrewRoomResidents::owned().size(),robin.progression[Progression::Collection]);}
 static bool owned(int crew){for(int n=0;n<GetMaxInven();++n){const auto& it=robin.inven[n];if(it.type==ITEM_CREW&&it.detail==crew&&it.lv>0&&it.count>0)return true;}return false;}
+static void lockedNotice(int slot){
+ snprintf(notice,sizeof(notice),u8"동료 %d종 수집 시 개방됩니다.",slot==0?1:slot==1?10:30);
+ noticeUntil=frame+FPS*3;
 }
+}
+const char* CrewPresetLockNotice(){return frame<CrewPresetMenu::noticeUntil?CrewPresetMenu::notice:"";}
 int CrewPresetCollectedCount(){return CrewPresetMenu::collected();}
 bool CrewPresetCommand(int func){
  if(curMenu!=MENU_CREW||menuDepth!=0)return false;
@@ -12,7 +19,7 @@ bool CrewPresetCommand(int func){
   if(slot<open){
    if(CrewPresetMenu::selected==slot){robin.progression[CrewPreset::StateIndex]=CrewPreset::set(robin.progression[CrewPreset::StateIndex],slot,-1);CrewPresetMenu::selected=-1;SaveGame();NetCheckpoint();}
    else CrewPresetMenu::selected=slot;
-  }
+  }else CrewPresetMenu::lockedNotice(slot);
   return true;
  }
  if(CrewPresetMenu::selected<0||CrewPresetMenu::selected>=open||func<TOUCH_FUNC_ITEMDETAIL||func>=TOUCH_FUNC_ITEMDETAIL+GetMaxInven())return false;
@@ -40,10 +47,14 @@ static void DrawCrewPresetPlatforms(int x,int top,int w,int h,float zoom){
     DrawCmfDetailShadow(cmf,pose,center,foot+2,RIGHT,NativeArtworkScale::crewBox(82.f,88.f)*zoom);
    }
   }
-  char label[80];const int need=n==0?1:n==1?10:30;
-  snprintf(label,sizeof(label),unlocked?(selected?u8"해제 / 아래서 선택":crew>=0?u8"교체":u8"동료 선택"):u8"%d종 수집 시 개방",need);
-  UiAction::Button button;button.text=label;button.enabled=unlocked;button.fill=selected?RaisedButton::Yellow:RaisedButton::Blue;
+  const char* label=unlocked?(selected?u8"해제 / 아래서 선택":crew>=0?u8"교체":u8"동료 선택"):u8"잠김";
+  UiAction::Button button;button.text=label;button.enabled=true;button.fill=unlocked?(selected?RaisedButton::Yellow:RaisedButton::Blue):0x53616B;
   button.command=menuDepth==0?TOUCH_FUNC_CREW_PRESET+n:0;
   DrawUiActionButton(center-(int)(84*zoom),top-(int)(168*zoom),(int)(168*zoom),(int)(32*zoom),button);
+ }
+ if(CrewPresetLockNotice()[0]){
+  const int width=Min(w-(int)(24*zoom),(int)(560*zoom)),left=x+(w-width)/2,upper=top-(int)(60*zoom),height=(int)(52*zoom),alpha=m_lgrpAlpha;
+  SetAlpha(alpha*28/32);MemRect(left,upper,width,height,0x0D1820);SetAlpha(alpha);
+  DrawUiTextBox(CrewPresetLockNotice(),left+(int)(8*zoom),upper,width-(int)(16*zoom),height,0xFFFFFF,.72f*zoom);
  }
 }

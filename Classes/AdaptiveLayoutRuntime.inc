@@ -28,6 +28,10 @@ static float density(){
  return std::max(.5f,cocos2d::JniHelper::callStaticFloatMethod("org/cocos2dx/cpp/AppActivity","getWindowDensity"));
 #elif CC_TARGET_PLATFORM == CC_PLATFORM_IOS
  return std::max(1.f,::GetAdaptiveBackingScale());
+#elif CC_TARGET_PLATFORM == CC_PLATFORM_WIN32
+ // Explicit desktop device simulation supplies density separately from pixels.
+ if(const char* value=std::getenv("CS_PREVIEW_DENSITY"))return std::max(.5f,std::min(4.f,(float)atof(value)));
+ return 1.f;
 #else
  return 1.f;
 #endif
@@ -60,7 +64,11 @@ void configure(bool initial){
  const float d=density();
  Layout next=calculate(frame.width/d,frame.height/d,state().layout.split,preferLeft,foldCenter,foldWidth);
 #if CC_TARGET_PLATFORM == CC_PLATFORM_WIN32
- if(!std::getenv("CS_ADAPTIVE_WIDTH")||(std::getenv("CS_QA_SINGLE_VIEW")&&std::getenv("CS_QA_ACCOUNT_PATH"))){next=Layout();next.height=640*frame.height/frame.width;next.logicalHeight=(int)std::round(next.height);}
+ // Desktop window pixels are not device dp. Resizing a phone preview must
+ // never silently enable the 1280px tablet canvas and halve every native actor.
+ const char* previewMode=std::getenv("CS_PREVIEW_ADAPTIVE");
+ const bool adaptivePreview=previewMode&&std::string(previewMode)=="1";
+ if(!adaptivePreview||(std::getenv("CS_QA_SINGLE_VIEW")&&std::getenv("CS_QA_ACCOUNT_PATH"))){next=Layout();next.height=640*frame.height/frame.width;next.logicalHeight=(int)std::round(next.height);}
 #endif
 #if defined(CS_STEAM_PC)
  next=Layout();next.height=850;next.logicalHeight=850;

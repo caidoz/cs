@@ -1,4 +1,4 @@
-// Included by Func_Menu.cpp. Every interactive surface uses the shared renderer.
+﻿// Included by Func_Menu.cpp. Every interactive surface uses the shared renderer.
 #include "ProgressionEconomy.h"
 #include "AttendanceCalendar.h"
 #include "SeasonPass.h"
@@ -10,6 +10,7 @@
 #endif
 namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
+bool openedFromLobby=false;
 int monthlyCatalogOffset=0;
 int catalogReturnY=0,catalogReturnLimit=0;
 constexpr int SupplyHeight=388;
@@ -194,17 +195,24 @@ bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&
 int ProgressionActiveView(){return ProgressionUi::view;}
 const char* ProgressionNoticeForReview(){return ProgressionUi::notice.c_str();}
 void ProgressionOpen(int view){
+ const int product=view>=0&&view<3?IAP_ADV_PASS+view:view>=3&&view<6?IAP_ROBIN_GROWTH+view-3:view==6?IAP_GRID_32:view==9?IAP_STARTER:-1;
+ const bool ownedPass=view>=0&&view<3&&SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp());
+ if(product>=0&&!IapProductVisible(product)&&!ownedPass)return;
  if(view==6)Funnel::Mark(Funnel::GridDetail);else if((view>=0&&view<6)||view==9)Funnel::Mark(Funnel::ProductDetail);
- if(ProgressionUi::view<0&&view>=0){ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
+ if(ProgressionUi::view<0&&view>=0){ProgressionUi::openedFromLobby=false;ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
+ if(view<0)ProgressionUi::openedFromLobby=false;
  ProgressionUi::view=std::max(-1,std::min(12,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
  if(view==6)ProgressionUi::gridPreviewLevel=std::min(4,ProgressionGridLevel()+1);
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
 }
+void ProgressionOpenFromLobby(int view){
+ ProgressionOpen(view);ProgressionUi::openedFromLobby=ProgressionUi::view==view&&view>=0;
+}
 bool ProgressionBack(){
  if(ProgressionUi::view<0)return false;
- if(ProgressionUi::view==12){ProgressionOpen(-1);return false;}
+ if(ProgressionUi::view==12||ProgressionUi::openedFromLobby){ProgressionOpen(-1);return false;}
  ProgressionOpen(-1);
  scY[MENU_SHOP]=ProgressionUi::catalogReturnY;scT[MENU_SHOP]=ProgressionUi::catalogReturnLimit;
  return true;
@@ -212,9 +220,12 @@ bool ProgressionBack(){
 #include "MonsterJournalMenu.inc"
 void ProgressionDraw(){
  using namespace ProgressionUi;refresh(); // ShopDraw already registered the page's back button.
+ const int product=view>=0&&view<3?IAP_ADV_PASS+view:view>=3&&view<6?IAP_ROBIN_GROWTH+view-3:view==6?IAP_GRID_32:view==9?IAP_STARTER:-1;
+ const bool ownedPass=view>=0&&view<3&&SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp());
+ if(product>=0&&!IapProductVisible(product)&&!ownedPass){ProgressionBack();return;}
  const int x=24,w=DX-48,top=DY-136,bottom=MergeRouletteBottomNavHeight()+24;
  if(view==12){MonsterJournalMenu::draw(x,top,w,bottom);return;}
- DrawUiPopupFrame(x,top,w,std::max(400,top-bottom));button(u8"목록",x+12,top-12,88,0);
+ DrawUiPopupFrame(x,top,w,std::max(400,top-bottom));button(openedFromLobby?u8"닫기":u8"목록",x+12,top-12,88,0);
  char line[180];
  if(view<3){
   passView(x,top,w,bottom);
@@ -264,7 +275,12 @@ void ProgressionDraw(){
 bool ProgressionTouch(int cmd){
  using namespace ProgressionUi;if(cmd<TOUCH_FUNC_PROGRESSION||cmd>TOUCH_FUNC_PROGRESSION_END)return false;
  const int n=cmd-TOUCH_FUNC_PROGRESSION;refresh();
- if(n==0){ProgressionBack();return true;}
+ if(n==0){if(!ProgressionBack()&&popUpCnt>0)ClosePopUp();return true;}
+ if(n==154){
+  if(drawHandle!=MD_LOBBY||menuDepth>0)return true;
+  while(popUpCnt>0)ClosePopUp();
+  touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;ProgressionOpenFromLobby(6);return true;
+ }
  if(n==130||n==131){monthlyCatalogOffset=scY[MENU_SHOP];ProgressionOpen(10+n-130);return true;}
  if(n>=150&&n<154){ProgressionOpen(6);gridPreviewLevel=n-149;return true;}
  if(view==6&&n>=140&&n<144){gridPreviewLevel=n-139;return true;}
@@ -286,7 +302,7 @@ bool ProgressionTouch(int cmd){
  }
  if(view==7&&n>=160&&n<191){
   const long long now=MC_knlCurrentTimeStamp();const int date=n-159;
-  if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,30))){
+  if(AttendanceCalendar::canClaim(robin.progression,now,date)&&grant(AttendanceCalendar::reward(date,30,HeroFragmentRewardTarget()>=0))){
    AttendanceCalendar::mark(robin.progression,now,date);attendanceStampDay=date;attendanceStampFrame=frame;
    SaveGame();NetCheckpoint();revealExtraGrant();PlayMusic(M_COIN);notice=u8"오늘의 출석 보상을 받았습니다";
   }return true;

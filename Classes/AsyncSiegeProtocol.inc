@@ -9,6 +9,10 @@ static std::string encounterJournal(){return "siege-encounter-"+std::to_string(g
 void completeEncounter(){encounterKey.clear();ServerWriteFile(encounterJournal().c_str(),"");}
 bool beginEncounterRequest(bool forced){
  if(encounterOwner!=gNetUserId){encounterOwner=gNetUserId;encounterKey.clear();}
+ if(!FeatureAvailability::pvp()){
+  if(encounterKey.empty())ServerReadFile(encounterJournal().c_str(),encounterKey);
+  if(encounterKey.size()!=32){encounterKey.clear();notice=u8"공성전은 추후 오픈 예정입니다.";return false;}
+ }
  if(encounterKey.empty()){
   ServerReadFile(encounterJournal().c_str(),encounterKey);
   if(encounterKey.size()!=32){
@@ -66,6 +70,12 @@ static void readReport(){
 }
 void cancelStart(){++generation;publishing=false;refreshPending=false;}
 bool request(const char* operation,long long opponent){
+ const std::string releaseAction=operation?operation:"";
+ const bool recoveringEncounter=(releaseAction=="encounter"||releaseAction=="spin")&&encounterKey.size()==32;
+ const bool recoveringBattle=releaseAction=="start"&&!pendingBattle.empty()&&pendingOpponent==opponent;
+ if(!FeatureAvailability::pvp()&&!recoveringEncounter&&!recoveringBattle&&(releaseAction=="publish"||releaseAction=="list"||releaseAction=="start"||releaseAction=="encounter"||releaseAction=="spin")){
+  practiceAvailable=false;notice=u8"공성전은 추후 오픈 예정입니다.";result=-1;return false;
+ }
  if(busy)return false;
  if(std::string(operation)=="encounter"||std::string(operation)=="spin"){readReport();if(!reportBattle.empty()){NetFlush();return false;}}
  const bool monetary=std::string(operation)=="encounter"||std::string(operation)=="spin"||std::string(operation)=="finish";
@@ -92,6 +102,12 @@ bool request(const char* operation,long long opponent){
   busy=false;walletRequest=false;if(user!=gNetUserId||token!=sToken)return;
   if(current!=generation&&action!="start")return;
   if(!response||!response->isSucceed()){
+   const auto* featureBody=response?response->getResponseData():nullptr;rapidjson::Document releaseError;
+   if(featureBody&&!releaseError.Parse(featureBody->data(),featureBody->size()).HasParseError()&&field(releaseError,"error")=="feature_closed"){
+    FeatureAvailability::acceptStatus(std::string(featureBody->begin(),featureBody->end()));
+    if(action=="spin"||action=="encounter")completeEncounter();
+    practiceAvailable=false;result=4;notice=u8"공성전은 추후 오픈 예정입니다.";return;
+   }
    if(action=="spin"||action=="encounter"){
     const auto* body=response?response->getResponseData():nullptr;rapidjson::Document error;
     if(body&&!error.Parse(body->data(),body->size()).HasParseError()&&field(error,"error")=="stale_profile"){sNeedReload=true;sReloadWait=0;sReloadTry=0;}
@@ -162,7 +178,7 @@ bool request(const char* operation,long long opponent){
   result=1;
  });network::HttpClient::getInstance()->send(req);req->release();return true;
 }
-void publish(){if(busy||publishing)return;result=0;SaveGame();if(!NetCheckpoint()){practiceAvailable=true;result=-1;notice=u8"저장에 실패했습니다. 다시 시도해 주세요.";return;}publishing=true;NetFlush();notice=u8"성장의 기록을 저장하고 진형을 등록합니다.";}
+void publish(){if(!FeatureAvailability::pvp())return;if(busy||publishing)return;result=0;SaveGame();if(!NetCheckpoint()){practiceAvailable=true;result=-1;notice=u8"저장에 실패했습니다. 다시 시도해 주세요.";return;}publishing=true;NetFlush();notice=u8"성장의 기록을 저장하고 진형을 등록합니다.";}
 void finish(const char* outcome){
  readReport();if(battle.empty())return;
  if(!reportBattle.empty()&&reportBattle!=battle){notice=u8"이전 대전 결과를 먼저 전송하고 있습니다.";return;}
@@ -171,10 +187,14 @@ void finish(const char* outcome){
  retryFrames=0;
 }
 void tick(){
+ if(!FeatureAvailability::pvp()){publishing=refreshPending=false;}
  if(retryFrames>0)--retryFrames;
  if(publishing&&!busy&&!sDirty&&sReq==NETREQ_NONE){publishing=false;request("publish");}
  if(refreshPending&&!busy){refreshPending=false;request("list");}
  readReport();if(!reportBattle.empty()&&reportUser==gNetUserId&&!reportDurable&&!retryFrames){reportDurable=writeReport();if(!reportDurable)retryFrames=600;}
+ if(!FeatureAvailability::pvp()&&!busy&&!retryFrames&&reportBattle.empty()&&battle.empty()&&UsingServer()&&!sLocalLogin&&!sToken.empty()){
+  std::string unfinished;if(ServerReadFile(encounterJournal().c_str(),unfinished)&&unfinished.size()==32)beginEncounterRequest();
+ }
  if(!busy&&damageChoices.empty()&&reportDurable&&!reportBattle.empty()&&reportUser==gNetUserId&&UsingServer()&&!sLocalLogin&&!sToken.empty()&&!retryFrames){NetFlush();request("finish");}
 }
 }

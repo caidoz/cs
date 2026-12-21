@@ -100,10 +100,12 @@ static void profile(){
 }
 bool SocialHubIsOpen(){return SocialHubUi::opened;}
 void SocialHubOpen(){
+ if(!FeatureAvailability::social())return;
  using namespace SocialHubUi;if(robin.railStory<18)return;opened=true;tab=0;mode=0;rankScope=0;guildMode=0;SocialHubUi::search.clear();confirmAction.clear();dispose();resetPage();pointer=pressed=-1;refreshView=true;SocialHub::refresh();mustRefresh=true;
 }
 bool SocialHubBack(){if(!SocialHubIsOpen())return false;using namespace SocialHubUi;if(!confirmAction.empty()){confirmAction.clear();return true;}if(selected.id){selected=SocialHub::Person();return true;}act(1);return true;}
 bool SocialHubDraw(){
+ if(!FeatureAvailability::social()&&!SocialHub::holding()){SocialHubUi::opened=false;SocialHubUi::dispose();return false;}
  using namespace SocialHubUi;using namespace SocialHub;if(!opened){dispose();return false;}
  static long long shownOwner=-1;if(shownOwner!=gNetUserId){shownOwner=gNetUserId;selected=Person();confirmAction.clear();dispose();resetPage();refreshView=true;refresh();}
  if(result==1){result=0;if(!readAction(lastAction)){selected=Person();confirmAction.clear();resetPage();refreshView=true;refresh();}else if(lastAction=="status"&&refreshView){refreshView=false;load();}else if(lastAction=="friends"&&returnPage>=0){const int count=tab==3?2:3;const int total=tab==3?(int)gifts.size():(int)people.size();page=std::min(returnPage,std::max(0,(total-1)/count));returnPage=-1;}}

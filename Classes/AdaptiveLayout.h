@@ -1,6 +1,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include "PortraitSafeInsets.h"
 namespace cocos2d {class Node;class Vec2;class Touch;}
 bool MergeRouletteAdaptiveWideSiege();
 bool MergeRouletteAdaptiveSiegeEnemyTurn();
@@ -75,6 +76,8 @@ struct State {
 };
 inline State& state(){static State s;return s;}
 inline bool enabled(){return state().layout.split;}
+inline int portraitTopInset(int width,int height){return enabled()?0:PortraitSafeInsets::calculate(width,height).top;}
+inline int portraitBottomInset(int width,int height){return enabled()?0:PortraitSafeInsets::calculate(width,height).bottom;}
 inline bool centeredMenu(){return enabled()&&state().layout.centeredMenu;}
 inline bool wideSiege(){return enabled()&&!centeredMenu()&&!state().layout.tabletop&&state().siegeMode&&state().siegeMode();}
 inline float siegeSideX(bool enemy){return enemy?state().layout.width-640.f:0.f;}

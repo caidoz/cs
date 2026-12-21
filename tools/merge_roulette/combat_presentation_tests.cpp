@@ -1,10 +1,26 @@
-﻿#include "../../Classes/MergeCombatPresentation.h"
+﻿#include "../../Classes/CombatTextPresentation.h"
+#include "../../Classes/CombatLogPresentation.h"
+#include "../../Classes/MergeCombatPresentation.h"
 #include "../../Classes/MergeCastleTransition.h"
 #include "../../Classes/CombatTextPresentation.h"
 #include "../../Classes/CombatLogPresentation.h"
 #include <cassert>
 #include <iostream>
 int main() {
+    CombatText::SkillTitle title;
+    assert(!title.visible()&&title.show(1));
+    title.advance(.08f);assert(title.visible()&&title.opacity()>.99f);
+    // The same stalled action is sampled repeatedly; the caption must still expire.
+    for(int i=0;i<70;++i){assert(!title.show(1));title.advance(.01f);}
+    assert(!title.visible()&&title.opacity()==0);
+    assert(!title.show(1)&&title.show(2));title.advance(2);assert(!title.visible());
+    title.hide();assert(!title.visible());
+    CombatLog::Feed support;
+    support.push(CombatLog::Healing,2,0,1);support.push(CombatLog::ShieldRestored,2,0,1);
+    assert(support.entries.size()==2&&support.entries[0].amount==0&&support.entries[1].amount==0);
+    support.push(CombatLog::Healing,2,9,1);assert(support.entries[0].amount==9);
+    support.push(CombatLog::Damage,1,0,1);assert(support.entries.size()==2);
+
     {
         CombatText::Turn turn;assert(!turn.visible());
         turn.show(false);assert(turn.visible()&&turn.side==0&&CombatText::slide(0)==1);
@@ -66,6 +82,13 @@ int main() {
     assert(MergeCombat::enemyAttackPosition(544,390,32,1.35f,true)<433.21f);
     assert(MergeCombat::enemyAttackPosition(544,390,128,1.35f,true)==544);
     assert(MergeCombat::enemyAttackPosition(544,390,8,1.35f,false)==544);
+    // Three-member formation: the front escort must not cross the target.
+    const float front=2*MergeCombat::EnemyFormationSpacing;
+    const float stopped=MergeCombat::enemyAttackPosition(576,307,32,1.2f,true,front+60);
+    assert(stopped-front>=307+60);
+    assert(MergeCombat::enemyAttackPosition(576,307,32,1.2f,true,700)==576);
+    assert(MergeCombat::enemyAttackPosition(576,307,32,1.2f,false,front+60)==576);
+    assert(MergeCombat::enemyAttackPosition(1152,614,32,2.4f,true,2*(front+60))==2*stopped);
     assert(MergeCombat::enemyAttackPosition(1088,780,32,2.7f,true)>866.39f);
     // Sparse pattern slots and status 0 must stay valid, in table order.
     const signed short patterns[20]={0,60, 1,2,3,0,1,32, 0,0,0,0,0,0, 0,4,5,0,2,128};

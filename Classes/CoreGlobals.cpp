@@ -591,12 +591,10 @@ ICONMARK goldAlphaMark[TOTALGOLDALPHAMARK];
 OBJECT ao[TOTALOBJECT];
 BAR bar[TOTAL_BAR];
 
-TEMPSAVE tempSave[3];
 CURRENCYEFFECT currencyEffect[TOTAL_CURRENCY];
 signed short crX, crY, crW, crH;
 
 char saveMem[sizeof(ROBINDATA)];
-char backupMem[sizeof(ROBINDATA)];
 
 //맵 관련 변수
 unsigned short focus;

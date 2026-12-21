@@ -5,7 +5,7 @@
 #include "RewardRevealLayout.h"
 #include "CollectionRewardMotion.h"
 namespace RewardPopup {
-struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; int fragmentHero=-1; UiAction::Resource currency=UiAction::NoResource; bool growthStars=false; };
+struct Entry { int type=0,detail=0,grade=0,lv=1; long long count=1; int fragmentHero=-1; UiAction::Resource currency=UiAction::NoResource; bool growthStars=false; int enhancement=0; };
 enum { PanelFrames=12, DropFrames=16, BounceFrames=14, ChestReadyFrame=DropFrames+6, OpenFrame=60, CardStart=78, CardStep=20, SlideFrames=12, FlipInterval=3, BackFrames=8, FlipFrames=12 };
 static bool opened=false;
 static bool chestOpened=false;
@@ -120,7 +120,17 @@ inline void frontContents(const Entry& e,int x,int y,const RewardReveal::Layout&
  }
  else if(e.fragmentHero>=0)DrawHeroFragmentRewardCard(e.fragmentHero,(int)e.count,x,y,l.w,l.h,true,false);
  else if(e.currency!=UiAction::NoResource||(e.type>=ITEM_GEM&&e.type<ITEM_CREW))DrawRewardIconCard(e.type,e.detail,e.grade,e.count,x,y,l.w,l.h,true,e.currency);
- else DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0,true,e.type>=ITEM_SWORD&&e.type<=ITEM_BOOTS?0:-1);
+ else if(e.type>=ITEM_SWORD&&e.type<=ITEM_BOOTS){
+  const int star=GetItemStar(e.type,e.detail,e.grade);
+  DrawIllustratedCardFrame(x,y,l.w,l.h,star,false,e.type,star-1);
+  DrawStar(ICON_STAR,x+l.w/2,y-50*l.zoom,star,star,star,CENTER,false,l.zoom);
+  DrawRewardGearThumbnail(e.type,e.detail,x+(int)(12*l.scale),y-(int)(34*l.scale),l.w-(int)(24*l.scale),l.h-(int)(66*l.scale));
+  const int a=m_lgrpAlpha,inset=Max(2,(int)(3*l.scale)),band=(int)(26*l.scale);
+  SetAlpha(a*21/32);MemRect(x+inset,y-l.h+band+inset,l.w-2*inset,band,0x071018);SetAlpha(a);
+  char level[32];snprintf(level,sizeof(level),"Lv %d",std::max(0,e.enhancement)+1);
+  DrawUiTextBox(level,x+inset,y-l.h+band+inset,l.w-2*inset,band,0xFFFFFF,.58f*l.scale);
+ }
+ else DrawItemCard(e.type,e.detail,e.grade,e.lv,(long)e.count,false,x,y,false,l.zoom,false,0,0,0,0,true,-1);
 }
 inline void front(int i,int x,int y,const RewardReveal::Layout& l,float scale=1,float angle=0,float flipWidth=1,bool backFace=false){
  auto& c=cards[i];const auto& e=entries[i];

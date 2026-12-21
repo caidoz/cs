@@ -17,7 +17,7 @@ struct Feed {
  static bool numeric(Kind kind){return kind<=ShieldRestored||kind==StrengthUp||kind==EnergyUp;}
  void clear(){entries.clear();}
  void push(Kind kind,int target,long long amount,unsigned long long group=0,int detail=-1){
-  if(numeric(kind)&&amount<=0)return;
+  if(numeric(kind)&&(amount<0||(amount==0&&(kind==Damage||kind==Absorbed))))return;
   if(group)for(auto& e:entries)if(e.group==group&&e.kind==kind&&e.target==target&&e.detail==detail){
    if(numeric(kind))e.amount=std::min(e.amount,std::numeric_limits<long long>::max()-amount)+amount;
    ++e.hits;e.age=0;return;

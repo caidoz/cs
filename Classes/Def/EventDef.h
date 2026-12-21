@@ -3,7 +3,7 @@
 #ifndef _DEF_EVENT_H_
 #define _DEF_EVENT_H_
 
-typedef enum _event {
+enum _event {
 	EVENTTYPE_NONE = 0,//이벤트가 없는것으로 이걸 보고 리스트를 띄울지 알려준다.
 	EVENTTYPE_PVP,//족보중에 전투를 하면 발생하는 
 	EVENTTYPE_QUEST,//퀘스트 아이템 이벤트 

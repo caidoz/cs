@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <cstdint>
 #include <algorithm>
 #include "CastleMenuModel.h"
@@ -9,7 +9,7 @@ struct State {
  std::int32_t version=0,kind=0,castle=0,part=0,level=0,paidGold=0;
  std::int64_t started=0,until=0;
  std::int32_t committed=0;
- template<class A>void serialize(A& a){a(version,kind,castle,part,level,paidGold,started,until,committed);}
+
 };
 #pragma pack(pop)
 static_assert(sizeof(State)==44,"Construction flag bytes must match on all platforms");

@@ -5,6 +5,9 @@ bool CollectCastleSupply();
 void DrawFormationGridPreview(int columns,int x,int top,int width,int height);
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame=true,bool animatedBorder=true);
 void DrawHeroFragmentRewardBorder(int x,int top,int w,int h,float scale=1,float angle=0);
+void DrawUnitCardFrame(int x,int top,int w,int h,int rank,bool selected=false,bool locked=false);
+void DrawUnitCardProgress(int x,int top,int w,int h,long long have,long long need);
+void DrawHeroUnitCard(int hero,int x,int top,int w,int h,float portraitZoom,bool selected=false);
 #include "UiActionButton.h"
 void RailDayUpdate(float delta);
 double RailDayHour();
@@ -54,6 +57,7 @@ bool DrawPantsInBox(int type, int detail, int x, int y, int w, int h, int alpha)
 bool DrawGloveInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawArmorInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate=0,int contentBottomInset=-1);
+bool DrawRewardGearThumbnail(int type,int detail,int x,int y,int w,int h);
 bool DrawItemSeriesInBox(int icon, int x, int y, int w, int h, int alpha, bool rotate=false);
 void DrawImage(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoom, cocos2d::Sprite * src, int srcIdx);
 void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoomX, float zoomY, cocos2d::Sprite* src, int srcIdx);
@@ -182,7 +186,7 @@ int UiWrappedTextHeight(const char* text,int width,float zoom);
 // Shared input, popup panels and dialogs. UiButtonControls.inc.
 void UiButtonPointer(int phase,int id,float x,float y);
 bool UiButtonPressed(int x,int top,int w,int h);
-enum UiPanelStyle { PopupPanel, ContentPanel };
+enum UiPanelStyle { PopupPanel, ContentPanel, NeutralPanel, TranslucentPopupPanel };
 bool DrawUiPanel(int x,int top,int w,int h,int fill,int edge,UiPanelStyle style=PopupPanel);
 // Existing cached rounded information surface, independent of button styling.
 bool DrawRenewalPanel(int x,int top,int w,int h,int fill,int edge);
@@ -238,6 +242,8 @@ void DrawRouletteCard(int actionCardIdx, int str, int x, int y, float zoom, int 
 void HitCountCheck(OBJECT* pObj);
 void DrawHitCount(OBJECT* pObj, int x, int y, float zoom);
 void DrawHitCombo(int count, int x, int y, float zoom);
+float GetHitComboNumberWidth(int count,float zoom);
+float GetHitComboCaptionWidth(float zoom);
 void DrawCycle(int x, int y, int w, int h, int cycle, int full, float zoom);
 void DrawTime(int x, int y, int atime, int type, int align, float zoom);
 void PushButtonDraw(int betType, int x, int y, int motion, float zoom, bool autoPlayText);

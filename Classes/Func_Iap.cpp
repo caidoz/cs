@@ -1,3 +1,4 @@
+﻿#include "AppleNativeBridge.h"
 #include "SeasonPass.h"
 #include "Core.h"
 #include "Data.h"
@@ -572,11 +573,6 @@ static void IapStoreRefresh(void)
 //같은 약속이다: 결과를 줄 단위로 쌓아 두고 이쪽이 반 초마다 한 줄씩 꺼낸다.
 //거래 ID(transactionIdentifier)가 주문 ID 이고 영수증 칸에도 같은 값을 넣는다.
 //서버가 그 값을 App Store Server API 에 직접 물어 확인한다.
-extern "C" bool CSIapBuy(const char* identifier);
-extern "C" int CSIapPoll(char* out, int cap);
-extern "C" void CSIapFinish(const char* order, bool ok);
-extern "C" int CSIapInfo(char* out, int cap);
-extern "C" void CSIapRestore(void);
 
 static bool IapStoreBuy(int product)
 {
@@ -762,6 +758,7 @@ int IapPendingCount(void)
 
 bool IapCanPurchase(int product)
 {
+    if(!IapProductVisible(product))return false;
 	// Both mobile adapter and production receipt verifier are currently placeholders.
 	// Existing pending journals still recover through IapUpdate; only new sales stop.
 	if(product<0||product>=TOTALIAPPRODUCT||product==IAP_INVEN_20||product==IAP_PASS_HEART||product==IAP_PASS_GROWTH)return false;
@@ -771,6 +768,8 @@ bool IapCanPurchase(int product)
 	if(product>=IAP_ADV_PASS&&product<=IAP_BOSS_PASS&&(!SeasonPass::id(MC_knlCurrentTimeStamp())||SeasonPass::owned(robin.progressionOwned[product-IAP_ADV_PASS],MC_knlCurrentTimeStamp())))return false;
 	return SHOP_STORE_CONNECTED&&SHOP_RECEIPTS_VERIFIED&&IapVerificationReady()&&!Mailbox::maintenance()&&gNetUserId>0&&!NetLoginUsesLocalData()&&IapPriceText(product)[0]!=0;
 }
+
+bool IapProductVisible(int product){return product>=0&&product<TOTALIAPPRODUCT&&FeatureAvailability::productAllowed(IapProductId(product));}
 
 bool IapBuy(int product)
 {

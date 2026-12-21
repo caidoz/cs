@@ -415,6 +415,12 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 	if !decodeOperation(w, r, &req) {
 		return
 	}
+	// Existing paid requests/battles may be recovered below; their no-record
+	// branches reject closure before any new match or fee can be committed.
+	if !releaseFeatures().allowSiegeAction(req.Action) && req.Action != "encounter" && req.Action != "spin" && req.Action != "start" {
+		featureClosed(w, "pvp")
+		return
+	}
 	fail := func(err error) {
 		switch {
 		case errors.Is(err, errAsyncInvalid):
@@ -601,6 +607,10 @@ func (s *server) handleAsyncSiege(w http.ResponseWriter, r *http.Request) {
 			opponent.Castle = profile.Castle
 			opponent.Grid = 20 + 4*profile.Grid
 		} else if errors.Is(err, sql.ErrNoRows) {
+			if !releaseFeatures().PVP {
+				featureClosed(w, "pvp")
+				return
+			}
 			err = tx.QueryRowContext(r.Context(), `SELECT d.user_id,p.nickname,d.version,d.castle,d.grid_cells,d.updated_at,d.snapshot FROM async_siege_defense d JOIN player p ON p.user_id=d.user_id WHERE d.user_id=?`, req.Opponent).Scan(&opponent.ID, &opponent.Name, &opponent.Version, &opponent.Castle, &opponent.Grid, &opponent.Updated, &raw)
 			if errors.Is(err, sql.ErrNoRows) {
 				w.WriteHeader(404)

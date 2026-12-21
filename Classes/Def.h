@@ -233,7 +233,7 @@ typedef enum _login {
 	TOTAL_LOGIN,
 } LOGIN;
 
-typedef enum _tip {
+enum _tip {
 	TIP_INTRODUCE = 0,//소개
 	TIP_GAMEPLAY,
 	TIP_STAGEREWARD,
@@ -274,7 +274,7 @@ typedef enum _tip {
 	TOTALTIP,
 };
 
-typedef enum _BATTLEMODE_DEF {
+enum _BATTLEMODE_DEF {
 	TOTALBATTLECHANCE = 1,
 
 	END_BATTLEMODE

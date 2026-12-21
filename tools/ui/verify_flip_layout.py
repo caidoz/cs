@@ -14,7 +14,7 @@ for name, width, height, fold in [('flip-half', 384, 832, '.5'), ('flip-flat', 3
     env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
     env.update(CS_DEBUG_LOCAL_SAVE='1', CS_QA_ACCOUNT_PATH=(dest / 'account').as_posix()+'/',
                CS_PHONE_CAPTURE_PATH=dest.as_posix()+'/', CS_MERGE_REVIEW='1',
-               CS_ADAPTIVE_WIDTH=str(width), CS_ADAPTIVE_HEIGHT=str(height),
+               CS_PREVIEW_ADAPTIVE='1',CS_ADAPTIVE_WIDTH=str(width), CS_ADAPTIVE_HEIGHT=str(height),
                CS_MERGE_REVIEW_HEIGHT=str(round(640*height/width)), CS_HIDE_DEBUG='1',
                CS_PHONE_MAX_CASTLE='1', CS_GRID_PROJECTION_REVIEW='1', CS_SOCIAL_REVIEW_URL='')
     if fold:

@@ -70,6 +70,22 @@ void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int 
  DrawUiOutlinedText(value.c_str(),x+2,fullCard?top-h+caption+4:iy-size-gap,w-4,caption,std::min(UiAction::Sizing::RewardNumberFont,caption));
 }
 
+void DrawHeroUnitCard(int hero,int x,int top,int w,int h,float portraitZoom,bool selected){
+ if(hero<0||hero>=3)return;
+ const bool owned=IsGetHero(hero);const float s=DX/640.f;
+ DrawUnitCardFrame(x,top,w,h,4,selected,!owned);
+ OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=hero;
+ if(cmfLoaded[hero]!=hero)CmfRead(hero,hero);
+ for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[hero].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
+ const int oldGray=grayScale;grayScale=owned?0:32;
+ DrawPlayer(&portrait,Max(0,GetHeroNeutralMotion(hero,frame)),x+w/2,top-h+(int)(65*s),RIGHT,portraitZoom,false,false,true);
+ grayScale=oldGray;
+ DrawUiOutlinedText(HeroDisplayName(hero),x+6,top-h+(int)(58*s),w-12,(int)(24*s),18*s);
+ const int level=HeroGrowthLevel(hero),need=owned?HeroFragmentGrowth::fragments(level):HeroFragmentRequired(hero);
+ const int have=owned?HeroGrowthAvailableFragments(hero):HeroFragmentCount(hero);
+ DrawUnitCardProgress(x+(int)(8*s),top-h+(int)(31*s),w-(int)(16*s),(int)(23*s),have,need);
+ if(owned){const auto caption=std::string("Lv.")+std::to_string(level);DrawUiOutlinedText(caption.c_str(),x+8,top-8,w-16,(int)(20*s),14*s,0xFFF0B7);}
+}
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame,bool animatedBorder){
  if(hero<0||hero>2||w<=0||h<=0)return;
  const bool fullCard=cardFrame&&h>w*1.2f;

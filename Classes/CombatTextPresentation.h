@@ -21,4 +21,17 @@ inline float slide(float age){
 inline float alpha(float age){return std::max(0.f,std::min(1.f,std::min(age/.045f,(Duration-age)/.06f)));}
 constexpr float PopupLife=1.2f;
 inline float popupAlpha(float age){return std::max(0.f,std::min(1.f,std::min(age/.06f,(PopupLife-age)/.24f)));}
+// Skill names use elapsed display time, so long motions and hit stops cannot pin them.
+struct SkillTitle {
+ static constexpr float Life=.65f;
+ unsigned long long serial=0;
+ float age=Life;
+ bool show(unsigned long long next){if(!next||next==serial)return false;serial=next;age=0;return true;}
+ void advance(float seconds){age+=std::max(0.f,seconds);if(age>Life)age=Life;}
+ void hide(){age=Life;}
+ bool visible()const{return age<Life;}
+ float opacity()const{return std::max(0.f,std::min(1.f,std::min(age/.08f,(Life-age)/.20f)));}
+ float offset()const{return age<.08f?10.f*(1-age/.08f):age>.45f?-8.f*(age-.45f)/.20f:0.f;}
+};
+
 }

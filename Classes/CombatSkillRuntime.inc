@@ -1,4 +1,4 @@
-// Resolve the queued model once. Hero skills commit at a native collision or
+﻿// Resolve the queued model once. Hero skills commit at a native collision or
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
 void prepareCombatPresentation(){
@@ -61,7 +61,8 @@ long long applySkillHealing(long long amount){
  if(run.tactical()&&run.heroDebuff[4]>0)amount/=2;
  const long long healed=std::max(0LL,std::min(amount,run.maxLives-run.lives));
  run.lives+=healed;heroHpHold=-1;heroHealthDisplay.set(run.lives);
- if(healed>0){combatLog.push(CombatLog::Healing,2,healed,damageNumberGroup);combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
+ combatLog.push(CombatLog::Healing,2,healed,damageNumberGroup);
+ if(healed>0){combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
  cuteBurst((float)allyBodyX,(float)allyBodyY,0x80F0B0,1.f,true);PlayMusic(M_POWERUP);return healed;
 }
 void clearCombatAilments(){
@@ -74,7 +75,7 @@ void applySkillUtility(){
  const int id=action.caster.currentSkill;const int value=id>=0?skillData[id*SKILLDATASIZE+SKILLDATA_VALUE]:25;
  const auto kind=action.visual.kind;
  if(action.index>=0&&action.index<(int)run.shots.size()&&run.cleanserShot(run.shots[action.index]))clearCombatAilments();
- if(kind==CombatSkill::Heal&&run.monsterNpc>=0&&!run.field.active&&action.index>=0&&BattleStrategy::healer(run.shots[action.index].block.crew)){cuteBurst(allyBodyX,allyBodyY,0x80F0B0,1.f,true);return;}
+ if(kind==CombatSkill::Heal&&run.monsterNpc>=0&&!run.field.active&&action.index>=0&&BattleStrategy::healer(run.shots[action.index].block.crew)){combatLog.push(CombatLog::Healing,2,0,damageNumberGroup);cuteBurst(allyBodyX,allyBodyY,0x80F0B0,1.f,true);return;}
  if(kind==CombatSkill::Heal)applySkillHealing(CombatSkill::healing(run.lives,run.maxLives,value>0?value:25));
  else{
   const int buff=GetPersistentBuffBySkill(id);
@@ -124,12 +125,16 @@ void advanceCombatContacts(int before){
   const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
   if(!fieldCombat()){
    const int prior=run.shots[action.index].statusTargets;
-   const long long healthBefore=run.lives;
+   const long long healthBefore=run.lives,guardBefore=run.guard;
    run.deliverContact(damage,guard);
    if(run.lives>healthBefore)combatLog.push(CombatLog::Healing,2,run.lives-healthBefore,damageNumberGroup);
    // The common guard-display bridge reports every actual recovery once,
    // including spin/cannon/turn-end recovery without an equipment contact.
    const auto& hit=run.shots[action.index];
+   if(hit.block.family>=Roles&&hit.block.family!=Sword){
+    if(DefensiveGear(hit.block.family)&&run.guard==guardBefore)combatLog.push(CombatLog::ShieldRestored,2,0,damageNumberGroup);
+    else if(hit.block.family==Boots)combatLog.push(CombatLog::EnergyUp,2,0,damageNumberGroup);
+   }
    if(hit.statusTargets!=prior&&hit.status>=0&&hit.status<5)combatStatusNotice(hit.status,enemyBodyX,enemyBodyY+92*DX/640.f,true);
    if(i==0&&damage>0&&hit.piercing)combatStatusNotice(5,enemyBodyX,enemyBodyY+124*DX/640.f,true);
   }

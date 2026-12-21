@@ -224,7 +224,7 @@ func siegeReadBattle(ctx context.Context, tx *sql.Tx, user int64, id string) (si
 	return d, nil
 }
 
-func (s *Store) decideSiegeEncounter(ctx context.Context, user int64, key string, revision int64, forced bool, nativeDefense int) (siegeDecision, error) {
+func (s *Store) decideSiegeEncounter(ctx context.Context, user int64, key string, revision int64, forced bool, nativeDefense int, allowNew bool) (siegeDecision, error) {
 	d := siegeDecision{Decision: "normal"}
 	if !validSiegeNonce(key) {
 		return d, errAsyncInvalid
@@ -271,6 +271,9 @@ func (s *Store) decideSiegeEncounter(ctx context.Context, user int64, key string
 	}
 	if !errors.Is(e, sql.ErrNoRows) {
 		return d, e
+	}
+	if !allowNew {
+		return d, errFeatureClosed
 	}
 	eligible := level >= 9
 	if eligible {
@@ -394,8 +397,12 @@ func (s *Store) decideSiegeEncounter(ctx context.Context, user int64, key string
 }
 
 func (s *server) handleSiegeEncounter(w http.ResponseWriter, r *http.Request, user int64, key string, revision int64, forced bool, nativeDefense int) {
-	d, e := s.store.decideSiegeEncounter(r.Context(), user, key, revision, forced, nativeDefense)
+	d, e := s.store.decideSiegeEncounter(r.Context(), user, key, revision, forced, nativeDefense, releaseFeatures().PVP)
 	if e != nil {
+		if errors.Is(e, errFeatureClosed) {
+			featureClosed(w, "pvp")
+			return
+		}
 		code := 503
 		if errors.Is(e, errAsyncStale) || errors.Is(e, errAsyncLocked) {
 			code = 409

@@ -29,6 +29,7 @@
 #include "ui/UIWebView.h"
 #include <vector>
 #include <array>
+#include <type_traits>
 
 using namespace cocos2d;
 using namespace cocos2d::experimental;
@@ -166,35 +167,6 @@ typedef struct _item {
 	//되돌릴 길이 없다.
 	bool locked;
 
-	template <class Archive>
-	void serialize(Archive& ar)
-	{
-		ar(
-			id,
-			value,
-			subValueType,
-			subValue,
-			icon,
-			count,
-			gold,
-			cooldown,
-			lv,
-			type,
-			detail,
-			grade,
-			broken,
-			set,
-			socket[6],
-			option[12][2],
-			name[40],
-			exp,
-			seen,
-
-			//★ 새 항목은 끝에 붙인다. 가운데에 끼우면 저장 순서가 밀려
-			//옛 세이브를 못 읽는다.
-			locked
-		);
-	}
 } ITEM;
 
 // Keep the legacy inline layout for old binary profiles. Runtime storage grows
@@ -360,7 +332,8 @@ typedef struct _obj {
 
 	int castle;
 
-	std::string nickname;
+	// Retired per-object server nickname; retain its bytes for old local layouts.
+	unsigned char legacyNicknameStorage[sizeof(std::string)] = {};
 
 	long coolTime;//적 스킬 발동시간
 
@@ -376,6 +349,7 @@ typedef struct _obj {
 	int turnPosition;
 
 } OBJECT;
+static_assert(std::is_trivially_copyable<OBJECT>::value,"Actor memcpy/reset must never own strings or other managed storage");
 
 typedef struct _gameEvent {
 	unsigned char type;//EVENTTYPE_QUEST, EVENTTYPE_PVP, EVENTTYPE_SHOP
@@ -565,13 +539,6 @@ typedef struct _charData {
 	//signed int debuf[TOTALDEBUF];
 	//signed char immune[TOTALDEBUF];
 
-	template <class Archive>
-	void serialize(Archive& ar)
-	{
-		ar(
-			equip[TOTALEQUIP]
-		);
-	}
 } CHARDATA;
 
 //PVP 데이터
@@ -792,112 +759,6 @@ typedef struct _robin {
     unsigned char crewChestLegacyPadding[8]={}; // Never reuse an older raw save's tail padding.
     CrewChestUnlock::State crewChestUnlock; // Append-only; player_flag kind 24.
 
-	template <class Archive>
-	void serialize(Archive & ar)
-	{
-		ar(
-			charData,
-			inven,
-
-			stage,
-			room,
-
-			demoSeen,
-
-			count,
-
-			gold,
-			heart,
-			medal,
-			star,
-			hammer,
-			shield,
-			coin,
-
-			heartTimeStamp,
-
-			buffItem,
-			medalShop,
-
-			playtime,
-
-			statue,
-			nickname,
-
-			equipGet,
-
-			maxStatusCnt,
-
-			quest,
-			subQuest,
-			questCnt,
-
-			questTimeStamp,
-			remainQuestItem,
-			thisTimeQuestItem,
-
-			pvpQuest,
-			pvpSubQuest,
-			pvpDetailQuest,
-			pvpQuestCnt,
-
-			pvpQuestTimeStamp,
-			remainPvpQuestItem,
-			thisTimePvpQuestItem,
-
-			freeRewardTimeStamp,
-
-			gameEvent,
-
-			openedMenu,
-
-			eventCnt,
-
-			bossRoom,
-
-			calendarTimeStamp,
-
-			calendarDayStatus,
-			calendarMonthDay,
-
-			boxObj,
-
-			lv,
-			exps,
-
-			currentDay,
-			lifeRemaining,
-
-			//★ 새 항목은 반드시 끝에 붙인다. 가운데에 끼우면 저장 순서가
-			//밀려서 옛 세이브를 못 읽는다.
-			castlePartLv,
-			castleIncomeTs,
-			castleProgress,
-			pvpStage,
-			pvpGrandTaken,
-			mergeRouletteRun,
-			mergeRouletteHero,
-			mergeStageCleared,
-			dailySupplyClaimDay,
-			progression,
-			progressionOwned,
-			castleRepair,
-			railStory,
-			railStoryGear,
-			railStoryRoomLevel,
-			heroFragments,
-			heroFragmentVersion,
-			castleConstruction,
-            heroUnlockSeen,
-            castleGoldCarry,
-            earlyProgression.version,earlyProgression.seconds,earlyProgression.legacy,
-            earlyProgression.regionClears,earlyProgression.lastEntryCost,
-            growthJourney.version,growthJourney.activeDays,growthJourney.lastActiveDay,growthJourney.claims,
-            growthJourney.rewardDay,growthJourney.bestTier,growthJourney.reserved,journeyChallenge,
-            railStoryDeferredSupplies,monsterJournal.kills,monsterJournal.claims,
-            crewChestUnlock.version,crewChestUnlock.legacyCatalog
-		);
-	}
 } ROBINDATA;
 
 typedef struct _alloced {
@@ -1178,18 +1039,6 @@ typedef struct _gameData {
 	int guildTime;
 	int guildLength;
 } GAMEDATA;
-
-typedef struct _tempSave {
-	unsigned int playtime;
-	unsigned int gold;
-	unsigned char equipImg[TOTALEQUIP];
-	unsigned char type;
-	signed char curArea;
-	signed char seenFrog;
-	unsigned char lv;
-	unsigned char coupon;
-	unsigned char playMode;
-} TEMPSAVE;
 
 //SetRoom 때 초기화 시킬변수들
 typedef struct _reportVar {
@@ -1726,12 +1575,10 @@ extern ICONMARK goldAlphaMark[TOTALGOLDALPHAMARK];
 extern OBJECT ao[TOTALOBJECT];
 extern BAR bar[TOTAL_BAR];
 
-extern TEMPSAVE tempSave[3];
 extern CURRENCYEFFECT currencyEffect[TOTAL_CURRENCY];
 extern signed short crX, crY, crW, crH;
 
 extern char saveMem[sizeof(ROBINDATA)];
-extern char backupMem[sizeof(ROBINDATA)];
 
 //맵 관련 변수
 extern unsigned short focus;

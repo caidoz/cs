@@ -5,16 +5,38 @@
 #include <iostream>
 
 int main(){
+ PortraitSafeInsets::setNative(640,96,56);
+ for(int width:{320,640,960})for(float ratio:{1.33f,1.67f,2.2f}){
+  const auto in=PortraitSafeInsets::calculate(width,(int)(width*ratio));
+  assert(in.top==(int)(96*width/640.f+.5f));
+  assert(in.bottom==(int)(56*width/640.f+.5f));
+ }
+ PortraitSafeInsets::setNative(640,20,10);
+ assert(PortraitSafeInsets::calculate(640,1408).top==64);
+ assert(PortraitSafeInsets::calculate(640,1408).bottom==48);
+ PortraitSafeInsets::setNative(640,0,0);
+ for(int width:{320,640,960}){
+  int previousTop=-1,previousBottom=-1;
+  for(int height=width; height<=width*3; ++height){
+   const auto in=PortraitSafeInsets::calculate(width,height);
+   assert(in.top>=previousTop&&in.bottom>=previousBottom);
+   assert(in.top<=int(64*width/640.f+.5f)&&in.bottom<=int(48*width/640.f+.5f));
+   if(height<=width*1.33f)assert(in.top==0&&in.bottom==0);
+   previousTop=in.top;previousBottom=in.bottom;
+  }
+ }
+
  for(int width:{320,640,768})for(int rows:{4})for(int cols:{4,5,6,7,8,9}){
   const int shortHeight=width*850/640,tallHeight=width*1408/640;
   const auto a=PortraitGame::battle(width,shortHeight,rows,cols);
   const auto b=PortraitGame::battle(width,tallHeight,rows,cols);
   assert(a.cell==a.cellHeight&&a.cell<=64*width/640);
-  assert(b.ground>a.ground&&a.statsTop==b.statsTop);
-  assert(b.ground-b.statsTop==int(18*b.scale)+PortraitGame::railLift(width,tallHeight));
-  assert(a.cell==b.cell&&a.boardBottom==b.boardBottom&&a.boardTop==b.boardTop);
-  assert(a.slotTop==b.slotTop&&a.slotWidth==b.slotWidth&&a.slotHeight==b.slotHeight);
-  assert(a.energyTop==b.energyTop&&a.actionTop==b.actionTop&&a.actionHeight==b.actionHeight);
+  const int inset=AdaptiveUi::portraitBottomInset(width,tallHeight)-AdaptiveUi::portraitBottomInset(width,shortHeight);
+  assert(b.ground>a.ground&&a.statsTop+inset==b.statsTop);
+  assert(b.ground-b.statsTop==int(18*b.scale)+PortraitGame::railLift(width,tallHeight)-AdaptiveUi::portraitBottomInset(width,tallHeight));
+  assert(a.cell==b.cell&&a.boardBottom+inset==b.boardBottom&&a.boardTop+inset==b.boardTop);
+  assert(a.slotTop+inset==b.slotTop&&a.slotWidth==b.slotWidth&&a.slotHeight==b.slotHeight);
+  assert(a.energyTop+inset==b.energyTop&&a.actionTop+inset==b.actionTop&&a.actionHeight==b.actionHeight);
   assert(std::abs(a.slotWidth*691-a.slotHeight*2064)<=2064);
   assert(a.boardBottom>a.slotTop&&a.slotTop-a.slotHeight>a.energyTop);
   assert(a.energyTop-int(22*a.scale)>a.actionTop&&a.actionTop>a.actionHeight);
@@ -30,13 +52,14 @@ int main(){
   const auto base=PortraitGame::lobby(width,width*850/640);int previous=base.ground;
   for(int height=width*850/640;height<=width*1408/640;++height){
    const auto l=PortraitGame::lobby(width,height);
-   assert(l.ground>=previous&&l.navTop==base.navTop&&l.startTop==base.startTop&&l.stageTop==base.stageTop);previous=l.ground;
+   const int delta=AdaptiveUi::portraitBottomInset(width,height)-AdaptiveUi::portraitBottomInset(width,width*850/640);
+   assert(l.ground>=previous&&l.navTop==base.navTop+delta&&l.startTop==base.startTop+delta&&l.stageTop==base.stageTop+delta);previous=l.ground;
   }
   const float s=width/640.f;
   const auto tall=PortraitGame::lobby(width,width*1408/640);
   const int compactGap=base.ground-int(19*s)-(base.stageTop+int(16*s));
   const int tallGap=tall.ground-int(19*s)-(tall.stageTop+int(16*s));
-  assert(std::abs(compactGap/s-21)<3&&tallGap/s>=120&&tallGap/s<=210);
+  assert(std::abs(compactGap/s-21)<3&&tallGap/s>=100&&tallGap/s<=162);
   assert(PortraitGame::railLift(width,width*1800/640)==int(120*s+.5f));
  }
  for(int count:{16,20,24,28,32,36,40,44,46,48}){
@@ -48,5 +71,5 @@ int main(){
    if(i)assert(start>MergeCastleTransition::TileLaunch(i-1,count));
   }
  }
- std::cout<<"PASS square cells, fixed bottom stack, resolution-only rail clearances, source aspect and complete staggered grid assembly\n";
+ std::cout<<"PASS square cells, translated bottom stack, resolution-only rail clearances, source aspect and complete staggered grid assembly\n";
 }

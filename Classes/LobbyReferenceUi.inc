@@ -1,6 +1,6 @@
 // Reference lobby composition. Data and actions remain the live game values.
 static void DrawLobbyReferenceTitle(){
- const int top=DY-(GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-18;
+ const int top=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-18;
  const int w=Min(DX-120,(int)(DX*.49f)),x=(DX-w)/2,h=78;
  DrawMenuReferencePanel(x,top,w,h,1,0x10383D,0xEAC58A);
  char line[128];const int region=(robin.stage/STAGE_PER_CYCLE)%STAGEBG_REGION_CNT;

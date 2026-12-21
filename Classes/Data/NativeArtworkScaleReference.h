@@ -4,9 +4,11 @@
 namespace NativeArtworkReference {
 constexpr float NonWeaponZoom=.59f; // 2026-12-19: one shared bound-safe scale for all120 non-weapon cards.
 constexpr float CrewZoom=1.215f; // User restored previous common zoom; overflow is allowed.
+constexpr float CrewCardZoom=1.f; // 2026-12-21: user reduced board/warehouse/reel companions by 17.7%.
 constexpr float CrewWidth=128.f,CrewHeight=128.f;
 constexpr int CrewReference=43;
-constexpr float InteriorWidth=704.f,InteriorHeight=316.f;
+// 2026-12-20: user-authorized body calibration; captain weapon faces are not body height.
+constexpr float InteriorWidth=128.f,InteriorHeight=128.f;
 constexpr int LowestRoomHeight[19]={186,124,142,84,93,81,71,73,60,88,71,67,60,67,57,55,51,53,81};
 // Canonical128 source pixels per authored cell. Export density only.
 // Apply one common zoom afterwards. Recalibration requires user approval.

@@ -60,6 +60,26 @@ bool portraitReviewLobby(){
   active=true;drawHandle=MD_PLAY;
   if(++sample==3)reviewTrace("DONE home night review");return true;
  }
+ if(std::getenv("CS_REGION_ARRIVAL_REVIEW")){
+  static int scene=0,moment=0;if(reviewCapturePending||scene>=RaidRegionScenery::Count)return true;
+  active=false;drawHandle=MD_PLAY;titleLobbyClock=lobbyDepartureAge=-1;
+  option.gameMode=TURNRPG;siegeActive=false;run.stage=scene;run.wave=0;robin.mergeStageCleared=scene;
+  if(moment==0){
+   beginRegionArrival(false,false);const bool fresh=(regionArrivalElapsed>=0)==(scene>0);
+   beginRegionArrival(true,false);const bool restored=regionArrivalElapsed<0;
+   beginRegionArrival(false,true);const bool resumed=regionArrivalElapsed<0;
+   robin.mergeStageCleared=scene+1;beginRegionArrival(false,false);const bool cleared=regionArrivalElapsed<0;robin.mergeStageCleared=scene;
+   reviewTrace(fresh&&restored&&resumed&&cleared?"PASS new region arrival excludes resumed and cleared runs":"FAIL region arrival eligibility");
+  }
+  const float times[]={.04f,.75f,2.3f};regionArrivalElapsed=scene>0?times[moment]:-1;
+  const auto encoded=run.encode();const auto gold=robin.gold,energy=robin.heart;
+  const auto world=layout();portraitNight(world.ground);drawRegionArrival(world);
+  const auto stats=RaidRegionScenery::LastDraw;
+  reviewTrace(stats.scene==scene&&stats.layers==3&&stats.uniform&&stats.shader?"PASS arrival draws exact next region scenery":"FAIL arrival background");
+  reviewTrace(run.encode()==encoded&&robin.gold==gold&&robin.heart==energy?"PASS arrival preserves battle journal wallet and energy":"FAIL arrival mutated gameplay");
+  char name[80];snprintf(name,sizeof(name),"region-%02d-arrival-%d",scene+1,moment);reviewCapture(name);
+  if(++moment==3){moment=0;++scene;}if(scene==RaidRegionScenery::Count)reviewTrace("DONE region arrival review");active=true;drawHandle=MD_PLAY;return true;
+ }
  if(std::getenv("CS_RAID_SCENERY_REVIEW")){
   static int sample=0;if(reviewCapturePending||sample>=RaidRegionScenery::Count)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;lobbyDepartureAge=-1;
@@ -119,24 +139,66 @@ bool portraitReviewLobby(){
   if(sample==3)reviewTrace("DONE calm camp review");
   return true;
  }
+ if(std::getenv("CS_HIT_COMBO_REVIEW")){
+  static int phase=0;if(reviewCapturePending||phase>=3)return true;
+  const std::string model=run.encode(),account=QAAccountSnapshot();
+  const int color=baseColor,alpha=m_lgrpAlpha,gray=grayScale;SetAlpha(32);SetColor(0);grayScale=0;
+  MemRect(0,DY,DX,DY,0x102032);
+  const int counts[]={2,12,123,1234};const float z=phase==0?1.f:phase==1?.6f:1.5f;
+  for(int row=0;row<4;++row){
+   const float digits=GetHitComboNumberWidth(counts[row],z),caption=GetHitComboCaptionWidth(z);
+   DrawHitCombo(counts[row],(int)(DX/2+(digits-caption)*.5f),DY-100-row*130,z);
+  }
+  SetAlpha(alpha);SetColor(color);grayScale=gray;
+  reviewTrace(model==run.encode()&&account==QAAccountSnapshot()?"PASS native HIT rendering preserves combat and account state":"FAIL HIT renderer changed model");
+  char name[48];snprintf(name,sizeof(name),"native-hit-%d",phase);reviewCapture(name);
+  if(++phase==3)reviewTrace("DONE native HIT combo review");return true;
+ }
+ if(std::getenv("CS_LOBBY_PRIMARY_REVIEW")){
+  static bool done=false;if(done||reviewCapturePending)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;lobbyDepartureAge=-1;starterInteriorReveal=0;
+  MergeRouletteLobbySceneDraw();const Layout l=layout();const Box start=lobbyStart(l),dock=lobbyBottomNav(),utility=lobbyUtilityBox(l,1);
+  const float s=l.scale;const int inset=AdaptiveUi::portraitBottomInset(DX,DY);
+  const bool geometry=start.w==UiAction::Sizing::px(264,s)&&start.h==UiAction::Sizing::px(72,s)&&start.y-start.h>=dock.y+UiAction::Sizing::px(28,s)&&utility.y==UiAction::Sizing::px(276,s)+inset&&utility.y-utility.h>start.y+UiAction::Sizing::px(32,s);
+  reviewTrace(geometry?"PASS start is 1.5x with clear dock and lifted utility captions":"FAIL enlarged start layout");
+  bool painted=false;for(const auto& b:UiAction::inputBounds())if(b.slot.x==start.x&&b.slot.top==start.y&&b.slot.w==start.w&&b.slot.h==start.h)
+   painted|=b.face.x==start.x&&b.face.top==start.y&&b.face.w==start.w&&b.face.h==start.h;
+  reviewTrace(painted?"PASS start paint and native touch bounds match":"FAIL start paint shrank inside touch area");
+  const auto energy=robin.heart,gold=robin.gold;
+  reviewTap({start.x+4,start.y-4,16,16});const bool opened=entryChoiceOpen&&!lobbyExpeditionMode;
+  if(entryChoiceOpen)reviewTap(entryChoiceBox(3));
+  reviewTrace(opened&&!entryChoiceOpen?"PASS expanded top-left start edge opens and cancels battle preparation":"FAIL expanded start hit area");
+  reviewTap(utility);const bool expedition=entryChoiceOpen&&lobbyExpeditionMode;
+  if(entryChoiceOpen)reviewTap(entryChoiceBox(3));
+  reviewTrace(expedition&&!entryChoiceOpen&&energy==robin.heart&&gold==robin.gold?"PASS lifted expedition opens and cancels without spending":"FAIL lifted expedition input or cost");
+  reviewCapture("lobby-primary");reviewTrace("DONE lobby primary review");done=true;active=true;drawHandle=MD_PLAY;return true;
+ }
  if(std::getenv("CS_LOBBY_HERO_SCALE_REVIEW")){
   static int phase=0;if(reviewCapturePending||phase>=3)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;lobbyDepartureAge=-1;starterInteriorReveal=0;
   campNativeReviewStage=0;run.stage=robin.castle=0;MergeRouletteLobbySceneDraw();
-  const float scale=DX/640.f;bool valid=true;
+  const float scale=DX/640.f;const Layout outdoorLayout=layout();bool valid=true;
   for(int h=0;h<3;++h){
    campHeroSprite((140+180*h)*scale,320*scale,88*scale,phase==2,RIGHT,false,phase==1,h);
-   const float expected=88*scale/campHeroReferenceHeight(h);
+   const float expected=88*scale/campHeroPresentationReferenceHeight();
    valid=valid&&std::abs(campHeroZoomSeen[h]-expected)<.00001f;
   }
   for(int id=0;id<64;++id){
    const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE];
    const int motion=phase==1?crewWalkMotion(id,ticks):crewIdleMotion(id,ticks);
    const int previousAlpha=m_lgrpAlpha;SetAlpha(0);
-   campCrewSprite(id,motion,0,0,63*scale,RIGHT,false);SetAlpha(previousAlpha);
-   valid=valid&&std::abs(campCrewZoomSeen[id]-63*scale/campCrewReferenceHeight(id))<.00001f;
+   campCrewSprite(id,motion,0,0,campOutdoorCrewHeight(outdoorLayout),RIGHT,false);SetAlpha(previousAlpha);
+   // Independent release baseline, not a repeat of the implementation's denominator.
+   valid=valid&&std::abs(campCrewZoomSeen[id]-1.05f*scale)<.00001f;
   }
-  reviewTrace(valid?"PASS outdoor heroes and companions retain their own fixed references independently of room scales":"FAIL outdoor actor baseline scale");
+  reviewTrace(valid?"PASS outdoor heroes and companions preserve native size ratios at common fixed scales":"FAIL outdoor actor baseline scale");
+  // Show a human companion and the dog at exactly the same native-pixel zoom.
+  campCrewSprite(0,crewIdleMotion(0,ticks),200*scale,410*scale,campOutdoorCrewHeight(outdoorLayout),RIGHT,false);
+  campCrewSprite(38,crewIdleMotion(38,ticks),440*scale,410*scale,campOutdoorCrewHeight(outdoorLayout),LEFT,false);
+  reviewTrace(std::abs(campCrewZoomSeen[0]-campCrewZoomSeen[38])<.00001f?"PASS human companion and dog use identical pixel zoom":"FAIL dog size normalization");
+  const bool sizeBaseline=campCrewReferenceHeight(0)==60.f&&campCrewReferenceHeight(38)==50.f&&std::abs(campCrewZoomSeen[0]*60-63.f*scale)<.001f&&std::abs(campCrewZoomSeen[38]*50-52.5f*scale)<.001f;
+  reviewTrace(sizeBaseline?"PASS outdoor child 60px source paints at 63px and dog 50px at 52.5px":"FAIL outdoor companion physical baseline shrank");
+  reviewTrace(NativeArtworkScale::crewCard(1.f)==1.f&&NativeArtworkScale::crew().height==128.f&&NativeArtworkScale::interior().height==128.f?"PASS card and indoor calibration remain unchanged":"FAIL unrelated companion calibration changed");
   char name[64];snprintf(name,sizeof(name),"lobby-hero-restored-%d",phase);reviewCapture(name);
   active=true;drawHandle=MD_PLAY;if(++phase==3)reviewTrace("DONE restored lobby hero scale review");return true;
  }
@@ -150,17 +212,21 @@ bool portraitReviewLobby(){
   const Layout l=layout();const Box hull=portraitCastleBox(l),gate=campGateBox(l);
   const float pixelScale=hull.w/(2.f*std::max(1,PortraitCastleArt::Sizes[castle].w));
   const float floor=NativeArtworkScale::room(castle,pixelScale,l.scale);
+  const float boardingZoom=campBoardActorZoom(l);
   bool valid=true;
   for(int f=0;f<=1000;++f){
    const auto b=campBoard(f/1000.f,gate.x+180*l.scale,l.ground+20*l.scale,gate.x+gate.w*.5f,gate.y-gate.h,l.scale);
-   for(int h=0;h<3;++h){const float reference=campHeroReferenceHeight(h);
-    valid=valid&&b.size==1.f&&campBoardActorHeight(l,88,reference)*b.size/reference+.00001f>=floor;
+   for(int h=0;h<3;++h){const float reference=campHeroPresentationReferenceHeight();
+    const float actual=campBoardActorHeight(l,88,reference)*b.size/reference;
+    valid=valid&&b.size==1.f&&actual+.00001f>=floor&&std::abs(actual-boardingZoom)<.00001f;
    }
-   for(int id=0;id<64;++id){const float reference=campCrewReferenceHeight(id);
-    valid=valid&&b.size==1.f&&campBoardActorHeight(l,63,reference)*b.size/reference+.00001f>=floor;
+   for(int id=0;id<64;++id){const float reference=campCrewPresentationReferenceHeight();
+    const float actual=campBoardActorHeight(l,63,reference)*b.size/reference;
+    valid=valid&&b.size==1.f&&actual+.00001f>=floor&&std::abs(actual-boardingZoom)<.00001f;
    }
   }
   reviewTrace(valid?"PASS boarding heroes and crew never shrink below this castle room zoom":"FAIL boarding room zoom floor");
+  reviewTrace(valid&&boardingZoom>=88.f/campHeroPresentationReferenceHeight()*l.scale*1.25f-.00001f?"PASS whole boarding party shares enlarged source pixel zoom":"FAIL boarding party scale or enlargement");
   if(castle==0||castle==9||castle==18){char name[64];snprintf(name,sizeof(name),"boarding-scale-%02d-%d",castle+1,phase);reviewCapture(name);}
   active=true;drawHandle=MD_PLAY;
   if(++phase==3){phase=0;++castle;}
@@ -362,6 +428,13 @@ bool portraitReviewLobby(){
   static int frame=0;static bool done=false;if(reviewCapturePending)return true;if(done){static bool logged=false;if(!logged){logged=true;reviewTrace("DONE portrait review");}return true;}
   active=false;drawHandle=MD_LOBBY;
   titleEntranceClock=frame*.12f;MergeRouletteTitleCastlesDraw();DrawTitleCampOverlay();
+  const auto entranceLayout=layout();const Box entranceHull=portraitCastleBox(entranceLayout);
+  const float expectedTravel=(entranceHull.x+entranceHull.w+20*entranceLayout.scale)*TitleEntranceEase(0.f,2.4f)+TitleCruise::distance(titleEntranceClock)*entranceLayout.scale;
+  reviewTrace(std::abs(titleCastleWheelTravel-expectedTravel)<.01f?"PASS title wheel travel follows eased hull displacement":"FAIL title wheel displacement");
+  static float previousTravel=-1.f;
+  if(frame>0&&frame<19)reviewTrace(titleCastleWheelTravel>previousTravel?"PASS entering title wheels keep rolling":"FAIL frozen title entrance wheels");
+  if(frame>=21)reviewTrace(titleCastleWheelTravel>previousTravel&&titleCastleWheelTravel-previousTravel<1.f*entranceLayout.scale?"PASS arrived title wheels cruise slowly":"FAIL title cruise speed");
+  previousTravel=titleCastleWheelTravel;
   char name[48];std::snprintf(name,sizeof(name),"title-entrance-%02d",frame);reviewCapture(name);
   if(frame++>=24){reviewTrace("PASS title castle and login controls enter on independent delayed tracks");done=true;}
   active=true;drawHandle=MD_PLAY;return true;

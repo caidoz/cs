@@ -37,7 +37,7 @@ for key,name,w,h,split,source in PROFILES:
  env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
  env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(rh),CS_HIDE_DEBUG='1',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(raw/'account').as_posix()+'/',CS_PHONE_CAPTURE_PATH=raw.as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
  if args.max_castle:env.update(CS_PHONE_MAX_CASTLE='1',CS_PORTRAIT_LOBBY='1',CS_PORTRAIT_STAGE='18')
- if split:env.update(CS_ADAPTIVE_WIDTH=str(rw),CS_ADAPTIVE_HEIGHT=str(rh))
+ if split:env.update(CS_PREVIEW_ADAPTIVE='1',CS_ADAPTIVE_WIDTH=str(rw),CS_ADAPTIVE_HEIGHT=str(rh))
  if split and args.grid_input_review:env['CS_GRID_PROJECTION_REVIEW']='1'
  startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
  with (raw/'native.log').open('w',encoding='utf-8') as log:

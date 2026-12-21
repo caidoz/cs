@@ -19,4 +19,5 @@ for height in (850,1408):
         folder,'DONE boarding room scale review',9)
     checks=(account.parent/'checks.log').read_text(encoding='utf-8')
     assert checks.count('PASS boarding heroes and crew never shrink below this castle room zoom')==57
+    assert checks.count('PASS whole boarding party shares enlarged source pixel zoom')==57
     print(f'PASS {height}: nineteen castles, three boarding phases, hero/support/crew floor and no doorway shrinking',flush=True)

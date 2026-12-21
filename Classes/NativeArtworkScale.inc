@@ -9,6 +9,9 @@ static void measure(Extent& out,int cmf,int motion,int identity){
  float left=0,right=0,head=0,bottom=0;
  for(int n=0;n<count;++n){
   const auto* p=parts+n*4;const auto* image=cmd_i_offset[cmf]+p[0]*4;
+  // Captain neutral/walk poses include the oversized source sword faces.
+  // Measure the actor body for room calibration, not the held weapon reach.
+  if(identity==64&&(p[0]==108||p[0]==109))continue;
   if(image[2]<=0||image[3]<=0)continue;
   const float magnify=(float)((p[3]>>6)+1);const bool sideways=(p[3]&6)==2||(p[3]&6)==6;
   const float width=(sideways?image[3]:image[2])*magnify,height=(sideways?image[2]:image[3])*magnify;
@@ -49,7 +52,7 @@ bool auditReferences(){
  return c.width==crew().width&&c.height==crew().height&&r.width==interior().width&&r.height==interior().height;
 }
 float crewBox(float width,float height){return NativeArtworkReference::CrewZoom;}
-float crewCard(float s){return crewBox(52.f,95.f)*s;}
+float crewCard(float s){return NativeArtworkReference::CrewCardZoom*s;}
 float room(int castle,float pixelScale,float s){
  const float lowest=(float)NativeArtworkReference::LowestRoomHeight[std::max(0,std::min(18,castle))];
  // Reserve the existing floor offset and rear-row rise once, regardless of population.

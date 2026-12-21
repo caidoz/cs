@@ -245,9 +245,9 @@ std::string itemEffect(const BossShop::Item& item){
 //그 위의 리스트는 지금까지 산 장비·동료가 쿨타임을 돌리는 아이콘이고 위아래로 민다.
 //맨 아래는 동전이 날아드는 골드 칸과 다시 돌리기다. 전투는 그동안에도 흐른다.
 int shopTop(){return ground-(int)(96*scale());}
-Box goldBox(){const float s=scale();return {(DX-(int)(592*s))/2,(int)(62*s),(int)(270*s),(int)(54*s)};}
+Box goldBox(){const float s=scale();return {(DX-(int)(592*s))/2,(int)(62*s)+AdaptiveUi::portraitBottomInset(DX,DY),(int)(270*s),(int)(54*s)};}
 Box rerollBox(){const float s=scale();const Box g=goldBox();return {g.x+g.w+(int)(10*s),g.y,(int)(592*s)-g.w-(int)(10*s),g.h};}
-Box shopSlot(){const float s=scale();const auto p=PortraitGame::battle(DX,DY);return {(DX-p.slotWidth)/2,(int)(66*s)+p.slotHeight,p.slotWidth,p.slotHeight};}
+Box shopSlot(){const float s=scale();const auto p=PortraitGame::battle(DX,DY);return {(DX-p.slotWidth)/2,(int)(66*s)+p.slotHeight+AdaptiveUi::portraitBottomInset(DX,DY),p.slotWidth,p.slotHeight};}
 Box offerWindow(int i){return slotWindow(shopSlot(),i);}
 //구매 칸: 몸은 왼쪽, 이름과 효과는 오른쪽, 값은 아래.
 Box cardBox(int i){

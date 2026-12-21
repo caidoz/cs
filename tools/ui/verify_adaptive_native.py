@@ -6,7 +6,7 @@ p=argparse.ArgumentParser();p.add_argument('--exe',default='cs.adaptive-review.e
 out=ROOT/f'output/adaptive-native/{a.width}x{a.height}-{time.time_ns()}';out.mkdir(parents=True)
 (out/'account').mkdir()
 env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
-env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(out/'account').as_posix()+'/',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_MERGE_REVIEW='1',CS_CASTLE_INTERIOR_PARTS_REVIEW='1',CS_ADAPTIVE_REVIEW='1',CS_ADAPTIVE_WIDTH=str(a.width),CS_ADAPTIVE_HEIGHT=str(a.height),CS_HIDE_DEBUG='1',CS_SOCIAL_REVIEW_URL='')
+env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(out/'account').as_posix()+'/',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_MERGE_REVIEW='1',CS_CASTLE_INTERIOR_PARTS_REVIEW='1',CS_ADAPTIVE_REVIEW='1',CS_PREVIEW_ADAPTIVE='1',CS_ADAPTIVE_WIDTH=str(a.width),CS_ADAPTIVE_HEIGHT=str(a.height),CS_HIDE_DEBUG='1',CS_SOCIAL_REVIEW_URL='')
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
 with (out/'native.log').open('w',encoding='utf-8') as log:
  proc=subprocess.Popen([str(ROOT/'proj.win32/Debug.win32'/a.exe)],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log,creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)

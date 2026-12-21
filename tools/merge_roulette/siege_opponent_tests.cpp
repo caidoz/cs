@@ -51,7 +51,8 @@ int main(){
  std::puts("PASS lethal formation/cannon and exact double shield damage");
  {
   auto tight=board();tight.board.clear();tight.enemyGuard=tight.enemyGuardMax=299;tight.enemyHp=tight.enemyMax=5000;
-  for(int n=0;n<14;++n){Block b;b.family=n==0?Sword:Armor;b.level=1;b.x=n%4;b.y=n/4;tight.board.push_back(b);}
+  const int capacity=SiegeOpponent::freeCells(tight),occupied=capacity-2;
+  for(int n=0;n<occupied;++n){Block b;b.family=n==0?Sword:Armor;b.level=1;b.x=n%tight.shape.width;b.y=n/tight.shape.width;tight.board.push_back(b);}
   assert(SiegeOpponent::freeCells(tight)==2);
   assert(SiegeOpponent::forecast(tight,st,70,false).health==1&&SiegeOpponent::forecast(tight,st,70,true).health==0);
   const auto frozen=tight.encode();
@@ -60,7 +61,7 @@ int main(){
    mind.begin(seed);assert(SiegeOpponent::decide(tight,st,70,100000,mind).action!=SiegeOpponent::Grow);
   }
   std::puts("PASS two free cells invest past tiny refilling-guard chips without changing board, reel RNG or threat/growth bounds");
-  for(int n=14;n<16;++n){Block b;b.family=Armor;b.level=1;b.x=n%4;b.y=n/4;tight.board.push_back(b);}
+  for(int n=occupied;n<capacity;++n){Block b;b.family=Armor;b.level=1;b.x=n%tight.shape.width;b.y=n/tight.shape.width;tight.board.push_back(b);}
   int removed=0;
   while(SiegeOpponent::freeCells(tight)<2){const int index=SiegeOpponent::makeRoomForGrowth(tight,st,70,0);assert(index>=0&&DefensiveGear(tight.board[index].family));
    assert(SiegeOpponent::makeRoomForGrowth(tight,st,70,100000)==-1);const int energy=tight.battleEnergy;const auto random=tight.rng;assert(tight.discard(false,index));assert(tight.battleEnergy==energy&&tight.rng==random);++removed;}
@@ -104,7 +105,7 @@ int main(){
  for(int n:actions)assert(n>0);for(int n:styles)assert(n>0);assert(builderGrowth>aggressiveGrowth);
  std::printf("PASS 600 seeded opponents: grow=%d attack=%d cannon=%d; diverse styles, bounded growth, reel RNG unchanged\n",actions[0],actions[1],actions[2]);
  for(unsigned seed=1;seed<=100;++seed){mind.begin(seed);assert(SiegeOpponent::decide(r,st,350,100000,mind).action!=SiegeOpponent::Grow);}
- r.board.clear();for(int y=0;y<4;++y)for(int x=0;x<4;++x){Block b;b.family=Sword;b.x=x;b.y=y;r.board.push_back(b);}
+ r.board.clear();for(int y=0;y<r.shape.height;++y)for(int x=0;x<r.shape.width;++x)if(r.shape.contains(x,y)){Block b;b.family=Sword;b.x=x;b.y=y;r.board.push_back(b);}
  assert(SiegeOpponent::freeCells(r)==0);
  for(unsigned seed=1;seed<=100;++seed){mind.begin(seed);assert(SiegeOpponent::decide(r,st,350,0,mind).action!=SiegeOpponent::Grow);}
  std::puts("PASS public incoming lethal threat and full board prevent wasteful growth");

@@ -19,6 +19,9 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  };
  if(!initialized){
   NewGame();robin.railStory=RailStoryModel::Complete;CastleTutorialLoad(CastleTutorial::Done);robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
+  if(getenv("CS_INTERIOR_BODY_SCALE_REVIEW")){
+   for(int id:{0,4,9,38}){ITEM& item=robin.inven[20+id];MakeItem(&item,ITEM_CREW,1,GRADE_NORMAL,id,0);item.count=1;}
+  }
   active=false;drawHandle=MD_LOBBY;titleCampOnly=false;titleLobbyClock=lobbyDepartureAge=-1;resumePromptOpen=entryChoiceOpen=false;resumePromptChecked=true;LobbyCastleDamage::selected=-1;
   prepare();initialized=true;return true;
  }
@@ -33,6 +36,13 @@ bool CastleFacilityCompletionNativeReview(const char* path){
    float hx=7,hy=9;TransformConversationScenePoint(hx,hy);ok=ok&&hx==7&&hy==9;
    ok=ok&&(scenario?robin.castleConstruction.part==CastleRepair::Turret&&CastleMenuModel::TurretLevel(robin.castleProgress,reviewCastle)==1:robin.castleConstruction.part==reviewPart&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,reviewCastle,reviewPart)==1&&starterInteriorReveal==1);
    trace(ok?"PASS camera centers and magnifies exact upgraded world facility without spending":"FAIL world facility focus");
+   if(!scenario&&getenv("CS_INTERIOR_BODY_SCALE_REVIEW")){
+    const Layout l=layout();const Box hull=portraitCastleBox(l);
+    const float k=hull.w/(2.f*PortraitCastleArt::Sizes[reviewCastle].w);
+    const float actorZoom=NativeArtworkScale::room(reviewCastle,k,l.scale);
+    trace(NativeArtworkScale::auditReferences()?"PASS indoor body calibration matches live native catalog":"FAIL indoor body calibration");
+    trace(campResidentDrawn>0&&NativeArtworkScale::interior().height==128&&actorZoom>0?"PASS first upgraded room displays owned residents at shared body scale":"FAIL missing indoor residents");
+   }
    if(getenv("CS_FACILITY_INPUT_STRESS")){
     const float zoom=CastleCompletionScene::facilityZoom,dx=CastleCompletionScene::facilityDx,dy=CastleCompletionScene::facilityDy;
     for(int k=0;k<32;++k){const float x=20+(k*137)%(DX-40),y=20+(k*193)%(DY-40);pointer(0,970+k%3,x,y);pointer(1,970+k%3,DX-x,DY-y);pointer(k%2?2:3,970+k%3,DX-x,DY-y);}

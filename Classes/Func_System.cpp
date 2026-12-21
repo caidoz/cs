@@ -2059,7 +2059,7 @@ void NewGame(void)
 
 	InitGame();
 
-	// ROBINDATA owns std::strings, including nested OBJECT names. Byte-zeroing
+	// ROBINDATA owns the account nickname string. Byte-zeroing
 	// their capacity corrupts later short UTF-8 assignments on MSVC. Recreate
 	// the value in place: no large stack temporary and no save-layout change.
 	robin.~ROBINDATA();
@@ -4214,7 +4214,14 @@ void LoadGame(void)
 	//세이브구조체에 카피
 	//for (i = 0; i < GetMaxInven(); i++)
 	//	memcpy(&robin.inven[i], saveMem + i * sizeof(ITEM), sizeof(ITEM));
-	memcpy((char*)&robin, saveMem, sizeof(ROBINDATA));
+    // A raw file contains a prior process's std::string pointer, not nickname
+    // characters. Never copy that representation into a live C++ object. The
+    // authoritative table save restores real account names in NetApplyDump.
+    robin.nickname.clear();
+    const std::size_t nameOffset=offsetof(ROBINDATA,nickname);
+    const std::size_t afterName=nameOffset+sizeof(robin.nickname);
+    std::memcpy(reinterpret_cast<char*>(&robin),saveMem,nameOffset);
+    std::memcpy(reinterpret_cast<char*>(&robin)+afterName,saveMem+afterName,sizeof(ROBINDATA)-afterName);
  robin.exps=(int)AccountLevel::normalizedTotal(robin.lv,robin.exps);
  CrewChestUnlock::migrate(robin.crewChestUnlock);
  GameSetAccountReady(true);

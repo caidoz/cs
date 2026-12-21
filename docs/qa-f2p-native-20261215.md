@@ -4,11 +4,11 @@
 
 승리를 가정한 기존 228일 경제 계산과 분리한 실제 Windows Debug 게임 실행이다. 그 계산은 실제 완주 결과로 사용하지 않는다.
 
-- 실제 일반 전투 승리 4076개 / 패배 14개. 실제 일일 도전 승리 162개.
-- 현재 성 12, 골드 151,613, 다이아 4,650, 에너지 187.
-- 실제 조각: 주장 107, 거너 300, 헌터 301. 진형 28칸. 활동일 68일.
-- 가속 실행 중 실제 게임 시간 2283.09분. 실행 도구를 포함한 실제 벽시계 3607.15분.
-- 게임 시계의 달력 경과 67.016일. 진행 일괄 번호 68 / 접속 1.
+- 실제 일반 전투 승리 22개 / 패배 3개. 실제 일일 도전 승리 0개.
+- 현재 성 1, 골드 14,718, 다이아 25, 에너지 40.
+- 실제 조각: 주장 100, 거너 12, 헌터 0. 진형 16칸. 활동일 2일.
+- 가속 실행 중 실제 게임 시간 32.46분. 실행 도구를 포함한 실제 벽시계 52.79분.
+- 게임 시계의 달력 경과 1.503일. 진행 일괄 번호 2 / 접속 2.
 
 ## 무료 보상 수령
 
@@ -16,10 +16,10 @@
 
 | 종류 | 실제 수령 영수증 |
 |---|---:|
-| 출석 | 68 |
-| 일일 무료 상자 | 68 |
-| 무료 일일 공급 | 68 |
-| 무료 패스 단계 | 99 |
+| 출석 | 2 |
+| 일일 무료 상자 | 2 |
+| 무료 일일 공급 | 2 |
+| 무료 패스 단계 | 1 |
 
 튜토리얼에서 받은 무료 상자와 전투 상자·지역 조각·생산·성장 여정 보상은 같은 실제 계정에 보존한다. 열린 일일 도전은 실제로 싸워 이긴 경우에만 수령한다. 현금 구매·광고 보상 대역·장비/재화 지급 픽스처는 사용하지 않는다.
 
@@ -29,57 +29,109 @@
 
 | 최근 단계 | 결과 | 게임 시간 | 실제 승/패 | 골드 변화 |
 |---|---|---:|---:|---:|
-| 68일-1회 combat | complete | 10.6초 | 1/0 | 140,412 → 141,507 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 141,507 → 142,602 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 142,602 → 144,777 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 144,777 → 145,872 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 145,872 → 146,967 |
-| 68일-1회 combat | complete | 10.6초 | 1/0 | 146,967 → 148,062 |
-| 68일-1회 combat | complete | 10.6초 | 1/0 | 148,062 → 149,157 |
-| 68일-1회 combat | complete | 13.9초 | 1/0 | 149,157 → 151,332 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 151,332 → 152,427 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 152,427 → 153,522 |
-| 68일-1회 combat | complete | 10.5초 | 1/0 | 153,522 → 154,617 |
-| 68일-1회 combat | complete | 10.6초 | 1/0 | 154,617 → 155,712 |
-| 68일-1회 combat | complete | 20.6초 | 1/0 | 155,712 → 157,887 |
-| 68일-1회 claims | complete | 2.7초 | 0/0 | 157,887 → 157,887 |
-| 68일-1회 extras | complete | 17.1초 | 0/0 | 157,887 → 158,113 |
-| 68일-1회 claims | complete | 2.7초 | 0/0 | 158,113 → 158,113 |
-| 68일-1회 merge | complete | 16.6초 | 0/0 | 158,113 → 151,613 |
-| 68일-1회 loadout | harness_timeout | 788.7초 | 0/0 | 151,613 → 151,613 |
-
-시간 기록 유실 단계는 소요 시간 합산에서 제외했다. 누적 플레이 시간은 하한값이다. 실제 저장 및 완료 로그는 보존했다.
-
+| 2일-1회 claims | complete | 6.1초 | 0/0 | 11,344 → 11,594 |
+| 2일-1회 extras | complete | 17.3초 | 0/0 | 11,594 → 11,846 |
+| 2일-1회 claims | complete | 2.7초 | 0/0 | 11,846 → 11,846 |
+| 2일-1회 merge | complete | 16.8초 | 0/0 | 11,846 → 10,446 |
+| 2일-1회 loadout | complete | 14.6초 | 0/0 | 10,446 → 10,446 |
+| 2일-1회 growth | complete | 13.6초 | 0/0 | 10,446 → 10,099 |
+| 2일-2회 claims | complete | 9.7초 | 0/0 | 10,099 → 10,099 |
+| 2일-2회 extras | complete | 17.9초 | 0/0 | 10,099 → 14,717 |
+| 2일-2회 claims | complete | 2.7초 | 0/0 | 14,717 → 14,717 |
+| 2일-2회 merge | complete | 13.4초 | 0/0 | 14,717 → 14,717 |
+| 2일-2회 loadout | complete | 8.9초 | 0/0 | 14,717 → 14,717 |
+| 2일-2회 growth | complete | 13.6초 | 0/0 | 14,717 → 13,828 |
+| 2일-2회 combat | complete | 17.4초 | 1/0 | 13,828 → 13,988 |
+| 2일-2회 combat | complete | 32.8초 | 1/0 | 13,988 → 14,148 |
+| 2일-2회 combat | complete | 28.9초 | 1/0 | 14,148 → 14,308 |
+| 2일-2회 combat | complete | 30.5초 | 1/0 | 14,308 → 14,468 |
+| 2일-2회 combat | complete | 64.7초 | 1/0 | 14,468 → 14,718 |
+| 2일-2회 combat | process_exited | 17.4초 | 0/0 | 14,718 → 14,718 |
 
 남겨 둔 검사 실패 기록:
 
-- output\rail-story\f2p-native-full-20261215\00031-day001-claims: QA helper discarded the already paid run; exact flag-kind-9 restoration recorded separately, not a battle defeat.
-- output\rail-story\f2p-native-full-20261215\00368-day006-claims: FAIL affordable grid preview not reachable
-- output\rail-story\f2p-native-full-20261215\00411-day007-extras:
-- output\rail-story\f2p-native-full-20261215\00882-day011-combat:
-- output\rail-story\f2p-native-full-20261215\01224-day014-combat:
-- output\rail-story\f2p-native-full-20261215\02192-day023-combat:
-- output\rail-story\f2p-native-full-20261215\03963-day037-extras:
-- output\rail-story\f2p-native-full-20261215\03992-day037-extras:
-- output\rail-story\f2p-native-full-20261215\03998-day037-growth: FAIL affordable facility unreachable through actual scrolling
-- output\rail-story\f2p-native-full-20261215\04116-day038-combat: FAIL tactical cannon Core input or energy debit
-- output\rail-story\f2p-native-full-20261215\04342-day040-combat:
-- output\rail-story\f2p-native-full-20261215\04545-day042-combat:
-- output\rail-story\f2p-native-full-20261215\04669-day043-combat:
-- output\rail-story\f2p-native-full-20261215\05277-day049-combat:
-- output\rail-story\f2p-native-full-20261215\05283-day049-claims:
-- output\rail-story\f2p-native-full-20261215\05286-day049-claims:
-- output\rail-story\f2p-native-full-20261215\05295-day049-combat:
-- output\rail-story\f2p-native-full-20261215\05315-day049-claims:
-- output\rail-story\f2p-native-full-20261215\05317-day049-extras:
-- output\rail-story\f2p-native-full-20261215\05319-day049-extras:
-- output\rail-story\f2p-native-full-20261215\05538-day052-claims:
-- output\rail-story\f2p-native-full-20261215\05612-day054-loadout:
-- output\rail-story\f2p-native-full-20261215\05617-day054-loadout:
-- output\rail-story\f2p-native-full-20261215\05665-day055-growth: FAIL affordable construction confirmation absent
-- output\rail-story\f2p-native-full-20261215\05716-day056-merge:
-- output\rail-story\f2p-native-full-20261215\05721-day056-loadout: FAIL owned hero equipment selector absent
-- output\rail-story\f2p-native-full-20261215\06385-day068-loadout:
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00045-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00046-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00047-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00048-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00049-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00050-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00051-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00052-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00053-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00054-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00055-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00056-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00057-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00058-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00059-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00060-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00061-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00062-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00063-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00064-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00065-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00066-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00067-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00068-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00069-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00070-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00071-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00072-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00073-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00074-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00075-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00076-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00077-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00078-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00079-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00080-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00081-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00082-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00083-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00084-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00085-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00086-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00087-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00088-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00089-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00090-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00091-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00092-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00093-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00094-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00095-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00096-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00097-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00098-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00099-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00100-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00101-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00102-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00103-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00104-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00105-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00106-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00107-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00108-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00109-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00110-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00111-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00112-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00113-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00114-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00115-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00116-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00117-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00118-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00119-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00120-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00121-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00122-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00123-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00124-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00125-day002-combat: FAIL visible overflow discard count
+- output\rail-story\f2p-native-reset-20261221-1797787591339638100\00149-day002-combat: 
 
 ## 재현 조건과 범위
 
@@ -90,4 +142,4 @@
 - 테스트를 위해 프로세스를 다시 여는 준비 시간은 게임 예산에서 제외하고 벽시계 시간에 남긴다. 자동 조작의 빠른 읽기·입력은 사람의 평균 플레이 시간과 같다고 주장하지 않는다.
 - 로컬 격리 계정이며 운영 서버·기기 시계·실제 사용자 계정은 바꾸지 않는다. Windows에서 실제 광고를 볼 수 없으므로 광고 보상을 성공 대역으로 지급하지 않는다.
 
-원장: `output\rail-story\f2p-native-full-20261215\state.json`. 각 단계 폴더의 `phases.log`, `before.json`, `after.json`, 게임 시계 진행 파일에서 확인할 수 있다.
+원장: `output\rail-story\f2p-native-reset-20261221-1797787591339638100\state.json`. 각 단계 폴더의 `phases.log`, `before.json`, `after.json`, 게임 시계 진행 파일에서 확인할 수 있다.

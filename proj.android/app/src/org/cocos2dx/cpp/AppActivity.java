@@ -49,6 +49,27 @@ public class AppActivity extends Cocos2dxActivity {
     private WindowInfoTrackerCallbackAdapter adaptiveTracker;
     private float adaptiveFoldCenter,adaptiveFoldWidth;
     private float adaptiveHorizontalCenter,adaptiveHorizontalWidth;
+    private static volatile Boolean hapticCapability;
+    public static boolean gameHapticsSupported(){
+        final AppActivity a=instance;if(a==null)return false;
+        if(hapticCapability!=null)return hapticCapability;
+        try {
+            final android.os.Vibrator motor;
+            if(Build.VERSION.SDK_INT>=31){
+                android.os.VibratorManager manager=(android.os.VibratorManager)a.getSystemService(android.content.Context.VIBRATOR_MANAGER_SERVICE);
+                motor=manager==null?null:manager.getDefaultVibrator();
+            }else motor=(android.os.Vibrator)a.getSystemService(android.content.Context.VIBRATOR_SERVICE);
+            hapticCapability=motor!=null&&motor.hasVibrator();return hapticCapability;
+        }catch(RuntimeException unavailable){return false;}
+    }
+    public static void gameLightHaptic(){
+        final AppActivity a=instance;if(a==null||!gameHapticsSupported())return;
+        a.runOnUiThread(()->{
+            View surface=a.getGLSurfaceView();
+            if(a.liveActivity()&&a.hasWindowFocus()&&surface!=null&&surface.isAttachedToWindow())
+                surface.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+        });
+    }
     public static float getWindowDensity(){return instance==null?1f:instance.getResources().getDisplayMetrics().density;}
     private void publishAdaptiveSurface(){
         final View surface=getGLSurfaceView();if(surface==null||surface.getWidth()<1||surface.getHeight()<1)return;

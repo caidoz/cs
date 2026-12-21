@@ -109,7 +109,7 @@ inline bool collect(){
   for(int m=0;m<materialCount;++m){RewardPopup::Entry e;e.type=materialRewards[m].type;e.detail=materialRewards[m].detail;e.count=materialRewards[m].count;summary.push_back(e);}
   for(const auto& f:flights)if(f.type!=ITEM_GOLD){RewardPopup::Entry e;e.type=f.type;e.detail=f.detail;e.grade=f.grade;e.lv=f.lv;e.count=f.count;summary.push_back(e);}
   RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::showCollection(u8"성 생산 자원",summary,u8"\ud655\uc778");
-  RewardPopup::summaryNote=u8"재료는 1시간마다 생산 · 최대 8시간 보관";
+  RewardPopup::summaryNote=u8"재료는 1시간마다 생산 · 최대 8회분 누적";
  }
  // Supply is reviewed in the reward popup; nothing flies to navigation/HUD.
  flights.clear();age=-1;gLobbyGoldInFlight=0;

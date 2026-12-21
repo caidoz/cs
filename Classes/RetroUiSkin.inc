@@ -1,4 +1,4 @@
-﻿static bool UiContentSurface(int x,int y,int w,int h,int fill,int edge){
+﻿static bool UiContentSurface(int x,int y,int w,int h,int fill,int edge,bool neutral=false){
  static cocos2d::GLProgram* program=nullptr;
  static std::vector<cocos2d::GLProgramState*> states;
  if(!program){
@@ -17,6 +17,7 @@ uniform vec4 uClip;
 uniform vec3 uFill;
 uniform vec3 uEdge;
 uniform float uRadius;
+uniform float uNeutral;
 float rounded(vec2 p,vec2 halfSize,float radius){
  vec2 q=abs(p)-(halfSize-radius);
  return length(max(q,0.0))+min(max(q.x,q.y),0.0)-radius;
@@ -35,6 +36,7 @@ void main(){
  float border=smoothstep(-1.5,-.5,d);
  vec3 body=mix(vec3(.026,.046,.064),uFill*.55,.35);
  vec3 metal=mix(vec3(.16,.22,.25),uEdge,.18);
+ body=mix(body,uFill,uNeutral);metal=mix(metal,uEdge,uNeutral);
  vec3 color=mix(body,metal,border);
  float shadow=0.0;
  gl_FragColor=vec4(color*a, a+(1.0-a)*shadow)*v_fragmentColor.a;
@@ -55,6 +57,7 @@ void main(){
  state->setUniformVec2("uOrigin",cocos2d::Vec2(x,y));
  state->setUniformVec4("uClip",cocos2d::Vec4(clipX,clipY,clipX2,clipY2));
  state->setUniformVec3("uFill",rgb(fill));state->setUniformVec3("uEdge",rgb(edge));
+ state->setUniformFloat("uNeutral",neutral?1.f:0.f);
  state->setUniformFloat("uRadius",w>=DX-8&&h>200?0.f:(float)Min(5,Min(w,h)/4));
  target->setGLProgramState(state);target->setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
  AfterSpriting(target);return true;

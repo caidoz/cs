@@ -69,6 +69,12 @@ inline Battle battle(int width,int height,int rows=4,int columns=9) {
         b.energyTop=b.actionTop+(int)(48*s);
         b.slotTop=std::min(b.boardBottom-(int)(24*s),b.energyTop+(int)(40*s)+b.slotHeight);
     }
+    if(!AdaptiveUi::enabled()){
+        const int bottom=AdaptiveUi::portraitBottomInset(width,height);
+        b.actionTop+=bottom;b.energyTop+=bottom;b.slotTop+=bottom;
+        b.boardBottom+=bottom;b.boardTop+=bottom;b.statsTop+=bottom;
+        b.headerBottom-=AdaptiveUi::portraitTopInset(width,height);
+    }
     (void)columns;
     return b;
 }
@@ -81,8 +87,9 @@ inline float battleCastleScale(int width,float largestAssemblyHeight){
 struct Lobby {int navTop,startTop,stageTop,manageTop,statsTop,ground;};
 inline Lobby lobby(int width,int height) {
     const float s=width/640.f;
-    return {(int)(84*s),(int)(170*s),(int)(280*s),
-            0,(int)(296*s),(int)(336*s)+railLift(width,height)+(int)(48*s*std::max(0.f,std::min(1.f,(height/s-850.f)/558.f)))};
+    const int bottom=AdaptiveUi::portraitBottomInset(width,height);
+    return {(int)(84*s)+bottom,(int)(170*s)+bottom,(int)(280*s)+bottom,
+            0,(int)(296*s)+bottom,(int)(336*s)+railLift(width,height)+(int)(48*s*std::max(0.f,std::min(1.f,(height/s-850.f)/558.f)))};
 }
 inline float castleScale(int width,int height,bool inLobby) {
     const float s=width/640.f;

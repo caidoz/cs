@@ -19,10 +19,11 @@ int main(){
  std::printf("PASS same legal cards/cost: commander before sword damage=%lld, reverse=%lld; actual contacts, source unchanged\n",a,b);
  auto engineer=battle();engineer.board={crew(36,0,0)};assert(engineer.boardResolved());
  auto duplicate=engineer;duplicate.board.push_back(crew(36,2,0));assert(duplicate.boardResolved());
- assert(engineer.cannonSupport(st)==32&&engineer.cannonQuote(st,1000)==1320);
+ // Authored 2-turn interval compensates the old +32% cast by 67%, truncating to +21%.
+ assert(engineer.cannonSupport(st)==21&&engineer.cannonQuote(st,1000)==1210);
  assert(duplicate.cannonQuote(st,1000)==engineer.cannonQuote(st,1000));
- auto cold=Run();assert(cold.decode(engineer.encode()));assert(cold.cannonQuote(st,1000)==1320);
- std::puts("PASS native 4-star engineer gives +32%; same-level copies do not stack; cold quote preserved");
+ auto cold=Run();assert(cold.decode(engineer.encode()));assert(cold.cannonQuote(st,1000)==1210);
+ std::puts("PASS native 4-star engineer gives compensated +21%; same-level copies do not stack; cold quote preserved");
  auto healer=battle();healer.board={crew(2,0,0)};healer.lives=400;assert(healer.passTurn(st));healer.finish();assert(healer.lives>400);
  healer=battle();healer.board={crew(2,0,0)};healer.lives=0;healer.gatherDefense(st);assert(healer.effects.healing==0);
  std::puts("PASS legal low-star healer offsets a real counter but never revives a defeated captain");
