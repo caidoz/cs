@@ -6,11 +6,13 @@
 namespace StudioSplash {
 constexpr float Duration=2.20f;
 constexpr float AssembleEnd=.85f;
-struct Layout {float zoom,w,h,top,wordTop;};
+struct Layout {float zoom,w,h,top,wordTop;int wordPixel;float groupW,groupH;};
 inline Layout layout(int width,int height,int sourceW,int sourceH){
- const float w=width*.20f,zoom=w/std::max(1,sourceW),h=sourceH*zoom;
- const float top=height*.5f+(h+18.f+21.f)*.5f;
- return {zoom,w,h,top,top-h-18.f};
+ const float w=width*.15f,zoom=w/std::max(1,sourceW),h=sourceH*zoom;
+ const int pixel=std::max(1,(int)std::round(width/320.f));
+ const float gap=width*(12.f/640.f),wordH=7.f*pixel,groupH=h+gap+wordH+pixel;
+ const float top=height*.5f+groupH*.5f;
+ return {zoom,w,h,top,top-h-gap,pixel,std::max(w,59.f*pixel),groupH};
 }
 inline float unit(float x){return std::max(0.f,std::min(1.f,x));}
 inline float smooth(float x){x=unit(x);return x*x*(3-2*x);}

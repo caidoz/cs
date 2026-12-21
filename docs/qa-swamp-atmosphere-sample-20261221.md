@@ -54,12 +54,12 @@ two existing 1536x1024 creature poses are added, drawn faintly behind the party;
 these cost about 12 MiB of decoded RGBA memory. A/B snapshots hold the same
 presentation clock, actors and wheel position at 37s for original night vs fog.
 
-Studio logo correction: colored mark width is 20% of screen width, independently
-of height (128 actual pixels on both 640x850 and 640x1408; 256 on 1280x720).
-The native source aspect and colors remain intact; the studio-only fixed 3px
-wordmark, reveal, short effect and final-pose hold are retained. The combined
-group is vertically centered. Independent framebuffer color bounds validate
-the actual visible mark width, not just the layout formula.
+Latest studio logo correction shrinks the complete group, not just the colored
+mark. At 640px width the mark is 96px and the wordmark is 116px plus its 2px
+shadow, making a 118px full group on both phone shapes. The studio glyphs now
+use 2px pixels; ordinary UI fonts are unchanged. Native aspect/colors, reveal,
+short effect and final-pose hold remain intact. The complete group is centered.
+Independent framebuffer bounds check both the mark and full group widths.
 
 Runtime scope: AtmosphereSample.h/.inc, Func_MergeRoulette.cpp, Func_Sound.cpp,
 GameBgm.h, AccountUpgradePresentation.inc, RailStoryRuntime.inc,

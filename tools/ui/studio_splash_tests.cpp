@@ -5,8 +5,10 @@
 int main(){
  using namespace StudioSplash;
  const auto shortPhone=layout(640,850,192,256),tallPhone=layout(640,1408,192,256);
- assert(shortPhone.w==128&&tallPhone.w==128&&shortPhone.zoom==tallPhone.zoom);
- assert(layout(1280,720,192,256).w==256);
+ assert(std::abs(shortPhone.w-96)<.01f&&std::abs(tallPhone.w-96)<.01f&&shortPhone.zoom==tallPhone.zoom);
+ assert(shortPhone.wordPixel==2&&tallPhone.wordPixel==2);
+ assert(shortPhone.groupW==118&&tallPhone.groupW==118&&shortPhone.groupH==tallPhone.groupH);
+ assert(std::abs(layout(1280,720,192,256).w-192)<.01f&&layout(1280,720,192,256).groupW==236);
  for(int fps:{30,60,120}){
   Clock clock;int draws=0;
   while(!clock.finished()){clock.advance(1.f/fps);assert(++draws<fps*3);}

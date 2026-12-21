@@ -3,8 +3,8 @@ bool studioSplashStats=false;
 bool studioSplashSoundPlayed=false;
 
 namespace StudioWordmark {
-// Studio-only 5x7 arcade lettering. Fixed square pixels and two-pixel tracking;
-// no UI font adapter, translation, antialiasing or per-window fitting.
+// Studio-only 5x7 arcade lettering. The same width-based group calibration
+// scales its square pixels, mark and gap; no UI font adapter or glyph fitting.
 static const unsigned char Letters[8][7]={
  {30,17,17,30,17,17,30}, // B
  {31,4,4,4,4,4,31},    // I
@@ -15,8 +15,8 @@ static const unsigned char Letters[8][7]={
  {31,16,16,30,16,16,31}, // E
  {16,16,16,16,16,16,31} // L
 };
-void draw(int center,int top){
- const int pixel=3,width=(8*7+4-2)*pixel,left=center-width/2;
+void draw(int center,int top,int pixel){
+ const int width=(8*7+4-2)*pixel,left=center-width/2;
  for(int pass=0;pass<2;++pass)for(int letter=0;letter<8;++letter){
   const int x=left+(letter*7+(letter>=3?4:0))*pixel;
   for(int row=0;row<7;++row)for(int col=0;col<5;++col){
@@ -80,7 +80,7 @@ void drawStudioSplash(float age,int width){
   }
  }
  SetColor(0);m_lgrpAlpha=(int)std::round(32*StudioSplash::wordOpacity(age));SetFontColor(PixelTextStyle::Dark);
- StudioWordmark::draw((int)center,(int)(placement.wordTop-StudioSplash::wordLift(age)));
+ StudioWordmark::draw((int)center,(int)(placement.wordTop-StudioSplash::wordLift(age)),placement.wordPixel);
  SetAlpha(alpha);SetColor(color);SetFontColor(font);
 }
 
