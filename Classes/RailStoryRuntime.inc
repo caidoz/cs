@@ -1,4 +1,5 @@
 ﻿#include "RailStoryModel.h"
+#include "AtmosphereSample.h"
 namespace RailStory {
 using namespace RailStoryModel;
 static int shown=-1,finger=-1,held=0;static bool passing=false;
@@ -16,7 +17,7 @@ static constexpr float OpeningArrival=14.f,OpeningCamp=19.5f;
 static constexpr bool ShowOpeningControls=false;
 static Box nextBox={0,0,0,0},skipBox={0,0,0,0};
 static bool enabled(){return getenv("CS_RAIL_STORY_REVIEW")||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_TUTORIAL_REVIEW"));}
-static bool live(){return enabled()&&RailStoryModel::active(robin.railStory);}
+static bool live(){return AtmosphereSampleMusicScene()<0&&enabled()&&RailStoryModel::active(robin.railStory);}
 static bool overlay(){return live()&&robin.railStory!=Battle&&drawHandle==MD_LOBBY&&!titleCampOnly&&lobbyDepartureAge<0;}
 static int gear(){for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&&robin.inven[i].id==robin.railStoryGear)return i;return -1;}
 static bool worn(){if(!robin.railStoryGear)return false;for(int s=0;s<TOTALEQUIP;++s)if(ao[PLAYER].equip[s].id==robin.railStoryGear)return true;return false;}

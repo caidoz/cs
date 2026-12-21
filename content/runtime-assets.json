@@ -12497,6 +12497,66 @@
     {
       "source": "asset_library/production/sfx-studio-logo.wav",
       "target": "res/sfx-studio-logo.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-peace.ogg",
+      "target": "res/sample-swamp-peace.ogg"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/ios-sample-swamp-peace.m4a",
+      "target": "res/ios-sample-swamp-peace.m4a"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-rush.ogg",
+      "target": "res/sample-swamp-rush.ogg"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/ios-sample-swamp-rush.m4a",
+      "target": "res/ios-sample-swamp-rush.m4a"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-tension.ogg",
+      "target": "res/sample-swamp-tension.ogg"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/ios-sample-swamp-tension.m4a",
+      "target": "res/ios-sample-swamp-tension.m4a"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-birds.wav",
+      "target": "res/sample-swamp-birds.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-snore.wav",
+      "target": "res/sample-swamp-snore.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-flutter.wav",
+      "target": "res/sample-swamp-flutter.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-creak.wav",
+      "target": "res/sample-swamp-creak.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-stomp.wav",
+      "target": "res/sample-swamp-stomp.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-squeak.wav",
+      "target": "res/sample-swamp-squeak.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-relief.wav",
+      "target": "res/sample-swamp-relief.wav"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-frog.png",
+      "target": "res/sample-swamp-frog.png"
+    },
+    {
+      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-frog-blink.png",
+      "target": "res/sample-swamp-frog-blink.png"
     }
   ],
   "max_image_bytes": 209715200

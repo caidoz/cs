@@ -6,6 +6,7 @@
 #include "TurretAudioPlan.h"
 #include "StoreVideoCapture.h"
 #include "HapticFeedbackPolicy.h"
+#include "AtmosphereSample.h"
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 #include "platform/android/jni/JniHelper.h"
 #elif CC_TARGET_PLATFORM == CC_PLATFORM_IOS
@@ -56,6 +57,7 @@ int GameBgmCurrentScene(){
  using namespace GameBgm;
  if(BgmPlayback::reviewScene>=0)return BgmPlayback::reviewScene;
  if(drawHandle==MD_TITLE||drawHandle==MD_LOGO)return Title;
+ const int atmosphere=AtmosphereSampleMusicScene();if(atmosphere>=0)return atmosphere;
  const int combat=MergeRouletteMusicScene();if(combat>=0)return combat;
  if(drawHandle==MD_RAID||drawHandle==MD_BOSSRAID)return Raid;
  if(drawHandle==MD_PVP)return Siege;
@@ -78,6 +80,13 @@ void UpdateGameBgm(){
  const float t=std::min(1.f,age/Fade);
  if(current>=0)AudioEngine::setVolume(current,gain()*t);
  if(outgoing>=0){AudioEngine::setVolume(outgoing,outgoingVolume*(1-t));if(t>=1){AudioEngine::stop(outgoing);outgoing=-1;}}
+ if(const char* folder=std::getenv("CS_ATMOSPHERE_CAPTURE")){
+  static bool sampleLogged[3]={};const int index=scene-GameBgm::SamplePeace;
+  if(index>=0&&index<3&&!sampleLogged[index]&&current>=0&&AudioEngine::getState(current)==AudioEngine::AudioState::PLAYING){
+   sampleLogged[index]=true;FILE* f=fopen((std::string(folder)+"checks.log").c_str(),"a");
+   if(f){fprintf(f,"PASS sample BGM decoded %s\n",GameBgm::path(scene));fclose(f);}
+  }
+ }
  static bool logged[2]={false,false};
  if(std::getenv("CS_CAMP_AUDIO_REVIEW")&&scene<=GameBgm::Lobby&&scene>=0&&!logged[scene]&&current>=0&&AudioEngine::getState(current)==AudioEngine::AudioState::PLAYING){
   logged[scene]=true;std::printf("PASS native %s loop decoded and playing\n",scene==GameBgm::Title?"48-second original title":"40-second calm base camp");std::fflush(stdout);

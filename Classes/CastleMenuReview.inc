@@ -50,6 +50,7 @@ bool FeatureReleaseNativeReview(const char* path);
 #include "RetroUiReview.inc"
 bool MergeRouletteLiveOpsReview(const char*);
 bool StartupEventNativeReview(const char*);
+bool AtmosphereSampleNativeReview();
 #include "GachaChestSizeReview.inc"
 #include "InputStressReview.inc"
 #include "AdaptiveLayoutReview.inc"
@@ -60,6 +61,7 @@ static void CastleMenuReviewStep()
     if(getenv("CS_QA_ACCOUNT_DELETE")||getenv("CS_QA_LIVEOPS_READONLY"))return;
     if(getenv("CS_ASYNC_SIEGE_REVIEW")||getenv("CS_SOCIAL_HUB_REVIEW")||getenv("CS_EXPEDITION_ENTRY_REVIEW"))return;
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
+    if(AtmosphereSampleNativeReview())return;
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
     if(FeatureReleaseNativeReview(path))return;

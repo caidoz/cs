@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>늪지대 분위기 샘플</title>
+<style>body{margin:0;background:#10232d;color:#f4efe1;font:16px system-ui}main{max-width:1120px;margin:auto;padding:28px}h1{color:#ffe19b}p{line-height:1.7;color:#c5d7da}button,a.download{background:#256084;color:white;border:1px solid #7ca9b7;border-radius:8px;padding:12px 18px;margin:4px;font:inherit;cursor:pointer}button.active{background:#5c842c}audio{display:block;width:min(100%,720px);margin:22px 0}.grid{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}.screen{width:min(100%,400px);height:auto;border:2px solid #75949e;border-radius:12px}aside{max-width:530px}a{color:#9ddde8}.small{font-size:13px}h2{margin-top:36px}</style>
+<main><h1>평온한 성, 수상한 늪지대</h1>
+<p>별도 샘플 브랜치의 38초 시연입니다. 이야기 설명 없이 어두운 밤의 세계·음악·효과음·원본 감정 아이콘으로 분위기를 만듭니다.<br>아래 소리는 동일한 큐 타임라인으로 만든 미리듣기이며, 기기에서 녹음한 소리는 아닙니다. 화면은 실제 Windows 게임 캡처입니다.</p>
+<audio id="sound" controls preload="metadata" src="sample-mix.m4a"></audio>
+<div id="beats"></div><div><button id="short">640 × 850</button><button id="tall">640 × 1408</button></div>
+<div class="grid"><img class="screen" id="screen" alt="실제 게임 화면"><aside><h2 id="caption"></h2><p id="description"></p>
+<h2>밤 배경 비교</h2><p>밝은 고밀도 컬러 배경은 제외했습니다. 같은 시각·배우·성·바퀴 위치에서 원래의 밤과 밤안개를 비교합니다. 캐릭터와 감정 표현을 먼저 보이게 하는 방향입니다.</p>
+<button id="color">원래의 밤</button><button id="silhouette">밤안개</button>
+<h2>직접 보기</h2><p>샘플 앱은 로비에 도착하면 한 번 시연을 엽니다. 다시 보기·배경 비교·로비 복귀 버튼이 있습니다. 실제 진행이나 보상을 주는 전투가 아닙니다.</p>
+<p><a class="download" href="../android-swamp-atmosphere-20261221/castle-galaxy-arm64.apk">폰 설치용 샘플 APK</a></p><p class="small">서명·리소스·소스 범위를 검증한 ARM64 APK. 실제 폰 실행 검사는 별도입니다.</p></aside></div></main>
+<script>
+const captures=__CAPTURES__;
+const stages=[['정차',0,'01-peace.png','느린 공통 멜로디와 조용한 풀벌레 소리. 졸던 동료의 머리 위에는 원본 ZZZ 효과가 뜹니다.'],['러시',8,'02-rush.png','같은 멜로디가 빠른 베이스·아르페지오·리듬과 함께 이어집니다. 바퀴와 선로는 같은 이동 거리를 씁니다.'],['낌새',22,'03-omen.png','환경음과 주선율이 사라지고 낮은 긴장음이 남습니다. 동료는 물음표로 먼저 반응합니다.'],['위협',25,'04-threat.png','거대한 생물은 밤 속 윤곽으로 남고 나무 몬스터가 나타납니다. 놀람·땀 효과와 짧은 몸짓으로 반응합니다.'],['안도',31,'05-relief.png','음악과 조용한 환경음이 돌아옵니다. 한 동료는 다시 졸고, 뒤의 희미한 존재는 그대로 남아 있습니다.']];
+let height=850,selected=0;
+const show=(name,title,description)=>{document.querySelector('#screen').src=captures[String(height)]+'/'+name;document.querySelector('#caption').textContent=title;document.querySelector('#description').textContent=description;};
+function stage(i){selected=i;show(stages[i][2],stages[i][0],stages[i][3]);document.querySelectorAll('#beats button').forEach((b,n)=>b.classList.toggle('active',n===i));}
+stages.forEach((b,i)=>{const el=document.createElement('button');el.textContent=b[0];el.onclick=()=>{stage(i);document.querySelector('#sound').currentTime=b[1];};document.querySelector('#beats').append(el);});
+document.querySelector('#short').onclick=()=>{height=850;stage(selected);};document.querySelector('#tall').onclick=()=>{height=1408;stage(selected);};
+document.querySelector('#color').onclick=()=>show('06-original-night.png','원래의 밤','시각 37초에 정지한 같은 장면입니다.');
+document.querySelector('#silhouette').onclick=()=>show('07-foggy-night.png','밤안개','같은 시각과 배우 위치를 유지한 비교입니다.');
+document.querySelector('#sound').ontimeupdate=e=>{const t=e.target.currentTime;const i=t<8?0:t<22?1:t<25?2:t<31?3:4;if(i!==selected)stage(i);};stage(0);
+</script></html>

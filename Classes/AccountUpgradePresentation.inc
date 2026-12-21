@@ -1,4 +1,5 @@
 #include "AccountUpgradeStars.h"
+#include "AtmosphereSample.h"
 #include "ResourceHeaderLayout.h"
 #include "AccountLevelModel.h"
 #include "AdaptiveLayout.h"
@@ -57,6 +58,7 @@ bool AccountUpgradeTouch(int phase,int id,float x,float y){
  return true;
 }
 void AccountUpgradeDraw(float delta){
+ if(AtmosphereSampleMusicScene()>=0)return;
  using namespace AccountUpgradeFx;if(!visible())return;
  // A tall settings modal owns its header; the idle meter must stay behind it.
  if(queue.empty())for(int i=0;i<popUpCnt;++i)

@@ -1,5 +1,6 @@
 ﻿#include "CastleTutorialModel.h"
 #include <chrono>
+#include "AtmosphereSample.h"
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 namespace DialoguePortrait {
 constexpr int Count=12,Minister=6;
@@ -241,6 +242,7 @@ bool CastleTutorialSkipBox(int rect[4]){
 //읽는 단계(반격·번개·목표)는 카드가 5초 보이면 스스로 넘어간다. 단계가 바뀐 시각을 여기서 잰다.
 static int sObservedStep=-1;static std::chrono::steady_clock::time_point sObservedAt;
 void CastleTutorialUpdate(){
+ if(AtmosphereSampleMusicScene()>=0)return;
  using namespace CastleTutorial;
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
  if(gCastleTutorialStep<0){if(robin.stage>0||robin.demoSeen[DEMO_TUTORIAL_END])gCastleTutorialHints|=HintSebastianRecap;CastleGuide::SaveStep(Welcome);}

@@ -6114,7 +6114,9 @@ void storeLobbyGrowthPresentation(int c,int localFrame){
 #include "SocialAuthUi.inc"
 #include "SocialAuthReview.inc"
 bool CastleConstructionPresentationActive(){return CastleCompletionScene::open();}
+#include "AtmosphereSample.inc"
 bool MergeRouletteLobbySceneDraw(bool backdropOnly) {
+    if(!backdropOnly&&AtmosphereDemo::draw()){mustRefresh=true;++frame;return true;}
     if(!backdropOnly&&SupplyScene::open){SupplyScene::draw();mustRefresh=true;++frame;return true;}
     if(!backdropOnly&&CastleCompletionScene::draw())return true;
     cocos2d::Director::getInstance()->setDisplayStats(false);
@@ -6265,6 +6267,7 @@ bool drawNativeTitleCastleGridReview(){
     return true;
 }
 void MergeRouletteDraw() {
+    if(AtmosphereDemo::draw())return;
     if(active&&!review&&!siegeActive&&!defenseOn()&&!waveTransition.active()&&!quitPromptOpen&&!resumePromptOpen&&!entering()&&!introActive()&&picked<0&&!automaticMerge.active()&&animation<=0&&!pendingPass&&!spinFlying()){
      if(run.restoreFootprints([](const Block& b){const ITEM item=blockGearItem(b);return EquipmentFootprint::of(item.type,item.detail);})){save();
       if(const char* path=std::getenv("CS_CASTLE_REVIEW_PATH")){FILE* f=fopen((std::string(path)+"phases.log").c_str(),"a");if(f){fprintf(f,"OBS restored authored equipment footprints at idle; every card retained\n");fclose(f);}}
@@ -7338,6 +7341,7 @@ void writePlacementDiagnostic(const Layout& l,const Block& source,bool fromTray,
  out<<"---\r\n";
 }
 bool MergeRouletteTouch(int phase,int id,float x,float y) {
+    if(AtmosphereDemo::touch(phase,id,x,y))return true;
     if(SupplyScene::touch(phase,id,x,y))return true;
     // An overlay may open while the world owns this finger. Settle that
     // release before modal routing, which otherwise strands the camera drag.
