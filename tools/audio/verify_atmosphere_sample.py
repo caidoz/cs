@@ -22,6 +22,7 @@ def main():
      if 'DONE atmosphere sample' in text:
       assert text.count('PASS capture')==7,text
       assert 'PASS account assets unchanged' in text,text
+      for crew in (0,2):assert f'PASS authored walk animated crew {crew}' in text,text
       assert 'PASS replay resets presentation only' in text and 'PASS close releases sample sounds and overlay' in text,text
       assert text.count('PASS SFX')==7,text
       assert text.count('PASS sample BGM decoded')==3,text

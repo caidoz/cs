@@ -44,7 +44,14 @@ void bubble(int type,int x,int head,float s){DrawEmoticon(type,0,4+(int)std::fmo
 void crew(int id,int x,int foot,int emotion,float localAge){
  const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
  if(cmf<0||cmf>=MAXCMF)return;if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
- int motion=GetNpcNeutralMotion(npc,(int)(age*60)+id*7);if(motion<0)motion=crewPos[npc*5];
+ const bool walking=age>=8&&age<22;
+ int motion=walking?crewWalkMotion(id,(int)(age*20)+id*3):GetNpcNeutralMotion(npc,(int)(age*60)+id*7);
+ if(motion<0)motion=crewPos[npc*5];
+ if(capturePath()&&walking){
+  static int first[64]={};static bool seen[64]={},verified[64]={};
+  if(!seen[id]){seen[id]=true;first[id]=motion;}
+  else if(!verified[id]&&motion!=first[id]){verified[id]=true;log((std::string("PASS authored walk animated crew ")+std::to_string(id)).c_str());}
+ }
  const float z=OutdoorCompanionScale::zoom(DX/640.f);
  DrawCmfDetailShadow(cmf,motion,x,foot,RIGHT,z);
  const int head=foot-(int)(std::min(0.f,(float)cmfMotionImgSize[cmf][motion*4+1])*z)+12*DX/640;
@@ -84,11 +91,14 @@ bool draw(){
  age=std::min(AtmosphereSample::Duration,age+std::max(0.f,std::min(.05f,cocos2d::Director::getInstance()->getDeltaTime())));
  if(capturePath()&&age>37)age=37; // Exact same clock/actors for the background A/B frames.
  audio();ResetRectPoint();UnSectionClip(true);SetAlpha(32);SetColor(0);grayScale=0;
- const float s=DX/640.f,travel=AtmosphereSample::travel(age);const int ground=(int)(DY*.35f);
+ const float s=DX/640.f,travel=AtmosphereSample::travel(age);
+ const int ground=PortraitGame::lobby(DX,DY).ground;
+ const auto& castleSize=PortraitCastleArt::Sizes[0];
+ const float castleZoom=std::min(380*s/(castleSize.w+80.f),294*s/(castleSize.h+PortraitCastleArt::WheelSize(0)));
  // Keep the familiar night world. Color detail must not compete with the party.
  const float savedScroll=castleScrollSeconds,savedCamera=portraitCameraY;
  castleScrollSeconds=travel/110.f;portraitCameraY=0;
- portraitNight(ground,0,0);
+ portraitNight(ground,castleZoom,0);
  castleScrollSeconds=savedScroll;portraitCameraY=savedCamera;
  if(!original){SetAlpha(6);MemRect(0,DY,DX,DY,0x243A49);SetAlpha(32);}
  if(age>=22){
@@ -105,8 +115,10 @@ bool draw(){
  }
  const float fear=age>=22&&age<31?AtmosphereSample::ease((age-22)/3):age>=31?1-AtmosphereSample::ease((age-31)/2):0;
  if(fear>0){SetAlpha((int)(10*fear));MemRect(0,DY,DX,DY,0x10212E);SetAlpha(32);}
- const int sway=age>=8&&age<22?(int)(std::sin(age*11)*2*s):0;
- drawPortraitCastlePreview(0,{(int)(18*s),ground+(int)(280*s)+sway,(int)(380*s),(int)(294*s)},travel,false);
+ // Preview boxes register their bottom at wheel contact, not at the hull floor.
+ // Use the same rail elevation as the native world; never bob wheels off track.
+ const int railGround=ground+PortraitGame::battleRailOffset(DX,portraitRailGauge(castleZoom));
+ drawPortraitCastlePreview(0,{(int)(18*s),railGround+(int)(294*s),(int)(380*s),(int)(294*s)},travel,false);
  const int foot=ground+12*s;
  const int savedTicks=ticks;ticks=(int)(age*60);const OBJECT savedHero=hero;
  hero=ao[PLAYER];hero.type=hero.cmf=ROBIN;
