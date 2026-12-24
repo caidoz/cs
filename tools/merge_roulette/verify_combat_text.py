@@ -1,4 +1,4 @@
-"""Capture actual native stat sprites and both 0.5s turn sweeps, isolated account."""
+"""Capture native stat sprites and the dedicated SRPG phase pennants, isolated account."""
 import argparse
 from pathlib import Path
 import sys

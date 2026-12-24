@@ -78,7 +78,7 @@ void DrawMenuPlaque(const char* text,int x,int top,int w,int h,float size){
 
 // Shared menu navigation: one large, left-aligned back action.
 // Google Material Icons arrow_back (Apache-2.0), rasterized from its 24px path.
-static void DrawMenuBackArrow(int x,int top,int size,int){
+void DrawMenuBackArrow(int x,int top,int size,int){
  static const float points[][2]={{20,11},{7.83f,11},{13.42f,5.41f},{12,4},{4,12},{12,20},{13.41f,18.59f},{7.83f,13},{20,13}};
  const int ink=baseColor?baseColor:0xFFFFFF;
  for(int row=0;row<size;++row){

@@ -16,9 +16,20 @@ bool TitleBrandReviewDraw(){
  }
  drawHandle=MD_TITLE;keyHandle=MK_TITLE;curMenu=MENU_LOGIN;touchDisable=false;
  option.language=sample%TOTALLANGUAGE;titleEntranceClock=sample<TOTALLANGUAGE?3.f:13.f;
+ const bool entrance=getenv("CS_TITLE_SETTINGS_ENTRANCE_REVIEW")!=nullptr;
+ if(entrance){const float ages[]={.45f,1.50f,1.65f,1.75f,3.f};titleEntranceClock=ages[std::min(sample,4)];}
  DrawCastleSurvivorTitleArt();TitleLogin::Draw();VersionDraw();
  mustRefresh=true;++frame;
  if(pending)return true;
+ if(entrance){
+  bool settings=false;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==TOUCH_FUNC_TITLE_OPTION)settings=true;
+  if(settings!=(sample==4)){log("FAIL settings entrance input gating");done=true;return true;}
+  const std::string file=std::string(directory)+"settings-entrance-"+std::to_string(sample)+".png";pending=true;
+  cocos2d::utils::captureScreen([file,directory](bool ok,const std::string&){
+   std::ofstream out(std::string(directory)+"checks.log",std::ios::app);out<<(ok?"PASS capture ":"FAIL capture ")<<file<<'\n';
+   pending=false;if(++sample==5){out<<"DONE settings entrance review\n";done=true;}
+  },file);return true;
+ }
  if(robin.gold!=gold||robin.coin!=coins){log("FAIL title presentation changed currencies");done=true;return true;}
  bool guest=false;
  for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==TOUCH_FUNC_TITLE_LOGIN_GUEST){

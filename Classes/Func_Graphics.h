@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "PixelTextStyle.h"
 int ChestImageId(int detail);
 bool CollectCastleSupply();
@@ -6,6 +6,8 @@ void DrawFormationGridPreview(int columns,int x,int top,int width,int height);
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame=true,bool animatedBorder=true);
 void DrawHeroFragmentRewardBorder(int x,int top,int w,int h,float scale=1,float angle=0);
 void DrawUnitCardFrame(int x,int top,int w,int h,int rank,bool selected=false,bool locked=false);
+void DrawCrewCollectionFrame(int x,int top,int w,int h,int rank,bool locked);
+std::string CrewCollectionDisplayName(const char* name,int width,float zoom);
 void DrawUnitCardProgress(int x,int top,int w,int h,long long have,long long need);
 void DrawHeroUnitCard(int hero,int x,int top,int w,int h,float portraitZoom,bool selected=false);
 #include "UiActionButton.h"
@@ -13,6 +15,7 @@ void RailDayUpdate(float delta);
 double RailDayHour();
 void RailDayPreview(int mode);
 void RailDayDrawSky(int ground);
+void RailDayDrawClouds(int ground);
 void RailDayDrawBackdrop(int image,int x,int top,int w,int h);
 void RailDayDrawAmbient(int ground);
 void RailDayDebugDraw();

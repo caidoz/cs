@@ -78,7 +78,16 @@ static bool pvpPlayTour(){
   const int foeEnergy=Siege::swapped?run.battleEnergy:Siege::foe.battleEnergy;
   if(mineEnergy>lastMine||foeEnergy>lastFoe||mineEnergy<0||foeEnergy<0){trace("FAIL PVP action budget refilled or underflowed");return true;}
   lastMine=mineEnergy;lastFoe=foeEnergy;
-  if(CrewStrategyGuide::visible){tapBox(CrewStrategyGuide::shown.ready?CrewStrategyGuide::confirm:CrewStrategyGuide::later);return false;}
+  if(CrewStrategyGuide::visible){
+   const auto& lesson=CrewStrategyGuide::shown;
+   if(!CrewStrategyGuide::acknowledged)tapBox(CrewStrategyGuide::acknowledgeBox);
+   else if(lesson.ready)tapBox(CrewStrategyGuide::confirm);
+   else if(lesson.source>=0&&lesson.source<(int)run.board.size()){
+    Block target=run.board[lesson.source];target.x=lesson.x;target.y=lesson.y;
+    MergeTutorial::dragBox(blockBox(run.board[lesson.source],layout()),blockBox(target,layout()));
+   }
+   return false;
+  }
   // Exercise quit/cancel on both sides through the rendered Core controls.
   // No battle state, inventory, target HP or RNG is injected by this probe.
   if(getenv("CS_QA_PVP_REENTRY")){

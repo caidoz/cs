@@ -30,14 +30,20 @@ inline long long hpFor(int stage){
 inline double powerFactor(long long powerIndex){
     return std::sqrt(std::max(1.0,powerIndex/(double)std::max(1,(int)MERGE_POWER_BASE)));
 }
-inline long long waveHp(int stage,int wave,long long powerIndex){
+inline long long waveHp(int stage,int wave,long long powerIndex,int campaign=-1){
+    if(campaign>=0){
+        const double base=WAVE_HP_BASE*MERGE_WAVE_HP_PCT/100.0*AdventureCampaign::growth(campaign);
+        const double elite=AdventureCampaign::rareVariant(campaign,wave)?1.5:AdventureCampaign::finalBoss(campaign,wave)?1.5:1.0;
+        return std::max(1LL,(long long)std::ceil(base*AdventureCampaign::healthPct(wave)/100*powerFactor(powerIndex)*elite));
+    }
     const int w=std::max(0,std::min(WavesPerStage-1,wave)),boss=bossTier(w);
     const long long base=hpFor(stage)*MERGE_WAVE_HP_PCT/100,pct=50+10*w,mul=boss==3?300:boss==2?250:boss==1?200:100;
     const double hp=(double)std::max(1LL,base*pct/100*mul/100)*powerFactor(powerIndex)*(w==14?BattleStrategy::boss(BattleStrategy::kind(RaidRegionScenery::regionForStage(stage))).health:100)/100;
     const int enemy=RegionalEncounter::npc(stage,w);const int trait=RegionalEncounter::healthPct(RegionalEncounter::pattern(stage,w,enemy));
     return (long long)std::max(1.0,std::min(hp*trait/100.0,1000000000000000.0));
 }
-inline long long waveAttack(int stage,int wave){
+inline long long waveAttack(int stage,int wave,int campaign=-1){
+    if(campaign>=0)return std::max(1LL,(long long)std::ceil(WAVE_HP_BASE*AdventureCampaign::growth(campaign)*AdventureCampaign::attackPct(wave)/100/14*.65*(AdventureCampaign::rareVariant(campaign,wave)||AdventureCampaign::finalBoss(campaign,wave)?1.5:1.0)));
     const int w=std::max(0,std::min(WavesPerStage-1,wave));
     return std::max(1LL,hpFor(stage)*(50+10*w)/100/14*BalancePacing::encounterAttackPct(stage)/100);
 }

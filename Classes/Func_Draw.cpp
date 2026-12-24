@@ -3915,12 +3915,7 @@ void StageMapOverlayDraw(void)
 
 	//---- 닫기 ----
 	{
-		const int w = 30 * _2X;
-		const int h = 16 * _2X;
-		const int bx = DX - w - 6 * _2X;
-		const int by = DY - 6 * _2X;
-
-		DrawUiButton(bx, by, w, h, "닫기", TOUCH_FUNC_STAGEMAP_CLOSE);
+		DrawMenuBackButton(12,DY-4,TOUCH_FUNC_STAGEMAP_CLOSE);
 	}
 
 	gTouchRectLocked = true;

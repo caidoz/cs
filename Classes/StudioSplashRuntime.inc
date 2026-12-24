@@ -15,14 +15,14 @@ static const unsigned char Letters[8][7]={
  {31,16,16,30,16,16,31}, // E
  {16,16,16,16,16,16,31} // L
 };
-void draw(int center,int top,int pixel){
- const int width=(8*7+4-2)*pixel,left=center-width/2;
+void draw(int center,int top,int pixel,int width){
+ const int left=center-width/2;
  for(int pass=0;pass<2;++pass)for(int letter=0;letter<8;++letter){
-  const int x=left+(letter*7+(letter>=3?4:0))*pixel;
+  const int x=left+StudioSplash::wordOffset(letter,pixel,width);
   for(int row=0;row<7;++row)for(int col=0;col<5;++col){
    if(!(Letters[letter][row]&(1<<(4-col))))continue;
    const int px=x+col*pixel,py=top-row*pixel;
-   if(pass==0)MemRect(px+pixel,py-pixel,pixel,pixel,0xBEC5CC);
+   if(pass==0){const int shadowWidth=std::min(pixel,left+width-px-pixel);if(shadowWidth>0)MemRect(px+pixel,py-pixel,shadowWidth,pixel,0xBEC5CC);}
    else {
     MemRect(px,py,pixel,pixel,0x1B2433);
     if(row==0||!(Letters[letter][row-1]&(1<<(4-col))))MemRect(px,py,pixel,1,0x4F6074);
@@ -80,7 +80,7 @@ void drawStudioSplash(float age,int width){
   }
  }
  SetColor(0);m_lgrpAlpha=(int)std::round(32*StudioSplash::wordOpacity(age));SetFontColor(PixelTextStyle::Dark);
- StudioWordmark::draw((int)center,(int)(placement.wordTop-StudioSplash::wordLift(age)),placement.wordPixel);
+ StudioWordmark::draw((int)center,(int)(placement.wordTop-StudioSplash::wordLift(age)),placement.wordPixel,(int)std::round(placement.w));
  SetAlpha(alpha);SetColor(color);SetFontColor(font);
 }
 

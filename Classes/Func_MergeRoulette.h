@@ -1,4 +1,5 @@
-﻿#pragma once
+#pragma once
+void MergeRouletteFeatureNotice(const char* text);
 bool MergeRouletteActive();
 bool MergeRoulettePreparationOpen();
 bool MergeRouletteLiveOpsReviewRect(int column,int index,float* x,float* y);

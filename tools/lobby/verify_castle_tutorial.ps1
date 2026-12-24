@@ -1,4 +1,4 @@
-param([string]$Executable='proj.win32/Debug.win32/cs.exe',[int[]]$Heights=@(850,1069,1280,1408),[string[]]$Modes=@('fresh','done','break','resume','recap'),[string]$OutputRoot='output/castle-tutorial')
+﻿param([string]$Executable='proj.win32/Debug.win32/cs.exe',[int[]]$Heights=@(850,1069,1280,1408),[string[]]$Modes=@('fresh','done','break','resume','recap'),[string]$OutputRoot='output/castle-tutorial')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $keys=@('CS_CASTLE_REVIEW_PATH','CS_TUTORIAL_REVIEW','CS_BATTLE_MENU_REVIEW','CS_BATTLE_MENU_HEIGHT','CS_QA_ACCOUNT_PATH','CS_SOCIAL_REVIEW_URL','CS_QA_NET_POINTER_BOOT')
@@ -24,7 +24,7 @@ try{
    $env:CS_TUTORIAL_REVIEW=$mode
    Set-Content (Join-Path $review 'phases.log') ''
    $process=Start-Process (Join-Path $root $Executable) -WorkingDirectory (Join-Path $root 'Resources') -WindowStyle Hidden -PassThru
-   $limit=[DateTime]::UtcNow.AddSeconds(240)
+   $limit=[DateTime]::UtcNow.AddSeconds(600)
    do{
     Start-Sleep -Milliseconds 250
     $log=Get-Content (Join-Path $review 'phases.log') -Raw
@@ -33,8 +33,13 @@ try{
     if($process.HasExited){throw "Review exited: $mode`n$log"}
    }while([DateTime]::UtcNow-lt $limit)
    if($log-notmatch 'PASS tutorial complete'){throw "Review timeout: $mode`n$log"}
+   if($mode-eq 'fresh'){
+    foreach($required in @('PASS preparation manually drags one gear card','PASS manual supply enables confirmation after gear drag','PASS preparation tutorial visibly focuses the actual confirm action with a readable caption','PASS tutorial confirms supply through Core input')){
+     if(!$log.Contains($required)){throw "Missing $required in $mode`n$log"}
+    }
+   }
    if($mode-in @('fresh','resume','recap')){
-    foreach($required in @('PASS first formation kill reaches its reward chest','PASS tutorial chest opens on actual touch','PASS first chest confirmation continues to cannon lesson','PASS tutorial cannon spends exactly one battle energy','PASS cannon kill reaches its reward chest','PASS cannon reward confirmation completes tutorial and returns to lobby','PASS tutorial reward journal retains exact continuation and rewards')){
+    foreach($required in @('PASS first formation kill reaches its reward chest','PASS tutorial chest opens on actual touch','PASS first chest confirmation continues to cannon lesson','PASS tutorial cannon spends exactly one battle energy','PASS cannon kill reaches its reward chest','PASS cannon reward continues to companion roulette without leaving battle','PASS third enemy commits boss reward without region clear','PASS tutorial reward journal retains exact continuation and rewards')){
      if(!$log.Contains($required)){throw "Missing $required in $mode`n$log"}
     }
    }

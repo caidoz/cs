@@ -12,6 +12,23 @@ inline int CapacityBonus(int value){return std::max(0,std::min(EnergyCapacityLim
 inline const char* Unit(int effect){return effect==EnergyCapacity?u8"\uac1c":"%";}
 inline int Count(int c){return CastleMenuModel::ActualRoomCount(c);}
 inline const CastleInteriorParts::Part& Room(int c,int r){return CastleInteriorParts::Parts[CastleInteriorParts::Begin(c)+r];}
+// Presentation only: saved upgrade counters and effect arithmetic stay 0..5.
+inline int DisplayLevel(int saved){return std::max(0,std::min(5,saved))+1;}
+inline const char* Description(int effect){
+ static const char* text[EffectCount]={
+  u8"성의 골드 자동 생산량을 늘려줍니다.",u8"성 금고에 저장할 수 있는 골드를 늘려줍니다.",
+  u8"히어로의 공격력을 높여줍니다.",u8"히어로의 방어력을 높여줍니다.",u8"히어로의 최대 체력을 늘려줍니다.",
+  u8"성 포탑이 주는 피해를 높여줍니다.",u8"지휘군 동료의 공격력을 높여줍니다.",u8"포격군 동료의 공격력을 높여줍니다.",
+  u8"지원군 동료의 공격력을 높여줍니다.",u8"공격군 동료의 공격력을 높여줍니다.",u8"모든 동료의 공격력을 높여줍니다.",
+  u8"출정 에너지의 최대 보유량을 늘려줍니다."};
+ return effect>=0&&effect<EffectCount?text[effect]:"";
+}
+inline const char* Topic(const char* name){
+ const size_t n=std::strlen(name);if(n<3)return u8"는";
+ const auto* p=(const unsigned char*)name+n-3;
+ const unsigned code=((p[0]&15)<<12)|((p[1]&63)<<6)|(p[2]&63);
+ return (p[0]&240)==224&&code>=0xAC00&&code<=0xD7A3&&(code-0xAC00)%28?u8"은":u8"는";
+}
 inline int Value(int c,int r,int level){return Room(c,r).step*(level<0?0:level>5?5:level);}
 inline int Bonus(const CastleMenuModel::Progress& p,int c,int effect){
  if(p.version<4||!CastleMenuModel::Owned(p,c)||effect<0||effect>=EffectCount)return 0;

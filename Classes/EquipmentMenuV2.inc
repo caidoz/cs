@@ -3,6 +3,13 @@
 #include "HeroFragmentGrowth.h"
 #include "ProgressionEconomy.h"
 namespace EquipmentV2 {
+// Compact summaries share the native stat symbols; detailed explanations keep names.
+static void StatValue(int icon,const std::string& value,int x,int top,int w,int h,int color=0xFFFFFF,float zoom=1.f){
+ const int side=Min(h-4,32),gap=8;
+ DrawIcon(icon,x+4,top-(h-side)/2,side/(float)ITEMICONSIZE,false,false,false,true);
+ GameLocalization::RawScope raw;
+ DrawUiTextBox(value.c_str(),x+side+gap,top,w-side-gap-4,h,color,zoom);
+}
 static int heroOffset=0;static long long storyFocusId=0;
 static int guideHero=-1;
 static HeroGrowthStatsQuote growthQuote;
@@ -16,12 +23,12 @@ static bool mergeChanged=false;
 static int Bottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int Top(){return DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int HeroHeaderHeight(){return AdaptiveUi::enabled()?std::max(58,(int)std::ceil(AdaptiveUi::minimumTouch())+12):58;}
-static int HeroStripHeight(){return AdaptiveUi::enabled()?std::max(76,48+(int)std::ceil(AdaptiveUi::minimumTouch())):76;}
-static int PreviewHeight(){return Min(420,Max(250,(Top()-16)/2));}
+static int HeroStripHeight(){return AdaptiveUi::enabled()?std::max(132,100+(int)std::ceil(AdaptiveUi::minimumTouch())):132;}
+static int PreviewHeight(){return HeroStripHeight()+304;}
 static int ListTop(){return Top()-PreviewHeight()-124;}
 static int HeroY(){return Top()-58;}
 static int DisplayCastle(){const int preview=LobbyCastleDebugCastle();return Max(0,Min(9,preview>=0?preview:(int)robin.castle));}
-static int HeroWidth(){return Max(190,(AdaptiveUi::menuWidth()-68)/3);}
+static int HeroWidth(){return HeroStripHeight()*104/144;}
 static int HeroMax(int count){return Max(0,count*(HeroWidth()+10)-10-(AdaptiveUi::menuWidth()-48));}
 static int OwnedIndex(const ITEM& it){
  if(it.id)for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==it.type&&robin.inven[n].id==it.id)return n;
@@ -44,27 +51,27 @@ static void HeroStrip(){
  SetSectionClip(AdaptiveUi::menuLeft()+24,HeroY(),AdaptiveUi::menuWidth()-48,HeroStripHeight(),false);
  heroOffset=Min(HeroMax(HeroShownCnt()),Max(0,heroOffset));
  int shown=0;
+ const int stripWidth=Min(AdaptiveUi::menuWidth()-48,HeroShownCnt()*(HeroWidth()+10)-10);
  for(int h=0;h<TOTALCHAR;++h){
   //안 깨운 히어로는 자리를 안 차지한다. 상점의 줄 고르기와 같은 규칙이다.
   const bool unlocked=IsGetHero(h);
-  const int x=AdaptiveUi::menuLeft()+24+shown*(HeroWidth()+10)-heroOffset;
+  const int x=AdaptiveUi::menuLeft()+(AdaptiveUi::menuWidth()-stripWidth)/2+shown*(HeroWidth()+10)-heroOffset;
   ++shown;
-  DrawUnitCardFrame(x,HeroY(),HeroWidth(),HeroStripHeight(),4,h==curHero,!unlocked);
-  OBJECT portrait=ao[PLAYER];portrait.type=portrait.cmf=h;
-  for(int e=0;e<TOTALEQUIP;++e){portrait.equip[e]=robin.charData[h].equip[e];portrait.equipImg[e]=portrait.equip[e].type==EMPTY?0:portrait.equip[e].detail+1;}
   const int oldGray=grayScale;grayScale=unlocked?0:32;
-  DrawPlayer(&portrait,0,x+32,HeroY()-62,RIGHT,.85f,false,false,true);grayScale=oldGray;
-  SetFontColor(COLOR_WHITE);FittedTextStrSolid(HeroName(h),x+64+(HeroWidth()-72)/2,HeroY()-16,HeroWidth()-72,28,UiTextSizeZoom(PixelTextStyle::Medium),CENTER,false);
+  DrawHeroFragmentRewardCard(h,HeroFragmentCount(h),x,HeroY(),HeroWidth(),HeroStripHeight(),true,false);
+  grayScale=oldGray;
+  if(h==curHero)MemRectFrame(x-2,HeroY()+2,HeroWidth()+4,HeroStripHeight()+4,0xFFE096);
+  SetFontColor(0xFFFFFF);FittedTextStrSolid(HeroName(h),x+HeroWidth()/2,HeroY()-HeroStripHeight()+54,HeroWidth()-8,20,UiTextSizeZoom(PixelTextStyle::Small),CENTER,false);
   if(!unlocked){
-   DrawUnitCardProgress(x+66,HeroY()-42,HeroWidth()-74,24,HeroFragmentCount(h),HeroFragmentRequired(h));
+   DrawUnitCardProgress(x+6,HeroY()-HeroStripHeight()+29,HeroWidth()-12,23,HeroFragmentCount(h),HeroFragmentRequired(h));
   }
   if(menuDepth==0)SetRectPoint(x,HeroY(),HeroWidth(),HeroStripHeight()-4,TOUCH_FUNC_SELECT_HERO+h);
   if(unlocked&&menuDepth==0){
    const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h));
    UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text="";upgrade.command=HeroGrowthOpen+h;
-   DrawUiActionButton(x+66,HeroY()-40,HeroWidth()-74,AdaptiveUi::enabled()?(int)std::ceil(AdaptiveUi::minimumTouch()):28,upgrade);
-   DrawUiOutlinedText(level.c_str(),x+4,HeroY()-4,58,18,12);
-   DrawUnitCardProgress(x+70,HeroY()-44,HeroWidth()-82,20,HeroGrowthAvailableFragments(h),HeroFragmentGrowth::fragments(HeroGrowthLevel(h)));
+   DrawUiActionButton(x+4,HeroY()-HeroStripHeight()+31,HeroWidth()-8,AdaptiveUi::enabled()?(int)std::ceil(AdaptiveUi::minimumTouch()):28,upgrade);
+   DrawUiOutlinedText(level.c_str(),x+4,HeroY()-4,HeroWidth()-8,18,12);
+   DrawUnitCardProgress(x+8,HeroY()-HeroStripHeight()+27,HeroWidth()-16,20,HeroGrowthAvailableFragments(h),HeroFragmentGrowth::fragments(HeroGrowthLevel(h)));
   }
   DrawUiRedDot(x+HeroWidth()-9,HeroY()-9,unlocked&&UiHeroHasAttention(h));
  }
@@ -221,18 +228,19 @@ static void EquipmentMenuV2Draw()
  CenterTextStrSolid(u8"장비",DX/2,top-12,1.15f);
  DrawMenuBackButton(12,top-4,TOUCH_FUNC_POPUP_CLOSE);
  HeroStrip();
- const int bodyTop=top-140, slot=72, center=DX/2;
- DrawHeroCastleBackdrop(12,bodyTop,DX-24,preview-114,DisplayCastle());
- SetAlpha(7);MemRect(12,bodyTop,DX-24,preview-114,0x092B30);SetAlpha(32);
+ const int stripExtra=HeroStripHeight()-76;
+ const int bodyTop=top-140-stripExtra, slot=72, center=DX/2;
+ DrawHeroCastleBackdrop(12,bodyTop,DX-24,preview-114-stripExtra,DisplayCastle());
+ SetAlpha(7);MemRect(12,bodyTop,DX-24,preview-114-stripExtra,0x092B30);SetAlpha(32);
  // The circular fitting platform is part of the room painting. Keep the feet
  // at its top surface when a short viewport crops the 2:1 illustration.
- const int roomH=preview-114;
+ const int roomH=preview-114-stripExtra;
  const float roomScale=Max((DX-24)/2.f,(float)roomH);
  const int heroFeet=bodyTop-roomH/2-(int)(.26f*roomScale);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
  DrawPlayer(hero,std::max(0,GetHeroNeutralMotion(hero->cmf,frame)),center,heroFeet,RIGHT,1.9f,false,false,true);
  for(int i=0;i<EQUIP_NECK;++i){
-  int sx=i<3?60:DX-60-slot, sy=bodyTop-12-(i%3)*((preview-156)/3);
+  int sx=i<3?60:DX-60-slot, sy=bodyTop-4-(i%3)*Max(slot+4,(roomH-slot-64)/2);
   const ITEM& it=hero->equip[i];
   const bool valid=it.type>=0 && it.type<=ITEM_RING && itemEquipSlot[it.type]==i && EquipCheck(hero,const_cast<ITEM*>(&it));
   const int border=valid?InvenCardBorderColor(it):menuX==i?0xEDBB58:0x43859B;
@@ -256,14 +264,16 @@ static void EquipmentMenuV2Draw()
  DrawMenuReferencePanel(AdaptiveUi::menuLeft()+24,top-preview+6,AdaptiveUi::menuWidth()-48,116,1,0x123D43,0xF1C47E);
  char line[180];
  SetFontColor(0xF2CA64);
- sprintf(line,"전투력 %lld",GetCombatPower(hero));
- CenterTextStrSolid(line,center,top-preview-8,1.18f);
+ StatValue(ICON_EVENT_2SWORD,std::string(GameLocalization::text(u8"전투력"))+" "+std::to_string(GetCombatPower(hero)),center-144,top-preview,288,32,0xF2CA64,.85f);
  SetFontColor(0xBCD6DF);
  //방어 = 합성 전투의 방어막 통(체력과 같은 크기). 옛 PS_ARMOR 는 힘×3+민첩이라 체력 60 에 880 이 찍혔다.
- sprintf(line,"공격 %lld   방어 %lld   체력 %lld",hero->ps[PS_DMG],MergeRouletteHeroShield(hero),hero->ps[PS_HP]);
- CenterTextStrSolid(line,center,top-preview-38,1.f);
+ const int statLeft=AdaptiveUi::menuLeft()+36,statWidth=(AdaptiveUi::menuWidth()-72)/3;
+ StatValue(ICON_EVENT_SWORD,std::string(GameLocalization::text(u8"공격력"))+" "+std::to_string(hero->ps[PS_DMG]),statLeft,top-preview-34,statWidth,30,0xBCD6DF,.72f);
+ StatValue(ICON_SHIELD,std::string(GameLocalization::text(u8"방어막"))+" "+std::to_string(MergeRouletteHeroShield(hero)),statLeft+statWidth,top-preview-34,statWidth,30,0xBCD6DF,.72f);
+ StatValue(ICON_EVENT_HEART,std::string(GameLocalization::text(u8"체력"))+" "+std::to_string(hero->ps[PS_HP]),statLeft+statWidth*2,top-preview-34,statWidth,30,0xBCD6DF,.72f);
+ // Critical chance and bonus damage need distinct captions: their native art is shared with power.
  sprintf(line,"치명타 %lld%%   치명타 피해 +%lld%%",DEFAULTCRITICAL+hero->ps[PS_CRITICAL],hero->ps[PS_CRITDMG]);
- CenterTextStrSolid(line,center,top-preview-66,.90f);
+ CenterTextStrSolid(line,center,top-preview-72,.90f);
  MenuButton(AdaptiveUi::menuLeft()+24,Bottom()+56,(AdaptiveUi::menuWidth()-60)/2,56,"일괄 합성 · 골드",BUTTON_COLOR_BLUE,true,TOUCH_FUNC_EQUIPTAB_MERGE,0.95f);
  MenuButton(DX/2+6,Bottom()+56,(AdaptiveUi::menuWidth()-60)/2,56,"판매",BUTTON_COLOR_BROWN,true,TOUCH_FUNC_EQUIPTAB_SELL,0.95f);
  std::vector<int> items(GetMaxInven());int count=0;
@@ -355,17 +365,32 @@ bool EquipmentMenuV2ReviewEquipping()
 
 #include "EquipmentMergeReview.inc"
 
-// Presentation only: interpolate the already equipped captain's real totals.
-void EquipmentTutorialReaction(float age,long long damage,long long power){
- const float s=DX/640.f,t=Max(0.f,Min(1.f,age/1.25f));
- const auto value=[&](long long from,long long to){return from+(long long)((to-from)*(t*t*(3-2*t)));};
- const int old=m_lgrpAlpha;
- if(age<.35f){SetAlpha((int)(10*(1-age/.35f)));MemRect(0,DY,DX,DY,0xFFF3C4);SetAlpha(old);}
- const int top=EquipmentV2::HeroY(),h=EquipmentV2::HeroStripHeight();
- MemRectFrame(22,top+2,DX-44,h+4,std::sin(age*16)>0?0xFFF0A0:0xCDA44B);
- for(int i=0;i<8;++i){const float a=i*6.2831853f/8+age;const int x=DX/2+std::cos(a)*(90+age*24)*s,y=top-h/2+std::sin(a)*40*s;MemRect(x,y,3*s,3*s,0xFFE399);}
- char line[200];std::snprintf(line,sizeof(line),u8"공격력 %lld  ·  전투력 %lld",value(damage,ao[PLAYER].ps[PS_DMG]),value(power,GetCombatPower(&ao[PLAYER])));
- DrawRenewalPanel(24,top-88,DX-48,48,0x10222D,0xE8CE85);
- DrawUiTextBox(line,30,top-92,DX-60,40,0xFFFFFF,.85f*s);
- SetAlpha(old);
+void EquipmentTutorialGuideBounds(int panel[4],int button[4],int stats[4]){
+ const float s=DX/640.f;
+ button[0]=DX/2-(int)(152*s);button[1]=(int)(88*s)+AdaptiveUi::portraitBottomInset(DX,DY);button[2]=(int)(304*s);button[3]=(int)(72*s);
+ const int top=Min(EquipmentV2::ListTop()+(int)(8*s),button[1]+(int)(204*s));
+ panel[0]=(int)(20*s);panel[1]=top;panel[2]=DX-(int)(40*s);panel[3]=top-button[1]-(int)(12*s);
+ stats[0]=AdaptiveUi::menuLeft()+24;stats[1]=EquipmentV2::Top()-EquipmentV2::PreviewHeight()+6;stats[2]=AdaptiveUi::menuWidth()-48;stats[3]=116;
+}
+// Keep the real hero totals visible; explain the change over the inventory.
+void EquipmentTutorialReaction(float age,long long damage,long long power,bool confirmed){
+ (void)age;
+ const float s=DX/640.f;int panel[4],button[4],stats[4];EquipmentTutorialGuideBounds(panel,button,stats);
+ MemRect(0,panel[1]+4,DX,panel[1]+4,0x0D1923);
+ MemRectFrame(stats[0],stats[1],stats[2],stats[3],0xFFE096);
+ DrawTutorialGuideLine("",panel[0],panel[1],panel[2],panel[3]);
+ DrawUiTextBox(u8"장갑 장착 완료",panel[0]+12*s,panel[1]-6*s,panel[2]-24*s,30*s,0xFFFFFF,.85f*s);
+ const ITEM& glove=ao[PLAYER].equip[EQUIP_GLOVE];const int h=Min((int)(88*s),panel[3]-(int)(48*s)),w=h*64/88,x=panel[0]+14*s,y=panel[1]-40*s;
+ DrawIllustratedCardFrame(x,y,w,h,GetItemStar(glove.type,glove.detail,glove.grade),false,glove.type,0);
+ DrawRewardGearThumbnail(glove.type,glove.detail,x+6*s,y-6*s,w-12*s,h-28*s);
+ char line[160];snprintf(line,sizeof(line),"Lv %d",std::max(0,(int)glove.cooldown)+1);
+ DrawUiTextBox(line,x,y-h+24*s,w,22*s,0xFFFFFF,.6f*s);
+ const int left=panel[0]+96*s,width=panel[2]-110*s;
+ const auto change=[&](const char* name,long long before,long long now,int top){
+  const long long delta=now-before;snprintf(line,sizeof(line),u8"%s %lld → %lld (%s%lld)",GameLocalization::text(name),before,now,delta>=0?"+":"",delta);
+  DrawUiTextBox(line,left,top,width,28*s,0xFFE6AA,.7f*s);
+ };
+ change(u8"공격력",damage,ao[PLAYER].ps[PS_DMG],panel[1]-40*s);
+ change(u8"전투력",power,GetCombatPower(&ao[PLAYER]),panel[1]-68*s);
+ DrawUiTextBox(confirmed?u8"이제 왼쪽 위 뒤로가기를 누르세요.":u8"위쪽 실제 수치를 확인한 뒤 확인을 누르세요.",left,panel[1]-panel[3]+28*s,width,22*s,0xFFFFFF,.58f*s);
 }

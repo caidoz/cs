@@ -1,6 +1,6 @@
 #content 1
 version	202612091044
-data/content.pack	2530004	3486f9b5f8c6d1d3
+data/content.pack	2530004	b340680f48372066
 res/a0_0.png	788	ccdfb06b430e69dc
 res/a0_1.png	420	06ca479985d6b666
 res/a0_2.png	420	e675039826d3c708
@@ -1151,9 +1151,7 @@ res/l2_8.png	4076	22a07029c24c551f
 res/legacy-lobby-icons.png	45226	1a718ed183f12fff
 res/lobby-base-morning-patrol.ogg	608594	b8994079e727125f
 res/lobby-embers-at-rest.ogg	333526	9c11c1e8a4f8103b
-res/lobby-event-icons.png	132420	a8b5c301002d66d8
 res/lobby-nav-classic.png	47824	1a6e5599889339cb
-res/lobby-package-icons.png	130460	868aff26f3c4fec4
 res/lobby_energy.png	11550	ac4e720f2b95fa3e
 res/lobby_nav_adventure.png	15532	b05f5c2f12e99094
 res/lobby_nav_castle.png	18568	16dfa5af74e434d8

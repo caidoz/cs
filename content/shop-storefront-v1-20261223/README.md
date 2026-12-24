@@ -1,0 +1,13 @@
+# Shop merchant banner
+
+Generated with the built-in `image_gen.imagegen` tool (not the CLI/API fallback) for the user's unified shop redesign. The user's reference images guide the list/category structure; no reference-game artwork is copied into the game.
+
+Selected project original: `content/shop-storefront-v1-20261223/merchant-banner.png` (2172x724). Approved runtime master: `asset_library/production/shop-merchant-banner-v1.png`. Staged game asset: `Resources/res/shop-merchant-banner-v1.png`. The original generated file remains in `C:/Users/polyp/.codex/generated_images/01a2a062-5740-7713-ae57-9e0b061d9680/exec-e22a4fa1-9173-419e-a3f5-9781ca8cddc9.png`.
+
+The whole illustration is displayed at its native 3:1 aspect. Title, description, recommendation names, prices and actions are live UI text; the asset contains no lettering. It introduces one adult woman merchant and no new actor identity, character ownership, merchandise or grants.
+
+Final generation prompt:
+
+> Create one finished in-game illustration asset, NOT a UI mockup: a wide 3:1 horizontal fantasy travelling shop banner, ideally 1536 x 512 pixels. Original coarse pixel art matching a friendly 2D pixel castle-survival mobile game: crisp square pixel clusters, deliberate low-resolution 384x128 pixel design enlarged 4x, limited harmonious palette, modeled wooden/metal objects, readable silhouettes, no smooth painterly brush strokes and no photographic rendering. Setting: a cozy wooden travelling merchant stall at night with warm amber lantern light, neatly arranged treasure chests, potion bottles and wrapped supply bundles, dark teal night visible through the stall opening. On the RIGHT THIRD place ONE clearly adult woman shopkeeper, about 30 years old, friendly confident smile, chest-up behind a low wooden counter, chestnut hair tied back, modest cream shirt with rolled sleeves, forest-green waistcoat and practical brown apron, one open hand welcoming the customer; cute stylized proportions that fit chunky pixel game art, expressive face, absolutely not sexualized. Keep her head and hand fully inside the canvas with generous top/right margins. The LEFT TWO THIRDS should be a quieter illustrated shop background, lower contrast and uncluttered around the upper-left/middle-left to support game-rendered title text. Rich material highlights but no sparkle VFX. Edge-to-edge illustration. NO lettering, NO numbers, NO prices, NO logos, NO buttons, NO borders, NO UI frames. The woman and stall must read clearly when this image is displayed 600 pixels wide by 200 pixels high.
+
+`transparent_background` was false. Registration uses `tools/assets/runtime_assets.py add` and `stage`; existing asset targets remain unchanged.

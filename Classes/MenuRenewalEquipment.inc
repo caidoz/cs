@@ -89,7 +89,7 @@ static void RenewalStatsDraw(){
  GameDetailEntry(DetailHero,curHero,DX-170,body-4,150,36);
  //배경 그림 위의 글자는 읽히지 않으므로 받침을 깐다.
  DrawPixelPanel(DX/3,body-40,DX*2/3-24,62,0x102638,0xC5A269);
- char line[160];sprintf(line,"전투력 %lld",GetCombatPower(hero));DrawMenuPlaque(line,DX/3,body-40,DX*2/3-24,62,1.05f);
+ char line[160];EquipmentV2::StatValue(ICON_EVENT_2SWORD,std::to_string(GetCombatPower(hero)),DX/3+12,body-48,DX*2/3-48,46,0xF2CA64,1.05f);
  Tabs(body-164);
  const int ids[]={PS_DMG,PS_ARMOR,PS_HP,PS_CRITICAL,PS_CRITDMG,PS_STR,PS_VIT,PS_AGI,PS_INT,PS_LUCK,PS_GOLDMOD,PS_EXPMOD};
  const char* names[]={"공격력","방어력","체력","치명타","치명타 피해","힘","체력 능력치","민첩","지능","행운","골드 획득","경험치 획득"};
@@ -103,7 +103,8 @@ static void RenewalStatsDraw(){
  for(int i=0;i<12;++i){
   const int x=16+(i%2)*(width+12),y=start-(i/2)*row+scY[MENU_COLLECTIONS];
   DrawPixelPanel(x,y,width,row-8,0x152D37,0x65827F);
-  SetFontColor(0xAEC4B9);DrawTextStrSystem(names[i],x+12,y-12,.62f,LEFT,false);
+  if(i<3){const int icons[]={ICON_EVENT_SWORD,ICON_SHIELD,ICON_EVENT_HEART};DrawIcon(icons[i],x+12,y-10,32.f/ITEMICONSIZE,false,false,false,true);}
+  else {SetFontColor(0xAEC4B9);DrawTextStrSystem(names[i],x+12,y-12,.62f,LEFT,false);}
   const long long value=ids[i]==PS_ARMOR?MergeRouletteHeroShield(hero):hero->ps[ids[i]]+(ids[i]==PS_CRITICAL?DEFAULTCRITICAL:0);
   //방어력 = 방어막 통(체력과 같은 크기). 뒤의 +n 은 낀 방어구가 턴마다 채우는 양.
   if(ids[i]==PS_ARMOR)sprintf(line,"%lld (+%lld/턴)",value,MergeRouletteHeroShieldRecovery(hero));

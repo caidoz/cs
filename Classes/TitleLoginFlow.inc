@@ -111,7 +111,10 @@ static void Draw(){
   settings.primary.paint=DrawUiSettingsArtwork;
   const float settingsOffset=AdaptiveUi::state().uiOffsetX;AdaptiveUi::state().uiOffsetX=0;
   const int settingsEdge=56;
+  const float settingsMotion=uiSceneMotionX;
+  if(drawHandle==MD_TITLE&&titleLobbyClock<0)uiSceneMotionX=DX*(1.f-TitleEntranceEase(.45f,1.75f));
   DrawUiActionButton(DX-16-settingsEdge,DY-16,settingsEdge,settingsEdge,settings);
+  uiSceneMotionX=settingsMotion;
   AdaptiveUi::state().uiOffsetX=settingsOffset;
  }
  if(resetPending){Button(x,guestY,w,h,"Resetting...",TOUCH_FUNC_TITLE_RESET_SAVE,false);return;}

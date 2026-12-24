@@ -3,6 +3,7 @@
 #include "Data/SwordCells.inc"
 #include "Data/InventoryGunShapes.h"
 #include "Data/InventoryBoomerangShapes.h"
+#include "Data/BodyEquipmentLayout.h"
 namespace EquipmentFootprint {
 // Historical authored mask: 4-bit rows, bottom row first; zero means full rectangle.
 struct Shape {int w=1,h=1;unsigned cells=0;};
@@ -21,8 +22,6 @@ inline Shape of(int type,int detail){
  if(type==0){const auto* a=GetSwordSpriteInfo(detail);return {a->cols,a->rows,a->cells?a->cells:swordTileCells[detail]};}
  if(type==1){const auto& a=kInventoryGunShapes[detail];return {a.cols,a.rows,a.cells};}
  if(type==2){const auto& a=kInventoryBoomerangShapes[detail];Shape s={a.cols,a.rows,a.cells};return turn(turn(s));}
- // Existing non-weapon artwork exceeds one native cell. Keep its fixed zoom
- // and use two occupied cells, allowing artwork to extend beyond the card.
- return {1,2,0};
+ return {1,BodyEquipmentLayout::rows(type,detail),0};
 }
 }

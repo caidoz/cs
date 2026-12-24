@@ -70,6 +70,23 @@ static bool SaveConflict(){return NetLastRequest()==NETREQ_SAVE && NetLastResult
 }
 #include "CastleInteriorPartsMenu.inc"
 #include "CastleFourFacilityMenu.inc"
+void CastleMenuFocusRoom(int room){
+ if(curMenu!=MENU_CASTLE||!popUpCnt||castleModal)return;
+ room=Max(0,Min(CastleRoomGrowth::Count(castleBrowse)-1,room));
+ scY[MENU_CASTLE]=Min(CastleFinal::ScrollMax(),Max(0,CastleFinal::InteriorGalleryOffset()+room*154-16));scAccelY=0;
+}
+bool CastleMenuRoomBounds(int room,int* bounds){
+ if(curMenu!=MENU_CASTLE||!popUpCnt||castleModal||room<0||room>=CastleRoomGrowth::Count(castleBrowse))return false;
+ const int top=CastleFinal::BodyTop()+scY[MENU_CASTLE]-CastleFinal::InteriorGalleryOffset()-room*154;
+ const int visibleTop=Min(top,CastleFinal::BodyTop()),bottom=Max(top-142,CastleFinal::BodyBottom());
+ if(visibleTop<=bottom)return false;
+ int left=AdaptiveUi::menuLeft()+16,right=left+AdaptiveUi::menuWidth()-48;
+ // Shared resource buttons can be wider than the panel's requested button slot.
+ // Include their measured touch face in the room spotlight without changing it.
+ for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+room){left=Min(left,touchRect[i][0]);right=Max(right,touchRect[i][0]+touchRect[i][2]);}
+ left=Max(0,left);right=Min(DX,right);
+ bounds[0]=left;bounds[1]=visibleTop;bounds[2]=right-left;bounds[3]=visibleTop-bottom;return true;
+}
 // Capture the whole gesture before legacy press dispatch: a scroll must never
 // open a facility confirmation on pointer-down. Release requires the same hit.
 bool CastleMenuTouch(int phase,int id,float x,float y){

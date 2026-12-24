@@ -1,0 +1,11 @@
+# Construction support before menu guidance
+
+The user reported the first-construction reward interrupting facility inspection. Runtime scope: RailStorySupplies.inc and RailStoryRuntime.inc. The existing three companion gifts and first-room material/gold shortfalls now share the earlier AfterBattle support receipt, labelled 출정 지원 보상. Equipment and facility guidance follow that single collection reveal. Facility confirmation only focuses the original first room and advances to CastlePart; it does not open another reward collection.
+
+Keep existing quantities, room level/cost/material formulas, ownership checks and transactional rollback. The existing deferred-support boolean is cleared only after a successful full grant and checkpointed by the caller. Re-entry cannot grant the batch again. Older saves still pending at Castle settle only their existing construction shortfalls before the guide, without a collection interruption; old receipts with the flag already false do not receive additional gifts. No save-layout, first-chest contents, actor/art, paid-clock or battle-length changes.
+
+QA-only RailStoryReview.inc adds CS_QA_EARLY_BUILD_SUPPORT. The isolated native fixture checks the earlier popup contains all three recruits and construction materials, repeat/resumed grants leave ownership unchanged, actual Core facility confirmation continues without any new reward popup, and an older pending Castle receipt settles exactly once. It captures early-support-reward.png, facility-after-early-support.png and facility-continues-without-reward.png at 640x850 and 640x1408. The fixture closes only the inspected collection presentation to reach the targeted menu flow; it does not shorten any paid action.
+
+Evidence: output/early-build-support-20261222/captures.json and native logs. Before: the user's first-construction popup and the preceding no-Later playback's post-facility reward interruption. After: one earlier combined support collection and uninterrupted facility confirmation. Native HIT/outdoor-scale guards pass. Continuous campaign remains stopped.
+
+scope-before.json preserves the previous validated build. Exact source allowances: the two runtime files, QA extension, launcher and this report. validated-source.json and validated-build.json freeze source, executable and complete resource hashes.

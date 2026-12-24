@@ -1,6 +1,10 @@
 ﻿// Resolve the queued model once. Hero skills commit at a native collision or
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
+void rememberSkillTargetBudgets(){
+ action.targetBudgets=run.contactTargets;action.targetSeats.clear();
+ for(size_t t=0;t<action.targetBudgets.size();++t)action.targetSeats.push_back(t<run.monsterObjects.size()?run.monsterObjects[t].steps:0);
+}
 void prepareCombatPresentation(){
  ++damageNumberGroup;
  resetNativeSkillObjects();action.contacts.clear();action.contactIndex=0;action.planned=false;skillModelCommits=0;
@@ -25,12 +29,16 @@ void prepareCombatPresentation(){
   action.contacts.assign(std::max(1,hits),1000000); // Filled by actual native collisions.
   action.time.begin(action.heroStart+action.heroPlayback,release,0,12);
   if(action.visual.utility())run.shots[action.index].damage=0;
- }else action.contacts.push_back(action.time.impact);
+ }else{
+  if(b.family>=0&&b.family<Roles)action.time.end=std::max(action.time.end,action.time.impact+30);
+  action.contacts.push_back(action.time.impact);
+ }
  action.time.impact=action.contacts.front();if(!action.heroVisual)action.time.end=std::max(action.time.end,action.contacts.back()+18);
  if(action.heroVisual)planNativeSkillContacts();
  if(run.contactShot==action.index){
   action.planned=true;action.time.applied=true;
   action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
+  rememberSkillTargetBudgets();
  }
  skillAuditBegin();
 }
@@ -63,7 +71,7 @@ long long applySkillHealing(long long amount){
  run.lives+=healed;heroHpHold=-1;heroHealthDisplay.set(run.lives);
  combatLog.push(CombatLog::Healing,2,healed,damageNumberGroup);
  if(healed>0){combatNumbers.push_back({"+"+std::to_string(healed),(float)allyBodyX,(float)(layout().ground+70*DX/640.f),0x8EF4B6,0,false,true});}
- cuteBurst((float)allyBodyX,(float)allyBodyY,0x80F0B0,1.f,true);PlayMusic(M_POWERUP);return healed;
+ cuteBurst((float)allyBodyX,(float)allyBodyY,0x80F0B0,1.f,true);PlayMusic(M_BUFF_PINK);return healed;
 }
 void clearCombatAilments(){
  run.cleanseHero();
@@ -75,13 +83,13 @@ void applySkillUtility(){
  const int id=action.caster.currentSkill;const int value=id>=0?skillData[id*SKILLDATASIZE+SKILLDATA_VALUE]:25;
  const auto kind=action.visual.kind;
  if(action.index>=0&&action.index<(int)run.shots.size()&&run.cleanserShot(run.shots[action.index]))clearCombatAilments();
- if(kind==CombatSkill::Heal&&run.monsterNpc>=0&&!run.field.active&&action.index>=0&&BattleStrategy::healer(run.shots[action.index].block.crew)){combatLog.push(CombatLog::Healing,2,0,damageNumberGroup);cuteBurst(allyBodyX,allyBodyY,0x80F0B0,1.f,true);return;}
+ if(kind==CombatSkill::Heal&&run.monsterNpc>=0&&!run.field.active&&action.index>=0&&BattleStrategy::healer(run.shots[action.index].block.crew)){combatLog.push(CombatLog::Healing,2,0,damageNumberGroup);cuteBurst(allyBodyX,allyBodyY,0x80F0B0,1.f,true);PlayMusic(M_BUFF_PINK);return;}
  if(kind==CombatSkill::Heal)applySkillHealing(CombatSkill::healing(run.lives,run.maxLives,value>0?value:25));
  else{
   const int buff=GetPersistentBuffBySkill(id);
   if(buff>=0)ActivateBuff(&hero,buff,std::max(1,value));
   if(kind==CombatSkill::Cleanse)clearCombatAilments();
-  cuteBurst(allyBodyX,allyBodyY,action.visual.color,.85f,true);PlayMusic(M_POWERUP);
+  cuteBurst(allyBodyX,allyBodyY,action.visual.color,.85f,true);PlayMusic(kind==CombatSkill::Empower?M_BUFF_RED:kind==CombatSkill::Cleanse?M_BUFF_YELLOW:kind==CombatSkill::Leech?M_BUFF_PINK:M_BUFF_BLUE);
  }
 }
 //---- 눈금 전투의 타격 ----
@@ -118,21 +126,35 @@ void advanceCombatContacts(int before){
    else{
     run.planContact(action.index);++skillModelCommits;
     action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
+    rememberSkillTargetBudgets();
    }
    action.planned=true;action.time.applied=true;action.time.impact=action.time.elapsed;
   }
   const int n=(int)action.contacts.size();
-  const long long damage=CombatSkill::share(action.plannedDamage,i,n),guard=CombatSkill::share(action.plannedGuard,i,n);
+  const bool nativeHits=action.heroVisual&&!action.visual.utility();
+  long long damage=nativeHits?SkillContactPresentation::share(action.plannedDamage,i,n):CombatSkill::share(action.plannedDamage,i,n);
+  const bool separateTargets=!fieldCombat()&&!siegeActive&&!defenseOn()&&run.groupCount>1&&std::count_if(action.targetBudgets.begin(),action.targetBudgets.end(),[](long long v){return v>0;})>1;
+  std::vector<long long> targetShares;
+  if(separateTargets){damage=0;for(auto total:action.targetBudgets){const long long share=nativeHits?SkillContactPresentation::share(total,i,n):CombatSkill::share(total,i,n);targetShares.push_back(share);damage+=share;}}
+  const long long guard=nativeHits?SkillContactPresentation::share(action.plannedGuard,i,n):CombatSkill::share(action.plannedGuard,i,n);
   if(!fieldCombat()){
    const int prior=run.shots[action.index].statusTargets;
    const long long healthBefore=run.lives,guardBefore=run.guard;
-   run.deliverContact(damage,guard);
+   run.deliverContact(damage,guard,separateTargets?&targetShares:nullptr);
    if(run.lives>healthBefore)combatLog.push(CombatLog::Healing,2,run.lives-healthBefore,damageNumberGroup);
    // The common guard-display bridge reports every actual recovery once,
    // including spin/cannon/turn-end recovery without an equipment contact.
    const auto& hit=run.shots[action.index];
    if(hit.block.family>=Roles&&hit.block.family!=Sword){
-    if(DefensiveGear(hit.block.family)&&run.guard==guardBefore)combatLog.push(CombatLog::ShieldRestored,2,0,damageNumberGroup);
+    if(DefensiveGear(hit.block.family)){
+     // Equipment activation advertises its authored value even at full guard.
+     // The capped model and its separate turn-end recharge stay authoritative.
+     if(!siegeActive&&!defenseOn()&&run.monsterNpc>=0){
+      if(i==0&&hit.skillActive&&run.heroAlive(0))combatLog.push(CombatLog::ShieldRestored,2,run.armorOf(hit.block,stats),damageNumberGroup);
+      guardDisplay.set(currentGuard()); // Do not report this contact again via the actual-recovery bridge.
+     }
+     else if(run.guard==guardBefore)combatLog.push(CombatLog::ShieldRestored,2,0,damageNumberGroup);
+    }
     else if(hit.block.family==Boots)combatLog.push(CombatLog::EnergyUp,2,0,damageNumberGroup);
    }
    if(hit.statusTargets!=prior&&hit.status>=0&&hit.status<5)combatStatusNotice(hit.status,enemyBodyX,enemyBodyY+92*DX/640.f,true);
@@ -161,8 +183,22 @@ void advanceCombatContacts(int before){
    const float s=DX/640.f;
    if(fieldCombat())fieldContact(i,n,rapid,cannon?cannonPower*.8f:.75f);
    else{
-    floatingDamage(damage,true);
-    cuteHitBurst(enemyBodyX+(rapid?(i%3-1)*11*s:0),enemyBodyY+(rapid?(i%4-1.5f)*12*s:0),action.heroVisual?action.visual.color:0xE098FF,cannon?cannonPower:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+    if(separateTargets){
+     for(size_t target=0;target<targetShares.size();++target)if(action.targetBudgets[target]>0){
+      const int seat=action.targetSeats[target],key=seat==0?1:100+seat;
+      float x=regionalLeaderHeadX-seat*MergeCombat::EnemyFormationSpacing*s,y=regionalLeaderHeadY;
+      for(const auto& anchor:skillEnemyAnchors)if(anchor.seat==seat){x=anchor.x;y=anchor.y;break;}
+      accumulateCombatDamage(targetShares[target],key,x,y+22*s,0xFFE19A,true);
+      for(auto& number:combatNumbers)if(number.group==damageNumberGroup&&number.target==key)number.areaTarget=true;
+      cuteHitBurst(x,y-20*s,action.heroVisual?action.visual.color:0xE098FF,.6f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+     }
+     if(damage>0){damagePause.begin();cuteRecoilAge=0;}
+    }else if(nativeHits||(run.shots[action.index].block.family>=0&&run.shots[action.index].block.family<Roles&&(run.shots[action.index].damage>0||action.bulletIcon>=0))){
+     // HIT counts every physical contact, including an integer share of zero.
+     if(damage>0){damagePause.begin();cuteRecoilAge=0;}
+     accumulateCombatDamage(damage,1,(float)enemyBodyX,enemyBodyY+48*s,0xFFE19A,true);
+    }else floatingDamage(damage,true);
+    if(!separateTargets)cuteHitBurst(enemyBodyX+(rapid?(i%3-1)*11*s:0),enemyBodyY+(rapid?(i%4-1.5f)*12*s:0),action.heroVisual?action.visual.color:0xE098FF,cannon?cannonPower:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
    }
    if(rapid){cuteRapidAge=0;cuteRapidDir=i%2?1:-1;}
    const bool strong=cannon||(action.heroVisual&&!action.visual.utility());
@@ -173,8 +209,17 @@ void advanceCombatContacts(int before){
    // use the same continuous cadence as beams until the finishing impact.
    const bool denseNative=action.heroVisual&&n>8;
    cuteRecoilAge=0;cuteHitStop=rapid?(final?3:0):laser?(final?4:0):denseNative?(final?6:0):std::max(cuteHitStop,final?(strong?6:4):2);flash=rapid?2:laser?3:strong&&final?10:6;
-   if(((rapid||laser)&&i==0)||(cannon&&!rapid&&!laser&&final)||(!cannon&&strong&&i==0))cuteCamera(rapid?.012f:laser?.018f:cannon?.045f:.032f,(allyBodyX+enemyBodyX)*.5f,layout().ground+55*DX/640.f);
-PlayMusic(rapid?M_SWORDHIT:cannon?M_BANG:M_SWORDHIT);
+   if(combatFocusGain<=.001f&&(((rapid||laser)&&i==0)||(cannon&&!rapid&&!laser&&final)||(!cannon&&strong&&i==0)))cuteCamera(rapid?.012f:laser?.018f:cannon?.045f:.032f,(allyBodyX+enemyBodyX)*.5f,layout().ground+55*DX/640.f);
+   if(action.heroVisual){
+    static int soundGroup=-1,lastSoundFrame=-10000;
+    if(soundGroup!=damageNumberGroup){soundGroup=damageNumberGroup;lastSoundFrame=-10000;}
+    if(SkillAudio::contactDue(i,n,action.time.elapsed,lastSoundFrame)){
+     lastSoundFrame=action.time.elapsed;
+     const int cue=SkillAudio::impact(action.caster.type,action.visual.kind),played=GameSfxPlayedCount();
+     DispatchGameSfxGain(cue,final?.85f:.45f);
+     if(review&&getenv("CS_SKILL_FULL_AUDIT")){char trace[220];snprintf(trace,sizeof(trace),"SKILL_AUDIO skill=%d phase=contact frame=%d cue=%d played=%d",action.caster.currentSkill,action.time.elapsed,cue,GameSfxPlayedCount()-played);reviewTrace(trace);}
+    }
+   }else PlayMusic(rapid?M_SWORDHIT:cannon?M_BANG:M_SWORDHIT);
 
   }
   action.contactIndex=i+1;

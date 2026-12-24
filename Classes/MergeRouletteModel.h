@@ -19,10 +19,12 @@
 #include <string>
 #include "BoardModel.h"
 #include "EquipmentFootprint.h"
+#include "CompactEquipmentPolicy.h"
 #include "MonsterPartsModel.h"
 #include "FieldBattleModel.h"
 #include "BattleStrategy.h"
 #include "Data/CrewHeroCallTiers.h"
+#include "Data/HeroSkillStrength.h"
 #include "RaidRegionScenery.h"
 #include "Def/EnemyDef.h"
 #include "RegionalEncounterPlan.h"
@@ -221,11 +223,8 @@ struct Run {
     int families[3]={Sword,Armor,Boots};
     int selected=Sword, spins=SpinLimit;
     enum { BattleEnergyMax=5 };
-    //히어로 검 블록의 기준값 = 공격력 × 300% (2026-11-22). 동료 STR 이 ★1 15 → ★6 1500 으로 벌어지는데 검은
-    //공격력 27 × 3^(Lv-1) 이라 ★3 동료 한 장에 밀렸다. 300% 면 ★1·2 동료는 검 Lv1 아래, ★3 이 검 Lv1 과
-    //비슷, ★4 가 검 Lv2 급 - "히어로가 제일 세고 동료가 다음" 이 ★4 까지 유지된다. ★5·6 은 히어로 궁극기
-    //값(공격력×400%)을 쓰므로 무기 강화가 그대로 따라온다. 대포(cannonShell)는 따로 포탑 계수를 쓴다.
-    enum { HeroGearPct=300 };
+    // Basic weapons use 100%. Native skill total budgets are independent.
+    enum { HeroGearPct=100 };
     int battleEnergy=BattleEnergyMax;
     // PVP restarts from a frozen defense on cold resume; this mode flag is
     // transient and must never reinterpret ordinary MR3 supply receipts.
@@ -285,7 +284,23 @@ struct Run {
     long long armorOf(const Block& block,const Stats& st) const {
         if(!DefensiveGear(block.family))return 0;
         const long long normal=st.realVitals?st.armor[block.family-Sword][std::max(0,std::min(MaxLevel-1,block.level-1))]:MergeBoard::ArmorGuards(block.level);
-        return block.ownedId?std::max(normal,(long long)(block.ownedPower*MergeBoard::GearMulOf(block.family-Sword,block.level))):normal;
+        const bool ordinary=monsterNpc>=0&&!field.active;
+        // Body tiers previously all occupied two cells: keep their authored
+        // 1.5 growth independent of the new compact/large footprint boundary.
+        const double multiplier=CompactEquipment::bodyTier(block.level);
+        const long long value=block.ownedId?std::max(normal,(long long)(block.ownedPower*multiplier)):normal;
+        if(!ordinary)return value;
+        const bool compact=EquipmentFootprint::count(Footprint(block))==1;
+        long long result=compact?CompactEquipment::effect(value):value;
+        // A merge can turn a large armor tier into a compact tier. Freeing
+        // its cell must not lower the defense already provided by that lineage.
+        for(int level=1;level<block.level;++level){
+            const long long prior=st.realVitals?st.armor[block.family-Sword][level-1]:MergeBoard::ArmorGuards(level);
+            const long long raw=block.ownedId?std::max(prior,(long long)(block.ownedPower*CompactEquipment::bodyTier(level))):prior;
+            const bool small=block.ownedId?compact:MergeBoard::GearCells(block.family-Sword,level)==1;
+            result=std::max(result,small?CompactEquipment::effect(raw):raw);
+        }
+        return result;
     }
 
     //---- 막 합쳐진 자리 ----
@@ -314,9 +329,15 @@ struct Run {
         monsterObjects.erase(std::remove_if(monsterObjects.begin(),monsterObjects.end(),[](const DurableEnemy& e){return e.hp<=0;}),monsterObjects.end());
         if(enemyHp<=0){for(auto& n:enemyDebuff)n=0;enemyDebuffFresh=0;}
         if(dotTurns>0&&!dotTargetAlive(dotTarget)){dot=0;dotTurns=0;dotKind=dotTarget=-1;}}
-    void deliverContact(long long damage,long long shield) {
-        const long long delivered=damage,leaderBefore=enemyHp;std::vector<long long> memberBefore;for(const auto& e:monsterObjects)memberBefore.push_back(e.hp);
-        if(contactTargets.empty())hurtMonster(damage);
+    void deliverContact(long long damage,long long shield,const std::vector<long long>* targetShares=nullptr) {
+        long long delivered=damage;const long long leaderBefore=enemyHp;std::vector<long long> memberBefore;for(const auto& e:monsterObjects)memberBefore.push_back(e.hp);
+        if(targetShares&&targetShares->size()==contactTargets.size()){
+            delivered=0;for(size_t i=0;i<contactTargets.size();++i){
+                const long long hit=std::min(contactTargets[i],std::max(0LL,(*targetShares)[i]));contactTargets[i]-=hit;delivered+=hit;
+                if(i<monsterObjects.size())monsterObjects[i].hp=std::max(0LL,monsterObjects[i].hp-hit);
+                else enemyHp=std::max(0LL,enemyHp-hit);
+            }
+        }else if(contactTargets.empty())hurtMonster(damage);
         else {for(size_t i=0;i<contactTargets.size()&&damage>0;++i){
             const long long hit=std::min(damage,contactTargets[i]);contactTargets[i]-=hit;damage-=hit;
             if(i<monsterObjects.size())monsterObjects[i].hp=std::max(0LL,monsterObjects[i].hp-hit);
@@ -348,8 +369,16 @@ struct Run {
         for(int seat=1;seat<groupCount;++seat){bool alive=false;for(const auto& e:monsterObjects)if(e.steps==seat&&e.hp>0)alive=true;if(!alive)mask|=1u<<seat;}
         return mask;
     }
-    int memberNpc(int steps=0)const{return tactical()&&steps?RegionalEncounter::npc(stage,wave,steps):monsterNpc;}
-    RegionalEncounter::Pattern encounterPattern(int npc=-1)const{return tactical()?RegionalEncounter::pattern(stage,wave,npc<0?monsterNpc:npc):RegionalEncounter::Ordinary;}
+    int memberNpc(int steps=0)const{return tactical()&&steps?encounterNpc(wave,steps):monsterNpc;}
+    RegionalEncounter::Pattern encounterPattern(int npc=-1)const{
+        const int type=npc<0?monsterNpc:npc;
+        if(tactical()&&campaignStage>=0){
+            const int r=AdventureCampaign::region(campaignStage),base=type>=3?3+(type-3)%51:type;
+            if(base==AdventureCampaign::basic(r,0)||base==AdventureCampaign::basic(r,1))
+                return base==ENEMY_TREE?RegionalEncounter::Timber:RegionalEncounter::Ordinary;
+        }
+        return tactical()?RegionalEncounter::pattern(encounterScene(),wave,type):RegionalEncounter::Ordinary;
+    }
     bool shellClosed()const{return tactical()&&RegionalEncounter::closed(encounterPattern(),monsterActionTurn);}
     const char* encounterHint()const{return RegionalEncounter::hint(encounterPattern(),monsterActionTurn);}
     static int counterWeight(const int* status){return status[3]>0?0:(status[0]>0?80:100)*(status[1]>0?75:100)/100;}
@@ -399,6 +428,10 @@ struct Run {
         for(auto& e:monsterObjects){for(int i=0;i<5;++i)if(e.debuff[i]>0&&CombatEffectTiming::enemyAges(i,(e.fresh&(1<<i))!=0))--e.debuff[i];e.fresh=0;}
         debuffFresh=enemyDebuffFresh=0;
     }
+    int campaignStage=-1; // Frozen at entry; -1 retains legacy paid runs.
+    int encounterScene()const{return campaignStage>=0?AdventureCampaign::scene(campaignStage):stage;}
+    int encounterNpc(int w,int member=0)const{return RegionalEncounter::npc(stage,w,member,campaignStage);}
+    int encounterCount()const{return RegionalEncounter::count(stage,wave,campaignStage);}
     int groupCount=1; // Initial formation size; fallen members never refill the attack budget.
     long long groupHealthBudget=0;
     struct DurableEnemy {long long hp=1,maxHp=1;int steps=0,debuff[5]={},fresh=0;};
@@ -420,7 +453,7 @@ struct Run {
         if(!MonsterParts::enemy(npc))npc=-1;
         // Replace a retired ordinary boss identity at a safe turn boundary only.
         // Retain the paid run's HP, counter index, statuses, board and escorts.
-        if(!attacking&&npc>=0&&npc!=monsterNpc&&monsterStage==stage&&monsterWave==wave
+        if(campaignStage<0&&!attacking&&npc>=0&&npc!=monsterNpc&&monsterStage==stage&&monsterWave==wave
            &&!RegionalEncounter::boss(wave)&&RegionalEncounter::bossOnly(monsterNpc)
            &&npc==RegionalEncounter::npc(stage,wave))monsterNpc=npc;
         if(monsterNpc!=npc||monsterStage!=stage||monsterWave!=wave){cataloguedKills=0;encounterRules=npc>=0?1:0;monsterActionTurn=0;monsterObjects.clear();groupCount=1;groupHealthBudget=0;}
@@ -442,7 +475,7 @@ struct Run {
     const MonsterParts::ActionDef& monsterAction() const {return MonsterParts::action(monsterNpc,0);}
     bool strategyBoss() const {return !field.active&&monsterNpc>=0&&wave==14;}
     bool controlResistant()const{return strategyBoss()||(tactical()&&BossTier(wave)>0);}
-    int strategyKind() const {return BattleStrategy::kind(RaidRegionScenery::regionForStage(stage));}
+    int strategyKind() const {return BattleStrategy::kind(RaidRegionScenery::regionForStage(encounterScene()));}
     int strategyAttackPct() const {const int base=strategyBoss()?BattleStrategy::attackPct(strategyKind(),monsterActionTurn)*std::min(160,100+std::max(0,monsterActionTurn-14)*4)/100:100;return base*RegionalEncounter::attackPct(encounterPattern(),monsterActionTurn)/100;}
     long long monsterHealing() const {if(tactical()&&(enemyDebuff[4]>0||enemyDebuff[3]>0))return 0;return enemyHp>0?(encounterPattern()==RegionalEncounter::Regrowth?RegionalEncounter::healing(encounterPattern(),enemyHp,enemyMax):MonsterParts::healing(enemyHp,enemyMax,monsterLoadout(),monsterActionTurn))/(tactical()&&enemyDebuff[2]>0?2:1):0;}
     void gatherSupport(Effects& e) const {
@@ -1051,6 +1084,9 @@ struct Run {
         if(monsterNpc>=0&&!field.active&&level>=4&&level<=MaxLevel)return 3;
         return MergeBoard::NeckHearts(level);
     }
+    bool compactEffect(const Block& b)const{return monsterNpc>=0&&!field.active&&b.family>Sword&&EquipmentFootprint::count(Footprint(b))==1;}
+    int bootSupply(const Block& b)const{const int value=bootSupply(b.level);return compactEffect(b)?(int)CompactEquipment::effect(value):value;}
+    int bootSpins(const Block& b)const{const int value=MergeBoard::NeckSpins(b.level);return compactEffect(b)?(int)CompactEquipment::effect(value):value;}
     bool spin() {
         if(!canSpin()) return false;
         --spins;
@@ -1077,6 +1113,14 @@ struct Run {
 
         for(int f=Sword;f<FamilyCount;++f) gear[gn++]=f;
         for(int k=0;k<3;++k) if(families[k]<Roles) role[rn++]=families[k];
+        const bool ordinary=monsterNpc>=0&&!field.active;
+        const auto drawGear=[&](){
+            if(!ordinary)return gear[random((unsigned)gn)];
+            int total=0;for(int i=0;i<gn;++i)total+=CompactEquipment::weight(gear[i],MergeBoard::GearCells(gear[i]-Sword,1));
+            int pick=(int)random((unsigned)total);
+            for(int i=0;i<gn;++i){const int weight=CompactEquipment::weight(gear[i],MergeBoard::GearCells(gear[i]-Sword,1));if(pick<weight)return gear[i];pick-=weight;}
+            return gear[gn-1];
+        };
 
         //---- 세 칸에 장비와 동료가 하나씩은 선다 ----
         //
@@ -1084,19 +1128,19 @@ struct Run {
         //"장비만 몰려 나온다 / 동료만 몰려 나온다" 로 읽혔다. 동전은 그대로 던지되(난수 순서 보존),
         //셋이 한쪽으로 쏠리면 가장 애매했던 칸 하나를 반대쪽으로 돌린다 - 역할이 하나라도 있을 때만.
         if(!rn){   //역할이 없으면 전부 장비 - 옛 난수 순서(동전, 부위, 동전, 부위…)를 그대로 지킨다
-            for(int i=0;i<3;++i){random(100);tray.push_back(starter(gear[random((unsigned)gn)]));}
+            for(int i=0;i<3;++i){random(100);tray.push_back(starter(drawGear()));}
             return true;
         }
         int coin[3];bool wantGear[3];
-        for(int i=0;i<3;++i){coin[i]=(int)random(100);wantGear[i]=coin[i]<BOARD_GEAR_PCT;}
+        for(int i=0;i<3;++i){coin[i]=(int)random(100);wantGear[i]=coin[i]<(ordinary?CompactEquipment::GearPercent:BOARD_GEAR_PCT);}
         {
             int gears=0;for(int i=0;i<3;++i)gears+=wantGear[i]?1:0;
-            if(gears==3){int flip=0;for(int i=1;i<3;++i)if(coin[i]>coin[flip])flip=i;wantGear[flip]=false;}   //동전이 가장 컸던 칸
+            if(gears==3&&!ordinary){int flip=0;for(int i=1;i<3;++i)if(coin[i]>coin[flip])flip=i;wantGear[flip]=false;}   // Legacy modes keep their guaranteed companion.
             else if(gears==0){int flip=0;for(int i=1;i<3;++i)if(coin[i]<coin[flip])flip=i;wantGear[flip]=true;}   //동전이 가장 작았던 칸
         }
         for(int i=0;i<3;++i) {
             int family;
-            if(wantGear[i]) family=gear[random((unsigned)gn)];
+            if(wantGear[i]) family=drawGear();
             else family=role[random((unsigned)rn)];
             tray.push_back(starter(family));
         }
@@ -1132,8 +1176,8 @@ struct Run {
         if(b.family<Roles) {
             const CrewStats& c=st.crew[b.crew<0||b.crew>=64?0:b.crew];
             if(c.heroSkill&&c.casterHero>=0&&!heroAlive(c.casterHero)){s.skillActive=false;return s;}
-            raw=(long long)(c.power*MergeBoard::CrewMul(lv));trait=c.trait;summon=c.summon;
-              const bool heroCall=CrewHeroCallTiers::contains(b.crew);
+            raw=c.heroSkill?c.power:(long long)(c.power*MergeBoard::CrewMul(lv));trait=c.trait;summon=c.summon;
+              const bool heroCall=c.heroSkill||CrewHeroCallTiers::contains(b.crew);
               if(!heroCall&&monsterNpc>=0&&!field.active&&(BattleStrategy::healer(b.crew)||BattleStrategy::shielder(b.crew)||BattleStrategy::engineer(b.crew)))raw=raw*STRAT_UTILITY_HIT_PCT/100;
             if(trait==Chill) {
                   if(field.active){if(!heroCall)raw+=raw*FieldRules::ChillBonusPct(lv)/100;}   // Skill tier owns its direct damage.
@@ -1144,8 +1188,8 @@ struct Run {
               if(!heroCall&&trait==Volley)raw+=raw*MergeBoard::VolleyPct(lv)/100;
         } else if(!heroAlive(b.weaponHero)) {s.skillActive=false;return s;}
         else if(b.weaponHero>0)raw=(long long)(std::max(0LL,st.partyAttack[b.weaponHero-1])*MergeBoard::GearMulOf(0,lv)/std::max(1.0,MergeBoard::GearMulOf(0,1)));
-        else raw=(long long)(std::max(st.weapon,b.ownedPower)*HeroGearPct/100*MergeBoard::GearMulOf(b.family-Sword,lv));   //히어로 검은 공격력의 300%
-        if(b.family<Roles)raw=CrewSkillTurns::scale(b.crew,raw);
+        else raw=(long long)(std::max(st.weapon,b.ownedPower)*HeroGearPct/100*MergeBoard::GearMulOf(b.family-Sword,lv));
+        if(b.family<Roles&&!st.crew[b.crew<0||b.crew>=64?0:b.crew].heroSkill)raw=CrewSkillTurns::scale(b.crew,raw);
         s.damage=raw*(100+e.expose)/100*(e.inspire>=100?e.inspire:e.inspire*100)/100;e.inspire=1;
         if(b.family==Sword){const int detail=b.ownedId?b.ownedDetail:b.weaponHero?st.partyWeaponDetail[b.weaponHero-1]:st.weaponDetail[std::max(0,std::min(MaxLevel-1,lv-1))];s.element=CombatElement::weapon(b.weaponHero?b.weaponHero:st.weaponHero,detail);s.fire=s.element==CombatElement::Fire;s.piercing=st.weaponPiercing;s.status=s.element==CombatElement::Dark?4:s.element==CombatElement::Holy?1:s.element==CombatElement::Frost?0:-1;}
         if(b.family>=0&&b.family<Roles){const int c=std::max(0,std::min(63,b.crew));s.area=st.crew[c].area;s.element=st.crew[c].heroSkill?(st.crew[c].casterHero>=0&&st.crew[c].casterHero<3?st.heroWeaponElement[st.crew[c].casterHero]:st.equippedWeaponElement):st.crew[c].element;s.status=st.crew[c].status;s.fire=s.element==CombatElement::Fire;s.piercing=st.crew[c].piercing||trait==Expose;}
@@ -1395,13 +1439,24 @@ struct Run {
     //
     //실제 수치(realVitals)에서는 방어막 통(guard)이 먼저 받고 남은 것이 체력으로 간다 -
     //본편 3-2 와 같은 규칙이다. 옛 다섯 목숨 모드는 "보호 1 = 한 방" 그대로.
+    int campaignBossReferencePct()const{
+        int total=0;
+        for(int turn=0;turn<12;++turn){
+            const int strategy=strategyBoss()?BattleStrategy::attackPct(strategyKind(),turn):100;
+            total+=strategy*RegionalEncounter::attackPct(encounterPattern(),turn)/100*BossAttack::get(monsterNpc,turn).powerPct;
+        }
+        return std::max(1,total/12);
+    }
     long long counterHit(unsigned hitMask=~0u) const {
         if(field.active||monsterHealth()<=0||skipTurns+effects.skip>0||(tactical()&&counterUnitsPct()==0))return 0;
         if(bossPatternActive()){
             if(hitMask==0)return 0;
             const long long base=enemyAttack*(BossTier(wave)?2:1)*counterUnitsPct()/(100*groupCount);
             long long hit=MonsterParts::attackDamage(base,monsterLoadout())*strategyAttackPct()/100;
-            hit=std::max(1LL,hit*BOSS_NATIVE_BASIC_PCT/100)*bossPattern().powerPct/100*CombatElement::matchup(bossPattern().element,heroElement)/100;
+            hit=std::max(1LL,hit*(campaignStage>=0?100:BOSS_NATIVE_BASIC_PCT)/100)*bossPattern().powerPct/100*CombatElement::matchup(bossPattern().element,heroElement)/100;
+            // Species keep their native action ratios, contacts and ailments;
+            // their average power shares the campaign's wave difficulty budget.
+            if(campaignStage>=0)hit=(long long)(hit*10000.0L/campaignBossReferencePct());
             return effects.half?(hit+1)/2:hit;
         }
         if(hitMask!=~0u&&monsterNpc>=0){const auto l=monsterLoadout();if(hitMask!=((1u<<l.weaponCount)-1)){long long hit=0;for(int i=0;i<l.weaponCount;++i)if(hitMask&(1u<<i))hit+=monsterWeaponDamage(i);return hit;}}
@@ -1479,7 +1534,7 @@ struct Run {
         const bool onlyPass=passing&&enemyHp>0;
         int hearts=0, extraSpins=0;
         if(!onlyPass&&!heroDown()) for(const Shot& s:shots) if(s.block.family==Boots) {
-            hearts+=bootSupply(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
+            hearts+=bootSupply(s.block);extraSpins+=bootSpins(s.block);
         }
         if(fieldFed()) {refillBattleEnergy();field.killMark=field.kills;}
         if(enemyHp>0) {if(!heroDown())chargeGuard();}
@@ -1512,7 +1567,7 @@ struct Run {
         // Resolve equipment effects only once, after the presentation completes.
         int hearts=0, extraSpins=0;
         for(const Shot& s:shots) if(s.block.family==Boots) {
-            hearts+=bootSupply(s.block.level);extraSpins+=MergeBoard::NeckSpins(s.block.level);
+            hearts+=bootSupply(s.block);extraSpins+=bootSpins(s.block);
         }
         if(effects.dot>0&&dotTargetAlive(effects.dotTarget)) {
             if(dotTurns<=0||dotTarget!=effects.dotTarget||effects.dot>=dot){dot=effects.dot;dotKind=effects.dotKind;dotTarget=effects.dotTarget;}
@@ -1550,6 +1605,7 @@ struct Run {
         if(effects.crewUsed||dotKind>=0||dotTarget>=0||effects.dotKind>=0)version=34;
         for(const auto& shot:shots)if(!shot.skillActive||shot.dotKind>=0||shot.dotApplied)version=34;
         for(const auto* list:{&board,&tray})for(const auto& b:*list)if(b.geometryExplicit||QuarterTurns(b)>=2||(b.family>=Roles&&MergeBoard::GearMask(b.family-Sword,b.level)))version=35;
+        if(campaignStage>=0)version=35;
         if(MergeBoard::HasLegacyGearShapes())version=35; // Runtime saves freeze current geometry even for rectangular implicit blocks.
         o<<"MR3 "<<version<<' '<<rng<<' '<<selected<<' '<<spins<<' '<<lives<<' '<<maxLives<<' '
          <<wave<<' '<<stage<<' '<<enemyHp<<' '<<enemyMax<<' '<<dot<<' '<<dotTurns<<' '
@@ -1589,6 +1645,7 @@ struct Run {
         if(version>=31){for(int left:crewCooldown)o<<' '<<left;o<<' '<<effects.crewUsed;for(const auto& shot:shots)o<<' '<<shot.skillActive;}
         if(version>=32){o<<' '<<dotKind<<' '<<dotTarget<<' '<<effects.dotKind<<' '<<effects.dotTarget;for(const auto& shot:shots)o<<' '<<shot.dotKind<<' '<<shot.dotApplied<<' '<<shot.dot<<' '<<shot.dotTurns;}
         if(version>=33)o<<' '<<cataloguedKills;
+        if(campaignStage>=0)o<<" CAMPAIGN1 "<<campaignStage;
         if(counterContacts.active()){
             const auto& q=counterContacts;o<<" COUNTER1 "<<q.raw<<' '<<q.blocked<<' '<<q.count<<' '<<q.delivered<<' '<<q.landedRaw<<' '<<q.piercePct<<' '<<q.slot<<' '<<q.clock<<' '<<q.mask<<' '<<q.powerPct<<' '<<q.statusApplied<<' '<<q.castleTarget<<' '<<q.originX<<' '<<q.originY;
             for(int frame:q.frames)o<<' '<<frame;
@@ -1762,6 +1819,11 @@ struct Run {
         if(version>=33){if(!(in>>r.cataloguedKills)||r.cataloguedKills>7u)return false;}
         else r.cataloguedKills=r.defeatedMonsterMask(); // Old saves never retroactively grant kills.
         in>>std::ws;
+        if(!in.eof()&&in.peek()=='C'){
+            const auto position=in.tellg();std::string tag;in>>tag;
+            if(tag=="CAMPAIGN1"){if(!(in>>r.campaignStage)||r.campaignStage<0||r.campaignStage>=AdventureCampaign::TotalStages)return false;in>>std::ws;}
+            else {in.clear();in.seekg(position);}
+        }
         if(!in.eof()){
             std::string tag;auto& q=r.counterContacts;
             if(!(in>>tag)||tag!="COUNTER1"||version<29||!(in>>q.raw>>q.blocked>>q.count>>q.delivered>>q.landedRaw>>q.piercePct>>q.slot>>q.clock>>q.mask>>q.powerPct>>q.statusApplied>>q.castleTarget>>q.originX>>q.originY))return false;

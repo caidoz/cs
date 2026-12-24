@@ -27,6 +27,7 @@ static bool PixelEquipmentUi()
 }
 #include "Data.h"
 #include "GameDetailSheet.h"
+#include "MenuVisualStyle.h"
 
 // Menu & UI 관련 함수
 //뉴스 드로우
@@ -2791,7 +2792,7 @@ static void DrawOptionSubWindow(const char* title, int badgeX, float x, float y,
 		float xh = 52.0f * z;
 		float xsc = xh / (float)OPT_XBTN_H;
 		float xw = (float)OPT_XBTN_W * xsc;
-		float bx = x + w - 26.0f * s - xw;
+		float bx = x + 12.0f * s;
 		float by = y - 14.0f * s;
 
 		DrawOptionPart(OPT_XBTN_X, OPT_XBTN_Y, OPT_XBTN_W, OPT_XBTN_H, bx, by, xsc);
@@ -2830,7 +2831,7 @@ void OptionLanguageDraw(int x, int y, float zoom)
  SetFontColor(COLOR_WHITE);
  FittedTextStrSolid(u8"언어 설정",DX/2,top-30*s,w-2*(closeEdge+pad),40*s,1.f*s,CENTER);
  UiAction::Button close;close.surface=UiAction::PopupClose;close.command=TOUCH_FUNC_POPUP_CLOSE;
- DrawUiActionButton(left+w-pad-closeEdge,top-pad,closeEdge,closeEdge,close);
+ const auto back=RetroUi::Close({left,top,w,h},DX);DrawUiActionButton(back.x,back.top,back.w,back.h,close);
  for(int i=0;i<TOTALLANGUAGE;++i){
   UiAction::Button choice;choice.surface=UiAction::PopupAction;choice.content=UiAction::IconText;
   choice.sizeRole=UiAction::LanguageChoiceSize;choice.widthRole=UiAction::LargeWidth;
@@ -3071,7 +3072,7 @@ void OptionDraw(int x, int y, float zoom)
 		const float xh = 52.0f * zoom;
 		const float xsc = xh / (float)OPT_XBTN_H;
 		const float xw = (float)OPT_XBTN_W * xsc;
-		const float xbx = x + w - 26.0f * s - xw;
+		const float xbx = x + 12.0f * s;
 		const float xby = y - 14.0f * s;
 
 		DrawOptionPart(OPT_XBTN_X, OPT_XBTN_Y, OPT_XBTN_W, OPT_XBTN_H,
@@ -4977,16 +4978,22 @@ int GetCrewInventoryIdx(int type)
 }
 // 최종 그리기 함수
 static void DrawOwnedCardBar(int,int,int,int,long long,long long,int);
+enum { CrewCollectionWidth=176,CrewCollectionHeight=216,CrewCollectionPitch=228 };
 static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
- const int width=(int)(124*zoom),height=(int)(180*zoom),star=MergeTrees::Star(it->detail);
- DrawIllustratedCardFrame(x,top,width,height,star,false,ITEM_CREW,crewData[it->detail*CREWDATASIZE+CREWDATA_CARDBG]);
- DrawStar(ICON_STAR,x+width/2,top-18*zoom,star,star,star,CENTER,false,.6f*zoom);
+ const int width=(int)(CrewCollectionWidth*zoom),height=(int)(CrewCollectionHeight*zoom),star=MergeTrees::Star(it->detail);
+ const bool owned=it->lv>0&&it->count>0;const int oldGray=grayScale;
+ DrawCrewCollectionFrame(x,top,width,height,star,!owned);
  const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[type*ENEMYDATASIZE+ENEMYDATA_CMF];
+ if(!owned)grayScale=32;
  DrawCmfDetailShadow(cmf,crewPos[type*5],x+width/2,top-122*zoom,RIGHT,enemyZoom[type]*2.2f*CARDDEFAULTZOOM*zoom);
- const char* name=textId[TEXT_MONSTERNAME_START+type];SetFontColor(COLOR_WHITE);
- FittedTextStrSolid(name,x+width/2,top-124*zoom,width-8,(int)(27*zoom),zoom,CENTER,false);
+ grayScale=oldGray;
+ DrawUiOutlinedText(owned?(std::string("Lv.")+std::to_string(it->lv)).c_str():"--",x+9*zoom,top-9*zoom,50*zoom,24*zoom,18,owned?0xF1F5F8:0xA5B1BA);
+ DrawIcon(ICON_STAR,x+width-43*zoom,top-9*zoom,.44f*zoom,false,false,false,true);
+ const std::string rank=std::to_string(star);DrawUiOutlinedText(rank.c_str(),x+width-24*zoom,top-9*zoom,16*zoom,24*zoom,18,0xFFE29B);
+ const std::string name=CrewCollectionDisplayName(textId[TEXT_MONSTERNAME_START+type],width-16*zoom,zoom);
+ {GameLocalization::RawScope localizedName;DrawUiTextBox(name.c_str(),x+8*zoom,top-128*zoom,width-16*zoom,54*zoom,owned?COLOR_WHITE:0xA9B8C5,UiTextSizeZoom(PixelTextStyle::Small)*zoom);}
  ITEM level=*it;if(level.lv<1)level.lv=1;
- DrawOwnedCardBar(x+6*zoom,top-153*zoom,width-12*zoom,20*zoom,it->count,GetCrewUpgradeCost(&level,0),star);
+ DrawOwnedCardBar(x+8*zoom,top-188*zoom,width-16*zoom,22*zoom,it->count,GetCrewUpgradeCost(&level,0),star);
  if(command)SetRectPoint(x,top,width,height,command);
  if(command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE)DrawUiRedDot(x+width-9,top-9,UiItemHasAttention(command-TOUCH_FUNC_ITEMDETAIL));
 }
@@ -4995,6 +5002,8 @@ static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
 #include "ProgressionEconomy.h"
 #include "CrewRoomResidents.inc"
 #include "CrewPresetMenu.inc"
+static int sCrewGuideFocus=-1;
+void CrewMenuFocusItem(int inventoryIndex){sCrewGuideFocus=inventoryIndex;}
 
 void CrewMenuDraw(int x, int y, float zoom)
 {
@@ -5036,16 +5045,20 @@ void CrewMenuDraw(int x, int y, float zoom)
 		}
 	}
 
-	int INVENTORY_COL_CNT = AdaptiveUi::centeredMenu()?std::max(4,std::min(6,(int)(WINX/(148*zoom)))):4;
+	int INVENTORY_COL_CNT = AdaptiveUi::centeredMenu()?std::max(3,std::min(5,(int)(WINX/(196*zoom)))):3;
+	if(sCrewGuideFocus>=0){
+		for(int n=0;n<j;++n)if(itemInvenIdxList[n]==sCrewGuideFocus){scY[MENU_CREW]=(n/INVENTORY_COL_CNT)*CrewCollectionPitch;break;}
+		sCrewGuideFocus=-1;
+	}
 
 	for (i = 0; i < j; i++) {
 		int col = i % INVENTORY_COL_CNT;
 		int row = i / INVENTORY_COL_CNT;
 
-		int cardX = AdaptiveUi::centeredMenu()?x+20*zoom+col*((WINX-40*zoom)/INVENTORY_COL_CNT)+((WINX-40*zoom)/INVENTORY_COL_CNT-124*zoom)/2:x + (float)(INVENTORY_X + 10 + INVENTORY_GAP_X * col) * zoom;
-		int cardY = y - (float)(listOffset + 190 * row - scY[MENU_CREW]) * zoom;
+		int cardX = x+20*zoom+col*((WINX-40*zoom)/INVENTORY_COL_CNT)+((WINX-40*zoom)/INVENTORY_COL_CNT-CrewCollectionWidth*zoom)/2;
+		int cardY = y - (float)(listOffset + CrewCollectionPitch * row - scY[MENU_CREW]) * zoom;
 		// Keep the complete list for scrolling, but do not build offscreen cards.
-		const float cardHeight=180*zoom;
+		const float cardHeight=CrewCollectionHeight*zoom;
 		if(cardY+32*zoom<clipY2||cardY-cardHeight>clipY+32*zoom)continue;
 
 		itemType = robin.inven[itemInvenIdxList[i]].type;
@@ -5063,8 +5076,8 @@ void CrewMenuDraw(int x, int y, float zoom)
 			float cardZoom = CARDDEFAULTZOOM * zoom;
 			float rx = (float)cardX;
 			float ry = (float)cardY;
-			float rw = 124*zoom;
-			float rh = 180*zoom;
+			float rw = CrewCollectionWidth*zoom;
+			float rh = CrewCollectionHeight*zoom;
 			float pulse = 1.0f + sinf((float)frame * 0.1f) * 0.06f;
 
 			//손은 카드 한가운데에, 크게.
@@ -5086,7 +5099,7 @@ void CrewMenuDraw(int x, int y, float zoom)
 	}
 
 	int scrollH = WINY - (listOffset+20)*zoom;
- scT[MENU_CREW]=Max(0,((j+INVENTORY_COL_CNT-1)/INVENTORY_COL_CNT)*190*zoom-scrollH);
+ scT[MENU_CREW]=Max(0,((j+INVENTORY_COL_CNT-1)/INVENTORY_COL_CNT)*CrewCollectionPitch*zoom-scrollH);
  scY[MENU_CREW]=Min(scT[MENU_CREW],Max(0,scY[MENU_CREW]));
 
 	DrawScroll(
@@ -5701,11 +5714,8 @@ static void CodexPopupDraw(void)
 
 		//---- 닫기 ----
 		{
-			const int bw = 20 * _2X;
-			const int bx = px + w - bw - 4 * _2X;
-			const int by = py - 4 * _2X;
-
-			DrawUiButton(bx, by, bw, bw, "X", TOUCH_FUNC_CODEX_CLOSE);
+			const auto close=RetroUi::Close({px,py,w,h},DX);
+			DrawUiButton(close.x,close.top,close.w,close.h,"X",TOUCH_FUNC_CODEX_CLOSE);
 		}
 
 		gTouchRectLocked = true;
@@ -5848,12 +5858,7 @@ void CodexOverlayDraw(void)
 
 	//---- 닫기 ----
 	{
-		const int w = 30 * _2X;
-		const int h = 16 * _2X;
-		const int bx = DX - w - 6 * _2X;
-		const int by = DY - 6 * _2X;
-
-		DrawUiButton(bx, by, w, h, "닫기", TOUCH_FUNC_CODEX_CLOSE);
+		DrawMenuBackButton(12,DY-4,TOUCH_FUNC_CODEX_CLOSE);
 	}
 
 	CodexPopupDraw();
@@ -6987,8 +6992,7 @@ void GachaRatesDraw(int boxDetail){
  //한 화면을 통째로 쓰는 표다. 반투명이면 뒤의 상자 창 글자가 비쳐 겹쳐 읽힌다.
  {const int alpha=m_lgrpAlpha;SetAlpha(ALPHA_MAX);MemRect(0,DY,DX,DY,0x0E1D26);SetAlpha(alpha);}
  CdText(u8"상세 확률표",CD_DESIGNW/2.f,38,2.35f,CENTER,COLOR_WHITE);
- SetRectPoint(Loc(984),LocY(16),82*sCdU,82*sCdU,TOUCH_FUNC_SHOP_IAP_CANCEL);
- DrawWinFlat(WP_CLOSE_X,WP_CLOSE_Y,WP_CLOSE_W,WP_CLOSE_H,Loc(984),LocY(16),82.f/WP_CLOSE_W*sCdU);
+ DrawMenuBackButton(12,sCdOy-4,TOUCH_FUNC_SHOP_IAP_CANCEL);
  const float top=122,bottom=(sCdOy-8.f)/sCdU;
  SetSectionClip((int)Loc(18),(int)LocY(top),(int)((CD_DESIGNW-36)*sCdU),(int)((bottom-top)*sCdU),false);
  float py=top+18-scY[MENU_SHOP]/sCdU;
@@ -7099,6 +7103,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 //이쪽은 현금이 아니라 코인이다. 그래서 값을 스토어가 아니라 게임이 안다
 //(GetBoxPrice). 사는 길도 다르다 - AVK_SHOP_BUYBOX 로 간다.
 #include "ProgressionEconomy.h"
+namespace ProgressionUi {bool chestAdBusy();}
 static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
 {
  if(x+w<clipX-8||x>clipX2+8||y<clipY2-8||y-h>clipY+8)return;
@@ -7116,11 +7121,18 @@ static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
  const int by=y-h+60;
  UiAction::Button action;action.fill=free?RaisedButton::Green:RaisedButton::Blue;
  action.command=free?TOUCH_FUNC_PROGRESSION+120:TOUCH_FUNC_SHOP_BUYBOX1+i;
- if(free){action.text=u8"무료";action.claimable=true;}
+ if(free){action.text=u8"무료";action.claimable=true;action.widthRole=UiAction::MediumWidth;}
  else{action.content=UiAction::IconText;action.amount=GetBoxPrice(detail,GRADE_NORMAL);
   action.resource=ShopTreasure::UsesGems(i)?UiAction::GemResource:UiAction::GoldResource;
   action.primary.tag=action.resource;action.primary.paint=[](int px,int py,int n,int tag){DrawUiCurrencyArtwork((UiAction::Resource)tag,px,py,n);};}
- DrawUiActionButton(x+10,by,w-20,48,action);
+ if(i==0&&!free){
+  const int videoWidth=52,gap=8;
+  UiAction::Button video;video.content=UiAction::IconText;video.primary.paint=DrawUiVideoArtwork;
+  video.command=TOUCH_FUNC_PROGRESSION+124;video.enabled=!ProgressionUi::chestAdBusy();video.sizeRole=UiAction::BattleActionSize;
+  DrawUiActionButton(x+10,by,videoWidth,48,video);
+  action.sizeRole=UiAction::BattleActionSize;action.textZoom=.8f;
+  DrawUiActionButton(x+10+videoWidth+gap,by,w-20-videoWidth-gap,48,action);
+ }else DrawUiActionButton(x+10,by,w-20,48,action);
 }
 
 static int sShopIapJumpSection = -1;
@@ -7163,10 +7175,12 @@ void ShopDraw(int x,int y,float zoom)
 	if(ProgressionUi::view>=0&&ProgressionUi::view<3)ProgressionUi::text(u8"패스",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else if(ProgressionUi::view==12)ProgressionUi::text(u8"몬스터 도감",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else if(ProgressionUi::view==7)ProgressionUi::text(u8"출석",x+width/2,y-16*zoom,width-140,1.0f*zoom);
+	else if(ProgressionUi::view==9)ProgressionUi::text(u8"초심자 패키지",x+width/2,y-16*zoom,width-140,1.0f*zoom);
+	else if(ProgressionUi::view==10||ProgressionUi::view==11)ProgressionUi::text(ProgressionUi::view==10?u8"성장 월정액":u8"에너지 월정액",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else CenterText(TEXT_MENU_SHOP,x+width/2,y-16*zoom,1.25f*zoom);
 	DrawMenuBackButton(x+12,y-4,TOUCH_FUNC_POPUP_CLOSE);
 	// The left back button is the sole page exit.
-	if(ProgressionUi::view>=0)ProgressionDraw();else ShopSpec::Draw(x,y,width,height,zoom);
+	if(ProgressionUi::view>=0)ProgressionDraw();else {ShopSpec::Draw(x,y,width,height,zoom);ProgressionUi::drawChestNotice((int)x,(int)y,(int)width);}
 	if(rates){scY[MENU_SHOP]=ratesY;scT[MENU_SHOP]=ratesLimit;}
 }
 

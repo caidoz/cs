@@ -145,7 +145,7 @@ bool GrowthJourneyDraw(){
   drawRun();return true;
  }
  text(u8"성장 여정",r.x,r.top-8*s,r.w,44*s,PixelTextStyle::Large);
- button(1,u8"닫기",460*s,r.top-10*s,136*s,40*s);
+ const auto close=RetroUi::Close(r,DX);DrawUiPopupClose(close.x,close.top,close.w);targets.push_back({1,(float)close.x,(float)close.top,(float)close.w,(float)close.h});
  char line[180];std::snprintf(line,sizeof(line),u8"플레이 %d일 · 일반전/도전 승리로 하루 인정",robin.growthJourney.activeDays);text(line,28*s,r.top-60*s,584*s,48*s,PixelTextStyle::Small);
  JourneyChallenge::Run saved;const bool hasSaved=robin.journeyChallenge[0]!=0,validSaved=hasSaved&&saved.decode(robin.journeyChallenge)&&validCatalog(saved);
  for(int m=0;m<3;++m){if(!visibleMode(m))continue;const bool ready=GrowthJourney::unlocked(robin.growthJourney,m);std::snprintf(line,sizeof(line),u8"%s · %d일차",modeName(m),GrowthJourney::modeDay(m));text(line,32*s,r.top-(120+m*76)*s,278*s,36*s,PixelTextStyle::Small);

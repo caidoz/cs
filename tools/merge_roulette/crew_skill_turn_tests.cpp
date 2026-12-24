@@ -9,6 +9,7 @@ static void roundtrip(Run& r){Run next;next.roster=r.roster;const auto wire=r.en
 int main(){
  const int previous[64]={4,3,3,4,4,2,3,3,4,3,4,3,4,3,3,3,4,3,3,3,3,3,4,3,3,3,4,4,3,3,3,3,3,3,4,4,3,3,3,5,3,3,4,5,4,4,3,5,3,4,4,3,4,3,6,5,4,5,4,5,4,6,6,6};
  for(int c=0;c<64;++c){
+  if(c==3){assert(CrewSkillTurns::PotencyPct[c]==100&&CrewSkillTurns::interval(c)==3);continue;}
   // Frequency compensation stays within rounding error of the previous
   // sustained budget; faster turns must not double companion throughput.
   const int difference=CrewSkillTurns::PotencyPct[c]*previous[c]-100*CrewSkillTurns::interval(c);

@@ -12,7 +12,13 @@ inline Layout layout(int width,int height,int sourceW,int sourceH){
  const int pixel=std::max(1,(int)std::round(width/320.f));
  const float gap=width*(12.f/640.f),wordH=7.f*pixel,groupH=h+gap+wordH+pixel;
  const float top=height*.5f+groupH*.5f;
- return {zoom,w,h,top,top-h-gap,pixel,std::max(w,59.f*pixel),groupH};
+ return {zoom,w,h,top,top-h-gap,pixel,w,groupH};
+}
+inline int wordOffset(int letter,int pixel,int width){
+ const int spacing=std::max(0,width-40*pixel);
+ const int gap=std::min(std::max(1,pixel/2),spacing/7);
+ const int extra=spacing-7*gap,weight=letter+(letter>=3?3:0);
+ return letter*(5*pixel+gap)+(int)std::round(extra*weight/10.f);
 }
 inline float unit(float x){return std::max(0.f,std::min(1.f,x));}
 inline float smooth(float x){x=unit(x);return x*x*(3-2*x);}

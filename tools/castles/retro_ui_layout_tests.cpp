@@ -12,6 +12,9 @@ int main(){
   assert(r.x==(int)(16*scale)&&r.w==width-2*r.x);
   assert(r.x>=0&&r.top-r.h>=0&&r.top<=(int)(width*ratio));
   assert(close.x>=r.x&&close.x+close.w<=r.x+r.w&&close.top<=r.top&&close.top-close.h>=r.top-r.h);
+  assert(close.x==r.x+(int)std::round(12*scale));
+  assert(close.top==r.top-(int)std::round(4*scale));
+  assert(close.w==(int)std::round(56*scale)&&close.h==close.w);
   long long area=0;
   for(int i=0;i<9;++i){const auto a=RetroUi::Slice(r,width,i);assert(a.r.w>0&&a.r.h>0);area+=(long long)a.r.w*a.r.h;
    for(int j=0;j<i;++j){const auto b=RetroUi::Slice(r,width,j);

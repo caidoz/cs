@@ -2,6 +2,87 @@
 #include "Data.h"
 #include "Func.h"
 #include "Text.h"
+#include <unordered_map>
+
+// Resource/header/name bars share their complete paint stack here.
+namespace {
+struct BarNumberMetrics {float width=0,height=0,topToCenter=0,centerOffset=0;};
+BarNumberMetrics BarNumberInk(const char* text){
+ static std::unordered_map<std::string,BarNumberMetrics> cache;
+ const std::string key=std::string(GameLocalization::font(text))+":"+text;
+ const auto found=cache.find(key);if(found!=cache.end())return found->second;
+ auto* sample=cocos2d::Label::createWithTTF(text,GameLocalization::font(text),FONT_HEIGHT+_2X);
+ const auto size=sample->getContentSize();float low=size.height,high=0,left=size.width,right=0;int index=0;
+ for(const char* at=text;*at;at+=CharByteLen(at),++index)if(auto* glyph=sample->getLetter(index)){
+  const auto b=glyph->getBoundingBox();low=std::min(low,b.getMinY());high=std::max(high,b.getMaxY());left=std::min(left,b.getMinX());right=std::max(right,b.getMaxX());
+ }
+ BarNumberMetrics result;result.width=size.width;result.height=size.height;result.topToCenter=size.height-(low+high)*.5f;result.centerOffset=(left+right-size.width)*.5f;
+ if(cache.size()>256)cache.clear();cache[key]=result;return result;
+}
+void BarHeaderNumber(const char* text,int left,int center,int width,int pixels,int color){
+ GameLocalization::RawScope raw;
+ const auto ink=BarNumberInk(text);const float scale=DX/640.f;
+ const float z=std::min(pixels*scale/(FONT_HEIGHT+_2X),width/std::max(1.f,ink.width));
+ // An explicit bounded header exception; the ordinary UI font floor stays intact.
+ const int height=std::max(1,(int)std::floor(ink.height*z));
+ const float fitted=height/std::max(1.f,ink.height);
+ SetFontColor(color);FittedTextStrSolid(text,(int)std::round(left+width*.5f-ink.centerOffset*fitted),(int)std::round(center+ink.topToCenter*fitted),width,height,z,CENTER,false);
+}
+void BarSurface(int x,int top,int w,int h,int color,int radius){
+ if(w<=0||h<=0)return;const int r=std::max(0,std::min(radius,std::min(w,h)/3));
+ MemRect(x,top-r,w,h-2*r,color);
+ for(int row=0;row<r;++row){const float d=r-row-.5f;const int cut=std::max(0,(int)(r-std::sqrt(std::max(0.f,r*r-d*d))));
+  MemRect(x+cut,top-row,w-2*cut,1,color);MemRect(x+cut,top-h+row+1,w-2*cut,1,color);}
+}
+}
+float BarUi::numberWidth(const char* text,int pixels){return BarNumberInk(text).width*pixels/(FONT_HEIGHT+_2X)*(DX/640.f);}
+void BarDraw(const BarUi::View& v){
+ if(v.w<=0||v.h<=0)return;
+ const float s=DX/640.f;const int p=std::max(1,(int)s),savedColor=baseColor,savedFont=fontColor;
+ const bool hasIcon=v.iconSize>0&&(v.icon>0||v.paintIcon);
+ const int iconX=v.x+v.iconInset,center=v.top-v.h/2;
+ const int frameX=hasIcon?iconX+v.iconSize/2:v.x,frameW=v.x+v.w-frameX;
+ const int height=v.frameHeight>0?v.frameHeight:hasIcon?std::min((int)(32*s),v.iconSize-(int)(4*s)):v.h,frameTop=center+height/2;
+ const int radius=std::max(2*p,std::min(8*p,height/3));
+ const int rim=v.style==BarUi::Purple?0xA76ADC:0xC5A05B,highlight=v.style==BarUi::Purple?0xD5A2FF:0xF3D78C;
+ SetColor(0);
+ // 1. Frame and optional progress, behind the icon's left overhang.
+ if(v.style==BarUi::Backing){BarSurface(frameX,frameTop,frameW,height,0x0A1424,radius);}
+ else {
+  BarSurface(frameX,frameTop-2*p,frameW,height,0x060D18,radius);
+  BarSurface(frameX,frameTop,frameW,height,rim,radius);
+  BarSurface(frameX+p,frameTop-p,frameW-2*p,height-2*p,0x112034,std::max(0,radius-p));
+  MemRect(frameX+radius,frameTop-p,frameW-2*radius,p,highlight);
+ }
+ if(v.progress>=0){const int left=iconX+v.iconSize+4*p,width=std::max(0,v.x+v.w-6*p-left),y=frameTop-height+4*p;
+  MemRect(left,y,width,2*p,0x29364A);const int fill=(int)(width*std::max(0.f,std::min(1.f,v.progress)));
+  if(fill>0){MemRect(left,y,fill,2*p,v.full?0xFFF19B:0xF2C95B);if(v.shine)MemRect(left+std::max(0,fill-4*p),y,std::min(fill,4*p),2*p,0xFFF5BE);}
+ }
+ if(v.style==BarUi::Ornate){const int n=3*p;for(int side=0;side<2;++side)MemRect(v.x+(side?v.w-9*p:6*p),center+n/2,n,n,0xFFE7A0);}
+ // 2. Number/caption. All resource amounts are right anchored before +.
+ const int plusSize=(int)(22*s),plusX=v.x+v.w-plusSize-2*p;
+ int left=hasIcon?iconX+v.iconSize+2*p:v.x+6*p,right=v.plus?plusX-3*p:v.x+v.w-6*p;
+ if(v.text&&v.text[0]&&right>left){
+  if(v.right){const float z=UiTextSizeZoom(PixelTextStyle::NearestSize((float)v.fontPixels));const int n=std::min(right-left,(int)std::ceil(v.headerNumbers?BarUi::numberWidth(v.text,v.fontPixels):StringWidth(v.text,z))+2*p);left=right-n;}
+  if(v.headerNumbers)BarHeaderNumber(v.text,left,center,right-left,v.fontPixels,v.color);
+  else DrawUiOutlinedText(v.text,left,center+(int)(15*s),right-left,(int)(30*s),v.fontPixels,v.color);
+ }
+ // 3. Bright add mark. Input stays on the caller's existing resource rectangle.
+ if(v.plus){const int upper=center+plusSize/2;
+  BarSurface(plusX,upper,plusSize,plusSize,0xFFF0AA,3*p);
+  BarSurface(plusX+p,upper-p,plusSize-2*p,plusSize-2*p,0xD46719,2*p);
+  DrawUiOutlinedText("+",plusX,upper,plusSize,plusSize,20,0xFFFFFF);
+ }
+ // 4. Native icon, in front of the frame, with its own vertical center.
+ if(hasIcon){const int n=std::max(1,(int)(v.iconSize*v.iconPulse)),x=iconX+(v.iconSize-n)/2,y=center+n/2;
+  if(v.paintIcon)v.paintIcon(x,y,n,v.iconTag);else DrawIcon(v.icon,x,y,n/(float)ITEMICONSIZE,v.level>=0?COLOR_WHITE:0,false,false,true);
+  if(v.level>=0){char label[16];snprintf(label,sizeof(label),"%d",v.level);
+   if(v.headerNumbers)BarHeaderNumber(label,iconX,center,v.iconSize,v.levelFontPixels,0x333333);
+   else DrawUiOutlinedText(label,iconX,center+(int)(11*s),v.iconSize,(int)(22*s),18,0x333333);
+  }
+ }
+ SetColor(savedColor);SetFontColor(savedFont);
+}
 
 //---- 하단 메뉴 칸 하나 ----
 //

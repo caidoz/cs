@@ -43,7 +43,7 @@ for width,height in ((640,850),(640,1408),(1280,720)):
    # Full opacity, no sweep: the assembled mark must preserve its native pixels.
    original=Image.open(ROOT/'Resources/res/logo.png').convert('RGB')
    # Independent actual-pixel assertions: both 640-wide phone shapes show
-   # a 96px mark AND a 118px complete group; both must shrink together.
+   # a 96px mark AND a 96px wordmark, including its native pixel shadow.
    pixels=np.asarray(images[14]).astype(int)
    colored=(pixels.max(axis=2)-pixels.min(axis=2)>45)&(pixels.min(axis=2)<230)
    ys,xs=np.where(colored);visibleWidth=int(xs.max()-xs.min()+1)
@@ -53,7 +53,7 @@ for width,height in ((640,850),(640,1408),(1280,720)):
    ink[:height//4,:]=False;ink[height*3//4:,:]=False
    gy,gx=np.where(ink)
    groupWidth=int(gx.max()-gx.min()+1)
-   assert abs(groupWidth-(118 if width==640 else 236))<=2,(dest,groupWidth)
+   assert abs(groupWidth-(96 if width==640 else 192))<=2,(dest,groupWidth)
    assert abs(int(gy.max()-gy.min()+1)-(156 if width==640 else 312))<=2,(dest,'group height')
    assert abs((gx.max()+gx.min()+1)*.5-width*.5)<=2,(dest,'horizontal center')
    assert abs((gy.max()+gy.min()+1)*.5-height*.5)<=2,(dest,'vertical center')
@@ -61,6 +61,12 @@ for width,height in ((640,850),(640,1408),(1280,720)):
    markW=round(original.width*z);markH=round(original.height*z)
    groupHeight=156 if width==640 else 312
    left=(width-markW)//2;top=height-int(height*.5+groupHeight*.5)
+   wordTop=top+markH+(12 if width==640 else 24)
+   wordPixels=pixels[wordTop:wordTop+(16 if width==640 else 32)]
+   wy,wx=np.where(wordPixels.min(axis=2)<245)
+   assert int(wx.min())==left and int(wx.max()+1)==left+markW,(dest,'wordmark edges',int(wx.min()),int(wx.max()+1),left,markW)
+   _,darkX=np.where(wordPixels.max(axis=2)<130)
+   assert int(darkX.min())==left and int(darkX.max()+1)==left+markW,(dest,'letter edges must match the mark independently of shadow')
    settled=images[14].crop((left,top,left+markW,top+markH))
    expected=original.resize((markW,markH),Image.Resampling.NEAREST)
    error=sum(ImageStat.Stat(ImageChops.difference(expected,settled)).mean)/3

@@ -1,16 +1,47 @@
-﻿// Keep the native castle/actor world above the preparation controls. The lower
+// Keep the native castle/actor world above the preparation controls. The lower
 // grid and owned catalogue share source pixels and independent scroll offsets.
+int tutorialRevealed=-1;
 float boardPanX=0,boardPanY=0,stockPan=0,gesturePanX=0,gesturePanY=0;
 float dragX=0,dragY=0;
 float grabX=.5f,grabY=.5f,scrollThumbGrab=0;
+float stockVelocity=0,stockLastX=0;
+std::chrono::steady_clock::time_point stockMovedAt;
+bool stockLayoutValid=false;
+int stockLayoutBuilds=0,stockLayoutCell=0,stockLayoutRows=0,stockLayoutPan=0;
+bool stockLayoutUpright=false;
+Box stockLayoutBox={};
 int dragTurns=0;
 float worldLift=0;
 int gesture=0,dragInventory=-1,dragBoard=-1;
 std::chrono::steady_clock::time_point pressedAt;
-struct StockCard {int inventory;Block block;Box box;};
+struct StockCard {int inventory;Block block;Box box;ITEM item;bool acquired;};
 std::vector<StockCard> stockCards;
-void resetView(){boardPanX=boardPanY=stockPan=worldLift=0;gesture=0;dragInventory=dragBoard=-1;stockCards.clear();warehouseHero=0;}
-void selectWarehouseHero(int h){if(h==0||IsGetHero(h)){warehouseHero=h;stockPan=0;notice.clear();}}
+std::vector<StockCard> catalogue;
+void rebuildCatalogue(){
+    stockLayoutValid=false;
+    catalogue.clear();
+    const auto owned=[](int type,int detail){for(int n:candidates)if(robin.inven[n].type==type&&robin.inven[n].detail==detail)return n;return -1;};
+    for(int h=0;h<3;++h)for(int g=0;g<GearCount;++g){
+        const int type=ownedGearTypes[g]+h,count=itemStartCnt[type+1]-itemStartCnt[type];
+        for(int d=0;d<count;++d){
+            const int n=owned(type,d);Block b;ITEM item;
+            if(n>=0){item=robin.inven[n];if(!itemBlock(n,b,true))continue;}
+            else {item=battleGearCopy(type,d,GRADE_NORMAL,0);b.family=Sword+g;b.level=GetItemStar(type,d,0);b.ownedDetail=d;
+                MergeBoardGearShape(&item,&b.visualW,&b.visualH,&b.cells);b.geometryExplicit=true;}
+            if(tutorialStock&&type==ITEM_GUNTLET&&d==0){
+                Block lesson;tutorialBlock(TutorialGear,lesson);
+                catalogue.push_back({TutorialGear,lesson,{},blockGearItem(lesson),true});
+            }else if(b.level>=1&&b.level<=6)catalogue.push_back({n,b,{},item,n>=0||robin.equipGet[itemStartCnt[type]+d]});
+        }
+    }
+    for(int c=0;CrewFeatureUnlocked()&&c<64;++c){const int n=owned(ITEM_CREW,c);Block b;
+        b.crew=c;b.family=MergeTrees::Role(c);b.level=MergeTrees::Star(c);
+        const bool seen=((uint32_t)robin.progression[Progression::CrewSeen+c/32]>>(c%32))&1u;
+        catalogue.push_back({n,b,{},battleGearCopy(ITEM_CREW,c,0,0),n>=0||seen});
+    }
+}
+void resetView(){tutorialRevealed=-1;boardPanX=boardPanY=stockPan=worldLift=stockVelocity=0;gesture=0;dragInventory=dragBoard=-1;stockCards.clear();warehouseHero=0;rebuildCatalogue();}
+void selectWarehouseHero(int h){if(h==0||IsGetHero(h)){warehouseHero=h;stockPan=stockVelocity=0;notice.clear();}}
 struct SupplyLayout {Layout world,grid;Box boardView,stock;int stockRows;};
 SupplyLayout sceneLayout(bool advance=false){
     SupplyLayout view;const bool wasActive=active;const Shape priorShape=run.shape;
@@ -23,7 +54,7 @@ SupplyLayout sceneLayout(bool advance=false){
     const int displayCols=AdaptiveUi::uprightGrid()?formation.shape.height:formation.shape.width;
     const int displayRows=AdaptiveUi::uprightGrid()?formation.shape.width:formation.shape.height;
     const int bottom=(int)(112*s),stockHeight=displayRows*cell;
-    view.stock={(DX-displayCols*cell)/2,bottom+stockHeight,displayCols*cell,stockHeight};
+    view.stock={(int)(16*s),bottom+stockHeight,DX-(int)(32*s),stockHeight};
     const int boardBottom=view.stock.y+(int)(40*s);
     const int lift=std::max(0,boardBottom-(view.grid.board.y-displayRows*cell));
     if(advance)worldLift=BattleMenuLayout::Approach(worldLift,(float)lift);
@@ -43,39 +74,90 @@ std::vector<StockBand> stockBands;
 int stockContentWidth=0;
 EquipmentFootprint::Shape stockShape(const Block& b){const auto shape=Footprint(b);return AdaptiveUi::uprightGrid()?EquipmentFootprint::turn(shape,false):shape;}
 void stockLayout(const SupplyLayout& l){
+    const auto remember=[&](){stockLayoutValid=true;stockLayoutCell=l.grid.cell;stockLayoutRows=l.stockRows;stockLayoutUpright=AdaptiveUi::uprightGrid();stockLayoutBox=l.stock;stockLayoutPan=(int)stockPan;};
+    if(stockLayoutValid&&stockLayoutCell==l.grid.cell&&stockLayoutRows==l.stockRows&&stockLayoutBox.w==l.stock.w&&stockLayoutUpright==AdaptiveUi::uprightGrid()){
+        stockPan=std::max(0.f,std::min(stockPan,(float)std::max(0,stockContentWidth-l.stock.w)));
+        const int dx=l.stock.x-stockLayoutBox.x+stockLayoutPan-(int)stockPan,dy=l.stock.y-stockLayoutBox.y;
+        if(dx||dy)for(auto& card:stockCards){card.box.x+=dx;card.box.y+=dy;}
+        remember();return;
+    }
+    ++stockLayoutBuilds;
     stockCards.clear();stockBands.clear();
-    const int cell=l.grid.cell,rows=l.stockRows,columns=l.grid.board.w/cell,gap=(int)(16*l.world.scale);int bandX=0;
-    struct CatalogShape {int n,x,y;Block b;};std::vector<CatalogShape> placed;
+    const int cell=l.grid.cell,rows=l.stockRows,columns=l.stock.w/cell,gap=(int)(16*l.world.scale);int bandX=0;
+    struct CatalogShape {StockCard card;int x,y;};std::vector<CatalogShape> placed;
     for(int star=1;star<=6;++star){
-        bool owned=false;for(int n:candidates){Block b;if(itemBlock(n,b,true)&&b.level==star){owned=true;break;}}
-        if(!owned)continue;
-        std::vector<std::vector<std::vector<bool>>> pages;
-        const int firstPage=(int)stockBands.size();
-        for(int n:candidates){Block b;if(!itemBlock(n,b,true)||b.level!=star)continue;
+        std::vector<std::vector<bool>> occupied(rows);int usedColumns=0;
+        for(auto card:catalogue){Block b=card.block;if(b.level!=star)continue;
             // Catalogue rotations are authored quarter turns, never stretching.
             auto shape=stockShape(b);
-            if((shape.h>rows||shape.w>columns)&&shape.w<=rows&&shape.h<=columns){SetTurns(b,1);shape=stockShape(b);}
-            if(shape.h>rows||shape.w>columns)continue;
+            if(shape.h>rows&&shape.w<=rows){SetTurns(b,1);shape=stockShape(b);}
+            if(shape.h>rows)continue;
             bool found=false;
-            for(int pageIndex=0;!found;++pageIndex){
-                if(pageIndex==(int)pages.size()){
-                    pages.push_back(std::vector<std::vector<bool>>(rows,std::vector<bool>(columns,false)));
-                    stockBands.push_back({star,bandX,columns,pages.size()==1});bandX+=columns*cell+gap;
-                }
-                auto& occupied=pages[pageIndex];
-                for(int x=0;x+shape.w<=columns&&!found;++x)for(int y=0;y+shape.h<=rows;++y){bool fits=true;
-                    for(int dy=0;dy<shape.h;++dy)for(int dx=0;dx<shape.w;++dx)if(EquipmentFootprint::at(shape,dx,dy)&&occupied[y+dy][x+dx])fits=false;
+            // Pack one continuous strip per rarity; viewport/page boundaries
+            // never reserve empty columns or split a large item's free space.
+            for(int x=0;!found;++x){
+                for(int y=0;y+shape.h<=rows;++y){bool fits=true;
+                    for(int dy=0;dy<shape.h;++dy)for(int dx=0;dx<shape.w;++dx)if(EquipmentFootprint::at(shape,dx,dy)&&x+dx<usedColumns&&occupied[y+dy][x+dx])fits=false;
                     if(!fits)continue;
+                    usedColumns=std::max(usedColumns,x+shape.w);for(auto& row:occupied)row.resize(usedColumns,false);
                     for(int dy=0;dy<shape.h;++dy)for(int dx=0;dx<shape.w;++dx)if(EquipmentFootprint::at(shape,dx,dy))occupied[y+dy][x+dx]=true;
-                    placed.push_back({n,stockBands[firstPage+pageIndex].x+x*cell,y,b});found=true;break;
+                    card.block=b;placed.push_back({card,bandX+x*cell,y});found=true;break;
                 }
             }
         }
+        if(usedColumns){stockBands.push_back({star,bandX,usedColumns,true});bandX+=usedColumns*cell+gap;}
     }
     if(stockBands.empty()){stockBands.push_back({1,0,columns,true});bandX=columns*cell+gap;}
     stockContentWidth=bandX-gap;
     stockPan=std::max(0.f,std::min(stockPan,(float)std::max(0,stockContentWidth-l.stock.w)));
-    for(const auto& p:placed){const auto shape=stockShape(p.b);Box b={l.stock.x+p.x-(int)stockPan,l.stock.y-p.y*cell,shape.w*cell,shape.h*cell};stockCards.push_back({p.n,p.b,b});}
+    for(auto& p:placed){const auto shape=stockShape(p.card.block);p.card.box={l.stock.x+p.x-(int)stockPan,l.stock.y-p.y*cell,shape.w*cell,shape.h*cell};stockCards.push_back(p.card);}
+    remember();
+}
+bool tutorialFocus(Box& from,Box& to){
+    const int next=tutorialNext();if(next<0)return false;
+    const auto l=sceneLayout();stockLayout(l);Block b;if(!tutorialBlock(next,b))return false;
+    bool found=false;for(const auto& card:stockCards)if(card.inventory==next){from=card.box;SetTurns(b,QuarterTurns(card.block));found=true;break;}
+    if(!found)return false;
+    if(tutorialRevealed!=next){
+        tutorialRevealed=next;
+        stockPan=std::max(0.f,std::min((float)std::max(0,stockContentWidth-l.stock.w),stockPan+from.x-l.stock.x));
+        stockLayout(l);for(const auto& card:stockCards)if(card.inventory==next){from=card.box;break;}
+    }
+    for(int y=0;y<formation.shape.height;++y)for(int x=0;x<formation.shape.width;++x){
+        b.x=x;b.y=y;if(!formation.fits(b))continue;to=cardBox(b,l.grid);
+        if(l.boardView.has(to.x+to.w/2,to.y-to.h/2))return true;
+    }
+    return false;
+}
+void advanceStockScroll(const SupplyLayout& l,float dt){
+    if(pointer>=0||std::abs(stockVelocity)<8*l.world.scale){if(pointer<0)stockVelocity=0;return;}
+    dt=std::max(0.f,std::min(.05f,dt));
+    const float maxPan=(float)std::max(0,stockContentWidth-l.stock.w);
+    const float next=stockPan+stockVelocity*(1-std::exp(-7.f*dt))/7.f;
+    stockPan=std::max(0.f,std::min(maxPan,next));stockVelocity*=std::exp(-7.f*dt);
+    if(next<0||next>maxPan)stockVelocity=0;
+}
+bool stockGray(const StockCard& card){if(tutorialStock&&(card.inventory==TutorialGear||card.inventory==TutorialCrew))return tutorialLoaded(card.inventory);return !card.acquired||(card.inventory>=0&&(chosen(card.inventory)>0||basic(robin.inven[card.inventory])));}
+void drawCatalogueCard(const StockCard& card){
+    const bool gray=stockGray(card);
+    if(card.inventory>=0&&!gray){drawBlock(card.block,card.box,false,&formation);return;}
+    const auto& b=card.block;const auto& box=card.box;const auto shape=stockShape(b);
+    const int savedGray=grayScale;grayScale=gray?32:0;
+    const int border=gray?0x77818B:gridRankColor(b.level);
+    const int ox=clipX,oy=clipY,oright=clipX2,obottom=clipY2;
+    for(int y=0;y<shape.h;++y)for(int x=0;x<shape.w;++x)if(EquipmentFootprint::at(shape,x,y)){
+        clipX=std::max(ox,box.x+box.w*x/shape.w);clipX2=std::min(oright,box.x+box.w*(x+1)/shape.w);
+        clipY=std::min(oy,box.y-box.h*y/shape.h);clipY2=std::max(obottom,box.y-box.h*(y+1)/shape.h);
+        DrawIllustratedCardFrame(box.x,box.y,box.w,box.h,b.level,false,card.item.type,b.level-1,border);
+    }
+    clipX=ox;clipY=oy;clipX2=oright;clipY2=obottom;
+    grayScale=gray?32:0;
+    Box art=inset(box,std::max(1,(int)(4*DX/640.f)));
+    if(b.family>=Sword)boardGearArtwork(card.item,art,.96f,0,QuarterTurns(b));
+    else {art.y+=12*DX/640;crewArt(b.crew,art,.90f,6*DX/640,-1,RIGHT,NativeArtworkScale::crewCard(DX/640.f));}
+    grayScale=savedGray;
+    footprintOutline(b,box,border,std::max(2,(int)(2*DX/640.f)));
+    portraitRankBadge(b.level,box,b.level);
 }
 Box scrollTrack(const SupplyLayout& l){return {l.stock.x,l.stock.y-l.stock.h-(int)(l.world.scale),l.stock.w,std::max(6,(int)(6*l.world.scale))};}
 Box scrollThumb(const SupplyLayout& l){
@@ -97,7 +179,7 @@ void previewWorld(const Layout& l){
     const float oldEntry=entryElapsed,oldIntro=introElapsed,oldEvent=startEventElapsed;
     int best[GearCount]={};long long bestPower[GearCount]={};
     run=formation;active=true;openingWeaponPending=false;heroSortieAge=partySortieAge=-1;
-    run.configureMonster(RegionalEncounter::npc(run.stage,run.wave));
+    run.configureMonster(run.encounterNpc(run.wave));
     run.enemyHp=run.enemyMax=waveHp(run.stage,run.wave);
     entryElapsed=MergeCastleTransition::Duration;introElapsed=startEventElapsed=-1;
     for(int g=0;g<GearCount;++g){hero.equip[costumeSlots[g]]=ITEM();hero.equip[costumeSlots[g]].type=EMPTY;hero.equipImg[costumeSlots[g]]=0;}
@@ -143,6 +225,7 @@ void draw(){
     ResetRectPoint();targets.clear();SetAlpha(32);SetColor(0);
     if(getenv("CS_GUN_NEIGHBOR_CAPTURE")&&getenv("CS_BATTLE_SUPPLY_REVIEW")){drawGunNeighbors();return;}
     const auto l=sceneLayout(true);const float s=l.world.scale;const int cell=l.grid.cell;
+    advanceStockScroll(l,cocos2d::Director::getInstance()->getDeltaTime());
     ticks+=1;previewWorld(l.world);
     const int pad=(int)(8*s),top=(int)(48*s);
     const Box warehouse={l.stock.x-pad,l.stock.y+pad,l.stock.w+2*pad,l.stock.h+2*pad};
@@ -180,8 +263,8 @@ void draw(){
     }
     for(const auto& card:stockCards){
         if(card.box.x+card.box.w<=l.stock.x||card.box.x>=l.stock.x+l.stock.w||card.box.y<=l.stock.y-l.stock.h||card.box.y-card.box.h>=l.stock.y)continue;
-        drawBlock(card.block,card.box,!available(card.inventory),&formation);
-        if(!available(card.inventory)){SetAlpha(20);MemRect(card.box.x,card.box.y,card.box.w,card.box.h,0x061019);SetAlpha(32);}
+        drawCatalogueCard(card);
+        if(card.acquired&&!available(card.inventory)){SetAlpha(12);MemRect(card.box.x,card.box.y,card.box.w,card.box.h,0x061019);SetAlpha(32);}
     }
     UnSectionClip(false);
     const auto track=scrollTrack(l),thumb=scrollThumb(l);
@@ -192,8 +275,10 @@ void draw(){
         if(b.family>=0){const float before=entryElapsed;entryElapsed=MergeCastleTransition::Duration;const auto shape=stockShape(b);
             const float gx=AdaptiveUi::uprightGrid()?grabY:grabX,gy=AdaptiveUi::uprightGrid()?Wide(b)-grabX:grabY;
             drawBlock(b,{(int)(dragX-gx*cell),(int)(dragY+gy*cell),shape.w*cell,shape.h*cell},true,&formation);entryElapsed=before;}}
-    const auto guide=guideBox(l);DrawTutorialGuideLine(notice.empty()?GuideText:notice.c_str(),guide.x,guide.y,guide.w,guide.h);
-    ui(1,l.world.exit,"II");
+    const auto guide=guideBox(l);
+    const char* instruction=tutorialNext()==TutorialGear?u8"장갑을 위쪽 전투진형으로 끌어 올리세요.":tutorialNext()==TutorialCrew?u8"동료도 위쪽 전투진형으로 끌어 올리세요.":CastleTutorialLive()?u8"기본 편성을 확인하고 「세팅 완료」를 누르세요.":GuideText;
+    DrawTutorialGuideLine(notice.empty()?instruction:notice.c_str(),guide.x,guide.y,guide.w,guide.h);
+    if(!CastleTutorialLive())ui(1,l.world.exit,"II");
     ui(2,{DX-(int)(200*s),(int)(52*s),(int)(176*s),(int)(48*s)},u8"세팅 완료",validate(),UiAction::PopupAction);
 }
 bool stockHit(const StockCard& card,float x,float y){
@@ -201,7 +286,11 @@ bool stockHit(const StockCard& card,float x,float y){
     return EquipmentFootprint::at(shape,dx,dy);
 }
 bool drop(int inventory,int board,float x,float y){
-    const auto l=sceneLayout();if(!l.boardView.has(x,y)){if(board>=0&&l.stock.has(x,y)&&sources[board]>=0){selected=board;action(8);return true;}return false;}
+    if(board<0&&tutorialNext()>=0&&inventory!=tutorialNext()){reject(u8"안내 중인 기본 보급 카드를 먼저 올려 주세요.");return false;}
+    const auto l=sceneLayout();if(!l.boardView.has(x,y)){
+        if(board>=0&&l.stock.has(x,y)){const bool removable=sources[board]>=0;selected=board;action(8);return removable;}
+        reject(u8"창고 또는 전투진형 안에 놓아 주세요.");return false;
+    }
     const auto p=CombatGridProjection::logical(AdaptiveUi::uprightGrid(),formation.shape.width,(x-l.grid.board.x)/l.grid.cell,(l.grid.board.y-y)/l.grid.cellH);
     Block b;if(board>=0)b=formation.board[board];else{
         if(!available(inventory)||!itemBlock(inventory,b)){reject(u8"이미 실었거나 사용할 수 없는 보유품입니다.");return false;}
@@ -211,13 +300,14 @@ bool drop(int inventory,int board,float x,float y){
     b.x=(int)std::floor(p.x-grabX+.5f);b.y=(int)std::floor(p.y-grabY+.5f);
     if(!formation.fits(b,board)){reject(u8"그 위치에는 놓을 공간이 없습니다.");return false;}
     if(board>=0){formation.board[board]=b;selected=board;}
-    else {formation.board.push_back(b);sources.push_back(inventory);selected=(int)sources.size()-1;}
+    else {formation.board.push_back(b);sources.push_back(tutorialStock?tutorialSource(inventory):inventory);selected=(int)sources.size()-1;}
     notice.clear();PlayMusic(M_BUTTON);return true;
 }
 bool touch(int phase,int id,float x,float y){
     if(!open)return false;const auto l=sceneLayout();
     if(phase==0){
         if(pointer>=0)return true;pointer=id;pressed=-1;downX=dragX=x;downY=dragY=y;gesture=0;dragInventory=dragBoard=-1;pressedAt=std::chrono::steady_clock::now();
+        stockVelocity=0;stockLastX=x;stockMovedAt=pressedAt;stockLayout(l);
         for(const auto& t:targets)if(t.box.has(x,y))pressed=t.command;
         if(pressed>=0)return true;
         if(stockContentWidth>l.stock.w&&scrollHit(l).has(x,y)){
@@ -241,19 +331,30 @@ bool touch(int phase,int id,float x,float y){
         if(gesture==5){scrollTo(l,x);return true;}
         const float held=std::chrono::duration<float>(std::chrono::steady_clock::now()-pressedAt).count();
         if(gesture==1){
-            if(dragInventory>=0&&((dy>slack&&dy>std::abs(dx))||(held>.22f&&std::abs(dx)+std::abs(dy)>slack)))gesture=3;
-            else if(std::abs(dx)>slack&&std::abs(dx)>=std::abs(dy))gesture=4; // Latch horizontal scrolling until release.
+            if(std::abs(dx)>slack&&std::abs(dx)>=std::abs(dy))gesture=4;
+            else if(dragInventory>=0&&((dy>slack&&dy>std::abs(dx))||(held>.22f&&std::abs(dx)+std::abs(dy)>slack)))gesture=3;
         }
         if(gesture==2&&dragBoard>=0&&std::abs(dx)+std::abs(dy)>slack)gesture=3;
-        if(gesture==4){stockPan=gesturePanX-dx;sceneLayout();}
+        if(gesture==4){
+            const auto now=std::chrono::steady_clock::now();
+            const float elapsed=std::max(.001f,std::chrono::duration<float>(now-stockMovedAt).count());
+            const float speed=(stockLastX-x)/elapsed,cap=3200*DX/640.f;
+            stockVelocity=std::max(-cap,std::min(cap,stockVelocity*.35f+speed*.65f));
+            stockLastX=x;stockMovedAt=now;stockPan=gesturePanX-dx;stockLayout(l);
+        }
         if(gesture==2&&dragBoard<0){boardPanX=gesturePanX-dx;boardPanY=gesturePanY+dy;sceneLayout();}
         return true;
     }
     if(phase==2||phase==3){
         const int command=pressed,mode=gesture,n=dragInventory,b=dragBoard;pointer=pressed=-1;gesture=0;dragInventory=dragBoard=-1;
-        if(phase==3)return true;
+        if(phase==3){stockVelocity=0;return true;}
         if(command>=0&&std::abs(dx)<slack&&std::abs(dy)<slack){for(const auto& t:targets)if(t.command==command&&t.box.has(x,y)){action(command);break;}return true;}
         if(mode==5){scrollTo(l,x);return true;}
+        if(mode==4){
+            stockPan=gesturePanX-dx;stockLayout(l);
+            if(std::chrono::duration<float>(std::chrono::steady_clock::now()-stockMovedAt).count()>.12f)stockVelocity=0;
+            return true;
+        }
         if(mode==3){drop(n,b,x,y);return true;}
         if(std::abs(dx)<slack&&std::abs(dy)<slack){
             if(mode==1&&n>=0)add(n);

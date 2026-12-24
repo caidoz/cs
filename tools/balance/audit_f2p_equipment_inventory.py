@@ -4,7 +4,11 @@ import json
 from pathlib import Path
 from run_f2p_native_campaign import ROOT
 
-out=ROOT/'output/rail-story/f2p-native-full-20261215'
+import argparse
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--output',type=Path,default=ROOT/'output/rail-story/f2p-native-full-20261215')
+out=parser.parse_args().output.resolve()
+assert out.is_relative_to((ROOT/'output/rail-story').resolve())
 state=json.loads((out/'state.json').read_text(encoding='utf-8'))
 def count(data):
     owned=[i for i in data['inventory'] if int(i['cnt'])>0]
@@ -44,5 +48,5 @@ lines=['# 무과금 실제 장비 인벤토리·합성 검사','',f"집계 단�
        '| 예정 일차 | 장비 최고 | 마지막 장비 수 |','|---|---:|---:|']
 lines += [f"| {d['day']} | {d['peak']} | {d['end']} |" for d in days]
 lines += ['', '같은 종류·단계·등급의 중복 수만으로 합성 가능하다고 판정하지 않는다. 원본 영수증·전후 저장과 실제 Core 합성 결과를 기준으로 한다. 장기 안정성과 인벤토리 포화 여부는 관측 기간 이후로 외삽하지 않는다.']
-(ROOT/'docs/qa-f2p-equipment-inventory-20261216.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+(out/'equipment-inventory-audit.md').write_text('\n'.join(lines)+'\n',encoding='utf-8')
 print(json.dumps({k:v for k,v in summary.items() if k not in ('merge_visits','largest_groups')},ensure_ascii=False))

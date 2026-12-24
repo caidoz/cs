@@ -39,7 +39,7 @@ inline Reward adReward(int kind){return kind==0?Reward{1000,0,0}:kind==1?Reward{
 inline int adCap(int kind){return kind==2?1:3;}
 struct AdSession {
  unsigned token=0;int kind=-1;bool awarded=false;
- unsigned begin(int placement){if(kind>=0||placement<0||placement>2)return 0;kind=placement;awarded=false;return ++token;}
+ unsigned begin(int placement){if(kind>=0||placement<0||placement>3)return 0;kind=placement;awarded=false;return ++token;}
  bool earn(unsigned id){if(id!=token||kind<0||awarded)return false;awarded=true;return true;}
  void close(unsigned id){if(id==token){kind=-1;awarded=false;}}
 };

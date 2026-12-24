@@ -50,8 +50,8 @@ static void draw(ITEM* it){
  const int inner=x+px(18),iw=w-px(36),bottom=top-h;
  DrawUiPopupFrame(x,top,w,h);
  caption(u8"동료 상세",inner,top-px(16),iw,px(28),.9f*s);
- DrawUiPopupClose(x+w-px(48),top-px(12),px(32));
- SetRectPoint(x+w-px(48),top-px(12),px(32),px(32),TOUCH_FUNC_CLOSEALERT);
+ const auto close=RetroUi::Close({x,top,w,h},DX);DrawUiPopupClose(close.x,close.top,close.w);
+ SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_CLOSEALERT);
  const int npc=crewData[c*CREWDATASIZE+CREWDATA_TYPE],star=MergeTrees::Star(c);
  const int skill=crewData[c*CREWDATASIZE+CREWDATA_SKILL1+(star<=2?0:star<=4?1:2)];
  const bool callsHero=SkillKind(skill)==HEROSKILL||SkillKind(skill)==SUMMONHERO;

@@ -1,8 +1,11 @@
 #include "RailDayCycle.h"
 #include "RailStoryModel.h"
+#include "LobbyCloudMotion.h"
 #include <ctime>
+#include <chrono>
 namespace RailDay {
-double previewHour=-1,elapsed=0,rate=0;
+double previewHour=-1,elapsed=0,rate=0,ambientSeconds=0,cloudSeconds=0;
+static auto ambientAt=std::chrono::steady_clock::now();
 bool testing(){return getenv("CS_RAIL_DAY_REVIEW")||getenv("CS_RAIL_STORY_REVIEW");}
 bool visible(){return testing()||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW"));}
 int color(LobbySkyCycle::RGB c){return ((int)c.r<<16)|((int)c.g<<8)|(int)c.b;}
@@ -37,7 +40,17 @@ double RailDayHour(){
  const auto now=std::time(nullptr);const auto* local=std::localtime(&now);
  return local?local->tm_hour+local->tm_min/60.0+local->tm_sec/3600.0:12;
 }
-void RailDayUpdate(float delta){if(std::isfinite(delta)&&delta>0&&RailDay::previewHour>=0)RailDay::elapsed+=std::min(1.f,delta);}
+void RailDayUpdate(float delta){
+ const auto now=std::chrono::steady_clock::now();
+ const double elapsed=std::chrono::duration<double>(now-RailDay::ambientAt).count();RailDay::ambientAt=now;
+ // Decoration follows elapsed presentation time even when a frame takes >100ms.
+ // The cap only avoids a large jump when resuming from a suspended application.
+ if((drawHandle==MD_LOBBY||drawHandle==MD_TITLE)&&std::isfinite(elapsed)&&elapsed>0){
+  RailDay::ambientSeconds=std::fmod(RailDay::ambientSeconds+std::min(1.0,elapsed),3600.0);
+  RailDay::cloudSeconds+=std::min(1.0,elapsed); // No hourly phase reset or dependence on rail motion.
+ }
+ if(std::isfinite(delta)&&delta>0&&RailDay::previewHour>=0)RailDay::elapsed+=std::min(1.f,delta);
+}
 void RailDayPreview(int mode){
  const double h=RailDayHour();
  if(mode==2){RailDay::previewHour=-1;RailDay::rate=0;RailDay::elapsed=0;return;}
@@ -78,14 +91,6 @@ void RailDayDrawSky(int ground){
    }
   }
  }
- // Short stepped silhouettes keep clouds at the same pixel density as scenery.
- const int starts[]={8,3,2,0,1},ends[]={12,13,16,18,17};
- const float at[]={.16f,.53f,.87f},high[]={.74f,.48f,.85f};
- const auto cloud=LobbySkyCycle::mix({237,242,232},{48,59,83},p.night);
- const int unit=std::max(2,(int)(6*s));
- for(int c=0;c<3;++c){const int cx=(int)(DX*at[c]+std::fmod(hour*(3+c),48.0)*s)-8*unit,cy=ground+(int)(height*high[c]);
-  for(int row=0;row<5;++row)MemRect(cx+starts[row]*unit,cy-row*unit,(ends[row]-starts[row])*unit,unit,RailDay::color(LobbySkyCycle::mix(cloud,p.horizon,row*.05f)));
- }
  // The bridge is in the foreground, not the bottom of the world. Continue
  // distant wooded hills all the way behind its arches and fading piers.
  const auto farLand=LobbySkyCycle::mix({75,111,104},{12,25,40},p.night);
@@ -99,6 +104,19 @@ void RailDayDrawSky(int ground){
  const int mistTop=std::max(0,ground-(int)(230*s));
  for(int band=0;band<32&&mistTop>0;++band){const int y=mistTop-mistTop*band/32,h=mistTop*(band+1)/32-mistTop*band/32;
   MemRect(0,y,AdaptiveUi::sceneWidth(),h,RailDay::color(LobbySkyCycle::mix(nearLand,p.horizon,.22f*band/31.f)));
+ }
+}
+void RailDayDrawClouds(int ground){
+ const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
+ const double hour=home?22.0:RailDayHour();const auto p=RailDayCycle::palette(hour);
+ const float s=DX/640.f;const int height=std::max(1,DY-ground),unit=std::max(2,(int)(6*s));
+ const int starts[]={8,3,2,0,1},ends[]={12,13,16,18,17};
+ const float at[]={.16f,.53f,.87f},high[]={.74f,.48f,.85f};
+ const auto cloud=LobbySkyCycle::mix({237,242,232},{48,59,83},p.night);
+ for(int c=0;c<3;++c){
+  const int cx=home?(int)LobbyCloudMotion::left(c,RailDay::cloudSeconds,DX,unit):(int)(DX*at[c]+std::fmod(hour*(3+c),48.0)*s)-8*unit;
+  const int cy=ground+(int)(height*high[c]);
+  for(int row=0;row<5;++row)MemRect(cx+starts[row]*unit,cy-row*unit,(ends[row]-starts[row])*unit,unit,RailDay::color(LobbySkyCycle::mix(cloud,p.horizon,row*.05f)));
  }
 }
 void RailDayDrawBackdrop(int image,int x,int top,int w,int h){
@@ -117,8 +135,12 @@ varying vec4 v_fragmentColor;
 uniform vec2 uExtent;
 uniform sampler2D uSkyline;
 uniform float uDay;
+uniform float uAmbientPhase;
+uniform float uDrift;
 void main(){
- vec4 c=texture2D(CC_Texture0,v_texCoord);vec2 uv=v_texCoord/uExtent;
+ vec2 uv=v_texCoord/uExtent,sourceUV=v_texCoord;
+ if(uDrift>0.){uv.x=fract(uv.x+uDrift);sourceUV=uv*uExtent;}
+ vec4 c=texture2D(CC_Texture0,sourceUV);
  vec3 base=c.rgb/max(c.a,.001);float lum=dot(base,vec3(.2126,.7152,.0722));
  vec4 height=texture2D(uSkyline,vec2(uv.x,.5));
  float boundary=(height.r*65280.+height.g*255.)/65535.;
@@ -127,6 +149,14 @@ void main(){
  float alpha=c.a*((1.-sky)+sky*star*(1.-uDay));
  vec3 daylight=base*vec3(1.25,1.65,1.04)+vec3(.012,.024,.009);
  vec3 graded=mix(base,daylight,uDay);
+ float warm=step(.55,base.r)*step(.40,base.g)*(1.-step(base.r,base.b+.10));
+ // Keep each narrow window together, and exclude the yellow ground plants.
+ warm*=1.-step(.72,uv.y);
+ vec2 cell=floor(uv*vec2(128.,16.));
+ // Small integer arithmetic also keeps phases distinct on mediump mobile GPUs.
+ float seed=mod(mod(cell.x,17.)*5.+mod(cell.y,17.)*3.,17.)/17.;
+ float pulse=.60+.40*sin(uAmbientPhase*(2.+floor(seed*3.))+seed*6.2831853);
+ graded*=mix(1.,pulse,warm*(1.-uDay)*step(0.,uAmbientPhase));
  gl_FragColor=vec4(clamp(graded,0.,1.)*alpha,alpha)*v_fragmentColor;
 })";
   shader=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,frag);if(shader)shader->retain();
@@ -137,7 +167,10 @@ void main(){
  auto* state=cocos2d::GLProgramState::getOrCreateWithGLProgram(shader);const auto* tex=src->getTexture();
  state->setUniformVec2("uExtent",{dim.width/tex->getPixelsWide(),dim.height/tex->getPixelsHigh()});
  state->setUniformTexture("uSkyline",edge);
- state->setUniformFloat("uDay",1-p.night);
+ // Optional native comparison study: fixed castle/rail with a very slow skyline drift.
+ const bool parallaxPreview=home&&getenv("CS_LOBBY_PARALLAX_PREVIEW");
+ state->setUniformFloat("uDrift",parallaxPreview?(float)(std::fmod(RailDay::cloudSeconds*1.2*(DX/640.0),std::max(1,w))/std::max(1,w)):0.f);
+ state->setUniformFloat("uAmbientPhase",home?(float)(std::fmod(RailDay::ambientSeconds,12.0)*6.28318530718/12.0):-1.f);state->setUniformFloat("uDay",1-p.night);
  src->setGLProgramState(state);src->setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);AfterSpriting(src);
 }
 void RailDayDrawAmbient(int ground){

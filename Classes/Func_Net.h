@@ -275,3 +275,4 @@ bool NetInventoryProtocolSelfTest(void);
 
 bool NetMonsterJournalRoundtripSelfTest();
 bool NetCrewChestRoundtripSelfTest();
+bool NetBossInvasionRoundtripSelfTest();

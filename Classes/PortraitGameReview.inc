@@ -154,6 +154,25 @@ bool portraitReviewLobby(){
   char name[48];snprintf(name,sizeof(name),"native-hit-%d",phase);reviewCapture(name);
   if(++phase==3)reviewTrace("DONE native HIT combo review");return true;
  }
+ if(std::getenv("CS_EXPEDITION_LOCK_REVIEW")){
+  static int phase=0,hold=0;if(phase>=2||reviewCapturePending)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;lobbyDepartureAge=-1;starterInteriorReveal=0;
+  robin.earlyProgression=EarlyProgression::State();EarlyProgression::initialize(robin.earlyProgression,false);
+  robin.progression[Progression::WaveWins]=phase?45:0;
+  robin.mergeStageCleared=phase?1:0;
+  const auto energy=robin.heart,gold=robin.gold;
+  MergeRouletteLobbySceneDraw();const Box utility=lobbyUtilityBox(layout(),1);
+  if(++hold<16){active=true;drawHandle=MD_PLAY;return true;}
+  reviewTrace(EarlyModeUnlocked(EarlyProgression::Expedition)==(phase!=0)?"PASS expedition fixture uses actual locked and unlocked gates":"FAIL expedition fixture gate");
+  featureNotice.clear();reviewTap(utility);
+  const bool entered=entryChoiceOpen&&lobbyExpeditionMode;
+  reviewTrace((phase?entered:!entryChoiceOpen&&featureNotice==EarlyModeRequirement(EarlyProgression::Expedition))?"PASS expedition native tap retains preparation or locked notice":"FAIL expedition tap changed");
+  if(entryChoiceOpen)reviewTap(entryChoiceBox(3));
+  reviewTrace(energy==robin.heart&&gold==robin.gold?"PASS expedition inspection does not spend resources":"FAIL expedition inspection spent resources");
+  featureNotice.clear();
+  reviewCapture(phase?"expedition-unlocked":"expedition-locked");
+  hold=0;if(++phase==2)reviewTrace("DONE expedition lock review");active=true;drawHandle=MD_PLAY;return true;
+ }
  if(std::getenv("CS_LOBBY_PRIMARY_REVIEW")){
   static bool done=false;if(done||reviewCapturePending)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;lobbyDepartureAge=-1;starterInteriorReveal=0;
@@ -189,15 +208,16 @@ bool portraitReviewLobby(){
    const int previousAlpha=m_lgrpAlpha;SetAlpha(0);
    campCrewSprite(id,motion,0,0,campOutdoorCrewHeight(outdoorLayout),RIGHT,false);SetAlpha(previousAlpha);
    // Independent release baseline, not a repeat of the implementation's denominator.
-   valid=valid&&std::abs(campCrewZoomSeen[id]-1.05f*scale)<.00001f;
+   valid=valid&&std::abs(campCrewZoomSeen[id]-.9f*scale)<.00001f;
   }
   reviewTrace(valid?"PASS outdoor heroes and companions preserve native size ratios at common fixed scales":"FAIL outdoor actor baseline scale");
   // Show a human companion and the dog at exactly the same native-pixel zoom.
   campCrewSprite(0,crewIdleMotion(0,ticks),200*scale,410*scale,campOutdoorCrewHeight(outdoorLayout),RIGHT,false);
   campCrewSprite(38,crewIdleMotion(38,ticks),440*scale,410*scale,campOutdoorCrewHeight(outdoorLayout),LEFT,false);
   reviewTrace(std::abs(campCrewZoomSeen[0]-campCrewZoomSeen[38])<.00001f?"PASS human companion and dog use identical pixel zoom":"FAIL dog size normalization");
-  const bool sizeBaseline=campCrewReferenceHeight(0)==60.f&&campCrewReferenceHeight(38)==50.f&&std::abs(campCrewZoomSeen[0]*60-63.f*scale)<.001f&&std::abs(campCrewZoomSeen[38]*50-52.5f*scale)<.001f;
-  reviewTrace(sizeBaseline?"PASS outdoor child 60px source paints at 63px and dog 50px at 52.5px":"FAIL outdoor companion physical baseline shrank");
+  const bool sizeBaseline=campCrewReferenceHeight(0)==60.f&&campCrewReferenceHeight(38)==50.f&&std::abs(campCrewZoomSeen[0]*60-54.f*scale)<.001f&&std::abs(campCrewZoomSeen[38]*50-45.f*scale)<.001f;
+  reviewTrace(sizeBaseline?"PASS outdoor child 60px source paints at 54px and dog 50px at 45px":"FAIL outdoor companion approved physical baseline");
+  char reference[180];snprintf(reference,sizeof(reference),"OUTDOOR_SCALE hero_reference=%.2f hero_zoom=%.5f hero_target=88 crew_zoom=%.5f child_height=%.2f dog_height=%.2f",campHeroPresentationReferenceHeight(),campHeroZoomSeen[0]/scale,campCrewZoomSeen[0]/scale,campCrewZoomSeen[0]*60/scale,campCrewZoomSeen[38]*50/scale);reviewTrace(reference);
   reviewTrace(NativeArtworkScale::crewCard(1.f)==1.f&&NativeArtworkScale::crew().height==128.f&&NativeArtworkScale::interior().height==128.f?"PASS card and indoor calibration remain unchanged":"FAIL unrelated companion calibration changed");
   char name[64];snprintf(name,sizeof(name),"lobby-hero-restored-%d",phase);reviewCapture(name);
   active=true;drawHandle=MD_PLAY;if(++phase==3)reviewTrace("DONE restored lobby hero scale review");return true;

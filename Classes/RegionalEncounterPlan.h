@@ -2,6 +2,7 @@
 #include <algorithm>
 #include "Data/RegionCombatRoster.h"
 #include "RaidRegionScenery.h"
+#include "AdventureCampaign.h"
 
 // Authored encounters. IDs refer to existing native monsters, never recoloured
 // substitutes from another region. Member zero is the leader; escorts are 1/2.
@@ -26,15 +27,17 @@ inline int ordinary(int r,int slot){
  }
  return size?pool[std::max(0,slot)%size]:ENEMY_SNAIL;
 }
-inline int count(int stage,int wave){
+inline int count(int stage,int wave,int campaign=-1){
+ if(campaign>=0)return AdventureCampaign::count(campaign,wave);
  wave=std::max(0,std::min(14,wave));
- if(region(stage)==0){static const int sizes[15]={1,2,1,2,1,2,2,1,3,1,2,3,2,3,3};return sizes[wave];}
+ if(region(stage)==0){static const int sizes[15]={1,1,1,2,1,2,2,1,3,1,2,3,2,3,3};return sizes[wave];}
  if(wave==4)return 1;
  if(wave==9)return 2;
  if(wave==14)return 3;
  return wave<3?1:wave<8?2:3;
 }
-inline int npc(int stage,int wave,int member=0){
+inline int npc(int stage,int wave,int member=0,int campaign=-1){
+ if(campaign>=0)return AdventureCampaign::npc(campaign,wave,member);
  const int r=region(stage);wave=std::max(0,std::min(14,wave));
  const auto& roster=RegionCombat::Rows[r];
  if(r==0){

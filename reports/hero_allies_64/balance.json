@@ -237,7 +237,7 @@
   },
   {
     "id": 6,
-    "ability": "버크의 경쟁심",
+    "ability": "신병의 엄호",
     "attack_seconds": 3.8,
     "attack_percent": 95,
     "cols": 1,
@@ -262,10 +262,10 @@
       "cooldown_seconds": 9.0
     },
     "drawback": "성 체력 절반 초과 필요",
-    "name": "촌장후보버크",
+    "name": "창병 신병 버크",
     "npc_id": 363,
     "npc_enum": "NPC_UNCLE",
-    "sprite": "Resources/res/c55.png",
+    "sprite": "Resources/res/c430.png",
     "legacy_skills": [
       99,
       100,
@@ -663,7 +663,7 @@
   },
   {
     "id": 17,
-    "ability": "질풍의 빈틈 베기",
+    "ability": "성문의 질풍검",
     "attack_seconds": 2.7,
     "attack_percent": 105,
     "cols": 1,
@@ -688,10 +688,10 @@
       "cooldown_seconds": 10.0
     },
     "drawback": "상태이상에 걸린 적 필요",
-    "name": "질풍의 검사",
+    "name": "성문 경비병",
     "npc_id": 407,
     "npc_enum": "NPC_ELFUNCLE",
-    "sprite": "Resources/res/c99.png",
+    "sprite": "Resources/res/c431.png",
     "legacy_skills": [
       231,
       232,
@@ -857,7 +857,7 @@
   },
   {
     "id": 22,
-    "ability": "로즈의 행운 사격",
+    "ability": "전위병의 연계 지원",
     "attack_seconds": 3.0,
     "attack_percent": 100,
     "cols": 1,
@@ -882,10 +882,10 @@
       "cooldown_seconds": 9.0
     },
     "drawback": "영웅 세 번째 공격 이후 추가 사격",
-    "name": "바니걸 로즈",
+    "name": "철갑 전위병 로즈",
     "npc_id": 372,
     "npc_enum": "NPC_BUNNYGIRL",
-    "sprite": "Resources/res/c64.png",
+    "sprite": "Resources/res/c429.png",
     "legacy_skills": [
       126,
       127,
@@ -1544,10 +1544,10 @@
       "cooldown_seconds": 12.0
     },
     "drawback": "다른 동료와 인접하지 않아야 결투 강타",
-    "name": "검사라즈베릴",
+    "name": "성채 기사 라즈베릴",
     "npc_id": 373,
     "npc_enum": "NPC_KNIGHT",
-    "sprite": "Resources/res/c65.png",
+    "sprite": "Resources/res/c432.png",
     "legacy_skills": [
       129,
       130,
@@ -1599,7 +1599,7 @@
   },
   {
     "id": 41,
-    "ability": "비스트로의 온기",
+    "ability": "성등의 재건 기도",
     "attack_seconds": 4.4,
     "attack_percent": 85,
     "cols": 1,
@@ -1624,10 +1624,10 @@
       "cooldown_seconds": 12.0
     },
     "drawback": "동료와 인접해야 온기 전파",
-    "name": "비스트로 체",
+    "name": "결계 사제 체",
     "npc_id": 398,
     "npc_enum": "NPC_BISTRO",
-    "sprite": "Resources/res/c90.png",
+    "sprite": "Resources/res/c437.png",
     "legacy_skills": [
       204,
       205,
@@ -1831,7 +1831,7 @@
   },
   {
     "id": 47,
-    "ability": "브루스의 발경",
+    "ability": "공성포 집중타",
     "attack_seconds": 3.0,
     "attack_percent": 120,
     "cols": 1,
@@ -1856,10 +1856,10 @@
       "cooldown_seconds": 12.0
     },
     "drawback": "세 번째 영웅 공격까지 발경 대기",
-    "name": "브루스 미",
+    "name": "공성 포수 브루스",
     "npc_id": 395,
     "npc_enum": "NPC_DONALD",
-    "sprite": "Resources/res/c87.png",
+    "sprite": "Resources/res/c436.png",
     "legacy_skills": [
       195,
       196,
@@ -1978,10 +1978,10 @@
       "cooldown_seconds": 13.0
     },
     "drawback": "큰 점유와 인접 동료 필요",
-    "name": "듀라크 장군",
+    "name": "성채 기수 듀라크",
     "npc_id": 425,
     "npc_enum": "NPC_DURAK",
-    "sprite": "Resources/res/c117.png",
+    "sprite": "Resources/res/c435.png",
     "legacy_skills": [
       285,
       286,
@@ -2290,10 +2290,10 @@
       "cooldown_seconds": 13.0
     },
     "drawback": "큰 점유와 낮은 적 체력 조건",
-    "name": "엘케인",
+    "name": "맹세의 기사단장 엘케인",
     "npc_id": 418,
     "npc_enum": "NPC_ELKEIN",
-    "sprite": "Resources/res/c110.png",
+    "sprite": "Resources/res/c433.png",
     "legacy_skills": [
       264,
       265,
@@ -2387,7 +2387,7 @@
   },
   {
     "id": 61,
-    "ability": "에번의 방랑 검무",
+    "ability": "왕성 수호의 일격",
     "attack_seconds": 2.4,
     "attack_percent": 115,
     "cols": 2,
@@ -2412,10 +2412,10 @@
       "cooldown_seconds": 15.0
     },
     "drawback": "인접 동료 없이 혼자 있어야 검무 추가타",
-    "name": "방랑자 에번",
+    "name": "왕성 수호대장 에번",
     "npc_id": 420,
     "npc_enum": "NPC_EVAN",
-    "sprite": "Resources/res/c112.png",
+    "sprite": "Resources/res/c434.png",
     "legacy_skills": [
       270,
       271,

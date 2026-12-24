@@ -1,17 +1,26 @@
 """Run all skills and duplicate/mixed formations inside the real native Debug game."""
 from pathlib import Path
-import argparse,csv,json,os,re,subprocess,time
+import argparse,csv,hashlib,json,os,re,subprocess,time
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--exe',default='proj.win32/Debug.win32/cs.exe');p.add_argument('--case',type=int);p.add_argument('--hero',type=int);args=p.parse_args()
-root=ROOT/'output'/('full-skill-audit-'+str(time.time_ns()));root.mkdir(parents=True)
+p=argparse.ArgumentParser();p.add_argument('--exe',default='proj.win32/Debug.win32/cs.exe');p.add_argument('--case',type=int);p.add_argument('--hero',type=int)
+p.add_argument('--presentation',action='store_true',help='One simulation tick per rendered frame; assert camera, HIT, cumulative damage and timing')
+p.add_argument('--height',type=int,choices=(850,1408),default=1408);p.add_argument('--output',type=Path);p.add_argument('--power',type=int,default=100);p.add_argument('--strength',action='store_true',help='Retain live companion quotes and use explicit direct-skill total budgets');args=p.parse_args()
+assert 1<=args.power<=10000
+root=(ROOT/args.output).resolve() if args.output else ROOT/'output'/('full-skill-audit-'+str(time.time_ns()))
+assert root.is_relative_to((ROOT/'output').resolve())
+root.mkdir(parents=True)
 children=[]
 try:
  for hero in ([args.hero] if args.hero is not None else range(3)):
   dest=root/f'hero-{hero}';dest.mkdir();(dest/'account').mkdir()
   env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
-  env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT='850',CS_MERGE_REVIEW_PATH=dest.as_posix()+'/',CS_CREW_SKILL_MATRIX='1',CS_CREW_SKILL_MATRIX_HERO=str(hero),CS_SKILL_FULL_AUDIT='1',CS_CONTACT_SHARE_REVIEW='1',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(dest/'account').as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
+  env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(args.height),CS_MERGE_REVIEW_PATH=dest.as_posix()+'/',CS_CREW_SKILL_MATRIX='1',CS_CREW_SKILL_MATRIX_HERO=str(hero),CS_SKILL_FULL_AUDIT='1',CS_CONTACT_SHARE_REVIEW='1',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(dest/'account').as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
+  if args.presentation:env['CS_SKILL_PRESENTATION_AUDIT']='1'
+  if args.strength:env['CS_SKILL_STRENGTH_AUDIT']='1'
+  env['CS_SFX_TRACE']='1'
+  env['CS_SKILL_AUDIT_POWER']=str(args.power)
   if args.case is not None:env['CS_SKILL_AUDIT_CASE']=str(args.case)
-  startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW
+  startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
   log=(dest/'stdout.log').open('w');proc=subprocess.Popen([str((ROOT/args.exe).resolve())],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
   children.append((hero,dest,proc,log))
  end=time.monotonic()+1800;last=0;done=set()
@@ -29,7 +38,10 @@ try:
 finally:
  for _,_,proc,log in children:
   if proc.poll() is None:proc.terminate()
-  proc.wait(timeout=20);log.close()
+  try:proc.wait(timeout=20)
+  except subprocess.TimeoutExpired:
+   proc.kill();proc.wait(timeout=30)
+  log.close()
 rows=[]
 for hero,dest,_,_ in children:
  rows.extend(dict(row,folder=str(dest)) for row in csv.DictReader((dest/'audit.tsv').open(encoding='utf-8'),delimiter='\t'))
@@ -46,10 +58,12 @@ for row in rows:
  if int(row['skill'])>=0:
   expected=int(skills[int(row['skill'])]['icon'])
   if int(row['icon'])!=expected:issues.append(dict(row,reason='authored icon mismatch',expected_icon=expected))
+  hit_cap=int(skills[int(row['skill'])]['hit_max'])
+  if hit_cap>0 and int(row['contacts'])>hit_cap:issues.append(dict(row,reason='exceeded authored native hit maximum',hit_cap=hit_cap))
  elif skills[int(row['request'])]['kind'] in ('CREWBULLET','CREWSUMMON'):
   expected=int(skills[int(row['request'])]['bullet_icon'])
   if int(row['icon'])!=expected:issues.append(dict(row,reason='authored projectile icon mismatch',expected_icon=expected))
-result=dict(exe=str((ROOT/args.exe).resolve()),cases=sum(len(set(r['case'] for r in rows if int(r['captain'])==h)) for h,_,_,_ in children),actions=len(rows),issues=issues,rows=rows,evidence=str(root),scope='Actual native battle-pointer input, native skill playback and renderer, exact physical HP damage, one model commit per card, same/different skill queues and authored atlas indices. Diagnostic owned-all fixtures are isolated, not real acquisition.')
+result=dict(exe=str((ROOT/args.exe).resolve()),exe_sha256=hashlib.sha256((ROOT/args.exe).read_bytes()).hexdigest(),height=args.height,presentation=args.presentation,strength=args.strength,power=args.power,cases=sum(len(set(r['case'] for r in rows if int(r['captain'])==h)) for h,_,_,_ in children),actions=len(rows),issues=issues,rows=rows,evidence=str(root),scope='Actual native Core input, authored native contacts, exact total HP damage and one model commit per action. Presentation mode additionally checks rendered camera subjects/zoom, visible cumulative HIT/damage and readable phase lengths at one tick per rendered frame. Diagnostic owned-all fixtures are isolated, not real acquisition.')
 (root/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps({k:result[k] for k in ('cases','actions','issues','evidence')},ensure_ascii=False,indent=2),flush=True)
 if issues:raise SystemExit(1)

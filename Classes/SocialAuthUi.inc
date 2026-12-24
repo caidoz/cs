@@ -17,7 +17,7 @@ void draw(){
   if(!message.empty()){int y=r.top-360*s;for(const auto& line:Mailbox::wrap(message,40)){label(line.c_str(),y,.55f);y-=30*s;}}
   UiAction::Button action;action.text=accountDeleteAt>0?"Cancel deletion":"Request deletion";action.command=accountDeleteAt>0?CancelDelete:ConfirmDelete;action.surface=accountDeleteAt>0?UiAction::Secondary:UiAction::Raised;action.fill=accountDeleteAt>0?0x229ACF:0xC44343;action.enabled=accountDeleteKnown&&!busy();
   DrawUiActionButton(r.x+48*s,bottom+146*s,r.w-96*s,48*s,action);
-  UiAction::Button back;back.text="Back";back.command=BackAccount;back.surface=UiAction::Secondary;back.enabled=!busy();DrawUiActionButton(r.x+48*s,bottom+82*s,r.w-96*s,48*s,back);
+  const auto close=RetroUi::Close(r,DX);UiAction::Button back;back.command=BackAccount;back.surface=UiAction::PopupClose;back.enabled=!busy();DrawUiActionButton(close.x,close.top,close.w,close.h,back);
   return;
  }
  const bool expired=needsReauth();

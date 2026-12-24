@@ -78,6 +78,8 @@ bool rewardRevealReview(){
    reviewTrace(RewardPopup::open()&&RewardPopup::ready()?"PASS skip reveals without dismissing rewards":"FAIL reveal skip");return true;
   }
   if(!RewardPopup::ready())return true;
+  const float s=DX/640.f;
+  reviewTrace(RewardPopup::bw==(int)(304*s)&&RewardPopup::bh==(int)(72*s)&&RewardPopup::bx==(DX-RewardPopup::bw)/2&&RewardPopup::by-RewardPopup::bh==(int)(18*s)?"PASS reward confirm uses centered 304x72 bounds":"FAIL reward confirm size");
   reviewTrace(RewardPopup::manualScroll||RewardPopup::scroll==0?"PASS summary begins at complete first row":"FAIL summary clips first row");
   capture("complete");phase=2;return true;
  }
@@ -93,8 +95,11 @@ bool rewardRevealReview(){
   phase=3;return true;
  }
  if(phase==3){
-  const int x=RewardPopup::bx+RewardPopup::bw/2,y=RewardPopup::by-RewardPopup::bh/2;
-  RewardPopup::touch(x,y,0,92);RewardPopup::touch(x,y,2,92);
+  const int x=RewardPopup::bx+12,y=RewardPopup::by-RewardPopup::bh/2;
+  Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
+  if(!core){reviewTrace("FAIL reward Core pointer unavailable");return true;}
+  cocos2d::Touch touch;const auto p=cocos2d::Director::getInstance()->convertToUI({(float)x,(float)y});touch.setTouchInfo(992,p.x,p.y);
+  core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);
   reviewTrace(!RewardPopup::open()?"PASS confirm closes revealed rewards":"FAIL confirm");
   if(++sample==4){reviewTrace("DONE reward reveal review");return true;}
   phase=0;return true;

@@ -4,6 +4,30 @@ bool PhoneViewportCaptureDraw(){
 #ifdef GAMEDEBUG
  const char* directory=getenv("CS_PHONE_CAPTURE_PATH");
  if(!directory||!getenv("CS_QA_ACCOUNT_PATH")||!getenv("CS_DEBUG_LOCAL_SAVE"))return false;
+ // This fixture returns false: the normal PaintClet/LobbyDraw path owns every frame.
+ if(getenv("CS_HOME_MOTION_REVIEW")){
+  static bool initialized=false,pending=false,done=false;static int sample=0,warmFrames=0;
+  static std::chrono::steady_clock::time_point began;
+  if(drawHandle==MD_LOGO)return false;
+  if(!initialized){
+   initialized=true;NewGame();robin.nickname="MotionReview";robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;robin.mergeStageCleared=1;
+   CastleTutorialLoad(CastleTutorial::Done);gCastleTutorialHints|=CastleTutorial::HintCrewMenu;robin.heroUnlockSeen=6;GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
+   StartupEventPopup::account=gNetUserId;StartupEventPopup::prepared=true;
+   review=false;active=false;titleLobbyClock=-1;lobbyDepartureAge=-1;entryChoiceOpen=resumePromptOpen=quitPromptOpen=false;resumePromptChecked=true;
+   cocos2d::Director::getInstance()->setDisplayStats(false);began=std::chrono::steady_clock::now();
+  }
+  if(warmFrames<30){if(++warmFrames==30)began=std::chrono::steady_clock::now();return false;}
+  const double age=std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count();
+  if(!pending&&!done&&age>=.5+sample*.25){
+   if(sample<40){
+    char name[48];snprintf(name,sizeof(name),"motion-%03d.png",sample);pending=true;
+    std::ofstream audit(std::string(directory)+"motion-frames.log",std::ios::app);
+    audit<<(drawHandle==MD_LOBBY&&!active&&popUpCnt==0&&!robin.nickname.empty()&&!SharedRewardOpen()&&!RailStoryActive()&&!HeroUnlockPresentation::open()?"PASS ":"FAIL ")<<sample<<' '<<age<<" native idle lobby without direct-scene review rendering\n";
+    cocos2d::utils::captureScreen([](bool ok,const std::string& path){pending=false;std::ofstream log(std::string(getenv("CS_PHONE_CAPTURE_PATH"))+"capture.log",std::ios::app);log<<(ok?"PASS ":"FAIL ")<<path<<'\n';},std::string(directory)+name);++sample;
+   }else{done=true;std::ofstream log(std::string(directory)+"capture.log",std::ios::app);log<<"DONE native home motion recording\n";}
+  }
+  return false;
+ }
  static int scene=0,hold=0;static bool initialized=false,pending=false,done=false;
  if(!initialized&&drawHandle==MD_LOGO){
   cocos2d::Director::getInstance()->setDisplayStats(false);
@@ -45,8 +69,45 @@ bool PhoneViewportCaptureDraw(){
  if(scene==0)TitlePhoneViewportDraw();
  else if(scene==1)MergeRouletteLobbySceneDraw();
  else MergeRouletteDraw();
+ if(scene==1&&getenv("CS_LOBBY_POLISH_REVIEW")){
+  AccountUpgradeDraw(0);StageBgDebugDrawButton();
+ }
  mustRefresh=true;++frame;
  if(pending)return true;
+ if(scene==1&&getenv("CS_LOBBY_POLISH_REVIEW")){
+  const auto check=[&](bool ok,const char* message){std::ofstream out(std::string(directory)+"lobby-checks.log",std::ios::app);out<<(ok?"PASS ":"FAIL ")<<message<<'\n';};
+  const auto tap=[](const Box& b){const float x=b.x+b.w/2,y=b.y-b.h/2;MergeRouletteTouch(0,979,x,y);MergeRouletteTouch(2,979,x,y);};
+  if(hold==20){
+   const Box nav=lobbyBottomNav(),exp=lobbyUtilityBox(layout(),1);const auto gold=robin.gold,heart=robin.heart,coin=robin.coin;
+   check(AdaptiveUi::wideLobby()?nav.w==(int)(640*AdaptiveUi::lobbyUiScale()):nav.x==0&&nav.w==640&&nav.h==80,"phone dock fills width; wide dock retains the same enlargement ratio");
+   check(lobbyStart(layout()).y-lobbyStart(layout()).h>nav.y,"enlarged dock clears battle start");
+   check(!EarlyModeUnlocked(EarlyProgression::Expedition)&&!CrewFeatureUnlocked(),"fixture begins with expedition and crew locked");
+   tap(exp);check(!entryChoiceOpen&&gold==robin.gold&&heart==robin.heart&&coin==robin.coin,"locked expedition inspection does not enter or spend");
+   tap({nav.x+nav.w*3/5,nav.y,nav.w/5,nav.h});check(popUpCnt==0&&!entryChoiceOpen&&gold==robin.gold&&heart==robin.heart,"locked crew inspection does not select or enter");
+   const int cleared=robin.mergeStageCleared;robin.mergeStageCleared=1;
+   tap(exp);check(entryChoiceOpen&&lobbyExpeditionMode,"unlocked expedition still opens its preparation");
+   if(entryChoiceOpen)tap(entryChoiceBox(3));robin.mergeStageCleared=cleared;
+   check(!entryChoiceOpen&&gold==robin.gold&&heart==robin.heart,"cancelling expedition preserves wallet");
+   featureNotice.clear();
+   if(getenv("CS_LOBBY_BARS_V2_REVIEW")){
+    const int commands[]={TOUCH_FUNC_SHOP,TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_LOBBY_ADVENTURE,TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_POPUP_CASTLEMENU};
+    int low=100000,high=-100000,found=0;bool lowerEdge=true;
+    for(int cmd:commands)for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==cmd){const int bottom=touchRect[i][1]-touchRect[i][3];low=std::min(low,bottom);high=std::max(high,bottom);++found;
+     lowerEdge&=GetTouchFunc(touchRect[i][0]+touchRect[i][2]/2,std::max(1,bottom+2))==cmd;break;}
+    check(found==5&&high-low<=1,"all five navigation faces share the selected lower baseline");
+    check(lowerEdge,"navigation lower edges retain their registered commands");
+    for(int c=0;c<2;++c){const Box tile=LiveOpsUi::Tile(c,0);const float x=tile.x+tile.w/2,y=tile.y-tile.h+4*DX/640.f;
+     LiveOpsUi::Touch(0,980+c,x,y);check(LiveOpsUi::owner==980+c&&LiveOpsUi::pressed==LiveOpsUi::first[c],c?"second package caption line accepts inspection taps":"enlarged attendance caption accepts inspection taps");LiveOpsUi::Touch(3,980+c,x,y);}
+    const Box attendance=LiveOpsUi::Tile(0,0);const int debugTop=AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop()-(int)(140*AdaptiveUi::lobbyUiScale()):DY-AdaptiveUi::portraitTopInset(DX,DY)-272*DX/640;
+    check(attendance.y-attendance.h>debugTop,"attendance touch target clears the debug control below it");
+   }
+  }
+  if(hold==40||hold==140){
+   const std::string file=std::string(directory)+(hold==40?"ambient-0.png":"ambient-1.png");pending=true;
+   cocos2d::utils::captureScreen([](bool ok,const std::string& path){pending=false;std::ofstream out(std::string(getenv("CS_PHONE_CAPTURE_PATH"))+"capture.log",std::ios::app);out<<(ok?"PASS ":"FAIL ")<<path<<'\n';},file);
+  }
+ }
+
  // Exercise real Core pointer callbacks against every owned capacity. This is
  // an isolated screenshot fixture; restore its board before taking evidence.
  if(scene==2&&AdaptiveUi::enabled()&&getenv("CS_GRID_PROJECTION_REVIEW")){
@@ -101,7 +162,7 @@ bool PhoneViewportCaptureDraw(){
  }
 #endif
 
- const int captureAt=scene==2?200:40;
+ const int captureAt=scene==2?200:scene==1&&getenv("CS_LOBBY_POLISH_REVIEW")?180:40;
  if(++hold==captureAt){
   static const char* names[]={"title","lobby","battle"};pending=true;
   {

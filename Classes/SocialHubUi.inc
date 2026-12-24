@@ -111,7 +111,7 @@ bool SocialHubDraw(){
  if(result==1){result=0;if(!readAction(lastAction)){selected=Person();confirmAction.clear();resetPage();refreshView=true;refresh();}else if(lastAction=="status"&&refreshView){refreshView=false;load();}else if(lastAction=="friends"&&returnPage>=0){const int count=tab==3?2:3;const int total=tab==3?(int)gifts.size():(int)people.size();page=std::min(returnPage,std::max(0,(total-1)/count));returnPage=-1;}}
  if(result<0){result=0;returnPage=-1;}
  targets.clear();ResetRectPoint();SetAlpha(32);SetColor(0);MemRect(0,DY,DX,DY,0x101820);const float s=scale();const auto r=RetroUi::Dialog(DX,DY);DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
- text(u8"소셜",32,y(14),440,42,PixelTextStyle::Large);const auto close=RetroUi::Close(r,DX);DrawUiPopupClose(close.x,close.top,close.w);if(!holding())targets.push_back({1,close.x,close.top,close.w,close.h});
+ text(u8"소셜",r.x+80*s,y(14),r.w-160*s,42*s,PixelTextStyle::Large);const auto close=RetroUi::Close(r,DX);DrawUiPopupClose(close.x,close.top,close.w);if(!holding())targets.push_back({1,close.x,close.top,close.w,close.h});
  static const char* tabs[]={u8"친구",u8"리더보드",u8"성단",u8"도움함"};for(int i=0;i<4;++i)button(10+i,tabs[i],32+i*146,y(66),138,46,confirmAction.empty(),3,tab==i);
  const int bottom=r.top-r.h;
  if(!confirmAction.empty()){

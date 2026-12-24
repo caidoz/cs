@@ -95,6 +95,8 @@ def receipts(before, after):
 
 
 def live_report(state, out):
+    from summarize_close_wins import write_report
+    write_report(out)
     if state.get('comparison_session'):
         from native_session_report import write_lane
         return write_lane(state,out)
@@ -307,6 +309,8 @@ def main():
             CS_QA_NATIVE_CLOCK=clock_input.as_posix(), CS_QA_NATIVE_CLOCK_PROGRESS=clock_output.as_posix())
         if kind == 'opening':
             env.pop('CS_QA_RESUME', None)
+            if before.get('sha256'):
+                env['CS_QA_RESUME_OPENING'] = '1' # Resume an interrupted first lesson; never reset again.
         elif kind in ('paid-setup', 'paid'):
             env['CS_QA_PAID_SURVIVAL'] = '1'
             if kind == 'paid-setup':
@@ -420,7 +424,13 @@ def main():
             row['errors'].append(setup_error)
         row['pointer_log_counts'] = {k: row[k] for k in ('attendance_claims', 'free_chest_claims', 'supply_claims', 'free_pass_claims')}
         row.update(receipts(before, after))
-        discarded = kind != 'combat' and before['run'] and not after['run']
+        # A confirmed terminal tutorial reward intentionally retires its run
+        # before the equipment/castle guides finish. This is not abandonment.
+        terminal_tutorial = (kind == 'opening'
+            and 'PASS third enemy commits boss reward without region clear' in text
+            and after['flags'].get(14, {}).get(0) == 18)
+        row['settled_tutorial_receipt'] = terminal_tutorial
+        discarded = kind != 'combat' and before['run'] and not after['run'] and not terminal_tutorial
         if discarded:
             row['status'] = 'harness_discarded_pending_run'
             row['errors'].append('Maintenance input discarded an unfinished paid sortie; not a battle defeat.')
@@ -430,7 +440,7 @@ def main():
         print(json.dumps(row), flush=True)
         if kind == 'merge' and not a.paid_survival and not a.session_minutes:
             with (out / 'equipment-audit.stdout.log').open('a', encoding='utf-8') as audit_log:
-                audit = subprocess.run([sys.executable, str(ROOT / 'tools/balance/audit_f2p_equipment_inventory.py')],
+                audit = subprocess.run([sys.executable, str(ROOT / 'tools/balance/audit_f2p_equipment_inventory.py'), '--output', str(out)],
                     cwd=ROOT, stdout=audit_log, stderr=subprocess.STDOUT)
             if audit.returncode:
                 raise RuntimeError('Inventory evidence report failed; see equipment-audit.stdout.log')
@@ -462,7 +472,10 @@ def main():
             save(status='stopped_for_actual_failure_or_harness_review',active=None)
             live_report(state,out)
             raise
-    if a.fresh and not a.resume:
+    # A later native unlock can reopen a real guide after an earlier opening
+    # phase completed. Resume its actual saved UI before maintenance inputs.
+    story = snapshot(account)['flags'].get(14, {}).get(0, 0)
+    if a.fresh and (not a.resume or story < 18 or not any(row['kind']=='opening' and row['status']=='complete' for row in state['phases'])):
         run('opening')
     if a.paid_survival and not state.get('paid_setup_complete'):
         run('paid-setup')

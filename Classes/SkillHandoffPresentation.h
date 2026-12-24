@@ -4,7 +4,7 @@
 
 // Presentation only; all contact and utility clocks start after Arrival.
 namespace SkillHandoff {
-enum { Rise=14, Flight=24, Arrival=20, HeroStart=Rise+Flight+Arrival };
+enum { Rise=14, Flight=24, Arrival=36, HeroStart=Rise+Flight+Arrival };
 struct Point {float x=0,y=0;};
 struct Pose {Point at;float zoom=1,flash=0;int stage=0;};
 inline float unit(float t){return std::max(0.f,std::min(1.f,t));}

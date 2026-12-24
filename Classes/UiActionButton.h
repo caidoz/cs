@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include <algorithm>
 #include <vector>
 #include "UiButtonSizing.h"
@@ -28,11 +28,15 @@ struct Button {
  Icon primary,secondary;
  int fill=0x229ACF,command=0,iconSize=40,textColor=0xFFFFFF,navigationIndex=0;
  float textZoom=1.f,titleZoom=1.f;
- bool enabled=true,selected=false,pressed=false,claimable=false;
+ bool enabled=true,selected=false,pressed=false,claimable=false,compactCaption=false;
+ int captionLift=0;
+ bool locked=false; // Disabled artwork while inspection input remains available.
 };
 #pragma pack(pop)
 // Legacy adapters may register input before or after painting. Both use the final face.
 struct InputBounds {Sizing::Bounds slot,face;bool enabled;};
+// Last primary artwork rectangle lets overlays follow the shared button layout.
+inline Sizing::Bounds& primaryIconBounds(){static Sizing::Bounds value={0,0,0,0};return value;}
 inline std::vector<InputBounds>& inputBounds(){static std::vector<InputBounds> value;return value;}
 inline bool remapInput(int& x,int& top,int& w,int& h){
  for(auto i=inputBounds().rbegin();i!=inputBounds().rend();++i)
@@ -60,7 +64,9 @@ void DrawUiOutlinedText(const char* text,int x,int top,int w,int h,int fontPixel
 void DrawUiClaimableFrame(int x,int top,int w,int h,bool claimable);
 void DrawUiRedDot(int centerX,int centerY,bool visible=true);
 // Artwork-only callback for rewarded-video actions; the button owns its frame.
+void DrawLobbyShortcutArtwork(int x,int top,int size,int tag);
 void DrawUiVideoArtwork(int x,int top,int size,int tag);
 
 // Same native gear artwork for title and in-game settings tools.
 void DrawUiSettingsArtwork(int x,int top,int size,int tag);
+void DrawMenuBackArrow(int x,int top,int size,int tag);

@@ -1,4 +1,4 @@
-int castleRoomLevel(int c,int room);
+﻿int castleRoomLevel(int c,int room);
 // Facilities remain independently upgradeable behind the chassis' alpha holes.
 #include "MergeCastleOriginal.inc"
 #include "MergeCastleMist.inc"
@@ -339,8 +339,8 @@ void drawCastleHull(const Layout& l,bool combat){
 }
 
 Box lobbyBottomNav(){const float s=DX/640.f;
- if(AdaptiveUi::wideLobby()){const int w=(int)(592*AdaptiveUi::lobbyUiScale());return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyNavTop(),w,AdaptiveUi::lobbyButtonHeight(74)};}
- return {(int)(24*s),PortraitGame::lobby(DX,DY).navTop,DX-(int)(48*s),(int)(74*s)};}
+ if(AdaptiveUi::wideLobby()){const int w=(int)(640*AdaptiveUi::lobbyUiScale());return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyNavTop()+AdaptiveUi::lobbyButtonHeight(80)-AdaptiveUi::lobbyButtonHeight(74),w,AdaptiveUi::lobbyButtonHeight(80)};}
+ return {0,PortraitGame::lobby(DX,DY).navTop+(int)(6*s),DX,(int)(80*s)};}
 void classicLobbyNavIcon(int index,const Box& b){
  if(index==2){
   // The atlas tile includes purple paint behind its swords. Use the original transparent icon.
@@ -366,10 +366,15 @@ void drawLobbyStartButton(const Box& b){
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
  ui=sortieButton(u8"\uc6d0\uc815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
+ const bool locked=!EarlyModeUnlocked(EarlyProgression::Expedition);
+ ui.locked=locked;
  ui.sizeRole=UiAction::LobbyUtilitySize;
  DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
+ if(locked&&!UiAction::inputBounds().empty()){const auto face=UiAction::inputBounds().back().face;const int size=(int)(32*DX/640.f);UiAction::Icon lock;lock.image=ICON_EVENT_LOCK;DrawUiOutlinedIcon(lock,face.x+(face.w-size)/2,face.top-(face.h-size)/2,size);}
 }
 void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
+ if(std::chrono::steady_clock::now()<featureNoticeUntil&&!featureNotice.empty()){const float z=DX/640.f;DrawUiPanel((int)(24*z),DY-(int)(156*z)-AdaptiveUi::portraitTopInset(DX,DY),DX-(int)(48*z),(int)(64*z),0x162632,0x68818D);DrawUiTextBox(featureNotice.c_str(),(int)(36*z),DY-(int)(164*z)-AdaptiveUi::portraitTopInset(DX,DY),DX-(int)(72*z),(int)(48*z),0xFFFFFF,.8f*z);}
+
  if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0)return;
  if(lobbyDepartureAge>=0)interactive=false;
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
@@ -380,16 +385,17 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  for(int i=0;i<5;++i){
   const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};
   const float pop=LobbyNavPop(i);if(pop<=.001f)continue;
-  const int press=interactive&&UiButtonPressed(base.x,base.y,base.w,base.h)?std::max(1,(int)(2*s)):0;
   const bool current=i==selected;
-  const int lift=current?(int)(6*s*pop):0;
-  const Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)-press+lift,(int)(base.w*pop),(int)(base.h*pop)};
+  const int lift=current?(int)(6*s*pop):-(int)((UiAction::Sizing::navigationHeight(nav.h,true)-nav.h-6*s)*pop);
+  Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)+lift,(int)(base.w*pop),(int)(base.h*pop)};
+  if(interactive&&UiButtonPressed(b.x,b.y,b.w,UiAction::Sizing::navigationHeight(b.h,current)))b.y-=std::max(1,(int)(2*s));
   const int savedAlpha=m_lgrpAlpha;
   SetAlpha(32);
   UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::LobbyNavigation;ui.navigationIndex=i;ui.selected=current;ui.command=interactive?items[i].command:0;
   ui.text=items[i].text;
-  ui.primary.tag=items[i].icon;ui.primary.paint=[](int x,int top,int n,int tag){classicLobbyNavIcon(tag,{x,top,n,n});};
+  ui.primary.tag=items[i].icon;ui.primary.paint=[](int x,int top,int n,int tag){const int prior=m_lgrpAlpha;if(tag==3&&!CrewFeatureUnlocked())SetAlpha(prior/2);classicLobbyNavIcon(tag,{x,top,n,n});SetAlpha(prior);};
   DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
+  if(i==3&&!CrewFeatureUnlocked()){const auto art=UiAction::primaryIconBounds();const int size=(int)(48*s);UiAction::Icon lock;lock.image=ICON_EVENT_LOCK;DrawUiOutlinedIcon(lock,art.x+(art.w-size)/2,art.top-(art.h-size)/2,size);}
   SetAlpha(savedAlpha);
  }
 }

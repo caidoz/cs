@@ -10,8 +10,10 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--height', type=int, default=850)
 parser.add_argument('--sizes', action='store_true')
 parser.add_argument('--neighbors', action='store_true')
+parser.add_argument('--exe', default='cs.exe')
+parser.add_argument('--output', type=Path, default=ROOT / 'output' / 'warehouse-restored-20261221')
 args = parser.parse_args()
-out = ROOT / 'output' / 'warehouse-restored-20261221'
+out = args.output.resolve()
 account = out / ('account-' + str(time.time_ns()))
 account.mkdir(parents=True, exist_ok=True)
 (account / 'terms.txt').write_text('#terms\t1\n#age_ok\t1\n', encoding='utf-8')
@@ -32,7 +34,7 @@ shot = out / ('gun-neighbors.png' if args.neighbors else 'warehouse-card-sizes.p
 if shot.exists():
     shot.rename(out / ('warehouse-previous-' + str(time.time_ns()) + '.png'))
 with (out / 'capture.log').open('w', encoding='utf-8') as log:
-    proc = subprocess.Popen([str(ROOT / 'proj.win32/Debug.win32/cs.exe')],
+    proc = subprocess.Popen([str(ROOT / 'proj.win32/Debug.win32' / args.exe)],
                             cwd=ROOT / 'Resources', env=env, startupinfo=startup,
                             stdout=log, stderr=log)
     try:

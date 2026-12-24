@@ -1,4 +1,4 @@
-﻿// Real pointer/command actions drive the complete fresh-account sequence.
+// Real pointer/command actions drive the complete fresh-account sequence.
 #include "QACannonTactics.h"
 namespace RailStoryReview {
 static const char* directory=nullptr;static bool pending=false,started=false,done=false;
@@ -66,7 +66,7 @@ static bool frozenNormalHold(int kind,const char* setting){
  trace(kind==0?"PASS normal pause hold preserves combat and owned assets":"PASS normal defeat hold preserves combat and owned assets");state.finished=true;return true;
 }
 static bool pvpPlayTour();
-static bool normalEncounter(){
+template<bool TutorialStage=false> static bool normalEncounter(){
  static bool campaignSiege=false;
  if(getenv("CS_QA_NATIVE_CLOCK")&&(siegeActive||campaignSiege)){
   campaignSiege=true;
@@ -77,7 +77,7 @@ static bool normalEncounter(){
  if(stepVisibleDrag())return false;
  static int heartbeat=0;if(entered&&++heartbeat%600==0){char line[280];snprintf(line,sizeof(line),"OBS combat heartbeat wave=%d actions=%d spins=%d merges=%d attacks=%d hp=%lld enemy=%lld energy=%d board=%d tray=%d entering=%d intro=%d spin=%d deck=%d transition=%d attacking=%d animation=%d automerge=%d",run.wave,actions,spins,merges,attacks,run.lives,run.enemyHp,run.battleEnergy,(int)run.board.size(),(int)run.tray.size(),entering(),introActive(),spinFlying(),deckArriving(),waveTransition.active(),run.attacking,animation,automaticMerge.active());trace(line);capture("qa-normal-current");return false;}
  if(cooldown>0){cooldown=std::max(0,cooldown-(getenv("CS_QA_MARATHON")?4:1));return false;}if(finished){if(getenv("CS_QA_MARATHON")){entered=chest=finished=lossSeen=false;actions=spins=merges=attacks=shells=cleared=0;observedWave=-1;}return true;}
- const int target=getenv("CS_QA_ENCOUNTERS")?std::max(1,atoi(getenv("CS_QA_ENCOUNTERS"))):1;
+ const int target=TutorialStage?CastleTutorial::CompletionWave+1:getenv("CS_QA_ENCOUNTERS")?std::max(1,atoi(getenv("CS_QA_ENCOUNTERS"))):1;
  if(lossSeen){if(active){if(!frozenNormalHold(1,"CS_QA_NORMAL_DEFEAT_SECONDS"))return false;tapBox(gameOverChoice(0));cooldown=90;return false;}trace(drawHandle==MD_LOBBY?"PASS defeat returns to lobby through actual button":"FAIL defeat cannot return to lobby");finished=true;return true;}
  if(!entered){
   if(CastleConstructionPresentationActive()){
@@ -267,9 +267,464 @@ static bool normalEncounter(){
 #include "QAScrollProbe.inc"
 #include "QAEarlyClock.inc"
 }
+bool ProgressionBronzeAdReviewChecks();
 bool RailStoryNativeReview(const char* directory){
  if(!getenv("CS_RAIL_STORY_REVIEW"))return false;
  using namespace RailStoryReview;RailStoryReview::directory=directory;
+ if(getenv("CS_QA_SHOP_TOUR")){
+  static int phase=0,last=-1,settle=0;static bool ended=false;static std::string assets;static std::chrono::steady_clock::time_point bottom;
+  if(ended||pending)return true;
+  if(phase==0){NewGame();CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;RailStory::set(RailStoryModel::Shop);phase=1;return true;}
+  if(phase==1){if(++settle<90)return true;if(!tap(TOUCH_FUNC_SHOP))return true;phase=2;return true;}
+  if(phase==2){
+   if(assets.empty()){assets=QAAccountSnapshot();std::ofstream f(std::string(directory)+"assets-before.txt");f<<assets;}
+   const int tour=RailStory::shopTour;
+   if(tour==1&&RailStory::shopHold<.7f)return true;
+   if(tour!=last){last=tour;if(tour==1)capture("01-start");if(tour==2){bottom=std::chrono::steady_clock::now();capture("02-bottom");trace(scY[MENU_SHOP]==scT[MENU_SHOP]?"PASS tour reaches actual list bottom":"FAIL incomplete shop tour");}if(tour==3)trace(std::chrono::duration<float>(std::chrono::steady_clock::now()-bottom).count()>=1.1f?"PASS bottom dwell before return":"FAIL bottom dwell");}
+   if(tour<4){if(RailStory::target()!=0)trace("FAIL purchase enabled during tour");return true;}
+   {std::ofstream f(std::string(directory)+"assets-after.txt");f<<QAAccountSnapshot();}
+   if(QAAccountSnapshot()!=assets){trace("FAIL browsing changed account");ended=true;return true;}
+   Box box;if(!RailStory::find(TOUCH_FUNC_PROGRESSION+120,&box))return true;
+   trace(box.y>100&&box.y<DY-180?"PASS returns to actual bronze free draw":"FAIL free draw offscreen");capture("03-bronze-guide");phase=3;return true;
+  }
+  if(phase==3){if(!tap(TOUCH_FUNC_PROGRESSION+120))return true;phase=4;return true;}
+  if(phase==4){trace(robin.progression[Progression::ChestDay]==Progression::day(MC_knlCurrentTimeStamp())?"PASS actual free draw grants its daily reward":"FAIL daily draw");capture("04-reward");phase=5;return true;}
+  if(phase==5){
+   if(RewardPopup::open()){
+    if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
+    else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
+    return true;
+   }
+   if(RailStory::reaction!=1)return true;
+   trace(popUpCnt>0&&curMenu==MENU_SHOP&&robin.railStory==RailStoryModel::FreeChest?"PASS reward returns to shop with daily reminder":"FAIL reward exits shop");capture("05-daily-reminder");settle=0;phase=6;return true;
+  }
+  if(phase==6){if(++settle<75)return true;if(!tapBox(RailStory::nextBox))return true;phase=7;return true;}
+  if(phase==7){
+   if(RailStory::reaction!=2)return true;Box back;
+   trace(RailStory::target()==TOUCH_FUNC_POPUP_CLOSE&&RailStory::find(TOUCH_FUNC_POPUP_CLOSE,&back)?"PASS explicit back owns exit spotlight":"FAIL exit target");capture("06-back-guide");phase=8;return true;
+  }
+  if(phase==8){if(!tap(TOUCH_FUNC_POPUP_CLOSE))return true;phase=9;return true;}
+  if(phase==9){
+   if(popUpCnt>0||robin.railStory!=RailStoryModel::Complete)return true;
+   trace("PASS tutorial completes only after actual shop back input");if(!tap(TOUCH_FUNC_SHOP))return true;settle=0;phase=10;return true;
+  }
+  if(phase==10){
+   if(++settle<75)return true;
+   Box video,paid;const bool buttons=RailStory::find(TOUCH_FUNC_PROGRESSION+124,&video)&&RailStory::find(TOUCH_FUNC_SHOP_BUYBOX1,&paid);
+   if(!buttons||video.h<48||paid.h<48||video.y-video.h<24){scY[MENU_SHOP]=Min(scT[MENU_SHOP],scY[MENU_SHOP]+16);return true;}
+   trace(video.x+video.w<=paid.x&&video.h>=48&&paid.h>=48?"PASS separate advertisement and reduced gold buttons":"FAIL bronze button overlap");
+   capture("07-bronze-ad-and-gold");phase=11;return true;
+  }
+  if(phase==11){trace(ProgressionBronzeAdReviewChecks()?"PASS ad completed once; cancel failure stale and duplicate callbacks grant nothing":"FAIL bronze ad settlement");capture("08-ad-reward");trace("DONE shop return ad review");ended=true;return true;}
+  return true;
+ }
+ if(getenv("CS_QA_NAMED_ROOM_GUIDE")){
+  static int phase=0,pause=0;static bool ended=false,clockLogged=false;static long long gold=0,paidGold=0,paidUntil=0,materials[2]={};static std::string assets;static Box acknowledge;
+  if(ended||pending)return true;
+  if(phase==0){
+   NewGame();CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;
+   robin.castle=0;robin.castleProgress={};robin.castleProgress.version=4;robin.castleProgress.owned=1;robin.castleConstruction={};
+   robin.gold=480;for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(0,0,0,m);if(need.count>0)GetItem(need.type,1,need.detail,0,need.count,false);}
+   robin.railStoryDeferredSupplies=false;robin.railStoryRoomLevel=1;RailStory::set(RailStoryModel::Castle);phase=1;return true;
+  }
+  if(phase<9){if(++pause<60)return true;pause=0;}
+  if(phase==1){
+   const char *title="",*text="";RailStory::words(&title,&text);
+   trace(std::strstr(text,CastleRoomGrowth::Room(0,0).name)?"PASS lobby instruction names the actual kitchen":"FAIL unnamed lobby room instruction");
+   if(!tap(TOUCH_FUNC_POPUP_CASTLEMENU)){trace("FAIL named room menu entry");ended=true;return true;}phase=2;return true;
+  }
+  if(phase==2){
+   const char *title="",*text="";RailStory::words(&title,&text);
+   const auto& room=CastleRoomGrowth::Room(0,0);
+   trace(robin.railStory==RailStoryModel::Castle&&RailStory::reaction==0&&std::strstr(title,room.name)&&std::strstr(text,CastleRoomGrowth::Description(room.effect))?"PASS kitchen explanation uses actual castle gold production":"FAIL generic or incorrect room explanation");
+   const float zoom=1.35f*DX/640.f;trace(UiWrappedTextHeight(text,DX-64*DX/640,zoom)<=2*UiTextLineHeight(zoom)+1?"PASS named room explanation fits two lines":"FAIL room explanation wraps past two lines");
+   capture("named-room-01-explanation");phase=3;return true;
+  }
+  if(phase==3){
+   gold=robin.gold;assets=QAAccountSnapshot();acknowledge=RailStory::nextBox;
+   if(!tap(1900000600)){trace("FAIL named room acknowledgement");ended=true;return true;}phase=4;return true;
+  }
+  if(phase==4){
+   int row[4];Box action,confirm;
+   const bool focused=CastleMenuRoomBounds(0,row)&&row[3]>=142&&RailStory::find(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE,&action)&&action.x>=row[0]&&action.y<=row[1]&&action.x+action.w<=row[0]+row[2]&&action.y-action.h>=row[1]-row[3];
+   trace(robin.railStory==RailStoryModel::CastlePart&&focused&&!CastleMenuBlockPending(0)&&!RailStory::find(TOUCH_FUNC_CASTLE_NEW_CONFIRM,&confirm)?"PASS acknowledgement reveals the whole kitchen row without opening upgrade":"FAIL acknowledgement skipped room focus");
+   trace(robin.gold==gold&&assets==QAAccountSnapshot()&&!CastleConstructionBusy()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==0?"PASS explanation acknowledgement preserves gold materials and saved level zero":"FAIL explanation spent or upgraded");
+   capture("named-room-02-focused");phase=5;return true;
+  }
+  if(phase==5){tapBox(acknowledge);phase=6;return true;}
+  if(phase==6){
+   trace(!CastleMenuBlockPending(0)&&!CastleConstructionBusy()&&robin.gold==gold?"PASS repeated acknowledgement location cannot open or pay upgrade":"FAIL stale acknowledgement triggered upgrade");
+   if(!tap(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE)){trace("FAIL separate named room action");ended=true;return true;}phase=7;return true;
+  }
+  if(phase==7){
+   trace(robin.railStory==RailStoryModel::CastleConfirm&&CastleMenuBlockPending(0)&&!CastleConstructionBusy()&&robin.gold==gold&&assets==QAAccountSnapshot()?"PASS separate actual room tap opens only its unpaid comparison":"FAIL named room quote flow");
+   capture("named-room-03-comparison");phase=8;return true;
+  }
+  if(phase==8){
+   if(!getenv("CS_QA_ROOM_COMPLETION_HIGHLIGHT")){trace("DONE named room guide review");ended=true;return true;}
+   for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(0,0,0,m);materials[m]=GetItemCount(need.type,need.detail,0);}
+   paidGold=robin.gold-CastleMenuModel::ActualRoomCost(0,0);
+   if(!tap(TOUCH_FUNC_CASTLE_NEW_CONFIRM)){trace("FAIL actual construction start input");ended=true;return true;}
+   paidUntil=robin.castleConstruction.until;
+   trace(CastleConstructionBusy()&&!robin.castleConstruction.committed&&robin.gold==paidGold&&paidUntil-robin.castleConstruction.started==CastleConstruction::quotedSeconds(CastleConstruction::Room,0,0,robin.castleProgress)?"PASS actual paid construction keeps its quoted deadline":"FAIL construction payment or clock");
+   phase=9;return true;
+  }
+  if(phase==9){capture("named-room-04-working");phase=10;return true;}
+  if(phase==10){
+   if(AccountUpgradeActive()){
+    if(getenv("CS_QA_BACK_MODAL")){capture("named-room-growth-modal");trace(RailStory::nextBox.w==0?"PASS growth modal owns presentation before back guidance":"FAIL tutorial overlaps growth modal");}
+    if(tap(1900001180))trace("OBS actual growth confirmation before back spotlight");
+    return true;
+   }
+   if(robin.castleConstruction.until!=paidUntil)trace("FAIL shortened construction deadline");
+   else if(!clockLogged){trace("PASS paid construction deadline remains unchanged");clockLogged=true;}
+   if(!robin.castleConstruction.committed){
+    if(MC_knlCurrentTimeStamp()<paidUntil&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)!=0){trace("FAIL room applied before real deadline");ended=true;}
+    return true;
+   }
+   bool exact=robin.gold==paidGold&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==1&&RailStory::completeRoom();
+   for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(0,0,0,m);exact=exact&&GetItemCount(need.type,need.detail,0)==materials[m]-need.count;}
+   trace(exact?"PASS elapsed construction applies once with exact gold and materials":"FAIL duplicate completion charge or level");
+   const char *title="",*text="";RailStory::words(&title,&text);
+   if(!getenv("CS_QA_COMPLETION_BEFORE"))trace(std::strstr(title,u8"주방")&&std::strstr(text,"0%")&&std::strstr(text,"6%")?"PASS completed kitchen explanation shows actual zero to six percent":"FAIL missing completion effect delta");
+   int row[4];const bool visible=CastleMenuRoomBounds(0,row);Box back;
+   trace(visible&&row[3]>=142&&RailStory::target()==TOUCH_FUNC_POPUP_CLOSE&&RailStory::find(TOUCH_FUNC_POPUP_CLOSE,&back)?"PASS complete room and back target are visible":"FAIL completion room or back visibility");
+   if(visible){FILE* f=fopen((std::string(directory)+"completion-row-bounds.txt").c_str(),"w");if(f){fprintf(f,"%d %d %d %d\n",row[0],row[1],row[2],row[3]);fclose(f);}}
+   capture("named-room-05-completed");phase=11;return true;
+  }
+  if(phase==11){
+   if(AccountUpgradeActive()){if(tap(1900001180))trace("OBS earned growth popup acknowledged through actual Core input");return true;}
+   if(!tap(TOUCH_FUNC_POPUP_CLOSE)){trace("FAIL actual completed room back input");ended=true;return true;}
+   phase=12;return true;
+  }
+  if(phase==12){if(popUpCnt>0)return true;trace(robin.gold==paidGold&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==1?"PASS explicit back preserves the paid completed room":"FAIL completion back changed progression");phase=13;return true;}
+  if(phase==13){if(CastleCompletionScene::age<1.6f)return true;capture("named-room-06-completion-scene");phase=14;return true;}
+  if(phase==14){trace("DONE room completion highlight review");ended=true;return true;}
+  return true;
+ }
+ if(getenv("CS_QA_STAGED_FEATURES")){
+  static int phase=0,pause=0;static bool ended=false;static long long energy=0,gold=0;static int preset=0;
+  if(ended||pending)return true;
+  if(phase>=3&&AccountUpgradeActive()){
+   if(++pause>=90){pause=0;tap(1900001180);trace("OBS actual stage growth confirmation precedes companion guidance");}
+   return true;
+  }
+  if(phase==0){
+   NewGame();CastleTutorialLoad(CastleTutorial::Done);robin.railStory=RailStoryModel::Complete;robin.heroUnlockSeen=6;robin.heart=35;
+   GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;energy=robin.heart;gold=robin.gold;preset=robin.progression[CrewPreset::StateIndex];phase=1;return true;
+  }
+  if(phase==20){
+   if(SupplyScene::open){for(const auto& t:SupplyScene::targets)if(t.command==2){tapBox(t.box);return true;}return true;}
+   if(gCastleTutorialStep==CastleTutorial::Done){
+    trace(active&&(gCastleTutorialHints&CastleTutorial::HintCrewSkill)&&!run.pendingTutorial?"PASS late companion skill completes without ending normal sortie":"FAIL late crew completion");
+    capture("staged-late-crew-complete");phase=21;return true;
+   }
+   MergeTutorialReviewDrive(trace,capture,-1);return true;
+  }
+  if(++pause<90)return true;pause=0;
+  if(phase==1){
+   trace(!CrewFeatureUnlocked()&&!EarlyModeUnlocked(EarlyProgression::Expedition)?"PASS initial crew and expedition are locked":"FAIL initial feature gate");
+   capture("staged-locked-lobby");tap(TOUCH_FUNC_POPUP_CREWLIST);tapBox(lobbyModeBox(layout(),1));phase=2;return true;
+  }
+  if(phase==2){
+   touchFunc(TOUCH_FUNC_POPUP_CREWLIST);const bool direct=!MergeRouletteContinueNormalExpedition();
+   trace(direct&&popUpCnt==0&&!entryChoiceOpen&&robin.heart==energy&&robin.gold==gold&&robin.progression[CrewPreset::StateIndex]==preset?"PASS locked Core and command entries preserve menus wallet and preset":"FAIL locked entry side effect");
+   bool gearOnly=true;for(int tier=0;tier<6;++tier)for(const auto& c:ShopBoxCandidates(tier))gearOnly&=c.type!=ITEM_CREW;
+   for(int wave=0;wave<15;++wave)for(int n=0;n<8;++n){GenerateEncounterBoxReward(BOX_REWARD0+EncounterLoot::skin(wave),0,wave);for(int i=0;i<boxCardItemCnt[0];++i)gearOnly&=boxCardItem[0][i].type!=ITEM_CREW;}
+   SupplyScene::begin();for(const auto& c:SupplyScene::catalogue)gearOnly&=c.block.family>=Roles;SupplyScene::open=SupplyScene::ready=false;
+   trace(gearOnly?"PASS locked warehouse and new chest loot contain equipment only":"FAIL early companion generation");
+   CastleTutorialLoadSaved(8,CastleTutorial::CrewSkill,0);trace(gCastleTutorialStep==CastleTutorial::Goal?"PASS old early crew guide migrates to gear practice":"FAIL old crew migration");CastleTutorialLoad(CastleTutorial::Done);
+   const bool begun=MergeRouletteContinueNormalSortie();bool poolGear=begun;for(int family:run.families)poolGear&=family>=Roles;
+   trace(poolGear?"PASS fresh normal roulette uses equipment-only families":"FAIL fresh early roulette pool");
+   SupplyScene::open=SupplyScene::ready=SupplyScene::admitted=false;
+   // Prepared native receipt fixture: no time advance or real-account mutation.
+   review=false;active=true;siegeActive=false;hero=ao[PLAYER];run=Run();run.roster=&roster;run.choosing=false;run.drafted=true;
+   bool receipts=true;
+   for(int wave=0;wave<14;++wave){run.attacking=true;run.enemyHp=0;run.damageDone=run.enemyMax;finishCombatTurn();receipts&=!CrewFeatureUnlocked()&&robin.mergeStageCleared==0;RewardPopup::onClose=nullptr;RewardPopup::closeNow();waveTransition=MergeCombat::WaveTransition();}
+   trace(receipts?"PASS first fourteen native encounter receipts keep features locked":"FAIL pre-boss stage gate");
+   run.attacking=true;run.enemyHp=0;run.damageDone=run.enemyMax;finishCombatTurn();
+   trace(CrewFeatureUnlocked()&&EarlyModeUnlocked(EarlyProgression::Expedition)&&robin.mergeStageCleared==1&&run.pendingRegionClear?"PASS fifteenth native boss receipt unlocks both features":"FAIL regular clear unlock");
+   RewardPopup::onClose=nullptr;RewardPopup::closeNow();active=false;run.pendingRewards.clear();robin.mergeRouletteRun[0]=0;waveTransition=MergeCombat::WaveTransition();GotoLobby();RailStory::update();phase=3;return true;
+  }
+  if(phase==3){
+   int crews=0;for(const auto& e:RewardPopup::entries)crews+=e.type==ITEM_CREW;
+   trace(robin.railStory==RailStoryModel::AfterBattle&&RewardPopup::open()&&crews==1&&(gCastleTutorialHints&CastleTutorial::HintCrewReward)?"PASS regular clear presents companion recruitment after the stage reward":"FAIL delayed recruitment");
+   capture("staged-crew-unlock-reward");phase=30;return true;
+  }
+  if(phase==30){
+   std::vector<RewardPopup::Entry> repeat;const auto assets=QAAccountSnapshot();const bool ok=RailStoryGrantGuidedSupplies(true,repeat);
+   trace(ok&&repeat.empty()&&assets==QAAccountSnapshot()?"PASS recruitment receipt is granted once":"FAIL duplicate recruitment");
+   bool crewPool=false;for(const auto& c:ShopBoxCandidates(0))crewPool|=c.type==ITEM_CREW;trace(crewPool?"PASS loot cache refreshes companion eligibility on unlock":"FAIL stale loot cache");
+   RewardPopup::closeNow();phase=4;return true;
+  }
+  if(phase==4){const bool hit=tap(TOUCH_FUNC_POPUP_CREWLIST);trace(hit?"OBS actual crew entry pointer sent":"FAIL crew entry target unavailable");phase=5;return true;}
+  if(phase==5){trace(popUpCnt>0&&curMenu==MENU_CREW?"PASS unlocked crew opens its actual menu":"FAIL unlocked crew entry");capture("staged-crew-menu");tap(TOUCH_FUNC_CREW_PRESET);phase=6;return true;}
+  if(phase==6){tap(RailStory::target());phase=7;return true;}
+  if(phase==7){trace(RailStory::crewAssigned()?"PASS acquired companion is registered through Core slot and card input":"FAIL delayed crew assignment");tap(TOUCH_FUNC_POPUP_CLOSE);phase=8;return true;}
+  if(phase==8){
+   trace(robin.railStory==RailStoryModel::Complete&&(gCastleTutorialHints&CastleTutorial::HintCrewMenu)?"PASS delayed crew guide returns to lobby without repeating equipment tutorial":"FAIL delayed crew return");
+   tapBox(lobbyModeBox(layout(),1));phase=9;return true;
+  }
+  if(phase==9){
+   const auto b=entryChoiceBox(2),p=entryChoiceBox(0);const float z=DX/640.f;
+   trace(entryChoiceOpen&&p.h==(int)(460*z)&&b.w==(int)(304*z)&&b.h==(int)(72*z)&&b.y-b.h>p.y-p.h?"PASS unlocked expedition uses compact reward and cost dialog":"FAIL compact expedition geometry");
+   capture("staged-expedition-unlocked");phase=90;return true;
+  }
+  if(phase==90){energy=robin.heart;gold=robin.gold;tapBox(entryChoiceBox(3));phase=10;return true;}
+  if(phase==10){trace(!entryChoiceOpen&&robin.heart==energy&&robin.gold==gold?"PASS expedition cancel preserves wallet":"FAIL expedition cancel");tapBox(lobbyModeBox(layout(),1));phase=11;return true;}
+  if(phase==11){tapBox(entryChoiceBox(2));phase=12;return true;}
+  if(phase==12){
+   trace(RewardPopup::open()&&robin.heart==energy-MergeExpedition::Cost&&robin.gold>gold?"PASS unlocked expedition confirms and charges once":"FAIL expedition transaction");RewardPopup::closeNow();
+   MergeTutorial::reviewRestart();MergeRouletteContinueNormalSortie();phase=20;return true;
+  }
+  if(phase==21){const int hints=gCastleTutorialHints;const int packed=robin.progression[CrewPreset::StateIndex];const bool roundtrip=NetCastleRepairRoundtripSelfTest();trace(roundtrip&&gCastleTutorialHints==hints&&robin.progression[CrewPreset::StateIndex]==packed?"PASS staged hints and companion preset survive table serialization":"FAIL staged tutorial persistence");trace("DONE staged feature review");ended=true;return true;}
+  return true;
+ }
+ if(getenv("CS_QA_LARGE_EXPEDITION_ACTION")){
+  static int phase=0,pause=0;static bool ended=false;static long long energy=0,gold=0;
+  if(ended||pending)return true;
+  if(phase==0){
+   NewGame();CastleTutorialLoad(CastleTutorial::Done);robin.railStory=RailStoryModel::Complete;robin.heroUnlockSeen=6;robin.mergeStageCleared=1;gCastleTutorialHints|=CastleTutorial::HintCrewReward|CastleTutorial::HintCrewMenu|CastleTutorial::HintCrewSkill;robin.heart=35;robin.gold=1000;
+   GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;energy=robin.heart;gold=robin.gold;phase=1;return true;
+  }
+  if(++pause<30)return true;pause=0;
+  if(phase==1){tapBox(lobbyModeBox(layout(),1));phase=2;return true;}
+  if(phase==2){
+   const auto b=entryChoiceBox(2),p=entryChoiceBox(0),hero=entryChoiceBox(4);const float s=DX/640.f;
+   trace(entryChoiceOpen&&lobbyExpeditionMode&&b.w==(int)(304*s)&&b.h==(int)(72*s)&&b.x==(DX-b.w)/2&&b.y+(int)(32*s)<p.y-(int)(259*s)&&b.y-b.h>p.y-p.h+(int)(32*s)?"PASS expedition action is centered 304x72 with footer clearance":"FAIL expedition action bounds");
+   capture("expedition-large-ready");phase=3;return true;
+  }
+  if(phase==3){tapBox(entryChoiceBox(3));phase=4;return true;}
+  if(phase==4){
+   trace(!entryChoiceOpen&&robin.gold==gold&&robin.heart==energy?"PASS expedition cancel preserves wallet":"FAIL expedition cancel");
+   tapBox(lobbyModeBox(layout(),1));phase=5;return true;
+  }
+  if(phase==5){const auto b=entryChoiceBox(2);tapBox({b.x+8,b.y-8,16,b.h-16});phase=6;return true;}
+  if(phase==6){
+   trace(!entryChoiceOpen&&RewardPopup::open()&&!active&&robin.heart==energy-MergeExpedition::Cost&&robin.gold>gold?"PASS enlarged expedition left edge confirms and charges once":"FAIL enlarged expedition input");
+   const auto paid=robin.heart;tapBox(entryChoiceBox(2));trace(robin.heart==paid?"PASS repeated pointer cannot charge expedition twice":"FAIL duplicate expedition cost");
+   RewardPopup::closeNow();robin.heart=9;gold=robin.gold;phase=7;return true;
+  }
+  if(phase==7){tapBox(lobbyModeBox(layout(),1));phase=8;return true;}
+  if(phase==8){tapBox(entryChoiceBox(2));phase=9;return true;}
+  if(phase==9){
+   trace(entryChoiceOpen&&!RewardPopup::open()&&robin.heart==9&&robin.gold==gold?"PASS enlarged expedition retains insufficient-energy guard":"FAIL expedition affordability");
+   capture("expedition-large-insufficient");phase=10;return true;
+  }
+  trace("DONE large expedition action review");ended=true;return true;
+ }
+ if(getenv("CS_QA_EARLY_BUILD_SUPPORT")){
+  static int phase=0,pause=0;static bool ended=false;static std::string inventory;
+  if(ended||pending)return true;
+  if(phase==0){
+   NewGame();CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;
+   robin.railStory=RailStoryModel::Battle;std::vector<RewardPopup::Entry> gifts;
+   if(!RailStoryGrantSupplies(gifts)){trace("FAIL initial support receipt");ended=true;return true;}
+   bool deferred=true;for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(robin.castle,0,0,m);deferred=deferred&&GetItemCount(need.type,need.detail,0)==0;}
+   trace(deferred&&robin.railStoryDeferredSupplies?"PASS construction materials are not an initial support grant":"FAIL premature material grant");
+   std::vector<RewardPopup::Entry> boss;
+   if(!RailStoryGrantGuidedSupplies(false,boss,true)){trace("FAIL boss clear material receipt");ended=true;return true;}
+   const auto committed=QAAccountSnapshot();std::vector<RewardPopup::Entry> repeat;
+   trace(RailStoryGrantGuidedSupplies(false,repeat,true)&&repeat.empty()&&QAAccountSnapshot()==committed?"PASS repeated boss clear cannot duplicate materials":"FAIL duplicate boss materials");
+   SaveGame();RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::show(u8"전리품",boss,u8"확인");RewardPopup::finishReveal();
+   phase=1;return true;
+  }
+  if(++pause<90)return true;pause=0;
+  if(phase==1){
+   int crews=0;bool materials=true;
+   for(const auto& e:RewardPopup::entries)if(e.type==ITEM_CREW)++crews;
+   for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(robin.castle,0,0,m);bool shown=need.count<=0;
+    for(const auto& e:RewardPopup::entries)if(e.type==need.type&&e.detail==need.detail&&e.count>=need.count)shown=true;
+    materials=materials&&shown&&GetItemCount(need.type,need.detail,0)>=need.count;
+   }
+   trace(RewardPopup::open()&&!RewardPopup::collection&&RewardPopup::title==u8"전리품"&&crews==0&&materials&&!robin.railStoryDeferredSupplies&&robin.railStory==RailStoryModel::Battle?"PASS construction materials are guaranteed boss chest rewards":"FAIL boss chest materials");
+   capture("early-support-reward");inventory=QAAccountSnapshot();phase=2;return true;
+  }
+  if(phase==2){
+   std::vector<RewardPopup::Entry> gifts;const bool repeat=RailStoryGrantGuidedSupplies(false,gifts,true);
+   RewardPopup::closeNow();RailStory::set(RailStoryModel::AfterBattle);RailStory::update();
+   trace(repeat&&gifts.empty()&&!RewardPopup::open()&&QAAccountSnapshot()==inventory?"PASS repeated and resumed support does not duplicate rewards":"FAIL repeated early support");
+   RailStory::set(RailStoryModel::Castle);phase=3;return true;
+  }
+  if(phase==3){tap(TOUCH_FUNC_POPUP_CASTLEMENU);phase=4;return true;}
+  if(phase==4){
+   trace(robin.railStory==RailStoryModel::Castle&&curMenu==MENU_CASTLE&&!RewardPopup::open()?"PASS facility guide follows the earlier reward":"FAIL facility guide interruption");
+   capture("facility-after-early-support");phase=5;return true;
+  }
+  if(phase==5){tap(1900000600);phase=6;return true;}
+  if(phase==6){
+   trace(robin.railStory==RailStoryModel::CastlePart&&!RewardPopup::open()&&QAAccountSnapshot()==inventory?"PASS facility confirmation continues without another reward":"FAIL facility support replay");
+   capture("facility-continues-without-reward");phase=7;return true;
+  }
+  if(phase==7){
+   while(popUpCnt)ClosePopUp();NewGame();CastleTutorialLoad(CastleTutorial::Done);GotoLobby();LoadoutSetOpen(false);titleLobbyClock=-1;
+   robin.railStoryDeferredSupplies=true;robin.railStoryRoomLevel=1;RailStory::set(RailStoryModel::Castle);RailStory::update();
+   const auto saved=QAAccountSnapshot();bool enough=true;
+   for(int m=0;m<2;++m){const auto need=CastleUpgradeMaterial(robin.castle,0,0,m);enough=enough&&GetItemCount(need.type,need.detail,0)>=need.count;}
+   RailStory::update();trace(enough&&!robin.railStoryDeferredSupplies&&RewardPopup::open()&&RewardPopup::title==u8"스테이지 클리어 보상"&&QAAccountSnapshot()==saved?"PASS older pending clear is shown once as stage-clear reward":"FAIL pending clear migration");
+   RewardPopup::closeNow();RailStory::update();trace(!RewardPopup::open()&&QAAccountSnapshot()==saved?"PASS acknowledging legacy clear never grants again":"FAIL duplicate migrated clear");
+   trace("DONE early build support review");ended=true;return true;
+  }
+  return true;
+ }
+ if(getenv("CS_QA_LARGE_GUIDE_ACTION")){
+  static int phase=0,pause=0;static bool ended=false;
+  if(ended||pending)return true;
+  if(phase==0){
+   NewGame();CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;
+   RailStory::set(RailStoryModel::Castle);phase=1;return true;
+  }
+  if(++pause<90)return true;pause=0;
+  if(phase==1){
+   if(!tap(TOUCH_FUNC_POPUP_CASTLEMENU)){trace("FAIL facility entry input");ended=true;return true;}
+   phase=2;return true;
+  }
+  if(phase==2){
+   Box face;const float s=DX/640.f;
+   const bool found=RailStory::find(1900000600,&face);
+   const Box expected={DX/2-(int)(152*s),(int)(184*s)+AdaptiveUi::portraitBottomInset(DX,DY),(int)(304*s),(int)(72*s)};
+   const bool exact=found&&face.x==expected.x&&face.y==expected.y&&face.w==expected.w&&face.h==expected.h&&RailStory::nextBox.x==face.x&&RailStory::nextBox.y==face.y&&RailStory::nextBox.w==face.w&&RailStory::nextBox.h==face.h;
+   trace(exact&&face.y-face.h>=MergeRouletteBottomNavHeight()+8*s?"PASS large guide face and input are 304x72 above the dock":"FAIL large guide bounds");
+   Box skip;trace(!RailStory::find(1900000601,&skip)?"PASS later remains absent":"FAIL later restored");
+   capture("facility-large-confirm");phase=3;return true;
+  }
+  if(phase==3){
+   const Box face=RailStory::nextBox;
+   tapBox({face.x+8,face.y-8,16,face.h-16});phase=4;return true;
+  }
+  if(phase==4){
+   trace(robin.railStory==RailStoryModel::CastlePart||(robin.railStory==RailStoryModel::Castle&&RailStory::reaction==1)?"PASS newly enlarged left edge accepts real Core confirmation":"FAIL enlarged guide edge input");
+   trace("DONE large guide action review");ended=true;return true;
+  }
+  return true;
+ }
+ if(getenv("CS_QA_EQUIPMENT_READABLE")){
+  static int phase=0,pause=0;static bool ended=false;static long long gold=0,damage=0,power=0;static int inventoryCount=0;
+  if(ended||pending)return true;
+  if(phase==0){
+   NewGame();GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;
+   robin.railStory=RailStoryModel::Battle;std::vector<RewardPopup::Entry> gifts;
+   if(!RailStoryGrantSupplies(gifts)){trace("FAIL readable equipment fixture");ended=true;return true;}
+   CastleTutorialLoad(CastleTutorial::Done);RailStory::set(RailStoryModel::Equipment);phase=1;return true;
+  }
+  if(++pause<100)return true;pause=0;
+  if(phase==1){tap(TOUCH_FUNC_COLLECTIONS);phase=2;return true;}
+  if(phase==2){
+   trace(curMenu==MENU_COLLECTIONS&&menuDepth==0?"PASS equipment menu opens through Core input":"FAIL equipment menu entry");
+   capture("equipment-before-glove");tap(RailStory::target());phase=3;return true;
+  }
+  if(phase==3){
+   trace(menuDepth==1&&robin.railStory==RailStoryModel::Equip?"PASS real glove detail opens":"FAIL glove detail");
+   damage=ao[PLAYER].ps[PS_DMG];power=GetCombatPower(&ao[PLAYER]);gold=robin.gold;
+   inventoryCount=GetItemCount(ITEM_GUNTLET,0,0);tap(RailStory::target());phase=4;return true;
+  }
+  if(phase==4){
+   if(RailStory::reaction!=1||RailStory::reactionAge()<2.6f){pause=80;return true;}
+   int panel[4],button[4],stats[4];EquipmentTutorialGuideBounds(panel,button,stats);
+   const bool separated=panel[1]<=stats[1]-stats[3]-4&&panel[1]-panel[3]>=button[1]+8;
+   trace(separated?"PASS lower glove guide and confirmation do not overlap hero stats":"FAIL equipment guide obscures stats");
+   trace(RailStory::nextBox.x==button[0]&&RailStory::nextBox.y==button[1]&&RailStory::nextBox.w==button[2]&&RailStory::nextBox.h==button[3]?"PASS lower confirm paint and touch bounds match":"FAIL lower confirm bounds");
+   trace(RailStory::beforeDamage==damage&&RailStory::beforePower==power&&ao[PLAYER].ps[PS_DMG]>damage&&GetCombatPower(&ao[PLAYER])>power?"PASS equipment delta uses actual before and after hero totals":"FAIL equipment delta");
+   trace(robin.gold==gold&&GetItemCount(ITEM_GUNTLET,0,0)==inventoryCount?"PASS equipping guide preserves ownership and gold":"FAIL equipment guide grants or spends");
+   capture("equipment-lower-guide");phase=5;return true;
+  }
+  if(phase==5){tap(1900000600);phase=6;return true;}
+  if(phase==6){
+   trace(RailStory::reaction==2&&robin.railStory==RailStoryModel::Equip&&curMenu==MENU_COLLECTIONS?"PASS lower confirmation proceeds to actual back practice":"FAIL lower confirmation");
+   capture("equipment-back-practice");trace("DONE readable equipment review");ended=true;return true;
+  }
+  return true;
+ }
+ if(getenv("CS_QA_CREW_EQUIPMENT_GUIDE")){
+  static int phase=0,pause=0,priorPreset=0,lessonCrew=-1;static bool ended=false;static std::string inventory;
+  if(ended)return true;
+  if(pending)return true;
+  if(phase==0){
+   NewGame();GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;
+   robin.railStory=RailStoryModel::Battle;std::vector<RewardPopup::Entry> gifts;
+   if(!RailStoryGrantSupplies(gifts)){trace("FAIL guided equipment receipt");ended=true;return true;}
+   CastleTutorialLoad(CastleTutorial::Done);RailStory::set(RailStoryModel::AfterBattle);phase=1;return true;
+  }
+  if(RewardPopup::open()){
+   if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
+   return true;
+  }
+  if(++pause<90)return true;pause=0;
+  if(phase==1){
+   if(robin.railStory!=RailStoryModel::AfterBattle||RailStory::target()!=TOUCH_FUNC_POPUP_CREWLIST||RailStory::nextBox.w){trace("FAIL crew inspection did not precede equipment");ended=true;return true;}
+   inventory=QAAccountSnapshot();priorPreset=robin.progression[CrewPreset::StateIndex];capture("guide-01-crew-entry");phase=10;return true;
+  }
+  if(phase==2){
+   if(curMenu!=MENU_CREW||popUpCnt==0||robin.railStory!=RailStoryModel::AfterBattle||RailStory::target()!=TOUCH_FUNC_CREW_PRESET){trace("FAIL real crew slot lesson entry");ended=true;return true;}
+   trace("PASS real crew menu is inspected before equipment");capture("guide-02-crew-menu");phase=20;return true;
+  }
+  if(phase==3){
+   if(robin.railStory!=RailStoryModel::Equipment||RailStory::target()!=TOUCH_FUNC_COLLECTIONS||RailStory::nextBox.w){trace("FAIL separate equipment guide after crew back");ended=true;return true;}
+   const char *title="",*text="";RailStory::words(&title,&text);
+   trace(std::string(title)==u8"장비 확인"?"PASS equipment has its own correctly named guide":"FAIL equipment terminology");
+   capture("guide-03-equipment-entry");phase=30;return true;
+  }
+  if(phase==4){
+   if(curMenu!=MENU_COLLECTIONS||robin.railStory!=RailStoryModel::EquipmentCard||RailStory::gear()<0){trace("FAIL equipment item target");ended=true;return true;}
+   capture("guide-04-equipment-menu");phase=40;return true;
+  }
+  if(phase==5){
+   trace(menuDepth==1&&robin.railStory==RailStoryModel::Equip?"PASS actual equipment detail follows crew inspection":"FAIL equipment detail navigation");
+   trace(QAAccountSnapshot()==inventory?"PASS inspecting menus does not duplicate recruitment or spend assets":"FAIL inspection mutated ownership");
+   phase=50;return true;
+  }
+  if(phase==10){tap(TOUCH_FUNC_POPUP_CREWLIST);phase=2;return true;}
+  if(phase==20){tap(TOUCH_FUNC_CREW_PRESET);phase=21;return true;}
+  if(phase==21){
+   const int n=RailStory::crewCard();
+   if(n<0||CrewPresetSelectedSlot()!=0||RailStory::target()!=TOUCH_FUNC_ITEMDETAIL+n){trace("FAIL crew slot did not select a real owned card");ended=true;return true;}
+   lessonCrew=robin.inven[n].detail;trace("PASS real Core input selects the first unlocked companion slot");
+   capture("guide-02b-crew-slot-selected");phase=22;return true;
+  }
+  if(phase==22){tap(RailStory::target());phase=23;return true;}
+  if(phase==23){
+   const int packed=robin.progression[CrewPreset::StateIndex];
+   trace(menuDepth==0&&CrewPreset::get(packed,0)==lessonCrew&&CrewPresetSelectedSlot()<0&&RailStory::target()==TOUCH_FUNC_POPUP_CLOSE?"PASS real Core card input registers the acquired companion":"FAIL companion assignment");
+   robin.progression[CrewPreset::StateIndex]=priorPreset;const bool unchanged=QAAccountSnapshot()==inventory;robin.progression[CrewPreset::StateIndex]=packed;
+   trace(unchanged?"PASS assignment changes only the saved companion preset":"FAIL companion assignment spends or grants assets");inventory=QAAccountSnapshot();
+   Run draft;std::vector<Block> weapons,crew;SupplyScene::defaults(draft,weapons,crew);
+   trace(crew.size()==1&&crew[0].crew==lessonCrew?"PASS assigned companion becomes the next sortie default":"FAIL assigned companion missing from sortie");
+   capture("guide-02c-crew-assigned");phase=24;return true;
+  }
+  if(phase==24){tap(TOUCH_FUNC_POPUP_CLOSE);phase=3;return true;}
+  if(phase==30){tap(TOUCH_FUNC_COLLECTIONS);phase=4;return true;}
+  if(phase==40){tap(RailStory::target());phase=5;return true;}
+  if(phase==50){tap(RailStory::target());phase=51;return true;}
+  if(phase==51){phase=52;return true;}
+  if(phase==52){
+   if(!RailStory::worn()||RailStory::reaction!=1||RailStory::nextBox.w<=0){trace("FAIL equipment confirmation guide");ended=true;return true;}
+   capture("guide-05-confirmation");phase=53;return true;
+  }
+  if(phase==53){tap(1900000600);phase=54;return true;}
+  if(phase==54){
+   trace(RailStory::reaction==2&&RailStory::target()==TOUCH_FUNC_POPUP_CLOSE?"PASS concise confirmation keeps the existing guide action":"FAIL confirmation action");
+   if(getenv("CS_QA_NO_LATER")){phase=60;return true;}
+   trace("DONE crew equipment guide review");ended=true;return true;
+  }
+  if(phase==60){tap(TOUCH_FUNC_POPUP_CLOSE);phase=61;return true;}
+  if(phase==61){
+   if(robin.railStory!=RailStoryModel::Castle){trace("FAIL facility guidance after equipment");ended=true;return true;}
+   tap(TOUCH_FUNC_POPUP_CASTLEMENU);phase=62;return true;
+  }
+  if(phase==62){
+   Box box;const int before=robin.railStory;
+   const bool hidden=RailStory::skipBox.w==0&&!RailStory::find(1900000601,&box);
+   RailStoryCommand(1900000601);
+   trace(hidden&&before==RailStoryModel::Castle&&robin.railStory==before&&RailStory::nextBox.w>0?"PASS facility has no later button or hidden skip action":"FAIL facility later action");
+   capture("guide-06-facility-no-later");phase=63;return true;
+  }
+  if(phase==63){tap(1900000600);phase=64;return true;}
+  if(phase==64){
+   trace(robin.railStory==RailStoryModel::CastlePart?"PASS facility confirmation continues existing tutorial":"FAIL facility confirmation progression");
+   trace("DONE crew equipment guide review");ended=true;return true;
+  }
+  return true;
+ }
  if(done)return true;
  if(pending){mustRefresh=true;return true;}
  if(started&&getenv("CS_QA_CASTLE_SMOKE_DEMO")){
@@ -376,7 +831,7 @@ bool RailStoryNativeReview(const char* directory){
  if(RewardPopup::open()){
   if(RewardPopup::collection&&wait==90){char state[160];snprintf(state,sizeof(state),"OBS guided collection age=%d end=%d ready=%d box=%d,%d,%d,%d draw=%d",RewardPopup::age,RewardPopup::endFrame(),RewardPopup::ready(),RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh,drawHandle);trace(state);capture("guided-support-input-state");return true;}
   if(RewardPopup::collection&&RewardPopup::age>20){const int shot=step==RailStoryModel::CastlePart?114:113;
-   if(!captured.count(shot)){captured.insert(shot);capture(shot==114?"separate-construction-support":"separate-recruitment");trace("PASS tutorial support is an explicit collection separate from the monster chest");return true;}}
+   if(!captured.count(shot)){captured.insert(shot);capture(shot==114?"separate-construction-support":"separate-recruitment");trace("PASS earned clear or recruitment receipt is explicitly presented");return true;}}
   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
   else if(RewardPopup::ready()){const bool guided=RewardPopup::collection;tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});if(guided)trace(!RewardPopup::open()?"PASS guided support confirmation owns Core release during camera return":"FAIL guided support confirmation swallowed");}
   return true;

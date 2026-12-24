@@ -1,6 +1,8 @@
 ﻿#include "NativeArtworkScale.h"
 #include "Data/NativeArtworkScaleReference.h"
 #include "Data/CastleInteriorParts.h"
+#include "Data/BodyEquipmentLayout.h"
+#include "CompactEquipmentPolicy.h"
 namespace NativeArtworkScale {
 static void measure(Extent& out,int cmf,int motion,int identity){
  if(motion<0||motion>=cmf_m_cnt[cmf])return;
@@ -59,6 +61,6 @@ float room(int castle,float pixelScale,float s){
  const float clearance=std::max(1.f,lowest*pixelScale*.8f-4*s);
  return clearance/interior().height;
 }
-float gearFor(int id,float s){const int key=std::max(0,std::min(224,id));return gear(s)*NativeArtworkReference::GearDensity[key]*(key>=105?NativeArtworkReference::NonWeaponZoom:1.f);}
+float gearFor(int id,float s){const int key=std::max(0,std::min(224,id));const bool compact=key>=105&&BodyEquipmentLayout::compact(3+(key-105)/8,(key-105)%8);return gear(s)*NativeArtworkReference::GearDensity[key]*(key>=105?NativeArtworkReference::NonWeaponZoom:1.f)*(compact?CompactEquipment::CardScale:1.f);}
 float gear(float s){return NativeArtworkReference::GearZoom*s;}
 }

@@ -75,7 +75,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   if(!intrinsic.empty())add(out,intrinsic[0].text.c_str(),intrinsic[0].value);
   if(mode!=2){
    add(out,u8"전투 블록 크기",number(w)+" × "+number(h)+u8"칸 · 회전 가능");
-   if(slot==EQUIP_WEAPON)add(out,u8"공격 계산",u8"히어로 공격력 × 300% × 블록 단계 배율");
+   if(slot==EQUIP_WEAPON)add(out,u8"공격 계산",u8"히어로 공격력 × 100% × 블록 단계 배율");
    else if(slot==EQUIP_ARMOR||slot==EQUIP_HELM||slot==EQUIP_PANTS)add(out,u8"방어 블록",u8"피해 보호 · 방어막 회복에 기여");
    else add(out,u8"장비 역할",u8"착용 능력에 반영 · 독립 공격 없음");
    add(out,u8"전투 단계",number(star)+u8"성 장비 · 영구 강화와 별도");
@@ -137,7 +137,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   }else{
    add(out,u8"방어막 최대치",number(MergeRouletteHeroShield(hero)));
    add(out,u8"착용 장비 방어막 회복",number(MergeRouletteHeroShieldRecovery(hero))+u8" / 턴");
-   add(out,u8"공격 블록",u8"공격력 × 300% × 단계 배율");
+   add(out,u8"공격 블록",u8"공격력 × 100% × 단계 배율");
    add(out,u8"일반 전투 패배",u8"전투 체력이 0이 되면 패배");
   }
   return out;
@@ -190,9 +190,9 @@ void GameDetailDraw(int k,ITEM* it,int who){
  const int x=r.x+px(20),w=r.w-px(40),y=r.top;
  DrawUiPopupFrame(r.x,r.top,r.w,r.h);
  static const char* titles[]={u8"성 상세",u8"히어로 상세",u8"동료 상세",u8"장비 상세"};
- text(titles[k],x,y-px(14),w-px(48),px(26),0xF2CE79,.95f*s);
+ text(titles[k],x+px(60),y-px(14),w-px(120),px(26),0xF2CE79,.95f*s);
  const auto close=RetroUi::Close(r,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,overlay>=0?Close:TOUCH_FUNC_CLOSEALERT);
- const int banner=y-px(48);
+ const int banner=y-px(68);
  DrawMenuRoomBackdrop(x,banner,w,px(102),robin.castle,k==DetailCrew?1:k==DetailGear?0:2);
  SetAlpha(23);MemRect(x+px(148),banner,w-px(148),px(102),0x121C27);SetAlpha(32);
  std::string name,meta,sub;

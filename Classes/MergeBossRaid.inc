@@ -12,6 +12,11 @@ bool demoEnabled(){
     return false;
 #endif
 }
+bool entryAsk=false,enterResume=false;
+float invasionAge=-1,entryAge=-1,raidUiAge=0;
+int entryFinger=-1,entryPressed=-1;
+void invasionUpdate();void invasionSnapshot();bool invasionClaim();bool invasionLive();
+void invasionLobbyArt();void invasionEntryDraw();void invasionGoldDraw();Box invasionGoldBox();
 bool open=false;
 bool autoMode=false;float autoThink=0;
 BossRaid::State state;
@@ -27,7 +32,7 @@ struct EnemyFx {float hurt=0,strike=0;long long pending=0;};
 std::map<int,EnemyFx> enemyFx;
 struct Corpse {Look look;float x=0;int age=0;bool boss=false;int floor=0,shift=0;};
 std::vector<Corpse> corpses;
-struct SeenEnemy {float x=0;int look=0,lane=0;};
+struct SeenEnemy {float x=0;int look=0,lane=0;bool boss=false;};
 std::map<int,SeenEnemy> enemySeen;
 //히어로 셋의 몸과 기본 공격. 공격 동작·총알·부메랑은 본래 게임의 기본 공격을 한 번 기록해 되돌려 쓴다.
 struct HeroActor {
@@ -67,14 +72,19 @@ bool resumeAsk=false,resumeChecked=false,savePending=false;
 void checkSave();
 void drawLobbyButton(){
     if(!lobbyAllowed())return;
+    invasionUpdate();
+    if(!EarlyModeUnlocked(EarlyProgression::Raid))return;
+    invasionLobbyArt();
     const float s=scale();const Box b=lobbyBox();
     const int lift=lobbyFinger>=0?(int)(3*s):0;
     const long long now=(long long)std::time(nullptr);
     const long long remaining=BossRaidRules::secondsUntilInvasion(now);checkSave();
     char text[96];
-    if(savePending)std::snprintf(text,sizeof(text),u8"보복 토벌\n이어 싸우기");
-    else if(remaining==0)std::snprintf(text,sizeof(text),u8"보스 습격\n격퇴하기");
-    else std::snprintf(text,sizeof(text),u8"보복 토벌\n%d일 %02d:%02d",(int)(remaining/86400),(int)(remaining/3600%24),(int)(remaining/60%60));
+    const auto& campaign=robin.bossInvasion;const int phase=(int)campaign.value[BossInvasion::Status];
+    if(savePending&&phase==BossInvasion::Hidden)std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4\uB808\uC774\uB4DC\n\uC774\uC5B4\uD558\uAE30");
+    else if(phase==BossInvasion::Active){const long long left=std::max(0LL,(long long)campaign.value[BossInvasion::Deadline]-(long long)MC_knlCurrentTimeStamp());
+        std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4\uB808\uC774\uB4DC\n%lld:%02lld:%02lld",left/3600,left/60%60,left%60);
+    }else std::snprintf(text,sizeof(text),phase==BossInvasion::Cleared?u8"\uBCF4\uC2A4 \uACA9\uD30C!":u8"\uCE68\uACF5 \uC885\uB8CC");
     UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=text;ui.iconSize=64;ui.textZoom=.58f;
     ui.primary.tag=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
     ui.primary.paint=[](int x,int top,int size,int region){
@@ -197,6 +207,7 @@ bool raidBossStands(int npc){
  return base==ENEMY_BAHAMUT;
 }
 #include "MergeBossRaidShop.inc"
+#include "BossInvasionRuntime.inc"
 #include "MergeBossRaidHeroes.inc"
 #include "MergeBossRaidGuide.inc"
 Box autoBox(){const float s=scale();return {(int)(18*s),DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(174*s),(int)(128*s),(int)(44*s)};}
@@ -219,8 +230,14 @@ void clearEffects(){
 //동료 없이 히어로만으로 시작하거나, 중간 저장에서 이어 싸운다.
 void start(bool resume=false){
     if(!resume&&!EarlyModeUnlocked(EarlyProgression::Raid)){message=EarlyModeRequirement(EarlyProgression::Raid);messageTime=3;PlayMusic(M_ERROR);return;}
+    if(!resume&&saveAllowed()){
+        invasionUpdate();
+        if(!invasionLive())return;
+        if(robin.heart<BossInvasion::Cost){message=u8"\uC5D0\uB108\uC9C0 30\uC774 \uD544\uC694\uD569\uB2C8\uB2E4.";messageTime=3;PlayMusic(M_ERROR);return;}
+    }
     demonRealmClear();
     BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
+    if(resume&&invasionLive()&&BossInvasion::expire(robin.bossInvasion,invasionNow())){clearSave();invasionSave();return;}
     if(resume&&!readSave(saved,savedShop,meta)){
         clearSave();message=u8"저장한 전투를 읽지 못했습니다.";messageTime=2;PlayMusic(M_ERROR);return;
     }
@@ -228,7 +245,7 @@ void start(bool resume=false){
     if(!resume)SetPlayerHero(ROBIN);
     autoMode=false;autoThink=0;
     configure();
-    castle=resume?meta.castle:std::max(0,std::min(18,run.stage));
+    castle=resume?meta.castle:invasionLive()?(int)robin.bossInvasion.value[BossInvasion::Castle]:std::max(0,std::min(18,run.stage));
     if(!resume&&review&&std::getenv("CS_RAID_REVIEW")){const char* v=std::getenv("CS_RAID_STAGE");castle=std::max(0,std::min(18,v?std::atoi(v):0));}
     run.stage=castle;
     portraitCameraY=0;starterInteriorReveal=0;starterInteriorFinger=-1;lobbyFinger=-1;
@@ -239,11 +256,14 @@ void start(bool resume=false){
     const std::vector<BossShop::Item> pool=buildPool();
     ownedCount=0;for(const auto& item:pool)ownedCount+=item.kind==BossShop::Ally&&item.owned;
     int region=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
+    if(invasionLive())region=(int)robin.bossInvasion.value[BossInvasion::Region];
     int heroLevels[3];for(int h=0;h<3;++h)heroLevels[h]=HeroGrowthLevel(h);
     if(review&&std::getenv("CS_RAID_REGION"))region=std::max(0,std::min(STAGEBG_REGION_CNT-1,std::atoi(std::getenv("CS_RAID_REGION"))));
     if(resume){
         region=std::max(0,std::min(STAGEBG_REGION_CNT-1,meta.region));
-        state=saved;shop=savedShop;shop.pool=pool;std::copy(heroLevels,heroLevels+3,shop.heroLevels);
+        state=saved;
+        if(invasionLive()&&robin.bossInvasion.value[BossInvasion::MaxHp]>0)for(auto& enemy:state.enemies)if(enemy.boss)enemy.hp=std::min(enemy.hp,(long long)robin.bossInvasion.value[BossInvasion::Hp]);
+        shop=savedShop;shop.pool=pool;std::copy(heroLevels,heroLevels+3,shop.heroLevels);
     }else{
         state.begin({},stats.weapon,stats.heroHealth,CastleTeamBonus(2),region);
         const unsigned seed=review?12345u:(unsigned)std::time(nullptr)^(unsigned)(ticks*2654435761u);
@@ -255,6 +275,14 @@ void start(bool resume=false){
         const int room=CastleEffectiveRoomBonus(robin.castleProgress,robin.castle,CastleRoomGrowth::TurretDamage);
         state.cannonDamage=std::max(1LL,gunBase*CastleMenuModel::CannonTurnPercent(castle,gunLevel)/100*(100+room)/100);
         for(int h=0;h<(int)state.party.size();++h)state.party[h].home=state.party[h].x=-96*h*s/std::max(1.f,lane);
+    }
+    if(!resume&&invasionLive()){
+        auto& c=robin.bossInvasion;
+        if(auto* boss=state.boss()){
+            if(c.value[BossInvasion::MaxHp]>0){boss->maxHp=c.value[BossInvasion::MaxHp];boss->hp=c.value[BossInvasion::Hp];}
+            else{c.value[BossInvasion::MaxHp]=boss->maxHp;c.value[BossInvasion::Hp]=boss->hp;}
+        }
+        if(saveAllowed()){robin.heart-=BossInvasion::Cost;++c.value[BossInvasion::Attempts];invasionSave();}
     }
     syncMembers();
     state.partySpacing=96*s/std::max(1.f,lane);
@@ -280,7 +308,7 @@ void start(bool resume=false){
     for(int i=0;i<4;++i){minionLook[i]=battleLook(raidMinionType(region,i),false);state.minionNpc[i]=minionLook[i].npc;}state.minionNpc[4]=bugLook.npc;
     if(raidBossStands(bossLook.npc))state.holdBoss();
     armCannon();resetCannon();raidCamera=0;cameraFinger=-1;
-    open=true;reelAge=0;Funnel::Mark(Funnel::RaidStart);
+    open=true;raidUiAge=0;entryAge=-1;reelAge=0;Funnel::Mark(Funnel::RaidStart);
     guideCardFinger=-1;guide.stop();guide.begin(CastleTutorial::HintRaid,GuidePages);
     if(resume){message=u8"중단한 전투를 이어 갑니다.";messageTime=2;}
     writeSave();
@@ -292,7 +320,11 @@ void close(bool keep=false){
     demonRealmClear();
     guide.stop();raidPaused=false;
     resetCannon();raidCamera=0;cameraFinger=-1;
-    if(keep)writeSave();else clearSave();
+    if(invasionLive()){
+        invasionSnapshot();
+        if(state.won){if(!invasionClaim()){message=u8"\uBCF4\uC0C1 \uC815\uC0B0\uC744 \uB2E4\uC2DC \uC2DC\uB3C4\uD574 \uC8FC\uC138\uC694.";messageTime=3;return;}}
+        else if(!state.over())writeSave();else clearSave();
+    }else if(keep)writeSave();else clearSave();
     open=false;clearEffects();raidCastleView=false;state=BossRaid::State();members.clear();shop=BossShop::Shop();
     campGatherAge=0;
     PlayMusic(M_BUTTON);
@@ -466,7 +498,13 @@ void handle(const BossRaid::Event& ev){
             const auto seen=enemySeen.find(ev.target);
             if(seen!=enemySeen.end()){x=(float)screenX(seen->second.x);y=ground+30*s;}
         }
-        if(x>0)dropCoins(std::min(x,DX-20*s),y,shop.value(ev),ev.source<0&&ev.source!=BossRaid::CannonSource?2:1);
+        const auto seen=enemySeen.find(ev.target);
+        const auto* target=state.find(ev.target);
+        const bool bossTarget=(target&&target->boss)||(!target&&seen!=enemySeen.end()&&seen->second.boss);
+        if(invasionLive()&&bossTarget&&ev.amount>0){
+            const long long gain=BossInvasion::coins(ev.amount);BossInvasion::earn(robin.bossInvasion,ev.amount);
+            if(x>0)dropCoins(std::min(x,DX-20*s),y,(double)gain,(int)std::min(96LL,gain));
+        }else if(!invasionLive()&&x>0)dropCoins(std::min(x,DX-20*s),y,shop.value(ev),2);
         if(soundClock<=0){PlayMusic(M_SWORDHIT);soundClock=9;}
         break;}
     case BossRaid::Restored:{damageNumber(ev.amount,DX*.25f,ground+60*s,0x8EF4B6);break;}
@@ -478,7 +516,8 @@ void handle(const BossRaid::Event& ev){
         const Look look=boss?bossLook:seen!=enemySeen.end()&&seen->second.look==4?bugLook:minionLook[seen!=enemySeen.end()?std::max(0,std::min(3,seen->second.look)):0];
         BossRaid::Enemy dead;dead.id=ev.target;dead.boss=boss;dead.lane=seen!=enemySeen.end()?seen->second.lane:0;
         corpses.push_back({look,x,0,boss,enemyLaneLift(dead),enemyLaneShift(dead)});
-        dropCoins(std::min((float)enemyCenter(look,boss,x),DX-20*s),ground+enemyHeight(look)*.5f,shop.value(ev),2);
+        if(invasionLive()&&boss){robin.bossInvasion.value[BossInvasion::Hp]=0;if(!state.won){state.won=true;handle({BossRaid::Won,0,ev.target,0});}}
+        if(!invasionLive())dropCoins(std::min((float)enemyCenter(look,boss,x),DX-20*s),ground+enemyHeight(look)*.5f,shop.value(ev),2);
         if(fx!=enemyFx.end()){damageNumber(fx->second.pending,(float)enemyCenter(look,boss,x),ground+enemyHeight(look)*.7f,boss?0xFFD36B:0xFFF0D0);enemyFx.erase(fx);}
         if(boss&&state.minionTotal>0&&!state.won){message=u8"보스 격파! 남은 적을 마저 잡으세요.";messageTime=2.5f;}
         break;}
@@ -531,7 +570,7 @@ void advance(float dt){
         // The store capture bypasses the lobby's normal presentation clock.
         if(review&&std::getenv("CS_STORE_VIDEO_REVIEW"))++ticks;
         if(cuteHitStop>0){--cuteHitStop;cuteAdvance(false);continue;}
-        for(auto& e:state.enemies){enemySeen[e.id]={e.x,e.look,e.lane};
+        for(auto& e:state.enemies){enemySeen[e.id]={e.x,e.look,e.lane,e.boss};
             e.stride=raidActorPose(lookOf(e),e,0).stride;
         }
         const float before=state.time;
@@ -544,7 +583,7 @@ void advance(float dt){
         advanceReels(step);
         if(state.enrageAt>0&&before<state.enrageAt&&state.time>=state.enrageAt){message=u8"보스가 광폭해졌습니다!";messageTime=2.5f;PlayMusic(M_KUNG);}
         //중간 저장. 끝난 판은 남기지 않는다.
-        if(state.over()){if(resultAge==0)clearSave();}
+        if(state.over()){if(resultAge==0){invasionSnapshot();invasionSave();clearSave();}}
         else if((saveClock+=step)>=BossRaidShopRules::AutoSaveSeconds)writeSave();
         flashHeroShots(step);
         windupShown=std::max(0.f,windupShown-step);
@@ -793,7 +832,8 @@ void drawDialogs(){
         else std::snprintf(body,sizeof(body),u8"성이 함락되었습니다.\n%d분 %02d초 버텼습니다.\n구매 %d번 · 동료 %d명",
             seconds/60,seconds%60,shop.purchases,(int)shop.team.size());
         std::string note=u8"시험 운영 · 보상은 아직 없습니다.";
-        if(!shop.trials.empty()){
+        if(invasionLive())note=state.won?u8"\uC784\uC2DC \uACE8\uB4DC \uC815\uC0B0 + \uC0C1\uC810 \uB450 \uBC88\uC9F8 \uC0C1\uC790":u8"\uBCF4\uC2A4 HP\uC640 \uC784\uC2DC \uACE8\uB4DC\uB294 \uC720\uC9C0\uB429\uB2C8\uB2E4. 3\uC77C \uC548\uC5D0 \uC7AC\uB3C4\uC804\uD558\uC138\uC694.";
+        if(!invasionLive()&&!shop.trials.empty()){
             note=u8"체험한 미획득: ";note+=itemName(shop.trials.back());
             if(shop.trials.size()>1){char more[24];std::snprintf(more,sizeof(more),u8" 외 %d",(int)shop.trials.size()-1);note+=more;}
         }
@@ -803,7 +843,9 @@ void drawDialogs(){
 }
 //중단한 전투가 있으면 로비에서 묻는다.
 void drawLobbyPrompt(){
-    if(!resumeAsk||!lobbyAllowed())return;
+    if(!lobbyAllowed())return;
+    if(entryAsk){invasionEntryDraw();return;}
+    if(!resumeAsk)return;
     static const char* labels[2]={u8"포기하기",u8"이어하기"};
     static const int fills[2]={0x8C3F32,0x196345};
     BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
@@ -857,8 +899,9 @@ void draw(){
         //성이 화면을 크게 차지하므로 경고는 보스 막대 아래 가운데에 띄운다.
         label(u8"거대 공격!",DX*2/3,DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(130*s),.8f,0xFF7A66);
     }
-    drawBars();
-    drawShop();
+    const float uiEase=1-std::min(1.f,raidUiAge/.65f);
+    uiSceneMotionY=DY*uiEase;drawBars();invasionGoldDraw();
+    uiSceneMotionY=-DY*uiEase;drawShop();uiSceneMotionY=0;
     drawCoins();   //전장에서 골드 칸까지 아래 화면 위를 날아간다
     if(messageTime>0&&!message.empty()){
         const Box toast={(int)(24*s),DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(118*s),DX-(int)(48*s),(int)(46*s)};   //성 안의 동료를 가리지 않게 보스 막대 아래
@@ -871,6 +914,8 @@ void draw(){
 }
 void frame(){
     const float dt=review&&reviewCapturePending?0.f:std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime()));
+    raidUiAge+=dt;
+    if(invasionLive()&&BossInvasion::expire(robin.bossInvasion,invasionNow())){invasionSave();close();return;}
     run.stage=castle;run.setBattleShape(castle,ProgressionGridLevel());
     const bool energyShot=turretFire.age>=0&&(turretFire.type==TurretAttack::Laser||turretFire.type==TurretAttack::Magnetic||turretFire.type==TurretAttack::Composite);
     const float shotPace=energyShot&&turretFire.age>=turretFire.release-12&&turretFire.age<turretFire.release+24?.35f:1.f;
@@ -903,7 +948,7 @@ bool touch(int phase,int id,float x,float y){
     const int chosen=pressed;finger=-1;pressed=0;
     if(phase!=2||chosen==0||chosen!=part)return true;
     if(chosen==1){confirming=true;writeSave();PlayMusic(M_BUTTON);}
-    else if(chosen==2)close();
+    else if(chosen==2)close(true);
     else if(chosen==3)close(true);
     else if(chosen==4){confirming=false;PlayMusic(M_BUTTON);}
     else if(chosen==5)close();
@@ -914,6 +959,18 @@ bool touch(int phase,int id,float x,float y){
     return true;
 }
 bool lobbyTouch(int phase,int id,float x,float y){
+    if(entryAge>=0||invasionAge>=0)return true;
+    if(entryAsk&&lobbyAllowed()){
+        int part=-1;for(int i=0;i<2;++i)if(dialogButton(i,2).has(x,y))part=i;
+        if(phase==0){if(entryFinger<0){entryFinger=id;entryPressed=part;}return true;}
+        if(id!=entryFinger||(phase!=2&&phase!=3))return true;
+        const int chosen=entryPressed;entryFinger=entryPressed=-1;
+        if(phase==2&&chosen>=0&&chosen==part){entryAsk=false;if(chosen==1){
+            if(enterResume||robin.heart>=BossInvasion::Cost)entryAge=0;
+            else{message=u8"\uC5D0\uB108\uC9C0 30\uC774 \uD544\uC694\uD569\uB2C8\uB2E4.";messageTime=3;PlayMusic(M_ERROR);}
+        }}
+        return true;
+    }
     if(resumeAsk&&lobbyAllowed()){
         int part=-1;for(int i=0;i<2;++i)if(dialogButton(i,2).has(x,y))part=i;
         if(phase==0){if(promptFinger<0){promptFinger=id;promptPressed=part;}return true;}
@@ -934,16 +991,19 @@ bool lobbyTouch(int phase,int id,float x,float y){
     if(phase==1)return true;
     lobbyFinger=-1;
     if(phase==2&&lobbyAllowed()&&lobbyBox().has(x,y)){
+        if(!EarlyModeUnlocked(EarlyProgression::Raid)){message=EarlyModeRequirement(EarlyProgression::Raid);messageTime=3;return true;}
+        invasionUpdate();if(!invasionLive())return true;
+        if(robin.bossInvasion.value[BossInvasion::MaxHp]>0&&robin.bossInvasion.value[BossInvasion::Hp]==0){invasionClaim();return true;}
         BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
-        if(readSave(saved,savedShop,meta)){resumeAsk=true;PlayMusic(M_BUTTON);}
-        else if(BossRaidRules::open(epochDay())){PlayMusic(M_BUTTON);start();}
-        else{message=u8"아직 보스가 오지 않았습니다.";messageTime=2;PlayMusic(M_ERROR);}
+        enterResume=readSave(saved,savedShop,meta);resumeAsk=false;entryAsk=true;PlayMusic(M_BUTTON);
     }
     return true;
 }
 bool back(){
     if(RewardPopup::open()){RewardPopup::advance();return true;}
     if(!open){
+        if(entryAge>=0||invasionAge>=0)return true;
+        if(entryAsk){entryAsk=false;return true;}
         if(resumeAsk&&lobbyAllowed()){resumeAsk=false;PlayMusic(M_BUTTON);return true;}   //묻는 창만 닫는다. 저장은 남는다.
         return false;
     }

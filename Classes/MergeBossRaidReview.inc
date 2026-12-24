@@ -178,7 +178,9 @@ void cannonReviewRun(){
     default:return;
     }
 }
+ #include "BossInvasionReview.inc"
 void reviewRun(){
+    if(std::getenv("CS_BOSS_INVASION_REVIEW")){invasionReviewRun();return;}
     if(std::getenv("CS_RAID_ENTRANCE_REVIEW")){entranceReviewRun();return;}
     if(std::getenv("CS_RAID_CANNON_REVIEW")){cannonReviewRun();return;}
     static int phase=0,wait=0;static float heldTime=0;static long long heldCoins=0;static int heldTeam=0;static std::vector<char> fired;static bool shot=false;

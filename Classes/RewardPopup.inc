@@ -179,7 +179,7 @@ inline void draw(){
  SetAlpha((int)(26*easeOut(age/12.f)));MemRect(0,DY,DX,DY,0x050C19);SetAlpha(32);
  // The chest is presentation only: rewards were committed by the caller.
  const int summaryAge=age-summaryStart();
- if(!collection&&summaryAge<18){
+ if(!collection){ // Keep the opened chest until the reward is acknowledged.
   const float t=std::min(1.f,age/(float)DropFrames),q=t*t;
   const float cx=sourceX+(DX*.5f-sourceX)*easeOut(t);
   const float restingBase=GachaChestBaseY();
@@ -189,7 +189,7 @@ inline void draw(){
   const int img=ChestImageId(chestDetail);if(!sprite[img])LoadImg(img);
   if(age==DropFrames)PlayMusic(M_BUTTON);
   if(age==OpenFrame)PlayMusic(M_CARDSPLIT);
-  SetAlpha(summaryAge<0?32:std::max(0,32-summaryAge*32/18));
+  SetAlpha(32);
   if(sprite[img])DrawChestAtlasFrame(img,age>=OpenFrame,(int)(cx-size*.5f),(int)(base+size),true,size/512.f);
   SetAlpha(32);
   if(!chestOpened&&age>=ChestReadyFrame)DrawUiTextBox(u8"상자를 터치해 열어 주세요",(int)(40*s),(int)(restingBase-20*s),DX-(int)(80*s),(int)(36*s),0xFFF0C9,.8f);
@@ -258,10 +258,11 @@ inline void draw(){
  }
  if(age<(collection?8:CardStart))return;
  char counter[48];snprintf(counter,sizeof(counter),"%d / %d",visible,(int)entries.size());
- SetFontColor(0xD3E0ED);CenterTextStrSolid(counter,DX/2,(int)(104*s),.58f*s);   //글 높이만큼 단추(70) 위
- bw=(int)(176*s);bh=(int)(64*s);bx=(DX-bw)/2;by=(int)(82*s);
+ SetFontColor(0xD3E0ED);CenterTextStrSolid(counter,DX/2,(int)(112*s),.58f*s);
+ bw=(int)(304*s);bh=(int)(72*s);bx=(DX-bw)/2;by=(int)(90*s);
  // Reward acknowledgement has one stable label, independent of the next scene.
  const char* label=u8"확인";
- if(drawButton)drawButton(bx,by,bw,bh,label);else DrawUiButton(bx,by,bw,bh,label,-1,true,true);
+ if(drawButton)drawButton(bx,by,bw,bh,label);
+ else{UiAction::Button action;action.text=label;action.command=-1;action.selected=true;action.sizeRole=UiAction::BattleActionSize;DrawUiActionButton(bx,by,bw,bh,action);}
 }
 }

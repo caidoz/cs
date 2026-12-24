@@ -677,6 +677,10 @@
       "target": "res/bgm-siege-iron-standard.ogg"
     },
     {
+      "source": "asset_library/production/boss-arrival-heraldic-v1.png",
+      "target": "res/boss-arrival-heraldic-v1.png"
+    },
+    {
       "source": "asset_library/production/runtime-4d01ad03b45c4f57e0cda4d5d5fb9d6e4e0aad137abb4c0ea2ccce923feccd1d.webp",
       "target": "res/bottomMenu.png",
       "original_source": "asset_library/reference/Resources/res/bottomMenu.png",
@@ -9695,6 +9699,10 @@
       "target": "res/ios-sfx-boomerang-throw.wav"
     },
     {
+      "source": "asset_library/production/ios-sfx-boss-warning.wav",
+      "target": "res/ios-sfx-boss-warning.wav"
+    },
+    {
       "source": "asset_library/production/ios-sfx-buff-haste.wav",
       "target": "res/ios-sfx-buff-haste.wav"
     },
@@ -9737,6 +9745,10 @@
     {
       "source": "asset_library/production/ios-sfx-fireworks.wav",
       "target": "res/ios-sfx-fireworks.wav"
+    },
+    {
+      "source": "asset_library/production/ios-sfx-flame-burst.wav",
+      "target": "res/ios-sfx-flame-burst.wav"
     },
     {
       "source": "asset_library/production/ios-sfx-ground-impact.wav",
@@ -10111,15 +10123,6 @@
       "target": "res/lobby-embers-at-rest.ogg"
     },
     {
-      "source": "asset_library/production/runtime-d2a6be1ef0e029a48465daa0c9395a7bc72cdcfd9c66d4ced21b602a4ea2e0f7.webp",
-      "target": "res/lobby-event-icons.png",
-      "original_source": "asset_library/production/lobby-event-icons.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "48780ee217b49f34be8f5ccf925feb00804df99de3b8c1a4ac4dcd7367a9e610",
-      "original_sha256": "476491ed9a79a9d13d60e28f2b6d5768ee6553f786eafc7d69d3600180fa1e2d",
-      "encoded_sha256": "9012a44d9ae8d7f71e5ce5433fac9a233a16da9e74e7c894169a21cc85d36112"
-    },
-    {
       "source": "asset_library/production/runtime-72104c88a7910ccbcd76792f57a0b2e0915ca517b2f9dd52e06cc92d22e30f60.webp",
       "target": "res/lobby-nav-classic.png",
       "original_source": "asset_library/production/lobby-nav-classic.png",
@@ -10127,15 +10130,6 @@
       "rgba_sha256": "9a019df458d9c5804ec981a172bfdea2e6f097b5d3679282d0eefc07575ebb20",
       "original_sha256": "4df719bd182da86ae6ae2210b086b8ad1bb9ae959e304720ea31036d7e481e03",
       "encoded_sha256": "7793e64a81823a132b7141864b28fbba1f326939e84a5b5be84e8e06892914f9"
-    },
-    {
-      "source": "asset_library/production/runtime-ab68d42faa8ab5ef7928db8e869caea7d58932c7175bf669ab777e3da0557081.webp",
-      "target": "res/lobby-package-icons.png",
-      "original_source": "asset_library/production/lobby-package-icons.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "b35487adf9b90d44138737f83fc00c2e48137420e00d305f6d607a402328ac34",
-      "original_sha256": "c4347eeda6a7b1bbef358c8a9533fabd3621f97361a1a27bdd56dea6d4dacffb",
-      "encoded_sha256": "7b18b20aae2fa4cf9dd8a4e8570d27eb12d0474c6845aaf7357eed4a3162adaa"
     },
     {
       "source": "asset_library/production/runtime-cddbf9737f43a834851a0eed75ce5f4c6cb93c402239c1906fb9d6fba2cb6990.webp",
@@ -11781,6 +11775,10 @@
       "target": "res/sfx-boomerang-throw.ogg"
     },
     {
+      "source": "asset_library/production/sfx-boss-warning.ogg",
+      "target": "res/sfx-boss-warning.ogg"
+    },
+    {
       "source": "asset_library/production/sfx-buff-haste.ogg",
       "target": "res/sfx-buff-haste.ogg"
     },
@@ -11823,6 +11821,10 @@
     {
       "source": "asset_library/production/sfx-fireworks.ogg",
       "target": "res/sfx-fireworks.ogg"
+    },
+    {
+      "source": "asset_library/production/sfx-flame-burst.ogg",
+      "target": "res/sfx-flame-burst.ogg"
     },
     {
       "source": "asset_library/production/sfx-ground-impact.ogg",
@@ -11893,6 +11895,10 @@
       "target": "res/sfx-roulette-spin.ogg"
     },
     {
+      "source": "asset_library/production/sfx-studio-logo.wav",
+      "target": "res/sfx-studio-logo.wav"
+    },
+    {
       "source": "asset_library/production/sfx-tile-land.ogg",
       "target": "res/sfx-tile-land.ogg"
     },
@@ -11953,6 +11959,10 @@
       "rgba_sha256": "6dd0702017970338c3f72b6189b6dc7b7f29f98fa7eb5c33ed2d88f0717dd614",
       "original_sha256": "9d3eedaf56b3ba0923fbe5715a17bae67fe5e50f833429d91f78bac27f619de3",
       "encoded_sha256": "80bb84a962324f197940a9d1571118a68ffee7b88d8d20c0997c7736f3be9d5a"
+    },
+    {
+      "source": "asset_library/production/shop-merchant-banner-v1.png",
+      "target": "res/shop-merchant-banner-v1.png"
     },
     {
       "source": "asset_library/production/runtime-8d538d98526ddd17e23f95ee20095caad09f451ef5d04644e009595f5554c4c0.webp",
@@ -12369,6 +12379,10 @@
       "encoded_sha256": "aef633091acf3fb7adcbc84937847249cb2558a41c01b6a2c8b2d81bc21a581b"
     },
     {
+      "source": "asset_library/production/turn-heraldic-v1.png",
+      "target": "res/turn-heraldic-v1.png"
+    },
+    {
       "source": "asset_library/production/runtime-878c4c872042f961f8f0027e2b0a177103c1179f5e0508923eccd2cff63f8a11.webp",
       "target": "res/turret-energy-atlas.png",
       "original_source": "asset_library/production/turret-energy-atlas.png",
@@ -12493,70 +12507,6 @@
       "rgba_sha256": "864ceaa1784d345a0402d66d9aaadd1e733125d4d151654ed51dd71ec148bcab",
       "original_sha256": "fca1555618d6728430230a572b99c5e98858bef9089fdc0219925a90abfde05b",
       "encoded_sha256": "6d30ce9947bb135d5038d2de56dd837b86502289dfcfab99369a28897844b7db"
-    },
-    {
-      "source": "asset_library/production/sfx-studio-logo.wav",
-      "target": "res/sfx-studio-logo.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-peace.ogg",
-      "target": "res/sample-swamp-peace.ogg"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/ios-sample-swamp-peace.m4a",
-      "target": "res/ios-sample-swamp-peace.m4a"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-rush.ogg",
-      "target": "res/sample-swamp-rush.ogg"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/ios-sample-swamp-rush.m4a",
-      "target": "res/ios-sample-swamp-rush.m4a"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-tension.ogg",
-      "target": "res/sample-swamp-tension.ogg"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/ios-sample-swamp-tension.m4a",
-      "target": "res/ios-sample-swamp-tension.m4a"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-birds.wav",
-      "target": "res/sample-swamp-birds.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-snore.wav",
-      "target": "res/sample-swamp-snore.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-flutter.wav",
-      "target": "res/sample-swamp-flutter.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-creak.wav",
-      "target": "res/sample-swamp-creak.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-stomp.wav",
-      "target": "res/sample-swamp-stomp.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-squeak.wav",
-      "target": "res/sample-swamp-squeak.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-relief.wav",
-      "target": "res/sample-swamp-relief.wav"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-frog.png",
-      "target": "res/sample-swamp-frog.png"
-    },
-    {
-      "source": "asset_library/production/swamp-atmosphere-20261221/sample-swamp-frog-blink.png",
-      "target": "res/sample-swamp-frog-blink.png"
     }
   ],
   "max_image_bytes": 209715200

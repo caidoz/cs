@@ -9,9 +9,9 @@ static int finishAttack(Run& r){Stats st;st.realVitals=true;assert(r.attack(st))
 int main(){
  BalanceQA::configureCaptainShapes();
  bool passed=true;
- for(int level=1;level<=MaxLevel;++level){auto r=ready(level,true);const int got=finishAttack(r);std::printf("normal boots=%d supply=%d energy=%d lost=%d\n",level,got,r.battleEnergy,r.lost);passed=passed&&got==std::min(3,level)&&!r.lost;}
+ for(int level=1;level<=MaxLevel;++level){auto r=ready(level,true);const int got=finishAttack(r);std::printf("normal boots=%d supply=%d energy=%d lost=%d\n",level,got,r.battleEnergy,r.lost);passed=passed&&got==(std::min(3,level)+1)/2&&!r.lost;}
  std::fflush(stdout);assert(passed);
  for(int level=1;level<=MaxLevel;++level){auto r=ready(level,false);const int got=finishAttack(r);assert(got==MergeBoard::NeckHearts(level));}
- auto merge=ready(3,true);auto second=merge.board[0];second.x=1;merge.board.push_back(second);assert(merge.boardResolved());assert(merge.place(false,1,0,0,false));assert(merge.board.size()==1&&merge.board[0].level==4);assert(finishAttack(merge)==3&&!merge.lost);
+ auto merge=ready(3,true);auto second=merge.board[0];second.x=1;merge.board.push_back(second);assert(merge.boardResolved());assert(merge.place(false,1,0,0,false));assert(merge.board.size()==1&&merge.board[0].level==4);assert(finishAttack(merge)==2&&!merge.lost);
  std::puts("PASS actual 3+3 to 4 merge preserves usable normal-attack supply; legacy practice semantics unchanged");
 }

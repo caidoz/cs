@@ -56,9 +56,9 @@ void drawFacility(){
   char title[180],levels[80],effect[180];
   const bool turret=job.kind==CastleConstruction::Turret;
   const char* name=turret?CastleFacilities::TurretName(job.castle):CastleRoomGrowth::Room(job.castle,job.part).name;
-  std::snprintf(title,sizeof(title),repair?u8"%s · 수리 완료":u8"%s · 강화 완료",name);
-  if(repair)std::snprintf(levels,sizeof(levels),u8"Lv.%d · 수리 완료",job.level);
-  else std::snprintf(levels,sizeof(levels),"Lv.%d  →  Lv.%d",job.level,job.level+1);
+  std::snprintf(title,sizeof(title),repair?u8"%s · 수리 완료":u8"%s · 업그레이드 완료",name);
+  if(repair)std::snprintf(levels,sizeof(levels),u8"Lv.%d · 수리 완료",CastleRoomGrowth::DisplayLevel(job.level));
+  else std::snprintf(levels,sizeof(levels),"Lv.%d  →  Lv.%d",CastleRoomGrowth::DisplayLevel(job.level),CastleRoomGrowth::DisplayLevel(job.level+1));
   if(repair)std::snprintf(effect,sizeof(effect),u8"시설 성능 %d%%",CastleRepair::effect(robin.castleRepair,job.part,100));
   else if(turret)std::snprintf(effect,sizeof(effect),u8"포격 위력 %d%% → %d%%",CastleMenuModel::CannonTurnPercent(job.castle,job.level),CastleMenuModel::CannonTurnPercent(job.castle,job.level+1));
   else std::snprintf(effect,sizeof(effect),u8"%s +%d%s → +%d%s",CastleRoomGrowth::Names[CastleRoomGrowth::Room(job.castle,job.part).effect],CastleRoomGrowth::Value(job.castle,job.part,job.level),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(job.castle,job.part).effect),CastleRoomGrowth::Value(job.castle,job.part,job.level+1),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(job.castle,job.part).effect));

@@ -17,8 +17,11 @@ p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);p
 out=a.output.resolve();assert out.is_relative_to(ROOT/'output/rail-story') and out.name.startswith('f2p-native-reset-')
 out.mkdir(parents=True,exist_ok=True);stop=out/'STOP';manifest=a.build_manifest.resolve();status=out/'supervisor.json';control=ROOT/'output/balance/continuous-f2p-current.json';control.parent.mkdir(parents=True,exist_ok=True)
 si=subprocess.STARTUPINFO();si.dwFlags|=subprocess.STARTF_USESHOWWINDOW;si.wShowWindow=0
-meta=dict(supervisor_pid=os.getpid(),output=str(out),account=str(out/'account'),stop_file=str(stop),started_utc=now(),reset_once=True,cash=False,ads=False,funding=False,continuous=True)
-write(control,meta);attempt=0;failures=0
+previous=json.loads(status.read_text(encoding='utf-8')) if status.exists() else {}
+meta=dict(supervisor_pid=os.getpid(),output=str(out),account=str(out/'account'),stop_file=str(stop),started_utc=previous.get('started_utc',now()),reset_once=True,cash=False,ads=False,funding=False,continuous=True)
+# Tool-maintenance restarts retain the same account, ordinal and failure logs.
+attempt=max([int(path.stem.split('-')[-1]) for path in out.glob('runner-[0-9]*.log')]+[0]);failures=previous.get('failure_count',0)
+write(control,meta)
 while not stop.exists():
  if not current(manifest):
   build=out/'qa-build';env=os.environ.copy();env.update(F2P_QA_TARGET='cs.f2p-continuous-'+out.name.removeprefix('f2p-native-reset-'),F2P_QA_BUILD_DIR=str(build.relative_to(ROOT)))

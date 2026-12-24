@@ -17,7 +17,7 @@ inline Rect Dialog(int width,int height){
  const int h=std::max(1,std::min(referenceHeight,top-bottom));
  return {side,(top+bottom+h)/2,width-2*side,h};
 }
-inline Rect Close(const Rect& r,int width){const float s=width/640.f;const int edge=AdaptiveUi::centeredMenu()?std::max(UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),(int)std::ceil(AdaptiveUi::minimumTouch())):UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),pad=UiAction::Sizing::px(12,s);return {r.x+r.w-edge-pad,r.top-pad,edge,edge};}
+inline Rect Close(const Rect& r,int width){const float s=width/640.f;const int edge=AdaptiveUi::centeredMenu()?std::max(UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),(int)std::ceil(AdaptiveUi::minimumTouch())):UiAction::Sizing::px(UiAction::Sizing::CloseEdge,s),pad=UiAction::Sizing::px(12,s);return {r.x+pad,r.top-UiAction::Sizing::px(4,s),edge,edge};}
 struct Patch {Rect r;int row,column;};
 inline Patch Slice(const Rect& r,int width,int index){
  const int cap=std::min(6*Pixel(width),std::min(r.w,r.h)/2),row=index/3,col=index%3;

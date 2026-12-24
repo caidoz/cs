@@ -1,0 +1,13 @@
+# Resource header redesign
+
+User requested a redesigned top bar. Runtime scope: ResourceHeaderLayout.h, PortraitGameUi.inc, AccountUpgradePresentation.inc, Func_MergeRoulette.cpp (shared resource glyph bounds only), and the header-only painter declared/defined in Func_Graphics.h/.cpp.
+
+The header has one deep navy backing, rounded resource capsules with restrained rims/highlights, integrated cyan add marks and a slim gold XP track. Existing cell rectangles, profile/currency commands, native star and settings artwork, account header gating and settings/mail positions are retained. Currency art is 28px instead of 24px; values use the existing 24px readable role, with compact large-number labels so they remain legible. Shared glyph geometry also moves the visual reward destination to match the icon. XP totals, level/energy/currency values, grants, clocks, source art and actor/equipment scales are unchanged.
+
+Before: cs-tutorial-attendance-reviewed-20261222.exe, output/item-series/runtime/header-before-20261222-850. After: cs-header-final-20261222.exe, header-final-20261222-850/-1408 in the same runtime folder. output/header-redesign-20261222/index.html shows matching native header strips through CSS cropping. The existing QA fixture's combat-world backdrop is outside this presentation scope.
+
+Existing native header QA exercises level 1/51/99/100, large gold, diamonds and over-cap energy, and checks the profile/three currency/settings commands remain reachable. Targeted raster checks cover star digits, readable numeric ink and the new slim XP track. The old baseline's legacy opaque-ink alignment check failed on its unchanged font; that failure and all before captures are retained. Final raster checks use the existing smooth-font path and independent 0/64px phone inset expectations. An initial new long-number case was too small and was corrected to compact labels before delivery. No baseline was widened.
+
+QA-only OriginalTopbarReview.inc now counts controls inside the actual header interval; its old DY-LOBBY_BAR_H cutoff excluded every control on tall phones with the approved 64px inset. Independent raster checks still assert the physical inset and numeric ink. No runtime geometry was changed to satisfy that obsolete test cutoff.
+
+Exact release allowances include these six runtime files, the QA fixture, this report and launcher. scope-before.json is the immutable previous validated build. validated-source.json and validated-build.json freeze final source/executable, before/after evidence and complete resource hashes. Native HIT and outdoor companion guards pass. Continuous campaign remains stopped.

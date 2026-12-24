@@ -20,7 +20,6 @@ def main():
     approved={a['target']:a for a in catalog['assets']}
     score=json.loads((ROOT/'content/retro-bgm-score.json').read_text())
     header=(ROOT/'Classes/GameBgm.h').read_text()
-    # Optional sample moods reuse the same router but are validated separately.
     bank=re.search(r'static const char\* const files\[\]=\{([\s\S]*?)\};',header).group(1)
     paths=re.findall(r'"(res/[^"\n]+\.ogg)"',bank)
     assert len(paths)==len(set(paths))==len(score)==10

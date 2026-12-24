@@ -42,11 +42,19 @@ void combatFeelReview(const Layout& l){
  static long long enemyBefore=0,hpBefore=0,guardBefore=0;static int captures=0,shownHits=0;
  if(reviewCapturePending||phase==9)return;
  if(index>=(int)(sizeof(cases)/sizeof(cases[0]))||(std::getenv("CS_COMBAT_FX_CASE")&&index>std::atoi(std::getenv("CS_COMBAT_FX_CASE")))){reviewTrace("DONE block combat feel review");phase=9;return;}
- const Case test=cases[index];
+ const char* basicHero=std::getenv("CS_BASIC_ATTACK_REVIEW");
+ if(basicHero&&index>0){reviewTrace("DONE block combat feel review");phase=9;return;}
+ const Case test=basicHero?Case{std::max(0,std::min(2,std::atoi(basicHero))),-4,-1,"basic-attack"}:cases[index];
  auto capture=[&](const char* phaseName){char name[96];std::snprintf(name,sizeof(name),"fx-%02d-%s-%s",index,test.name,phaseName);reviewCapture(name);++captures;};
  if(phase==0){
   SetPlayerHero(test.hero);configure();crewMatrixRequest=NPC_EVAN_SKILL3;crewMatrixDirect=test.skill;
   crewSkillSampleReset(0);stats.crew[61].power=100;run.lives=test.castle==-3?9990:5000;run.guard=0;run.enemyHp=run.enemyMax=10000000;
+  if(test.skill==-4){
+   crewMatrixRequest=crewMatrixDirect=-1;
+   Block weapon;weapon.family=Sword;weapon.level=1;weapon.x=2;weapon.y=0;run.board={weapon};
+   stats.weapon=100;stats.partyAttack[0]=stats.partyAttack[1]=0;
+   run.configureMonster(ENEMY_SNAIL);run.enemyHp=run.enemyMax=10000000;
+  }
   if(test.castle>=0){run.stage=test.castle;run.setBattleShape(test.castle);}
   if(test.castle==-2)run.enemyGuard=1000;
   cuteBursts.clear();cuteHitStop=0;cuteRecoilAge=cuteHealAge=cuteAllyAge=cuteCameraAge=100;flash=0;
@@ -78,9 +86,9 @@ void combatFeelReview(const Layout& l){
   if(action.contactIndex==0&&action.time.elapsed<first&&run.enemyHp!=enemyBefore){reviewTrace("FAIL HP changed before visible contact");phase=9;return;}
   const bool utility=action.heroVisual&&action.visual.utility();
   if(!utility&&action.contactIndex>shownHits){
-   shownHits=action.contactIndex;long long arrived=0;for(int i=0;i<shownHits;++i)arrived+=CombatSkill::share(action.plannedDamage,i,(int)action.contacts.size());
+   shownHits=action.contactIndex;long long arrived=0;for(int i=0;i<shownHits;++i)arrived+=action.heroVisual&&!action.visual.utility()?SkillContactPresentation::share(action.plannedDamage,i,(int)action.contacts.size()):CombatSkill::share(action.plannedDamage,i,(int)action.contacts.size());
    int count=0;long long displayed=0;for(const auto& number:combatNumbers)if(number.group==damageNumberGroup&&number.target==1){++count;displayed=-std::stoll(number.text);}
-   reviewTrace((arrived==0?count==0:count==1&&displayed==arrived)?"PASS multi-hit number equals cumulative physical damage":"FAIL multi-hit cumulative number");
+   reviewTrace((arrived==0?count==0||(action.heroVisual&&count==1&&displayed==0):count==1&&displayed==arrived)?"PASS multi-hit number equals cumulative physical damage":"FAIL multi-hit cumulative number");
   }
   if(!flightSeen&&skillObjectsDrawn>0&&action.time.elapsed>=action.time.release&&action.time.elapsed<first){
    reviewTrace(skillObjectsDrawn>0?"PASS actual secondary object rendered before HP changes":"FAIL missing secondary object");flightSeen=true;capture("flight");
@@ -88,7 +96,8 @@ void combatFeelReview(const Layout& l){
   if(action.contactIndex>0&&!impactSeen){
    impactSeen=true;reviewTrace(skillModelCommits==1?"PASS model committed once at visible first contact":"FAIL duplicated model damage");
    if(!utility){
-    long long expected=0;for(int i=0;i<action.contactIndex;++i)expected+=CombatSkill::share(action.plannedDamage,i,(int)action.contacts.size());
+    const int arrived=action.contactIndex,count=(int)action.contacts.size();
+    const long long expected=action.heroVisual?(action.plannedDamage/count)*arrived+(action.plannedDamage%count)*arrived/count:(action.plannedDamage/count)*arrived+std::min((long long)arrived,action.plannedDamage%count);
     reviewTrace(enemyBefore-run.enemyHp==expected?"PASS health loss equals only arrived projectile shares":"FAIL premature multi-hit damage");
    }
    capture("contact");

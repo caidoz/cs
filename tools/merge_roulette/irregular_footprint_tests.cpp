@@ -36,8 +36,8 @@ int main(){
  for(int d=0;d<35;++d){auto base=kInventoryBoomerangShapes[d];auto corrected=EquipmentFootprint::of(2,d);auto expected=EquipmentFootprint::turn(EquipmentFootprint::turn({base.cols,base.rows,base.cells}));assert(corrected.cells==expected.cells);}
  auto tree=EquipmentFootprint::of(0,20);assert(tree.w==3&&tree.h==3&&tree.cells==0x722&&EquipmentFootprint::count(tree)==5);
  Run treeRun;treeRun.choosing=false;treeRun.setBattleShape(0);treeRun.board.push_back(gear(3,3,tree.cells,0,0));assert(treeRun.freeCells()==15);for(int y=1;y<3;++y)for(int x:{0,2}){auto fill=gear(1,1,0,x,y);assert(treeRun.fits(fill));treeRun.board.push_back(fill);}assert(treeRun.boardResolved()&&treeRun.freeCells()==11);
- auto boot=EquipmentFootprint::of(15,0);assert(boot.w==1&&boot.h==2&&boot.cells==0&&EquipmentFootprint::count(boot)==2);
- for(int t=3;t<18;++t)for(int d=0;d<8;++d){auto f=EquipmentFootprint::of(t,d);assert(f.w==1&&f.cells==0&&f.h==2);}
+ auto boot=EquipmentFootprint::of(15,0);assert(boot.w==1&&boot.h==1&&boot.cells==0&&EquipmentFootprint::count(boot)==1);
+ for(int t=3;t<18;++t)for(int d=0;d<8;++d){auto f=EquipmentFootprint::of(t,d);const bool big=(t==6&&(d==0||d==1||d>=5))||((t==7||t==8)&&d>=6);assert(f.w==1&&f.cells==0&&f.h==(big?2:1));}
  // The approved open boomerang32 uses eight cells within3x3;
  // keep the synthetic five-cell cross below to exercise interlocking holes.
  auto ranged=EquipmentFootprint::of(2,31);assert(ranged.w==3&&ranged.h==3&&EquipmentFootprint::count(ranged)==8);

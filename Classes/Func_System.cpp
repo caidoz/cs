@@ -1,4 +1,4 @@
-﻿#include "NativeSkillObjects.h"
+#include "NativeSkillObjects.h"
 #include "Core.h"
 #include "AccountLevelModel.h"
 #include <new>
@@ -28,11 +28,15 @@ void EarlyProgressionEnsure(){
 void EarlyProgressionActivity(){earlyIdle=0;}
 void EarlyProgressionFlush(){if(earlyClockDirty&&GameSaveAllowed()){NetMarkDirty();earlyClockDirty=false;}}
 int EarlyBattleEntryCost(){EarlyProgressionEnsure();return EarlyProgression::entryCost(robin.earlyProgression);}
+bool CrewFeatureUnlocked(){return robin.mergeStageCleared>=1;}
+const char* CrewFeatureRequirement(){return u8"첫 정규 스테이지 클리어 후 해금됩니다.";}
 bool EarlyModeUnlocked(EarlyProgression::Mode mode){
+ if(mode==EarlyProgression::Raid)return BossInvasion::unlocked(robin.mergeStageCleared);
+ if(mode==EarlyProgression::Expedition)return CrewFeatureUnlocked();
  EarlyProgressionEnsure();return EarlyProgression::unlocked(robin.earlyProgression,mode,robin.railStory>=18,robin.progression[Progression::WaveWins],robin.lv);
 }
 const char* EarlyModeRequirement(EarlyProgression::Mode mode){
- return mode==EarlyProgression::Expedition?u8"기본 안내 완료 후 20분 플레이 또는 15전투 승리":mode==EarlyProgression::Raid?u8"기본 안내 완료 후 성주 레벨 5 달성":u8"기본 안내 완료 후 성주 레벨 10 달성";
+ return mode==EarlyProgression::Expedition?u8"첫 정규 스테이지 클리어 후 해금됩니다.":mode==EarlyProgression::Raid?u8"\uC815\uADDC \uC2A4\uD14C\uC774\uC9C0 5 \uD074\uB9AC\uC5B4 \uD6C4 \uD574\uAE08\uB429\uB2C8\uB2E4.":u8"기본 안내 완료 후 성주 레벨 10 달성";
 }
 void EarlyProgressionUpdate(float delta){
  // Core calls this after boot. Level zero is a valid loaded fresh account.

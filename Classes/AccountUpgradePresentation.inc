@@ -1,5 +1,4 @@
-#include "AccountUpgradeStars.h"
-#include "AtmosphereSample.h"
+﻿#include "AccountUpgradeStars.h"
 #include "ResourceHeaderLayout.h"
 #include "AccountLevelModel.h"
 #include "AdaptiveLayout.h"
@@ -7,6 +6,7 @@
 #include "SocialAuth.h"
 #include "CastleTutorialModel.h"
 #include "GrowthJourney.h"
+#include "RailStoryModel.h"
 #include <deque>
 namespace AccountUpgradeFx {
 struct UpgradeEvent {int beforeLevel=0,afterLevel=0,stars=0;long long before=0,after=0,energy=0;float age=0,x=.5f,y=.45f;std::string title,detail;};
@@ -32,7 +32,7 @@ static MeterFrame meterFrame(const UpgradeEvent& e,float age){
  }
  return {e.afterLevel,e.after,false,0};
 }
-static bool visible(){return (drawHandle==MD_LOBBY||drawHandle==MD_GAMEMENU)&&!MergeRoulettePreparationOpen()&&!CastleConstructionPresentationActive()&&!SharedRewardOpen()&&!GrowthJourneyIsOpen()&&!SocialAuth::modal();}
+static bool visible(){return (drawHandle==MD_LOBBY||drawHandle==MD_GAMEMENU)&&!(RailStoryOverlayActive()&&RailStoryModel::intro(robin.railStory))&&!MergeRoulettePreparationOpen()&&!CastleConstructionPresentationActive()&&!SharedRewardOpen()&&!GrowthJourneyIsOpen()&&!SocialAuth::modal();}
 }
 bool AccountUpgradeActive(){return !AccountUpgradeFx::queue.empty()&&AccountUpgradeFx::visible();}
 void AccountUpgradeReset(){AccountUpgradeFx::queue.clear();AccountUpgradeFx::finger=-1;}
@@ -58,7 +58,6 @@ bool AccountUpgradeTouch(int phase,int id,float x,float y){
  return true;
 }
 void AccountUpgradeDraw(float delta){
- if(AtmosphereSampleMusicScene()>=0)return;
  using namespace AccountUpgradeFx;if(!visible())return;
  // A tall settings modal owns its header; the idle meter must stay behind it.
  if(queue.empty())for(int i=0;i<popUpCnt;++i)
@@ -74,24 +73,15 @@ void AccountUpgradeDraw(float delta){
  const int oldAlpha=m_lgrpAlpha;SetAlpha(32);SetColor(0);
  // Shared star meter keeps its existing profile entry and reward-flight destination.
  {AdaptiveUi::HeaderScope header;
- const int x=(int)(12*s),top=ResourceHeaderLayout::top(DX,DY),w=(int)(ResourceHeaderLayout::Cells[0].w*s),h=(int)(ResourceHeaderLayout::Height*s);
- MemRect(x+3*s,top-3*s,w-6*s,h-6*s,0x10252D);
+ const int x=(int)(ResourceHeaderLayout::Cells[0].x*s),top=ResourceHeaderLayout::top(DX,DY),w=(int)(ResourceHeaderLayout::Cells[0].w*s),h=(int)(ResourceHeaderLayout::Height*s);
  if(!event)SetRectPoint(x,top,w,h,TOUCH_FUNC_POPUP_LVUPREWARD);
- const float pulse=event?.10f*meter.glow:0.f,starSize=ResourceHeaderLayout::StarSize*s*(1+pulse);
- DrawIcon(ICON_STAR,ResourceHeaderLayout::StarCenterX*s-starSize/2,top-ResourceHeaderLayout::StarCenterDrop*s+starSize/2,starSize/(float)ITEMICONSIZE,COLOR_WHITE,false,false,true);
- char label[96];snprintf(label,sizeof(label),"%d",level+1);
- DrawUiOutlinedText(label,(int)(17*s),top-(int)(15*s),(int)(38*s),(int)(26*s),24,0x333333);
- const int bx=(int)(ResourceHeaderLayout::BarX*s),by=top-(int)(ResourceHeaderLayout::BarDrop*s),bw=(int)(ResourceHeaderLayout::BarWidth*s),bh=(int)(ResourceHeaderLayout::BarHeight*s);
- const int filled=(int)((bw-4)*std::min(1.,current/(double)need));
- MemRect(bx,by,bw,bh,0x493F24);MemRect(bx+2,by-2,filled,bh-4,meter.full?0xFFF19B:0xFFD447);
- if(event&&age>=Flight&&age<filledAt(*event)&&filled>0){
-  const int shine=std::min(filled,std::max(2,(int)(4*s)));
-  MemRect(bx+2+filled-shine,by-2,shine,bh-4,0xFFF5BE);
- }
+ char label[96];
  if(maximum)snprintf(label,sizeof(label),"MAX");
- else if(need<1000)snprintf(label,sizeof(label),"%lld/%lld",current,need);
  else snprintf(label,sizeof(label),"%s",UiAction::Sizing::amount(current).c_str());
- DrawUiOutlinedText(label,bx,by,bw,bh,24,0xFFFFFF);
+ BarUi::View meterBar;meterBar.x=x;meterBar.top=top;meterBar.w=w;meterBar.h=h;meterBar.text=label;meterBar.fontPixels=ResourceHeaderLayout::AmountPixels;meterBar.headerNumbers=true;meterBar.levelFontPixels=ResourceHeaderLayout::LevelPixels;meterBar.color=0xF6E6B8;
+ meterBar.icon=ICON_STAR;meterBar.iconSize=(int)(ResourceHeaderLayout::StarSize*s);meterBar.iconInset=(int)(8*s);meterBar.iconPulse=event?1.f+.10f*meter.glow:1.f;meterBar.level=level+1;
+ meterBar.progress=(float)std::min(1.,current/(double)need);meterBar.full=meter.full;meterBar.shine=event&&age>=Flight&&age<filledAt(*event);
+ BarDraw(meterBar);
  }
 
  if(!event){SetAlpha(oldAlpha);return;}

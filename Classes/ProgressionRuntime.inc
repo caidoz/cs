@@ -4,12 +4,15 @@
 #include "SeasonPass.h"
 #include "DailySupplyModel.h"
 #include "HeroFragmentPacing.h"
+#include "QAAccountSnapshot.h"
 #include <memory>
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
 #include "platform/android/jni/JniHelper.h"
 #endif
 namespace ProgressionUi {
 int view=-1;std::string notice;Progression::AdSession ad;
+bool chestAdBusy(){return ad.kind>=0;}
+static std::chrono::steady_clock::time_point chestNoticeUntil;
 bool openedFromLobby=false;
 int monthlyCatalogOffset=0;
 int catalogReturnY=0,catalogReturnLimit=0;
@@ -18,6 +21,11 @@ const char* passNames[]={u8"모험 돌파 패스",u8"동료 수집 패스",u8"�
 int command(int n){return TOUCH_FUNC_PROGRESSION+n;}
 const char* price(int product){const char* live=IapPriceText(product);return live&&live[0]?live:IapPlannedKrwPrice(product);}
 void text(const char* t,int x,int top,int w,float z=.55f,int color=0xF2EBD8){SetFontColor(color);FittedTextStrSolid(t,x,top,w,40,z,CENTER,false);}
+void drawChestNotice(int x,int top,int w){
+ if(notice.empty()||std::chrono::steady_clock::now()>=chestNoticeUntil)return;
+ DrawPixelPanel(x+16,top-68,w-32,56,0x172732,0x8DBECF);
+ text(notice.c_str(),x+w/2,top-78,w-56,.62f,0xFFFFFF);
+}
 void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,int color=0x229ACF){
  UiAction::Button b;b.text=caption;b.command=command(cmd);b.enabled=enabled;b.fill=color;
  DrawUiActionButton(x,top,w,40,b);
@@ -76,7 +84,15 @@ void rewardText(const Progression::Reward& r,char* out,size_t size){std::snprint
 void buy(int product){if(IapCanPurchase(product)&&!IapIsBusy())IapBuy(product);else notice=u8"스토어 상품·영수증 검증 연결 후 구매할 수 있습니다";}
 void adEvent(unsigned token,int event){
  if(token!=ad.token||ad.kind<0)return;
+ if(ad.kind==3)chestNoticeUntil=std::chrono::steady_clock::now()+std::chrono::seconds(4);
  if(event==1){refresh();const int kind=ad.kind;
+  if(kind==3){
+   if(!ad.awarded&&ad.earn(token)){
+    Progression::Reward reward;reward.boxes=1;reward.boxTier=0;
+    if(grant(reward)){SaveGame();NetCheckpoint();notice=u8"광고 시청 완료! 브론즈 보물상자를 엽니다";revealExtraGrant();}
+   }
+   return;
+  }
   if(!ad.awarded&&robin.progression[Progression::AdGold+kind]<Progression::adCap(kind)&&Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX)&&ad.earn(token)){
    grant(Progression::adReward(kind));++robin.progression[Progression::AdGold+kind];SaveGame();notice=u8"시청 완료! 보상을 받았습니다";PlayMusic(M_COIN);
   }
@@ -84,8 +100,11 @@ void adEvent(unsigned token,int event){
 }
 bool adsAvailable();
 void requestAd(int kind){
- if(kind<0||kind>2)return;
- refresh();if(robin.progression[Progression::AdGold+kind]>=Progression::adCap(kind)||!Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX))return;
+ if(kind<0||kind>3||ad.kind>=0)return;
+ refresh();
+ if(kind==3){if(robin.progression[Progression::ChestDay]<Progression::day(MC_knlCurrentTimeStamp()))return;}
+ else if(robin.progression[Progression::AdGold+kind]>=Progression::adCap(kind)||!Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX))return;
+ if(kind==3)chestNoticeUntil=std::chrono::steady_clock::now()+std::chrono::seconds(4);
  if(!adsAvailable()){notice=u8"시청 가능한 광고를 준비하고 있습니다";return;}
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
  const unsigned token=ad.begin(kind);if(!token)return;
@@ -225,7 +244,7 @@ void ProgressionDraw(){
  if(product>=0&&!IapProductVisible(product)&&!ownedPass){ProgressionBack();return;}
  const int x=24,w=DX-48,top=DY-136,bottom=MergeRouletteBottomNavHeight()+24;
  if(view==12){MonsterJournalMenu::draw(x,top,w,bottom);return;}
- DrawUiPopupFrame(x,top,w,std::max(400,top-bottom));button(openedFromLobby?u8"닫기":u8"목록",x+12,top-12,88,0);
+ // ShopDraw owns the single page surface and back action.
  char line[180];
  if(view<3){
   passView(x,top,w,bottom);
@@ -256,14 +275,13 @@ void ProgressionDraw(){
   gridExpansionView(x,top,w,bottom);
  }else if(view==7){attendanceView(x,top,w,bottom);
  }else if(view==9){
-  text(u8"초심자 패키지",DX/2,top-24,w-220,.7f);
   promotion(0,x+16,top-80,w-32,248,true);
   text(u8"구매 즉시 지급 · 뽑기와 출정 준비 지원",DX/2,top-356,w-32,.47f,0xFFE284);
   text(u8"계정당 1회 구매",DX/2,top-402,w-32,.44f,0xB4CCD2);
   if(robin.progression[29]){roundedReward(x+16,bottom+72,w-32,44,0x1B3B30,0x5A9E78);text(u8"구매 완료 · 구성품 지급 완료",DX/2,bottom+62,w-48,.48f,0x8DDEAE);}
   else button(u8"구매 · 1,100원",x+w/2-144,bottom+66,288,4,IapCanPurchase(IAP_STARTER)&&!IapIsBusy(),0xD9971B);
  }else if(view==10||view==11){
-  ShopMonthlyDraw(x+12,top-60,w-24,std::min(650,top-bottom-64),view-10);
+  ShopMonthlyDraw(x+12,top-20,w-24,std::max(360,top-bottom-20),view-10);
  }else{
   text(u8"매일 무료 보급",DX/2,top-24,w-220,.7f);
   const int height=supply(x+16,top-92,w-32);
@@ -287,6 +305,7 @@ bool ProgressionTouch(int cmd){
  if(n>=10&&n<=19){ProgressionOpen(n-10);return true;}
  if((view==-1||view==8)&&n==120){dailyChest();return true;}
  if((view==-1||view==8)&&n>=121&&n<124){requestAd(n-121);return true;}
+ if(view==-1&&n==124){requestAd(3);return true;}
  if(view<0)return true;
 
  if(n==4){if(view==9&&!robin.progression[29])buy(IAP_STARTER);else if(view<3&&!SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp()))buy(IAP_ADV_PASS+view);else if(view>=3&&view<6&&!robin.progressionOwned[view]&&IsGetHero(view-3))buy(IAP_ROBIN_GROWTH+view-3);return true;}
@@ -329,6 +348,19 @@ bool ProgressionAttendanceReview(bool prepare){
  ProgressionTouch(TOUCH_FUNC_PROGRESSION+159+date);
  return once&&robin.gold==gold+r.gold&&robin.coin==gems+r.gems&&robin.heart==energy+r.energy
   &&date==1&&!AttendanceCalendar::canClaim(robin.progression,now,date);
+}
+bool ProgressionBronzeAdReviewChecks(){
+ using namespace ProgressionUi;
+ if(!getenv("CS_QA_SHOP_TOUR")||ad.kind>=0||SharedRewardOpen())return false;
+ refresh();const auto before=QAAccountSnapshot();const int day=robin.progression[Progression::ChestDay];
+ unsigned token=ad.begin(3);adEvent(token+1,1);bool ok=token&&QAAccountSnapshot()==before;
+ adEvent(token,2);adEvent(token,1);ok=ok&&QAAccountSnapshot()==before;
+ token=ad.begin(3);adEvent(token,3);adEvent(token,1);ok=ok&&QAAccountSnapshot()==before;
+ token=ad.begin(3);ok=ok&&ad.begin(3)==0;adEvent(token,1);
+ const auto earned=QAAccountSnapshot();ok=ok&&ad.awarded&&SharedRewardOpen()&&earned!=before&&robin.progression[Progression::ChestDay]==day;
+ adEvent(token,1);ok=ok&&QAAccountSnapshot()==earned;
+ adEvent(token,2);adEvent(token,1);ok=ok&&ad.kind<0&&QAAccountSnapshot()==earned;
+ return ok;
 }
 bool ProgressionReviewChecks(){
  if(!std::getenv("CS_PROGRESSION_REVIEW"))return false;

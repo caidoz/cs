@@ -1,4 +1,5 @@
 // Included after LoadoutDropCell: UI adapter for the read-only model.
+#include "RetroUiLayout.h"
 namespace {
 struct DragInfoLine {std::string text;int color;};
 static int dragInfoInspect=-1,dragInfoInspectUntil=0,dragInfoPage=0;
@@ -301,6 +302,8 @@ static void DragInfoDraw(const std::vector<DragPreview::Item>& before,const std:
  if(pages>1) {char text[96];sprintf(text,"연계 %d/%d · 상세창의 > 버튼으로 다음 쪽",page+1,pages);lines.push_back({text,kInfoWait});}
  for(int i=2;i<(int)basic.size();++i) {auto line=basic[i];if(invalid) line.color=0x8794A3;lines.push_back(line);}
  const int width=Min(DX-24,520);
+ const bool inspectionControls=dragInfoInspect>=0&&gLoadoutDrag<0&&!gGridDragOn;
+ const int header=inspectionControls?74:58;
  const float zoom=0.85f;
  // UTF-8 wrapping preserves glyph boundaries and applies to every detail line.
  std::vector<DragInfoLine> wrapped;
@@ -320,11 +323,11 @@ static void DragInfoDraw(const std::vector<DragPreview::Item>& before,const std:
  // The temporary detail card may cover the status HUD, but never the grid.
  // Reserving the HUD's entire height left only a single readable line.
  const int bottom=Max(12,originTop+24);
- const int limit=Max(1,Min(16,(ceiling-bottom-58)/lineH));
+ const int limit=Max(1,Min(16,(ceiling-bottom-header)/lineH));
  const int textPages=Max(1,((int)wrapped.size()+limit-1)/limit);
  const int textPage=dragInfoPage%textPages;
  const int count=Min(limit,(int)wrapped.size()-textPage*limit);
- const int height=58+count*lineH;
+ const int height=header+count*lineH;
  const int x=(DX-width)/2;
  const int top=bottom+height;
  const int savedX=clipX,savedY=clipY,savedX2=clipX2,savedY2=clipY2;
@@ -347,17 +350,16 @@ static void DragInfoDraw(const std::vector<DragPreview::Item>& before,const std:
  else if(held.kind==Cannon) star=held.detail/2+1;
  char title[180];sprintf(title,"%s  %d성 %dx%d  %s",DragInfoName(held).c_str(),star,held.w,held.h,expanded?"상세":"미리보기");
  if(star<=0) sprintf(title,"%s  %dx%d  %s",DragInfoName(held).c_str(),held.w,held.h,expanded?"상세":"미리보기");
- const bool inspectionControls=dragInfoInspect>=0&&gLoadoutDrag<0&&!gGridDragOn;
- const int titleRoom=width-(inspectionControls?168:24);
- SetFontColor(COLOR_WHITE);FittedTextStrSolid(title,x+12,top-12,titleRoom,28,.85f,LEFT,false);
+ const int titleRoom=width-(inspectionControls?232:24);
+ SetFontColor(COLOR_WHITE);FittedTextStrSolid(title,x+(inspectionControls?76:12),top-12,titleRoom,28,.85f,LEFT,false);
  for(int i=0;i<count;++i) {
   const auto& line=wrapped[textPage*limit+i];SetFontColor(line.color);
-  DrawTextStrSystem(line.text.c_str(),x+12,top-52-i*lineH,zoom,LEFT,true);
+  DrawTextStrSystem(line.text.c_str(),x+12,top-header+6-i*lineH,zoom,LEFT,true);
  }
  if(textPages>1&&!inspectionControls) {char t[64];sprintf(t,"%d/%d",textPage+1,textPages);SetFontColor(kInfoWait);CenterTextStrSolid(t,x+width-28,top-21,.55f);}
  if(inspectionControls) {
   SetRectPoint(x,top,width,height,TOUCH_FUNC_LOADOUT_INFO_HOLD);
-  DrawUiButton(x+width-56,top-8,UiAction::Sizing::CloseEdge,UiAction::Sizing::CloseEdge,"X",TOUCH_FUNC_LOADOUT_INFO_CLOSE);
+  const auto close=RetroUi::Close({x,top,width,height},DX);DrawUiButton(close.x,close.top,close.w,close.h,"X",TOUCH_FUNC_LOADOUT_INFO_CLOSE);
   if(textPages>1 || pages>1){char next[32];std::snprintf(next,sizeof(next),"%d/%d >",textPage+1,textPages);DrawUiButton(x+width-152,top-10,88,UiAction::Sizing::ToolEdge,next,TOUCH_FUNC_LOADOUT_INFO_NEXT);}
  }
  clipX=savedX;clipY=savedY;clipX2=savedX2;clipY2=savedY2;++dragInfoRendered;

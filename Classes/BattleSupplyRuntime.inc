@@ -1,6 +1,7 @@
 // Preparation owns no wallet transaction. Only confirmed cards cross into a run.
 namespace SupplyScene {
-bool open=false,ready=false;
+bool open=false,ready=false,admitted=false;
+float admittedStartEvent=-1;
 int page=0,tab=0,selected=-1,pointer=-1,pressed=-1;
 int warehouseHero=0;
 void selectWarehouseHero(int h);
@@ -10,9 +11,23 @@ std::vector<int> sources; // -1: protected basic card, otherwise physical invent
 std::vector<int> candidates;
 std::vector<long long> identities;
 std::string notice;
+bool tutorialStock=false;
+constexpr int TutorialGear=1000000,TutorialCrew=1000001;
+int tutorialSource(int n){return n==TutorialGear?-2:n==TutorialCrew?-3:n;}
+bool tutorialLoaded(int n){return std::find(sources.begin(),sources.end(),tutorialSource(n))!=sources.end();}
+int tutorialNext(){return !tutorialStock?-1:!tutorialLoaded(TutorialGear)?TutorialGear:!CastleTutorialLive()&&CrewFeatureUnlocked()&&!tutorialLoaded(TutorialCrew)?TutorialCrew:-1;}
+bool tutorialBlock(int n,Block& b){
+    if(!tutorialStock||(n!=TutorialGear&&n!=TutorialCrew))return false;
+    b=Block();b.level=1;
+    if(n==TutorialCrew&&(CastleTutorialLive()||!CrewFeatureUnlocked()))return false;
+    if(n==TutorialGear){b.family=Gloves;formation.stampGeometry(b);}
+    else {b.family=MergeTrees::Role(CREW_UNCLE);b.crew=CREW_UNCLE;}
+    return true;
+}
 struct Target {int command;Box box;};
 std::vector<Target> targets;
 void resetView();
+void checkpoint(){if(admitted){run.board=formation.board;run.tray=formation.tray;save();}}
 void defaults(Run& target,std::vector<Block>& weapons,std::vector<Block>& crew){
     for(int h=2;h>=0;--h)if(h==0||IsGetHero(h)){
         if(siegePreparing&&h>0)continue;
@@ -21,7 +36,7 @@ void defaults(Run& target,std::vector<Block>& weapons,std::vector<Block>& crew){
         else {ITEM item=blockGearItem(b);MergeBoardGearShape(&item,&b.visualW,&b.visualH,&b.cells);b.geometryExplicit=true;}
         weapons.push_back(b);
     }
-    const int seats=CrewPreset::slots(CrewPresetCollectedCount());
+    const int seats=CrewFeatureUnlocked()?CrewPreset::slots(CrewPresetCollectedCount()):0;
     for(int seat=0;seat<seats;++seat){
         const int c=CrewPreset::get(robin.progression[CrewPreset::StateIndex],seat);
         if(c<0||c>=64||!IsGetHero(MergeTrees::OwnerHero(c)))continue;
@@ -31,12 +46,13 @@ void defaults(Run& target,std::vector<Block>& weapons,std::vector<Block>& crew){
     }
 }
 bool itemBlock(int n,Block& b,bool catalogue=false){
+    if(tutorialBlock(n,b))return true;
     if(n<0||n>=GetMaxInven())return false;
     const ITEM& item=robin.inven[n];
     if(item.type==EMPTY||item.count<=0||item.lv<=0)return false;
     b=Block();
     if(item.type==ITEM_CREW){
-        if(item.detail>=64||(!catalogue&&!IsGetHero(MergeTrees::OwnerHero(item.detail))))return false;
+        if(!CrewFeatureUnlocked()||item.detail>=64||(!catalogue&&!IsGetHero(MergeTrees::OwnerHero(item.detail))))return false;
         b.crew=item.detail;b.family=MergeTrees::Role(b.crew);b.level=MergeTrees::Star(b.crew);return true;
     }
     int g=-1;for(int k=0;k<GearCount;++k)for(int h=0;h<3;++h)if(item.type==ownedGearTypes[k]+h&&(catalogue||h==hero.type))g=k;
@@ -63,12 +79,19 @@ bool basic(const ITEM& item){
     return false;
 }
 bool available(int n){
+    if(tutorialStock&&(n==TutorialGear||n==TutorialCrew))return !tutorialLoaded(n);
     Block b;if(!itemBlock(n,b))return false;
     const ITEM& item=robin.inven[n];
     return !basic(item)&&chosen(n)<(item.type==ITEM_CREW?(int)item.count:1);
 }
+bool hasLoadableStock(){
+    if(tutorialNext()>=0)return true;
+    for(int n:candidates){Block b;if(available(n)&&itemBlock(n,b)&&used()+BattleSupply::cost(b.level)<=BattleSupply::allowance(robin.lv))return true;}
+    return false;
+}
 bool validate(){
     if(!ready&&!open)return false;
+    if(tutorialNext()>=0)return false;
     if(formation.shape.width!=BattleShape(robin.castle,ProgressionGridLevel()).width||!formation.boardResolved()||sources.size()!=formation.board.size()||used()>BattleSupply::allowance(robin.lv))return false;
     for(int i=0;i<(int)sources.size();++i)if(sources[i]>=0){
         Block current;const int n=sources[i];if(!itemBlock(n,current))return false;
@@ -79,19 +102,29 @@ bool validate(){
 }
 void begin(){
     SetPlayerHero(ROBIN);configure();
-    formation=Run();formation.roster=&roster;formation.stage=robin.castle;formation.setBattleShape(robin.castle,ProgressionGridLevel());formation.choosing=false;
+    tutorialStock=CastleTutorialLive()&&gCastleTutorialStep<=CastleTutorial::Depart&&!siegePreparing&&!robin.railStoryGear&&CrewPresetCollectedCount()==0;
+    formation=Run();formation.roster=&roster;formation.stage=robin.castle;formation.campaignStage=!review?AdventureCampaign::clamp(robin.adventureCleared):-1;formation.setBattleShape(robin.castle,ProgressionGridLevel());formation.choosing=false;
     sources.clear();candidates.clear();identities.clear();targets.clear();
     std::vector<Block> weapons,crew;defaults(formation,weapons,crew);
     formation.tray=weapons;formation.tray.insert(formation.tray.end(),crew.begin(),crew.end());
     if(formation.packOpening(formation.tray))formation.tray.clear();
     else for(int i=0;i<(int)formation.tray.size();)if(!formation.autoPlace(i))++i;
     sources.assign(formation.board.size(),-1);
-    for(int n=0;n<GetMaxInven();++n){Block b;if(itemBlock(n,b,true)&&!basic(robin.inven[n])){candidates.push_back(n);identities.push_back(robin.inven[n].id);}}
+    for(int n=0;n<GetMaxInven();++n){Block b;if(!itemBlock(n,b,true))continue;
+        const auto& item=robin.inven[n];int same=-1;
+        for(int i=0;i<(int)candidates.size();++i){const auto& prior=robin.inven[candidates[i]];if(prior.type==item.type&&prior.detail==item.detail){same=i;break;}}
+        if(same<0){candidates.push_back(n);identities.push_back(item.id);continue;}
+        const auto& prior=robin.inven[candidates[same]];
+        const bool better=item.type==ITEM_CREW?item.lv>prior.lv:
+            item.cooldown>prior.cooldown||(item.cooldown==prior.cooldown&&GetEquipPower(const_cast<ITEM*>(&item),item.lv)>GetEquipPower(const_cast<ITEM*>(&prior),prior.lv));
+        if(better){candidates[same]=n;identities[same]=item.id;}
+    }
     tab=page=0;selected=pointer=pressed=-1;notice.clear();ready=false;open=true;resetView();
     entryChoiceOpen=false;entryChoiceFinger=entryChoicePressed=-1;ResetRectPoint();mustRefresh=true;
 }
 void reject(const char* text){notice=text;PlayMusic(M_ERROR);}
 void add(int n){
+    if(tutorialStock&&(n==TutorialGear||n==TutorialCrew)){reject(u8"카드를 눌러서 넣지 말고, 위쪽 전투진형으로 끌어 올려 주세요.");return;}
     if(!available(n)){reject(u8"이미 적재했거나 다른 영웅 전용인 보유품입니다.");return;}
     Block b;if(!itemBlock(n,b))return;
     if(used()+BattleSupply::cost(b.level)>BattleSupply::allowance(robin.lv)){reject(u8"보급력이 부족합니다. 적재한 카드를 내려 주세요.");return;}
@@ -112,7 +145,7 @@ Box cardBox(const Block& b,const Layout& l){
 }
 void action(int command){
     if(command>=10&&command<=12){selectWarehouseHero(command-10);return;}
-    if(command==1){open=ready=false;selected=-1;targets.clear();PlayMusic(M_CLOSEWINDOW);return;}
+    if(command==1){if(CastleTutorialLive())return;checkpoint();open=ready=false;selected=-1;targets.clear();PlayMusic(M_CLOSEWINDOW);return;}
     if(command==2){
         if(!validate()){reject(u8"보유품과 보드 배치를 다시 확인해 주세요.");return;}
         ready=true;open=false;targets.clear();
@@ -128,7 +161,7 @@ void action(int command){
         reject(u8"이 위치에서는 회전할 공간이 부족합니다.");return;
     }
     if(command==8&&selected>=0&&selected<(int)sources.size()){
-        if(sources[selected]<0){reject(u8"기본 무기와 기본 동료는 유지됩니다.");return;}
+        if(sources[selected]<0){reject(u8"기본 장비와 동료는 창고로 되돌릴 수 없습니다.");return;}
         formation.board.erase(formation.board.begin()+selected);sources.erase(sources.begin()+selected);selected=-1;notice.clear();return;
     }
     if(command>=100){const int at=command-100;if(at<(int)candidates.size()&&robin.inven[candidates[at]].id==identities[at])add(candidates[at]);else reject(u8"보유품이 변경되었습니다. 준비 화면을 다시 열어 주세요.");}

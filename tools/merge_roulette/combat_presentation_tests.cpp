@@ -24,13 +24,21 @@ int main() {
     {
         CombatText::Turn turn;assert(!turn.visible());
         turn.show(false);assert(turn.visible()&&turn.side==0&&CombatText::slide(0)==1);
-        turn.advance(.2f);turn.show(false);assert(turn.age==.2f);
-        assert(CombatText::slide(.2f)==0);
-        turn.show(true);assert(turn.side==1&&turn.age==0);
+        turn.advance(CombatText::Enter+.2f);turn.show(false);assert(turn.age==CombatText::Enter+.2f);
+        assert(CombatText::slide(CombatText::Enter+.2f)==0);
+        turn.show(true);assert(turn.side==0&&turn.waiting.size()==1);
+        turn.show(false);assert(turn.waiting.size()==2);
+        turn.advance(CombatText::Duration);assert(turn.side==1&&turn.age==0&&turn.visible());
+        turn.advance(CombatText::Duration);assert(turn.side==0&&turn.age==0&&turn.visible());
         float previous=2;
-        for(int i=0;i<=500;++i){float age=i/1000.f;const float x=CombatText::slide(age);assert(x<=previous+.00001f);previous=x;}
+        for(int i=0;i<=1600;++i){float age=i/1000.f;const float x=CombatText::slide(age);assert(x<=previous+.00001f);previous=x;}
         turn.advance(CombatText::Duration);assert(!turn.visible());
-        assert(CombatText::Duration<=.51f&&CombatText::alpha(CombatText::Duration)==0);
+        assert(CombatText::Hold>=1.f&&CombatText::Duration>=1.55f&&CombatText::Duration<=1.7f&&CombatText::alpha(CombatText::Duration)==0);
+        turn.reset();assert(turn.waiting.empty()&&turn.observed==-1&&!turn.visible());
+        turn.show(false);for(int i=0;i<20;++i)turn.show(i%2==0);
+        assert(turn.waiting.size()<=2);int shown=turn.side;
+        while(!turn.waiting.empty()){turn.advance(CombatText::Duration);assert(turn.side!=shown);shown=turn.side;}
+        assert(turn.side==turn.observed);
         CombatLog::Feed feed;feed.push(CombatLog::Healing,2,100,7);feed.push(CombatLog::Healing,2,22,7);
         feed.push(CombatLog::StrengthUp,2,37,7);feed.push(CombatLog::ShieldRestored,2,64,7);
         assert(feed.entries.size()==3&&feed.entries[0].amount==122&&feed.entries[0].hits==2);

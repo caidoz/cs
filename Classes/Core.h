@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #ifndef _CORE_H_
 #define _CORE_H_
@@ -23,6 +23,7 @@
 #include "CastleConstructionModel.h"
 #include "EarlyProgression.h"
 #include "MonsterJournal.h"
+#include "BossInvasion.h"
 #include "CrewChestUnlock.h"
 #include "GrowthJourney.h"
 #include "Data/CastlePartData.h"	//성 파츠 표(castlePartLv 가 쓴다)
@@ -759,6 +760,10 @@ typedef struct _robin {
     unsigned char crewChestLegacyPadding[8]={}; // Never reuse an older raw save's tail padding.
     CrewChestUnlock::State crewChestUnlock; // Append-only; player_flag kind 24.
 
+    unsigned char bossInvasionLegacyPadding[8]={}; // Preserve older raw tail padding.
+    BossInvasion::State bossInvasion; // Append-only; player_flag kind 25.
+    unsigned char adventureLegacyPadding[8]={}; // Preserve old raw tail padding.
+    int adventureCleared=0; // Append-only; player_flag kind 26, index 0. 0..1500.
 } ROBINDATA;
 
 typedef struct _alloced {

@@ -2,7 +2,7 @@ crew	interval_turns	action	star	native_ability_seconds	ability	basis	potency_pct
 0	2	Volley	1	8	돌팔매 응원	short_turn_interval_with_frequency_compensation	50
 1	2	Shield	1	9	로제티의 용기	short_turn_interval_with_frequency_compensation	67
 2	2	Heal	1	12	엘사의 구급 보따리	short_turn_interval_with_frequency_compensation	67
-3	3	Inspire	1	10	촌장의 전열 지시	short_turn_interval_with_frequency_compensation	75
+3	3	Inspire	1	10	촌장의 전열 지시	explicit_full_potency	100
 4	2	Expose	1	9	빌리의 경계 사격	short_turn_interval_with_frequency_compensation	50
 5	1	Bleed	1	8	캐롤의 따끔한 일침	short_turn_interval_with_frequency_compensation	50
 6	2	Strike	1	9	버크의 경쟁심	short_turn_interval_with_frequency_compensation	67

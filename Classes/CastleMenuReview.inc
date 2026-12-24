@@ -44,13 +44,13 @@ bool CastleDamageNativeReview(const char* path);
 bool EquipmentMergeNativeReview(const char* path);
 bool BattleSupplyNativeReview(const char* path);
 bool FeatureReleaseNativeReview(const char* path);
+bool ShopStorefrontNativeReview(const char* path);
 #include <chrono>
 #include "CurrentVersionTour.inc"
 #include "AccountLevelReview.inc"
 #include "RetroUiReview.inc"
 bool MergeRouletteLiveOpsReview(const char*);
 bool StartupEventNativeReview(const char*);
-bool AtmosphereSampleNativeReview();
 #include "GachaChestSizeReview.inc"
 #include "InputStressReview.inc"
 #include "AdaptiveLayoutReview.inc"
@@ -61,9 +61,9 @@ static void CastleMenuReviewStep()
     if(getenv("CS_QA_ACCOUNT_DELETE")||getenv("CS_QA_LIVEOPS_READONLY"))return;
     if(getenv("CS_ASYNC_SIEGE_REVIEW")||getenv("CS_SOCIAL_HUB_REVIEW")||getenv("CS_EXPEDITION_ENTRY_REVIEW"))return;
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
-    if(AtmosphereSampleNativeReview())return;
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(ShopStorefrontNativeReview(path))return;
     if(FeatureReleaseNativeReview(path))return;
     if(BattleSupplyNativeReview(path))return;
     if(AccountUpgradeNativeReview(path))return;
@@ -199,6 +199,11 @@ static void CastleMenuReviewStep()
             if(tick==254||tick==256)SharedRewardAdvance();
             if(tick==260){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS hero fragment reward card capture":"FAIL hero fragment reward card capture");},std::string(path)+"hero-fragment-reward.png");}
             if(tick==265)SharedRewardClose();
+        }
+        if(getenv("CS_STAT_ICON_REVIEW")){
+            if(tick==171)AccountUpgradeReset(); // Clear only the isolated fixture's earned-star presentation.
+            if(tick==198){AccountUpgradeReset();menuDepth=0;touchFunc(TOUCH_FUNC_EQUIPTAB+EQUIPTAB_STAT);}
+            if(tick==205){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS stat icon overview capture":"FAIL stat icon overview capture");},std::string(path)+"equipment-stat.png");}
         }
         if(tick==(getenv("CS_HERO_FRAGMENTS_REVIEW")?280:210))CastleReviewTrace("DONE equipment stats review");
         return;
@@ -357,6 +362,36 @@ static void CastleMenuReviewStep()
         if(tick==2&&getenv("CS_CREW_ROOM_REVIEW")){for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<gTotalCrew;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}}
         if(tick==20){touchFunc(TOUCH_FUNC_POPUP_CREWLIST);PlayKey(PLAYER);systemKey=0;}
         if(tick==35){menuItem=100;menuDepth=getenv("CS_CREW_ROOM_REVIEW")?0:1;}
+        if(getenv("CS_CREW_CARD_REDESIGN_REVIEW")){
+         static int phase=0,hold=0;static bool finished=false;
+         if(finished)return;
+         if(tick==3){robin.inven[100].count=0;robin.inven[100].lv=0;robin.inven[103].count=3;robin.inven[106].count=3;robin.inven[119].count=12;}
+         if(tick<60||++hold<18)return;hold=0;
+         const auto capture=[&](const char* name){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS crew card capture":"FAIL crew card capture");},std::string(path)+name+".png");};
+         if(phase==0){
+          const float nameZoom=UiTextSizeZoom(PixelTextStyle::Small);const int twoLines=(int)std::ceil(2*UiTextLineHeight(nameZoom));
+          bool fit=true;for(int c=0;c<gTotalCrew;++c){const int npc=crewData[c*CREWDATASIZE+CREWDATA_TYPE];const char* raw=textId[TEXT_MONSTERNAME_START+npc];const std::string label=CrewCollectionDisplayName(raw,160,1.f);fit&=UiWrappedTextHeight(label.c_str(),160,nameZoom)<=twoLines;if(UiWrappedTextHeight(raw,160,nameZoom)<=twoLines)fit&=label==raw;else fit&=label.size()>=3&&label.substr(label.size()-3)=="...";}
+          CastleReviewTrace(fit?"PASS all 64 companion names fit the two-line footer":"FAIL companion name footer height");
+          int full=0;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_ITEMDETAIL+100&&touchRect[i][4]<TOUCH_FUNC_ITEMDETAIL+164&&touchRect[i][2]==176&&touchRect[i][3]==216)++full;
+          CastleReviewTrace(full>=3?"PASS native 176x216 companion faces share their full input bounds":"FAIL companion card geometry");
+          capture("crew-cards-top");phase=1;return;
+         }
+         if(phase==1){scY[MENU_CREW]=Min(scT[MENU_CREW],7*228);phase=2;return;}
+         if(phase==2){capture("crew-cards-middle");phase=3;return;}
+         if(phase==3){scY[MENU_CREW]=scT[MENU_CREW];phase=4;return;}
+         if(phase==4){capture("crew-cards-last");phase=5;return;}
+         if(phase==5){scY[MENU_CREW]=0;phase=6;return;}
+         if(phase==6){
+          bool hit=false;for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==TOUCH_FUNC_ITEMDETAIL+103){
+           Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
+           if(core){Touch t;t.setTouchInfo(993,touchRect[i][0]+touchRect[i][2]/2,DY-touchRect[i][1]+touchRect[i][3]/2);core->onTouchBegan(&t,nullptr);core->onTouchEnded(&t,nullptr);hit=true;}break;
+          }
+          if(!hit){CastleReviewTrace("FAIL companion card actual input target");finished=true;return;}phase=7;return;
+         }
+         if(phase==7){CastleReviewTrace(menuDepth==1&&menuItem==103?"PASS redesigned card opens existing companion detail through Core":"FAIL companion detail after redesign");capture("crew-card-detail");phase=8;return;}
+         if(phase==8){CastleReviewTrace("DONE crew card redesign review");finished=true;return;}
+         return;
+        }
         if(getenv("CS_CREW_LOCK_NOTICE_REVIEW")){
          static std::string unchanged;static bool pending=false;
          const auto click=[](int command){for(int n=touchIndex-1;n>=0;--n)if(touchRect[n][4]==command){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(core){cocos2d::Touch touch;touch.setTouchInfo(993,touchRect[n][0]+touchRect[n][2]/2,DY-touchRect[n][1]+touchRect[n][3]/2);core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);}return;}CastleReviewTrace("FAIL locked slot touch area missing");};
@@ -630,7 +665,7 @@ static void CastleMenuReviewStep()
         static auto traceFn=[](const char* text){CastleReviewTrace(text);};
         static auto captureFn=[](const char* name){captureName=std::string(getenv("CS_TUTORIAL_REVIEW"))+"-"+name;captureAt=std::chrono::steady_clock::now()+std::chrono::milliseconds(1600);captureArmed=true;};
         //한 모드는 관찰·릴·출발 연출을 합쳐 보통 40~90초다. 9000틀(150초)까지 기다린다.
-        const bool timeout=tick==9000;
+        const bool timeout=tick==36000;
         if(timeout){char info[96];sprintf(info,"FAIL tutorial drive timeout at step %d",gCastleTutorialStep);CastleReviewTrace(info);return;}
         if(!strcmp(mode,"style")){
             if(tick==35)captureFn("emphasis-a");

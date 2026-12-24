@@ -96,13 +96,12 @@ bool AsyncSiegeDraw(){
  if(AsyncSiege::result==3){AsyncSiege::result=0;act(50);if(!open)return false;}
  if(AsyncSiege::result==2){AsyncSiege::result=0;if(MergeRouletteBeginAsyncSiege(AsyncSiege::snapshot,AsyncSiege::opponentName,AsyncSiege::opponentPicture)){Funnel::Mark(Funnel::SiegeOnline);AsyncSiege::completeEncounter();open=false;return false;}AsyncSiege::finish("abandon");AsyncSiege::notice=u8"상대 진형을 불러오지 못했습니다. 새로고침해 주세요.";}
  targets.clear();ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101820);const float s=DX/640.f;const auto r=RetroUi::Dialog(DX,DY);DrawUiPopupFrame(r.x,r.top,r.w,r.h);mustRefresh=true;
- text(u8"공성전",24*s,r.top-12*s,410*s,42*s,PixelTextStyle::Large);button(1,u8"닫기",464*s,r.top-12*s,136*s,42*s);
+ text(u8"공성전",r.x+80*s,r.top-12*s,r.w-160*s,42*s,PixelTextStyle::Large);const auto close=RetroUi::Close(r,DX);const int backCommand=safetyTarget>0?8:AsyncSiege::blockedList?31:1;UiAction::Button back;back.surface=UiAction::PopupClose;back.enabled=backCommand==1||!AsyncSiege::busy;DrawUiActionButton(close.x,close.top,close.w,close.h,back);if(back.enabled)targets.push_back({backCommand,close.x,close.top,close.w,close.h});
  if(safetyTarget>0){
   {GameLocalization::RawScope raw;text(safetyName,28*s,r.top-100*s,584*s,48*s,PixelTextStyle::Medium);}
   text(u8"부적절한 닉네임은 신고하고 상대를 차단할 수 있습니다.",28*s,r.top-172*s,584*s,96*s);
   button(9,u8"닉네임 신고",48*s,r.top-300*s,544*s,48*s,!AsyncSiege::busy);
   button(30,AsyncSiege::blockedList?u8"차단 해제":u8"상대 차단",48*s,r.top-368*s,544*s,48*s,!AsyncSiege::busy);
-  button(8,u8"돌아가기",48*s,r.top-436*s,544*s,48*s,!AsyncSiege::busy);
   text(AsyncSiege::notice,28*s,r.top-530*s,584*s,100*s);return true;
  }
  text(u8"보유 히어로 전원 · 선택한 동료 최대 3명",28*s,r.top-68*s,584*s,42*s);
@@ -128,7 +127,7 @@ bool AsyncSiegeDraw(){
    else button(AsyncSiege::practiceAvailable?50:2,AsyncSiege::practiceAvailable?u8"연습 대전":u8"공격",48*s,r.top-440*s,544*s,56*s,enabled&&(AsyncSiege::practiceAvailable||AsyncSiege::registered));
   }else if(AsyncSiege::opponents.size()>3)button(5,u8"다음 상대",28*s,r.top-550*s,274*s,46*s,enabled);
  }
- button(31,AsyncSiege::blockedList?u8"돌아가기":u8"차단 목록",318*s,r.top-550*s,282*s,46*s,enabled&&!AsyncSiege::practiceAvailable);
+ if(!AsyncSiege::blockedList)button(31,u8"차단 목록",318*s,r.top-550*s,282*s,46*s,enabled&&!AsyncSiege::practiceAvailable);
  text(AsyncSiege::busy?u8"서버와 연결 중입니다.":AsyncSiege::notice,28*s,r.top-606*s,584*s,68*s);
  return true;
 }

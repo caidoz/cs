@@ -11,8 +11,15 @@ static void lockedNotice(int slot){
 }
 const char* CrewPresetLockNotice(){return frame<CrewPresetMenu::noticeUntil?CrewPresetMenu::notice:"";}
 int CrewPresetCollectedCount(){return CrewPresetMenu::collected();}
+int CrewPresetSelectedSlot(){return CrewPresetMenu::selected;}
 bool CrewPresetCommand(int func){
  if(curMenu!=MENU_CREW||menuDepth!=0)return false;
+ if(!CrewFeatureUnlocked()){
+  const bool preset=func>=TOUCH_FUNC_CREW_PRESET&&func<TOUCH_FUNC_CREW_PRESET_END;
+  const bool card=func>=TOUCH_FUNC_ITEMDETAIL&&func<TOUCH_FUNC_ITEMDETAIL+GetMaxInven();
+  if(preset||card){MergeRouletteFeatureNotice(CrewFeatureRequirement());return true;}
+  return false; // Back/navigation remain usable for a legacy already-open menu.
+ }
  const int open=CrewPreset::slots(CrewPresetMenu::collected());
  if(func>=TOUCH_FUNC_CREW_PRESET&&func<TOUCH_FUNC_CREW_PRESET_END){
   const int slot=func-TOUCH_FUNC_CREW_PRESET;
@@ -47,8 +54,9 @@ static void DrawCrewPresetPlatforms(int x,int top,int w,int h,float zoom){
     DrawCmfDetailShadow(cmf,pose,center,foot+2,RIGHT,NativeArtworkScale::crewBox(82.f,88.f)*zoom);
    }
   }
-  const char* label=unlocked?(selected?u8"해제 / 아래서 선택":crew>=0?u8"교체":u8"동료 선택"):u8"잠김";
+  const char* label=unlocked?(selected?u8"해제 / 아래서 선택":crew>=0?u8"교체":u8"동료 선택"):"";
   UiAction::Button button;button.text=label;button.enabled=true;button.fill=unlocked?(selected?RaisedButton::Yellow:RaisedButton::Blue):0x53616B;
+  if(!unlocked){button.content=UiAction::IconText;button.primary.paint=[](int x,int top,int n,int){DrawIcon(ICON_EVENT_LOCK,x-n/4,top+n/4,1.5f*n/ITEMICONSIZE,0,false,false,true);};}
   button.command=menuDepth==0?TOUCH_FUNC_CREW_PRESET+n:0;
   DrawUiActionButton(center-(int)(84*zoom),top-(int)(168*zoom),(int)(168*zoom),(int)(32*zoom),button);
  }

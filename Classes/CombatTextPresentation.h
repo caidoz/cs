@@ -1,16 +1,30 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <deque>
 
 // Visual clocks only. These never reserve or delay a paid combat action.
 namespace CombatText {
-constexpr float Enter=.12f, Hold=.24f, Leave=.14f;
+constexpr float Enter=.22f, Hold=1.10f, Leave=.28f;
 constexpr float Duration=Enter+Hold+Leave;
 struct Turn {
- int side=-1; float age=Duration;
- void reset(){side=-1;age=Duration;}
- void show(bool enemy){const int next=enemy?1:0;if(side!=next){side=next;age=0;}}
- void advance(float dt){age=std::min(Duration,age+std::max(0.f,dt));}
+ int side=-1,observed=-1; float age=Duration;
+ std::deque<int> waiting;
+ void reset(){side=observed=-1;age=Duration;waiting.clear();}
+ void show(bool enemy){
+  const int next=enemy?1:0;if(next==observed)return;observed=next;
+  if(!visible()){side=next;age=0;waiting.clear();}
+  else {
+   // Preserve a short enemy phase and the following hero phase independently.
+   // Bound stale visual work if several instant phases complete in one frame.
+   if(waiting.size()>=2){waiting.clear();if(next==side)waiting.push_back(1-side);}
+   waiting.push_back(next);
+  }
+ }
+ void advance(float dt){
+  age=std::min(Duration,age+std::max(0.f,dt));
+  if(age>=Duration&&!waiting.empty()){side=waiting.front();waiting.pop_front();age=0;}
+ }
  bool visible()const{return side>=0&&age<Duration;}
 };
 inline float slide(float age){

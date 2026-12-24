@@ -30,8 +30,11 @@ bool reviewOriginalTopbar(){
  if(!review||!std::getenv("CS_ORIGINAL_TOPBAR_REVIEW"))return false;
  static int sample=0,hold=0;static bool captured=false,done=false;
  if(done||reviewCapturePending)return true;
- const long long values[4]={140,1000000,9990000,GOLD_MAX};
- const int levels[4]={0,50,98,99};robin.lv=levels[sample];robin.exps=AccountLevel::floor(robin.lv)+(sample==1?104:0);
+ const bool headerNumbers=std::getenv("CS_HEADER_NUMBER_REVIEW")!=nullptr;
+ const long long values[6]={140,headerNumbers?12345:1000000,headerNumbers?123456:9990000,headerNumbers?1000000:GOLD_MAX,9990000,GOLD_MAX};
+ const int levels[6]={0,50,98,99,99,99};robin.lv=levels[sample];robin.exps=AccountLevel::floor(robin.lv)+(sample==1?104:0);
+ const bool goldRoom=std::getenv("CS_HEADER_GOLD_ROOM_REVIEW")!=nullptr;
+ if(goldRoom&&sample>0&&sample<3){const long long need=AccountLevel::next(robin.lv)-AccountLevel::floor(robin.lv);robin.exps=AccountLevel::floor(robin.lv)+need*(sample==1?1:3)/4;}
  robin.gold=values[sample];robin.coin=sample==0?0:2500;robin.heart=sample==0?99:48;
  const int handle=drawHandle;drawHandle=MD_LOBBY;
  MergeRouletteLobbySceneDraw();AccountUpgradeDraw(0);drawHandle=handle;
@@ -39,14 +42,44 @@ bool reviewOriginalTopbar(){
  if(++hold<20)return true;
  if(!captured){
   int level=0,gold=0,cash=0,energy=0,settings=0;bool collect=false;
-  for(int i=0;i<touchIndex;++i)if(touchRect[i][1]>=DY-LOBBY_BAR_H){const int c=touchRect[i][4];
+  const int headerBottom=ResourceHeaderLayout::top(DX,DY)-(int)(ResourceHeaderLayout::Height*DX/640.f);
+  for(int i=0;i<touchIndex;++i)if(touchRect[i][1]>headerBottom){const int c=touchRect[i][4];
    level|=c==TOUCH_FUNC_POPUP_LVUPREWARD;gold+=c==TOUCH_FUNC_GOTO_GOLD_IAP;
    cash+=c==TOUCH_FUNC_GOTO_GEM_IAP;energy+=c==TOUCH_FUNC_GOTO_ENERGY_IAP;settings+=c==TOUCH_FUNC_SETTING;collect|=c==TOUCH_FUNC_CASTLE_INCOME;
   }
   reviewTrace(level==1&&gold==1&&cash==1&&energy==1&&settings==1&&!collect?
    "PASS original level gold diamond energy strip with native settings and no collect button":"FAIL original topbar touch targets");
+  if(goldRoom){
+   const float scale=DX/640.f;const int top=ResourceHeaderLayout::top(DX,DY);
+   bool geometry=true;int checked=0;const int commands[]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};
+   const int xs[]={4,100,264,380},widths[]={92,160,112,128};
+   for(int i=0;i<touchIndex;++i)for(int cell=0;cell<4;++cell)if(touchRect[i][4]==commands[cell]){
+    geometry=geometry&&touchRect[i][0]==int(xs[cell]*scale)&&touchRect[i][2]==int(widths[cell]*scale)&&touchRect[i][1]==top;++checked;
+   }
+   const bool movedTap=GetTouchFunc(120*scale,top-28*scale)==TOUCH_FUNC_GOTO_GOLD_IAP&&GetTouchFunc(60*scale,top-28*scale)==TOUCH_FUNC_POPUP_LVUPREWARD;
+   reviewTrace(geometry&&checked>=4&&movedTap?"PASS freed level space belongs to gold with unchanged neighboring touch bounds":"FAIL redistributed header touch geometry");
+   bool currentOnly=false;const auto current=AccountLevel::progress(robin.lv,robin.exps);
+   for(int i=0;i<curFontLabelCnt;++i){auto* text=fontLabel[curFontLabelArr[i]];if(!text)continue;const auto at=text->getPosition();
+    if(at.x>48*scale&&at.x<92*scale&&at.y>top-56*scale&&at.y<=top){long long parsed=0;const auto value=text->getString();currentOnly=(robin.lv==AccountLevel::Max?value=="MAX":UiAction::Sizing::parseAmount(value.c_str(),parsed)&&parsed==current)||currentOnly;}
+   }
+   reviewTrace(currentOnly&&ResourceHeaderLayout::StarCenterX==28?"PASS current-only experience and shifted star reward destination":"FAIL experience target text or star destination");
+  }
+  if(headerNumbers){
+   int foundLevel=0,foundAmounts=0;bool bounded=true,fullAmount=sample!=1&&sample!=2;
+   const float s=DX/640.f;const int headerTop=ResourceHeaderLayout::top(DX,DY);
+   for(int i=0;i<curFontLabelCnt;++i){auto* label=fontLabel[curFontLabelArr[i]];if(!label)continue;
+    const auto at=label->getPosition();if(at.y<headerTop-ResourceHeaderLayout::Height*s+5*s||at.y>headerTop||at.x<15*s||at.x>510*s)continue;
+    const std::string text=label->getString();if(text=="+")continue; // Add controls retain their existing caption size.
+    const float pixels=label->getTTFConfig().fontSize*std::abs(label->getScaleY())/s;
+    if(at.x<55*s){++foundLevel;bounded=bounded&&pixels<=12.01f;}
+    else {++foundAmounts;bounded=bounded&&pixels<=14.01f;long long parsed=0;if(UiAction::Sizing::parseAmount(text.c_str(),parsed)&&parsed==values[sample])fullAmount=true;}
+    char trace[160];snprintf(trace,sizeof(trace),"HEADER_FONT sample=%d text=%s pixels=%.3f x=%.1f",sample,text.c_str(),pixels,at.x/s);reviewTrace(trace);
+   }
+   reviewTrace(foundLevel>=1&&foundAmounts>=4&&bounded?"PASS header actual font pixels shrink independently of global UI minimum":"FAIL header numeric font floor");
+   reviewTrace(fullAmount?"PASS header retains fitting full amount beyond four characters":"FAIL header prematurely shortens amount");
+  }
   char name[64];snprintf(name,sizeof(name),"original-topbar-%d",sample);reviewCapture(name);captured=true;return true;
  }
- if(++sample==4){done=true;reviewTrace("DONE original topbar review");}
+ if(++sample==(headerNumbers?6:4)){done=true;reviewTrace("DONE original topbar review");}
  hold=0;captured=false;return true;
 }

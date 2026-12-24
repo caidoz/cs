@@ -190,7 +190,7 @@ bool CastleMenuCommand(int func) {
         break;
     case TOUCH_FUNC_CASTLE_NEW_CANCEL: castleModal=0; break;
     case TOUCH_FUNC_CASTLE_NEW_CONDITION:
-        castleModal=0; castleMessage="모든 방과 포탑을 Lv.5까지 강화해주세요."; break;
+        castleModal=0; castleMessage="모든 방과 포탑을 Lv.6까지 업그레이드해 주세요."; break;
     case TOUCH_FUNC_CASTLE_NEW_UPGRADE:
         if(c!=robin.castle)return true;
         if(CastleRepair::damaged(robin.castleRepair,CastleRepair::Turret))return true;
@@ -226,5 +226,5 @@ void CastleConstructionDrawCompletedPart(int x,int top,int width,int height){
  DrawUiPopupFrame(x,top,width,height);
  if(j.kind==CastleConstruction::Room)CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(j.castle)+j.part,x+16,top-14,width-32,height-70);
  else MergeRouletteCastleTurretPreview(j.castle,x+16,top-14,width-32,height-70);
- char text[120];snprintf(text,sizeof(text),u8"Lv.%d → Lv.%d · 강화 완료",j.level,j.level+1);CastleLabel(text,x+width/2,top-height+40,width-24,.72f*DX/640.f);
+ char text[120];snprintf(text,sizeof(text),u8"Lv.%d → Lv.%d · 업그레이드 완료",CastleRoomGrowth::DisplayLevel(j.level),CastleRoomGrowth::DisplayLevel(j.level+1));CastleLabel(text,x+width/2,top-height+40,width-24,.72f*DX/640.f);
 }

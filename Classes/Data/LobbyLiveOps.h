@@ -46,7 +46,7 @@ static const Entry Packages[]={
 inline int Count(int column){return column?sizeof(Packages)/sizeof(Entry):sizeof(Events)/sizeof(Entry);}
 inline const Entry& At(int column,int index){return column?Packages[index]:Events[index];}
 // Keep authored indices/atlas slots stable. Unfinished proposals stay in development.
-inline bool ActualProduct(int index){return index==0||index==5||index==12||index==13||index==14;}
+inline bool ActualProduct(int index){return index==0||index==3||index==4||index==5||index==12||index==13||index==14;}
 inline int DisplayCount(int column,bool production){return production?(column?7:6):Count(column);}
 inline int DisplayIndex(int column,int index,bool production){
  if(index<0||index>=DisplayCount(column,production))return -1;

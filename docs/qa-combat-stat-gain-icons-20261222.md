@@ -1,0 +1,11 @@
+# Icon + outlined ordinary number for stat gains ? 2026-12-22
+
+User supersedes the native effect-lettering requirement for positive stat notices: reuse the HUD shield/heart/swords/castle and ordinary small outlined +number. Damage and HIT remain native sprite exceptions.
+
+Exact runtime scope: Classes/CombatWordFeed.inc and Classes/PortraitGameUi.inc. QA only: Classes/CombatTextReview.inc adds an isolated castle-icon event. A shared drawCombatStatAmount renders 24px HUD artwork, explicit + and full delivered amount with the regular 22px UI face and 2px dark outline. The ordinary adapter recognizes PixelTextStyle::Dark exactly; no global font change was made. Normal support notices replace HP/DEF/STR/ENERGY captions with corresponding icons. Positive bar deltas reuse this same painter; castle positive deltas gain the castle icon. Existing negative deltas, damage/HIT/turn text, popup lifetime/fade, lane cap and camera anchoring remain. No game-model/stat/recovery/damage/save/clock/resource changes.
+
+Healing target=3 is a presentation-only castle mapping exercised by QA. No new castle-healing gameplay or grants were added. Current real positive castle-bar deltas already use kind=3 and now show the icon.
+
+Native isolated acceptance: 640x850 and 640x1408 support captures; +0 case; castle +123 case; five actual stat-reaction captures. Regular/zero/castle fixtures assert exact combat-model and account snapshots and all six unchanged turn sweeps. Main and castle final screenshots were visually checked: shield +64, swords +37, heart +122, castle +123; zero retains an explicit plus. StatFX passes count-down, damage trail/pop/shake, attack increase/defense decrease, settle and heal. Evidence under output/item-series/runtime/stat-gain-icons-after-{850,1408}, stat-gain-icons-after-zero-850, stat-gain-icons-after-castle-850, stat-gain-icons-statfx-850. Prior native-lettering baseline: stat-gain-icons-before-850. Initial outline-review folders are rejected intermediate evidence, not final acceptance.
+
+Windows build and native HIT/outdoor companion/exact source-scope guards pass. Source/resources/executable/evidence hashes frozen; old default preserved without stopping user processes. cs.exe and test-pc-lobby.cmd now use the tested final executable. Continuous F2P STOP remains present. No production account reset or Android packaging.

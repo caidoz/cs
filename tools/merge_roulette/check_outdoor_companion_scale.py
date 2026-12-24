@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[2]
 def check(header,caller):
     compact=lambda value:re.sub(r'\s+','',re.sub(r'//[^\n]*','',value))
     h=compact(header);c=compact(caller)
-    assert 'PixelsPerSourcePixel=63.f/60.f;' in h,'Outdoor companion calibration changed; explicit size approval is required'
+    assert 'PixelsPerSourcePixel=54.f/60.f;' in h,'Outdoor companion calibration changed; explicit size approval is required'
     assert 'returnPixelsPerSourcePixel*viewportScale;' in h,'Outdoor scale must depend only on viewport scale'
     assert all(word not in h for word in ('NativeArtworkScale','CrewCardZoom','InteriorHeight')),'Outdoor scale depends on another presentation domain'
     assert 'returnOutdoorCompanionScale::zoom(l.scale)*campCrewPresentationReferenceHeight();' in c,'Legacy adapter no longer cancels catalog units'

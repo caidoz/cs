@@ -1,4 +1,4 @@
-﻿#if defined(_WIN32)
+#if defined(_WIN32)
 #include <winsock2.h>
 #pragma comment(lib,"ws2_32.lib")
 #endif
@@ -338,6 +338,8 @@ static void NetBuildDump(std::string& out)
 	//켜진 것만 넣는다. 배열을 통째로 넣으면 대부분 0인 수백 행이 된다.
 	TableBegin("player_flag", "user_id\tflag_kind\tflag_idx\tvalue");
  EarlyProgressionEnsure();
+ PutNum(gNetUserId);PutNum(26);PutNum(0);PutNum(robin.adventureCleared);RowEnd();
+ for(int n=0;n<BossInvasion::WireSize;++n){PutNum(gNetUserId);PutNum(25);PutNum(n);PutNum(BossInvasion::byte(robin.bossInvasion,n));RowEnd();}
  CrewChestUnlock::migrate(robin.crewChestUnlock);
  for(int n=0;n<CrewChestUnlock::WireSize;++n){PutNum(gNetUserId);PutNum(24);PutNum(n);PutNum(CrewChestUnlock::byte(robin.crewChestUnlock,n));RowEnd();}
  GrowthJourney::initialize(robin.growthJourney);
@@ -377,7 +379,7 @@ static void NetBuildDump(std::string& out)
 		PutNum(gNetUserId);PutNum(8);PutNum(1);PutNum(gCastleTutorialStep);RowEnd();
 		PutNum(gNetUserId);PutNum(8);PutNum(2);PutNum(gCastleTutorialHints&255);RowEnd();
 		PutNum(gNetUserId);PutNum(8);PutNum(3);PutNum((gCastleTutorialHints>>8)&255);RowEnd();
-		PutNum(gNetUserId);PutNum(8);PutNum(4);PutNum((gCastleTutorialHints>>16)&7);RowEnd(); // All tactical lessons, byte-safe.
+		PutNum(gNetUserId);PutNum(8);PutNum(4);PutNum((gCastleTutorialHints>>16)&63);RowEnd(); // All tactical lessons, byte-safe.
 	}
 	CastleProgressEnsure();
 	PutNum(gNetUserId); PutNum(7); PutNum(0); PutNum(robin.castleProgress.version); RowEnd();
@@ -937,6 +939,7 @@ static void NetApplyDump(NetTableMap& tables)
  robin.growthJourney=GrowthJourney::State();memset(robin.journeyChallenge,0,sizeof(robin.journeyChallenge));
  robin.monsterJournal=MonsterJournal::State();
  robin.crewChestUnlock=CrewChestUnlock::State();
+ robin.bossInvasion=BossInvasion::State();robin.adventureCleared=0;
 	memset(robin.mergeRouletteRun,0,sizeof(robin.mergeRouletteRun));robin.mergeRouletteHero=-1;
 	robin.mergeStageCleared=0;
 	CastleTutorialLoad(-1);
@@ -1010,6 +1013,7 @@ static void NetApplyDump(NetTableMap& tables)
  unsigned earlyBytes=0;int earlyValues[5]={};
  GrowthJourney::State journey;unsigned long long journeyBytes=0;
  unsigned crewChestBytes=0;
+ BossInvasion::State invasion;unsigned long long invasionBytes=0;
 
 		for (r = 0; r < t.rows.size(); r++) {
 			int kind = (int)RowNum(t.rows[r], cK, -1);
@@ -1022,6 +1026,8 @@ static void NetApplyDump(NetTableMap& tables)
 			switch (kind) {
             case 21: if(idx<(int)sizeof(journey)&&val>=0&&val<=255){((unsigned char*)&journey)[idx]=(unsigned char)val;journeyBytes|=1ULL<<idx;}break;
             case 23: MonsterJournal::read(robin.monsterJournal,idx,val);break;
+            case 26: if(idx==0&&val>=0&&val<=1500)robin.adventureCleared=val;break;
+            case 25: if(idx<BossInvasion::WireSize&&val>=0&&val<=255){BossInvasion::read(invasion,idx,val);invasionBytes|=1ULL<<idx;}break;
             case 24: if(idx<CrewChestUnlock::WireSize&&val>=0&&val<=255){CrewChestUnlock::read(robin.crewChestUnlock,idx,val);crewChestBytes|=1u<<idx;}break;
             case 22: if(idx<GrowthJourney::JournalSize-1&&val>0&&val<=127)robin.journeyChallenge[idx]=(char)val;break;
             case 20: if(idx<20&&val>=0&&val<=255){earlyValues[idx/4]|=(unsigned int)val<<(8*(idx%4));earlyBytes|=1u<<idx;}break;
@@ -1050,11 +1056,12 @@ static void NetApplyDump(NetTableMap& tables)
 			}
 		}
         if(journeyBytes==((1ULL<<sizeof(journey))-1)&&GrowthJourney::valid(journey))robin.growthJourney=journey;
+        if(invasionBytes==~0ULL&&BossInvasion::valid(invasion))robin.bossInvasion=invasion;
         if(crewChestBytes!=3)robin.crewChestUnlock=CrewChestUnlock::State();
         if(earlyBytes==((1u<<20)-1)&&earlyValues[0]==EarlyProgression::Version&&earlyValues[1]>=0&&earlyValues[1]<=EarlyProgression::FreeSeconds&&earlyValues[2]>=0&&earlyValues[2]<=1&&earlyValues[3]>=0&&(earlyValues[4]==0||earlyValues[4]==5)){
          auto& early=robin.earlyProgression;early.version=earlyValues[0];early.seconds=earlyValues[1];early.legacy=earlyValues[2];early.regionClears=earlyValues[3];early.lastEntryCost=earlyValues[4];
         }
-		CastleTutorialLoadSaved(tutorial[0], tutorial[1], (tutorial[2]&255)|((tutorial[3]&255)<<8)|((tutorial[4]&7)<<16));
+		CastleTutorialLoadSaved(tutorial[0], tutorial[1], (tutorial[2]&255)|((tutorial[3]&255)<<8)|((tutorial[4]&63)<<16));
 		if(incomeClockBytes==255&&incomeClock<=(unsigned long long)LONG_MAX)robin.castleIncomeTs=(long)incomeClock;
 		if(incomeCarryBytes==255&&incomeCarry<=(unsigned long long)GOLD_MAX)robin.castleGoldCarry=(long long)incomeCarry;
 	}
@@ -1547,6 +1554,37 @@ bool NetMonsterJournalRoundtripSelfTest(){
   auto& flags=tables["player_flag"];const int k=ColIdx(flags,"flag_kind");
   flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,k,0)==23;}),flags.rows.end());
   NetApplyDump(tables);for(int i=0;i<51;++i)ok=ok&&robin.monsterJournal.kills[i]==0&&robin.monsterJournal.claims[i]==0;
+ }
+ robin=*saved;InventoryRestoreOverflow(overflow);return ok;
+}
+bool NetAdventureCampaignRoundtripSelfTest(){
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ bool ok=true;
+ for(int cleared:{0,1,99,100,1499,1500}){
+  robin.adventureCleared=cleared;
+  std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
+  ok=ok&&NetParseDump(dump,tables,&user,&revision);
+  if(!ok)break;
+  robin.adventureCleared=-1;NetApplyDump(tables);ok=ok&&robin.adventureCleared==cleared;
+  auto& flags=tables["player_flag"];const int kind=ColIdx(flags,"flag_kind");
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,kind,0)==26;}),flags.rows.end());
+  NetApplyDump(tables);ok=ok&&robin.adventureCleared==0;
+ }
+ robin=*saved;InventoryRestoreOverflow(overflow);return ok;
+}
+bool NetBossInvasionRoundtripSelfTest(){
+ std::unique_ptr<ROBINDATA> saved(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
+ BossInvasion::begin(robin.bossInvasion,1800000000LL,4,2);auto& state=robin.bossInvasion;
+ state.value[BossInvasion::Hp]=123456789012LL;state.value[BossInvasion::MaxHp]=234567890123LL;state.value[BossInvasion::Gold]=345678901234LL;
+ const auto expected=state;const auto gold=robin.gold,energy=robin.heart;
+ std::string dump;NetBuildDump(dump);NetTableMap tables;long long user=0,revision=0;
+ bool ok=NetParseDump(dump,tables,&user,&revision);
+ if(ok){
+  robin.bossInvasion={};NetApplyDump(tables);
+  for(int i=0;i<8;++i)ok=ok&&robin.bossInvasion.value[i]==expected.value[i];
+  auto& flags=tables["player_flag"];const int kind=ColIdx(flags,"flag_kind");
+  flags.rows.erase(std::remove_if(flags.rows.begin(),flags.rows.end(),[&](const std::vector<std::string>& row){return RowNum(row,kind,0)==25;}),flags.rows.end());
+  NetApplyDump(tables);ok=ok&&robin.bossInvasion.value[BossInvasion::Status]==BossInvasion::Hidden&&robin.gold==gold&&robin.heart==energy;
  }
  robin=*saved;InventoryRestoreOverflow(overflow);return ok;
 }

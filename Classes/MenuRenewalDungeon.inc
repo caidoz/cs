@@ -39,7 +39,6 @@ static void MenuRenewalDungeonDraw(bool behindModal=false){
   SetFontColor(0xF1D8AB);DrawTextStrSystem("준비 중",72,y-rowH+22,.58f,LEFT,false);
   y-=rowH;
  }
- DrawUiButton(32,bottom+60,DX-64,48,"로비로 돌아가기",TOUCH_FUNC_RENEW_DUNGEON_CLOSE,true);
  DrawPixelPanel(0,top,DX,54,0x152D37,0xC5A269);
  SetFontColor(0xF2E7CB);CenterTextStrSolid("던전",DX/2,top-12,.95f);
  DrawMenuBackButton(12,top-4,TOUCH_FUNC_RENEW_DUNGEON_CLOSE);

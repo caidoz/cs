@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Core.h"
 #include "Func.h"
 #include "Text.h"
@@ -325,7 +325,7 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  static int levels[6]={-1,-1,-1,-1,-1,-1},heroMasks[6]={-1,-1,-1,-1,-1,-1};
  static int castles[6]={-1,-1,-1,-1,-1,-1},legacy[6]={-1,-1,-1,-1,-1,-1};
  CrewChestUnlock::migrate(robin.crewChestUnlock);
- int heroMask=0;for(int hero=0;hero<3;++hero)if(IsGetHero(hero))heroMask|=1<<hero;
+ int heroMask=CrewFeatureUnlocked()?256:0;for(int hero=0;hero<3;++hero)if(IsGetHero(hero))heroMask|=1<<hero;
  static std::vector<SHOP_BOX_CANDIDATE> cached[6];
  if(levels[tier]==robin.lv&&heroMasks[tier]==heroMask&&castles[tier]==robin.castle&&legacy[tier]==robin.crewChestUnlock.legacyCatalog&&!cached[tier].empty())return cached[tier];
  std::vector<SHOP_BOX_CANDIDATE> out;
@@ -334,6 +334,7 @@ std::vector<SHOP_BOX_CANDIDATE> ShopBoxCandidates(int tier){
  for(int h=0;h<3;++h)if(IsGetHero(h))for(int slot=0;slot<6;++slot)types.push_back(slot?3+(slot-1)*3+h:h);
  static const int crewStars[6][6]={{70,30,0,0,0,0},{45,40,15,0,0,0},{25,40,25,10,0,0},{15,25,30,20,10,0},{8,17,25,25,18,7},{3,10,20,27,25,15}};
  for(int group=0;group<2;++group){
+  if(!group&&!CrewFeatureUnlocked())continue;
   const int* weights=group?rule.stars:crewStars[tier]; // Equipment gates do not nerf companions.
   std::vector<SHOP_BOX_CANDIDATE> stars[6];int gradeTotal=0;
   for(int star=1;star<=6;++star){
@@ -1541,7 +1542,8 @@ bool GenerateEncounterBoxReward(int detail,int castle,int wave){
  if(wave<0||wave>=15||detail!=BOX_REWARD0+EncounterLoot::skin(wave))return false;
  for(int n=0;n<EncounterLoot::cards(wave);++n){
   ITEM it={};it.lv=1;it.count=1;
-  const int category=EncounterLoot::category(Random(100));
+  const int rolledCategory=EncounterLoot::category(Random(100));
+  const int category=CrewFeatureUnlocked()?rolledCategory:0;
   {
    const int slot=Random(6),equipmentHero=category==1?-1:BoxEquipmentHero();it.type=category==1?ITEM_CREW:slot==0?equipmentHero:3+(slot-1)*3+equipmentHero;
    const int star=EncounterLoot::rewardStar(castle,wave,Random(100));std::vector<int> choices;

@@ -39,6 +39,7 @@
         for(int d=0;d<itemStartCnt[ITEM_ARMOR+1]-itemStartCnt[ITEM_ARMOR];++d)if(GetItemStar(ITEM_ARMOR,d,0)==3){GetItem(ITEM_ARMOR,1,d,0,1,false);medium=itemObj;break;}
         for(int d=0;d<itemStartCnt[ITEM_ARMOR+1]-itemStartCnt[ITEM_ARMOR];++d)if(GetItemStar(ITEM_ARMOR,d,0)==6){GetItem(ITEM_ARMOR,1,d,0,1,false);large=itemObj;break;}
         GetItem(ITEM_ARMOR,1,0,0,1,false);spare=itemObj;
+        robin.inven[small].cooldown=2; // Duplicate identity, explicitly stronger representative.
         if(getenv("CS_WAREHOUSE_FOOTER_CAPTURE"))for(int star:{2,4,5})for(int d=0;d<itemStartCnt[ITEM_ARMOR+1]-itemStartCnt[ITEM_ARMOR];++d)if(GetItemStar(ITEM_ARMOR,d,0)==star){GetItem(ITEM_ARMOR,1,d,0,1,false);break;}
         GetItem(ITEM_CREW,1,CREW_UNCLE,0,1,false);
         robin.progression[CrewPreset::StateIndex]=CrewPreset::set(0,0,CREW_UNCLE);
@@ -49,12 +50,25 @@
             GetItem(ITEM_CREW,1,CREW_ELFBOY,0,1,false);
         }
         if(getenv("CS_GUN_NEIGHBOR_CAPTURE"))for(int d=10;d<=15;++d)GetItem(ITEM_GUN,1,d,0,1,false);
+        if(getenv("CS_SMALL_BODY_LAYOUT_REVIEW")){
+            GetItem(ITEM_ARMLET,1,1,0,1,false);
+            GetItem(ITEM_HELM,1,0,0,1,false);GetItem(ITEM_GREAVES,1,0,0,1,false);
+            GetItem(ITEM_ARMOR,1,6,0,1,false);
+        }
+        EarlyProgressionEnsure();robin.earlyProgression.seconds=EarlyProgression::FreeSeconds;
         robin.heart=20;SetPlayerHero(ROBIN);configure();assets=QAAccountSnapshot();energy=robin.heart;gold=robin.gold;
         check(small>=0&&large>=0,"isolated fixture owns low and six-star equipment");
         phase=1;wait=20;return true;
     }
     if(phase==1){
-        check(MergeRouletteContinueNormalSortie()&&SupplyScene::open&&!active&&robin.heart==energy,"preparation precedes battle and never charges entry");
+        entry=EarlyBattleEntryCost();
+        robin.heart=entry-1;MergeTutorial::tapBox(lobbyStart(layout()));
+        check(entry>0&&!SupplyScene::open&&!active&&!entryChoiceOpen&&robin.heart==entry-1,"lobby start rejects insufficient energy without opening preparation or charging");
+        robin.heart=energy;MergeTutorial::tapBox(lobbyStart(layout()));
+        check(SupplyScene::open&&SupplyScene::admitted&&!active&&!entryChoiceOpen&&robin.heart==energy-entry,"lobby button charges once and opens grid preparation without the old hero popup");
+        Run paid;paid.roster=&roster;
+        check(paid.decode(robin.mergeRouletteRun)&&!paid.choosing&&!paid.lost&&robin.earlyProgression.lastEntryCost==entry,"paid preparation is recoverable through the existing ordinary run journal");
+        assets=QAAccountSnapshot();
         basicUsed=SupplyScene::used();int expectedBasics=0;
         for(const auto* cards:{&SupplyScene::formation.board,&SupplyScene::formation.tray})for(const auto& card:*cards)expectedBasics+=card.level;
         check(basicUsed>0&&basicUsed==expectedBasics,"protected starting cards count toward the supply total before warehouse loading");
@@ -65,6 +79,70 @@
         phase=2;wait=15;return true;
     }
     if(phase==2){
+        if(SupplyScene::stockCards.empty()){trace("OBS waiting for the first actual warehouse layout frame");wait=3;return true;}
+        const auto catalogLayout=SupplyScene::sceneLayout();
+        check(catalogLayout.stock.x==16*DX/640&&catalogLayout.stock.w==DX-32*DX/640,"warehouse uses the full phone width with sixteen-pixel margins");
+        int duplicates=0;for(int n:SupplyScene::candidates)if(robin.inven[n].type==ITEM_ARMOR&&robin.inven[n].detail==0){++duplicates;check(n==small,"duplicate equipment selects the highest enhancement instance");}
+        check(duplicates==1,"one warehouse representative per equipment identity");
+        int equipment=0,missing=0;bool complete=true;
+        for(const auto& card:SupplyScene::catalogue)if(card.block.family>=Sword){++equipment;missing+=!card.acquired;if(card.inventory<0)complete=complete&&card.block.geometryExplicit;}
+        check(equipment==225&&missing>0&&complete,"all 225 native equipment designs include unavailable undiscovered entries with authored geometry");
+        if(getenv("CS_SMALL_BODY_LAYOUT_REVIEW")){
+            int small=0,big=0;bool bracelet=false;
+            for(const auto& card:SupplyScene::catalogue)if(card.block.family>=Sword&&card.item.type>=3){const auto shape=Footprint(card.block);small+=shape.w==1&&shape.h==1;big+=shape.w==1&&shape.h==2;if(card.item.type==ITEM_ARMLET&&card.item.detail==1)bracelet=shape.w==1&&shape.h==1&&card.acquired;}
+            check(small==111&&big==9&&bracelet,"native warehouse has 111 single-cell designs, nine large armors and the acquired single-cell bracelet");
+        }
+        bool locked=true;for(const auto& card:SupplyScene::catalogue)if(!card.acquired)locked=locked&&card.inventory<0&&!SupplyScene::available(card.inventory);
+        check(locked,"undiscovered catalogue entries cannot be loaded");
+        bool compact=true;int oldPagedWidth=0;const int gap=16*DX/640;
+        for(const auto& band:SupplyScene::stockBands){
+            std::vector<bool> occupied(band.columns,false);int right=0;
+            for(const auto& card:SupplyScene::stockCards)if(card.block.level==band.star){
+                const auto shape=SupplyScene::stockShape(card.block);
+                const int x=(card.box.x-catalogLayout.stock.x+(int)SupplyScene::stockPan-band.x)/catalogLayout.grid.cell;
+                right=std::max(right,x+shape.w);
+                for(int dx=0;dx<shape.w;++dx)for(int y=0;y<shape.h;++y)if(EquipmentFootprint::at(shape,dx,y)&&x+dx>=0&&x+dx<band.columns)occupied[x+dx]=true;
+            }
+            const bool tight=right==band.columns&&std::find(occupied.begin(),occupied.end(),false)==occupied.end();
+            if(!tight){char info[180];std::snprintf(info,sizeof(info),"OBS stock star=%d columns=%d right=%d pan=%.2f empty=%d",band.star,band.columns,right,SupplyScene::stockPan,(int)std::count(occupied.begin(),occupied.end(),false));trace(info);}
+            compact=compact&&tight;
+            const int pageColumns=catalogLayout.stock.w/catalogLayout.grid.cell;
+            oldPagedWidth+=((band.columns+pageColumns-1)/pageColumns)*(pageColumns*catalogLayout.grid.cell+gap);
+        }
+        if(!compact||SupplyScene::stockContentWidth>=oldPagedWidth-gap){char info[180];std::snprintf(info,sizeof(info),"OBS stock bands=%d cards=%d width=%d padded=%d",(int)SupplyScene::stockBands.size(),(int)SupplyScene::stockCards.size(),SupplyScene::stockContentWidth,oldPagedWidth-gap);trace(info);}
+        check(compact&&SupplyScene::stockContentWidth<oldPagedWidth-gap,"rarity strips have no fully empty columns or viewport-sized page padding");
+        {
+            const auto l=SupplyScene::sceneLayout();const int builds=SupplyScene::stockLayoutBuilds;
+            const float pan=SupplyScene::stockPan;const int x=SupplyScene::stockCards.front().box.x;
+            SupplyScene::stockPan=pan+16;SupplyScene::stockLayout(l);
+            bool translated=SupplyScene::stockCards.front().box.x==x-16;
+            SupplyScene::stockPan=pan;SupplyScene::stockLayout(l);
+            for(int i=0;i<20;++i)SupplyScene::stockLayout(l);
+            check(translated&&SupplyScene::stockLayoutBuilds==builds,"scroll and idle frames reuse packed card positions without rebuilding the catalogue");
+            const auto before=SupplyScene::formation.encode();const int used=SupplyScene::used();
+            const auto first=SupplyScene::stockCards.front().box;const float fx=first.x+first.w/2.f,fy=first.y-first.h/2.f;
+            MergeRouletteTouch(0,986,fx,fy);SupplyScene::pressedAt-=std::chrono::milliseconds(300);
+            MergeRouletteTouch(1,986,fx-120,fy);const bool horizontal=SupplyScene::gesture==4;
+            MergeRouletteTouch(2,986,fx-120,fy);const float released=SupplyScene::stockPan;
+            SupplyScene::advanceStockScroll(l,1.f/60);
+            check(horizontal&&SupplyScene::stockPan>released&&SupplyScene::formation.encode()==before&&SupplyScene::used()==used,"held horizontal swipe remains scrolling and glides after release without loading a card");
+            const float maxPan=(float)std::max(0,SupplyScene::stockContentWidth-l.stock.w),middle=maxPan*.5f;
+            const auto sample=[&](int fps){SupplyScene::stockPan=middle;SupplyScene::stockVelocity=900;for(int i=0;i<fps/2;++i)SupplyScene::advanceStockScroll(l,1.f/fps);return SupplyScene::stockPan;};
+            const float at30=sample(30),at120=sample(120);
+            check(at30>middle&&std::abs(at30-at120)<1,"scroll deceleration travels equally at thirty and one hundred twenty frames per second");
+            SupplyScene::stockPan=maxPan-1;SupplyScene::stockVelocity=1000;SupplyScene::advanceStockScroll(l,.05f);
+            bool bounded=SupplyScene::stockPan==maxPan&&SupplyScene::stockVelocity==0;
+            SupplyScene::stockPan=1;SupplyScene::stockVelocity=-1000;SupplyScene::advanceStockScroll(l,.05f);
+            bounded=bounded&&SupplyScene::stockPan==0&&SupplyScene::stockVelocity==0;
+            check(bounded,"scroll momentum stops at both catalogue edges");
+            SupplyScene::stockPan=pan;SupplyScene::stockVelocity=0;SupplyScene::stockLayout(l);
+        }
+        for(int i=0;i<(int)SupplyScene::sources.size();++i)if(SupplyScene::sources[i]<0){
+            const auto before=SupplyScene::formation.encode();const auto sources=SupplyScene::sources;const int used=SupplyScene::used();
+            const auto l=SupplyScene::sceneLayout();
+            MergeTutorial::dragBox(SupplyScene::cardBox(SupplyScene::formation.board[i],l.grid),{l.stock.x+l.stock.w/2,l.stock.y-24,l.grid.cell,l.grid.cellH});
+            check(SupplyScene::formation.encode()==before&&SupplyScene::sources==sources&&SupplyScene::used()==used&&SupplyScene::notice==u8"기본 장비와 동료는 창고로 되돌릴 수 없습니다.","native protected-card return preserves formation and supply and shows the rejection log");break;
+        }
         if(getenv("CS_WAREHOUSE_FOOTER_CAPTURE")){
             const auto l=SupplyScene::sceneLayout();const auto thumb=SupplyScene::scrollThumb(l),track=SupplyScene::scrollTrack(l),guide=SupplyScene::guideBox(l);
             int count[7]={};for(const auto& band:SupplyScene::stockBands)if(band.first)++count[band.star];bool once=true;for(int star=1;star<=6;++star)once=once&&count[star]==1;
@@ -83,7 +161,7 @@
         }
         const auto shown=SupplyScene::sceneLayout();const bool priorActive=active;const Shape priorShape=run.shape;active=true;run.shape=SupplyScene::formation.shape;const auto base=layout();active=priorActive;run.shape=priorShape;
         const int lift=shown.world.ground-base.ground;
-        check(monsterDrawn&&drawnBattleHeroZoom>0&&lift>=0&&shown.world.arenaBottom-base.arenaBottom==lift&&shown.grid.board.y-base.board.y==lift&&shown.stock.y<=shown.grid.board.y-shown.grid.board.h&&shown.stock.w==shown.grid.board.w&&shown.stock.h==shown.grid.board.h,"battle scene and matching warehouse rectangle retain native board dimensions and one world translation");
+        check(monsterDrawn&&drawnBattleHeroZoom>0&&lift>=0&&shown.world.arenaBottom-base.arenaBottom==lift&&shown.grid.board.y-base.board.y==lift&&shown.stock.y<=shown.grid.board.y-shown.grid.board.h&&shown.stock.w>=shown.grid.board.w&&shown.stock.h==shown.grid.board.h,"battle scene and full-width warehouse retain native board dimensions and one world translation");
         capture("01-supply-board");phase=3;wait=8;return true;
     }
     if(phase==190){
@@ -118,9 +196,11 @@
     if(phase==5){
         const int star=GetItemStar(robin.inven[small].type,robin.inven[small].detail,robin.inven[small].grade);
         check(SupplyScene::used()==basicUsed+star&&SupplyScene::chosen(small)==1,"owned card adds its stars to the protected starting supply cost");
+        bool gray=false;for(const auto& card:SupplyScene::stockCards)if(card.inventory==small)gray=SupplyScene::stockGray(card);
+        check(gray,"loaded equipment is grayscale in the warehouse catalogue");
         const auto prepared=SupplyScene::formation;const auto selectedSources=SupplyScene::sources;const int selectedCard=SupplyScene::selected;
         SupplyScene::add(medium);SupplyScene::add(spare);
-        check(SupplyScene::used()+6>BattleSupply::allowance(robin.lv),"six-star card exceeds the remaining level-one ten-point allowance");
+        check(SupplyScene::used()+6>BattleSupply::allowance(robin.lv),"six-star card exceeds the remaining level-one five-point allowance");
         const auto old=SupplyScene::formation.encode();SupplyScene::add(large);
         check(SupplyScene::formation.encode()==old,"over-budget addition preserves every card");
         SupplyScene::formation=prepared;SupplyScene::sources=selectedSources;SupplyScene::selected=selectedCard;SupplyScene::notice.clear();
@@ -138,15 +218,19 @@
         MergeTutorial::dragBox(from,{l.stock.x+l.stock.w/2,l.stock.y-24,l.grid.cell,l.grid.cellH});
         phase=8;wait=8;return true;
     }
-    if(phase==8){check(SupplyScene::used()==basicUsed&&SupplyScene::chosen(small)==0,"unloading restores only the added cost and preserves protected starting supply");tap(1);phase=9;wait=8;return true;}
+    if(phase==8){check(SupplyScene::used()==basicUsed&&SupplyScene::chosen(small)==0,"unloading restores only the added cost and preserves protected starting supply");
+        bool color=false;for(const auto& card:SupplyScene::stockCards)if(card.inventory==small)color=!SupplyScene::stockGray(card);
+        check(color,"returning additional equipment restores its catalogue color");tap(1);phase=9;wait=8;return true;}
     if(phase==9){
-        check(!SupplyScene::open&&!active&&robin.heart==energy&&robin.gold==gold&&QAAccountSnapshot()==assets,"cancel preserves wallet equipment companions and receipts");
-        MergeRouletteContinueNormalSortie();phase=10;wait=8;return true;
+        check(!SupplyScene::open&&!active&&robin.heart==energy-entry&&robin.gold==gold&&QAAccountSnapshot()==assets,"closing preparation preserves the paid sortie and all remaining assets");
+        MergeTutorial::tapBox(lobbyStart(layout()));
+        check(SupplyScene::open&&!entryChoiceOpen&&robin.heart==energy-entry,"reopening the same preparation never charges admission twice");
+        phase=10;wait=8;return true;
     }
     if(phase==10){phase=11;wait=8;return true;}
     if(phase==11){load();phase=12;wait=8;return true;}
     if(phase==12){
-        expected=SupplyScene::formation.board;overflow=SupplyScene::formation.tray;entry=EarlyBattleEntryCost();tap(2);
+        expected=SupplyScene::formation.board;overflow=SupplyScene::formation.tray;tap(2);
         phase=13;wait=20;return true;
     }
     if(phase==13){
@@ -155,7 +239,7 @@
         bool same=run.board.size()==expected.size()&&run.tray.size()==overflow.size();
         for(int i=0;same&&i<(int)expected.size();++i){const auto& a=expected[i];const auto& b=run.board[i];same=a.family==b.family&&a.crew==b.crew&&a.ownedId==b.ownedId&&a.x==b.x&&a.y==b.y&&QuarterTurns(a)==QuarterTurns(b);}
         check(same&&introElapsed<0&&!hasReelSymbols&&!run.spinPending&&run.spins==SpinLimit&&run.battleEnergy==Run::BattleEnergyMax,"confirmed formation starts with no automatic roulette or extra cards");
-        check(robin.heart==energy-entry,"confirmed sortie charges the exact entry quote once");
+        check(robin.heart==energy-entry,"grid confirmation starts the paid sortie without a second energy debit");
         Run restored;check(restored.decode(robin.mergeRouletteRun)&&restored.board.size()==expected.size(),"prepared formation persists in the ordinary run journal");
         check(gCastleTutorialStep==CastleTutorial::Spin,"preparation continues into the manual roulette tutorial");
         capture("04-prepared-monster-battle");phase=14;wait=10;return true;

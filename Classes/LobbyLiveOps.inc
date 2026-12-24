@@ -29,9 +29,9 @@ static int CatalogCount(int c){int count=0;for(int n=0;n<LobbyLiveOps::DisplayCo
 static int CatalogIndex(int c,int index){for(int n=0;n<LobbyLiveOps::DisplayCount(c,ProductionCatalog());++n){const int entry=LobbyLiveOps::DisplayIndex(c,n,ProductionCatalog());if(OfferVisible(c,entry)&&index--==0)return entry;}return -1;}
 static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
 static float RailScale(){return DX/640.f*(AdaptiveUi::wideLobby()?AdaptiveUi::lobbyUiScale():1.f);}
-static int Slots(){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyEventSlots():std::max(1,std::min(9,(int)(((DY-AdaptiveUi::portraitTopInset(DX,DY))/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-256)/108)));}
-static Box Rail(int c){const float s=RailScale();const int surface=AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX;return {c?surface-(int)(88*s):(int)(8*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop():DY-(int)(132*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(80*s),(int)((24+std::min(Slots(),CatalogCount(c))*108)*s)};}
-static Box Tile(int c,int n){Box b=Rail(c);const float s=RailScale();b.y-=(int)((24+n*108)*s);b.h=(int)(100*s);return b;}
+static int Slots(){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyEventSlots():std::max(1,std::min(9,(int)(((DY-AdaptiveUi::portraitTopInset(DX,DY))/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-256)/132)));}
+static Box Rail(int c){const float s=RailScale();const int surface=AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX;return {c?surface-(int)(104*s)+(int)(16*DX/640.f):(int)(8*s)-(int)(16*DX/640.f),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop():DY-(int)(132*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(96*s),(int)((24+c*24+std::min(Slots(),CatalogCount(c))*132)*s)};}
+static Box Tile(int c,int n){Box b=Rail(c);const float s=RailScale();b.y-=(int)((24+c*24+n*132)*s);b.h=(int)((c?126:112)*s);return b;}
 static Box Modal(){const auto r=RetroUi::Dialog(DX,DY);return {r.x,r.top,r.w,r.h};}
 static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return {r.x,r.top,r.w,r.h};}
 static Box Go(){Box b=Modal();const float s=DX/640.f;b.x+=(int)(28*s);b.y-=b.h-(int)(120*s);b.w-=(int)(56*s);b.h=(int)(50*s);return b;}
@@ -52,10 +52,12 @@ static void Draw(bool departing=false){
  if(departing){selected=-1;owner=-1;}const float savedMotionX=uiSceneMotionX;
  for(int c=0;c<2;++c){const int departureX=departing?(int)((c?1:-1)*DX*BaseCamp::ease(lobbyDepartureAge,.12f+c*.12f,.60f+c*.12f)):0;Box rail=Rail(c);rail.x+=departureX;first[c]=std::max(0,std::min(CatalogCount(c)-Slots(),first[c]));
   char page[60];std::snprintf(page,sizeof(page),u8"<%s %d/%d>",c?u8"패키지":u8"이벤트",(first[c]+Slots()-1)/Slots()+1,(CatalogCount(c)+Slots()-1)/Slots());
-  Fit(page,rail.x+rail.w/2,rail.y,rail.w,.43f*(AdaptiveUi::wideLobby()?AdaptiveUi::lobbyUiScale():1.f),0xB7C0C9);
+  
   for(int n=0;n<std::min(Slots(),CatalogCount(c));++n){const int entry=CatalogIndex(c,first[c]+n);const auto& e=LobbyLiveOps::At(c,entry);Box b=Tile(c,n);b.x+=departureX;
    const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
-   UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=e.shortName;ui.textZoom=.6f;ui.iconSize=64;ui.pressed=held;
+   UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;std::string caption=GameLocalization::render(c?e.name:entry==0?u8"출석":e.shortName);
+   if(c&&entry==0){const auto split=caption.rfind(' ');if(split!=std::string::npos)caption[split]='\n';}
+   ui.text=caption.c_str();ui.textZoom=.72f;ui.iconSize=77;ui.compactCaption=true;ui.captionLift=c?8:10;ui.pressed=held;
    // Keep authored atlas slots stable after removing the duplicate siege tile.
    ui.primary.tag=(!c&&e.route==LobbyLiveOps::Monsters)?6:c*18+entry+(c==0&&entry>=10?1:0);
    ui.claimable=Claimable(c,entry);
@@ -107,6 +109,7 @@ static void Navigate(){if(selected<0||!OfferVisible(column,selected)){selected=-
  if(package){
   ShopOpenPackageTab(entry);
   if(entry==0)ProgressionOpenFromLobby(9);
+  else if(entry==3||entry==4)ProgressionOpenFromLobby(10+entry-3);
   else if(entry==5){int view=0;for(int p=0;p<3;++p)if(ProgressionHasClaimable(p)){view=p;break;}ProgressionOpenFromLobby(view);}
   else if(entry==14){int view=3;for(int who=0;who<3;++who)if(ProgressionHasClaimable(3+who)){view=3+who;break;}ProgressionOpenFromLobby(view);}
  }else if(entry<4){ShopOpenPackageTab(0);ProgressionOpenFromLobby(entry==0?7:entry-1);}
@@ -125,7 +128,7 @@ static bool Touch(int phase,int id,float x,float y){
   for(int n=0;n<std::min(Slots(),CatalogCount(c));++n)if(Tile(c,n).has(x,y))pressed=first[c]+n;
   if(pressed<0&&y>Rail(c).y-24*s)pressed=x<Rail(c).x+Rail(c).w/2?-2:-3;return true;}
  if(owner!=id)return false;
- if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(CatalogCount(column)-Slots(),downFirst+(int)std::round((y-downY)/(108*RailScale()))));}
+ if(phase==1){if(std::abs(y-downY)>10*s)dragged=true;if(dragged)first[column]=std::max(0,std::min(CatalogCount(column)-Slots(),downFirst+(int)std::round((y-downY)/(132*RailScale()))));}
  if(phase==2||phase==3){if(phase==2&&!dragged){if(pressed>=0){const int n=pressed-first[column];if(n>=0&&n<Slots()&&Tile(column,n).has(x,y)){selected=CatalogIndex(column,pressed);if((column==0&&(selected<=4||LobbyLiveOps::At(0,selected).route==LobbyLiveOps::Monsters))||(column==1&&LobbyLiveOps::ActualProduct(selected)))Navigate();}}
    else if(pressed==-2||pressed==-3)first[column]=std::max(0,std::min(CatalogCount(column)-Slots(),first[column]+(pressed==-2?-Slots():Slots())));}
   owner=-1;pressed=-1;}return true;

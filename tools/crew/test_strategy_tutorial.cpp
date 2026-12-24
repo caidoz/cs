@@ -21,12 +21,9 @@ int main(){
  }
  // One direct-damage tier per call: no extra Strike/Volley or healer penalty.
  for(int c=0;c<64;++c)if(CrewHeroCallTiers::contains(c)){
-  const int rank=CrewHeroCallTiers::Rank[c],star=MergeTrees::Star(c);
-  const int pct=(int)std::floor(100*std::pow(2.5,rank-1)+.5);
-  Stats st;st.crew[c].power=HeroCallBalance::power(100,pct,star);st.crew[c].trait=(Trait)MergeTrees::Trait(c);
+  Stats st;st.crew[c].power=300;st.crew[c].heroSkill=true;st.crew[c].casterHero=0;st.crew[c].trait=(Trait)MergeTrees::Trait(c);
   for(int npc:{-1,3}){Run r;r.monsterNpc=npc;Effects e;const auto hit=r.evaluate(crew(c,0),st,e);
-   const long long expected=100*pct/100;
-   assert(std::abs(hit.damage-expected)<=MergeBoard::CrewMul(star)/2);
+   assert(hit.damage==300); // Quoted TOTAL must survive all caller traits and stars.
   }
  }
  // Called party heroes step from their actual rear seat, cast, then return.

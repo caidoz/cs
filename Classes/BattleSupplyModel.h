@@ -3,7 +3,7 @@
 namespace BattleSupply {
 // Saved account levels are zero based. Supply is a per-sortie allowance.
 inline int allowance(int savedLevel) {
-    return 10+std::max(0,std::min(99,savedLevel));
+    return 5+std::max(0,std::min(99,savedLevel));
 }
 inline int nextLevel(int savedLevel) {
     const int level=std::max(0,std::min(99,savedLevel));

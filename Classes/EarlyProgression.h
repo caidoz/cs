@@ -30,6 +30,8 @@ inline int advance(State& s,double dt,double& fraction){
  const int before=s.seconds;s.seconds=std::min(FreeSeconds,std::max(0,s.seconds)+seconds);return s.seconds-before;
 }
 }
+bool CrewFeatureUnlocked();
+const char* CrewFeatureRequirement();
 void EarlyProgressionEnsure();
 void EarlyProgressionActivity();
 void EarlyProgressionUpdate(float delta);

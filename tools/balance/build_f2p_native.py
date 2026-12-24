@@ -39,6 +39,14 @@ app = '#include "cocos2d.h"\n' + app
 (OUT / 'AppDelegate.f2p.cpp').write_text(app, encoding='utf-8')
 
 free = (ROOT / 'Classes/QAMarathon.inc').read_text(encoding='utf-8')
+# Current shop is one scrolling page. Drive its real controls rather than
+# requiring the retired treasure/package tabs.
+free = free.replace('if(!tap(TOUCH_FUNC_SHOP_MAIN_TAB)){trace("FAIL marathon treasure tab");return true;}', '')
+free = free.replace('if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}phase=4;return false;}',
+'''if(ProgressionHasClaimable(8)){
+ if(++scrolls>100){trace("FAIL free chest unreachable on actual shop page");return true;}
+ queueVisibleDrag({DX/2,DY/2,24,24},{DX/2,DY/2+120,24,24});return false;
+ }scrolls=0;if(popUpCnt){tap(TOUCH_FUNC_POPUP_CLOSE);return false;}phase=4;return false;}''', 1)
 if PAID:
     # The dedicated paid phase owns premium claims; the free phase must only
     # assert its own lane, including collection progress earned by free chests.
@@ -57,12 +65,44 @@ free = free.replace(needle, '''  if(QANativeClock::enabled()&&LiveOpsUi::Visible
 needle = ' if(phase==80){tap(TOUCH_FUNC_SHOP_MAIN_TAB+1);phase=8;return false;}'
 assert free.count(needle) == 1
 free = free.replace(needle, ''' if(phase==80){
-  Box packageTarget;if(RailStory::find(TOUCH_FUNC_PROGRESSION+10,&packageTarget)){phase=8;scrolls=0;return false;}
-  if(++scrolls>40){trace("FAIL actual package tab did not open");return true;}
-  tap(TOUCH_FUNC_SHOP_MAIN_TAB+1);return false;
+  phase=8;scrolls=0;return false;
  }''')
 (OUT / 'QAMarathon.f2p.inc').write_text(free, encoding='utf-8')
 review = (ROOT / 'Classes/RailStoryReview.inc').read_text(encoding='utf-8')
+# The shop tour intentionally has no action target. Its real-time presentation
+# outlasts the old frame-count timeout; then the reward reminder requires its
+# own visible acknowledgement before the Back action becomes available.
+needle = ' const int command=RailStory::target();Box box;if(!command||!RailStory::find(command,&box)){'
+assert review.count(needle) == 1
+review = review.replace(needle, ''' if(step==RailStoryModel::FreeChest&&RailStory::shopTourActive()){
+  wait=0;return true;
+ }
+ if(step==RailStoryModel::FreeChest&&RailStory::reaction==1){
+  if(RailStory::nextBox.w>0&&RailStory::nextBox.h>0){
+   tapBox(RailStory::nextBox);trace("OBS daily chest reminder acknowledged through Core input");
+  }
+  wait=0;return true;
+ }
+''' + needle)
+review = review.replace('robin.railStory==RailStoryModel::Battle&&entryChoiceOpen?',
+                        'robin.railStory==RailStoryModel::Battle&&(entryChoiceOpen||SupplyScene::open)?')
+review = review.replace('trace(recruited?"PASS first victory recruits attack hero-skill and defense companions"',
+                        'trace((!CrewFeatureUnlocked()||recruited)?"PASS recruitment remains gated until its actual unlock"')
+# On a cold resume, the currently open chest may be the third tutorial boss's
+# support receipt. Check the first-kill contract only at its actual wave.
+needle = 'if(step==RailStoryModel::Battle&&!captured.count(101)){'
+assert review.count(needle) == 1
+review = review.replace(needle, 'if(step==RailStoryModel::Battle&&!captured.count(101)&&run.wave==1&&!run.pendingTutorial){')
+needle = '\n  MergeTutorialReviewDrive(trace,capture,-1);return true;'
+assert review.count(needle) == 1
+review = review.replace(needle, '''
+  if(QANativeClock::enabled()&&!active&&robin.mergeRouletteRun[0]){
+   if(resumePromptOpen)tapBox(resumeChoiceBox(1));
+   else if(entryChoiceOpen)tapBox(entryChoiceBox(1));
+   else tapBox(lobbyStart(layout()));
+   return true;
+  }
+''' + needle)
 needle = '  if(!active){if(resumePromptOpen)'
 assert review.count(needle) == 1
 review = review.replace(needle, '''  if(QANativeClock::enabled()&&SupplyScene::open){
@@ -74,7 +114,7 @@ review = review.replace(needle, '''  if(QANativeClock::enabled()&&SupplyScene::o
 ''' + needle, 1)
 review = review.replace('#include "QAMarathon.inc"', '#include "' + (OUT / 'QAMarathon.f2p.inc').as_posix() + '"')
 review = review.replace('static void trace(const char* line){',
-                        'static void trace(const char* line){if(QANativeClock::enabled()){if(std::string(line).find("OBS resumed actual saved account")!=std::string::npos||std::string(line).find("PASS fresh account owns ")==0)QANativeClock::state().running=true;if(std::string(line)=="DONE rail story review"){SaveGame();NetSuspend();QANativeClock::freeze();}}')
+                        'static void trace(const char* line){if(QANativeClock::enabled()){if(std::string(line).find("OBS resumed actual saved account")!=std::string::npos||std::string(line).find("OBS resuming saved tutorial progress")!=std::string::npos||std::string(line).find("PASS fresh account owns ")==0)QANativeClock::state().running=true;if(std::string(line)=="DONE rail story review"){SaveGame();NetSuspend();QANativeClock::freeze();}}')
 review = review.replace('static void capture(const char* name){',
                         'static void capture(const char* name){if(getenv("CS_QA_NO_CAPTURE"))return;if(QANativeClock::enabled()&&std::string(name).find("loss")==std::string::npos&&std::string(name).find("normal-start")==std::string::npos&&std::string(name).find("finished")==std::string::npos&&std::string(name).find("unlocked")==std::string::npos)return;')
 needle = ' if(started&&getenv("CS_QA_FREE_CLAIMS"))'
@@ -91,6 +131,27 @@ merge = merge.replace('GroupEncounterReview::prepare();RegionalTacticsReview::pr
 merge = merge.replace('GroupEncounterReview::draw();RegionalTacticsReview::draw();', 'GroupEncounterReview::draw();RegionalTacticsReview::draw();QAMonsterAudit::draw();QAWideSiegeAudit::draw();')
 merge = merge.replace('#include "Core.h"', '#include "Core.h"\n' + include, 1)
 merge = merge.replace('#include "RailStoryReview.inc"', '#include "' + (OUT / 'RailStoryReview.f2p.inc').as_posix() + '"')
+needle = 'void finishCombatTurn() {'
+assert merge.count(needle) == 1
+merge = merge.replace(needle, needle + '''
+    if(QANativeClock::enabled()&&!run.passing&&(run.monsterHealth()==0||run.lost)){
+        char margin[400];snprintf(margin,sizeof(margin),"BALANCE_ENCOUNTER stage=%d wave=%d campaign=%d adventure_cleared=%d won=%d lost=%d hp=%lld max_hp=%lld guard=%lld max_guard=%lld energy=%d shots=%d damage=%lld",run.stage,run.wave,run.campaignStage,robin.adventureCleared,run.monsterHealth()==0,run.lost,run.lives,run.maxLives,run.guard,run.guardMax,run.battleEnergy,run.nextShot,run.damageDone);
+        if(const char* path=getenv("CS_CASTLE_REVIEW_PATH")){
+            std::ofstream log(std::string(path)+"phases.log",std::ios::app);log<<margin<<'\\n';
+        } // Observed before rewards/level-up; never changes combat.
+    }
+''', 1)
+needle = ' const int target=TutorialStage?'
+assert review.count(needle) == 1
+review = review.replace(needle, ''' if(QANativeClock::enabled()&&CrewStrategyGuide::visible){
+  if(!CrewStrategyGuide::acknowledged)tapBox(CrewStrategyGuide::acknowledgeBox);
+  else if(CrewStrategyGuide::shown.ready)tapBox(CrewStrategyGuide::confirm);
+  else {const auto& lesson=CrewStrategyGuide::shown;Block b=run.board[lesson.source];b.x=lesson.x;b.y=lesson.y;queueVisibleDrag(blockBox(run.board[lesson.source],layout()),blockBox(b,layout()));}
+  return false;
+ }
+''' + needle, 1)
+# Rewrite the overlay after adapting mandatory tutorial input above.
+(OUT / 'RailStoryReview.f2p.inc').write_text(review, encoding='utf-8')
 merge += '''
 bool QAF2PStepDrag(){return RailStoryReview::stepVisibleDrag();}
 bool QAF2PCommonModal(){
@@ -151,7 +212,7 @@ props.write_text('<Project xmlns="http://schemas.microsoft.com/developer/msbuild
 command = [r'C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe',
            'proj.win32/cs.vcxproj', '/p:Configuration=Debug', '/p:Platform=Win32',
            '/p:BuildProjectReferences=false', '/p:PreviewTargetName=' + TARGET,
-           '/p:PreviewIntDir=Debug.f2p-native-clock/', '/p:ForceImportBeforeCppTargets=' + str(props),
+           '/p:PreviewIntDir=' + str((OUT/'obj').resolve()) + '\\', '/p:ForceImportBeforeCppTargets=' + str(props),
            '/m:2', '/v:minimal']
 env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
 with (OUT / 'build.log').open('w', encoding='utf-8') as log:

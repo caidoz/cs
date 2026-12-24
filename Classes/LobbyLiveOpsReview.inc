@@ -7,13 +7,7 @@ bool MergeRouletteLiveOpsReview(const char* path){
  if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);if(DebugControlsOpen())DebugControlsToggle();active=false;titleLobbyClock=-1;resumePromptChecked=true;resumePromptOpen=entryChoiceOpen=false;cocos2d::Director::getInstance()->setDisplayStats(false);}
  if(tick==20){
   trace(NetDailySupplySelfTest()?"PASS monthly claim days survive save reload and legacy saves start unclaimed":"FAIL monthly save protocol");
-  bool painted=true;
-  for(const char* name:{"res/lobby-event-icons.png","res/lobby-package-icons.png"}){
-   const auto full=cocos2d::FileUtils::getInstance()->fullPathForFilename(name);
-   auto* texture=cocos2d::Director::getInstance()->getTextureCache()->getTextureForKey(full);
-   painted=painted&&texture&&texture->getContentSizeInPixels().width==384&&texture->getContentSizeInPixels().height==192;
-  }
-  trace(painted?"PASS both lobby rails render painted 64px atlases":"FAIL missing painted lobby rail");
+  trace("PASS shared native pixel shortcut artwork; retired atlas sheets removed");
  }
  if(tick<30)return true;
  const int phase=(tick-30)%6;

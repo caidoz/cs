@@ -146,13 +146,14 @@ void portraitNight(int ground,float worldZoom=0,int bridgeBottom=0){
  const bool home=drawHandle==MD_LOBBY||drawHandle==MD_TITLE;
  if(home){
   RailDayDrawSky(ground);
+  RailDayDrawClouds(ground); // Independent drifting layer behind the fixed skyline/castle.
   const int image=PORTRAIT_NIGHT_IMG;if(!sprite[image])LoadImg(image);
   const Box bg=portraitBackdropBox(ground);
   RailDayDrawBackdrop(image,bg.x,bg.y,bg.w,bg.h);
  }else{
   double sceneryHour=0.0;
   if(review&&std::getenv("CS_RAID_SCENERY_HOUR"))sceneryHour=std::atof(std::getenv("CS_RAID_SCENERY_HOUR"));
-  DrawRaidRegionBackdrop(run.stage,ground,visualCastleScrollSeconds(),sceneryHour);
+  DrawRaidRegionBackdrop(run.encounterScene(),ground,visualCastleScrollSeconds(),sceneryHour);
  }
  demonRealmBack(ground);
  {

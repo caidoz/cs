@@ -77,6 +77,8 @@ int main(int argc,char** argv){
  assert(!ad.earn(first+1)&&ad.earn(first)&&!ad.earn(first));ad.close(first);
  assert(!ad.earn(first));unsigned second=ad.begin(2);assert(second>first);ad.close(first);assert(ad.kind==2);
  ad.close(second);assert(!ad.earn(second)); // Dismissal without completion gives nothing.
+ unsigned bronze=ad.begin(3);assert(bronze>second&&!ad.begin(3)&&!ad.earn(second));
+ assert(ad.earn(bronze)&&!ad.earn(bronze));ad.close(bronze);assert(!ad.earn(bronze)&&!ad.begin(4));
  assert(fits({10,20,30},90,0,0,100)&&!fits({11,0,0},90,0,0,100));
  assert(adCap(0)==3&&adCap(1)==3&&adCap(2)==1);
  assert(heroTotal().gems==6000&&heroTotal().gold==120000&&heroTotal().energy==240);

@@ -8,7 +8,8 @@ struct CrewRechargePresentation {
  int waiting=-1;
  float amount=1.f,from=1.f,target=1.f,age=FillSeconds,readyAge=-1.f;
  std::uint64_t frame=~std::uint64_t(0);
- static float progress(int left,int interval){return std::max(0.f,std::min(1.f,1.f-left/(float)std::max(1,interval)));}
+ // The cast turn is consumed by finishCrewTurn; only intervening waits recharge.
+ static float progress(int left,int interval){return std::max(0.f,std::min(1.f,1.f-left/(float)std::max(1,interval-1)));}
  void sample(int left,int interval,float delta,std::uint64_t stamp){
   if(frame==stamp)return;
   frame=stamp;delta=std::max(0.f,std::min(.1f,delta));

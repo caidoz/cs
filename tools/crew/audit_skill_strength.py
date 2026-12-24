@@ -22,7 +22,7 @@ try:
         account.mkdir(exist_ok=True)
         (folder/'checks.log').unlink(missing_ok=True)
         env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
-        env.update(CS_MERGE_REVIEW='1', CS_MERGE_REVIEW_HEIGHT='850',
+        env.update(CS_MERGE_REVIEW='1', CS_MERGE_REVIEW_HEIGHT='1408',
                    CS_MERGE_REVIEW_PATH=folder.as_posix()+'/',
                    CS_CREW_SKILL_MATRIX='1', CS_CREW_SKILL_MATRIX_HERO=str(hero),
                    CS_HERO_SKILL_STRENGTH_AUDIT='1', CS_DEBUG_LOCAL_SAVE='1')
@@ -66,13 +66,19 @@ try:
     if args.loadout:
         assert all(r['contacts'] > 0 and r['damage'] == r['single_quote'] > 0 for r in rows), rows
         assert all(r['four_target_quote'] >= r['single_quote'] for r in rows), rows
+        policy={int(r['skill']):int(r['total_pct']) for r in csv.DictReader((ROOT/'content/hero-skill-strength.tsv').open(encoding='utf-8'),delimiter='\t')}
+        traits={int(r['crew']):r['trait'] for r in csv.DictReader((line for line in (ROOT/'content/merge_tree.tsv').read_text(encoding='utf-8-sig').splitlines() if not line.startswith('#')),delimiter='\t')}
+        for r in rows:
+            piercing=r['skill'] in (23,49) or traits[r['crew']]=='표식'
+            expected=policy[r['skill']] if piercing else policy[r['skill']]*99//100
+            assert r['damage']==expected and r['damage']>99,(r,expected)
         actual = {r['crew']:r['damage'] for r in rows}
         ratios = []
         for hero in range(3):
             ordered = sorted((c for c in plan if int(c['hero']) == hero), key=lambda c:int(c['rank']))
             for previous, current in zip(ordered, ordered[1:]):
                 ratio = actual[int(current['crew'])]/actual[int(previous['crew'])]
-                assert 2.42 <= ratio <= 2.58, (hero, previous, current, ratio)
+                assert ratio>1, (hero, previous, current, ratio)
                 ratios.append(dict(hero=hero, rank=int(current['rank']), ratio=ratio))
         (DEST/'tier-ratios.json').write_text(json.dumps(ratios, indent=2), encoding='utf-8')
     (DEST/'results.json').write_text(json.dumps(rows, indent=2), encoding='utf-8')

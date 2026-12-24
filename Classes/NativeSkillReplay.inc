@@ -1,10 +1,24 @@
+#include "SkillAudioPresentation.h"
+#include "SkillSweepContact.h"
 // Keep the paused legacy world intact while running its original object handlers.
+void playNativeSkillSound(int cue,const char* phase){
+ const int mapped=SkillAudio::launch(cue),before=GameSfxPlayedCount();
+ PlayMusic(mapped);
+ if(review&&getenv("CS_SKILL_FULL_AUDIT")){
+  char trace[220];snprintf(trace,sizeof(trace),"SKILL_AUDIO skill=%d phase=%s frame=%d cue=%d played=%d",action.caster.currentSkill,phase,action.time.elapsed,mapped,GameSfxPlayedCount()-before);reviewTrace(trace);
+ }
+}
 // Movement retains authored pixel units; drawing applies the arena actor scale.
 bool nativeRaidSkillRecording=false;
+struct NativeSkillPoint {
+ int x,y,apx,apy,ax,ay,status,motion;
+ explicit NativeSkillPoint(const OBJECT& o):x(o.x),y(o.y),apx(o.apx),apy(o.apy),ax(o.ax),ay(o.ay),status(o.status),motion(o.motion){}
+};
 struct NativeSkillReplay {
  std::vector<OBJECT> world=std::vector<OBJECT>(TOTALOBJECT);
  std::vector<unsigned char> hit=std::vector<unsigned char>(TOTALOBJECT);
  std::vector<int> lastHit=std::vector<int>(TOTALOBJECT,-10000),contacts;
+ std::vector<std::vector<NativeSkillPoint>> paths=std::vector<std::vector<NativeSkillPoint>>(TOTALOBJECT);
  int cursor=-1,spawned=0,collisions=0;bool hasObjects=false,contact=false;
 } nativeSkill;
 struct NativeSkillFrame {
@@ -64,10 +78,39 @@ void spawnNativeFlame(){
  o.dx=dx/length*speed;o.dy=dy/length*speed;
  o.apx=-24;o.apy=-20;o.ax=48;o.ay=40;
 }
+bool nativeSkillContactAllowed(){
+ const int skill=action.caster.currentSkill;
+ if(skill<0||skill>=gTotalSkill)return true;
+ const int maximum=SkillHitMax(skill);
+ return maximum<=0||nativeSkill.collisions<maximum;
+}
 int nativeSkillCollision(int index){
+ if(!nativeSkillContactAllowed())return 0;
  if(index<BULLET||index>=ENEMY||!ao[index].active)return 0;
- if(!AttackCrash(&ao[index],&ao[ENEMY]))return 0;
- const bool repeating=ao[index].moveHandler==BULLETBOOMERANGMOVE||ao[index].moveHandler==BULLETLASERMOVE||ao[index].moveHandler==BULLETBOMBMOVE;
+ bool contact=AttackCrash(&ao[index],&ao[ENEMY])!=0;
+ auto& path=nativeSkill.paths[index];const OBJECT& moving=ao[index];
+ if(!contact&&active&&!nativeTitleIsolate&&!nativeRaidSkillRecording&&run.groupCount>1&&!siegeActive&&!run.field.active&&action.caster.currentSkill>=0&&moving.ax>0&&
+    (moving.moveHandler==BULLETBOMBMOVE||moving.moveHandler==BULLETBOOMERANGMOVE)){
+  // Native fast shots can cross a small formation body's entire width between
+  // its two-frame collision checks. Test the actual recorded movement segments
+  // with the unchanged authored attack box and the real target body.
+  for(size_t p=0;p<path.size()&&!contact;++p){
+   const auto start=path[p];const NativeSkillPoint end=p+1<path.size()?path[p+1]:NativeSkillPoint(moving);float when=0;
+   // Sweep only the common, already-active authored box. An explosion's new
+   // larger box must never be projected backwards along its earlier flight.
+   const int left=std::max(start.apx,end.apx),top=std::max(start.apy,end.apy),right=std::min(start.apx+start.ax,end.apx+end.ax),bottom=std::min(start.apy+start.ay,end.apy+end.ay);
+   if(start.ax>0&&start.ay>0&&end.ax>0&&end.ay>0&&right>left&&bottom>top&&SkillSweepContact::crossing(start.x,start.y,end.x,end.y,PxlLeft(&ao[ENEMY])-right,PxlUp(&ao[ENEMY])-bottom,PxlRight(&ao[ENEMY])-left,PxlDown(&ao[ENEMY])-top,when)){
+    OBJECT probe=moving;probe.apx=left;probe.apy=top;probe.ax=right-left;probe.ay=bottom-top;probe.x=start.x+(end.x-start.x)*when;probe.y=start.y+(end.y-start.y)*when;
+    contact=AttackCrash(&probe,&ao[ENEMY])!=0;
+    if(contact&&moving.moveHandler==BULLETBOMBMOVE&&start.status==0){
+     ao[index].x=probe.x;ao[index].y=probe.y;ao[index].status=0;ao[index].motion=start.motion;
+    }
+   }
+  }
+ }
+ path.clear();path.push_back(NativeSkillPoint(moving));
+ if(!contact)return 0;
+ const bool repeating=ao[index].moveHandler==BULLETBOOMERANGMOVE||ao[index].moveHandler==BULLETLASERMOVE||ao[index].moveHandler==BULLETBOMBMOVE||ao[index].moveHandler==BULLETSATELLITEMOVE;
  if(nativeSkill.hit[index]&&(!repeating||action.time.elapsed-nativeSkill.lastHit[index]<MOTIONDIV))return 0;
  nativeSkill.hit[index]=1;nativeSkill.lastHit[index]=action.time.elapsed;
  nativeSkill.contact=true;++nativeSkill.collisions;ao[PLAYER].hitCount=nativeSkill.collisions;
@@ -79,6 +122,14 @@ void nativeSkillAnchors(){
  const float unit=nativeSkillObjectScale;
  nativeSkillObjectFloor=-(layout().ground+20*s)/unit;
  nativeSkillObjectCeiling=-std::min(DY-140*s,layout().ground+280*s)/unit;
+ if(active&&!siegeActive&&!defenseOn()&&!run.field.active&&!nativeTitleIsolate){
+  // Physics cannot gain or lose ricochet hits when only the phone height changes.
+  // Retain the canonical 640x850 battle's flight space, translated to this rail.
+  const int referenceHeight=(int)(850*s);
+  const auto reference=PortraitGame::battle(DX,referenceHeight,run.shape.height,run.shape.width);
+  const float headroom=std::max(40*s,std::min(referenceHeight-140*s,reference.ground+280*s)-(reference.ground+20*s));
+  nativeSkillObjectCeiling=nativeSkillObjectFloor-(int)(headroom/unit);
+ }
  OBJECT& owner=ao[PLAYER];
  //공성전의 상대 턴에는 왼쪽을 보고 쏜다. 방향이 RIGHT 로 고정돼 있으면 총탄과 검기가 반대로 날아간다.
  if(!owner.active){owner=action.caster;owner.active=true;owner.dead=false;owner.target=ENEMY;owner.dirF=owner.dirX=siegeActive&&Siege::swapped?LEFT:RIGHT;
@@ -143,7 +194,7 @@ void advanceNativeSkillObjects(){
   if(nativeSkillFrames.empty())return;
   while(nativeSkillFrame+1<nativeSkillFrames.size()&&nativeSkillFrames[nativeSkillFrame+1].elapsed<=action.time.elapsed)++nativeSkillFrame;
   const auto& f=nativeSkillFrames[nativeSkillFrame];
-  for(int i=nativeSkill.cursor+1;i<=f.cursor&&i<(int)action.heroSounds.size();++i)if(i>=0&&action.heroSounds[i]>0)PlayMusic(action.heroSounds[i]);
+  for(int i=nativeSkill.cursor+1;i<=f.cursor&&i<(int)action.heroSounds.size();++i)if(i>=0&&action.heroSounds[i]>0)playNativeSkillSound(action.heroSounds[i],"launch");
   for(int i=BULLET;i<ENEMY;++i)nativeSkill.world[i].active=false;
   if(f.elapsed<=action.time.elapsed)for(const auto& object:f.objects)nativeSkill.world[object.first]=object.second;
   nativeSkill.world[PLAYER]=f.owner;nativeSkill.world[ENEMY]=f.target;
@@ -158,7 +209,7 @@ void advanceNativeSkillObjects(){
   const int frame=std::min((int)action.heroMotion.size()-1,hf/MOTIONDIV);
   for(int f=nativeSkill.cursor+1;f<=frame;++f){
    const int event=f<(int)action.heroEvents.size()?action.heroEvents[f]:0;
-   if(!nativeSkillForecast&&f<(int)action.heroSounds.size()&&action.heroSounds[f]>0)PlayMusic(action.heroSounds[f]);
+   if(!nativeSkillForecast&&f<(int)action.heroSounds.size()&&action.heroSounds[f]>0)playNativeSkillSound(action.heroSounds[f],"launch");
    if(event==_ADDBULLET||event==_ADDBULLETROBIN||event==_ADDBOOMERANG||event==_ADDHEAL){
     ao[PLAYER].attackFrame=action.heroFirst+f+1;
     const int beforeFrame=ao[PLAYER].attackFrame;
@@ -167,6 +218,7 @@ void advanceNativeSkillObjects(){
     else AddObject(&ao[PLAYER],event);
     for(int i=BULLET;i<ENEMY;++i)if(ao[i].active&&!was[i-BULLET]){
      nativeSkill.hit[i]=0;nativeSkill.lastHit[i]=-10000;++nativeSkill.spawned;nativeSkill.hasObjects=true;
+     nativeSkill.paths[i].clear();nativeSkill.paths[i].push_back(NativeSkillPoint(ao[i]));
      // Satellite targets the enemy's current lane; the native object owns its beam.
      if(ao[i].moveHandler==BULLETSATELLITEMOVE)ao[i].y=ao[ENEMY].y;
      // Air Hunt's authored diagonal points above ground-level targets. Rotate
@@ -205,6 +257,7 @@ void advanceNativeSkillObjects(){
     if(o->active)active=true;continue;
    }
    InitMotion(o);
+   auto& path=nativeSkill.paths[i];if(path.empty()||path.back().x!=o->x||path.back().y!=o->y||path.back().ax!=o->ax||path.back().ay!=o->ay||path.back().apx!=o->apx||path.back().apy!=o->apy)path.push_back(NativeSkillPoint(*o));
    switch(o->moveHandler){
     case BULLET3WAYMOVE:Bullet3wayMove(o);break;
     case BULLETLASERMOVE:BulletLaserMove(o);break;
@@ -215,11 +268,14 @@ void advanceNativeSkillObjects(){
     case BULLETBOOMERANGMOVE:BulletBoomerangMove(o);break;
     default:break;
    }
+   if(o->active&&(path.empty()||path.back().x!=o->x||path.back().y!=o->y))path.push_back(NativeSkillPoint(*o));
    if(o->active)active=true;
 
   }
   // Melee uses the attack box authored in the current CMF motion, not a new shot.
-  if(!nativeSkill.hasObjects&&!action.visual.utility()&&hf<action.heroPlayback&&AttackCrash(&ao[PLAYER],&ao[ENEMY])&&action.time.elapsed-nativeSkill.lastHit[PLAYER]>=MOTIONDIV){
+  // A normal Robin sword swing lands once; lingering CMF overlap is not a combo.
+  const bool basicSword=action.caster.type==ROBIN&&action.caster.attack==ATTACK_NORMAL;
+  if(nativeSkillContactAllowed()&&(!basicSword||nativeSkill.collisions==0)&&!nativeSkill.hasObjects&&!action.visual.utility()&&hf<action.heroPlayback&&AttackCrash(&ao[PLAYER],&ao[ENEMY])&&action.time.elapsed-nativeSkill.lastHit[PLAYER]>=MOTIONDIV){
    nativeSkill.lastHit[PLAYER]=action.time.elapsed;nativeSkill.contact=true;++nativeSkill.collisions;ao[PLAYER].hitCount=nativeSkill.collisions;
   }
  }
@@ -260,9 +316,21 @@ void planNativeSkillContacts(){
   int width=-100000,height=-100000;for(const auto& f:nativeSkillFrames)if(f.owner.ax>0){const auto& a=f.owner;const auto& b=f.target;width=std::max(width,(int)(std::min(a.x+a.apx+a.ax,b.x+b.cpx+b.cx)-std::max(a.x+a.apx,b.x+b.cpx)));height=std::max(height,(int)(std::min(a.y+a.apy+a.ay,b.y+b.cpy+b.cy)-std::max(a.y+a.apy,b.y+b.cpy)));}
   if(const char* dir=getenv("CS_CASTLE_REVIEW_PATH")){FILE* f=fopen((std::string(dir)+"phases.log").c_str(),"a");if(f){fprintf(f,"OBS native contacts wave=%d npc=%d hero=%d skill=%d contacts=%d spawned=%d melee_overlap=%d/%d\n",run.wave,combatEnemyNpc(),action.caster.type,action.caster.currentSkill,(int)nativeSkill.contacts.size(),nativeSkill.spawned,width,height);fclose(f);}}
  }
- const int end=nativeSkillFrames.empty()?savedTime.end:nativeSkillFrames.back().elapsed+18;
+ // Stretch the recorded poses, projectiles and physical contacts together.
+ // The forecast remains native; only playback time is expanded for readability.
+ int playbackRelease=savedTime.release;
+ if(action.index>=0&&run.shots[action.index].skillActive&&!nativeSkillFrames.empty()){
+  const int begin=action.heroStart;
+  const SkillContactPresentation::Timeline timeline(begin,std::max(begin+action.heroPlayback,nativeSkillFrames.back().elapsed),nativeSkill.contacts);
+  for(auto& f:nativeSkillFrames)f.elapsed=timeline.frame(f.elapsed);
+  for(auto& contact:nativeSkill.contacts)contact=timeline.frame(contact);
+  playbackRelease=timeline.frame(savedTime.release);
+  action.heroPlayback=timeline.frame(begin+action.heroPlayback)-begin;
+ }
+ const int end=nativeSkillFrames.empty()?savedTime.end:nativeSkillFrames.back().elapsed+30;
  action.contacts=nativeSkill.contacts.empty()?savedContacts:nativeSkill.contacts;
  action.contactIndex=0;action.time=savedTime;action.time.end=std::max(savedTime.end,end);
+ action.time.release=playbackRelease;
  action.time.impact=action.contacts.front();
  nativeSkill.world.assign(TOTALOBJECT,OBJECT());nativeSkill.collisions=0;nativeSkill.spawned=0;nativeSkill.cursor=-1;
  nativeSkillPlayback=true;nativeSkillFrame=0;

@@ -11,7 +11,7 @@ int main(){
  assert(resumeStep(Camp)==Warning&&resumeStep(CampReply)==Warning);
  assert(resumeStep(Warning)==Warning&&resumeStep(Complete)==Complete&&resumeStep(Equip)==Equip);
  assert(!dialogue(Camp)&&!dialogue(Warning)&&!dialogue(AfterBattle)&&!dialogue(Finish));
- assert(notice(AfterBattle)&&notice(Finish)&&next(AfterBattle)==Equipment);
+ assert(!notice(AfterBattle)&&notice(Finish)&&next(AfterBattle)==AfterBattle);
  assert(next(Equipment)==Equipment&&next(Equip)==Equip&&next(CastleConfirm)==CastleConfirm&&next(FreeChest)==FreeChest);
  assert(next(Finish)==Complete);
  assert(RailDayCycle::wrap(-1)==23&&RailDayCycle::wrap(25)==1);

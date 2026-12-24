@@ -22,10 +22,23 @@ void drawCombatText(const std::string& text,float center,float top,float zoom,in
 }
 void drawTurnCallout(const Layout& l,bool enemy,float age){
  if(age>=CombatText::Duration||age<0)return;
- const int keep=m_lgrpAlpha;
- const float x=DX*.5f+CombatText::slide(age)*DX;
- const float y=std::min(DY-132*l.scale,l.ground+224*l.scale);
- SetAlpha((int)(32*CombatText::alpha(age)));
- drawCombatText(enemy?"ENEMY TURN":"PLAYER TURN",x,y,1.15f*l.scale,enemy?0:1);
- SetAlpha(keep);
+ // Approved heraldic artwork; presentation only, independent of combat effects.
+ auto* atlas=cocos2d::Director::getInstance()->getTextureCache()->addImage("res/turn-heraldic-v1.png");
+ if(!atlas)return;
+ atlas->setAliasTexParameters();
+ const int keep=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale;
+ const float s=l.scale;
+ const int sourceX=108,sourceY=enemy?632:128,sourceW=1320,sourceH=340;
+ const int originalW=(int)std::min(DX-48*s,568*s);
+ const int originalH=(int)std::round(originalW*sourceH/(float)sourceW);
+ const int w=(int)std::round(originalW*.70f);
+ const int h=(int)std::round(w*sourceH/(float)sourceW);
+ const int x=(int)(DX*.5f+(enemy?1:-1)*CombatText::slide(age)*DX-w*.5f);
+ // Keep the former lower edge above the actors; leave room below the battle HUD.
+ const int formerTop=(int)std::min(DY-AdaptiveUi::portraitTopInset(DX,DY)-112*s,l.ground+242*s);
+ const int originalTop=(int)std::min(DY-AdaptiveUi::portraitTopInset(DX,DY)-72*s,formerTop+originalH-104*s);
+ const int top=originalTop-(originalH-h)/2;
+ SetColor(0);grayScale=0;SetAlpha((int)(32*CombatText::alpha(age)));
+ DrawMenuBackdropCrop(atlas,sourceX,sourceY,sourceW,sourceH,x,top,w,h);
+ grayScale=oldGray;SetColor(oldColor);SetAlpha(keep);
 }

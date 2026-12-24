@@ -1,0 +1,9 @@
+# Larger tutorial advance action
+
+User requested a larger facility/tutorial advance button. Runtime scope: Classes/RailStoryRuntime.inc only. The shared tutorial acknowledgement now reserves a centered 304x72 face at 640px width, with its lower edge at 112px plus the existing bottom safe inset. It uses the existing raised renderer's authored-size path to prevent the short 확인 caption from collapsing the face to 96x48. Paint, touch registration and the tutorial's private nextBox use identical bounds. Caption, command, progression and disabled Later action remain unchanged. No assets, actors, equipment, account values, save formats or paid clocks change.
+
+Classes/RailStoryReview.inc adds an opt-in CS_QA_LARGE_GUIDE_ACTION isolated fixture. It opens the real castle menu, compares rendered touch and private guide bounds, checks dock clearance and absence of Later, captures the facility screen and sends real Core input to the new left edge (outside the previous small face). It verifies the original acknowledgement reaction/next facility step immediately, without waiting on unrelated construction reward animation.
+
+Native review: output/tutorial-large-action-20261222/review.py at 640x850 and 640x1408; captures.json records executable hashes and screenshot paths. Before: output/tutorial-no-later-20261222/native-850-1797911159776251800/guide-06-facility-no-later.png. After: facility-large-confirm.png in each native review folder. HIT and outdoor companion guards remain passing. Continuous campaign remains stopped.
+
+scope-before.json is copied unchanged from the preceding validated no-Later build. Exact allowances: runtime file, QA fixture, local launcher and this report. validated-source.json and validated-build.json freeze the delivered source/executable and full resource hashes.

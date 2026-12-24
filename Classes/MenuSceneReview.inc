@@ -97,6 +97,11 @@ static bool MenuSceneReview(const char* path){
    for(int i=0;i<touchIndex;++i){free|=touchRect[i][4]==TOUCH_FUNC_PROGRESSION+120;paid|=touchRect[i][4]==TOUCH_FUNC_SHOP_BUYBOX1;chests+=touchRect[i][4]>=TOUCH_FUNC_SHOP_BUYBOX1&&touchRect[i][4]<=TOUCH_FUNC_SHOP_BUYBOX6;}
    CastleReviewTrace(tick==40?(free&&!paid?"PASS first bronze is free":"FAIL free chest action"):(paid&&!free?"PASS claimed bronze becomes gold purchase":"FAIL paid chest action"));
    CastleReviewTrace(chests>=2?"PASS three chest columns reachable":"FAIL chest columns");
+   if(getenv("CS_FREE_CHEST_WIDTH_REVIEW")){
+    int first=-1,second=-1;
+    for(int i=0;i<touchIndex;++i){if(touchRect[i][4]==(tick==40?TOUCH_FUNC_PROGRESSION+120:TOUCH_FUNC_SHOP_BUYBOX1))first=i;if(touchRect[i][4]==TOUCH_FUNC_SHOP_BUYBOX2)second=i;}
+    CastleReviewTrace(first>=0&&second>=0&&touchRect[first][2]==touchRect[second][2]&&touchRect[first][3]==touchRect[second][3]&&touchRect[first][1]==touchRect[second][1]?"PASS first chest button matches adjacent paid face and input":"FAIL first chest button width");
+   }
    pending=true;const char* name=tick==40?"treasure-free.png":"treasure-gold.png";
    cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS treasure shop capture":"FAIL treasure shop capture");},std::string(path)+name);
   }

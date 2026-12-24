@@ -15,18 +15,20 @@ int main(){
             assert(AccountLevel::normalizedTotal(n,total)==total&&AccountLevel::advance(n,total)==n);
         }
     }
-    assert(BattleSupply::allowance(-1)==10&&BattleSupply::allowance(0)==10);
-    for(int lv=0;lv<100;++lv){assert(BattleSupply::allowance(lv)==10+lv);assert(BattleSupply::nextLevel(lv)==(lv<99?lv+2:0));}
-    assert(BattleSupply::allowance(1000)==109);
+    assert(BattleSupply::allowance(-1)==5&&BattleSupply::allowance(0)==5);
+    for(int lv=0;lv<100;++lv){assert(BattleSupply::allowance(lv)==5+lv);assert(BattleSupply::nextLevel(lv)==(lv<99?lv+2:0));}
+    assert(BattleSupply::allowance(1000)==104);
     for(int star=1;star<=6;++star){assert(BattleSupply::cost(star)==star);assert(BattleSupply::cost(star,true)==star);}
     {Block basic;basic.level=1;Block companion;companion.level=4;Block added;added.level=3;
      std::vector<Block> cards={basic,companion,added},overflow;
      assert(BattleSupply::total(cards)==8);
      cards[0].rot=true;cards[0].x=3;cards[0].y=2;assert(BattleSupply::total(cards)==8);
      cards.pop_back();assert(BattleSupply::total(cards)==5);
+     assert(BattleSupply::total(cards)==BattleSupply::allowance(0));
+     cards.push_back(basic);assert(BattleSupply::total(cards)>BattleSupply::allowance(0));cards.pop_back();
      overflow.push_back(companion);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)==9);
-     cards.push_back(basic);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)==BattleSupply::allowance(0));
-     cards.push_back(basic);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)>BattleSupply::allowance(0));}
+     cards.push_back(basic);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)==BattleSupply::allowance(5));
+     cards.push_back(basic);assert(BattleSupply::total(cards)+BattleSupply::total(overflow)>BattleSupply::allowance(5));}
     for(int lv=0;lv<100;++lv){assert(BattleShape(0,0).width*4==20);assert(BattleShape(lv,4).width*4==36);}
     MergeBoard::ResetGearShapes();MergeBoard::SetGearShape(0,1,1,2);MergeBoard::SetGearShape(1,4,1,2);
     Run initial;initial.setBattleShape(0,0);initial.rng=12345;

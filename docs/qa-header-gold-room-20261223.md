@@ -1,0 +1,17 @@
+# Compact level bar and wider gold field
+
+User request: move the left level bar farther left, omit the target experience number while retaining visible progress, narrow the level bar and assign all freed space to gold.
+
+Runtime scope is `ResourceHeaderLayout.h` and `AccountUpgradePresentation.inc`; `OriginalTopbarReview.inc` adds native QA. At logical width 640, the level cell moves from x12/w132 to x4/w92. Gold moves from x148/w112 to x100/w160, retaining its right edge at260. The 8-pixel left shift and 40-pixel level-width reduction give all48 pixels to gold. Diamond x264/w112, energy x380/w128, all vertical coordinates, tools, fonts and icon sizes remain unchanged. Nominal gold text capacity grows from48 to96 pixels.
+
+The level display now shows current experience only, or MAX at level100. The existing ratio calculation, fill rendering, rollover/full holds and progression data are unchanged. Painting now reads the same level-cell x as its touch rectangle. StarX derives from that cell; the reward flight uses the shared star centre, now x28. Gold collection destinations already use the shared gold cell and follow its moved icon automatically.
+
+`tools/lobby/verify_header_gold_room.py` passes at640x850 and640x1408: six preceding-build and six new native captures at each height. The new cases verify the exact four resource touch rectangles; a tap position120 now resolves to gold and60 to the level/profile entry. Current-only experience and the shifted star centre pass in all cases. Pixel checks independently find the42-pixel progress strip and require filled lengths0/10/31/42 at empty, approximately25%, approximately75% and maximum. Actual submitted gold strings retain all values through99,990,000. Font sizes remain those approved in the preceding correction. Header and maximum-gold frames were visually inspected.
+
+Evidence is under `output/header-gold-room-20261223`: `index.html`, `native-results.json`, `runtime-changes.patch` and `tested-build.json`. The24 full native images remain under `output/item-series/runtime/header-gold-room-20261223-{850,1408}-{before,after}`. Windows Debug build passes, including native HIT and outdoor actor guards. No artwork, actor/gear scale, ownership, account, paid receipt, save format or gameplay clock changes; the continuous F2P campaign remains stopped.
+
+Frozen test executable: `proj.win32/Debug.win32/cs-header-gold-room-20261223.exe`, SHA256 `54a3ca9d4717014148d833ddbd6ddadf4b94ae1b4389ef09c7c5f417ee081e86`.
+
+The task's three-file scope check passed before native verification. After the executable was built at11:07:09, unrelated edits appeared in BattleSupplyRuntime.inc, CastleTutorialModel.h, CastleTutorialRuntime.inc, Func_MergeRoulette.cpp and MergeTutorialRuntime.inc. The final workspace scope check therefore fails; these files are neither restored nor allowed to bypass the check. The compiler's include revision exactly matches the frozen pre-edit task hashes plus the three scoped files, and all five changed files have timestamps after the executable. `tested-build.json` preserves those tested inputs; `workspace-drift.json` separately records the later workspace state.
+
+The original release baseline is not refreshed. The cumulative release comparison remains blocked and the default executable/Android delivery are not replaced or published. The source patch and review build remain independently reviewable.

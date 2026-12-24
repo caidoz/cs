@@ -1,6 +1,5 @@
-﻿#include "CastleTutorialModel.h"
+#include "CastleTutorialModel.h"
 #include <chrono>
-#include "AtmosphereSample.h"
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 namespace DialoguePortrait {
 constexpr int Count=12,Minister=6;
@@ -35,7 +34,7 @@ static std::chrono::steady_clock::time_point sAppeared;
 static int sSkip[4]={0,0,0,0};   //이번 틀에 그린 「건너뛰기」 네모. 안 그렸으면 폭 0
 const float MaskDelay=.9f,MaskFade=.4f;
 
-// One full-screen quad; circular target holes are feathered in the fragment shader.
+// One full-screen quad; target rectangles follow the actual control bounds.
 // Avoid hundreds of rectangle sprites for the rounded mask on mobile.
 //holes 는 {가운데 x, 가운데 y, 반너비, 반높이} - 대상 모양 그대로라 넓은 줄을 밝혀도 둘레가 새지 않는다.
 static void Spotlight(const float holes[2][4],int count,float fade){
@@ -53,14 +52,15 @@ uniform vec4 uHole1;
 uniform float uCount;
 uniform float uFade;
 float hole(vec2 p,vec4 b){
- return length(p-b.xy)-max(b.z,b.w);
+ vec2 q=abs(p-b.xy)-b.zw;
+ return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0);
 }
 void main(){
  vec2 uv=v_texCoord/uUvExtent;
  vec2 p=vec2(uv.x,1.0-uv.y)*uScreen;
  float d=hole(p,uHole0);
  if(uCount>1.5)d=min(d,hole(p,uHole1));
- float shade=smoothstep(0.0,8.0,d);
+ float shade=smoothstep(0.0,1.0,d);
  gl_FragColor=vec4(0.0,0.0,0.0,shade*.48*uFade);
 })";
   program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,fragment);
@@ -151,12 +151,13 @@ static void Card(const float holes[2][4],int count){
  const bool battle=drawHandle==MD_PLAY;
  const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0)&&!MergeTutorialStuck();
  const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0);
- char progress[16];snprintf(progress,sizeof(progress),"%d / %d",gCastleTutorialStep>=CastleTutorial::Goal?(int)CastleTutorial::StepCount:Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),(int)CastleTutorial::StepCount);
+ const bool crewLesson=gCastleTutorialStep>=CastleTutorial::CrewSupply&&gCastleTutorialStep<=CastleTutorial::CrewSkill;
+ char progress[16];snprintf(progress,sizeof(progress),"%d / %d",crewLesson?gCastleTutorialStep-CastleTutorial::CrewSupply+1:gCastleTutorialStep>=CastleTutorial::Goal?(int)CastleTutorial::StepCount:Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),crewLesson?3:(int)CastleTutorial::StepCount);
  CardBody(holes,count,title,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP);
 }
 //밝힌 네모(x, 윗변, 너비, 높이)를 마스크가 읽는 {가운데, 반너비} 로.
 static void Holes(const int rects[2][4],int count,float lit[2][4]){
- const float margin=8.f*DX/640.f;
+ const float margin=4.f*DX/640.f;
  for(int i=0;i<count;++i){
   const int* r=rects[i];lit[i][0]=r[0]+r[2]*.5f;lit[i][1]=r[1]-r[3]*.5f;
   lit[i][2]=r[2]*.5f+margin;lit[i][3]=r[3]*.5f+margin;
@@ -217,6 +218,7 @@ void CastleTutorialLoadSaved(int version,int step,int hints){
  }
  gCastleTutorialHints=CastleTutorial::UpgradeHints(version,step,hints);
  gCastleTutorialStep=CastleTutorial::UpgradeStep(version,step,hints);
+ if(version<9&&gCastleTutorialStep>=CastleTutorial::Done&&CrewFeatureUnlocked())gCastleTutorialHints|=CastleTutorial::HintCrewReward|CastleTutorial::HintCrewMenu|CastleTutorial::HintCrewSkill;
 }
 //새 게임·리뷰 픽스처: 지금 형식의 단계 하나를 넣는다(-1 은 아직 정하지 않음).
 void CastleTutorialLoad(int step){CastleTutorialLoadSaved(CastleTutorial::Version,step,0);}
@@ -227,6 +229,10 @@ bool CastleTutorialHintSeen(int bit){return (gCastleTutorialHints&bit)!=0;}
 void CastleTutorialHintMark(int bit){if(gCastleTutorialHints&bit)return;gCastleTutorialHints|=bit;SaveGame();}
 void CastleTutorialEvent(int event){
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
+ if(gCastleTutorialStep==CastleTutorial::CrewSkill&&event==CastleTutorial::CrewSkillUsed){
+  gCastleTutorialHints|=CastleTutorial::HintCrewSkill;
+  if(gCastleTutorialHints&CastleTutorial::HintCrewMenu){CastleGuide::SaveStep(CastleTutorial::Done);return;}
+ }
  CastleGuide::SaveStep(CastleTutorial::Advance(gCastleTutorialStep,(CastleTutorial::Event)event,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0));
 }
 //안내 카드가 다 나타나 읽을 수 있는가. 뜨기도 전에 누른 손가락이 읽는 단계를 넘기지 않게 한다.
@@ -242,14 +248,13 @@ bool CastleTutorialSkipBox(int rect[4]){
 //읽는 단계(반격·번개·목표)는 카드가 5초 보이면 스스로 넘어간다. 단계가 바뀐 시각을 여기서 잰다.
 static int sObservedStep=-1;static std::chrono::steady_clock::time_point sObservedAt;
 void CastleTutorialUpdate(){
- if(AtmosphereSampleMusicScene()>=0)return;
  using namespace CastleTutorial;
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return;
  if(gCastleTutorialStep<0){if(robin.stage>0||robin.demoSeen[DEMO_TUTORIAL_END])gCastleTutorialHints|=HintSebastianRecap;CastleGuide::SaveStep(Welcome);}
  if(gCastleTutorialStep==Welcome)CastleGuide::SaveStep(Depart);
  if(gCastleTutorialStep>=Done)return;
  //이어 할 판이 없는데 로비에서 전투 단계에 있으면 처음으로 돌린다 - 다시 들어가면 새 판이다.
- if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(Depart);return;}
+ if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(CrewFeatureUnlocked()&&(gCastleTutorialHints&CastleTutorial::HintCrewMenu)&&gCastleTutorialStep>=CrewSupply?Done:Depart);return;}
  // A missing pair is recovered by another spin; never invent a merge event.
  if(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck()){
   int rects[2][4]={};
@@ -265,7 +270,7 @@ bool CastleTutorialCommand(int command){
  if(CastleGuide::DisabledReview()||!CastleGuide::Scene())return true;
  if(command==TOUCH_FUNC_TUTORIAL_HELP){CastleGuide::SaveStep(Welcome);return true;}
  if(gCastleTutorialStep<0||gCastleTutorialStep>=Done)return true;
- if(command==TOUCH_FUNC_TUTORIAL_SKIP){Funnel::Mark(Funnel::TutorialSkip);MergeTutorialUnlock();CastleGuide::SaveStep(Done);}
+ if(command==TOUCH_FUNC_TUTORIAL_SKIP){Funnel::Mark(Funnel::TutorialSkip);if(CrewFeatureUnlocked()&&(gCastleTutorialHints&CastleTutorial::HintCrewMenu)&&gCastleTutorialStep>=CrewSupply)gCastleTutorialHints|=CastleTutorial::HintCrewSkill;MergeTutorialUnlock();CastleGuide::SaveStep(Done);}
  else if(command==TOUCH_FUNC_TUTORIAL_SKIP_STEP)CastleGuide::SaveStep(gCastleTutorialStep+1);
  else if(command==TOUCH_FUNC_TUTORIAL_NEXT)CastleTutorialEvent(Next);
  return true;
@@ -277,7 +282,7 @@ void CastleTutorialDraw(){
  if(DisabledReview()||!CastleGuide::Scene()||RailStoryOverlayActive())return;
  if(gCastleTutorialStep<0||gCastleTutorialStep>=Done||popUpCnt>0||isDemo)return;
  int holes[2][4]={};const int count=CastleTutorialFocus(holes);
- if(!count)return; // Wait for the actual target instead of showing a stale hand.
+ if(!count){sShownStep=sShownScene=-1;return;} // Start the reading delay only after the actual target has settled.
  // Give each newly visible screen time to be read before the focus appears.
  const auto now=std::chrono::steady_clock::now();
  if(sShownStep!=gCastleTutorialStep||sShownScene!=drawHandle){sShownStep=gCastleTutorialStep;sShownScene=drawHandle;sAppeared=now;}
@@ -286,7 +291,7 @@ void CastleTutorialDraw(){
  const float fade=Min(1.f,(seconds-MaskDelay)/MaskFade);
  const int savedAlpha=m_lgrpAlpha;
  float lit[2][4]={};
- const float margin=8.f*DX/640.f;
+ const float margin=4.f*DX/640.f;
  for(int i=0;i<count;++i){
   const int* r=holes[i];lit[i][0]=r[0]+r[2]*.5f;lit[i][1]=r[1]-r[3]*.5f;
   lit[i][2]=r[2]*.5f+margin;lit[i][3]=r[3]*.5f+margin;

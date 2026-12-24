@@ -5,7 +5,7 @@ inline bool intro(int s){return s>=Ruins&&s<=Evening;}
 inline bool camp(int s){return s>=Camp&&s<=Warning;}
 // Camp IDs remain save-compatible, but no longer describe spoken scenes.
 inline bool dialogue(int s){return intro(s);}
-inline bool notice(int s){return s==AfterBattle||s==Finish;}
+inline bool notice(int s){return s==Finish;}
 inline int resumeStep(int s){return s==Camp||s==CampReply?Warning:s;}
 inline bool active(int s){return s>Legacy&&s<Complete;}
 inline bool beginOnLobby(int s,bool inLobby,bool combatActive){return s==Legacy&&inLobby&&!combatActive;}

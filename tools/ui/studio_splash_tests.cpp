@@ -7,8 +7,13 @@ int main(){
  const auto shortPhone=layout(640,850,192,256),tallPhone=layout(640,1408,192,256);
  assert(std::abs(shortPhone.w-96)<.01f&&std::abs(tallPhone.w-96)<.01f&&shortPhone.zoom==tallPhone.zoom);
  assert(shortPhone.wordPixel==2&&tallPhone.wordPixel==2);
- assert(shortPhone.groupW==118&&tallPhone.groupW==118&&shortPhone.groupH==tallPhone.groupH);
- assert(std::abs(layout(1280,720,192,256).w-192)<.01f&&layout(1280,720,192,256).groupW==236);
+ assert(shortPhone.groupW==96&&tallPhone.groupW==96&&shortPhone.groupH==tallPhone.groupH);
+ assert(std::abs(layout(1280,720,192,256).w-192)<.01f&&layout(1280,720,192,256).groupW==192);
+ for(int width:{320,640,750,1280}){
+  const auto box=layout(width,1408,192,256);const int target=(int)std::round(box.w),pixel=box.wordPixel;
+  assert(wordOffset(0,pixel,target)==0&&wordOffset(7,pixel,target)+5*pixel==target);
+  for(int i=1;i<8;++i)assert(wordOffset(i,pixel,target)>=wordOffset(i-1,pixel,target)+5*pixel);
+ }
  for(int fps:{30,60,120}){
   Clock clock;int draws=0;
   while(!clock.finished()){clock.advance(1.f/fps);assert(++draws<fps*3);}

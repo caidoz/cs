@@ -1,0 +1,7 @@
+# Mandatory opening and control-shaped tutorial spotlight
+
+Runtime scope: Classes/RailStoryRuntime.inc and Classes/CastleTutorialRuntime.inc only. Opening skip rendering is removed and command 1900000601 is inert, preserving all lesson progression and save fields. Shared tutorial spotlight holes now use each target rectangle with four logical pixels added on every side at the canonical 640-wide canvas, instead of a circle based on the larger dimension. The outer transition is one pixel; the target and its four-pixel surround retain original brightness against the existing dim layer.
+
+Windows build: proj.win32/Debug.win32/cs-tutorial-shape-20261224.exe. Native HIT and outdoor companion guards pass. Release scope passes against the pre-edit 899-file manifest with exactly the two named allowances. Source, resource and executable hashes: output/tutorial-mandatory-shape-20261224/tested-build.json. Existing campaign account and STOP are untouched.
+
+Native same-scene captures: output/tutorial-mandatory-shape-20261224/before/story-06.png and after/story-06.png. The old frozen reference has older top-bar/campaign labels; both capture the same first battle-start tutorial. The existing reference driver fails its first-guide preparation assertion after capture; its phases.log preserves this failure. Therefore this check establishes visual behavior and native opening progression, not a passing full preparation walkthrough.

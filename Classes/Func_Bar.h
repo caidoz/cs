@@ -5,6 +5,21 @@
 #define _FUNC_BAR_H_
 void DrawBarIcon(int type, int x, int y, float zoom);
 void BarDraw(BAR*, float zoom);
+namespace BarUi {
+enum Style { Gold, Purple, Ornate, Backing };
+// Presentation data only. Callers retain ownership of values and touch commands.
+struct View {
+ int x=0,top=0,w=0,h=0,frameHeight=0,fontPixels=24,color=0xFFFFFF;
+ Style style=Gold;const char* text="";bool right=false,plus=false;
+ int icon=0,iconSize=0,iconInset=0,iconTag=0,level=-1;
+ float iconPulse=1.f,progress=-1.f;bool full=false,shine=false;
+ bool headerNumbers=false;int levelFontPixels=18;
+ void (*paintIcon)(int,int,int,int)=nullptr;
+};
+float numberWidth(const char* text,int logicalPixels);
+}
+void BarDraw(const BarUi::View& view);
+
 extern long long gLobbyGoldInFlight;	//성 금고에서 날아오는 중인 골드. 표시에서만 뺀다
 void MedalBarDraw(int, int, long long, bool, float zoom);
 void PvpEventBarDraw(GAMEEVENT*, int, int, int, int, int, bool, bool, float);

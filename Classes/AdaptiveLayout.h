@@ -103,8 +103,8 @@ inline int lobbyNavTop(){return lobbyButtonHeight(74)+12;}
 inline int lobbyActionTop(){return lobbyNavTop()+24+lobbyButtonHeight(64);}
 inline int lobbyRegionTop(){return (int)(state().layout.height-(66*headerUiScale()+18));}
 inline int lobbyRailTop(){const float k=headerUiScale();const float tools=130*k;return (int)(state().layout.height-std::max(100*k+32,tools+32));}
-inline int lobbyEventSlots(){const float k=lobbyUiScale();const float available=lobbyRailTop()-3*(lobbyButtonHeight(110)+16)-24*k-32;return std::max(1,std::min(3,(int)(available/(108*k))));}
-inline int lobbyRailBottom(){return lobbyRailTop()-(int)((24+108*lobbyEventSlots())*lobbyUiScale());}
+inline int lobbyEventSlots(){const float k=lobbyUiScale();const float available=lobbyRailTop()-3*(lobbyButtonHeight(110)+16)-24*k-32;return std::max(1,std::min(3,(int)(available/(132*k))));}
+inline int lobbyRailBottom(){return lobbyRailTop()-(int)((48+132*lobbyEventSlots())*lobbyUiScale());}
 inline int lobbyShortcutTop(int row){return lobbyRailBottom()-16-row*(lobbyButtonHeight(96)+16);}
 
 bool wideLobby();

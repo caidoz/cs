@@ -1,4 +1,4 @@
-﻿#include "Core.h"
+#include "Core.h"
 #include "AdaptiveLayout.h"
 #include "GameSfx.h"
 #include "Nickname.h"
@@ -2038,6 +2038,7 @@ void PlayKey(int obj)
 				false, false, false, false, false);
 			break;
 		case AVK_POPUP_CREWLIST:
+            if(!CrewFeatureUnlocked()){MergeRouletteFeatureNotice(CrewFeatureRequirement());break;}
 			if(drawHandle==MD_LOBBY)while(popUpCnt>0){menuDepth=0;ClosePopUp();}
 			curMenuBack = curMenu;
 			curMenu = MENU_CREW;
@@ -4143,6 +4144,7 @@ void touchFunc(int func)
 			systemKey = AVK_POPUP_CREWUPGRADE;
 			break;
 		case TOUCH_FUNC_POPUP_CREWLIST:
+            if(!CrewFeatureUnlocked()){MergeRouletteFeatureNotice(CrewFeatureRequirement());break;}
             PlayMusic(M_SELECT);
 			LobbyCastleMenuCommand(func);
 			systemKey = AVK_POPUP_CREWLIST;

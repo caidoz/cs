@@ -38,6 +38,40 @@ static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color
  }
 }
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
+// Unframed 64px pixel shortcuts share a small palette and coarse material highlights.
+void DrawLobbyShortcutArtwork(int x,int top,int size,int tag){
+ const int saved=baseColor;const float z=size/64.f;
+ const auto box=[&](int a,int b,int w,int h,int c){MemRect(x+(int)(a*z),top-(int)(b*z),std::max(1,(int)(w*z)),std::max(1,(int)(h*z)),baseColor?baseColor:c);};
+ if(tag==36){ // Red postbox, letter slot and a single bright envelope.
+  box(10,11,46,43,0x171923);box(15,7,36,48,0x171923);box(13,12,40,39,0xB92E35);
+  box(14,14,3,36,0xFF9470);box(17,16,32,3,0xEA6452);box(45,19,6,29,0x852932);
+  box(18,9,30,5,0xFFAE7C);box(15,15,6,32,0xE95049);box(25,22,20,7,0x54232C);
+  box(27,24,16,2,0x1B1C26);box(26,33,18,12,0xFFF0C9);box(29,35,12,2,0xD59D70);
+  box(32,37,6,2,0xD59D70);box(27,34,16,2,0xFFFFE6);box(27,43,16,2,0xB98358);
+  box(18,48,31,4,0x73232B);box(20,49,24,2,0xE15845);box(26,53,16,7,0x562E37);box(20,59,28,3,0x171923);
+ }else if(tag==0){ // Attendance calendar: one strong check, no miniature text.
+  box(8,12,48,44,0x171923);box(11,15,42,38,0xFFF0CD);box(11,15,42,11,0xDC4A3C);
+  box(12,28,3,21,0xFFFFEB);box(49,28,3,23,0xB48552);box(15,29,34,20,0xF4DFA8);
+  box(13,16,38,3,0xFF9A68);box(13,21,38,3,0xAA342B);box(14,27,36,3,0xD9B77A);box(18,7,5,13,0x171923);box(41,7,5,13,0x171923);
+  box(19,8,3,9,0xFFE08A);box(42,8,3,9,0xFFE08A);
+  box(19,37,6,6,0x46794F);box(24,42,6,6,0x46794F);box(29,37,6,6,0x46794F);box(34,32,6,6,0x46794F);
+  box(12,51,40,3,0xD39B58);
+ }else if(tag>=18){ // Substantial gift box, broad ribbon and two simple bow loops.
+  const int colors[]={0xDA7740,0x418FC6,0x9673C6,0x4FA67C};const int face=colors[(tag-18)%4];
+  box(9,24,46,33,0x171923);box(12,27,40,27,face);box(13,29,5,22,0xF0B968);
+  box(7,20,50,12,0x171923);box(10,23,44,6,face);box(29,22,9,32,0xFFE099);
+  box(16,8,15,14,0x171923);box(34,8,15,14,0x171923);box(19,11,9,8,0xF2BC62);box(37,11,9,8,0xF2BC62);
+  box(28,15,10,10,0xFFE099);box(39,33,11,18,0xA94D2E);box(18,33,10,17,0xE8974E);
+  box(12,24,15,2,0xFFD78C);box(39,24,13,2,0xFFD78C);box(30,26,2,25,0xFFF3BA);
+  box(35,28,3,23,0xD29A43);box(20,12,7,2,0xFFF0A9);box(38,12,7,2,0xFFF0A9);
+  box(12,52,40,3,0x75412D);
+  if(tag>18){const int icons[]={ICON_STAR,ICON_EVENT_THOR,ICON_EVENT_BLUEJEWEL,ICON_EVENT_CROWN};DrawIcon(icons[(tag-18)%4],x+(int)(18*z),top-(int)(32*z),18*z/(float)ITEMICONSIZE,0,false,false,true);}
+ }else{
+  static const int icons[]={ICON_EVENT_CROWN,ICON_EVENT_BLUEFLAG,ICON_EVENT_CLOVER,ICON_EVENT_REDBOOK,ICON_EVENT_SWORD,ICON_EVENT_MUSHROOM,ICON_EVENT_TROPHY,ICON_EVENT_GOLDSHEILD,ICON_EVENT_2SWORD,ICON_EVENT_HEART,ICON_EVENT_REDJEWEL,ICON_EVENT_GREENPOUCH,ICON_EVENT_CLOCK,ICON_EVENT_REDFLAG,ICON_EVENT_KEY,ICON_EVENT_BLUEJEWEL,ICON_EVENT_THOR};
+  DrawIcon(icons[std::max(0,std::min(16,tag-1))],x+size/8,top-size/8,(size*3/4)/(float)ITEMICONSIZE,0,false,false,true);
+ }
+ SetColor(saved);
+}
 static bool DrawNativeCardScene(int x,int top,int w,int h,int radius,int shape,int backgroundIndex){
  if(w<=0||h<=0)return false;
  const int img=CARDBG_IMG;if(!sprite[img])LoadImg(img);
@@ -80,6 +114,40 @@ void DrawUnitCardFrame(int x,int top,int w,int h,int rank,bool selected,bool loc
  const int footer=Min(h/3,48*p);
  MemRect(x+6*p,top-h+footer+8*p,w-12*p,footer,0x192C46);
  if(selected)MemRect(x+r,top-2*p,w-2*r,2*p,0xFFF4B8);
+}
+std::string CrewCollectionDisplayName(const char* name,int width,float zoom){
+ static std::unordered_map<std::string,std::string> cache;
+ const std::string full=GameLocalization::render(name?name:""),key=full+"\n"+std::to_string(option.language)+":"+std::to_string(width)+":"+std::to_string((int)(zoom*1000));
+ GameLocalization::RawScope localizedName;
+ const auto found=cache.find(key);if(found!=cache.end())return found->second;
+ std::string stem=full,shown=full;
+ const float textZoom=UiTextSizeZoom(PixelTextStyle::Small)*zoom;
+ const int twoLines=(int)std::ceil(2*UiTextLineHeight(textZoom));
+ while(!stem.empty()&&UiWrappedTextHeight(shown.c_str(),width,textZoom)>twoLines){
+  size_t cut=stem.size()-1;while(cut>0&&((unsigned char)stem[cut]&0xC0)==0x80)--cut;
+  stem.resize(cut);shown=stem+"...";
+ }
+ cache.emplace(key,shown);return shown;
+}
+void DrawCrewCollectionFrame(int x,int top,int w,int h,int rank,bool locked){
+ const float z=h/216.f;const int p=Max(1,DX/640),r=Max(4,(int)(8*z));
+ const int rim=locked?0x607383:QuietCard::Color(rank);
+ CardSurface(x,top-4*p,w,h,r,0,0x070E17);
+ CardSurface(x,top,w,h-3*p,r,0,0x0D1B29);
+ CardSurface(x+p,top-p,w-2*p,h-5*p,r-p,0,rim);
+ CardSurface(x+4*p,top-4*p,w-8*p,h-11*p,Max(0,r-4*p),0,0x102330);
+ const int body=Min(h-16*p,(int)(126*z));
+ for(int band=0;band<10;++band){
+  const int shade=locked?0x263642:0x2B4E68,step=(9-band)*2;
+  MemRect(x+6*p,top-6*p-band*(body-6*p)/10,w-12*p,Max(1,(body-6*p)/10),shade+step*0x010101);
+ }
+ MemRect(x+8*p,top-7*p,w-16*p,p,locked?0x8B9AA5:0xCCE7EF);
+ MemRect(x+5*p,top-12*p,p,body-20*p,locked?0x687C8A:0x8DBDD0);
+ const int alpha=m_lgrpAlpha;SetAlpha(alpha*8/32);
+ CardSurface(x+w/4,top-(int)(45*z),w/2,(int)(66*z),Min(w/4,(int)(33*z)),0,locked?0x5F7180:0x90D6EA);SetAlpha(alpha);
+ const int foot=top-body;
+ MemRect(x+4*p,foot,w-8*p,Max(1,h-body-7*p),0x10202D);
+ MemRect(x+8*p,foot,w-16*p,p,locked?0x455968:rim);
 }
 void DrawUnitCardProgress(int x,int top,int w,int h,long long have,long long need){
  if(w<8||h<6)return;
@@ -281,6 +349,7 @@ bool AllRegionBackgroundReviewAt(int sample){
 }
 void StageBgDebugDrawButton(void)
 {
+ if(MergeRoulettePreparationOpen())return;
 #ifndef GAMEDEBUG
  return;
 #endif
@@ -291,7 +360,7 @@ void StageBgDebugDrawButton(void)
  if(getenv("CS_HIDE_DEBUG"))return;
  if(drawHandle!=MD_LOBBY && drawHandle!=MD_PLAY && !getenv("CS_DEBUG_CONTROLS"))return;
  //손가락으로 누르는 크기다. 높이 24단위(48px) 아래로 내려가면 터치가 자주 빗나간다.
- const int y=DY-30*_2X,h=24*_2X;
+ const int y=drawHandle==MD_LOBBY?(AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop()-(int)(140*AdaptiveUi::lobbyUiScale()):DY-AdaptiveUi::portraitTopInset(DX,DY)-272*DX/640):DY-30*_2X,h=24*_2X;
  DrawUiButton(4*_2X,y,48*_2X,h,sDebugControlsOpen?"닫기":"디버그",TOUCH_FUNC_DEBUG_TOGGLE,sDebugControlsOpen);
  if(!sDebugControlsOpen)return;
  LobbyCastleDebugDraw();RailDayDebugDraw();

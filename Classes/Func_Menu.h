@@ -214,6 +214,8 @@ void DrawItemCard(
 
 void CastleMenuOpen(void);
 void CastleMenuFocusFacility(int room);
+void CastleMenuFocusRoom(int room);
+bool CastleMenuRoomBounds(int room,int* bounds);
 bool CastleMenuCommand(int func);
 bool CastleSelectDeparture(int castle);
 bool CastleMenuSwipe(float fromX,float fromY,float toX,float toY);
@@ -314,3 +316,5 @@ void DrawCastleRepairPart(int castle,int part,int x,int top,int width,int height
 bool CrewPresetCommand(int func);
 bool SettingsOptionsTouch(int phase,int id,float x,float y);
 int CrewPresetCollectedCount();
+int CrewPresetSelectedSlot();
+void CrewMenuFocusItem(int inventoryIndex);

@@ -1,0 +1,13 @@
+# Register the acquired companion during onboarding
+
+User requested placing a newly acquired permanent companion into the crew-menu departure slot. Runtime scope: RailStoryRuntime.inc, Func_Menu.h/.cpp (guide-only list focus) and CrewPresetMenu.inc (read-only selected-slot query only).
+
+After the existing post-miniboss support reward, AfterBattle now guides the real crew menu's first unlocked slot, then an eligible owned companion card. Prefer the newly granted CREW_UNCLE; existing owned-hero gating remains. The existing CrewPresetCommand performs selection, assignment, SaveGame and checkpoint; the guide never writes a preset or grants another companion. Only an actual valid assigned preset enables the back action and equipment lesson. Existing valid assignments are preserved and do not require replacement. Legacy accounts without an eligible companion retain their prior inspection exit. Step IDs, grant receipts and saved layouts do not change.
+
+The highlighted card can be scrolled into view using CrewMenuFocusItem; normal menu scrolling is unchanged when no guide request exists. Locked-slot labels/notices, 1/10/30 thresholds, inspection taps, selection/replacement behavior and all shared button faces remain unchanged. No card/actor scale, asset, stat, balance or clock changes.
+
+RailStoryReview.inc's isolated crew/equipment walkthrough now uses real Core input for slot and card selection, captures selected and occupied states, checks the only account mutation is the packed preset, verifies the registered companion is returned by the next-sortie defaults builder, and continues through equipment selection/equipping/confirmation. The snapshot comparison normalizes only the expected preset field during the assignment check, then uses the new actual snapshot for subsequent inspection checks. tools/lobby/verify_crew_equipment_guide.py requires all new actions and seven captures.
+
+Native evidence at 640x850 and 640x1408: output/tutorial-crew-slot-20261222/captures.json and native folders. Before: the preceding crew-inspection-only guide in output/crew-equipment-guide-20261222. After: guide-02-crew-menu.png, guide-02b-crew-slot-selected.png and guide-02c-crew-assigned.png. Separate tools/crew/verify_lock_notice.py checks both collection notices, unchanged locked account/preset state and valid unlocked replacement at both phone ratios. Native HIT/outdoor guards pass; continuous campaign remains stopped.
+
+scope-before.json preserves the validated manual-supply build. Exact allowances cover these four runtime files, QA review, existing guide verifier, this report and launcher. validated-source.json and validated-build.json freeze source, executable, native evidence and complete resource hashes.

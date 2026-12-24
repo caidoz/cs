@@ -155,7 +155,9 @@ std::vector<BossShop::Item> buildPool(){
 //---- 중간 저장 ----
 std::string savePath(){
     const char* reviewPath=review?std::getenv("CS_MERGE_REVIEW_PATH"):nullptr;
-    return (reviewPath?std::string(reviewPath):cocos2d::FileUtils::getInstance()->getWritablePath())+"boss_raid.sav";
+    const auto deadline=robin.bossInvasion.value[BossInvasion::Deadline];
+    const std::string suffix=deadline>0?"boss_raid_"+std::to_string(gNetUserId)+"_"+std::to_string(deadline)+".sav":"boss_raid.sav";
+    return (reviewPath?std::string(reviewPath):cocos2d::FileUtils::getInstance()->getWritablePath())+suffix;
 }
 //다른 검증 실행은 저장 파일을 건드리지 않는다.
 bool saveAllowed(){return !review||std::getenv("CS_RAID_REVIEW")||std::getenv("CS_RAID_SWARM_REVIEW");}
@@ -178,6 +180,7 @@ bool publishSave(const std::string& temp,const std::string& path){
 void writeSave(){
     saveClock=0;
     if(!open||state.over()||!saveAllowed())return;
+    invasionSnapshot();
     BossShop::Meta meta;meta.castle=castle;meta.region=state.waveRegion;meta.hero=curHero;
     auto* files=cocos2d::FileUtils::getInstance();
     const std::string path=savePath(),temp=path+".tmp";
@@ -203,7 +206,7 @@ void checkSave(){
     if(resumeChecked)return;
     resumeChecked=true;
     BossRaid::State saved;BossShop::Shop savedShop;BossShop::Meta meta;
-    savePending=readSave(saved,savedShop,meta);resumeAsk=savePending;
+    savePending=readSave(saved,savedShop,meta);resumeAsk=savePending&&!invasionLive();
 }
 
 //---- 이름과 설명 ----
@@ -699,7 +702,7 @@ bool listTouch(int phase,int id,float x,float y){
 //골드 칸의 숫자는 동전이 닿을 때 오른다.
 const float CoinFlight=.5f;
 double flyingValue(){double sum=0;for(const auto& c:coins)sum+=c.value;return sum;}
-long long shownCoins(){return std::max(0LL,shop.coins-(long long)flyingValue());}
+long long shownCoins(){return std::max(0LL,shop.coins-(invasionLive()?0LL:(long long)flyingValue()));}
 void dropCoins(float x,float y,double value,int count){
     if(value<=0)return;
     count=std::min(count,CoinLimit-(int)coins.size());
@@ -709,22 +712,22 @@ void dropCoins(float x,float y,double value,int count){
         const unsigned r=(unsigned)(++coinSerial)*2654435761u>>8;
         Coin c;
         c.x=x+((int)(r%25)-12)*s;c.y=y;c.vx=((int)(r/7%220)-110)*s;c.vy=(150+(int)(r/11%150))*s;
-        c.floor=floorY()+(r/13%10)*s;c.start=.42f+i*.05f+(r/17%8)*.02f;c.value=value/count;
+        c.floor=floorY()+(r/13%10)*s;c.start=invasionLive()?.42f+std::min(i,12)*.012f+(r/17%8)*.01f:.42f+i*.05f+(r/17%8)*.02f;c.value=value/count;
         coins.push_back(c);
     }
 }
 void advanceCoins(float step){
     goldPulse=std::max(0.f,goldPulse-step);if(coinSoundClock>0)--coinSoundClock;
     //성의 생산: 1초마다 성 안의 설비에서 동전 하나가 튀어나온다.
-    if(!raidPaused&&!state.over()&&(productionClock+=step)>=1.f){
+    if(!invasionLive()&&!raidPaused&&!state.over()&&(productionClock+=step)>=1.f){
         productionClock-=1.f;
         float coinX=0,coinY=0;castlePoint(coinX,coinY);
         dropCoins(std::max(24*scale(),coinX-hull.w*.2f),coinY+20*scale(),shop.production(),1);
     }
-    const float s=scale();const Box g=goldBox();const float gx=g.x+29*s,gy=g.y-g.h*.5f;
+    const float s=scale();const Box g=goldBox();const Box target=invasionLive()?invasionGoldBox():g;const float gx=target.x+29*s,gy=target.y-target.h*.5f;
     for(auto& c:coins){
         c.age+=step;
-        if(c.age<c.start){
+        if(c.age<c.start||(invasionLive()&&!c.flying&&c.y>c.floor+2*s)){
             c.vy-=900*s*step;c.x+=c.vx*step;c.y+=c.vy*step;
             if(c.y<c.floor){c.y=c.floor;c.vy=-c.vy*.38f;c.vx*=.55f;}
             continue;
