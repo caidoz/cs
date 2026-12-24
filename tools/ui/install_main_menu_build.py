@@ -4,10 +4,10 @@ import argparse,ctypes,hashlib,json,os,shutil,time
 from ctypes import wintypes
 
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--candidate',required=True);p.add_argument('--wait-pid',type=int);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--candidate',required=True);p.add_argument('--wait-pid',type=int);p.add_argument('--review-root',default='output/main-menu-dock-20261224');a=p.parse_args()
 folder=ROOT/'proj.win32/Debug.win32';target=folder/'cs.exe';candidate=folder/a.candidate
 assert candidate.parent.resolve()==folder.resolve() and candidate.suffix=='.exe' and candidate!=target
-out=ROOT/'output/main-menu-dock-20261224';out.mkdir(parents=True,exist_ok=True)
+out=ROOT/a.review_root;out.mkdir(parents=True,exist_ok=True)
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 expected=digest(candidate)
 tested=json.loads((out/'tested-build-final.json').read_text(encoding='utf-8'))

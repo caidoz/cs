@@ -5,11 +5,11 @@ from ctypes import wintypes
 
 ROOT=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser()
-p.add_argument('--exe',default='cs-main-menu-dock-20261224.exe')
+p.add_argument('--exe',default='cs-shared-cards-r9-20261224.exe')
 p.add_argument('--tour',action='store_true')
 p.add_argument('--record',type=int,default=0)
 p.add_argument('--tour-output',default='recorded-main-menu')
-p.add_argument('--review-root',default='output/main-menu-dock-20261224')
+p.add_argument('--review-root',default='output/main-menu-restored-20261224')
 a=p.parse_args()
 dest=ROOT/a.review_root/(a.tour_output if a.tour else 'interactive')
 account=dest/('menu-qa-account' if a.tour else 'menu-preview-account')
@@ -39,7 +39,7 @@ with (dest/'native.log').open('w',encoding='utf-8') as log:
   time.sleep(.1)
  if not window:game.terminate();raise RuntimeError('Native window missing')
  # Distinguish this visible walkthrough from any concurrent hidden QA window.
- u.SetWindowTextW(window,'CS UI REVIEW - native menu walkthrough' if a.record else 'Castle Survivor | MAIN MENU REVIEW')
+ u.SetWindowTextW(window,'CS UI REVIEW - native menu walkthrough' if a.record else 'Castle Survivor | RESTORED MENUS')
  if not a.record:
   print('Native 640x1408 main-menu preview. Isolated UI REVIEW profile; close the game to exit.',flush=True)
   raise SystemExit(game.wait())

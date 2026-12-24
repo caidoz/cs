@@ -98,7 +98,7 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
  const std::string state=std::to_string(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 +"+std::to_string(it->cooldown)+(worn?u8" · 착용 중":u8" · 보유 장비");
  DrawUiOutlinedText(state.c_str(),inner,upper-112,innerW,28,18,MenuUi::Muted);
  const int stage=upper-156,foot=stage-art;
- MenuUi::exhibit(inner,stage,innerW,art,false);
+ DrawHeroCastleBackdrop(inner,stage,innerW,art,robin.castle);
  DrawRewardGearThumbnail(it->type,it->detail,DX/2-132,stage-12,264,art-36);
  MenuUi::panel(inner,foot-16,innerW,64,MenuUi::Paper,MenuUi::PaperShade);
  if(!stats.empty()){

@@ -378,9 +378,6 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0)return;
  if(lobbyDepartureAge>=0)interactive=false;
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
- const int backing=m_lgrpAlpha;SetAlpha(32);
- MemRect(nav.x,nav.y+(int)(4*s),nav.w,Max(nav.h,nav.y),0x101F2B);
- MemRect(nav.x,nav.y+(int)(4*s),nav.w,Max(1,(int)(2*s)),0x577A8A);SetAlpha(backing);
 
  struct NavItem{const char* text;int command,icon;};
  static const NavItem items[5]={{u8"상점",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"모험",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
@@ -398,7 +395,7 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
   ui.text=items[i].text;
   ui.primary.tag=items[i].icon;ui.primary.paint=[](int x,int top,int n,int tag){const int prior=m_lgrpAlpha;if(tag==3&&!CrewFeatureUnlocked())SetAlpha(prior/2);classicLobbyNavIcon(tag,{x,top,n,n});SetAlpha(prior);};
   DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
-  if(i==3&&!CrewFeatureUnlocked()){const auto art=UiAction::primaryIconBounds();const int size=(int)(24*s);UiAction::Icon lock;lock.image=ICON_EVENT_LOCK;DrawUiOutlinedIcon(lock,art.x+art.w-size,art.top-art.h+size,size);}
+  if(i==3&&!CrewFeatureUnlocked()){const auto art=UiAction::primaryIconBounds();const int size=(int)(48*s);UiAction::Icon lock;lock.image=ICON_EVENT_LOCK;DrawUiOutlinedIcon(lock,art.x+(art.w-size)/2,art.top-(art.h-size)/2,size);}
   SetAlpha(savedAlpha);
  }
 }

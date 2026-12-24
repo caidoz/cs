@@ -8,7 +8,7 @@ constexpr int Blue=0x28659F,Gold=0xE7BC63,Light=0xFFF7E6;
 inline RetroUi::Rect detailRect(){
  const float s=DX/640.f;const int w=Min(DX-(int)(32*s),(int)(608*s));
  const int available=DY-AdaptiveUi::portraitTopInset(DX,DY)-AdaptiveUi::portraitBottomInset(DX,DY)-(int)(48*s);
- const int h=Min((int)(1040*s),available),bottom=AdaptiveUi::portraitBottomInset(DX,DY)+(available-h)/2+(int)(24*s);
+ const int h=Min(w*133/100,available),bottom=AdaptiveUi::portraitBottomInset(DX,DY)+(available-h)/2+(int)(24*s);
  return {(DX-w)/2,bottom+h,w,h};
 }
 inline bool artwork(const char* path,int x,int top,int w,int h,bool cover=true){

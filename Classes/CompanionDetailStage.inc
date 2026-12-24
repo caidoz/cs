@@ -58,15 +58,18 @@ static void draw(ITEM* it){
  const auto* profile=AllyBalance::Get(c);
  caption(TEXTPTR(TEXT_MONSTERNAME_START+npc),inner,top-px(56),iw,px(36),1.1f*s);
  const int stage=top-px(108),stageH=Max(px(200),h-px(598)),center=DX/2;
- MenuUi::exhibit(inner,stage,iw,stageH);
+ const int paintingH=stageH-px(48);
+ DrawHeroCastleBackdrop(inner,stage,iw,paintingH,robin.castle);
  const int cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
  if(cmf>=0&&cmf<MAXCMF){
   if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
   const int motion=GetNpcNeutralMotion(npc,frame);
   // One menu-only source-pixel zoom preserves every companion's size ratio.
   // crewBox intentionally ignores its box arguments; never change its world calibration.
-  const float exhibitZoom=Min(2.6f*s,stageH*.74f/128.f);
-  if(motion>=0&&motion<cmf_m_cnt[cmf])DrawCmfDetailShadow(cmf,motion,center,stage-(int)(stageH*.76f),RIGHT,exhibitZoom);
+  const float roomScale=Max(iw/2.f,(float)paintingH);
+  const int feet=stage-paintingH/2-(int)(roomScale*.26f);
+  const float exhibitZoom=Min(2.6f*s,(paintingH/2.f+roomScale*.26f-px(8))/128.f);
+  if(motion>=0&&motion<cmf_m_cnt[cmf])DrawCmfDetailShadow(cmf,motion,center,feet,RIGHT,exhibitZoom);
  }
  // Preview belongs to the exhibit; no status plates cover the companion.
  if(callsHero){heroMotion(skill,inner+px(40),stage-px(70),.52f*s);

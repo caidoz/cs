@@ -24,6 +24,8 @@ fixtures = {
     'menus': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1'}, 'DONE bottom-menu native review'),
     'dock-locked': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1', 'CS_MENU_NAV_LOCK_REVIEW':'1'}, 'DONE locked dock native review'),
     'gallery': ({'CS_MENU_DETAIL_GALLERY':'1'}, 'DONE all-companion and gear detail gallery'),
+    'cards': ({'CS_MERGE_REVIEW':'1','CS_CARD_FRONT_REVIEW':'1'}, 'DONE shared collectible card review'),
+    'reward': ({'CS_MERGE_REVIEW':'1','CS_REWARD_REVEAL_REVIEW':'1'}, 'DONE reward reveal review'),
     'checkpoint': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1'}, 'DONE checkpoint menu native review'),
 }
 exe = ROOT / 'proj.win32/Debug.win32' / a.exe
@@ -31,9 +33,9 @@ results = []
 for case in a.cases:
     flags, done = fixtures[case]
     dest = OUT / a.tag / f'{case}-{a.height}'
-    account = dest / ('menu-qa-account' if case in ('all','menus','checkpoint','dock-locked') else 'menu-gallery-account' if case=='gallery' else 'account')
+    account = dest / ('menu-qa-account' if case in ('all','menus','checkpoint','dock-locked') else 'menu-gallery-account' if case=='gallery' else 'card-front-account' if case=='cards' else 'account')
     account.mkdir(parents=True, exist_ok=True)
-    trace = dest / 'phases.log'
+    trace = dest / ('checks.log' if case in ('cards','reward') else 'phases.log')
     trace.write_text('', encoding='utf-8')
     env = {k: v for k, v in os.environ.items() if not k.startswith(('CS_', 'INSAM_'))}
     env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/', CS_DEBUG_LOCAL_SAVE='1',
@@ -41,6 +43,7 @@ for case in a.cases:
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(a.height),
                CS_MERGE_REVIEW_HEIGHT=str(a.height), CS_SOCIAL_REVIEW_URL='',
                CS_HIDE_DEBUG='1', ALSOFT_DRIVERS='null', **flags)
+    if case in ('cards','reward'):env['CS_MERGE_REVIEW_PATH']=dest.as_posix()+'/'
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
@@ -48,7 +51,7 @@ for case in a.cases:
         proc = subprocess.Popen([str(exe)], cwd=ROOT/'Resources', env=env,
                                 startupinfo=startup, stdout=log, stderr=log)
         try:
-            deadline = time.monotonic()+(900 if case in ('all','menus','gallery','checkpoint') else 240)
+            deadline = time.monotonic()+(900 if case in ('all','menus','gallery','checkpoint','cards','reward') else 240)
             while time.monotonic() < deadline:
                 text = trace.read_text(encoding='utf-8')
                 if 'FAIL' in text:
@@ -61,10 +64,17 @@ for case in a.cases:
             else:
                 raise TimeoutError(f'{dest}\n{text}')
             shots = sorted(dest.glob('*.png'))
-            assert len(shots) >= {'shop':9, 'details':24, 'crew':4, 'equipment':6, 'all':40, 'menus':31, 'gallery':82, 'checkpoint':27, 'dock-locked':1}[case], shots
+            assert len(shots) >= {'shop':9, 'details':24, 'crew':4, 'equipment':6, 'all':40, 'menus':31, 'gallery':82, 'checkpoint':27, 'dock-locked':1,'cards':171,'reward':12}[case], shots
             for shot in shots:
                 with Image.open(shot) as im:
-                    assert im.size == (640, a.height), (shot, im.size)
+                    assert im.size == ((200,24) if case=='cards' and shot.name.startswith('progress-') else (176,243) if case=='cards' else (640, a.height)), (shot, im.size)
+            if case=='cards':
+                expected={'progress-1-2.png':98,'progress-0-2.png':0,'progress-2-2.png':196,'progress-1-4.png':49,'progress-3-4.png':147,'progress-3-2.png':196,'progress-1-0.png':196}
+                for name,wanted in expected.items():
+                    with Image.open(dest/name).convert('RGB') as bar:
+                        actual=max(sum(bar.getpixel((x,y)) in ((38,155,200),(101,183,47),(114,217,240),(182,235,113)) for x in range(2,198)) for y in range(2,22))
+                        assert actual==wanted,(name,actual,wanted)
+                text+='\nPASS native progress fills: 1/2=98 of 196 pixels; zero quarter three-quarter full overflow and MAX verified'
             result = dict(case=case, height=a.height, passed=True,
                           captures=len(shots), checks=text.splitlines())
             (dest/'results.json').write_text(json.dumps(result, indent=2), encoding='utf-8')

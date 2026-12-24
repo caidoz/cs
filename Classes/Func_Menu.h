@@ -195,6 +195,10 @@ void DrawItemCardBack(
 	int backFrame);
 
 // 동료 편성 메뉴 그리기
+void DrawEquipmentCollectibleCard(int type,int detail,int grade,int enhancement,int x,int top,int w,int h,bool selected=false);
+#ifdef GAMEDEBUG
+void DrawMenuCollectibleCardReview(int index,int x,int top,int w,int h);
+#endif
 void DrawItemCard(
 	int itemType,
 	int itemDetail,

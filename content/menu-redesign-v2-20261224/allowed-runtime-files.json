@@ -23,5 +23,7 @@
   "Resources/manifest.tsv",
   "content/runtime-assets.json",
   "Classes/ShopStorefrontReview.inc",
-  "Classes/ProgressionPassView.inc"
+  "Classes/ProgressionPassView.inc",
+  "Classes/RewardPopup.inc",
+  "Classes/RewardRevealReview.inc"
 ]

@@ -27,6 +27,7 @@ static bool MenuDetailGalleryNativeReview(const char* directory){
  }
  CastleReviewTrace(before==QAAccountSnapshot()?"PASS detail gallery drawing preserves the owned instance":"FAIL gallery render mutated inventory");
  const auto r=MenuUi::detailRect();bool bounded=true,close=false,action=false;
+ CastleReviewTrace(r.h*100<=r.w*133?"PASS detail aspect does not exceed 1:1.33":"FAIL detail exceeds requested 1:1.33 aspect");
  for(int n=0;n<touchIndex;++n){const int command=touchRect[n][4];
   if(command==TOUCH_FUNC_CLOSEALERT||command==TOUCH_FUNC_CREW_LEVELUP||command==TOUCH_FUNC_ITEM_UPGRADE||command==TOUCH_FUNC_ITEM_LOCK||command==TOUCH_FUNC_EQUIP_INVENTORY+index){
    bounded&=touchRect[n][0]>=r.x&&touchRect[n][0]+touchRect[n][2]<=r.x+r.w&&touchRect[n][1]<=r.top&&touchRect[n][1]-touchRect[n][3]>=r.top-r.h;

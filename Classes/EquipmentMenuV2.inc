@@ -1,4 +1,4 @@
-﻿// Equipment view uses the existing inventory IDs and detail/equip handlers.
+// Equipment view uses the existing inventory IDs and detail/equip handlers.
 #include "HeroFragmentPacing.h"
 #include "HeroFragmentGrowth.h"
 #include "ProgressionEconomy.h"
@@ -231,9 +231,11 @@ static void EquipmentMenuV2Draw()
  HeroStrip();
  const int stripExtra=HeroStripHeight()-76;
  const int bodyTop=top-140-stripExtra, slot=Compact()?48:72, center=DX/2;
- MenuUi::exhibit(12,bodyTop,DX-24,preview-114-stripExtra);
+ DrawHeroCastleBackdrop(12,bodyTop,DX-24,preview-114-stripExtra,DisplayCastle());
+ const int roomAlpha=m_lgrpAlpha;SetAlpha(7);MemRect(12,bodyTop,DX-24,preview-114-stripExtra,0x092B30);SetAlpha(roomAlpha);
  const int roomH=preview-114-stripExtra;
- const int heroFeet=bodyTop-(int)(.76f*roomH);
+ const float roomScale=Max((DX-24)/2.f,(float)roomH);
+ const int heroFeet=bodyTop-roomH/2-(int)(.26f*roomScale);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
  DrawPlayer(hero,std::max(0,GetHeroNeutralMotion(hero->cmf,frame)),center,heroFeet,RIGHT,Min(1.9f,roomH*1.9f/266.f),false,false,true);
  for(int i=0;i<EQUIP_NECK;++i){
@@ -283,7 +285,7 @@ static void EquipmentMenuV2Draw()
   items[j+1]=key;
  }
  const int cols=6, gap=8, cell=(AdaptiveUi::menuWidth()-32-(cols-1)*gap)/cols, pitch=cell+gap,
-  cardHeight=cell+22,rowPitch=cardHeight+10,listBottom=Bottom()+74,height=Max(1,listTop-listBottom);
+  cardHeight=cell*332/240,rowPitch=cardHeight+10,listBottom=Bottom()+74,height=Max(1,listTop-listBottom);
  scT[MENU_COLLECTIONS]=Max(0,((count+cols-1)/cols)*rowPitch-height);
  if(storyFocusId){for(int i=0;i<count;++i)if(robin.inven[items[i]].id==storyFocusId){scY[MENU_COLLECTIONS]=(i/cols)*rowPitch;break;}storyFocusId=0;}
  scY[MENU_COLLECTIONS]=Min(scT[MENU_COLLECTIONS],Max(0,scY[MENU_COLLECTIONS]));

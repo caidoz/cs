@@ -452,8 +452,16 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
   DrawUiOutlinedIcon(arrow,x+(w-edge)/2,top-(h-edge)/2-(pressed?RaisedButton::press(h,RetroUi::Pixel(DX)):0),edge,b.enabled);
  }
  else if(b.surface==UiAction::LobbyNavigation){
-  // A single navigation family: quiet navy tabs and one cyan active tab.
-  UiControls::raised(x,top,w,h,b.selected?RaisedButton::Blue:0x39434B,b.enabled,pressed,b.selected);
+  const int source=b.navigationIndex==2?5:0,edge=std::min(std::min(w,h)/3,std::max(1,(int)(10*s)));
+  MemRect(x+edge,top-edge,w-edge*2,h-edge*2,b.enabled?(b.navigationIndex==2?0x442665:0x3A4775):0x454545);
+  if(!sprite[BOTTOMMENU_IMG])LoadImg(BOTTOMMENU_IMG);
+  if(sprite[BOTTOMMENU_IMG])for(int row=0;row<3;++row)for(int col=0;col<3;++col){
+   if(row==1&&col==1)continue;
+   const int sx=source*128+(col==0?0:col==1?16:112),sy=row==0?0:row==1?16:112;
+   const int tx=x+(col==0?0:col==1?edge:w-edge),ty=top-(row==0?0:row==1?edge:h-edge);
+   DrawImageScale(col==1?96:16,row==1?96:16,sx,sy,tx,ty,false,false,false,false,false,
+    (col==1?w-2*edge:edge)/(float)(col==1?96:16),(row==1?h-2*edge:edge)/(float)(row==1?96:16),sprite[BOTTOMMENU_IMG],BOTTOMMENU_IMG);
+  }
  }
  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
  const int fontSize=b.resource!=UiAction::NoResource?(h<=UiAction::Sizing::MinHeight*s?UiAction::Sizing::StandardFont:UiAction::Sizing::PriceNumberFont):UiAction::Sizing::font((int)std::round(h/s));
@@ -463,7 +471,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
- const int textInk=b.surface==UiAction::LobbyNavigation?PixelTextStyle::Light:b.surface==UiAction::SelectionTab&&b.selected?PixelTextStyle::Dark:raised?PixelTextStyle::On(RaisedButton::palette(b.fill,paintEnabled).face):PixelTextStyle::Light;
+ const int textInk=b.surface==UiAction::SelectionTab&&b.selected?PixelTextStyle::Dark:raised?PixelTextStyle::On(RaisedButton::palette(b.fill,paintEnabled).face):PixelTextStyle::Light;
  const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,textInk);};
  const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){
   if(&art==&b.primary)UiAction::primaryIconBounds()={ix,iy,n,n};
@@ -482,11 +490,11 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
   }else if(text[0])paintText(text,x,top-n-(int)(6*s)-down,w,caption,b.textZoom*s);
  }else if(b.surface==UiAction::LobbyNavigation){
   const float pop=std::min(1.f,h/((b.selected?90.f:74.f)*s));
-  const int caption=std::max(1,(int)(22*s*pop));
-  const int n=std::max(1,std::min((int)((b.selected?72:58)*s*pop),std::min(w-(int)(16*s*pop),h-caption-(int)(6*s*pop))));
-  icon(b.primary,x+(w-n)/2,top-(int)(2*s*pop)-down,n);
-  paintText(text,x+(int)(4*s*pop),top-h+caption+(int)(4*s*pop)-down,w-(int)(8*s*pop),caption,(b.selected?23.f:21.f)/(FONT_HEIGHT+_2X)*s*pop);
-  if(b.selected)MemRect(x+(int)(16*s*pop),top-h+(int)(5*s*pop),std::max(1,w-(int)(32*s*pop)),std::max(1,(int)(2*s*pop)),0xFFF0AD);
+  const int caption=b.selected?UiAction::Sizing::px(UiAction::Sizing::NavCaption,s*pop):0;
+  const int n=std::max(1,std::min(UiAction::Sizing::px(b.selected?UiAction::Sizing::NavSelectedIcon:UiAction::Sizing::NavIdleIcon,s*pop*(80.f/74.f)),std::min(w-(int)(12*s*pop),h-caption-(int)(4*s*pop))));
+  icon(b.primary,x+(w-n)/2,top-(b.selected?(int)(2*s*pop):std::max(0,h-n-(int)(4*s*pop)))-down,n);
+  if(b.selected){paintText(text,x+(int)(4*s*pop),top-h+caption,w-(int)(8*s*pop),std::max(1,caption),22.f/(FONT_HEIGHT+_2X)*s*pop);
+   MemRect(x+w/2-(int)(10*s*pop),top+(int)(2*s*pop),std::max(1,(int)(20*s*pop)),std::max(1,(int)(3*s*pop)),0xFFF0AD);}
 
  }else{
   const int tw=(int)std::ceil(UiControls::width(text)*zoom);

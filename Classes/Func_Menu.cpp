@@ -1,4 +1,6 @@
 #include "NativeArtworkScale.h"
+#include "GridItemCatalog.h"
+#include "Data/WeaponCardBounds.h"
 #include "RetroUiLayout.h"
 #include "SocialAuth.h"
 #pragma once
@@ -4978,22 +4980,17 @@ int GetCrewInventoryIdx(int type)
 }
 // 최종 그리기 함수
 static void DrawOwnedCardBar(int,int,int,int,long long,long long,int);
-enum { CrewCollectionWidth=176,CrewCollectionHeight=216,CrewCollectionPitch=228 };
+enum { CrewCollectionWidth=176,CrewCollectionFaceHeight=243,CrewCollectionHeight=293,CrewCollectionPitch=306 };
 static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
- const int width=(int)(CrewCollectionWidth*zoom),height=(int)(CrewCollectionHeight*zoom),star=MergeTrees::Star(it->detail);
- const bool owned=it->lv>0&&it->count>0;const int oldGray=grayScale;
- DrawCrewCollectionFrame(x,top,width,height,star,!owned);
- const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[type*ENEMYDATASIZE+ENEMYDATA_CMF];
- if(!owned)grayScale=32;
- DrawCmfDetailShadow(cmf,crewPos[type*5],x+width/2,top-122*zoom,RIGHT,enemyZoom[type]*2.2f*CARDDEFAULTZOOM*zoom);
+ const int width=(int)(CrewCollectionWidth*zoom),height=(int)(CrewCollectionHeight*zoom);
+ const float cardZoom=width/240.f;const int faceHeight=(int)(332*cardZoom);
+ const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE];
+ const std::string name=CrewCollectionDisplayName(textId[TEXT_MONSTERNAME_START+type],width-12*zoom,zoom);
+ if(it->lv>0&&top-faceHeight-5*zoom<=clipY&&top-faceHeight-47*zoom>=clipY2){GameLocalization::RawScope localizedName;DrawUiTextBox(name.c_str(),x+6*zoom,top-faceHeight-5*zoom,width-12*zoom,42*zoom,COLOR_WHITE,UiTextSizeZoom(PixelTextStyle::Small)*zoom);}
+ const bool owned=it->lv>0;const int oldGray=grayScale;if(!owned)grayScale=32;
+ // The exact same native front as the chest reveal; list captions stay outside it.
+ DrawItemCard(it->type,it->detail,it->grade,it->lv,it->count,false,x,top,false,cardZoom,false,0,0,0,0,true,-1);
  grayScale=oldGray;
- DrawUiOutlinedText(owned?(std::string("Lv.")+std::to_string(it->lv)).c_str():"--",x+9*zoom,top-9*zoom,50*zoom,24*zoom,18,owned?0xF1F5F8:0xA5B1BA);
- DrawIcon(ICON_STAR,x+width-43*zoom,top-9*zoom,.44f*zoom,false,false,false,true);
- const std::string rank=std::to_string(star);DrawUiOutlinedText(rank.c_str(),x+width-24*zoom,top-9*zoom,16*zoom,24*zoom,18,0xFFE29B);
- const std::string name=CrewCollectionDisplayName(textId[TEXT_MONSTERNAME_START+type],width-16*zoom,zoom);
- {GameLocalization::RawScope localizedName;DrawUiTextBox(name.c_str(),x+8*zoom,top-128*zoom,width-16*zoom,54*zoom,owned?COLOR_WHITE:0xA9B8C5,UiTextSizeZoom(PixelTextStyle::Small)*zoom);}
- ITEM level=*it;if(level.lv<1)level.lv=1;
- DrawOwnedCardBar(x+8*zoom,top-188*zoom,width-16*zoom,22*zoom,it->count,GetCrewUpgradeCost(&level,0),star);
  if(command)SetRectPoint(x,top,width,height,command);
  if(command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE)DrawUiRedDot(x+width-9,top-9,UiItemHasAttention(command-TOUCH_FUNC_ITEMDETAIL));
 }
@@ -5182,7 +5179,23 @@ void DrawButton(int x,int y,int color,int size,int icon,int text,bool ani,float 
 // Ownership stays visible even when cards have no decorative background.
 static void DrawOwnedCardBar(int x,int top,int width,int height,long long owned,long long needed,int rank){
  (void)rank;
+ // UI text adapters do not crop partial labels; keep a clipped footer contained.
+ if(top>clipY||top-height<clipY2)return;
  DrawUnitCardProgress(x,top,width,height,owned,needed);
+}
+
+// Card-only native star quads do not inherit a CMF part's atlas transform.
+static void DrawCollectibleCardStars(int center,int top,int count,float zoom){
+ const int img=ITEM_IMG+(ICON_STAR>>6);if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ auto* texture=sprite[img]->getTexture();texture->setAliasTexParameters();
+ const int sx=(1+(ICON_STAR&7)*33)*8,sy=(1+((ICON_STAR&63)>>3)*33)*8;
+ const int size=Max(1,(int)std::round(ITEMICONSIZE*1.1f*zoom)),step=Max(1,(int)std::round(24*zoom));
+ const int left=center-(size+Max(0,count-1)*step)/2,color=baseColor;
+ for(int n=0;n<count;++n){const int x=left+n*step;
+  SetColor(COLOR_BROWN);for(int side=0;side<4;++side)DrawMenuBackdropCrop(texture,sx,sy,256,256,x+(side==0?-1:side==1?1:0),top+(side==2?-1:side==3?1:0),size,size);
+  SetColor(0);DrawMenuBackdropCrop(texture,sx,sy,256,256,x,top,size,size);
+ }
+ SetColor(color);
 }
 
 void DrawItemCardBack(
@@ -5240,6 +5253,13 @@ void DrawItemCard(
 
 		return;
 	}
+
+ if(!empty&&itemType>=ITEM_SWORD&&itemType<=ITEM_RING){
+  DrawEquipmentCollectibleCard(itemType,itemDetail,itemGrade,Max(0,enhancement),x,y,(int)(240*zoom),(int)(332*zoom),selectedFrame!=0);
+  if(cardTouchFunc)SetRectPoint(x,y,(int)(240*zoom),(int)(332*zoom),cardTouchFunc);
+  if(buttonTouchFunc)SetRectPoint(x,y-(int)(249*zoom),(int)(240*zoom),(int)(83*zoom),buttonTouchFunc);
+  return;
+ }
 
 	if (empty == false)
 		itemStar = itemType==ITEM_CREW?MergeTrees::Star(itemDetail):GetItemStar(itemType, itemDetail, itemGrade);
@@ -5328,20 +5348,12 @@ void DrawItemCard(
 
 		}
 		else if (itemType == ITEM_CREW) {
-			//장수를 모아 강화하는 것은 동료뿐이다. 장비는 한 점씩 따로 가지므로 장수를 적지 않는다.
-			//SetAlpha(24);
-			//SetAlpha(32);
-			//memset(&tempStr, 0, sizeof(tempStr));
-			//sprintf(tempStr, "LV %d", itemLv);
+   ITEM displayed={};displayed.type=ITEM_CREW;displayed.detail=itemDetail;displayed.lv=Max(1,itemLv);displayed.count=itemCnt;
+   const ITEM* owned=invenIdx>=0?&robin.inven[invenIdx]:&displayed;
+   const long long have=owned->count,need=owned->lv>=GetCrewMaxLevelFor(owned)?0:GetCrewUpgradeCost(const_cast<ITEM*>(owned),0);
+   DrawOwnedCardBar(x+(int)(12*zoom),y-(int)(272*zoom),(int)(216*zoom),(int)(42*zoom),have,need,itemStar);
+  }
 
-			memset(&tempStr, 0, sizeof(tempStr));
-			sprintf(tempStr, "%d/%d", invenIdx >= 0 ? (int)robin.inven[invenIdx].count : 0, (int)upgradeCostCrew[itemStar - 1][itemLv * 2 + 0]);
-
-			SetFontColor(COLOR_WHITE);
-			FittedTextStrSolid(tempStr, (int)(x + 120.0f * zoom), (int)(y - 272.0f * zoom), (int)(224.0f * zoom), (int)(60.0f * zoom), 1.3f * zoom, CENTER, false);
-
-
-		}
 
 		switch (itemType) {
 			case ITEM_SWORD:
@@ -5363,16 +5375,7 @@ void DrawItemCard(
 			case ITEM_SHOES:
 			case ITEM_BOOTS:
 			case ITEM_CREW:
-				DrawStar(
-					ICON_STAR,
-					x + (float)120 * zoom,
-					y - (float)50 * zoom,
-					GetItemStar(itemType, itemDetail, itemGrade),
-					GetItemStar(itemType, itemDetail, itemGrade),
-					GetItemStar(itemType, itemDetail, itemGrade),
-					CENTER,
-					false,
-					1.0f * zoom);
+    DrawCollectibleCardStars(x+(int)(120*zoom),y-(int)(40*zoom),GetItemStar(itemType,itemDetail,itemGrade),zoom);
 				break;
 			default:
 				//------------------------------------------------
@@ -5905,32 +5908,37 @@ static int InvenCardBorderColor(const ITEM& item)
  static const int colors[6]={0xC4CCDB,0xA3D739,0x39B9F3,0xBE6ADB,0xFFC341,0xFFB342};
  return colors[Max(1,Min(6,GetItemStar(item.type,item.detail,item.grade)))-1];
 }
-static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
+// Shared card thumbnails intersect the current list clip before submitting quads.
+static bool DrawCollectibleGearThumbnail(int type,int detail,int x,int top,int w,int h){
+ const int id=GridItems::FromItem(type,detail);if(id<0||id>=225||w<=0||h<=0)return false;
+ const int img=GRID_ITEM_FIRST_IMG+id;if(!sprite[img])LoadImg(img);if(!sprite[img])return false;
+ const auto& b=WeaponCardBounds::Artwork[id];const int sw=b.right-b.left,sh=b.bottom-b.top;if(sw<=0||sh<=0)return false;
+ const float z=Min(w/(float)sw,h/(float)sh);const int dw=Max(1,(int)std::round(sw*z)),dh=Max(1,(int)std::round(sh*z));
+ DrawMenuBackdropCrop(sprite[img]->getTexture(),b.left,b.top,sw,sh,x+(w-dw)/2,top-(h-dh)/2,dw,dh);return true;
+}
+void DrawEquipmentCollectibleCard(int type,int detail,int grade,int enhancement,int x,int top,int w,int h,bool selected){
+ const int previousColor=baseColor;SetColor(0);
+ const float zoom=w/240.f,scale=zoom/.42f;
+ const int star=GetItemStar(type,detail,grade);
+ DrawIllustratedCardFrame(x,top,w,h,star,selected,type,star-1);
+ DrawCollectibleCardStars(x+w/2,top-(int)(40*zoom),star,zoom);
+ const int artX=x+(int)(12*scale),artTop=top-(int)(34*scale),artW=w-(int)(24*scale),artH=h-(int)(66*scale);
+ if(!DrawCollectibleGearThumbnail(type,detail,artX,artTop,artW,artH)){
+  const int size=Min(artW,artH);DrawIcon(GetItemIcon(type,detail,grade),artX+(artW-size)/2,artTop-(artH-size)/2,size/(float)ITEMICONSIZE,false,false,false,true);
+ }
+ const int alpha=m_lgrpAlpha,inset=Max(2,(int)(3*scale)),band=(int)(26*scale);
+ SetAlpha(alpha*21/32);MemRect(x+inset,top-h+band+inset,w-2*inset,band,0x071018);SetAlpha(alpha);
+ char level[32];snprintf(level,sizeof(level),"Lv %d",Max(0,enhancement)+1);
+ DrawUiTextBox(level,x+inset,top-h+band+inset,w-2*inset,band,0xFFFFFF,.58f*scale);SetColor(previousColor);
+}
+
+static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom,bool frontOnly=false)
 {
 	const ITEM* it = &robin.inven[invenIdx];
-	const int grade = Min(TOTALGRADE - 1, Max(0, (int)it->grade));
-	const int col = kInvenGradeColor[grade];
 	const int wearer = InvenEquippedBy(invenIdx);
-	char str[24];
 
- const int star=Max(1,Min(6,GetItemStar(it->type,it->detail,it->grade)));
- DrawIllustratedCardFrame(x,y,w,h,star,wearer>=0,it->type,crewData[it->detail*CREWDATASIZE+CREWDATA_CARDBG]);
- DrawStar(ICON_STAR,x+w/2,y-12,star,star,star,CENTER,false,Min(.55f,w/240.f));
- //장비는 같은 것을 여러 점 따로 갖는다. 몇 장인지 적는 바는 두지 않는다(2026-11-29).
-
-	//착용 중인 것은 테두리를 한 겹 더 두른다. 같은 장비가 여럿이라
-	//"지금 끼고 있는 것"이 제일 먼저 보여야 한다.
-	// Selected/equipped items use the same rounded frame as the other menus.
-
- const float iconZoom=Min(EquipmentCardPresentation::artworkSide((float)w),(h-30.f)*.9f)/ITEMICONSIZE;
-	//바가 빠진 자리까지 써서, 별 아래 남은 칸의 가운데에 둔다.
- const int icon=GetItemIcon(it->type,it->detail,it->grade),n=(int)(ITEMICONSIZE*iconZoom);
- const int ix=x+(w-n)/2,iy=y-(h-2)/2+n/2;
- ShadowImage(24*_2X,16*_2X,1*_2X,1*_2X,ix+(ITEMICONSIZE/2-12*_2X)*iconZoom,iy+(-ITEMICONSIZE+10*_2X)*iconZoom,SHADOW_IMG,iconZoom);
- if(!DrawItemSeriesInBox(icon,ix,iy,n,n,m_lgrpAlpha))DrawIcon(icon,ix,iy,iconZoom,false,false,false,true);
- (void)zoom;
-
-    DrawEquipmentEnhancementBadge(it->cooldown,x+3,y-h+27,1.f);
+ DrawItemCard(it->type,it->detail,it->grade,it->lv,it->count,false,x,y,false,w/240.f,false,0,0,wearer>=0,0,true,it->cooldown);
+ (void)zoom;if(frontOnly)return;
 
 	if (wearer >= 0) {
 		SetFontColor(COLOR_YELLOW);
@@ -5952,6 +5960,14 @@ static void DrawInvenSlot(int invenIdx, int x, int y, int w, int h, float zoom)
 		MemRectFrame(lx + 2 * _2X, ly + 4 * _2X, 4 * _2X, 4 * _2X, 0xF2CA64);
 	}
 }
+
+#ifdef GAMEDEBUG
+void DrawMenuCollectibleCardReview(int index,int x,int top,int w,int h){
+ ITEM* it=&robin.inven[index];
+ if(it->type==ITEM_CREW)DrawCompactCrewCard(it,x,top,w/(float)CrewCollectionWidth,0);
+ else DrawInvenSlot(index,x,top,w,h,1.f,true);
+}
+#endif
 
 //======================================================================
 // 장비 메뉴의 탭
