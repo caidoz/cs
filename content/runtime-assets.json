@@ -10216,12 +10216,24 @@
       "target": "res/menu-pass-adventure-v2.png"
     },
     {
+      "source": "asset_library/production/menu-pass-adventure-v3.png",
+      "target": "res/menu-pass-adventure-v3.png"
+    },
+    {
       "source": "asset_library/production/menu-pass-boss-v2.png",
       "target": "res/menu-pass-boss-v2.png"
     },
     {
+      "source": "asset_library/production/menu-pass-boss-v3.png",
+      "target": "res/menu-pass-boss-v3.png"
+    },
+    {
       "source": "asset_library/production/menu-pass-companions-v2.png",
       "target": "res/menu-pass-companions-v2.png"
+    },
+    {
+      "source": "asset_library/production/menu-pass-companions-v3.png",
+      "target": "res/menu-pass-companions-v3.png"
     },
     {
       "source": "asset_library/production/runtime-cb395d1f1c02c23cd5c261586ccce9e5ad4d94b8892243f49f1bdfe852d474ac.webp",

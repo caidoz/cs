@@ -9,8 +9,10 @@ p = argparse.ArgumentParser()
 p.add_argument('--exe', required=True)
 p.add_argument('--tag', required=True)
 p.add_argument('--height', type=int, default=1408)
+p.add_argument('--output')
 p.add_argument('--cases', nargs='+', default=['shop', 'details', 'crew'])
 a = p.parse_args()
+if a.output:OUT=ROOT/a.output
 fixtures = {
     'shop': ({'CS_SHOP_STOREFRONT_REVIEW': '1'}, 'DONE unified shop storefront review'),
     'details': ({'CS_MERGE_REVIEW': '1', 'CS_CASTLE_INTERIOR_PARTS_REVIEW': '1',

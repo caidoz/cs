@@ -231,11 +231,8 @@ static void EquipmentMenuV2Draw()
  HeroStrip();
  const int stripExtra=HeroStripHeight()-76;
  const int bodyTop=top-140-stripExtra, slot=Compact()?48:72, center=DX/2;
- MenuUi::artwork("res/menu-collection-stage-v2.png",12,bodyTop,DX-24,preview-114-stripExtra);
- // The circular fitting platform is part of the room painting. Keep the feet
- // at its top surface when a short viewport crops the 2:1 illustration.
+ MenuUi::exhibit(12,bodyTop,DX-24,preview-114-stripExtra);
  const int roomH=preview-114-stripExtra;
- const float roomScale=Max((DX-24)/2.f,(float)roomH);
  const int heroFeet=bodyTop-(int)(.76f*roomH);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
  DrawPlayer(hero,std::max(0,GetHeroNeutralMotion(hero->cmf,frame)),center,heroFeet,RIGHT,Min(1.9f,roomH*1.9f/266.f),false,false,true);

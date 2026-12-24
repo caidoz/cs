@@ -2,8 +2,13 @@
 constexpr int ProductBannerWidth=512,ProductBannerHeight=128;
 const char* illustrationFiles[]={"res/promo-robin-illustration.png","res/promo-diana-illustration.png","res/promo-maxx-illustration.png","res/promo-laura-illustration.png"};
 void passSaleArtwork(int pass,int x,int top){
- static const char* paths[]={"res/menu-pass-adventure-v2.png","res/menu-pass-companions-v2.png","res/menu-pass-boss-v2.png"};
- MenuUi::artwork(paths[std::max(0,std::min(2,pass))],x,top,ProductBannerWidth,ProductBannerHeight);
+ static const char* paths[]={"res/menu-pass-adventure-v3.png","res/menu-pass-companions-v3.png","res/menu-pass-boss-v3.png"};
+ static const char* goals[]={u8"웨이브 승리로 진행",u8"동료 카드 수집으로 진행",u8"보스 격파로 진행"};
+ pass=std::max(0,std::min(2,pass));
+ MenuUi::panel(x,top,ProductBannerWidth,ProductBannerHeight,MenuUi::Surface,MenuUi::Edge);
+ MenuUi::artwork(paths[pass],x+16,top-12,104,104,false);
+ MenuUi::label(goals[pass],x+140,top-28,ProductBannerWidth-164,32,22,MenuUi::Light);
+ MenuUi::label(u8"30일 시즌 · 20단계 보상",x+140,top-72,ProductBannerWidth-164,28,18,MenuUi::Light);
  DrawUiClaimableFrame(x,top,ProductBannerWidth,ProductBannerHeight,ProgressionHasClaimable(pass));
 }
 void roundedReward(int x,int top,int w,int h,int fill=0x172B39,int edge=0x526B7B){
@@ -36,7 +41,10 @@ void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
  if(pass>=0){passSaleArtwork(pass,x,top);return;}
  const int w=ProductBannerWidth,h=ProductBannerHeight;
  const int product=starter?IAP_STARTER:IAP_ROBIN_GROWTH+std::max(0,std::min(2,who));
- MenuUi::artwork("res/menu-growth-supply-v2.png",x,top,w,h);
- if(!starter)illustration(who,x+w-140,top,128,h);
+ MenuUi::panel(x,top,w,h,MenuUi::Surface,MenuUi::Edge);
+ if(!starter)illustration(who,x+16,top-8,112,h-16);
+ else DrawUiCurrencyIcon(UiAction::GemResource,x+36,top-32,64);
+ MenuUi::label(starter?u8"첫 모험을 위한 보급":u8"히어로와 함께 성장하는 보상",x+144,top-30,w-164,34,22,MenuUi::Light);
+ MenuUi::label(starter?u8"계정당 1회":u8"달성 단계별 1회 수령",x+144,top-76,w-164,28,18,MenuUi::Light);
  DrawUiClaimableFrame(x,top,w,h,!starter&&ProgressionHasClaimable(3+who));
 }

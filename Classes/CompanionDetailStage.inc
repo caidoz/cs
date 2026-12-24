@@ -58,7 +58,7 @@ static void draw(ITEM* it){
  const auto* profile=AllyBalance::Get(c);
  caption(TEXTPTR(TEXT_MONSTERNAME_START+npc),inner,top-px(56),iw,px(36),1.1f*s);
  const int stage=top-px(108),stageH=Max(px(200),h-px(598)),center=DX/2;
- MenuUi::artwork("res/menu-collection-stage-v2.png",inner,stage,iw,stageH);
+ MenuUi::exhibit(inner,stage,iw,stageH);
  const int cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
  if(cmf>=0&&cmf<MAXCMF){
   if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);

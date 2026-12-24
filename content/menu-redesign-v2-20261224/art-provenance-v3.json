@@ -1,0 +1,26 @@
+[
+  {
+    "source": "C:/Users/polyp/Desktop/CP/cs/output/menu-refinement-20261224/menu-pass-adventure-v3.png",
+    "name": "menu-pass-adventure-v3.png",
+    "original": "C:/Users/polyp/.codex/generated_images/01a2a732-f480-7373-9469-5d6b631892b1/exec-04afda7e-6cb7-4981-b246-d11a832bd2f7.png",
+    "tool": "built-in image_gen",
+    "purpose": "Restrained paper pass marks, compass / three companion heads / crowned frog. Single cream paper ticket, muted blue/green/purple ribbon, simple ink stamp, transparent background. No reward collage, landscape, ornate metal, glow or text.",
+    "runtime_preparation": "Nearest-neighbor 256x256 RGBA from selected generated square; 96px contain fit in native cards."
+  },
+  {
+    "source": "C:/Users/polyp/Desktop/CP/cs/output/menu-refinement-20261224/menu-pass-companions-v3.png",
+    "name": "menu-pass-companions-v3.png",
+    "original": "C:/Users/polyp/.codex/generated_images/01a2a732-f480-7373-9469-5d6b631892b1/exec-787236b3-8e9b-4ec2-b12b-8a56b7425e5a.png",
+    "tool": "built-in image_gen",
+    "purpose": "Restrained paper pass marks, compass / three companion heads / crowned frog. Single cream paper ticket, muted blue/green/purple ribbon, simple ink stamp, transparent background. No reward collage, landscape, ornate metal, glow or text.",
+    "runtime_preparation": "Nearest-neighbor 256x256 RGBA from selected generated square; 96px contain fit in native cards."
+  },
+  {
+    "source": "C:/Users/polyp/Desktop/CP/cs/output/menu-refinement-20261224/menu-pass-boss-v3.png",
+    "name": "menu-pass-boss-v3.png",
+    "original": "C:/Users/polyp/.codex/generated_images/01a2a732-f480-7373-9469-5d6b631892b1/exec-50270d00-8608-41b6-bc45-1c64a139b174.png",
+    "tool": "built-in image_gen",
+    "purpose": "Restrained paper pass marks, compass / three companion heads / crowned frog. Single cream paper ticket, muted blue/green/purple ribbon, simple ink stamp, transparent background. No reward collage, landscape, ornate metal, glow or text.",
+    "runtime_preparation": "Nearest-neighbor 256x256 RGBA from selected generated square; 96px contain fit in native cards."
+  }
+]

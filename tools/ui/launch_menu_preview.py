@@ -5,12 +5,13 @@ from ctypes import wintypes
 
 ROOT=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser()
-p.add_argument('--exe',default='cs-menu-redesign-r10-20261224.exe')
+p.add_argument('--exe',default='cs-menu-refined-final-20261224.exe')
 p.add_argument('--tour',action='store_true')
 p.add_argument('--record',type=int,default=0)
-p.add_argument('--tour-output',default='recorded-tour-final')
+p.add_argument('--tour-output',default='recorded-final')
+p.add_argument('--review-root',default='output/menu-refinement-20261224')
 a=p.parse_args()
-dest=ROOT/'output/menu-redesign-20261224'/(a.tour_output if a.tour else 'interactive')
+dest=ROOT/a.review_root/(a.tour_output if a.tour else 'interactive')
 account=dest/('menu-qa-account' if a.tour else 'menu-preview-account')
 account.mkdir(parents=True,exist_ok=True)
 (dest/'phases.log').write_text('',encoding='utf-8')

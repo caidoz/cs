@@ -20,6 +20,14 @@ inline bool artwork(const char* path,int x,int top,int w,int h,bool cover=true){
   DrawMenuBackdropCrop(t,0,0,(int)n.width,(int)n.height,x+(w-dw)/2,top-(h-dh)/2,dw,dh);}
  return true;
 }
+inline void exhibit(int x,int top,int w,int h,bool ground=true){
+ // A quiet fitting area: the actual object supplies the detail and colour.
+ MemRect(x,top,w,h,0x1A2A34);
+ if(!ground)return;
+ const int floor=top-(int)(h*.76f);
+ MemRect(x,floor,w,Max(1,h-(int)(h*.76f)),0x22363D);
+ MemRect(x+16,floor,w-32,1,0x41545A);
+}
 inline void panel(int x,int top,int w,int h,int fill=Surface,int edge=Edge){
  const int p=Max(1,DX/640),cut=4*p;
  MemRect(x+cut,top-4*p,w-cut*2,h,0x080F1C);

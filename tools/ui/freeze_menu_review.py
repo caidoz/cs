@@ -4,10 +4,13 @@ from concurrent.futures import ThreadPoolExecutor
 import argparse, hashlib, json, subprocess
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'output/menu-redesign-20261224'
+BASEOUT=ROOT/'output/menu-redesign-20261224'
+OUT=BASEOUT
 CHECKPOINT='9281743b'
 ALLOW=ROOT/'content/menu-redesign-v2-20261224/allowed-runtime-files.json'
-p=argparse.ArgumentParser();p.add_argument('--begin',action='store_true');p.add_argument('--exe');p.add_argument('--revision',default='final');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--begin',action='store_true');p.add_argument('--exe');p.add_argument('--revision',default='final');p.add_argument('--output');a=p.parse_args()
+if a.output:OUT=ROOT/a.output
+OUT.mkdir(parents=True,exist_ok=True)
 
 def digest(data):return hashlib.sha256(data).hexdigest()
 def inventory():
@@ -17,12 +20,12 @@ def inventory():
  files += [ROOT/'Resources'/x['target'] for x in catalog['assets']]
  return {x.relative_to(ROOT).as_posix():digest(x.read_bytes()) for x in files}
 
-baseline=OUT/'checkpoint-9281743b-baseline-verified-raw.json'
+baseline=BASEOUT/'checkpoint-9281743b-baseline-verified-raw.json'
 if not baseline.exists():
  # User explicitly requested a branch/commit before further work. Derive from that
  # immutable commit, with Git's checkout filters; do not relabel current files as baseline.
  paths=subprocess.check_output(['git','ls-tree','-r','--name-only',CHECKPOINT,'--','Classes','content/runtime-assets.json'],cwd=ROOT).decode().splitlines()
- original_raw=json.loads((OUT/'scope-baseline.json').read_text())['files']
+ original_raw=json.loads((BASEOUT/'scope-baseline.json').read_text())['files']
  def original(name):
   blob=subprocess.check_output(['git','show',CHECKPOINT+':'+name],cwd=ROOT)
   filtered=subprocess.check_output(['git','cat-file','--filters',CHECKPOINT+':'+name],cwd=ROOT)
