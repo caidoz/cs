@@ -2974,6 +2974,17 @@ void touchFunc(int func)
  if(GameDetailCommand(func)){systemKey=0;return;}
  if(MergeRouletteLobbyDeparting()){systemKey=0;return;}
 	if(CastleTutorialCommand(func)||MenuRenewalCommand(func)){systemKey=0;return;}
+ // Main tabs replace the current root page once. Modal/detail input keeps its own path.
+ if(!touchDisable&&!IsTutorialPlaying()&&LobbyMainMenuDockVisible()&&
+  (func==TOUCH_FUNC_SHOP||func==TOUCH_FUNC_COLLECTIONS||func==TOUCH_FUNC_LOBBY_ADVENTURE||func==TOUCH_FUNC_POPUP_CREWLIST||func==TOUCH_FUNC_POPUP_CASTLEMENU)){
+  if(func==TOUCH_FUNC_POPUP_CREWLIST&&!CrewFeatureUnlocked()){MergeRouletteFeatureNotice(CrewFeatureRequirement());systemKey=0;return;}
+  const int type=popUp[0].type;
+  const bool same=(func==TOUCH_FUNC_SHOP&&(type==POPUPTYPE_SHOPINFO||type==POPUPTYPE_EVENTSHOP))
+   ||(func==TOUCH_FUNC_COLLECTIONS&&type==POPUPTYPE_COLLECTIONS)||(func==TOUCH_FUNC_POPUP_CREWLIST&&type==POPUPTYPE_CREWLIST)
+   ||(func==TOUCH_FUNC_POPUP_CASTLEMENU&&type==POPUPTYPE_CASTLEMENU);
+  if(same){systemKey=0;return;}
+  while(popUpCnt>0)ClosePopUp();menuDepth=0;scDir=SCROLL_NOTHING;scAccelY=0;mustRefresh=true;
+ }
 	// Retired menu commands must not bypass per-castle upgrades or paid ownership.
 	if ((func >= TOUCH_FUNC_CASTLE_PARTUP && func < TOUCH_FUNC_CASTLE_PARTUP + 4) ||
 		func == TOUCH_FUNC_CASTLE_FINISH || func == TOUCH_FUNC_CASTLE_UPGRADE) {

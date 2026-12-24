@@ -1,4 +1,4 @@
-﻿#include "UiLayoutProbe.h"
+#include "UiLayoutProbe.h"
 #include "TitleLobbyMotion.h"
 #include "Mailbox.h"
 #include "SocialHub.h"
@@ -22,13 +22,14 @@ static bool AllMenuLayoutReview(const char* directory){
   {"locked-hunter-guide",TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_SELECT_HERO+2},
   {"equipment-bottom",TOUCH_FUNC_COLLECTIONS,-2},
   {"crew",TOUCH_FUNC_POPUP_CREWLIST},
+  {"crew-detail",TOUCH_FUNC_POPUP_CREWLIST,-20},
   {"crew-bottom",TOUCH_FUNC_POPUP_CREWLIST,-2},
   
   {"shop-treasure",TOUCH_FUNC_SHOP},
   {"shop-packages",TOUCH_FUNC_SHOP,TOUCH_FUNC_SHOP_MAIN_TAB+1},
   {"shop-currency",TOUCH_FUNC_SHOP,TOUCH_FUNC_SHOP_MAIN_TAB+2},
   {"packages-bottom",TOUCH_FUNC_SHOP,TOUCH_FUNC_SHOP_MAIN_TAB+1,-2},
-  {"grid-expansion",TOUCH_FUNC_SHOP,TOUCH_FUNC_SHOP_MAIN_TAB+1,-2,TOUCH_FUNC_PROGRESSION+150},
+  {"grid-expansion",TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_PROGRESSION+154},
   {"starter-package",TOUCH_FUNC_SHOP,TOUCH_FUNC_SHOP_MAIN_TAB+1,TOUCH_FUNC_PROGRESSION+19},
   {"captain-growth-package",TOUCH_FUNC_SHOP,TOUCH_FUNC_SHOP_MAIN_TAB+1,TOUCH_FUNC_PROGRESSION+13},
   {"attendance",-30,-35}, {"adventure-pass",-31,-35}, {"collection-pass",-32,-35},
@@ -37,6 +38,10 @@ static bool AllMenuLayoutReview(const char* directory){
   {"castle-bottom",TOUCH_FUNC_POPUP_CASTLEMENU,-2},
   {"castle-expansion-preview",TOUCH_FUNC_POPUP_CASTLEMENU,TOUCH_FUNC_CASTLE_NEW_SELECT},
   {"castle-facility-preview",TOUCH_FUNC_POPUP_CASTLEMENU,-21},
+  {"dock-shop-to-equipment",TOUCH_FUNC_SHOP,TOUCH_FUNC_COLLECTIONS},
+  {"dock-equipment-to-crew",TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_POPUP_CREWLIST},
+  {"dock-crew-to-castle",TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_POPUP_CASTLEMENU},
+  {"dock-castle-to-adventure",TOUCH_FUNC_POPUP_CASTLEMENU,TOUCH_FUNC_LOBBY_ADVENTURE},
   {"settings",TOUCH_FUNC_SETTING},
   {"settings-language",TOUCH_FUNC_SETTING,TOUCH_FUNC_OPTION_LANGUAGE},
   {"settings-sound-toggle",TOUCH_FUNC_SETTING,TOUCH_FUNC_OPTION_BGM,TOUCH_FUNC_OPTION_BGM},
@@ -52,6 +57,7 @@ static bool AllMenuLayoutReview(const char* directory){
   {"title",-60}, {"title-settings",-60,TOUCH_FUNC_TITLE_OPTION}
  };
  static int tick=0,index=0,cycle=0,events=0,retry=0;static bool pending=false,initialized=false,entered=false,finished=false;
+ static std::string dockAssets;
  if(finished)return true;
  if(pending)return true;
  Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
@@ -69,14 +75,16 @@ static bool AllMenuLayoutReview(const char* directory){
  };
  if(!initialized){
   if(getenv("CS_ALL_MENU_ONLY_TITLE"))index=(int)(sizeof(cases)/sizeof(cases[0]))-2;
-  if(getenv("CS_ALL_MENU_ONLY_EVENTS"))index=17;
-  if(getenv("CS_ALL_MENU_ONLY_CASTLE"))index=22;
-  if(getenv("CS_ALL_MENU_ONLY_SETTINGS"))index=26;
+  if(getenv("CS_ALL_MENU_ONLY_EVENTS"))index=18;
+  if(getenv("CS_ALL_MENU_ONLY_CASTLE"))index=23;
+  if(getenv("CS_ALL_MENU_ONLY_SETTINGS"))index=31;
   NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);
+  if(getenv("CS_MENU_REDESIGN_REVIEW"))robin.mergeStageCleared=1; // Prepared first-stage unlock, never a natural campaign.
   // Prepared list contents test scrolling, never natural acquisition or grants.
   ITEM club={};for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_SWORD&&robin.inven[n].count){club=robin.inven[n];break;}
   for(int n=0;n<30;++n){ITEM item=club;item.id=780000+n;item.count=1;robin.inven[20+n]=item;}
-  for(int n=0;n<16&&n<gTotalCrew;++n){ITEM item={};item.type=ITEM_CREW;item.detail=n;item.count=1;item.lv=1;item.id=781000+n;robin.inven[100+n]=item;}
+ if(getenv("CS_MENU_REDESIGN_REVIEW"))for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{}; // One prepared instance per identity.
+  for(int n=0;n<(getenv("CS_MENU_REDESIGN_REVIEW")?64:16)&&n<gTotalCrew;++n){ITEM item={};item.type=ITEM_CREW;item.detail=n;item.count=1;item.lv=1;item.id=781000+n;robin.inven[100+n]=item;}
   robin.earlyProgression.legacy=1;
   if(getenv("CS_ALL_MENU_MAX_CASTLE")){robin.castle=gMobileCastleVisual=18;robin.castleProgress.owned=(1u<<19)-1;CastleReviewTrace("INFO prepared maximum castle menu fixture; not naturally acquired progression");}
   reset();initialized=true;
@@ -86,7 +94,13 @@ static bool AllMenuLayoutReview(const char* directory){
  const auto action=[&](int command){
   if(!command)return;
   bool hit=true;const float offset=AdaptiveUi::enabled()&&!AdaptiveUi::wideLobby()?AdaptiveUi::state().layout.controlsX:0;
-  if(command>0){hit=tap(command);if(hit&&retry==command)retry=0;
+  if(getenv("CS_MENU_REDESIGN_REVIEW")&&(command==TOUCH_FUNC_SHOP_MAIN_TAB+1||command==TOUCH_FUNC_SHOP_MAIN_TAB+2)){
+   const int target=command==TOUCH_FUNC_SHOP_MAIN_TAB+1?TOUCH_FUNC_PROGRESSION+10:TOUCH_FUNC_SHOP_IAP+IAP_COIN_01;
+   bool visible=false;for(const auto& b:UiLayoutProbe::items())if(b.command==target&&b.visibleH>=b.h*.9f)visible=true;
+   if(visible){retry=0;log("PASS","shop section reached through real native scroll input");}
+   else {retry=command;const float x=offset+DX*.55f,y=DY*.4f;pointer(0,x,y);for(int n=1;n<=8;++n)pointer(1,x,y+std::min(DY*.22f,n*36.f));pointer(2,x,y+DY*.22f);}
+  }
+  else if(command>0){hit=tap(command);if(hit&&retry==command)retry=0;
    if(!hit&&command>=TOUCH_FUNC_PROGRESSION+10&&command<TOUCH_FUNC_PROGRESSION+154){
     retry=command;const float x=offset+DX*.55f,y=DY*.4f;pointer(0,x,y);for(int n=1;n<=8;++n)pointer(1,x,y+std::min(DY*.35f,n*60.f));pointer(2,x,y+DY*.35f);hit=true;
    }}
@@ -111,7 +125,7 @@ static bool AllMenuLayoutReview(const char* directory){
  }
  ++tick;mustRefresh=true;
  const int step=(tick-1)%60;
- if(step==0){reset();retry=0;entered=false;log("BEGIN","case");}
+ if(step==0){reset();retry=0;entered=false;dockAssets=QAAccountSnapshot();log("BEGIN","case");}
  if(step==5)action(sample.root);
  if(step>5&&step<34&&retry)action(retry);
  if(step==12&&!(retry&&sample.a==-35))action(sample.a);
@@ -120,6 +134,13 @@ static bool AllMenuLayoutReview(const char* directory){
  if(step==26)action(sample.c);
  if(step==26&&!std::strcmp(sample.name,"settings-sound-toggle"))action(-2);
  if(step==34){
+  if(!std::strcmp(sample.name,"grid-expansion"))log(ProgressionActiveView()==6?"PASS":"FAIL","formation detail reached from the actual crew-menu entry");
+  if(!std::strncmp(sample.name,"dock-",5)){
+   const bool home=sample.a==TOUCH_FUNC_LOBBY_ADVENTURE;
+   const int expected=sample.a==TOUCH_FUNC_COLLECTIONS?MENU_COLLECTIONS:sample.a==TOUCH_FUNC_POPUP_CREWLIST?MENU_CREW:sample.a==TOUCH_FUNC_POPUP_CASTLEMENU?MENU_CASTLE:MENU_PLAY;
+   log(curMenu==expected&&popUpCnt==(home?0:1)?"PASS":"FAIL","persistent dock switches to one root page through real Core input");
+   log(QAAccountSnapshot()==dockAssets?"PASS":"FAIL","dock switching preserves wallet inventory progression and receipts");
+  }
   if(!std::strcmp(sample.name,"settings-sound-toggle"))
    log(scT[MENU_SETTING]==0||scY[MENU_SETTING]>0?"PASS":"FAIL","settings body scroll reaches lower actions when content overflows");
   if(!std::strcmp(sample.name,"settings-language-select"))log(option.language==1?"PASS":"FAIL","real Core language choice changes the saved option");
@@ -133,7 +154,7 @@ static bool AllMenuLayoutReview(const char* directory){
    pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS menu-qa capture":"FAIL menu-qa capture");},std::string(directory)+stem+".png");
   }
   if(retry)log("FINDING","target not reached after repeated real scroll gestures");
-  if(sample.root>0&&popUpCnt==0&&!Mailbox::opened)log("FAIL","root menu missing after actual Core release");
+  if(sample.root>0&&popUpCnt==0&&!Mailbox::opened&&sample.a!=TOUCH_FUNC_LOBBY_ADVENTURE)log("FAIL","root menu missing after actual Core release");
   if(sample.root>0&&AdaptiveUi::enabled()&&!AdaptiveUi::centeredMenu())log("FAIL","large main menu did not use centred viewport");
   log("OBS","native case sampled");
  }
@@ -146,7 +167,8 @@ static bool AllMenuLayoutReview(const char* directory){
  }
  if(step==59){
   ++index;
-  if((getenv("CS_ALL_MENU_ONLY_EVENTS")&&index==22)||(getenv("CS_ALL_MENU_ONLY_CASTLE")&&index==26)||(getenv("CS_ALL_MENU_ONLY_SETTINGS")&&index==30)){finished=true;CastleReviewTrace("DONE all-menu native review");return true;}
+  if(getenv("CS_MENU_REDESIGN_REVIEW")&&!std::strcmp(cases[index].name,"settings")){finished=true;CastleReviewTrace("DONE bottom-menu native review");return true;}
+  if((getenv("CS_ALL_MENU_ONLY_EVENTS")&&index==23)||(getenv("CS_ALL_MENU_ONLY_CASTLE")&&index==27)||(getenv("CS_ALL_MENU_ONLY_SETTINGS")&&index==35)){finished=true;CastleReviewTrace("DONE all-menu native review");return true;}
   if(index==(int)(sizeof(cases)/sizeof(cases[0]))){index=0;++cycle;log("CYCLE","complete");
    const int profiles[][2]={{480,638},{430,946},{884,981},{1024,923},{1024,1366},{1366,1024},{884,1029},{1024,880},{640,850}};
    const auto& next=profiles[cycle%9];cocos2d::Director::getInstance()->getOpenGLView()->setFrameSize(next[0],next[1]);

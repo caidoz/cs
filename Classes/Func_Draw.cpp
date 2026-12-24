@@ -10027,7 +10027,8 @@ static void LobbyZoomButtonsDraw(void)
  #include "LobbyReferenceUi.inc" // Energy-free lobby admission and shared resource header.
 // Shared ownership rule for dock paint, hit targets and reserved viewport height.
 bool MergeRouletteLobbyDockVisible(){
- return !MergeRouletteLobbyDeparting()&&drawHandle==MD_LOBBY&&curMenu==MENU_PLAY&&popUpCnt==0&&!gRenewDungeon&&!LoadoutOpen()&&!SharedRewardOpen();
+ return !MergeRouletteLobbyDeparting()&&drawHandle==MD_LOBBY&&!gRenewDungeon&&!LoadoutOpen()&&!SharedRewardOpen()
+  &&((curMenu==MENU_PLAY&&popUpCnt==0)||LobbyMainMenuDockVisible());
 }
 static void LobbyBottomNavDraw(void){
  if(!MergeRouletteLobbyDockVisible())return;
@@ -11631,6 +11632,7 @@ void LobbyDraw(void)
         for(int p=firstModal;p<popUpCnt;++p){
             ScreenDarken(SCREENDARKEN);ResetRectPoint();DrawPopUp(p);
         }
+        LobbyBottomNavDraw();
         ++frame;return;
 	}
 	// Settings and secondary popups share the current castle world. Do not

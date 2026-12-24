@@ -88,51 +88,60 @@ static void DrawLobbyEquipmentDetail(ITEM* it){
   if(EquipmentMergeMaterial(it,1))stats.push_back({GetItemIcon(ITEM_IRON,6,0),u8"오리하르콘",std::to_string(EquipmentMergeMaterial(it,1))});
   if(EquipmentMergeMaterial(it,2))stats.push_back({GetItemIcon(ITEM_ESSENCE,18,0),u8"용맹의 증표",std::to_string(EquipmentMergeMaterial(it,2))});
  }
- const auto popup=RetroUi::Dialog(DX,DY);const int dialogH=popup.h,upper=popup.top,art=120;
- DrawUiPopupFrame(popup.x,upper,popup.w,dialogH);
- DrawMenuPlaque(u8"\uC7A5\uBE44 \uC0C1\uC138",popup.x,upper,popup.w,56,1.f);
+ const auto popup=MenuUi::detailRect();const int dialogH=popup.h,upper=popup.top;
+ const int art=Max(156,Min(260,dialogH-624)),inner=popup.x+24,innerW=popup.w-48;
+ MenuUi::panel(popup.x,upper,popup.w,dialogH,MenuUi::Canvas,MenuUi::Edge);
+ DrawUiOutlinedText(u8"장비 상세",popup.x+80,upper-12,popup.w-160,32,24,MenuUi::Muted);
  const auto close=RetroUi::Close(popup,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_CLOSEALERT);
- const int foot=upper-56-art+18;
- //받침은 옅은 그림자로만 둔다. 테두리 있는 판은 빈 게이지 칸처럼 보였다.
- const int shadowAlpha=m_lgrpAlpha;SetAlpha(10);MemRect(DX/2-54,foot+22,108,8,0x000000);MemRect(DX/2-40,foot+25,80,14,0x000000);SetAlpha(shadowAlpha);
- const float iz=Min(2.8f,(art-42)/(float)ITEMICONSIZE);
- DrawIcon(GetItemIcon(it->type,it->detail,it->grade),DX/2-ITEMICONSIZE*iz/2,foot+ITEMICONSIZE*iz+18,iz,false,false,false,true);
- DrawEquipmentEnhancementBadge(it->cooldown,DX/2+48,foot+44,.9f);
  const char* name=textId[GetItemName(it->type,it->detail,it->grade)+TEXT_ITEMNAME_START];
- SetFontColor(0xFFF0C9);FittedTextStrSolid(name,DX/2,foot-14,popup.w-48,32,1.f,CENTER,false);
+ DrawUiOutlinedText(name,inner,upper-68,innerW,40,30,MenuUi::Light);
+ const std::string state=std::to_string(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 +"+std::to_string(it->cooldown)+(worn?u8" · 착용 중":u8" · 보유 장비");
+ DrawUiOutlinedText(state.c_str(),inner,upper-112,innerW,28,18,MenuUi::Muted);
+ const int stage=upper-156,foot=stage-art;
+ MenuUi::artwork("res/menu-collection-stage-v2.png",inner,stage,innerW,art);
+ DrawRewardGearThumbnail(it->type,it->detail,DX/2-132,stage-12,264,art-36);
+ DrawEquipmentEnhancementBadge(it->cooldown,DX/2+88,foot+44,1.f);
+ MenuUi::panel(inner,foot-16,innerW,64,MenuUi::Paper,MenuUi::PaperShade);
+ if(!stats.empty()){
+  DrawIcon(stats[0].icon,inner+16,foot-30,32.f/ITEMICONSIZE,false,false,false,true);
+  MenuUi::label(stats[0].text,inner+64,foot-33,innerW/2-64,28,22,MenuUi::Ink);
+  MenuUi::label(stats[0].value,inner+innerW/2,foot-29,innerW/2-24,36,30,MenuUi::Ink,true);
+ }
  const int footer=upper-dialogH+76;
- UiAction::Button protect;protect.text=it->locked?u8"보호 해제":u8"장비 보호";protect.command=TOUCH_FUNC_ITEM_LOCK;protect.surface=UiAction::Secondary;protect.enabled=!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(popup.x+20,foot-45,(popup.w-52)/2,32,protect);
- UiAction::Button salvage;salvage.text=u8"분해";salvage.command=EquipmentSalvageOpenCommand;salvage.surface=UiAction::Secondary;salvage.enabled=idx>=0&&CanSalvageEquipment(idx)&&!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(DX/2+6,foot-45,(popup.w-52)/2,32,salvage);
- left=popup.x+20;top=foot-95;width=popup.w-40;height=Max(40,top-footer-(enhanceCost>=0?124:64));visible=true;
- limit=Max(0.f,(float)stats.size()*40-height);scroll=Max(0.f,Min(limit,scroll));
- DrawPixelPanel(left,top,width,height,0x102F36,0x43859B);
+ const int bw=(innerW-12)/2;
+ UiAction::Button protect;protect.text=it->locked?u8"보호 해제":u8"장비 보호";protect.command=TOUCH_FUNC_ITEM_LOCK;protect.surface=UiAction::Secondary;protect.sizeRole=UiAction::MenuActionSize;protect.enabled=!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(inner,footer+140,bw,40,protect);
+ UiAction::Button salvage;salvage.text=u8"분해";salvage.command=EquipmentSalvageOpenCommand;salvage.surface=UiAction::Secondary;salvage.sizeRole=UiAction::MenuActionSize;salvage.enabled=idx>=0&&CanSalvageEquipment(idx)&&!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(inner+bw+12,footer+140,bw,40,salvage);
+ left=inner;top=foot-96;width=innerW;height=Max(40,top-footer-156);visible=true;
+ const int rowH=56,first=stats.empty()?0:1,count=Max(0,(int)stats.size()-first);
+ limit=Max(0.f,(float)count*rowH-height);scroll=Max(0.f,Min(limit,scroll));
+ MenuUi::panel(left,top,width,height,MenuUi::Surface,MenuUi::Edge);
  SetSectionClip(left+4,top-4,width-8,height-8,false);
- for(int n=0;n<(int)stats.size();++n){
-  const Row& row=stats[n];const int y=top-6-n*40+(int)scroll;
+ for(int n=first;n<(int)stats.size();++n){
+  const Row& row=stats[n];const int y=top-12-(n-first)*rowH+(int)scroll;
   //글자는 칸에서 잘리지 않으므로 다 들어오는 줄만 그린다.
   if(y>top-2||y-32<top-height+2)continue;
-  DrawIcon(row.icon,left+12,y,30.f/ITEMICONSIZE,false,false,false,true);
-  SetFontColor(0xEAF3F0);
-  FittedTextStrSolid(row.text.c_str(),left+54,y-4,width-(row.value.empty()?78:184),32,1.f,LEFT,false);
-  if(!row.value.empty()){SetFontColor(0x8FE0BA);DrawTextStrSystem(row.value.c_str(),left+width-20,y-7,.86f,RIGHT,true);}
+  DrawIcon(row.icon,left+12,y,28.f/ITEMICONSIZE,false,false,false,true);
+  MenuUi::label(row.text,left+52,y-3,width-(row.value.empty()?76:224),36,20,MenuUi::Light);
+  if(!row.value.empty()){MenuUi::label(row.value,left+width-176,y-3,156,36,20,0x9BDFC2,true);}
+  MemRect(left+16,y-40,width-32,1,MenuUi::Edge);
  }
  UnSectionClip(false);
- if(limit>0){const int thumb=Max(24,height*height/((int)stats.size()*40));MemRect(left+width-6,top-(int)(scroll*(height-thumb)/limit),3,thumb,0xEBC587);}
+ if(limit>0){const int thumb=Max(24,height*height/Max(1,count*rowH));MemRect(left+width-6,top-(int)(scroll*(height-thumb)/limit),3,thumb,MenuUi::Gold);}
  if(enhanceCost>=0){
-  DrawUiOutlinedText(u8"\uac15\ud654 \ube44\uc6a9 / \ubcf4\uc720\ub7c9 / \ud544\uc694\ub7c9",left,footer+108,width,20,16);
-  const auto rare=EquipmentEnhanceMaterial(it,1);const int count=rare.count>0?3:2,cw=(width-8*(count-1))/count;
-  DrawUpgradeMaterialCost({ITEM_GOLD,0,(int)EquipmentEnhanceGold(it)},left,footer+80,cw,28);
-  for(int m=0;m<count-1;++m)DrawUpgradeMaterialCost(EquipmentEnhanceMaterial(it,m),left+(m+1)*(cw+8),footer+80,cw,28);
+  DrawUiOutlinedText(u8"강화 재료 · 보유 / 필요",left,footer+92,width,20,16,MenuUi::Muted);
+  const auto rare=EquipmentEnhanceMaterial(it,1);const int costCount=rare.count>0?3:2,cw=(width-8*(costCount-1))/costCount;
+  DrawUpgradeMaterialCost({ITEM_GOLD,0,(int)EquipmentEnhanceGold(it)},left,footer+64,cw,32);
+  for(int m=0;m<costCount-1;++m)DrawUpgradeMaterialCost(EquipmentEnhanceMaterial(it,m),left+(m+1)*(cw+8),footer+64,cw,32);
  }
- sEquipBtnX=popup.x+20;sEquipBtnY=footer;sEquipBtnW=(popup.w-52)/2;sEquipBtnH=48;
+ sEquipBtnX=inner;sEquipBtnY=footer;sEquipBtnW=bw;sEquipBtnH=56;
  UiAction::Button equip;equip.text=worn?u8"장착 해제":u8"장착하기";equip.command=worn?EquipmentUnequipCommand:TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx);
  equip.surface=worn?UiAction::Secondary:UiAction::Raised;equip.fill=0x72BB27;equip.enabled=idx>=0&&(!worn||(!IsTutorialPlaying()&&!RailStoryActive()));
- DrawUiActionButton(popup.x+20,footer,(popup.w-52)/2,48,equip);
- UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.title=u8"강화";upgrade.primary.image=ICON_HAMMER;upgrade.fill=0x72BB27;
- upgrade.amount=Max(0LL,enhanceCost);upgrade.command=TOUCH_FUNC_ITEM_UPGRADE;
+ equip.sizeRole=UiAction::MenuActionSize;DrawUiActionButton(inner,footer,bw,56,equip);
+ UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.primary.image=ICON_HAMMER;upgrade.fill=RaisedButton::Yellow;upgrade.sizeRole=UiAction::MenuActionSize;
+ const std::string upgradePrice=u8"강화 · "+UiAction::Sizing::amount(Max(0LL,enhanceCost));upgrade.text=upgradePrice.c_str();upgrade.command=TOUCH_FUNC_ITEM_UPGRADE;
  upgrade.enabled=EquipmentEnhanceReady(it)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT);
  if(enhanceCost<0){upgrade.content=UiAction::Text;upgrade.amount=-1;upgrade.text=u8"강화 완료";}
- DrawUiActionButton(DX/2+6,footer,(popup.w-52)/2,48,upgrade);
+ DrawUiActionButton(inner+bw+12,footer,bw,56,upgrade);
  SetFontColor(COLOR_WHITE);
  EquipmentSalvageDraw();
 }

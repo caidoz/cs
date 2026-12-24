@@ -33,7 +33,7 @@ static int panelDrawSlot=0;
 // The rounded panel shader is expensive on large overlapping menu surfaces.
 // Rasterize each static style once; scrolling changes only its clipped quad.
 static void Panel(int x,int top,int w,int h,int fill,int edge){
- DrawMenuReferencePanel(x,top,w,h,0,fill,edge);
+ MenuUi::panel(x,top,w,h,fill,edge);
 }
 
 static void Button(const char* text,int x,int y,int w,int h,int command,bool enabled=true,bool selected=false){

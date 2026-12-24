@@ -10204,6 +10204,26 @@
       "encoded_sha256": "e2df885eee4121e0284bfe1279612727c05a2f3d006b9b8a53a4a836a2f257bf"
     },
     {
+      "source": "asset_library/production/menu-collection-stage-v2.png",
+      "target": "res/menu-collection-stage-v2.png"
+    },
+    {
+      "source": "asset_library/production/menu-growth-supply-v2.png",
+      "target": "res/menu-growth-supply-v2.png"
+    },
+    {
+      "source": "asset_library/production/menu-pass-adventure-v2.png",
+      "target": "res/menu-pass-adventure-v2.png"
+    },
+    {
+      "source": "asset_library/production/menu-pass-boss-v2.png",
+      "target": "res/menu-pass-boss-v2.png"
+    },
+    {
+      "source": "asset_library/production/menu-pass-companions-v2.png",
+      "target": "res/menu-pass-companions-v2.png"
+    },
+    {
       "source": "asset_library/production/runtime-cb395d1f1c02c23cd5c261586ccce9e5ad4d94b8892243f49f1bdfe852d474ac.webp",
       "target": "res/menu.png",
       "original_source": "asset_library/reference/Resources/res/menu.png",

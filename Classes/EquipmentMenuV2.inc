@@ -23,8 +23,9 @@ static bool mergeChanged=false;
 static int Bottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
 static int Top(){return DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int HeroHeaderHeight(){return AdaptiveUi::enabled()?std::max(58,(int)std::ceil(AdaptiveUi::minimumTouch())+12):58;}
-static int HeroStripHeight(){return AdaptiveUi::enabled()?std::max(132,100+(int)std::ceil(AdaptiveUi::minimumTouch())):132;}
-static int PreviewHeight(){return HeroStripHeight()+304;}
+static bool Compact(){return !AdaptiveUi::enabled()&&DY<DX*1.7f;}
+static int HeroStripHeight(){return AdaptiveUi::enabled()?std::max(132,100+(int)std::ceil(AdaptiveUi::minimumTouch())):Compact()?100:132;}
+static int PreviewHeight(){return HeroStripHeight()+(Compact()?208:304);}
 static int ListTop(){return Top()-PreviewHeight()-124;}
 static int HeroY(){return Top()-58;}
 static int DisplayCastle(){const int preview=LobbyCastleDebugCastle();return Max(0,Min(9,preview>=0?preview:(int)robin.castle));}
@@ -69,6 +70,7 @@ static void HeroStrip(){
   if(unlocked&&menuDepth==0){
    const auto level=std::string("Lv.")+std::to_string(HeroGrowthLevel(h));
    UiAction::Button upgrade;upgrade.surface=UiAction::Secondary;upgrade.text="";upgrade.command=HeroGrowthOpen+h;
+   upgrade.sizeRole=UiAction::MenuActionSize;
    DrawUiActionButton(x+4,HeroY()-HeroStripHeight()+31,HeroWidth()-8,AdaptiveUi::enabled()?(int)std::ceil(AdaptiveUi::minimumTouch()):28,upgrade);
    DrawUiOutlinedText(level.c_str(),x+4,HeroY()-4,HeroWidth()-8,18,12);
    DrawUnitCardProgress(x+8,HeroY()-HeroStripHeight()+27,HeroWidth()-16,20,HeroGrowthAvailableFragments(h),HeroFragmentGrowth::fragments(HeroGrowthLevel(h)));
@@ -222,23 +224,21 @@ static void EquipmentMenuV2Draw()
   if(!stale && hero->equip[EQUIP_WEAPON].type!=EMPTY && EquipCheck(hero,&hero->equip[EQUIP_WEAPON]) && hero->ps[PS_DMG]<=0) stale=true;
   if(stale) RefreshStat(hero);
  }
- DrawPixelPanel(0,top,DX,top,0x0C1C2C,0x43859B);
+ MemRect(0,top,DX,top,MenuUi::Canvas);
  SetFontColor(COLOR_WHITE);
- DrawMenuReferencePanel(0,top,DX,54,0,0x10383D,0x49777A);
- CenterTextStrSolid(u8"장비",DX/2,top-12,1.15f);
- DrawMenuBackButton(12,top-4,TOUCH_FUNC_POPUP_CLOSE);
+ MenuUi::header(u8"장비",0,top,DX);
+ MenuUi::action(u8"히어로 강화",DX-170,top-7,154,44,HeroGrowthOpen+curHero,RaisedButton::Blue,IsGetHero(curHero));
  HeroStrip();
  const int stripExtra=HeroStripHeight()-76;
- const int bodyTop=top-140-stripExtra, slot=72, center=DX/2;
- DrawHeroCastleBackdrop(12,bodyTop,DX-24,preview-114-stripExtra,DisplayCastle());
- SetAlpha(7);MemRect(12,bodyTop,DX-24,preview-114-stripExtra,0x092B30);SetAlpha(32);
+ const int bodyTop=top-140-stripExtra, slot=Compact()?48:72, center=DX/2;
+ MenuUi::artwork("res/menu-collection-stage-v2.png",12,bodyTop,DX-24,preview-114-stripExtra);
  // The circular fitting platform is part of the room painting. Keep the feet
  // at its top surface when a short viewport crops the 2:1 illustration.
  const int roomH=preview-114-stripExtra;
  const float roomScale=Max((DX-24)/2.f,(float)roomH);
- const int heroFeet=bodyTop-roomH/2-(int)(.26f*roomScale);
+ const int heroFeet=bodyTop-(int)(.76f*roomH);
  // DrawPlayer resolves the selected hero's actual equipped costume parts.
- DrawPlayer(hero,std::max(0,GetHeroNeutralMotion(hero->cmf,frame)),center,heroFeet,RIGHT,1.9f,false,false,true);
+ DrawPlayer(hero,std::max(0,GetHeroNeutralMotion(hero->cmf,frame)),center,heroFeet,RIGHT,Min(1.9f,roomH*1.9f/266.f),false,false,true);
  for(int i=0;i<EQUIP_NECK;++i){
   int sx=i<3?60:DX-60-slot, sy=bodyTop-4-(i%3)*Max(slot+4,(roomH-slot-64)/2);
   const ITEM& it=hero->equip[i];

@@ -2,6 +2,7 @@
 #ifndef _FUNC_MENU_H_
 #define _FUNC_MENU_H_
 void DrawShopPackageArt(int entry,int x,int top,int size);
+bool LobbyMainMenuDockVisible();
 
 #define MENUUIDATACNT 7
 

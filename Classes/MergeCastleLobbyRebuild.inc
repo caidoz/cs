@@ -378,6 +378,9 @@ void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0)return;
  if(lobbyDepartureAge>=0)interactive=false;
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
+ const int backing=m_lgrpAlpha;SetAlpha(32);
+ MemRect(nav.x,nav.y+(int)(4*s),nav.w,Max(nav.h,nav.y),0x142943);
+ MemRect(nav.x,nav.y+(int)(4*s),nav.w,Max(1,(int)(2*s)),0x497BA5);SetAlpha(backing);
 
  struct NavItem{const char* text;int command,icon;};
  static const NavItem items[5]={{u8"상점",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"모험",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};

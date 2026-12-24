@@ -3,7 +3,7 @@ bool ShopStorefrontNativeReview(const char* path){
 #ifdef GAMEDEBUG
  if(!getenv("CS_SHOP_STOREFRONT_REVIEW"))return false;
  using namespace ShopSpec;
- static int phase=0,wait=0;static bool pending=false,done=false;static std::string assets;
+ static int phase=0,wait=0,afterCapture=0;static bool pending=false,done=false;static std::string assets;
  static int beforeScroll=0,detailScroll=0;
  const auto trace=[&](const std::string& text){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<text<<'\n';};
  const auto check=[&](bool ok,const char* text){trace(std::string(ok?"PASS ":"FAIL ")+text);if(!ok)done=true;return ok;};
@@ -13,6 +13,15 @@ bool ShopStorefrontNativeReview(const char* path){
  const auto capture=[&](const char* name){pending=true;cocos2d::utils::captureScreen([saved=std::string(path)](bool ok,const std::string&){pending=false;if(!ok){std::ofstream f(saved+"phases.log",std::ios::app);f<<"FAIL storefront capture\n";}},std::string(path)+name+".png");};
  const auto position=[&](int offset){scY[MENU_SHOP]=offset;scDir=SCROLL_NOTHING;scAccelY=0;};
  if(done||pending||wait-->0)return true;wait=20;
+ // captureScreen runs at frame end. Perform navigation on the following frame,
+ // otherwise the saved image silently depicts the next page instead of this one.
+ if(afterCapture){const int action=afterCapture;afterCapture=0;
+  if(action==1)ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+ShopCatalog::Packages);
+  if(action==2||action==6){if(!check(tap(TOUCH_FUNC_POPUP_CLOSE),"existing back action is reachable"))return true;}
+  if(action==3)ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+ShopCatalog::Currency);
+  if(action==4)position(scT[MENU_SHOP]);if(action==5)position(0);
+  return true;
+ }
  if(phase==0){
   NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);
   GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
@@ -36,27 +45,27 @@ bool ShopStorefrontNativeReview(const char* path){
  }
  if(phase==5){
   if(!check(scY[MENU_SHOP]>beforeScroll&&QAAccountSnapshot()==assets,"real vertical drag scrolls the shared list without activating a purchase"))return true;
-  capture("03-native-scroll");ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+ShopCatalog::Packages);++phase;return true;
+  capture("03-native-scroll");afterCapture=1;++phase;return true;
  }
  if(phase==6){detailScroll=scY[MENU_SHOP];capture("04-package-category");++phase;return true;}
  if(phase==7){if(!check(tap(TOUCH_FUNC_PROGRESSION+10),"existing pass detail opens through Core"))return true;++phase;return true;}
  if(phase==8){
   if(!check(ProgressionUi::view==0&&popUpCnt==1,"product detail reuses the existing single page"))return true;
-  capture("05-pass-detail");if(!check(tap(TOUCH_FUNC_POPUP_CLOSE),"existing detail back action is reachable"))return true;++phase;return true;
+  capture("05-pass-detail");afterCapture=2;++phase;return true;
  }
  if(phase==9){
   if(!check(ProgressionUi::view<0&&scY[MENU_SHOP]==detailScroll&&QAAccountSnapshot()==assets,"back restores the same unified list offset and owned assets"))return true;
-  capture("06-list-restored");ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+ShopCatalog::Currency);++phase;return true;
+  capture("06-list-restored");afterCapture=3;++phase;return true;
  }
- if(phase==10){capture("07-currency-category");position(scT[MENU_SHOP]);++phase;return true;}
+ if(phase==10){capture("07-currency-category");afterCapture=4;++phase;return true;}
  if(phase==11){
   if(!check(scY[MENU_SHOP]==scT[MENU_SHOP]&&QAAccountSnapshot()==assets,"unified scroll reaches the final energy offers without mutating the account"))return true;
-  capture("08-final-energy");position(0);++phase;return true;
+  capture("08-final-energy");afterCapture=5;++phase;return true;
  }
  if(phase==12){if(!check(tap(RecommendSecond),"second recommended offer navigates through Core"))return true;++phase;return true;}
  if(phase==13){
   if(!check(scY[MENU_SHOP]>0&&QAAccountSnapshot()==assets,"recommended existing offer preserves wallet inventory and receipts"))return true;
-  capture("09-recommended-product");if(!check(tap(TOUCH_FUNC_POPUP_CLOSE),"shop keeps one reachable exit"))return true;++phase;return true;
+  capture("09-recommended-product");afterCapture=6;++phase;return true;
  }
  if(phase==14){
   check(popUpCnt==0&&QAAccountSnapshot()==assets,"shop exit returns to lobby without changing owned assets");

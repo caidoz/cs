@@ -55,6 +55,8 @@ bool StartupEventNativeReview(const char*);
 #include "InputStressReview.inc"
 #include "AdaptiveLayoutReview.inc"
 #include "AllMenuLayoutReview.inc"
+#include "MenuPreviewReview.inc"
+#include "MenuDetailGalleryReview.inc"
 static void CastleMenuReviewStep()
 {
     if(getenv("CS_QA_CASTLE_EFFECTS"))return;
@@ -63,6 +65,8 @@ static void CastleMenuReviewStep()
     const char* path = getenv("CS_CASTLE_REVIEW_PATH");
     if(path&&GachaChestSizeReview(path))return;
     if (!path) return;
+    if(MenuDetailGalleryNativeReview(path))return;
+    if(MenuPreviewNativeReview(path))return;
     if(ShopStorefrontNativeReview(path))return;
     if(FeatureReleaseNativeReview(path))return;
     if(BattleSupplyNativeReview(path))return;

@@ -1,4 +1,4 @@
-﻿#include "NativeArtworkScale.h"
+#include "NativeArtworkScale.h"
 #include "RetroUiLayout.h"
 #include "SocialAuth.h"
 #pragma once
@@ -5016,9 +5016,7 @@ void CrewMenuDraw(int x, int y, float zoom)
  int itemType,itemDetail,itemGrade,itemLv,itemStar;long itemCnt;
  MemRect(x,y,(int)WINX,y,0x16313B);
  DrawMenuReferencePanel(x,y,(int)WINX,(int)WINY,0,0x16313B,0x49777A);
- DrawMenuReferencePanel(x,y,(int)WINX,(int)(58*zoom),0,0x10383D,0x49777A);
- SetFontColor(COLOR_WHITE);CenterTextStrSolid("동료",x+WINX/2,y-16*zoom,1.25f*zoom);
- DrawMenuBackButton(x+12,y-4,TOUCH_FUNC_POPUP_CLOSE);
+ MenuUi::header(u8"동료",x,y,(int)WINX);
  if(menuDepth==0&&GetTutorialCrewCloseTouchFunc()){
   const float pulse=1.f+sinf(frame*.1f)*.06f;
   SetSpotlight(x+54,y-28,28*pulse,48*pulse,.25f);
@@ -7052,9 +7050,9 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 	bool storeReady = false;
 	const char* price = ShopPriceText(product, &storeReady);
 	bool canTouch = storeReady && !IapIsBusy();
-	float bh = 36.0f * zoom;
-	float by = y - h + bh + 4.0f * zoom;
-	float artSize = Min(w - 14.0f * zoom, h - 112.0f * zoom);
+	float bh = 48.0f * zoom;
+	float by = y - h + bh + 12.0f * zoom;
+	float artSize = Min(w - 32.0f * zoom, h - 112.0f * zoom);
 	float artX = x + (w - artSize) / 2;
 	float artY = y - 38.0f * zoom;
 
@@ -7062,7 +7060,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 
 	const int artImg=product>=IAP_COIN_01&&product<=IAP_COIN_06?SHOP_GEM_BUNDLE_FIRST_IMG+product-IAP_COIN_01:SHOP_PASS_ART_IMG;
 	if(!sprite[artImg])LoadImg(artImg);
-	DrawMenuReferencePanel((int)x,(int)y,(int)w,(int)h,0,cardColor,0xD9B775);
+	MenuUi::panel((int)x,(int)y,(int)w,(int)h,MenuUi::Surface,MenuUi::Edge);
 
 	SetFontColor(COLOR_WHITE);
 	FittedTextStrSolid(name, (int)(x + w / 2), (int)(y - 12.0f * zoom), (int)(w - 12.0f * zoom), (int)(30.0f * zoom), zoom, CENTER, false);
@@ -7094,8 +7092,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 
 	//가격은 버튼 위에 따로 두고, 동료 강화창과 같은 노란 버튼을 쓴다.
 	SetFontColor(COLOR_WHITE);
-	UiButtonStyle priceStyle;priceStyle.fill=RaisedButton::Blue;
-	DrawUiButton((int)(x+6*zoom),(int)by,(int)(w-12*zoom),(int)bh,price,TOUCH_FUNC_SHOP_IAP+product,false,canTouch,priceStyle);
+	MenuUi::action(price,(int)(x+12*zoom),(int)by,(int)(w-24*zoom),(int)bh,TOUCH_FUNC_SHOP_IAP+product,RaisedButton::Blue,canTouch);
 }
 
 //코인으로 사는 상자 한 칸.
@@ -7169,10 +7166,11 @@ void ShopDraw(int x,int y,float zoom)
 	// Keep full-page rows at their final width during the popup entrance.
 	if(drawHandle==MD_LOBBY){x=xOffset;zoom=1.f;y=DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-3*_2X;}
 	const int width=(int)(DX*zoom),height=(int)(y*zoom);
-	ResetRectPoint();DrawPixelPanel(x,y,width,height);
-	DrawMenuReferencePanel(x,y,width,(int)(58*zoom),0,0x10383D,0x49777A);
+	ResetRectPoint();MemRect(x,y,width,height,MenuUi::Canvas);
+	MenuUi::header("",x,y,width,0);
 	SetFontColor(COLOR_WHITE);
-	if(ProgressionUi::view>=0&&ProgressionUi::view<3)ProgressionUi::text(u8"패스",x+width/2,y-16*zoom,width-140,1.0f*zoom);
+	if(ProgressionUi::view>=0&&ProgressionUi::view<3)ProgressionUi::text(ProgressionUi::passNames[ProgressionUi::view],x+width/2,y-16*zoom,width-140,.85f*zoom);
+	else if(ProgressionUi::view>=3&&ProgressionUi::view<6)ProgressionUi::text(std::string(HeroDisplayName(ProgressionUi::view-3)).append(u8" \uC131\uC7A5 \uD328\uD0A4\uC9C0").c_str(),x+width/2,y-16*zoom,width-140,.7f*zoom);
 	else if(ProgressionUi::view==12)ProgressionUi::text(u8"몬스터 도감",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else if(ProgressionUi::view==7)ProgressionUi::text(u8"출석",x+width/2,y-16*zoom,width-140,1.0f*zoom);
 	else if(ProgressionUi::view==9)ProgressionUi::text(u8"초심자 패키지",x+width/2,y-16*zoom,width-140,1.0f*zoom);
@@ -7185,6 +7183,15 @@ void ShopDraw(int x,int y,float zoom)
 }
 
 #include "CastleMenuRuntime.inc"
+bool LobbyMainMenuDockVisible(){
+ if(drawHandle!=MD_LOBBY||popUpCnt!=1||menuDepth!=0||GameDetailOverlayOpen()||SharedRewardOpen())return false;
+ const int type=popUp[0].type;
+ if(type==POPUPTYPE_SHOPINFO||type==POPUPTYPE_EVENTSHOP)return ProgressionActiveView()<0&&!ShopRatesScroll::active&&ShopSpec::detail<0&&!ShopSpec::resultOpen;
+ if(type==POPUPTYPE_COLLECTIONS)return !EquipmentV2::mergeOpen&&EquipmentV2::guideHero<0&&!EquipmentSalvageOpen();
+ if(type==POPUPTYPE_CREWLIST)return true;
+ if(type==POPUPTYPE_CASTLEMENU)return castleModal==0;
+ return false;
+}
 void DrawCastleRepairPart(int c,int part,int x,int top,int w,int h){
  if(part==CastleRepair::Turret)MergeRouletteManagementTurret(c,x,top,w,h);
  else CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(c)+part,x,top,w,h);

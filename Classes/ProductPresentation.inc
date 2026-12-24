@@ -2,7 +2,8 @@
 constexpr int ProductBannerWidth=512,ProductBannerHeight=128;
 const char* illustrationFiles[]={"res/promo-robin-illustration.png","res/promo-diana-illustration.png","res/promo-maxx-illustration.png","res/promo-laura-illustration.png"};
 void passSaleArtwork(int pass,int x,int top){
- DrawIapProductArtwork(IAP_ADV_PASS+std::max(0,std::min(2,pass)),x+(ProductBannerWidth-ProductBannerHeight)/2,top,ProductBannerHeight);
+ static const char* paths[]={"res/menu-pass-adventure-v2.png","res/menu-pass-companions-v2.png","res/menu-pass-boss-v2.png"};
+ MenuUi::artwork(paths[std::max(0,std::min(2,pass))],x,top,ProductBannerWidth,ProductBannerHeight);
  DrawUiClaimableFrame(x,top,ProductBannerWidth,ProductBannerHeight,ProgressionHasClaimable(pass));
 }
 void roundedReward(int x,int top,int w,int h,int fill=0x172B39,int edge=0x526B7B){
@@ -35,6 +36,7 @@ void productBanner(int who,int x,int top,bool starter=false,int pass=-1){
  if(pass>=0){passSaleArtwork(pass,x,top);return;}
  const int w=ProductBannerWidth,h=ProductBannerHeight;
  const int product=starter?IAP_STARTER:IAP_ROBIN_GROWTH+std::max(0,std::min(2,who));
- DrawIapProductArtwork(product,x+(w-h)/2,top,h);
+ MenuUi::artwork("res/menu-growth-supply-v2.png",x,top,w,h);
+ if(!starter)illustration(who,x+w-140,top,128,h);
  DrawUiClaimableFrame(x,top,w,h,!starter&&ProgressionHasClaimable(3+who));
 }

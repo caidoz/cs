@@ -17,13 +17,18 @@ fixtures = {
                  'CS_RETRO_UI_REVIEW': '1', 'CS_DETAIL_SHEET_REVIEW': '1'}, 'DONE retro UI review'),
     'crew': ({'CS_CREW_DETAIL_REVIEW': '1', 'CS_CREW_ROOM_REVIEW': '1',
               'CS_CREW_CARD_REDESIGN_REVIEW': '1'}, 'DONE crew card redesign review'),
+    'equipment': ({'CS_EQUIP_STATS_REVIEW': '1'}, 'DONE equipment stats review'),
+    'all': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1'}, 'DONE all-menu native review'),
+    'menus': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1'}, 'DONE bottom-menu native review'),
+    'gallery': ({'CS_MENU_DETAIL_GALLERY':'1'}, 'DONE all-companion and gear detail gallery'),
+    'checkpoint': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1'}, 'DONE checkpoint menu native review'),
 }
 exe = ROOT / 'proj.win32/Debug.win32' / a.exe
 results = []
 for case in a.cases:
     flags, done = fixtures[case]
     dest = OUT / a.tag / f'{case}-{a.height}'
-    account = dest / 'account'
+    account = dest / ('menu-qa-account' if case in ('all','menus','checkpoint') else 'menu-gallery-account' if case=='gallery' else 'account')
     account.mkdir(parents=True, exist_ok=True)
     trace = dest / 'phases.log'
     trace.write_text('', encoding='utf-8')
@@ -40,12 +45,12 @@ for case in a.cases:
         proc = subprocess.Popen([str(exe)], cwd=ROOT/'Resources', env=env,
                                 startupinfo=startup, stdout=log, stderr=log)
         try:
-            deadline = time.monotonic()+240
+            deadline = time.monotonic()+(900 if case in ('all','menus','gallery','checkpoint') else 240)
             while time.monotonic() < deadline:
                 text = trace.read_text(encoding='utf-8')
                 if 'FAIL' in text:
                     raise RuntimeError(text)
-                if done in text:
+                if done in text and (case!='gallery' or text.count('PASS detail gallery capture')==82):
                     break
                 if proc.poll() is not None:
                     raise RuntimeError(f'Native exit {proc.returncode}: {dest}')
@@ -53,7 +58,7 @@ for case in a.cases:
             else:
                 raise TimeoutError(f'{dest}\n{text}')
             shots = sorted(dest.glob('*.png'))
-            assert len(shots) >= {'shop':9, 'details':24, 'crew':4}[case], shots
+            assert len(shots) >= {'shop':9, 'details':24, 'crew':4, 'equipment':6, 'all':40, 'menus':31, 'gallery':82, 'checkpoint':27}[case], shots
             for shot in shots:
                 with Image.open(shot) as im:
                     assert im.size == (640, a.height), (shot, im.size)

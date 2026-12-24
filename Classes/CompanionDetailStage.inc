@@ -45,10 +45,10 @@ static void draw(ITEM* it){
  const int c=it->detail;if(c<0||c>=MergeTrees::CrewCount)return;
  previewActor=-1;
  visible=false;finger=-1;mode=0;sCrewEquipBtnW=sCrewEquipBtnH=0;
- const float s=Min(DX/640.f,(DY-84)/800.f);const auto px=[&](float n){return (int)(n*s);};
- const int w=px(608),h=Min(DY-px(24),px(800)),x=(DX-w)/2,top=Min((DY+h)/2,DY-px(80));
+ const float s=DX/640.f;const auto px=[&](float n){return (int)(n*s);};
+ const auto dialog=MenuUi::detailRect();const int w=dialog.w,h=dialog.h,x=dialog.x,top=dialog.top;
  const int inner=x+px(18),iw=w-px(36),bottom=top-h;
- DrawUiPopupFrame(x,top,w,h);
+ MenuUi::panel(x,top,w,h,MenuUi::Canvas,MenuUi::Edge);
  caption(u8"동료 상세",inner,top-px(16),iw,px(28),.9f*s);
  const auto close=RetroUi::Close({x,top,w,h},DX);DrawUiPopupClose(close.x,close.top,close.w);
  SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_CLOSEALERT);
@@ -56,45 +56,31 @@ static void draw(ITEM* it){
  const int skill=crewData[c*CREWDATASIZE+CREWDATA_SKILL1+(star<=2?0:star<=4?1:2)];
  const bool callsHero=SkillKind(skill)==HEROSKILL||SkillKind(skill)==SUMMONHERO;
  const auto* profile=AllyBalance::Get(c);
- caption(TEXTPTR(TEXT_MONSTERNAME_START+npc),inner,top-px(54),iw,px(32),1.f*s);
- const int stage=top-px(96),stageH=px(214),center=DX/2;
- DrawHeroCastleBackdrop(inner,stage,iw,stageH,robin.castle);
+ caption(TEXTPTR(TEXT_MONSTERNAME_START+npc),inner,top-px(56),iw,px(36),1.1f*s);
+ const int stage=top-px(108),stageH=Max(px(200),h-px(598)),center=DX/2;
+ MenuUi::artwork("res/menu-collection-stage-v2.png",inner,stage,iw,stageH);
  const int cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
  if(cmf>=0&&cmf<MAXCMF){
   if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
   const int motion=GetNpcNeutralMotion(npc,frame);
-  if(motion>=0&&motion<cmf_m_cnt[cmf])DrawCmfDetailShadow(cmf,motion,center,stage-px(166),RIGHT,NativeArtworkScale::crewBox((float)px(134),(float)px(146)));
+  // One menu-only source-pixel zoom preserves every companion's size ratio.
+  // crewBox intentionally ignores its box arguments; never change its world calibration.
+  const float exhibitZoom=Min(2.6f*s,stageH*.74f/128.f);
+  if(motion>=0&&motion<cmf_m_cnt[cmf])DrawCmfDetailShadow(cmf,motion,center,stage-(int)(stageH*.76f),RIGHT,exhibitZoom);
  }
- // Small quiet stat plates flank the stage; these are information, not buttons.
- const int plateW=px(142),plateH=px(126),plateY=stage-px(50);
- for(int side=0;side<2;++side){
-  const int at=side?inner+iw-plateW-px(8):inner+px(8);
-  DrawRenewalPanel(at,plateY,plateW,plateH,0x14212B,0x536571);
-  if(!side){
-   SetSectionClip(at+px(4),plateY-px(4),plateW-px(8),px(64),false);
-   if(callsHero)heroMotion(skill,at+plateW/2,plateY-px(64),.52f*s);
-   else if(SkillKind(skill)==CREWBULLET||SkillKind(skill)==CREWSUMMON)DrawCrewBulletIcon(SkillBulletIcon(skill),at+plateW/2-px(24),plateY-px(8),px(48)/(float)CREWBULLETICONSIZE);
-   else DrawSkillIcon(SkillIcon(skill),at+plateW/2-px(24),plateY-px(8),px(48)/(float)SKILLICONSIZE);
-   UnSectionClip(false);
-   caption(callsHero?u8"호출 영웅":u8"공격 피해",at,plateY-px(72),plateW,px(20),.58f*s);
-   int summoned=SkillSummonHeroType(skill);
-   if(summoned<ROBIN||summoned>MAXX)summoned=ROBIN;
-   caption(callsHero?std::string(HeroDisplayName(summoned)):number(crewHit(c,it->lv,0)),at,plateY-px(95),plateW,px(26),.8f*s);
-  }else{
-   UiAction::Icon clock;clock.image=ICON_EVENT_CLOCK;DrawUiOutlinedIcon(clock,at+plateW/2-px(22),plateY-px(8),px(44));
-   caption(u8"전투 스킬 주기",at,plateY-px(58),plateW,px(20),.58f*s);
-   char turns[48];snprintf(turns,sizeof(turns),u8"%d턴마다 1회",CrewSkillTurns::interval(c));
-   caption(turns,at,plateY-px(80),plateW,px(22),.64f*s);
-   caption(u8"첫 사용 즉시 가능",at,plateY-px(104),plateW,px(20),.54f*s);
-  }
- }
+ // Preview belongs to the exhibit; no status plates cover the companion.
+ if(callsHero){heroMotion(skill,inner+px(40),stage-px(70),.52f*s);
+  MenuUi::label(u8"호출 영웅",inner+px(76),stage-px(16),px(144),px(24),18,MenuUi::Light);}
+ char turns[64];snprintf(turns,sizeof(turns),u8"%d턴마다 1회",CrewSkillTurns::interval(c));
+ MenuUi::label(turns,inner+iw-px(180),stage-px(16),px(164),px(26),20,MenuUi::Light);
+ MenuUi::label(u8"첫 사용 즉시 가능",inner+iw-px(180),stage-px(46),px(164),px(22),16,0xC7D7E4);
  const int starSize=px(18),starLeft=center-star*starSize/2;
- for(int n=0;n<star;++n)DrawIcon(ICON_STAR,starLeft+n*starSize,stage-px(180),starSize/(float)ITEMICONSIZE,false,false,false,true);
- caption("Lv."+number(it->lv),center-px(70),stage-px(202),px(140),px(24),.8f*s);
+ for(int n=0;n<star;++n)DrawIcon(ICON_STAR,starLeft+n*starSize,stage-stageH+px(48),starSize/(float)ITEMICONSIZE,false,false,false,true);
+ caption("Lv."+number(it->lv),center-px(70),stage-stageH+px(26),px(140),px(24),.8f*s);
  const int info=stage-stageH-px(16),col=iw/3;
  static const char* names[]={u8"일반 피해",u8"공성전 피해",u8"레이드 피해"};
  for(int n=0;n<3;++n){
-  DrawRenewalPanel(inner+n*col,info,col-px(6),px(64),0x182630,0x536571);
+  MenuUi::panel(inner+n*col,info,col-px(6),px(64),MenuUi::Surface,MenuUi::Edge);
   infoIcon(n==0?ICON_EVENT_SWORD:n==1?ICON_SHIELD:ICON_EVENT_AXE,inner+n*col+px(10),info-px(6),px(22));
   caption(names[n],inner+n*col+px(34),info-px(8),col-px(42),px(20),.60f*s);
   caption(number(crewHit(c,it->lv,n)),inner+n*col,info-px(32),col-px(6),px(26),.92f*s);
@@ -108,11 +94,11 @@ static void draw(ITEM* it){
  const bool shield=BattleStrategy::shielder(c);
  const bool mitigation=utility&&nativeLook.kind==CombatSkill::Shield;
  const int effectImage=cleanse?SKILLICON_QUEST_HOLY:healing?ICON_EVENT_HEART:shield?ICON_SHIELD:trait==0?SKILLICON_DEBUF_DEFENSEDOWN:trait==1?ICON_EVENT_2SWORD:trait==4?SKILLICON_QUEST_FROST:trait==5&&profile&&profile->action==AllyBalance::Action::Poison?SKILLICON_QUEST_POISON:trait==5&&profile&&profile->action==AllyBalance::Action::Bleed?SKILLICON_BLOOD:trait==5?SKILLICON_QUEST_FIRE:ICON_EVENT_SWORD;
- DrawRenewalPanel(inner,traitTop,iw,px(110),0x182630,0x536571);
+ MenuUi::panel(inner,traitTop,iw,px(110),MenuUi::Paper,MenuUi::PaperShade);
  if(callsHero&&native>=0)DrawSkillIcon(GetHeroSkillIcon(native),inner+px(12),traitTop-px(12),iconSize/(float)SKILLICONSIZE);
  else infoIcon(effectImage,inner+px(12),traitTop-px(12),iconSize);
  const std::string technique=callsHero&&native>=0?std::string(TEXTPTR(TEXT_SKILLNAME_COMMON_ROBIN1+native))+u8" · 기술 "+number(CrewHeroCallTiers::Rank[c])+u8"단계":std::string(u8"턴 전투 · ")+traitName(c);
- caption(technique,inner+px(64),traitTop-px(8),iw-px(76),px(24),.65f*s);
+ MenuUi::label(technique,inner+px(64),traitTop-px(10),iw-px(80),px(26),22,MenuUi::Ink);
  std::string effect=traitText(c);
  if(trait==2&&!callsHero)effect=std::string(u8"피해 ")+pct(MergeBoard::StrikePct(star))+u8" 적용됨";
  if(trait==3)effect=u8"여러 번 타격 · 위 피해량은 합계";
@@ -122,7 +108,7 @@ static void draw(ITEM* it){
  if(shield)effect=u8"방어막 회복 · 최대치를 넘지 않음";
  if(healing)effect=u8"체력 회복 · 최대치를 넘지 않음";
  if(cleanse)effect=u8"둔화 · 실명 · 독 · 기절 · 저주 해제";
- caption(effect,inner+px(64),traitTop-px(36),iw-px(76),px(24),.56f*s);
+ MenuUi::label(effect,inner+px(64),traitTop-px(40),iw-px(80),px(26),18,MenuUi::Ink);
  std::string lifetime=u8"적중 즉시";
  if(trait==0)lifetime=u8"현재 행동까지";
  else if(trait==1)lifetime=u8"현재 행동 · 다음 공격";
@@ -137,21 +123,22 @@ static void draw(ITEM* it){
  chip(ICON_EVENT_CLOCK,lifetime,inner+px(16)+chipW,chipY,chipW,s);
  chip(ICON_SHIELD,cleanse?u8"상태 이상 해제":healing||shield?u8"최대치 제한":trait==4?u8"반격 제어 1회":trait==0||trait==1||trait==5?u8"강한 효과 갱신":u8"피해 합계",inner+px(24)+chipW*2,chipY,chipW,s);
  if(profile){
-  DrawRenewalPanel(inner,raidTop,iw,px(86),0x182630,0x536571);
+  MenuUi::panel(inner,raidTop,iw,px(86),MenuUi::Surface,MenuUi::Edge);
   const int raidIcon=BattleStrategy::healer(c)?ICON_EVENT_HEART:BattleStrategy::shielder(c)?ICON_SHIELD:BattleStrategy::engineer(c)?ICON_HAMMER:ICON_EVENT_AXE;
   infoIcon(raidIcon,inner+px(12),raidTop-px(18),iconSize);
   char timing[80];snprintf(timing,sizeof(timing),u8"레이드 · %.1f초마다",profile->attackMs/1000.f);
-  caption(timing,inner+px(64),raidTop-px(10),iw-px(76),px(22),UiTextSizeZoom(PixelTextStyle::Small)*s);
-  caption(raidEffect(c),inner+px(64),raidTop-px(40),iw-px(76),px(28),UiTextSizeZoom(PixelTextStyle::Small)*s);
+  MenuUi::label(timing,inner+px(64),raidTop-px(12),iw-px(80),px(24),20,MenuUi::Muted);
+  MenuUi::label(raidEffect(c),inner+px(64),raidTop-px(43),iw-px(80),px(28),20,MenuUi::Light);
  }
  const bool maximum=it->lv>=GetCrewMaxLevelFor(it);
- DrawRenewalPanel(inner,bottom+px(182),iw,px(96),0x182630,0x536571);
+ MenuUi::panel(inner,bottom+px(182),iw,px(96),MenuUi::Surface,MenuUi::Edge);
  UiAction::Icon growth;growth.image=ICON_STAR;DrawUiOutlinedIcon(growth,inner+px(12),bottom+px(170),px(28));
  caption(maximum?u8"최고 레벨":u8"피해 성장  "+number(crewHit(c,it->lv,0))+" → "+number(crewHit(c,it->lv+1,0)),inner+px(48),bottom+px(168),iw-px(60),px(28),.72f*s);
  DrawOwnedCardBar(inner+px(12),bottom+px(130),iw-px(24),px(30),it->count,maximum?0:GetCrewUpgradeCost(it,0),star);
  UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.primary.image=ICON_GOLD;
  const std::string price=maximum?u8"최고 레벨":u8"강화 · "+number(GetCrewUpgradeCost(it,1));
  upgrade.text=price.c_str();upgrade.fill=0x76BC2B;upgrade.command=TOUCH_FUNC_CREW_LEVELUP;upgrade.enabled=!maximum&&CanCrewLevelUp(it);
- DrawUiActionButton(inner,bottom+px(80),iw,px(52),upgrade);
+ upgrade.sizeRole=UiAction::MenuActionSize;
+ DrawUiActionButton(inner+px(80),bottom+px(76),iw-px(160),px(56),upgrade);
 }
 }

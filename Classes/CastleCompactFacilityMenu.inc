@@ -117,7 +117,7 @@ void CastleMenuNewDraw(){
   for(int room=0;room<CastleRoomGrowth::Count(c);++room){FacilityRow(c,room,x,y,w);y-=154;}
  }
  if(scT[MENU_CASTLE]>0){const int track=body-bottom,thumb=Max(36,track*track/ContentHeight());MemRect(AdaptiveUi::menuRight()-20,body,4,track,0x253640);MemRect(AdaptiveUi::menuRight()-20,body-scY[MENU_CASTLE]*(track-thumb)/scT[MENU_CASTLE],4,thumb,0x819CA8);}
- UnSectionClip(false);Panel(0,HeaderTop(),DX,54,0x14212B,0x536570);CastleLabel(PortraitCastleArt::Names[c],(DX-20)/2,HeaderTop()-15,AdaptiveUi::menuWidth()-236,.85f);
+ UnSectionClip(false);MenuUi::header("",0,HeaderTop(),DX,0);CastleLabel(PortraitCastleArt::Names[c],(DX-20)/2,HeaderTop()-15,AdaptiveUi::menuWidth()-236,.85f);
  DrawMenuBackButton(12,HeaderTop()-4,TOUCH_FUNC_POPUP_CLOSE);Button("<",AdaptiveUi::menuRight()-120,HeaderTop()-3,52,48,TOUCH_FUNC_CASTLE_NEW_PREV,c>robin.castle);Button(">",AdaptiveUi::menuRight()-62,HeaderTop()-3,52,48,TOUCH_FUNC_CASTLE_NEW_NEXT,c==robin.castle&&c+1<CastleMenuModel::VisualCount);
  if(castleModal)ComparisonPopup();CastleMenuToast(1.f);
 }

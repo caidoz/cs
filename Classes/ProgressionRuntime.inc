@@ -1,4 +1,4 @@
-﻿// Included by Func_Menu.cpp. Every interactive surface uses the shared renderer.
+// Included by Func_Menu.cpp. Every interactive surface uses the shared renderer.
 #include "ProgressionEconomy.h"
 #include "AttendanceCalendar.h"
 #include "SeasonPass.h"
@@ -225,6 +225,7 @@ void ProgressionOpen(int view){
  if(view==6)ProgressionUi::gridPreviewLevel=std::min(4,ProgressionGridLevel()+1);
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
+ mustRefresh=true; // A product/back transition must repaint the actual page, not the cached catalog.
 }
 void ProgressionOpenFromLobby(int view){
  ProgressionOpen(view);ProgressionUi::openedFromLobby=ProgressionUi::view==view&&view>=0;
@@ -248,7 +249,7 @@ void ProgressionDraw(){
  char line[180];
  if(view<3){
   passView(x,top,w,bottom);
- }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",HeroDisplayName(who));text(line,DX/2,top-24,w-220,.7f);
+ }else if(view<6){const int who=view-3;std::snprintf(line,sizeof(line),u8"%s 성장 패키지",HeroDisplayName(who));// The shared page header owns the product title.
   promotion(who,x+16,top-72,w-32,248);
   const int levels[]={1,10,20,30};const int lv=heroLevel(who);const bool owned=robin.progressionOwned[3+who]>0;
   int received=0,available=0;
