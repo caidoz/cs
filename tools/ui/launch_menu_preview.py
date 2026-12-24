@@ -5,11 +5,11 @@ from ctypes import wintypes
 
 ROOT=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser()
-p.add_argument('--exe',default='cs-menu-refined-final-20261224.exe')
+p.add_argument('--exe',default='cs-main-menu-dock-20261224.exe')
 p.add_argument('--tour',action='store_true')
 p.add_argument('--record',type=int,default=0)
-p.add_argument('--tour-output',default='recorded-final')
-p.add_argument('--review-root',default='output/menu-refinement-20261224')
+p.add_argument('--tour-output',default='recorded-main-menu')
+p.add_argument('--review-root',default='output/main-menu-dock-20261224')
 a=p.parse_args()
 dest=ROOT/a.review_root/(a.tour_output if a.tour else 'interactive')
 account=dest/('menu-qa-account' if a.tour else 'menu-preview-account')
@@ -25,9 +25,6 @@ else:env['CS_MENU_PREVIEW_INTERACTIVE']='1'
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=1
 with (dest/'native.log').open('w',encoding='utf-8') as log:
  game=subprocess.Popen([str(ROOT/'proj.win32/Debug.win32'/a.exe)],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log)
- if not a.record:
-  print('Native 640x1408 menu preview. Isolated UI REVIEW profile; close the game to exit.',flush=True)
-  raise SystemExit(game.wait())
  u=ctypes.windll.user32;u.SetProcessDPIAware();window=0;deadline=time.monotonic()+45
  while not window and time.monotonic()<deadline:
   found=[]
@@ -42,7 +39,10 @@ with (dest/'native.log').open('w',encoding='utf-8') as log:
   time.sleep(.1)
  if not window:game.terminate();raise RuntimeError('Native window missing')
  # Distinguish this visible walkthrough from any concurrent hidden QA window.
- u.SetWindowTextW(window,'CS UI REVIEW - native menu walkthrough')
+ u.SetWindowTextW(window,'CS UI REVIEW - native menu walkthrough' if a.record else 'Castle Survivor | MAIN MENU REVIEW')
+ if not a.record:
+  print('Native 640x1408 main-menu preview. Isolated UI REVIEW profile; close the game to exit.',flush=True)
+  raise SystemExit(game.wait())
  title=ctypes.create_unicode_buffer(256);u.GetWindowTextW(window,title,256)
  recorder=None
  try:

@@ -80,6 +80,7 @@ static bool AllMenuLayoutReview(const char* directory){
   if(getenv("CS_ALL_MENU_ONLY_SETTINGS"))index=31;
   NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);
   if(getenv("CS_MENU_REDESIGN_REVIEW"))robin.mergeStageCleared=1; // Prepared first-stage unlock, never a natural campaign.
+  if(getenv("CS_MENU_NAV_LOCK_REVIEW"))robin.mergeStageCleared=0;
   // Prepared list contents test scrolling, never natural acquisition or grants.
   ITEM club={};for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_SWORD&&robin.inven[n].count){club=robin.inven[n];break;}
   for(int n=0;n<30;++n){ITEM item=club;item.id=780000+n;item.count=1;robin.inven[20+n]=item;}
@@ -131,9 +132,14 @@ static bool AllMenuLayoutReview(const char* directory){
  if(step==12&&!(retry&&sample.a==-35))action(sample.a);
  if(step==31&&sample.a==-35&&!retry&&!entered)action(-35);
  if(step==19)action(sample.b);
+ if(step==19&&getenv("CS_MENU_NAV_LOCK_REVIEW"))action(TOUCH_FUNC_POPUP_CREWLIST);
  if(step==26)action(sample.c);
  if(step==26&&!std::strcmp(sample.name,"settings-sound-toggle"))action(-2);
  if(step==34){
+  if(getenv("CS_MENU_NAV_LOCK_REVIEW")){
+   log(curMenu==MENU_PLAY&&popUpCnt==0&&!CrewFeatureUnlocked()?"PASS":"FAIL","locked main-menu tap preserves the lobby and does not unlock crew");
+   log(QAAccountSnapshot()==dockAssets?"PASS":"FAIL","locked main-menu tap preserves the account");
+  }
   if(!std::strcmp(sample.name,"grid-expansion"))log(ProgressionActiveView()==6?"PASS":"FAIL","formation detail reached from the actual crew-menu entry");
   if(!std::strncmp(sample.name,"dock-",5)){
    const bool home=sample.a==TOUCH_FUNC_LOBBY_ADVENTURE;
@@ -166,6 +172,7 @@ static bool AllMenuLayoutReview(const char* directory){
   for(int n=0;n<4;++n){const float x=shift+8+n*4.f,y=DY*.45f;pointer(0,x,y);pointer(1,x+6,y+30);pointer(n%2?2:3,x+6,y+30);}
  }
  if(step==59){
+  if(getenv("CS_MENU_NAV_LOCK_REVIEW")){finished=true;CastleReviewTrace("DONE locked dock native review");return true;}
   ++index;
   if(getenv("CS_MENU_REDESIGN_REVIEW")&&!std::strcmp(cases[index].name,"settings")){finished=true;CastleReviewTrace("DONE bottom-menu native review");return true;}
   if((getenv("CS_ALL_MENU_ONLY_EVENTS")&&index==23)||(getenv("CS_ALL_MENU_ONLY_CASTLE")&&index==27)||(getenv("CS_ALL_MENU_ONLY_SETTINGS")&&index==35)){finished=true;CastleReviewTrace("DONE all-menu native review");return true;}

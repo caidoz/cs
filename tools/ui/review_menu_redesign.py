@@ -22,6 +22,7 @@ fixtures = {
     'equipment': ({'CS_EQUIP_STATS_REVIEW': '1'}, 'DONE equipment stats review'),
     'all': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1'}, 'DONE all-menu native review'),
     'menus': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1'}, 'DONE bottom-menu native review'),
+    'dock-locked': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1', 'CS_MENU_NAV_LOCK_REVIEW':'1'}, 'DONE locked dock native review'),
     'gallery': ({'CS_MENU_DETAIL_GALLERY':'1'}, 'DONE all-companion and gear detail gallery'),
     'checkpoint': ({'CS_ALL_MENU_REVIEW':'1', 'CS_ALL_MENU_ONCE':'1', 'CS_MENU_REDESIGN_REVIEW':'1'}, 'DONE checkpoint menu native review'),
 }
@@ -30,7 +31,7 @@ results = []
 for case in a.cases:
     flags, done = fixtures[case]
     dest = OUT / a.tag / f'{case}-{a.height}'
-    account = dest / ('menu-qa-account' if case in ('all','menus','checkpoint') else 'menu-gallery-account' if case=='gallery' else 'account')
+    account = dest / ('menu-qa-account' if case in ('all','menus','checkpoint','dock-locked') else 'menu-gallery-account' if case=='gallery' else 'account')
     account.mkdir(parents=True, exist_ok=True)
     trace = dest / 'phases.log'
     trace.write_text('', encoding='utf-8')
@@ -60,7 +61,7 @@ for case in a.cases:
             else:
                 raise TimeoutError(f'{dest}\n{text}')
             shots = sorted(dest.glob('*.png'))
-            assert len(shots) >= {'shop':9, 'details':24, 'crew':4, 'equipment':6, 'all':40, 'menus':31, 'gallery':82, 'checkpoint':27}[case], shots
+            assert len(shots) >= {'shop':9, 'details':24, 'crew':4, 'equipment':6, 'all':40, 'menus':31, 'gallery':82, 'checkpoint':27, 'dock-locked':1}[case], shots
             for shot in shots:
                 with Image.open(shot) as im:
                     assert im.size == (640, a.height), (shot, im.size)

@@ -452,7 +452,8 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
   DrawUiOutlinedIcon(arrow,x+(w-edge)/2,top-(h-edge)/2-(pressed?RaisedButton::press(h,RetroUi::Pixel(DX)):0),edge,b.enabled);
  }
  else if(b.surface==UiAction::LobbyNavigation){
-  UiControls::raised(x,top,w,h,b.selected?RaisedButton::Yellow:RaisedButton::Blue,b.enabled,pressed,b.selected);
+  // A single navigation family: quiet navy tabs and one cyan active tab.
+  UiControls::raised(x,top,w,h,b.selected?RaisedButton::Blue:0x39434B,b.enabled,pressed,b.selected);
  }
  if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
  const int fontSize=b.resource!=UiAction::NoResource?(h<=UiAction::Sizing::MinHeight*s?UiAction::Sizing::StandardFont:UiAction::Sizing::PriceNumberFont):UiAction::Sizing::font((int)std::round(h/s));
@@ -462,7 +463,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
  if(measured>room)zoom=std::max(UiAction::Sizing::CompactFont/(float)(FONT_HEIGHT+_2X)*s,zoom*room/measured);
  zoom=std::min(zoom,(h-2*vpad)/std::max(1.f,UiControls::font().height));
  // DrawUiTextBox normally enforces body-text minimum. Button captions fit their exact hit bounds.
- const int textInk=(b.surface==UiAction::SelectionTab||b.surface==UiAction::LobbyNavigation)&&b.selected?PixelTextStyle::Dark:raised?PixelTextStyle::On(RaisedButton::palette(b.fill,paintEnabled).face):PixelTextStyle::Light;
+ const int textInk=b.surface==UiAction::LobbyNavigation?PixelTextStyle::Light:b.surface==UiAction::SelectionTab&&b.selected?PixelTextStyle::Dark:raised?PixelTextStyle::On(RaisedButton::palette(b.fill,paintEnabled).face):PixelTextStyle::Light;
  const auto paintText=[&](const char* value,int px,int py,int pw,int ph,float z){UiControls::outlinedText(value,px,py,pw,ph,z,textInk);};
  const auto icon=[&](const UiAction::Icon& art,int ix,int iy,int n){
   if(&art==&b.primary)UiAction::primaryIconBounds()={ix,iy,n,n};
@@ -481,11 +482,11 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
   }else if(text[0])paintText(text,x,top-n-(int)(6*s)-down,w,caption,b.textZoom*s);
  }else if(b.surface==UiAction::LobbyNavigation){
   const float pop=std::min(1.f,h/((b.selected?90.f:74.f)*s));
-  const int caption=std::max(1,(int)(24*s*pop));
-  const int n=std::max(1,std::min((int)((b.selected?58:46)*s*pop),std::min(w-(int)(16*s*pop),h-caption-(int)(8*s*pop))));
-  icon(b.primary,x+(w-n)/2,top-(int)(6*s*pop)-down,n);
-  paintText(text,x+(int)(4*s*pop),top-h+caption+(int)(4*s*pop)-down,w-(int)(8*s*pop),caption,(b.selected?22.f:18.f)/(FONT_HEIGHT+_2X)*s*pop);
-  if(b.selected)MemRect(x+w/2-(int)(14*s*pop),top+(int)(2*s*pop),std::max(1,(int)(28*s*pop)),std::max(1,(int)(3*s*pop)),0xFFF0AD);
+  const int caption=std::max(1,(int)(22*s*pop));
+  const int n=std::max(1,std::min((int)((b.selected?72:58)*s*pop),std::min(w-(int)(16*s*pop),h-caption-(int)(6*s*pop))));
+  icon(b.primary,x+(w-n)/2,top-(int)(2*s*pop)-down,n);
+  paintText(text,x+(int)(4*s*pop),top-h+caption+(int)(4*s*pop)-down,w-(int)(8*s*pop),caption,(b.selected?23.f:21.f)/(FONT_HEIGHT+_2X)*s*pop);
+  if(b.selected)MemRect(x+(int)(16*s*pop),top-h+(int)(5*s*pop),std::max(1,w-(int)(32*s*pop)),std::max(1,(int)(2*s*pop)),0xFFF0AD);
 
  }else{
   const int tw=(int)std::ceil(UiControls::width(text)*zoom);
