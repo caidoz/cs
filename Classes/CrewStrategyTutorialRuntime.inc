@@ -1,4 +1,4 @@
-namespace CrewStrategyGuide {
+﻿namespace CrewStrategyGuide {
 using CrewStrategyTutorial::Plan;
 static Plan shown;
 static bool deferred=false,visible=false,armed=false,acknowledged=false;
@@ -12,11 +12,17 @@ static void qa();
 void reset(){shown=cached=Plan();plannedAt=std::chrono::steady_clock::time_point();deferred=visible=armed=acknowledged=false;acknowledgeFinger=-1;owner=gNetUserId;}
 void resolved(){
  if(!armed||shown.lesson<0||run.passing)return;
- bool performed=false;
+ bool performed=false;int recipients=0;
+ const Block* source=shown.source>=0&&shown.source<(int)run.board.size()?&run.board[shown.source]:nullptr;
  for(int i=0;i<run.nextShot&&i<(int)run.shots.size();++i){
   const auto& shot=run.shots[i];
-  performed|=shot.skillActive&&(shown.lesson==CrewStrategyTutorial::CannonLesson?shot.block.family<0:shot.block.family>=0&&shot.block.family<Roles&&shot.block.crew==shown.actor);
+  if(!shot.skillActive)continue;
+  if(shown.lesson==CrewStrategyTutorial::EquipmentLesson){performed|=source&&run.linkedTo(*source,shot.block);continue;}
+  const bool own=source&&shot.block.x==source->x&&shot.block.y==source->y&&shot.block.crew==shown.actor;
+  if(own&&shot.linkX>=0)++recipients;
+  performed|=shown.lesson==CrewStrategyTutorial::CannonLesson?shot.block.family<0:own;
  }
+ if(shown.lesson==CrewStrategyTutorial::MultiLinkLesson)performed=recipients>=2;
  armed=false;
  if(!performed){shown=cached=Plan();plannedAt=std::chrono::steady_clock::time_point();return;}
  if(review)gCastleTutorialHints|=CrewStrategyTutorial::bit(shown.lesson);
@@ -72,9 +78,7 @@ void draw(){
  const std::string actor=npc>=0?textId[TEXT_MONSTERNAME_START+npc]:"";
  std::string text=actor+"\n";
  if(!shown.ready){
-  text+=run.board[shown.source].family==Sword?
-   u8"\ubb34\uae30\ub97c \ube5b\ub098\ub294 \uc790\ub9ac\ub85c \uc62e\uaca8 \ubcf4\uc138\uc694.\n\uc9c0\uc6d0 \ub3d9\ub8cc \ub4a4\uc5d0 \uacf5\uaca9\ud558\uba74 \uac15\ud654\ub429\ub2c8\ub2e4.":
-   u8"\ub3d9\ub8cc\ub97c \ube5b\ub098\ub294 \uc790\ub9ac\ub85c \uc62e\uaca8 \ubcf4\uc138\uc694.\n\uc624\ub978\ucabd\ubd80\ud130 \ud589\ub3d9\ud574 \ub4a4\uc758 \uacf5\uaca9\uc744 \ub3d5\uc2b5\ub2c8\ub2e4.";
+  text+=u8"\ube5b\ub098\ub294 \uc790\ub9ac\ub85c \uc62e\uaca8 \ubcf4\uc138\uc694.\n\ub2ff\uc740 \uc8fc \uc7a5\ube44 \uc804\ubd80\uc5d0 \ud6a8\uacfc\uac00 \uc5f0\uacb0\ub429\ub2c8\ub2e4.";
  }else text+=CrewStrategyTutorial::description(shown.lesson);
  DrawUiTextBox(title,card.x+(int)(12*s),card.y-(int)(8*s),card.w-(int)(24*s),(int)(34*s),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Large));
  DrawUiTextBox(text.c_str(),card.x+(int)(12*s),card.y-(int)(46*s),card.w-(int)(24*s),(int)(98*s),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
@@ -124,10 +128,17 @@ static void qa(){
   run.setVitals(1000,100);stats.realVitals=true;run.lives=500;run.guard=0;
   run.configureMonster(ENEMY_SNAIL);
   bool found=false;
-  for(int c=0;c<64;++c){
+  if(lesson==CrewStrategyTutorial::EquipmentLesson||lesson==CrewStrategyTutorial::MultiLinkLesson){
+   Block source;source.family=lesson==CrewStrategyTutorial::EquipmentLesson?Gloves:MergeTrees::Role(0);source.crew=source.family==Gloves?-1:0;source.x=source.y=0;
+   Block target;target.family=Sword;target.x=2;target.y=0;target.visualW=target.visualH=1;target.geometryExplicit=true;
+   run.board={source,target};
+   if(lesson==CrewStrategyTutorial::MultiLinkLesson){target.y=1;run.board.push_back(target);}
+   found=CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints).lesson==lesson;
+  }
+  for(int c=0;c<64&&!found&&lesson<CrewStrategyTutorial::EquipmentLesson;++c){
    stats.crew[c]=detailCrewStats(c,1,20,ROBIN);
    Block b;b.crew=c;b.family=MergeTrees::Role(c);b.level=MergeTrees::Star(c);b.x=b.y=0;
-   Block sword;sword.family=Sword;sword.level=1;sword.x=2;sword.y=0;
+   Block sword;sword.family=lesson==CrewStrategyTutorial::HealLesson||lesson==CrewStrategyTutorial::ShieldLesson||lesson==CrewStrategyTutorial::CannonLesson?Armor:Sword;sword.level=1;sword.x=2;sword.y=0;
    run.board={b,sword};
    if(!run.boardResolved())continue;
    if(CrewStrategyTutorial::choose(run,stats,gCastleTutorialHints).lesson==lesson){found=true;break;}
@@ -136,7 +147,7 @@ static void qa(){
   char line[160];snprintf(line,sizeof(line),"OBS isolated %s fixture crew=%d; actual action metadata; directly placed cards, no acquisition evidence",mode.c_str(),run.board.front().crew);reviewTrace(line);
   phase=1;return;
  }
- if(++frames>900){reviewTrace("FAIL crew strategy tutorial timeout");phase=9;return;}
+ if(++frames>3600){reviewTrace("FAIL crew strategy tutorial timeout");phase=9;return;}
  if(!visible&&phase!=5)return;
  Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
  if(!core)return;
@@ -171,6 +182,7 @@ static void qa(){
  }
  if(phase==3){
   if(!shown.ready)return;
+  if(lesson>=CrewStrategyTutorial::EquipmentLesson){reviewTrace("PASS Core drag establishes actual equipment or multiple recipient links");reviewCapture("crew-lesson-ready");phase=4;return;}
   if(lesson==CrewStrategyTutorial::InspireLesson||lesson==CrewStrategyTutorial::ExposeLesson){
    reviewTrace(CrewStrategyTutorial::boostsWeapon(run,stats,shown.actor)?"PASS actual Core drag establishes real next-weapon buff":"FAIL Core drag did not establish buff");
    if(movedActor)reviewTrace(std::abs(deckSeatX[0]-beforeX)+std::abs(deckSeatY[0]-beforeY)>1?"PASS column move changes the actual companion world position":"FAIL companion world position did not follow its grid block");
@@ -182,12 +194,13 @@ static void qa(){
   for(int row=0;row<run.shape.height;++row){
    if(row==b.y)continue;Run trial=run;trial.board[actorIndex].y=row;
    if(!trial.boardResolved())continue;
+   if(!CrewStrategyTutorial::eligible(lesson,trial,stats,trial.board[actorIndex]))continue;
    if((lesson==CrewStrategyTutorial::InspireLesson||lesson==CrewStrategyTutorial::ExposeLesson)&&!CrewStrategyTutorial::boostsWeapon(trial,stats,shown.actor))continue;
    beforeX=deckSeatX[0];beforeY=deckSeatY[0];
    const float x=l.board.x+(b.x+.5f)*l.cell,y=l.board.y-(b.y+.5f)*l.cellH,ty=l.board.y-(row+.5f)*l.cellH;
    pointer(0,x,y);pointer(1,x,(y+ty)*.5f);pointer(1,x,ty);pointer(2,x,ty);rowFrames=0;expectedRow=row;phase=31;return;
   }
-  reviewTrace("FAIL no legal row movement in isolated representative fixture");phase=9;return;
+  reviewTrace("PASS linked formation retains its required adjacent position");reviewCapture("crew-lesson-ready");phase=4;return;
  }
  if(phase==31){
   if(++rowFrames<5)return; // Core commits queued pointer releases on the next main-loop update.

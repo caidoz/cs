@@ -1,53 +1,40 @@
-#include "../../Classes/MergeRouletteModel.h"
-#include "../../Classes/Data/MergeTreeData.h"
+﻿#include "../../Classes/MergeRouletteModel.h"
 #include <cassert>
 #include <cstdio>
 using namespace MergeRoulette;
-static Run battle(int crew){Run r;r.choosing=false;r.setBattleShape(0);r.setVitals(1000000,0);r.enemyHp=r.enemyMax=1000000000;r.enemyAttack=1;r.families[0]=MergeTrees::Role(crew);Block b;b.family=r.families[0];b.crew=crew;b.level=MergeTrees::Star(crew);b.x=b.y=0;r.board={b};return r;}
+static Block tile(int family,int x,int y,int crew=-1){Block b;b.family=family;b.crew=crew;b.x=x;b.y=y;b.visualW=1;b.visualH=family<Roles?2:1;b.level=crew>=0?MergeTrees::Star(crew):1;b.geometryExplicit=true;return b;}
+static Run battle(){Run r;r.choosing=false;r.setBattleShape(0);r.setVitals(1000000,0);r.enemyHp=r.enemyMax=1000000000;r.enemyAttack=1;r.monsterNpc=ENEMY_SNAIL;return r;}
 static void end(Run& r){while(r.step()){}r.finish();assert(!r.attacking);}
-static void roundtrip(Run& r){Run next;next.roster=r.roster;const auto wire=r.encode();assert(next.decode(wire)&&next.encode()==wire);r=next;}
+static void roundtrip(Run& r){Run n;auto wire=r.encode();assert(n.decode(wire));assert(n.encode()==wire);r=n;}
 int main(){
- const int previous[64]={4,3,3,4,4,2,3,3,4,3,4,3,4,3,3,3,4,3,3,3,3,3,4,3,3,3,4,4,3,3,3,3,3,3,4,4,3,3,3,5,3,3,4,5,4,4,3,5,3,4,4,3,4,3,6,5,4,5,4,5,4,6,6,6};
- for(int c=0;c<64;++c){
-  if(c==3){assert(CrewSkillTurns::PotencyPct[c]==100&&CrewSkillTurns::interval(c)==3);continue;}
-  // Frequency compensation stays within rounding error of the previous
-  // sustained budget; faster turns must not double companion throughput.
-  const int difference=CrewSkillTurns::PotencyPct[c]*previous[c]-100*CrewSkillTurns::interval(c);
-  assert(difference>=-previous[c]&&difference<=previous[c]);
- }
  Stats st;for(auto& c:st.crew){c.power=100;c.trait=Strike;}
- for(int c=0;c<64;++c){auto r=battle(c);const int n=CrewSkillTurns::interval(c);assert(n>=1&&n<=3);
-  for(int turn=0;turn<n*3;++turn){const auto before=r.encode();r.preview(st);r.forecast(st);assert(before==r.encode());
-   assert(r.attack(st));assert(r.shots.size()==1&&r.shots[0].skillActive==(turn%n==0));
-   roundtrip(r);while(r.step())roundtrip(r);r.finish();roundtrip(r);
-   assert(r.crewCooldown[c]==n-1-turn%n);const int left=r.crewCooldown[c];r.finish();assert(r.crewCooldown[c]==left);
+ for(int c=0;c<64;++c){
+  Run r=battle();Block crew=tile(MergeTrees::Role(c),1,1,c);crew.skillCooldown=3;r.crewCooldown[c]=3;
+  r.board={crew};Effects e;assert(!r.evaluate(crew,st,e).skillActive);
+  Block gear=tile(Run::linkFamily(c),2,1);r.board.push_back(gear);assert(r.crewReady(crew));
+  r.board[1].x=2;r.board[1].y=3;assert(!r.crewReady(crew)); // diagonal
+  r.board[1]=gear;
+  Block duplicate=crew;duplicate.x=3;r.board.push_back(duplicate);
+  for(int turn=0;turn<4;++turn){
+   auto wire=r.encode();r.forecast(st);r.preview(st);assert(r.encode()==wire);
+   assert(r.attack(st));int active=0;for(const auto& s:r.shots)if(s.block.family<Roles){assert(s.skillActive);++active;}assert(active==2);
+   roundtrip(r);while(r.step())roundtrip(r);r.finish();roundtrip(r);assert(r.cooldown(r.board[0])==0);
   }
+  assert(r.attack(st));std::reverse(r.shots.begin(),r.shots.end());auto legacy=r.encode();roundtrip(r);assert(r.encode()==legacy);end(r);
+  r.board[1].x=4;r.board[1].y=3;assert(!r.crewReady(r.board[0]));
  }
- {auto r=battle(0);Block duplicate=r.board[0];duplicate.x=1;r.board.push_back(duplicate);assert(r.attack(st));assert(r.shots[0].skillActive&&!r.shots[1].skillActive&&r.shots[1].damage==0);roundtrip(r);end(r);}
- {auto r=battle(61);assert(r.attack(st));end(r);int remaining=r.crewCooldown[61];assert(remaining>1);
-  assert(r.passTurn(st));roundtrip(r);r.finish();assert(r.crewCooldown[61]==remaining-1);remaining--;
-  assert(r.fireCannon(st,1));end(r);assert(r.crewCooldown[61]==remaining-1);
+ {Run r=battle();auto c=tile(0,0,0,0),g=tile(Sword,2,0);g.visualW=2;g.visualH=2;g.cells=1; // only lower left occupied
+  assert(!Run::touching(c,g));c.x=1;c.y=1;assert(Run::touching(c,g));SetTurns(g,1);assert(!Run::touching(c,g));
  }
- {auto r=battle(2);r.monsterNpc=ENEMY_SNAIL;r.lives=500000;assert(r.attack(st));assert(r.effects.healing>0);end(r);assert(r.crewCooldown[2]>0);assert(r.passTurn(st));assert(r.effects.healing==0);r.finish();}
- {auto r=battle(13);r.monsterNpc=ENEMY_SNAIL;r.heroDebuff[2]=2;r.crewCooldown[13]=1;assert(r.attack(st));assert(!r.shots[0].skillActive);assert(r.step()&&r.heroDebuff[2]==2);}
- {auto r=battle(3);r.crewCooldown[3]=2;Roster roster;roster.add(MergeTrees::Role(3),2,11);r.roster=&roster;Block b=r.board[0];b.x=1;r.board.push_back(b);assert(r.place(false,0,1,0));assert(r.board.size()==1&&r.board[0].crew==11&&r.crewCooldown[11]==2);}
- {auto r=battle(20);Effects e;Stats buffs=st;buffs.crew[20].trait=buffs.crew[33].trait=Expose;
-  Block a=r.board[0],b=a;b.crew=33;b.level=4;r.evaluate(a,buffs,e);r.evaluate(b,buffs,e);
-  assert(e.expose==std::max(CrewSkillTurns::scale(a.crew,MergeBoard::ExposePct(a.level)),CrewSkillTurns::scale(b.crew,MergeBoard::ExposePct(b.level))));
-  e=Effects();a.crew=12;b.crew=25;buffs.crew[12].trait=buffs.crew[25].trait=Chill;r.evaluate(a,buffs,e);r.evaluate(b,buffs,e);assert(e.skip==1);
+ for(int c=0;c<64;++c)if(BattleStrategy::healer(c)||BattleStrategy::shielder(c)){
+  Run r=battle();r.lives=r.maxLives/2;auto crew=tile(MergeTrees::Role(c),1,1,c);r.board={crew,tile(Sword,2,1)};Effects off;r.gatherSupport(off);assert(off.healing==0&&off.charge==0);
+  r.board[1].family=Armor;Effects on;r.gatherSupport(on);assert(on.healing+on.charge>0);
+  auto duplicate=crew;duplicate.x=3;r.board.push_back(duplicate);Effects twice;r.gatherSupport(twice);assert(twice.healing==std::min(r.maxLives*DeckLinkBalance::HealCapBps/10000,on.healing*2)&&twice.charge==std::min(r.maxLives*DeckLinkBalance::ShieldCapBps/10000,on.charge*2));
  }
- {auto r=battle(2);r.monsterNpc=ENEMY_SNAIL;r.lives=500000;Block b=r.board[0];b.crew=35;b.level=4;b.x=1;r.board.push_back(b);Effects e;r.gatherSupport(e);
-  const auto best=std::max(CrewSkillTurns::scale(2,100*BattleStrategy::healPct(r.board[0].level)),CrewSkillTurns::scale(35,100*BattleStrategy::healPct(4)));
-  assert(e.healing==r.maxLives*std::min((long long)STRAT_HEAL_CAP_PCT*100,best)/10000);
+ {Run r=battle();int c=3;st.crew[c].trait=Inspire;auto crew=tile(MergeTrees::Role(c),1,1,c);r.board={crew,tile(Sword,2,1),tile(Sword,4,3)};
+  Effects e;auto buff=r.evaluate(r.board[1],st,e);e=Effects();auto plain=r.evaluate(r.board[2],st,e);assert(buff.damage>plain.damage);
+  auto order=r.ordered();int found=0;for(int i=1;i<(int)order.size();++i)if(order[i].crew==c){assert(order[i-1].family==Sword&&order[i-1].x==2);++found;}assert(found==1);
+  r.board.push_back(tile(Sword,0,1));assert(r.linkCount(crew)==2); // every adjacent recipient
  }
- {int engineer=-1;for(int c=0;c<64;++c)if(BattleStrategy::engineer(c))engineer=c;assert(engineer>=0);
-  auto r=battle(engineer);Stats power=st;power.crew[engineer].cannonSupportPct=5;assert(r.cannonQuote(power,100)>100);
-  assert(r.fireCannon(power,r.cannonQuote(power,100)));end(r);assert(r.crewCooldown[engineer]>0&&r.cannonQuote(power,100)==100);
- }
- {auto invalid=battle(0);invalid.crewCooldown[0]=7;Run original;const auto before=original.encode();assert(!original.decode(invalid.encode())&&original.encode()==before);}
- {auto r=battle(3);r.effects.inspire=175;roundtrip(r);assert(r.effects.inspire==175);
-  auto wire=r.encode();wire.replace(0,6,"MR3 33");Run old;assert(!old.decode(wire));
-  r.effects.inspire=2;r.crewCooldown[3]=1;wire=r.encode();wire.replace(0,6,"MR3 33");assert(old.decode(wire)&&old.effects.inspire==2);
- }
- puts("PASS all 64 intervals, same-crew sharing, no forecast/free reset, paid pass/cannon ticks, per-shot save/restart, heal/cleanse gates and merge inheritance");
+ puts("PASS 64 companions: adjacency, no cooldown, duplicate casts, saves, support caps, local weapon buffs");
 }

@@ -4,6 +4,7 @@
 #include "Data/CastleTurretProgression.h"
 #include "Data/CrewHeroCallTiers.h"
 #include "BattleStrategy.h"
+#include "DeckLinkBalance.h"
 #include "BossRaidShop.h"
 #include <sstream>
 namespace DetailSheet {
@@ -33,18 +34,18 @@ static long long crewHit(int c,int level,int selectedMode){
 }
 static const char* traitName(int c){
  const int trait=MergeTrees::Trait(c);const auto* p=AllyBalance::Get(c);
- if(trait==4)return c==12?u8"행동 지연":c==51?u8"냉기":u8"둔화";
+ if(trait==4)return u8"반격 약화";
  if(trait==5)return p&&p->action==AllyBalance::Action::Poison?u8"독":p&&p->action==AllyBalance::Action::Bleed?u8"출혈":u8"화상";
  static const char* n[]={u8"표식",u8"고무",u8"강타",u8"연타"};return trait>=0&&trait<4?n[trait]:u8"지원";
 }
 static std::string traitText(int c){
  const int star=MergeTrees::Star(c);
  switch(MergeTrees::Trait(c)){
- case 0:return u8"이후 공격 피해 "+pct(MergeBoard::ExposePct(star));
- case 1:return u8"다음 공격 피해 ×"+number(MergeBoard::InspireMul(star));
+ case 0:return u8"인접 무기 피해 "+pct(DeckLinkBalance::exposePct(star));
+ case 1:return u8"인접 무기 공격 "+pct(DeckLinkBalance::inspirePct(star));
  case 2:return CrewHeroCallTiers::contains(c)?u8"호출 기술의 1회 총 직접 피해":u8"자기 피해 "+pct(MergeBoard::StrikePct(star))+u8" · 표시 피해에 포함";
  case 3:return u8"여러 타격의 합산 피해 · 표시 피해에 포함";
- case 4:return mode==0?u8"반격 지연 · 보스 반격 피해 절반":u8"반격 "+number(MergeBoard::ChillSkipTurns(star))+u8"회 지연"+(star<=2?u8" · 피해 절반":"");
+ case 4:return u8"반격 피해 −"+number(DeckLinkBalance::controlPct(star))+u8"% · 턴 봉쇄 없음";
  default:return u8"공격 피해의 "+number(MergeBoard::BurnPct(star))+u8"% · "+number(MergeBoard::BurnTurns(star))+u8"턴 지속";
  }
 }
@@ -75,9 +76,13 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   if(!intrinsic.empty())add(out,intrinsic[0].text.c_str(),intrinsic[0].value);
   if(mode!=2){
    add(out,u8"전투 블록 크기",number(w)+" × "+number(h)+u8"칸 · 회전 가능");
-   if(slot==EQUIP_WEAPON)add(out,u8"공격 계산",u8"히어로 공격력 × 100% × 블록 단계 배율");
-   else if(slot==EQUIP_ARMOR||slot==EQUIP_HELM||slot==EQUIP_PANTS)add(out,u8"방어 블록",u8"피해 보호 · 방어막 회복에 기여");
-   else add(out,u8"장비 역할",u8"착용 능력에 반영 · 독립 공격 없음");
+   if(slot==EQUIP_WEAPON){add(out,u8"주 장비 · 무기",u8"기본 공격 + 닿은 동료의 스킬");add(out,u8"장갑 지원",u8"인접 장갑의 피해 강화 · 합계 최대 +60%");}
+   else if(slot==EQUIP_ARMOR){add(out,u8"주 장비 · 갑옷",u8"기본 방어막 + 닿은 회복·보호·공병 동료");add(out,u8"보조 장비",u8"투구: 방어막 / 바지: 경감 / 신발: 회복");}
+   else if(slot==EQUIP_GLOVE){add(out,u8"단독 효과",u8"장갑 교체로 늘어난 공격력의 20% 적용");add(out,u8"인접 무기 전부",u8"공격 피해 +"+number(DeckLinkBalance::glovePct(star))+u8"% · 합계 최대 +60%");}
+   else if(slot==EQUIP_HELM){add(out,u8"단독 효과",u8"장비 방어값의 20%만 방어막에 기여");add(out,u8"인접 갑옷 전부",u8"방어막 보충량 +"+number(DeckLinkBalance::helmPct(star))+u8"% · 합계 최대 +60%");}
+   else if(slot==EQUIP_PANTS){add(out,u8"단독 효과",u8"방어값 20% · 최대 체력 +"+number(DeckLinkBalance::minorBasePct(star))+u8"% (합계 10%)");add(out,u8"인접 갑옷",u8"받는 피해 −"+number(DeckLinkBalance::pantsPct(star))+u8"% · 가장 강한 갑옷 기준, 최대 20%");}
+   else if(slot==EQUIP_BOOTS){add(out,u8"단독 효과",u8"신발 교체로 늘어난 최대 체력의 20% 적용");add(out,u8"인접 갑옷 전부",u8"동료의 체력 회복량 +"+number(DeckLinkBalance::bootsPct(star))+u8"% · 합계 최대 +50%");}
+   add(out,u8"연결 방법",u8"실제 칸의 상하좌우 · 대각선 제외 · 연쇄 전달 없음");
    add(out,u8"전투 단계",number(star)+u8"성 장비 · 영구 강화와 별도");
    add(out,u8"히어로 쓰러짐",u8"장비 블록 효과 중단 · 동료·포는 계속 전투");
   }else{
@@ -164,11 +169,11 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
   add(out,u8"패배 조건",u8"성 체력 0 · 히어로가 쓰러져도 계속 전투");
   add(out,u8"보스 공격",u8"성을 직접 공격 · 졸병은 히어로 우선");
  }else{
-  add(out,u8"보유 공용 진형",number(cols)+u8"열 × 4행 · "+number(cells)+u8"칸");
+  add(out,u8"보유 공용 전투 덱",number(cols)+u8"열 × 4행 · "+number(cells)+u8"칸");
   add(out,cannon.name,u8"포탑 기본 배율 "+number(CastleTurrets::Percent(c,lv))+"%",0xF1CE75);
   add(out,u8"포격 계산",u8"성 공격 보너스 전 화력 × 배율 × 포탑 방 효과");
   add(out,u8"포격 타격 수",number(cannon.shots)+u8"회 · 배율은 합산 피해 기준");
-  if(mode==0){add(out,u8"일반 전투",u8"적 최대 3마리 · 전원 처치 후 진행");add(out,u8"진형 확장",u8"상점에서 별도 확장 · 성 단계와 무관");}
+  if(mode==0){add(out,u8"일반 전투",u8"적 최대 3마리 · 전원 처치 후 진행");add(out,u8"전투 덱 확장",u8"상점에서 별도 확장 · 성 단계와 무관");}
   else {add(out,u8"PVP 성 체력",u8"시작 화력과 성 방어 보너스로 산정");add(out,u8"배치판 기준",u8"상대 성에 진입해도 내 성의 판 사용");}
  }
  add(out,u8"현재 사용 성 시설 합계",u8"공격 "+pct(CastleTeamBonus(0))+u8" / 체력 "+pct(CastleTeamBonus(1))+u8" / 방어 "+pct(CastleTeamBonus(2)));
@@ -177,12 +182,13 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
 static void text(const std::string& str,int x,int y,int w,int h,int color=0xE6E1D2,float zoom=.72f){SetFontColor(color);FittedTextStrSolid(str.c_str(),x,y,w,h,zoom,LEFT,false);}
 }
 
+#include "UnitUpgradeView.inc"
 #include "CompanionDetailStage.inc"
 void GameDetailDraw(int k,ITEM* it,int who){
  using namespace DetailSheet;
  if((k==DetailCrew||k==DetailGear)&&!it)return;
  const long long key=it?(it->id?it->id:((long long)it->type*100000+it->detail)):who;
- if(kind!=k||identity!=key){kind=k;identity=key;page=mode=0;scroll=0;finger=-1;}
+ if(kind!=k||identity!=key){kind=k;identity=key;page=mode=0;scroll=0;finger=-1;CompanionDetail::upgradeOpen=false;UnitUpgrade::reset();}
  subject=who;
  if(k==DetailCrew){CompanionDetail::draw(it);return;}
  const auto r=RetroUi::Dialog(DX,DY);const float s=DX/640.f;
@@ -254,6 +260,15 @@ void GameDetailBeginFrame(){DetailSheet::visible=false;}
 bool GameDetailOverlayOpen(){return DetailSheet::overlay>=0;}
 bool GameDetailCommand(int cmd){
  using namespace DetailSheet;
+ if(kind==DetailCrew&&curMenu==MENU_CREW&&menuDepth==1&&menuItem>=0&&menuItem<GetMaxInven()&&robin.inven[menuItem].type==ITEM_CREW){
+  auto* item=&robin.inven[menuItem];
+  if(cmd==CompanionDetail::UpgradeOpen){CompanionDetail::upgradeOpen=true;UnitUpgrade::reset();return true;}
+  if(CompanionDetail::upgradeOpen&&cmd==CompanionDetail::UpgradeBack){CompanionDetail::upgradeOpen=false;UnitUpgrade::reset();return true;}
+  if(CompanionDetail::upgradeOpen&&cmd==TOUCH_FUNC_CREW_LEVELUP){
+   const auto before=CompanionDetail::upgradeView(item);systemKey=AVK_CREW_LEVELUP;PlayKey(PLAYER);systemKey=0;
+   if(item->lv==before.level+1)UnitUpgrade::finish(before,CompanionDetail::upgradeView(item));return true;
+  }
+ }
  if(cmd>=Open&&cmd<=Open+32){overlay=cmd==Open+32?DetailHero:DetailCastle;overlaySubject=cmd==Open+32?curHero:cmd-Open;parentCount=popUpCnt;identity=-1;return true;}
  if(cmd>=Mode&&cmd<Mode+3){mode=cmd-Mode;scroll=0;finger=-1;return true;}
  if(cmd>=Page&&cmd<Page+2){page=cmd-Page;scroll=0;finger=-1;return true;}
@@ -274,6 +289,13 @@ bool GameDetailTouch(int phase,int id,float x,float y){
 static void DetailReviewTrace(const char* text){const char* path=getenv("CS_CASTLE_REVIEW_PATH");if(!path)return;FILE* file=fopen((std::string(path)+"phases.log").c_str(),"a");if(file){fprintf(file,"%s\n",text);fclose(file);}}
 void GameDetailReviewDraw(int view){
  using namespace DetailSheet;
+ if(getenv("CS_DECK_LINK_DETAILS")){
+  static int prepared=-1;static ITEM fixture;
+  const int types[]={ITEM_SWORD,ITEM_ARMOR,ITEM_GREAVES,ITEM_HELM,ITEM_GUNTLET,ITEM_KILT};
+  if(prepared!=view){MakeItem(&fixture,types[view%6],1,GRADE_NORMAL,0,0);fixture.id=919000+view;fixture.count=1;fixture.cooldown=0;kind=-1;prepared=view;}
+  const bool locked=gTouchRectLocked;gTouchRectLocked=false;ResetRectPoint();UnSectionClip(false);ScreenDarken(SCREENDARKEN);menuDepth=1;curMenu=MENU_COLLECTIONS;
+  GameDetailDraw(DetailGear,&fixture);gTouchRectLocked=locked;return;
+ }
  static int last=-1;const int k=view/6,m=(view%6)/2,p=view%2;
  ITEM* item=k==DetailCrew?&robin.inven[100]:k==DetailGear?&robin.inven[20]:nullptr;
  const bool locked=gTouchRectLocked;gTouchRectLocked=false;ResetRectPoint();UnSectionClip(false);

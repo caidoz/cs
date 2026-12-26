@@ -1,4 +1,4 @@
-﻿#include "NativeSkillObjects.h"
+#include "NativeSkillObjects.h"
 #include "Core.h"
 #include "Func.h"
 #include "Data.h"
@@ -85,6 +85,10 @@ int DistanceCheck(OBJECT* obj1, OBJECT* obj2, int dist)
 
 int GetClosestObj(OBJECT* pObj)
 {
+ // Replay slots are ordered front to rear. Homing must retain that primary
+ // target instead of selecting a rear seat after its launch spiral.
+ if(nativeSkillObjectReplay){for(int i=ENEMY;i<NEUTRAL;++i)if(ao[i].active&&!ao[i].dead&&pObj!=&ao[i])return i;return 0;}
+
 	int i = ENEMY, gap = 10000, closest = 0;
 
 	do {
@@ -469,6 +473,7 @@ int TileCrash(OBJECT* pObj)
 //TEST
 int GetOnTile(OBJECT* pObj)
 {
+ if(nativeSkillObjectReplay)return pObj->y>=nativeSkillObjectFloor?TILE_BLOCK:0;
 	return TILE_BLOCK;
 	/*
 	if (mapInfoArray[mapInfoOff + (PxlDown(pObj) / TSIZE) * rw + pObj->tileX1] == TILE_BLOCK || mapInfoArray[mapInfoOff + (PxlDown(pObj) / TSIZE) * rw + pObj->tileX2] == TILE_BLOCK)
@@ -1954,6 +1959,106 @@ void PvpHeroStep(OBJECT* pObj)
 	}
 }
 
+void PlayerMove_SkillGravity(OBJECT* pObj,int& motion)
+{
+	if (pObj->inTile == GROUND) {
+		switch (pObj->status) {
+		case JUMP:	//점프하고 있는 경우
+		case JUMP2:
+		case JUMP3:
+
+			motion = (pObj->flamer == 0) ? PO_C0_W0 : PO_C1_FIREJU0;
+			pObj->onTile = 0;
+			pObj->dirY = UP;
+
+			if (pObj->jumpFrame < 0)
+				pObj->dy = -FREEFALL + pObj->jumpFrame * _2X;
+			else
+				pObj->dy = -jump[pObj->jumpFrame];
+
+			pObj->jumpFrame++;
+			break;
+		case FALL2:
+			if (pObj->onTile) {
+				motion = PO_C0_LANDING1;
+				pObj->status = WALK;
+				break;
+			}
+		default:
+			if (pObj->superJump == 2)
+				pObj->superJump = 1;
+
+			pObj->onTile = GetOnTile(pObj);
+
+			if (pObj->status != WALK && (pObj->onTile == 0 || pObj->status == THROUGH || pObj->status == THROUGH2)) {
+				if (pObj->status == FALL2)
+					motion = PO_C0_JD0;
+				else
+					motion = (pObj->flamer == 0) ? PO_C0_W0 : PO_C1_FIREJD0;
+			}
+
+			if (pObj->type == ROBIN && pObj->attack == ATTACK_DOWN) {
+				if (pObj->attackFrame < 4)
+					pObj->dy = pObj->attackFrame * _2X;
+				else if (pObj->attackFrame == 4)
+					pObj->dy = GetObjHeight(pObj) % FREEFALL + 1 * _2X;
+				else
+					pObj->dy = FREEFALL;
+			}
+			else {
+				if (pObj->jumpFrame < JUMPFRAME)
+					pObj->dy = jump[JUMPFRAME - 1 - pObj->jumpFrame];
+				else
+					pObj->dy = FREEFALL;
+
+				pObj->jumpFrame++;
+			}
+
+			if (pObj->status == GLIDE) {
+				pObj->dy = 1 * _2X;
+			}
+			break;
+			//날고있는 경우
+		case FLYING:
+			break;
+		}
+	}
+	else {
+		if (pObj->status == WALK && pObj->inTile != SPACE)
+			pObj->pDy = pObj->dy = 1 * _2X;
+
+		if (pObj->dead)
+			pObj->pDy = pObj->dy = 0;
+	}
+
+}
+
+void PlayerMove_SkillHorizontal(OBJECT* pObj,bool released,int playerMoveKey,int& motion)
+{
+	if (pObj->mx == true && pObj->dirX == pObj->dirF && !pObj->attacked && pObj->superJump < 2) {
+		if (pObj->inTile == SWAMP || pObj->inTile == WATER)
+			pObj->dx = Min(pObj->pDx, pObj->dx + pObj->inertia * 2);
+		else
+			pObj->dx = Min(pObj->pDx, pObj->dx + pObj->inertia);
+	}
+	else {
+		if (pObj->inTile == SPACE) {
+			if (released == false && playerMoveKey != AVK_2 && playerMoveKey != AVK_8)
+				pObj->dx = Max(pObj->dx - pObj->inertia, 0);
+		}
+		else
+			pObj->dx = Max(pObj->dx - pObj->inertia, 0);
+
+		if (pObj->inTile == GROUND && motion == -1 && pObj->dx == 0 && pObj->onTile > 0)
+			motion = (pObj->flamer == 0) ? PO_C0_N0 : PO_C1_FIREJD0;
+	}
+
+	pObj->dx = Max(pObj->dx, 0);
+
+	pObj->dx = pObj->dx * DIR(pObj->dirX);
+
+}
+
 void PlayerMove(OBJECT* pObj)
 {
 	//60프레임 순환표에서 뽑은 모션. 없으면 -1.
@@ -2719,75 +2824,7 @@ void PlayerMove(OBJECT* pObj)
 	}
 
 	//y좌표 변화(점프, 자유낙하 실시)
-	if (pObj->inTile == GROUND) {
-		switch (pObj->status) {
-		case JUMP:	//점프하고 있는 경우
-		case JUMP2:
-		case JUMP3:
-
-			motion = (pObj->flamer == 0) ? PO_C0_W0 : PO_C1_FIREJU0;
-			pObj->onTile = 0;
-			pObj->dirY = UP;
-
-			if (pObj->jumpFrame < 0)
-				pObj->dy = -FREEFALL + pObj->jumpFrame * _2X;
-			else
-				pObj->dy = -jump[pObj->jumpFrame];
-
-			pObj->jumpFrame++;
-			break;
-		case FALL2:
-			if (pObj->onTile) {
-				motion = PO_C0_LANDING1;
-				pObj->status = WALK;
-				break;
-			}
-		default:
-			if (pObj->superJump == 2)
-				pObj->superJump = 1;
-
-			pObj->onTile = GetOnTile(pObj);
-
-			if (pObj->status != WALK && (pObj->onTile == 0 || pObj->status == THROUGH || pObj->status == THROUGH2)) {
-				if (pObj->status == FALL2)
-					motion = PO_C0_JD0;
-				else
-					motion = (pObj->flamer == 0) ? PO_C0_W0 : PO_C1_FIREJD0;
-			}
-
-			if (pObj->type == ROBIN && pObj->attack == ATTACK_DOWN) {
-				if (pObj->attackFrame < 4)
-					pObj->dy = pObj->attackFrame * _2X;
-				else if (pObj->attackFrame == 4)
-					pObj->dy = GetObjHeight(pObj) % FREEFALL + 1 * _2X;
-				else
-					pObj->dy = FREEFALL;
-			}
-			else {
-				if (pObj->jumpFrame < JUMPFRAME)
-					pObj->dy = jump[JUMPFRAME - 1 - pObj->jumpFrame];
-				else
-					pObj->dy = FREEFALL;
-
-				pObj->jumpFrame++;
-			}
-
-			if (pObj->status == GLIDE) {
-				pObj->dy = 1 * _2X;
-			}
-			break;
-			//날고있는 경우
-		case FLYING:
-			break;
-		}
-	}
-	else {
-		if (pObj->status == WALK && pObj->inTile != SPACE)
-			pObj->pDy = pObj->dy = 1 * _2X;
-
-		if (pObj->dead)
-			pObj->pDy = pObj->dy = 0;
-	}
+	PlayerMove_SkillGravity(pObj,motion);
 
 	if (pObj->dx == 0) {
 		switch (playerMoveKey) {
@@ -2806,27 +2843,7 @@ void PlayerMove(OBJECT* pObj)
 		}
 	}
 
-	if (pObj->mx == true && pObj->dirX == pObj->dirF && !pObj->attacked && pObj->superJump < 2) {
-		if (pObj->inTile == SWAMP || pObj->inTile == WATER)
-			pObj->dx = Min(pObj->pDx, pObj->dx + pObj->inertia * 2);
-		else
-			pObj->dx = Min(pObj->pDx, pObj->dx + pObj->inertia);
-	}
-	else {
-		if (pObj->inTile == SPACE) {
-			if (released == false && playerMoveKey != AVK_2 && playerMoveKey != AVK_8)
-				pObj->dx = Max(pObj->dx - pObj->inertia, 0);
-		}
-		else
-			pObj->dx = Max(pObj->dx - pObj->inertia, 0);
-
-		if (pObj->inTile == GROUND && motion == -1 && pObj->dx == 0 && pObj->onTile > 0)
-			motion = (pObj->flamer == 0) ? PO_C0_N0 : PO_C1_FIREJD0;
-	}
-
-	pObj->dx = Max(pObj->dx, 0);
-
-	pObj->dx = pObj->dx * DIR(pObj->dirX);
+	PlayerMove_SkillHorizontal(pObj,released,playerMoveKey,motion);
 
 #ifdef DEBUG
 	p[0] = pObj->dx;
@@ -4418,17 +4435,9 @@ void AddObject(OBJECT* pObj, int motionEvent)
 	}
 }
 
-void PlayerMove_SkillAttack(OBJECT* pObj, int released)
+void PlayerMove_SkillMotionDelta(OBJECT* pObj)
 {
-	int i, j, cnt;
-	int xy;
-	const short* sPtr;
-	ITEM* it = &pObj->equip[EQUIP_WEAPON];
-	int collectionIdx = GetCollectionIdx(it->type, it->detail, it->grade);
-
-
-	OBJECT* objPtr;
-
+ int xy,i;
 	GetMotionPtr(pObj);
 
 	xy = skillMotion[pObj->attackFrame * 4 - 3];
@@ -4458,7 +4467,7 @@ void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 		//
 		//전진량만 지운다. 모션 자체는 그대로 나온다.
 		//스테이지 실시간 판도 같다. 아무도 걷지 않는다.
-		if (drawHandle == MD_PVP || IsStageRealtime()) {
+		if (!nativeSkillObjectReplay && (drawHandle == MD_PVP || IsStageRealtime())) {
 			pObj->mx = false;
 			pObj->pDx = pObj->dx = 0;
 		}
@@ -4505,13 +4514,53 @@ void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 		}
 	}
 
-	if (pObj->continueAttack == false && released == false && systemKey == AVK_5) {
-		if (pObj->type != ROBIN || pObj->attackFrame > attackDelayFrame[pObj->type] + 3)
-			PlayRelease(pObj);
+}
 
-	}
+bool PlayerMove_SkillMotionEvent(OBJECT* pObj,int event)
+{
+ switch(event){
+	case _SETFRAMEBYDX:
+		//로빈 전용. 대시 블록이 60프레임용으로 2배가 되어 건너뛰는 칸도 2배다.
+		pObj->attackFrame = skillStartFrame[ATTACK_DASH] + 2 * Min(4, 5 - pObj->pDx / 4);
+		pObj->dx = pObj->pDx += 4 * _2X;
+		break;
+	case _SETFRAMEBYDX2:
+		//맥스 전용. 대시 블록이 60프레임용으로 2배가 되어 건너뛰는 칸도 2배다.
+		pObj->attackFrame = 1 + skillStartFrame[ATTACK_DASH] + 2 * Min(4, 5 - pObj->pDx / 4);
+		pObj->dx = pObj->pDx += 7 * _2X;
+		break;
+	case _DXDECREASE4:
+		pObj->pDx -= 4 * _2X;
+		break;
+	case _DXDECREASE2:
+		//프레임이 2배인 대시용. 한 프레임당 감속을 절반으로 해 총 감속량을 지킨다.
+		pObj->pDx -= 2 * _2X;
+		break;
+	case _WALKTOEND:
+		if (pObj->status == WALK) {
+			pObj->attack = false;
 
-	switch (skillMotion[pObj->attackFrame * 4 - 2]) {
+			pObj->turnPosition = COMING;
+#ifndef WARIGARI
+			if (autoPlay == true && drawHandle == MD_PLAY) {
+				BoxOpen();
+			}
+#endif
+
+		}
+		break;
+	case _ADDJUMPFRAME:
+		pObj->jumpFrame++;
+		break;
+	case _ADDJUMPFRAME2:
+		pObj->jumpFrame += 2;
+		break;
+	case _MINUSJUMPFRAME:
+		pObj->jumpFrame--;
+		break;
+	case _FACEOPPOSITE:
+		pObj->dirF = 1 - pObj->dirF;
+		break;
 	case _WAIT2:
 		if (pObj->continueAttack == false)
 			pObj->attackFrame = charEtcData[WAIT1FRAME * TOTALPLAYER + pObj->cmf];
@@ -4525,6 +4574,32 @@ void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 		else
 			pObj->continueAttack = false;
 		break;
+ default:return false;
+ }
+ return true;
+}
+
+void PlayerMove_SkillAttack(OBJECT* pObj, int released)
+{
+	int i, j, cnt;
+	int xy;
+	const short* sPtr;
+	ITEM* it = &pObj->equip[EQUIP_WEAPON];
+	int collectionIdx = GetCollectionIdx(it->type, it->detail, it->grade);
+
+
+	OBJECT* objPtr;
+
+	PlayerMove_SkillMotionDelta(pObj);
+
+	if (pObj->continueAttack == false && released == false && systemKey == AVK_5) {
+		if (pObj->type != ROBIN || pObj->attackFrame > attackDelayFrame[pObj->type] + 3)
+			PlayRelease(pObj);
+
+	}
+
+	if (!PlayerMove_SkillMotionEvent(pObj,skillMotion[pObj->attackFrame * 4 - 2]))
+	switch (skillMotion[pObj->attackFrame * 4 - 2]) {
 	case _ENDTOFALL:
 		pObj->status = FALL2;
 		//본드
@@ -4661,48 +4736,6 @@ void PlayerMove_SkillAttack(OBJECT* pObj, int released)
 	case _EDGE3:
 		PlayRelease(pObj);
 		effect.edge = 3;
-		break;
-	case _SETFRAMEBYDX:
-		//로빈 전용. 대시 블록이 60프레임용으로 2배가 되어 건너뛰는 칸도 2배다.
-		pObj->attackFrame = skillStartFrame[ATTACK_DASH] + 2 * Min(4, 5 - pObj->pDx / 4);
-		pObj->dx = pObj->pDx += 4 * _2X;
-		break;
-	case _SETFRAMEBYDX2:
-		//맥스 전용. 대시 블록이 60프레임용으로 2배가 되어 건너뛰는 칸도 2배다.
-		pObj->attackFrame = 1 + skillStartFrame[ATTACK_DASH] + 2 * Min(4, 5 - pObj->pDx / 4);
-		pObj->dx = pObj->pDx += 7 * _2X;
-		break;
-	case _DXDECREASE4:
-		pObj->pDx -= 4 * _2X;
-		break;
-	case _DXDECREASE2:
-		//프레임이 2배인 대시용. 한 프레임당 감속을 절반으로 해 총 감속량을 지킨다.
-		pObj->pDx -= 2 * _2X;
-		break;
-	case _WALKTOEND:
-		if (pObj->status == WALK) {
-			pObj->attack = false;
-
-			pObj->turnPosition = COMING;
-#ifndef WARIGARI
-			if (autoPlay == true && drawHandle == MD_PLAY) {
-				BoxOpen();
-			}
-#endif
-
-		}
-		break;
-	case _ADDJUMPFRAME:
-		pObj->jumpFrame++;
-		break;
-	case _ADDJUMPFRAME2:
-		pObj->jumpFrame += 2;
-		break;
-	case _MINUSJUMPFRAME:
-		pObj->jumpFrame--;
-		break;
-	case _FACEOPPOSITE:
-		pObj->dirF = 1 - pObj->dirF;
 		break;
 	case _ADDBULLETROBIN:
 	case _ADDBULLET:

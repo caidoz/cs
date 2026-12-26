@@ -42,6 +42,8 @@ inline bool cleanser(int crew){return crew>=0&&crew<64&&AllyBalance::Profiles[cr
 inline bool healer(int crew){if(crew<0||crew>=64)return false;const auto a=AllyBalance::Profiles[crew].action;return a==AllyBalance::Action::Heal||a==AllyBalance::Action::Repair||a==AllyBalance::Action::PrototypeCleric;}
 inline bool shielder(int crew){if(crew<0||crew>=64)return false;const auto a=AllyBalance::Profiles[crew].action;return a==AllyBalance::Action::Shield||a==AllyBalance::Action::Fortify;}
 inline bool engineer(int crew){return crew>=0&&crew<64&&AllyBalance::Profiles[crew].action==AllyBalance::Action::PrototypeSmith;}
+// Native equipment index: weapon 0, armor 1, gloves 4.
+inline int linkedEquipment(int crew){return healer(crew)||shielder(crew)||cleanser(crew)||engineer(crew)?1:0;}
 inline bool dotCrew(int c){if(c<0||c>=64)return false;const auto a=AllyBalance::Profiles[c].action;return a==AllyBalance::Action::Burn||a==AllyBalance::Action::Poison||a==AllyBalance::Action::Bleed;}
 inline bool areaCrew(int c){return c>=0&&c<64&&!healer(c)&&!shielder(c)&&!engineer(c)&&(AllyBalance::Profiles[c].action==AllyBalance::Action::Volley||MergeTrees::Trait(c)==3);}
 inline const char* raidHint(int k){return k==Window?u8"36초 주기 노출 · 집중 공격":k==Summoner?u8"36초마다 추가 증원 · 광역/포격":boss(k).hint;}

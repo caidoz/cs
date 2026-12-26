@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #ifndef _FUNC_MOVEMENT_H_
 #define _FUNC_MOVEMENT_H_
@@ -162,3 +162,10 @@ int CanRunPlayer(int);
 
 //동료가 공격에 쓸 모션. 그런 포즈가 없으면 -1 을 준다.
 int GetCrewAttackMotion(int cmf, int elapsed);
+
+void PlayerMove_SkillMotionDelta(OBJECT*);
+void PlayerMove_SkillGravity(OBJECT*,int&);
+
+bool PlayerMove_SkillMotionEvent(OBJECT*,int);
+
+void PlayerMove_SkillHorizontal(OBJECT*,bool,int,int&);

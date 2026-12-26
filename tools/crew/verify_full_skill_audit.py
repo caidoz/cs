@@ -1,8 +1,9 @@
-"""Run all skills and duplicate/mixed formations inside the real native Debug game."""
+﻿"""Run all skills and duplicate/mixed formations inside the real native Debug game."""
 from pathlib import Path
 import argparse,csv,hashlib,json,os,re,subprocess,time
 ROOT=Path(__file__).resolve().parents[2]
 p=argparse.ArgumentParser();p.add_argument('--exe',default='proj.win32/Debug.win32/cs.exe');p.add_argument('--case',type=int);p.add_argument('--hero',type=int)
+p.add_argument('--fast',action='store_true',help='16 native simulation ticks per draw; presentation audit remains one tick')
 p.add_argument('--presentation',action='store_true',help='One simulation tick per rendered frame; assert camera, HIT, cumulative damage and timing')
 p.add_argument('--height',type=int,choices=(850,1408),default=1408);p.add_argument('--output',type=Path);p.add_argument('--power',type=int,default=100);p.add_argument('--strength',action='store_true',help='Retain live companion quotes and use explicit direct-skill total budgets');args=p.parse_args()
 assert 1<=args.power<=10000
@@ -15,6 +16,7 @@ try:
   dest=root/f'hero-{hero}';dest.mkdir();(dest/'account').mkdir()
   env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
   env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(args.height),CS_MERGE_REVIEW_PATH=dest.as_posix()+'/',CS_CREW_SKILL_MATRIX='1',CS_CREW_SKILL_MATRIX_HERO=str(hero),CS_SKILL_FULL_AUDIT='1',CS_CONTACT_SHARE_REVIEW='1',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(dest/'account').as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
+  if args.fast:env['CS_SKILL_AUDIT_FAST']='1'
   if args.presentation:env['CS_SKILL_PRESENTATION_AUDIT']='1'
   if args.strength:env['CS_SKILL_STRENGTH_AUDIT']='1'
   env['CS_SFX_TRACE']='1'
@@ -47,7 +49,7 @@ for hero,dest,_,_ in children:
  rows.extend(dict(row,folder=str(dest)) for row in csv.DictReader((dest/'audit.tsv').open(encoding='utf-8'),delimiter='\t'))
 issues=[r for r in rows if r['status']!='pass']
 if args.case is None and args.hero is None:
- assert len(rows)==347,len(rows)
+ assert len(rows)==452,len(rows)
  assert len({(r['captain'],r['case']) for r in rows})==341
  assert len({int(r['direct']) for r in rows if int(r['direct'])>=0 and r['copy_count']=='1'})==41
  assert len({(r['crew'],r['band']) for r in rows if int(r['direct'])<0 and r['mixed']=='0' and r['copy_count']=='1'})==192

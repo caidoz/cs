@@ -1,4 +1,4 @@
-﻿// Resolve the queued model once. Hero skills commit at a native collision or
+// Resolve the queued model once. Hero skills commit at a native collision or
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
 void rememberSkillTargetBudgets(){
@@ -29,12 +29,16 @@ void prepareCombatPresentation(){
   action.contacts.assign(std::max(1,hits),1000000); // Filled by actual native collisions.
   action.time.begin(action.heroStart+action.heroPlayback,release,0,12);
   if(action.visual.utility())run.shots[action.index].damage=0;
+ }else if(action.nativeCrewProjectile){
+  action.heroStart=action.time.release;action.heroPlayback=1;
+  action.caster.currentSkill=action.skill;
+  action.contacts.assign(1,1000000);
  }else{
   if(b.family>=0&&b.family<Roles)action.time.end=std::max(action.time.end,action.time.impact+30);
   action.contacts.push_back(action.time.impact);
  }
  action.time.impact=action.contacts.front();if(!action.heroVisual)action.time.end=std::max(action.time.end,action.contacts.back()+18);
- if(action.heroVisual)planNativeSkillContacts();
+ if(action.heroVisual||action.nativeCrewProjectile)planNativeSkillContacts();
  if(run.contactShot==action.index){
   action.planned=true;action.time.applied=true;
   action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
@@ -124,7 +128,9 @@ void advanceCombatContacts(int before){
   if(!action.planned){
    if(fieldCombat())fieldPlan();
    else{
-    run.planContact(action.index);++skillModelCommits;
+    unsigned eligible=~0u;
+    if((action.heroVisual||action.nativeCrewProjectile)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size()){eligible=0;for(auto mask:nativeSkill.masks)eligible|=mask;}
+    run.planContact(action.index,eligible);++skillModelCommits;
     action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
     rememberSkillTargetBudgets();
    }
@@ -133,9 +139,17 @@ void advanceCombatContacts(int before){
   const int n=(int)action.contacts.size();
   const bool nativeHits=action.heroVisual&&!action.visual.utility();
   long long damage=nativeHits?SkillContactPresentation::share(action.plannedDamage,i,n):CombatSkill::share(action.plannedDamage,i,n);
-  const bool separateTargets=!fieldCombat()&&!siegeActive&&!defenseOn()&&run.groupCount>1&&std::count_if(action.targetBudgets.begin(),action.targetBudgets.end(),[](long long v){return v>0;})>1;
+  const bool physical=(action.heroVisual||action.nativeCrewProjectile)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size();
+  const bool separateTargets=!fieldCombat()&&!siegeActive&&!defenseOn()&&run.groupCount>1&&(physical||std::count_if(action.targetBudgets.begin(),action.targetBudgets.end(),[](long long v){return v>0;})>1);
   std::vector<long long> targetShares;
-  if(separateTargets){damage=0;for(auto total:action.targetBudgets){const long long share=nativeHits?SkillContactPresentation::share(total,i,n):CombatSkill::share(total,i,n);targetShares.push_back(share);damage+=share;}}
+  if(separateTargets){damage=0;for(size_t target=0;target<action.targetBudgets.size();++target){
+    const auto total=action.targetBudgets[target];long long share=0;
+    if(physical){const unsigned bit=1u<<action.targetSeats[target];int count=0,ordinal=0;
+      for(int k=0;k<n;++k)if(nativeSkill.masks[k]&bit){++count;if(k<i)++ordinal;}
+      if(nativeSkill.masks[i]&bit)share=SkillContactPresentation::share(total,ordinal,std::max(1,count));
+    }else share=nativeHits?SkillContactPresentation::share(total,i,n):CombatSkill::share(total,i,n);
+    targetShares.push_back(share);damage+=share;
+  }}
   const long long guard=nativeHits?SkillContactPresentation::share(action.plannedGuard,i,n):CombatSkill::share(action.plannedGuard,i,n);
   if(!fieldCombat()){
    const int prior=run.shots[action.index].statusTargets;
@@ -155,7 +169,8 @@ void advanceCombatContacts(int before){
      }
      else if(run.guard==guardBefore)combatLog.push(CombatLog::ShieldRestored,2,0,damageNumberGroup);
     }
-    else if(hit.block.family==Boots)combatLog.push(CombatLog::EnergyUp,2,0,damageNumberGroup);
+    // Boots apply native maximum-health equipment stats through refreshHeroVitals,
+    // not battle-energy recovery or an extra per-contact heal.
    }
    if(hit.statusTargets!=prior&&hit.status>=0&&hit.status<5)combatStatusNotice(hit.status,enemyBodyX,enemyBodyY+92*DX/640.f,true);
    if(i==0&&damage>0&&hit.piercing)combatStatusNotice(5,enemyBodyX,enemyBodyY+124*DX/640.f,true);
@@ -171,7 +186,7 @@ void advanceCombatContacts(int before){
   else if(run.shots[action.index].block.family>=Roles&&run.shots[action.index].block.family!=Sword){
    // Body gear restores or strengthens allies; it never strikes the enemy.
    const int family=run.shots[action.index].block.family;
-   const int color=DefensiveGear(family)?0x9ED6FF:family==Boots?0xFFE795:0xA5F0AF;
+   const int color=DefensiveGear(family)?0x9ED6FF:family==Boots?0xFF8CA6:0xA5F0AF;
    cuteBurst(allyBodyX,allyBodyY,color,.85f,true);PlayMusic(M_POWERUP);
    if(review){char trace[180];snprintf(trace,sizeof(trace),"GEAR_SUPPORT family=%d target=ally x=%d y=%d guard=%lld damage=%lld",family,allyBodyX,allyBodyY,guard,damage);reviewTrace(trace);}
   }
@@ -184,7 +199,7 @@ void advanceCombatContacts(int before){
    if(fieldCombat())fieldContact(i,n,rapid,cannon?cannonPower*.8f:.75f);
    else{
     if(separateTargets){
-     for(size_t target=0;target<targetShares.size();++target)if(action.targetBudgets[target]>0){
+     for(size_t target=0;target<targetShares.size();++target)if(action.targetBudgets[target]>0&&(!physical||(nativeSkill.masks[i]&(1u<<action.targetSeats[target])))){
       const int seat=action.targetSeats[target],key=seat==0?1:100+seat;
       float x=regionalLeaderHeadX-seat*MergeCombat::EnemyFormationSpacing*s,y=regionalLeaderHeadY;
       for(const auto& anchor:skillEnemyAnchors)if(anchor.seat==seat){x=anchor.x;y=anchor.y;break;}
@@ -228,7 +243,7 @@ void advanceCombatContacts(int before){
    char trace[240];snprintf(trace,sizeof(trace),"GATLING_HIT hit=%d count=%d frame=%d damage=%lld total=%lld hp=%lld stop=%d",i+1,n,action.time.elapsed,damage,action.plannedDamage,run.enemyHp,cuteHitStop);reviewTrace(trace);
   }
   if(!fieldCombat()){
-   if(action.contactIndex==n||(!run.contactDamage&&!run.contactGuard))run.clearContacts();
+   if(action.contactIndex==n)run.clearContacts();
    save(); // Keep the lifecycle checkpoint current at each physical contact.
   }else if(action.contactIndex==n)save();
  }

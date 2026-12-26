@@ -1,4 +1,4 @@
-#include "SkillAreaReview.inc"
+﻿#include "SkillAreaReview.inc"
 void skillAreaNumberDraw(int target,int hits,long long damage,float left,float right,float top,float bottom){SkillAreaReview::number(target,hits,damage,left,right,top,bottom);}
 void skillAreaFrameDone(){SkillAreaReview::frameDone();}
 // Explicit local native-game fixtures. No ownership or wallet grants are saved.
@@ -24,9 +24,12 @@ void drawSkillValidationLabel(){
 void skillAuditBegin(){
  if(SkillAreaReview::enabled()){SkillAreaReview::begin();return;}
  if(!skillValidationEnabled())return;
+ if(run.shots[action.index].block.family>=Roles)return;
  SkillValidationEvent e;e.index=action.index;e.crew=run.shots[action.index].block.crew;e.request=action.skill;e.native=action.heroVisual;e.soundStart=GameSfxPlayedCount();
- e.plannedContacts=(int)action.contacts.size();e.firstContact=action.contacts.front();e.lastContact=action.contacts.back();e.endFrame=action.time.end;e.heroStart=action.heroStart;
- e.hp=run.enemyHp;e.allyHp=run.lives;Run quote=run;quote.planContact(action.index);e.expected=quote.contactDamage;
+ e.plannedContacts=(int)action.contacts.size();e.firstContact=action.contacts.empty()?-1:action.contacts.front();e.lastContact=action.contacts.empty()?-1:action.contacts.back();e.endFrame=action.time.end;e.heroStart=action.heroStart;
+ e.hp=run.enemyHp;e.allyHp=run.lives;Run quote=run;unsigned eligible=~0u;
+ if(nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size()){eligible=0;for(auto mask:nativeSkill.masks)eligible|=mask;}
+ quote.planContact(action.index,eligible);e.expected=quote.contactDamage;
  e.summonsBefore=(int)run.summons.size();e.summonsExpected=run.shots[action.index].summonTurns>0?1:0;
  if(e.native){
   e.skill=action.caster.currentSkill;e.actor=action.caster.type;e.attack=action.caster.attack;e.utility=action.visual.utility();e.hitCap=e.skill>=0?SkillHitMax(e.skill):0;
@@ -73,11 +76,13 @@ void skillAuditNumberDraw(int hits,long long damage){
 }
 void skillAuditIcon(int icon,int x,int y){
  if(!skillValidationEnabled()||skillValidationEvents.empty())return;
+ if(action.index!=skillValidationEvents.back().index)return;
  auto& e=skillValidationEvents.back();e.icon=icon;e.iconX=x;e.iconY=y;e.iconSeen=true;
 }
 void skillAuditFinish(){
  if(SkillAreaReview::enabled()){SkillAreaReview::finish();return;}
  if(!skillValidationEnabled()||skillValidationEvents.empty())return;
+ if(action.index!=skillValidationEvents.back().index)return;
  auto& e=skillValidationEvents.back();e.finished=true;e.damage=e.hp-run.enemyHp;e.healing=run.lives-e.allyHp;e.commits=skillModelCommits;e.contacts=action.contactIndex;e.sounds=GameSfxPlayedCount()-e.soundStart;
  e.summonsAfter=(int)run.summons.size();
  // The orbital beam invokes real collision checks throughout its active life.
@@ -157,6 +162,8 @@ void skillValidationReview(const Layout& l){
    stats.crew[crew].summon=kind==SUMMON||kind==CREWSUMMON||kind==SUMMONHERO;
    deckReveal[crew].age=MergeCombat::ResidentReveal::Duration;
   }
+  const auto companions=run.board;
+  for(const auto& crew:companions){Block gear;gear.family=Run::linkFamily(crew.crew);gear.x=crew.x;gear.y=2;gear.visualW=gear.visualH=1;gear.geometryExplicit=true;run.board.push_back(gear);}
   skillValidationEvents.clear();frames=0;lastCaptured=lastHitCaptured=lastHeroCaptured=lastFinalCaptured=-1;before=run.enemyHp;phase=2;return;
  }
  if(phase==2){
@@ -183,7 +190,7 @@ void skillValidationReview(const Layout& l){
   }
  }
  if(action.index>=0||run.nextShot!=(int)run.shots.size()||skillValidationEvents.empty()||!skillValidationEvents.back().finished)return;
- const auto& c=skillValidationCases[skillValidationIndex];int casts=0;for(const auto& shot:run.shots)if(shot.skillActive)++casts;bool ok=run.battleEnergy==4&&(int)skillValidationEvents.size()==casts&&hero.type==skillValidationCaptain&&curHero==skillValidationCaptain;
+ const auto& c=skillValidationCases[skillValidationIndex];int casts=0;for(const auto& shot:run.shots)if(shot.skillActive&&shot.block.family<Roles)++casts;bool ok=run.battleEnergy==4&&(int)skillValidationEvents.size()==casts&&hero.type==skillValidationCaptain&&curHero==skillValidationCaptain;
  long long sum=0;
  for(const auto& e:skillValidationEvents){
   bool pass=e.finished&&e.damage==e.expected&&e.commits==1&&e.contacts>0&&e.effect&&e.motion;
@@ -199,7 +206,8 @@ void skillValidationReview(const Layout& l){
       <<'\t'<<e.plannedContacts<<'\t'<<e.firstContact<<'\t'<<e.lastContact<<'\t'<<e.endFrame<<'\t'<<e.heroStart<<'\t'<<e.renderFrames<<'\t'<<e.crewFrames<<'\t'<<e.transferFrames<<'\t'<<e.heroFrames<<'\t'<<e.projectileFrames<<'\t'<<e.targetFrames<<'\t'<<e.beneficiaryFrames<<'\t'<<e.zoomFrames<<'\t'<<e.inBoundsFrames<<'\t'<<e.maxZoom<<'\t'<<e.maxHits<<'\t'<<e.shownDamage<<'\t'<<e.displayOk<<'\t'<<e.timingOk<<'\t'<<e.cameraOk<<'\t'<<e.renderedHits<<'\t'<<e.renderedDamage<<'\t'<<e.hitCap<<'\t'<<e.sounds<<'\n';
   }
  }
- ok=ok&&before-run.enemyHp==sum;
+ long long gearDamage=0;for(const auto& shot:run.shots)if(shot.block.family>=Roles)gearDamage+=run.monsterNpc>=0&&!shot.piercing?MonsterParts::incomingDamage(shot.damage,run.monsterLoadout()):shot.damage;
+ ok=ok&&before-run.enemyHp==sum+gearDamage;
  if(!ok)++issues;
  char trace[180];snprintf(trace,sizeof(trace),"AUDIT_CASE captain=%d case=%d crew=%d band=%d direct=%d copies=%d damage=%lld status=%s",skillValidationCaptain,skillValidationIndex,c.crew,c.band,c.direct,c.copies,sum,ok?"pass":"issue");reviewTrace(trace);
  ++skillValidationIndex;phase=1;

@@ -1,4 +1,4 @@
-"""Isolated native fixtures: real Core pointer drags and release acknowledgements."""
+﻿"""Isolated native fixtures: real Core pointer drags and release acknowledgements."""
 from pathlib import Path
 import argparse
 import importlib.util
@@ -21,7 +21,7 @@ def run_case(case):
     account = ROOT/'output/item-series/runtime'/folder/'debug-strategy-account'
     account.mkdir(parents=True, exist_ok=True)
     review.run(height, {'CS_CREW_SKILL_SAMPLE': 'buff', 'CS_CREW_STRATEGY_REVIEW': mode,
-                       'CS_DEBUG_ACCOUNT_PATH': account.as_posix()+'/'},
+                       'CS_DEBUG_LOCAL_SAVE': '1', 'CS_QA_ACCOUNT_PATH': account.as_posix()+'/'},
                folder, 'DONE crew strategy tutorial', 2)
 
 with ThreadPoolExecutor(max_workers=args.workers) as pool:

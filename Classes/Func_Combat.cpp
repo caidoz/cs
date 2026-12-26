@@ -1153,18 +1153,20 @@ int GetAttackRange(int obj)
 			int fallbackRange = (int)((float)attackRange[pObj->type] * pObj->zoom);
 			range = motionRange > 0 ? motionRange : fallbackRange;
 
-			//소환 히어로가 거는 지속 버프는 적에게 접근해서 발동할 이유가 없다.
-			//실행 주체(SOLDIER)의 실제 히어로 스킬을 기준으로 전장 전체 사거리를 준다.
-			if (GetPersistentBuffBySkill(pObj->currentSkill) >= 0)
-				range = 320;
+            // Explicit skill ranges precede the motion/default fallback. A homing
+            // projectile's reach is not the attack box of its launch pose.
+            switch (pObj->currentSkill) {
+            case SKILL_MAXX7: range = 2 * TSIZE; break;
+            case SKILL_MAXX10: range = 200; break;
+            case SKILL_MAXX11: range = 160; break;
+            case SKILL_MAXX12: range = 80; break;
+            case SKILL_DIANA10:
+            case SKILL_DIANA12: range = 320; break;
+            default:
+                if (GetPersistentBuffBySkill(pObj->currentSkill) >= 0) range = 320;
+                break;
+            }
 
-			//캠핑헌트는 관통형 부메랑이므로 소환 위치에서 바로 던진다.
-			if (pObj->currentSkill == SKILL_MAXX10)
-				range = Max(range, 320);
-			//오비탈레이저는 소환 위치에서 위성을 지정하는 원거리 스킬이다.
-			//본체가 적 앞으로 달려갈 필요가 없도록 전장 절반을 사거리로 둔다.
-			if (pObj->currentSkill == SKILL_DIANA12)
-				range = Max(range, 320);
 		}
 		//몬스터면
 		else

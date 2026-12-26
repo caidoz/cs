@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,csv,json,hashlib,os,subprocess,time
 ROOT=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--exe',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--before',action='store_true');p.add_argument('--hero',type=int,choices=(0,1,2));p.add_argument('--pilot-cases',type=int,default=0);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--exe',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--before',action='store_true');p.add_argument('--collision',action='store_true');p.add_argument('--fast',action='store_true');p.add_argument('--start-case',type=int,default=0);p.add_argument('--hero',type=int,choices=(0,1,2));p.add_argument('--pilot-cases',type=int,default=0);a=p.parse_args()
 out=(ROOT/a.output).resolve();assert out.is_relative_to(ROOT/'output');out.mkdir(parents=True)
 children=[]
 try:
@@ -10,6 +10,10 @@ try:
   folder=out/f'hero-{h}';folder.mkdir();(folder/'account').mkdir()
   env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
   env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT='1408',CS_MERGE_REVIEW_PATH=folder.as_posix()+'/',CS_CREW_SKILL_MATRIX='1',CS_CREW_SKILL_MATRIX_HERO=str(h),CS_SKILL_FULL_AUDIT='1',CS_SKILL_AOE_AUDIT='1',CS_SKILL_PRESENTATION_AUDIT='1',CS_SFX_TRACE='1',CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(folder/'account').as_posix()+'/',CS_SOCIAL_REVIEW_URL='')
+  if a.collision:env['CS_NATIVE_COLLISION_TRACE']='1'
+  if a.fast:
+   env['CS_SKILL_AUDIT_FAST']='1';env.pop('CS_SKILL_PRESENTATION_AUDIT',None)
+  if a.start_case:env['CS_SKILL_AREA_START_CASE']=str(a.start_case)
   startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
   log=(folder/'stdout.log').open('w');proc=subprocess.Popen([str((ROOT/a.exe).resolve())],cwd=ROOT/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log);children.append((folder,proc,log))
  deadline=time.monotonic()+1800;last=0
