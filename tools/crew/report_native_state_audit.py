@@ -6,7 +6,7 @@ out=ROOT/'output/native-motion-audit-20261226'
 def read(name):
  p=out/name
  return json.loads(p.read_text(encoding='utf-8')) if p.exists() else None
-full=read('final-full/results.json');area=read('final-area/results.json');tables=read('final-tables/results.json')
+full=read('verified-full/results.json');area=read('verified-area/results.json');tables=read('verified-tables/results.json')
 issues=full.get('issues',[]) if full else []
 unique={(r['captain'],r['case'],r['shot']):r for r in issues}
 summary=dict(tables=tables,full=None if not full else dict(cases=full['cases'],actions=full['actions'],failed_actions=len(unique),issue_entries=len(issues)),area=None if not area else dict(cases=area['cases'],passed=area['passed'],issues=area['issues']),completed=bool(full and area and tables),unresolved=list(unique.values()))
@@ -19,7 +19,7 @@ text+='## Unresolved native combat cases\n\n|Hero|Case|Crew|Request|Skill|Contac
 text+='\nZero-contact offensive actions remain issues. Matching a model quote of zero does not certify a useful skill. Prior interrupted runs remain in their original directories.\n'
 (out/'audit-summary.md').write_text(text,encoding='utf-8')
 body='<h1>Native state and motion audit</h1><pre>'+html.escape(text)+'</pre>'
-body+='<p><a href="final-tables/status-motion.tsv">Native status rows</a> · <a href="final-tables/hero-ranges.tsv">Hero ranges</a> · <a href="final-tables/boomerang-motion.tsv">Boomerang paths</a></p>'
-body+='<p><a href="final-full/results.json">Full combat audit</a> · <a href="final-area/results.json">Three-target audit</a></p>'
+body+='<p><a href="completed-tables/status-motion.tsv">Native status rows</a> · <a href="completed-tables/hero-ranges.tsv">Hero ranges</a> · <a href="completed-tables/boomerang-motion.tsv">Boomerang paths</a></p>'
+body+='<p><a href="verified-full/results.json">Full combat audit</a> · <a href="verified-area/results.json">Three-target audit</a></p>'
 (out/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Native motion audit</title><style>body{background:#111b27;color:#e7eef8;font:15px/1.5 system-ui;margin:32px}a{color:#80c8ff}pre{white-space:pre-wrap}</style>'+body,encoding='utf-8')
 print(json.dumps({k:v for k,v in summary.items() if k!='unresolved'},ensure_ascii=False,indent=2))

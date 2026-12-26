@@ -2329,9 +2329,9 @@ struct CombatAction {
     int index=-1,skill=-1,kind=-1,crewFrames=0,heroStart=0,heroHit=0;
     int bulletIcon=-1,bulletX=0,bulletY=0,emitterX=0,emitterY=0;
     bool emitterReady=false;
-    int nativeRange=0,approachFrames=0,returnStart=0,returnFrames=0;float homeX=0,castX=0,returnFromX=0,nativeWalkStep=0;
+    int nativeRange=0,approachFrames=0,returnStart=0,returnFrames=0,jumpStart=-1;float homeX=0,castX=0,returnFromX=0,nativeWalkStep=0;
     CombatSkill::Profile visual;
-    bool heroVisual=false,nativeCrewProjectile=false,planned=false;
+    bool heroVisual=false,nativeCrewProjectile=false,nativeCrewSummon=false,planned=false;
     bool handoff=false,sourceHeadKnown=false,targetHeadKnown=false;
     SkillHandoff::Point sourceHead,targetHead;
     int heroPlayback=0,contactIndex=0,heroFirst=0;
@@ -2341,6 +2341,7 @@ struct CombatAction {
     std::vector<int> contacts;
     OBJECT caster;
     std::vector<int> crewMotion,heroMotion,heroEvents,heroSounds,heroScript;
+    std::vector<OBJECT> jumpPrelude;
     MergeCombat::Timeline time;
 } action;
 
@@ -2516,6 +2517,7 @@ void beginCombatAction() {
         motionEnd=action.heroStart+(int)action.heroMotion.size()*MOTIONDIV;
         release=action.heroStart+action.heroHit;
     } else if(block.family<Roles) {
+        action.nativeCrewSummon=action.kind==CREWSUMMON&&!siegeActive&&!defenseOn()&&!run.field.active&&!railBossScene();
         // Ordinary companion attacks use the same projectile icon/animation as roulette.
         if(action.kind==CREWBULLET){action.bulletIcon=SkillBulletIcon(action.skill);action.nativeCrewProjectile=!siegeActive&&!defenseOn()&&!run.field.active&&!railBossScene();}
         if(action.bulletIcon>=0)release=std::max(release,MergeCombat::BulletSpawnFrames+6);
@@ -3200,6 +3202,8 @@ void drawWorld(const Layout& l,bool combat) {
     if(heroSwing&&action.heroVisual&&nativeSkillPlayback&&nativeSkillFrame<nativeSkillFrames.size()&&nativeSkillFrames[nativeSkillFrame].elapsed<=action.time.elapsed)
         heroMotion=nativeSkillFrames[nativeSkillFrame].owner.motion;
     if(firing&&action.handoff&&!partyShot&&action.time.elapsed>=SkillHandoff::Rise+SkillHandoff::Flight&&action.time.elapsed<action.heroStart)heroMotion=PO_C0_SKILLREADY;
+    if(firing&&!partyShot&&action.jumpStart>=0&&action.time.elapsed>=action.jumpStart&&action.time.elapsed<action.heroStart){const auto& p=action.jumpPrelude[std::min((int)action.jumpPrelude.size()-1,action.time.elapsed-action.jumpStart)];hy=l.ground+(int)(20*s-p.y*nativeSkillObjectScale);heroMotion=p.motion;}
+
     if(firing&&!partyShot&&combatHeroWalking()){
         const int walk=GetHeroLoopMotion(action.caster.cmf,HEROLOOP_WALK,combatHeroWalkFrame());
         if(walk>=0)heroMotion=walk;
@@ -3290,6 +3294,7 @@ void drawWorld(const Layout& l,bool combat) {
             if(moving){motion=GetHeroLoopMotion(h,HEROLOOP_WALK,combatHeroWalkFrame());direction=action.time.elapsed>action.returnStart?(ahead>0?LEFT:RIGHT):(ahead>0?RIGHT:LEFT);}
             else if(anyHeroSwing)motion=action.heroMotion[std::min((int)action.heroMotion.size()-1,heroFrame/MOTIONDIV)];
         }
+        if(firingMember&&action.jumpStart>=0&&action.time.elapsed>=action.jumpStart&&action.time.elapsed<action.heroStart){const auto& p=action.jumpPrelude[std::min((int)action.jumpPrelude.size()-1,action.time.elapsed-action.jumpStart)];py=l.ground+(int)(20*s-p.y*nativeSkillObjectScale);motion=p.motion;}
         if(firingMember&&nativeSkillPlayback&&nativeSkillFrame<nativeSkillFrames.size()&&action.time.elapsed>=action.heroStart&&action.time.elapsed<=action.returnStart){const auto& owner=nativeSkillFrames[nativeSkillFrame].owner;px=(int)(owner.x*nativeSkillObjectScale);py=(int)(-owner.y*nativeSkillObjectScale);motion=owner.motion;direction=owner.dirF;}
         if((memberExiting?memberRunningOnFoot:(castleRunning||heroGroundGait(h,motion)))&&py==l.ground+(int)(20*s))drawRunningDust(px,py,direction,heroZoom,dustClock+h*4);
         DrawPlayer(firingMember?&action.caster:&member,motion>=0?motion:0,px,py,direction,heroZoom,0,false,true);
@@ -3364,7 +3369,7 @@ void drawWorld(const Layout& l,bool combat) {
             if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
 
             // All companions share the same shadow baseline; only horizontal spacing changes.
-            const float z=siegeActive?heroZoom:MergeCombat::companionZoom(heroZoom);drawnBattleCompanionZoom=z;
+            float z=siegeActive?heroZoom:MergeCombat::companionZoom(heroZoom);drawnBattleCompanionZoom=z;
             const int pose=mine?crewAttackMotion(npc,cmf,fireT):defenseOn()?defenseCrewMotion(seen[k],cmf):-1;
             const int idle=crewIdleMotion(seen[k],ticks+k*18);
             const int running=castleRunning&&pose<0?crewWalkMotion(seen[k],runStep+k*3):-1;
@@ -3378,7 +3383,8 @@ void drawWorld(const Layout& l,bool combat) {
             const auto pos=blockSeats[seat[k]];
             //동료는 늘 제 히어로의 뒤에 선다. 왼쪽을 보는 상대는 히어로의 오른쪽이다.
             const float seatX=pos.x;
-            int x=(int)seatX+(mine?ahead*lunge:0),y=(int)pos.y;
+            int x=(int)seatX+(mine?ahead*lunge:0),y=(int)pos.y,crewDir=heroDir;
+            if(mine&&action.nativeCrewSummon&&nativeSkillPlayback&&nativeSkillFrame<nativeSkillFrames.size()&&action.time.elapsed>=action.heroStart){const auto& actor=nativeSkillFrames[nativeSkillFrame].owner;x=(int)(actor.x*nativeSkillObjectScale);y=(int)(-actor.y*nativeSkillObjectScale);z=actor.zoom*nativeSkillObjectScale;motion=actor.motion;crewDir=actor.dirF;}
             const int sortieAge=castleSortieAge(seat[k]);const bool exiting=!SupplyScene::preview&&!siegeActive&&!defenseOn()&&sortieAge>=0&&sortieAge<CastleSortieFrames;
             const auto exit=castleSortiePose(sortieDoor,(float)x,(float)y,s,sortieAge);
             if(exiting){if(!exit.visible)continue;x=(int)exit.x;y=(int)exit.y;const int walk=crewWalkMotion(seen[k],ticks/3+k*3);if(walk>=0&&exit.running)motion=walk;}
@@ -3407,7 +3413,7 @@ void drawWorld(const Layout& l,bool combat) {
             const bool arriving=combat&&!SupplyScene::preview&&!siegeActive&&!exiting&&reveal.arriving();
             const float arrivalLift=arriving?std::sin(t*3.14159265f)*40*s:0;
             const float arrivalTurn=arriving?360.f*(t*t*(3.f-2.f*t)):0;
-            DrawCmfDetail(cmf,motion,x,y+hop+(int)arrivalLift,exiting?exit.direction:heroDir,z,arrivalTurn,false);
+            DrawCmfDetail(cmf,motion,x,y+hop+(int)arrivalLift,exiting?exit.direction:crewDir,z,arrivalTurn,false);
             if(arriving){
                 const int oldAlpha=m_lgrpAlpha;SetAlpha((int)(32*(1-t)));
                 const int starY=y+(int)(arrivalLift+70*z),radius=std::max(2,(int)(5*s));
@@ -3936,13 +3942,13 @@ void tick(float dt) {
             const int f=hf/MOTIONDIV;
             if(f<(int)action.heroSounds.size()&&action.heroSounds[f]>0)PlayMusic(action.heroSounds[f]);
         }
-        if(action.heroVisual||action.nativeCrewProjectile)advanceNativeSkillObjects();
+        if(action.heroVisual||action.nativeCrewProjectile||action.nativeCrewSummon)advanceNativeSkillObjects();
         advanceCombatContacts(before);
         if(run.monsterHealth()<=0&&action.contactIndex==(int)action.contacts.size()&&action.time.finished()){finishCombatTurn();return;}
         animation=std::max(0,action.time.end-action.time.elapsed);
         if(!action.time.finished())return;
         if(fieldCombat()){fieldCommit();save();}
-        else if((action.heroVisual||action.nativeCrewProjectile)&&!action.planned){
+        else if((action.heroVisual||action.nativeCrewProjectile||action.nativeCrewSummon)&&!action.planned){
             run.planContact(action.index,0);run.clearContacts();++skillModelCommits;action.planned=true;save();
         }
         if(action.heroVisual&&action.planned)save();
@@ -7348,7 +7354,7 @@ void MergeRouletteDraw() {
         }
         if(shot.block.family>=0&&action.heroVisual)drawCombatSkill(l,enemyBodyKnown?enemyBodyX:ex,enemyBodyKnown?enemyBodyY:ey+(int)(40*s));
         const float appearance=MergeCombat::bulletAppearance(action.time.elapsed,action.time.release);
-        if(action.nativeCrewProjectile)drawNativeSkillObjects();
+        if(action.nativeCrewProjectile||action.nativeCrewSummon)drawNativeSkillObjects();
         if(!action.nativeCrewProjectile&&action.bulletIcon>=0&&action.emitterReady&&appearance>0&&!action.time.applied) {
             const bool flying=action.time.flying();
             const float t=flying?(action.time.elapsed-action.time.release)/(float)std::max(1,action.time.impact-action.time.release):0.f;

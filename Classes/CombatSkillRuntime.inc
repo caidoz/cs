@@ -29,16 +29,16 @@ void prepareCombatPresentation(){
   action.contacts.assign(std::max(1,hits),1000000); // Filled by actual native collisions.
   action.time.begin(action.heroStart+action.heroPlayback,release,0,12);
   if(action.visual.utility())run.shots[action.index].damage=0;
- }else if(action.nativeCrewProjectile){
-  action.heroStart=action.time.release;action.heroPlayback=1;
+ }else if(action.nativeCrewProjectile||action.nativeCrewSummon){
+  action.heroStart=action.nativeCrewSummon?0:action.time.release;action.heroPlayback=action.nativeCrewSummon?10*FPS:1;
   action.caster.currentSkill=action.skill;
   action.contacts.assign(1,1000000);
  }else{
   if(b.family>=0&&b.family<Roles)action.time.end=std::max(action.time.end,action.time.impact+30);
   action.contacts.push_back(action.time.impact);
  }
- action.time.impact=action.contacts.front();if(!action.heroVisual&&!action.nativeCrewProjectile)action.time.end=std::max(action.time.end,action.contacts.back()+18);
- if(action.heroVisual||action.nativeCrewProjectile)planNativeSkillContacts();
+ action.time.impact=action.contacts.front();if(!action.heroVisual&&!action.nativeCrewProjectile&&!action.nativeCrewSummon)action.time.end=std::max(action.time.end,action.contacts.back()+18);
+ if(action.heroVisual||action.nativeCrewProjectile||action.nativeCrewSummon)planNativeSkillContacts();
  if(run.contactShot==action.index){
   action.planned=true;action.time.applied=true;
   action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
@@ -129,7 +129,7 @@ void advanceCombatContacts(int before){
    if(fieldCombat())fieldPlan();
    else{
     unsigned eligible=~0u;
-    if((action.heroVisual||action.nativeCrewProjectile)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size()){eligible=0;for(auto mask:nativeSkill.masks)eligible|=mask;}
+    if((action.heroVisual||action.nativeCrewProjectile||action.nativeCrewSummon)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size()){eligible=0;for(auto mask:nativeSkill.masks)eligible|=mask;}
     run.planContact(action.index,eligible);++skillModelCommits;
     action.plannedDamage=run.contactDamage;action.plannedGuard=run.contactGuard;
     rememberSkillTargetBudgets();
@@ -139,14 +139,14 @@ void advanceCombatContacts(int before){
   const int n=(int)action.contacts.size();
   const bool nativeHits=action.heroVisual&&!action.visual.utility();
   long long damage=nativeHits?SkillContactPresentation::share(action.plannedDamage,i,n):CombatSkill::share(action.plannedDamage,i,n);
-  const bool physical=(action.heroVisual||action.nativeCrewProjectile)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size();
+  const bool physical=(action.heroVisual||action.nativeCrewProjectile||action.nativeCrewSummon)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size();
   const bool separateTargets=!fieldCombat()&&!siegeActive&&!defenseOn()&&run.groupCount>1&&(physical||std::count_if(action.targetBudgets.begin(),action.targetBudgets.end(),[](long long v){return v>0;})>1);
   std::vector<long long> targetShares;
   if(separateTargets){damage=0;for(size_t target=0;target<action.targetBudgets.size();++target){
     const auto total=action.targetBudgets[target];long long share=0;
     if(physical){const unsigned bit=1u<<action.targetSeats[target];int count=0,ordinal=0;
       for(int k=0;k<n;++k)if(nativeSkill.masks[k]&bit){++count;if(k<i)++ordinal;}
-      if(nativeSkill.masks[i]&bit)share=SkillContactPresentation::share(total,ordinal,std::max(1,count));
+      if(nativeSkill.masks[i]&bit)share=nativeHits?SkillContactPresentation::share(total,ordinal,std::max(1,count)):CombatSkill::share(total,ordinal,std::max(1,count));
     }else share=nativeHits?SkillContactPresentation::share(total,i,n):CombatSkill::share(total,i,n);
     targetShares.push_back(share);damage+=share;
   }}

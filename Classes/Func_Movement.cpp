@@ -4494,7 +4494,7 @@ void PlayerMove_SkillMotionDelta(OBJECT* pObj)
 	//하이퍼차지는 현재 지정 대상에서 멈추지 않고 적 진형의 가장 뒤쪽을
 	//완전히 관통한다. 스킬 종료 뒤의 공통 COMING 흐름이 nx, ny로 복귀시킨다.
 	if (pObj->type == ROBIN && pObj->currentSkill == SKILL_ROBIN9) {
-		int farthestX = pObj->x;
+		int farthestX = -0x3fffffff;
 		bool foundEnemy = false;
 		for (i = ENEMY; i < NEUTRAL; i++) {
 			if (!ao[i].active)
@@ -15058,6 +15058,17 @@ void CrewMove(OBJECT* pObj)
 					pObj->motion = cmf_status_data[pObj->cmf][pObj->etc]
 						[2 + Min(ret - 1, motionFrame)];
 					if (!elkeinDash || pObj->mainFrame % 2 == 0) {
+						// Attack states carry their own authored displacement, too.
+						const auto* state=cmf_status_data[pObj->cmf][pObj->etc];
+						const int frame=Min(ret-1,motionFrame);
+						pObj->x+=(int)(state[2+ret+frame]*pObj->zoom)*DIR(pObj->dirX);
+						const int vertical=state[2+ret*2+frame];
+						if(vertical>=100){pObj->status=JUMP;pObj->jumpFrame=vertical-100;}
+						if(pObj->status==JUMP){pObj->dy=-jump[Min(JUMPFRAME-1,pObj->jumpFrame++)];if(pObj->jumpFrame>=JUMPFRAME){pObj->status=FALL;pObj->jumpFrame=0;}}
+						else if(pObj->y<ao[ROBIN].y){pObj->dy=pObj->jumpFrame<JUMPFRAME?jump[JUMPFRAME-1-pObj->jumpFrame++]:FREEFALL;}
+						else pObj->dy=vertical;
+						pObj->y=Min(ao[ROBIN].y,pObj->y+pObj->dy);
+						InitMotion(pObj);
 						EnemyMove_AddObj(pObj);
 						AttackEnemyCheck(obj);
 					}
@@ -15106,7 +15117,7 @@ void CrewMove(OBJECT* pObj)
 				}
 
 				if (pObj->frame >= returnFrames) {
-					bool advanceTurn = (!battleRewardTransitionLock
+					bool advanceTurn = (!nativeSkillObjectReplay && !battleRewardTransitionLock
 						&& obj == turn && attackSequence == ATTACKSEQUENCE_ACTION);
 					pObj->x = returnX;
 					pObj->y = returnY;
@@ -15122,7 +15133,7 @@ void CrewMove(OBJECT* pObj)
 					pObj->turnPosition = HERE;
 					pObj->frame = 0;
 					pObj->motion = crewPos[pObj->type * 5];
-					ClearCombatZoom();
+					if(!nativeSkillObjectReplay)ClearCombatZoom();
 					if (advanceTurn)
 						WhoIsNextTurn();
 					return;
@@ -15490,6 +15501,7 @@ void CrewMove(OBJECT* pObj)
 								int attackRange = enemyAttackPattern[patternBase + 5];
 								pObj->target = NearEnemy(pObj);
 
+
 								if (pObj->target >= ENEMY && pObj->target < NEUTRAL
 									&& Abs(ao[pObj->target].x - pObj->x) > attackRange * pObj->zoom) {
 									int moveSpeed = GetSpeed(obj);
@@ -15499,7 +15511,7 @@ void CrewMove(OBJECT* pObj)
 									GotoObjXY(pObj, ao[pObj->target].x, pObj->y, moveSpeed);
 									pObj->x += pObj->dx;
 									pObj->dirX = pObj->dirF = moveDir;
-									pObj->etc = enemyAttackPattern[patternBase + GOING];
+									pObj->etc = enemyAttackPattern[patternBase + HERE];
 								}
 								else {
 									pObj->dx = pObj->dy = 0;

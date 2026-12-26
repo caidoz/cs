@@ -67,6 +67,8 @@ void updateCombatFocus(const Layout& l){
    if(action.handoff&&age<SkillHandoff::Rise){x=source.x;y=source.y;gain=.26f;subject=FocusCrew;}
    else if(action.handoff&&age<SkillHandoff::Rise+SkillHandoff::Flight){x=pose.at.x;y=pose.at.y;gain=.36f;subject=FocusTransfer;}
    else {x=target.x;y=target.y;gain=.28f;subject=FocusHero;}
+   // Keep the actual encounter framed when an authored charge leaves the viewport.
+   if(subject==FocusHero&&(x<0||x>DX||y<0||y>DY)&&!action.visual.utility()){x=enemyBodyX;y=enemyBodyY;subject=FocusEnemy;}
    if(age>=action.time.release&&!action.visual.utility()){
     float nearest=1.e30f;
     for(int i=BULLET;i<ENEMY;++i)if(nativeSkill.world[i].active){

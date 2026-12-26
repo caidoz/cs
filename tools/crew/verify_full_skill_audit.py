@@ -62,9 +62,11 @@ for row in rows:
   if int(row['icon'])!=expected:issues.append(dict(row,reason='authored icon mismatch',expected_icon=expected))
   hit_cap=int(skills[int(row['skill'])]['hit_max'])
   if hit_cap>0 and int(row['contacts'])>hit_cap:issues.append(dict(row,reason='exceeded authored native hit maximum',hit_cap=hit_cap))
- elif skills[int(row['request'])]['kind'] in ('CREWBULLET','CREWSUMMON'):
+ elif skills[int(row['request'])]['kind']=='CREWBULLET':
   expected=int(skills[int(row['request'])]['bullet_icon'])
   if int(row['icon'])!=expected:issues.append(dict(row,reason='authored projectile icon mismatch',expected_icon=expected))
+for row in rows:
+ if int(row['skill'])<0 and skills[int(row['request'])]['kind']=='CREWSUMMON' and int(row['actor'])!=int(row['expected_actor']):issues.append(dict(row,reason='native companion controller identity mismatch'))
 result=dict(exe=str((ROOT/args.exe).resolve()),exe_sha256=hashlib.sha256((ROOT/args.exe).read_bytes()).hexdigest(),height=args.height,presentation=args.presentation,strength=args.strength,power=args.power,cases=sum(len(set(r['case'] for r in rows if int(r['captain'])==h)) for h,_,_,_ in children),actions=len(rows),issues=issues,rows=rows,evidence=str(root),scope='Actual native Core input, authored native contacts, exact total HP damage and one model commit per action. Presentation mode additionally checks rendered camera subjects/zoom, visible cumulative HIT/damage and readable phase lengths at one tick per rendered frame. Diagnostic owned-all fixtures are isolated, not real acquisition.')
 (root/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf-8')
 print(json.dumps({k:result[k] for k in ('cases','actions','issues','evidence')},ensure_ascii=False,indent=2),flush=True)

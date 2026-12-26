@@ -40,6 +40,10 @@ void skillAuditBegin(){
  }else{
   const int npc=crewData[e.crew*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
   e.motion=action.crewMotion.size()>1;for(int m:action.crewMotion)e.motion=e.motion&&m>=0&&m<cmf_m_cnt[cmf];
+  if(action.nativeCrewSummon){e.actor=nativeSkillFrames.empty()?-1:nativeSkillFrames.front().owner.type;e.expectedActor=npc;
+   e.motion=nativeSkill.ownerInitialized&&nativeSkill.scriptDoneAt>=0;
+   for(const auto& f:nativeSkillFrames)e.motion=e.motion&&f.owner.type==npc&&f.owner.motion>=0&&f.owner.motion<cmf_m_cnt[cmf];
+  }
  }
  e.offensive=!e.utility&&(e.native||run.shots[action.index].damage>0||action.bulletIcon>=0);
  skillValidationEvents.push_back(e);
@@ -93,7 +97,8 @@ void skillAuditFinish(){
  if(getenv("CS_SKILL_PRESENTATION_AUDIT")){
   e.timingOk=e.lastContact<e.endFrame&&e.endFrame-e.lastContact>=24;
   if(e.native)e.timingOk=e.timingOk&&e.endFrame-e.heroStart>=48;
-  if(!e.utility&&e.plannedContacts>1)e.timingOk=e.timingOk&&e.lastContact-e.firstContact>=60;
+  // Native contact cadence is authored; never demand synthetic 60-frame stretching.
+  if(!e.utility&&e.plannedContacts>1)e.timingOk=e.timingOk&&(e.native?e.lastContact>=e.firstContact:e.lastContact-e.firstContact>=60);
   const bool offensive=e.offensive;
   e.cameraOk=e.renderFrames>0&&e.maxZoom>=1.1f&&e.zoomFrames>0&&e.inBoundsFrames*5>=e.renderFrames*4;
   e.cameraOk=e.cameraOk&&(e.native?e.heroFrames>0:e.crewFrames>0);
@@ -197,7 +202,8 @@ void skillValidationReview(const Layout& l){
   pass=pass&&e.summonsAfter-e.summonsBefore==e.summonsExpected;
   if(getenv("CS_SKILL_STRENGTH_AUDIT"))pass=pass&&e.sounds>0;
   if(e.native)pass=pass&&e.motion&&e.actor==e.expectedActor&&e.iconSeen&&e.icon==GetHeroSkillIcon(e.skill);
-  else if(SkillKind(e.request)==CREWBULLET||SkillKind(e.request)==CREWSUMMON)pass=pass&&e.iconSeen&&e.icon==SkillBulletIcon(e.request);
+  else if(SkillKind(e.request)==CREWBULLET)pass=pass&&e.iconSeen&&e.icon==SkillBulletIcon(e.request);
+  else if(SkillKind(e.request)==CREWSUMMON)pass=pass&&e.actor==e.expectedActor&&e.actor>=NPC_CAPTAIN;
   if(getenv("CS_SKILL_PRESENTATION_AUDIT"))pass=pass&&e.displayOk&&e.timingOk&&e.cameraOk;
   ok=ok&&pass;sum+=e.damage;
   if(const char* folder=getenv("CS_MERGE_REVIEW_PATH")){

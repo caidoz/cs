@@ -22,11 +22,11 @@ User correction: locomotion follows the actor's current status and its authored 
 - Actual monster approach/attack/return and tree-back playback: 24 captures each at 640×850 and 640×1408. Each authored stride and pose is checked; isolated model/account snapshots remain unchanged.
 - Standalone travel contract: authored pauses, repeated cycles, scaled displacement, final-step clamping, stationary states and different approach/return lengths pass.
 - Whole-combat audit results and all failures are retained under `output/native-motion-audit-20261226`. Interrupted pre-fix runs are evidence, not passes. A zero-contact offensive action is explicitly an issue in the full audit.
-- CREWSUMMON still requires separate actor-controller inspection; it must not be certified solely by a projectile icon or a matching model damage total. Separate siege/defense/field/boss adapters are not certified by the normal-arena tests.
+- CREWSUMMON requires actor-controller inspection rather than projectile-icon validation. Separate siege/defense/field/boss adapters are not certified by the normal-arena tests.
 
 No source artwork, actor scale, ownership, authored balance table, saved account or paid clock is rewritten by these diagnostic fixtures. Fixing the actor skill-level lookup intentionally restores the requested actor's real existing stats. Accelerated combat audits use isolated accounts and do not establish full-speed camera timing.
 
-## Completed whole-combat result
+## Preserved pre-repair whole-combat result
 
 The final native run completed 341 formations and 452 actions at 640×1408. It is **not an all-pass result**: 26 distinct actions remain issues (34 issue entries include eight duplicate icon diagnoses).
 
@@ -38,3 +38,21 @@ The final native run completed 341 formations and 452 actions at 640×1408. It i
 Evidence: `output/native-motion-audit-20261226/audit-summary.md`, `final-full/results.json`, `final-area/results.json`, and `final-tables/*.tsv`. Executable SHA-256: `86cb000043a011a16d6fb78d3f4c4ccd391f70297a844e045b7b217aaa8bd59a`. The preview is `cs-native-authored-complete-20261226.exe`; this audit does not certify it as a clean release.
 
 The older standalone `test_strategy_tutorial.cpp` also fails its pre-existing assertion that an unlinked direct call delivers 300 damage. The model and the test prefix through that assertion are unchanged since the start of this audit; the proof is recorded in `legacy-test-baseline.json`. The current deck-link balance contract passes separately. This stale fixture failure is retained and is not counted as a passing check.
+
+## Follow-up native-controller repairs
+
+- Fixed the replay vertical integration to use the original y += dy. The reversed sign made native falling move upward. Diana downward attacks now enter through the original jump table, with the same airborne state carried into the attack. No synthetic arc or attack rectangle was added.
+- Hypercharge now measures the farthest living enemy independently of the moving caster; its old endpoint followed the caster indefinitely. Swept actor contacts use the existing attack/body rectangles.
+- Diana three-way range includes the original projectile muzzle offset from dianaBulletData, so missiles do not start behind the front target. Projectile speed and flight remain native.
+- Labeth/Elkein use original CrewMove states and original magic/straight/three-way/follow object handlers, with the correct approach-state tuple. Replay suppresses only global turn/camera completion side effects. Actor identity and actual native state completion replace the incorrect projectile-icon check.
+- Original failing final-* runs remain preserved. Replacement evidence is under verified-full, verified-area and verified-tables; only completed results may certify the final build.
+
+## Follow-up result and remaining defects
+
+The replacement full audit completed 341 formations / 452 actions: 448 passed, four zero-contact actions remain (Labeth laser 263: one single and two duplicate calls; Elkein jump attack 265: one call). The replacement three-target suite passed all 210 cases. Status and boomerang checks passed again at 106,646 rows / 216 flights / 10,242 steps. These results do not certify a clean release.
+
+Normal-speed presentation rechecks for Hypercharge and Diana downward attack passed real contacts, total damage, native HIT/damage rendering, camera and authored cadence after the camera fix. Labeth magic 262 also passed its native actor-controller presentation. Laser and jump attack still fail: actor identity and state completion are correct, but there is no actual target collision. The zero model quote is not accepted as evidence of a successful attack.
+
+The remaining laser miss records show actor x274 / target x499 and a maximum forward attack edge x452. Elkein's jump attack reaches x386 / attack edge x476 against target front x483. A provisional forward-envelope approach adjustment did not resolve these failures and was removed; no hitbox expansion or synthetic damage was substituted. NPC skill order was checked against its own NPC attack-pattern rows; order alone does not explain these misses. Further diagnosis must distinguish actual approach target and effective CMF bounds. Source DX/DY integration for attack states is retained.
+
+Evidence: verified-full/results.json (all 452 actions), verified-area/results.json (210 cases), final-presentation-hyper/results.json, final-presentation-down/results.json, presentation-labeth/results.json; failed contact-* and diagnostic-* folders preserve the remaining cases. Later completed-* attempts were explicitly interrupted when switching binaries and are not passing results. The basic cs.exe was not replaced by an uncertified audit build.

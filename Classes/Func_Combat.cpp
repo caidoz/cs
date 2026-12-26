@@ -1091,6 +1091,8 @@ int GetAttackRange(int obj)
             case SKILL_MAXX10: range = 200; break;
             case SKILL_MAXX11: range = 160; break;
             case SKILL_MAXX12: range = 80; break;
+            case SKILL_DIANA6:
+                range=Max(range,(int)dianaBulletData[(DIANA_SKILL_3WAY-DIANA_SKILL_3WAY)*5+3]);break;
             case SKILL_DIANA10:
             case SKILL_DIANA12: range = 320; break;
             default:

@@ -37,7 +37,7 @@ void nativeMotionAudit(){
    for(int attack=ATTACK_NORMAL;attack<count;++attack){
     OBJECT& actor=ao[PLAYER];actor=OBJECT();actor.type=actor.cmf=h;actor.zoom=1;actor.attack=attack;actor.currentSkill=CombatSkill::nativeSkill(h,attack);actor.equip[EQUIP_WEAPON].type=EMPTY;
     int expected=attackRange[h];
-    switch(actor.currentSkill){case SKILL_MAXX7:expected=2*TSIZE;break;case SKILL_MAXX10:expected=200;break;case SKILL_MAXX11:expected=160;break;case SKILL_MAXX12:expected=80;break;case SKILL_DIANA10:case SKILL_DIANA12:expected=320;break;default:if(GetPersistentBuffBySkill(actor.currentSkill)>=0)expected=320;break;}
+    switch(actor.currentSkill){case SKILL_DIANA6:expected=std::max(expected,(int)dianaBulletData[3]);break;case SKILL_MAXX7:expected=2*TSIZE;break;case SKILL_MAXX10:expected=200;break;case SKILL_MAXX11:expected=160;break;case SKILL_MAXX12:expected=80;break;case SKILL_DIANA10:case SKILL_DIANA12:expected=320;break;default:if(GetPersistentBuffBySkill(actor.currentSkill)>=0)expected=320;break;}
     const int actual=GetAttackRange(PLAYER);if(actual!=expected)++issues;
     ranges<<h<<'\t'<<attack<<'\t'<<actor.currentSkill<<'\t'<<first[attack]<<'\t'<<last[attack]<<'\t'<<expected<<'\t'<<actual<<'\n';
    }
