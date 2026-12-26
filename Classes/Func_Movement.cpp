@@ -4380,7 +4380,7 @@ void AddObject(OBJECT* pObj, int motionEvent)
 		objPtr->cmf = pObj->cmf;
 		objPtr->attack = pObj->attack;
 		objPtr->dirX = objPtr->dirF = pObj->dirF;
-		objPtr->status = GetSkillLv(cnt, SKILL_MAXX2) / 2 + 1;
+		objPtr->status = GetSkillLv(GetObjFromPtr(pObj), SKILL_MAXX2) / 2 + 1;
 		objPtr->mom = objPtr->status;
 		//맥스가 다수일경우 자신을 생성시킨 오브젝트에게 복귀될수있도록
 		objPtr->target = GetObjFromPtr(pObj);
@@ -4393,14 +4393,14 @@ void AddObject(OBJECT* pObj, int motionEvent)
 		objPtr->y = pObj->y + *(sPtr + 2);
 		objPtr->dirY = (maxxBoomerangData[(pObj->attack - ATTACK_NORMAL) * 7 + 4] < 0 ? DOWN : UP);
 
-		if (pObj->attack == ATTACK_NORMAL || pObj->attack == ATTACK_AIR) {
-			sPtr = &normalboomerangData[GetSkillLv(GetObjFromPtr(pObj), SKILL_MAXX2) * 4] - 3;
-		}
+		const short* flight = sPtr + 3;
+		if (pObj->attack == ATTACK_NORMAL || pObj->attack == ATTACK_AIR)
+			flight = &normalboomerangData[GetSkillLv(GetObjFromPtr(pObj), SKILL_MAXX2) * 4];
 
-		objPtr->dx = *(sPtr + 3) * DIR(pObj->dirF);
-		objPtr->dy = *(sPtr + 4);
-		objPtr->hp = -*(sPtr + 5) * DIR(pObj->dirF);
-		objPtr->maxhp = *(sPtr + 6);
+		objPtr->dx = flight[0] * DIR(pObj->dirF);
+		objPtr->dy = flight[1];
+		objPtr->hp = -flight[2] * DIR(pObj->dirF);
+		objPtr->maxhp = flight[3];
 
 		if (pObj->attack == ATTACK_AIR)
 			objPtr->dy -= 2 * _2X;
@@ -4409,7 +4409,7 @@ void AddObject(OBJECT* pObj, int motionEvent)
 		case MAXX_SKILL_HORMING:
 			//유도미사일 사거리 제한 및 타겟 측정
 			//i = GetClosestObj(&ao[cnt]);
-			i = ao[PLAYER].target;
+			i = pObj->target;
 
 			if (i >= ENEMY && EnemyCheck(i) && DistanceCheck(&ao[cnt], &ao[i], 240 * _2X)) {
 				objPtr->etc = 2;
@@ -4519,6 +4519,12 @@ void PlayerMove_SkillMotionDelta(OBJECT* pObj)
 bool PlayerMove_SkillMotionEvent(OBJECT* pObj,int event)
 {
  switch(event){
+ case _ENDTOFALL:
+ case _END:
+  if(!nativeSkillObjectReplay)return false;
+  if(event==_ENDTOFALL)pObj->status=FALL2;
+  pObj->attack=0;pObj->attackFrame=0;pObj->turnPosition=COMING;pObj->concentrate=0;
+  break;
 	case _SETFRAMEBYDX:
 		//로빈 전용. 대시 블록이 60프레임용으로 2배가 되어 건너뛰는 칸도 2배다.
 		pObj->attackFrame = skillStartFrame[ATTACK_DASH] + 2 * Min(4, 5 - pObj->pDx / 4);
@@ -4542,7 +4548,7 @@ bool PlayerMove_SkillMotionEvent(OBJECT* pObj,int event)
 
 			pObj->turnPosition = COMING;
 #ifndef WARIGARI
-			if (autoPlay == true && drawHandle == MD_PLAY) {
+			if (!nativeSkillObjectReplay && autoPlay == true && drawHandle == MD_PLAY) {
 				BoxOpen();
 			}
 #endif
@@ -5146,7 +5152,7 @@ chk:
 
 			pObj->turnPosition = COMING;
 #ifndef WARIGARI
-			if (autoPlay == true && drawHandle == MD_PLAY) {
+			if (!nativeSkillObjectReplay && autoPlay == true && drawHandle == MD_PLAY) {
 				BoxOpen();
 			}
 #endif
@@ -11570,7 +11576,7 @@ void SummonMove(OBJECT* pObj)
 			pObj->turnPosition = COMING;
 
 #ifndef WARIGARI
-			if (autoPlay == true && drawHandle == MD_PLAY) {
+			if (!nativeSkillObjectReplay && autoPlay == true && drawHandle == MD_PLAY) {
 				BoxOpen();
 
 			}
@@ -15486,8 +15492,8 @@ void CrewMove(OBJECT* pObj)
 
 								if (pObj->target >= ENEMY && pObj->target < NEUTRAL
 									&& Abs(ao[pObj->target].x - pObj->x) > attackRange * pObj->zoom) {
-									int moveSpeed = Max(SPEED_MIN, GetSpeed(obj));
-									if (elkeinDash)
+									int moveSpeed = GetSpeed(obj);
+									if (elkeinDash && moveSpeed > 0)
 										moveSpeed = Max(1, moveSpeed / 2);
 									int moveDir = (ao[pObj->target].x >= pObj->x) ? RIGHT : LEFT;
 									GotoObjXY(pObj, ao[pObj->target].x, pObj->y, moveSpeed);
@@ -16555,6 +16561,7 @@ int AliveEnemyCnt(void)
 //
 bool IsHitPossible(OBJECT* pObj, OBJECT* mObj)
 {
+ if(nativeSkillObjectReplay&&pObj->moveHandler==BULLETBOOMERANGMOVE&&mObj->turnPosition==COMING)return false;
 	//미스가 나지 않으면 항상 
 	switch (pObj->attack) {
 

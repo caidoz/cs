@@ -39,11 +39,19 @@ void enemyApproachReviewStep(const Layout& l){
   partySortieAge=heroSortieAge=-1;waveTransition=MergeCombat::WaveTransition();action=CombatAction();
   cuteImpactPower=0;holdVitals=true;NativeRig::treeBackReviewDraws=0;NativeRig::treeBackReviewParts.clear();beginEnemyTurn();
   const int npc=combatEnemyNpc(),cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
-  const float home=run.groupCount>1?(int)(DX*.85f)+(int)(MergeCombat::BattleStartRetreat*l.scale):enemyTurn.homeX;
-  const bool canMove=!enemyTurn.walkDistance.empty()&&enemyTurn.walkDistance.back()>0;
-  const bool movedBefore=MergeCombat::enemyAttackPosition(home,(float)monsterHeroX(l),enemyTurn.pattern.range,monsterZoom(l,npc,cmf),canMove)<home;
-  const int approach=movedBefore||enemyTurn.prepares?(int)enemyTurn.walk.size():0;
-  const int back=movedBefore&&enemyTurn.back.empty()?approach:(int)enemyTurn.back.size();
+  int approach=enemyTurn.prepares?(int)enemyTurn.walk.size():0,back=0;bool strideOk=true;
+  for(int seat=0;seat<3;++seat){const auto& actor=enemyTurn.walkers[seat];approach=std::max(approach,actor.inbound.ticks());back=std::max(back,actor.outbound.ticks());
+   const int actorNpc=seat?run.memberNpc(seat):npc,actorCmf=enemyData[actorNpc*ENEMYDATASIZE+ENEMYDATA_CMF];
+   const auto pattern=seat?nativeEnemyPattern(actorNpc,actorCmf,0):enemyTurn.pattern;
+   for(int outward=0;outward<2;++outward){const auto& path=outward?actor.outbound:actor.inbound;const int status=outward?pattern.back:pattern.approach;
+    if(!path.ticks())continue;const auto* clip=cmf_status_data[actorCmf][status];const int count=clip[0];float distance=0;
+    for(int tick=0;tick<path.ticks();++tick){const int frame=tick%count,raw=clip[2+count+frame];const float step=(raw>=120?(raw-120)*_2X:raw>=100?(raw-100)*_2X:std::abs(raw))*l.scale;
+     distance=std::min(actor.home-actor.target,distance+step);
+     strideOk=strideOk&&std::abs(path.at(tick+1)-distance)<.001f&&path.pose(tick+1,-1)==clip[2+frame];
+    }
+   }
+  }
+  reviewTrace(strideOk?"PASS every native status stride and pose preserved":"FAIL native stride or pose mismatch");
   reviewTrace(enemyTurn.phases.approach==approach&&enemyTurn.phases.returnFrames==back?"PASS native approach and return timing preserved":"FAIL approach timing changed");
   model=run.encode();account=QAAccountSnapshot();probe=0;
  }

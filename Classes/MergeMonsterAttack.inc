@@ -50,10 +50,6 @@ void beginEnemyTurn(){
             if(p.index>=0)statusFrames(cmf,p.attack,motion,nullptr);
             if(motion.empty())statusFrames(cmf,enemyAttackPattern[npc*ATTACKPATTERNTOTALDATASIZE],motion,nullptr);
             if(motion.empty())motion.push_back(crewPos[npc*5]);
-            if(NativeRig::species(npc)==ENEMY_MACHINE){
-                motion.clear();for(int f=0;f<32;++f)motion.push_back(PO_C25_A0_L+f/4);
-                if(weapon==0){enemyTurn.walk.assign(24,PO_C25_W0_L);enemyTurn.back=enemyTurn.walk;enemyTurn.rest.assign(16,PO_C25_W0_L);enemyTurn.walkDistance.clear();for(int f=0;f<=24;++f)enemyTurn.walkDistance.push_back((float)f);}
-            }
             enemyTurn.weaponStarts.push_back((int)enemyTurn.motion.size());
             enemyTurn.impacts.push_back((int)enemyTurn.motion.size()+(int)motion.size()/2);
             enemyTurn.motion.insert(enemyTurn.motion.end(),motion.begin(),motion.end());
@@ -67,8 +63,21 @@ void beginEnemyTurn(){
         enemyTurn.moves=enemyTurn.attackX<enemyTurn.homeX;
         enemyTurn.prepares=enemyTurn.pattern.index>=0&&enemyTurn.pattern.approach!=enemyAttackPattern[npc*ATTACKPATTERNTOTALDATASIZE];
     }
-    const int approach=nativeWalkTiming||enemyTurn.prepares?(int)enemyTurn.walk.size():0;
-    const int back=nativeWalkTiming&&enemyTurn.back.empty()?approach:(int)enemyTurn.back.size();
+    int approach=enemyTurn.prepares?(int)enemyTurn.walk.size():0,back=0;
+    const auto planWalker=[&](int seat,int actorNpc,int actorCmf){
+        auto& walker=enemyTurn.walkers[seat];const float offset=MergeCombat::EnemyFormationSpacing*seat*layout().scale;
+        walker.home=enemyTurn.homeX-offset;walker.target=enemyTurn.attackX-offset;
+        std::vector<int> inPose,backPose;std::vector<float> inDistance,backDistance;
+        const auto p=seat==0?enemyTurn.pattern:nativeEnemyPattern(actorNpc,actorCmf,0);
+        statusFrames(actorCmf,p.approach,inPose,&inDistance);statusFrames(actorCmf,p.back,backPose,&backDistance);
+        walker.inbound=NativeActorTravel::walk(inPose,inDistance,walker.home-walker.target,layout().scale);
+        if(walker.inbound.ticks()==0)walker.target=walker.home;
+        walker.outbound=NativeActorTravel::walk(backPose,backDistance,walker.home-walker.target,layout().scale);
+        approach=std::max(approach,walker.inbound.ticks());back=std::max(back,walker.outbound.ticks());
+        if(review){char trace[260];snprintf(trace,sizeof(trace),"NATIVE_WALK npc=%d seat=%d home=%.3f target=%.3f in=%d back=%d status=%d/%d",actorNpc,seat,walker.home,walker.target,walker.inbound.ticks(),walker.outbound.ticks(),p.approach,p.back);reviewTrace(trace);}
+    };
+    planWalker(0,npc,cmf);
+    for(const auto& unit:run.monsterObjects)if(unit.hp>0){const int member=run.memberNpc(unit.steps);planWalker(unit.steps,member,enemyData[member*ENEMYDATASIZE+ENEMYDATA_CMF]);}
     enemyTurn.phases.begin(approach,(int)enemyTurn.motion.size(),back,std::max(12,(int)enemyTurn.rest.size()));
     if(enemyTurn.impacts.empty())enemyTurn.impacts.push_back(enemyTurn.phases.impact());
     else for(int& frame:enemyTurn.impacts)frame+=approach;

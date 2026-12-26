@@ -37,7 +37,7 @@ void prepareCombatPresentation(){
   if(b.family>=0&&b.family<Roles)action.time.end=std::max(action.time.end,action.time.impact+30);
   action.contacts.push_back(action.time.impact);
  }
- action.time.impact=action.contacts.front();if(!action.heroVisual)action.time.end=std::max(action.time.end,action.contacts.back()+18);
+ action.time.impact=action.contacts.front();if(!action.heroVisual&&!action.nativeCrewProjectile)action.time.end=std::max(action.time.end,action.contacts.back()+18);
  if(action.heroVisual||action.nativeCrewProjectile)planNativeSkillContacts();
  if(run.contactShot==action.index){
   action.planned=true;action.time.applied=true;

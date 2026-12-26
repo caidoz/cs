@@ -13,26 +13,7 @@ inline std::vector<int> contactFrames(const std::vector<int>& native,int wanted)
 constexpr float HeroForwardOffset=32.f;
 constexpr float BattleStartRetreat=32.f;
 constexpr float HeroRearSpacing=80.f;
-inline int meleeAttackX(int home,int target,int frame,int duration,int direction,float scale){
-    const float approach=std::max(0.f,std::min(1.f,std::min(frame/12.f,(duration-frame)/12.f)));
-    return home+(int)((target-home-32.f*scale*direction)*approach);
-}
 inline bool starterAttack(int attack){return attack==2||attack==4;}
-inline int starterAttackX(int home,int target,int frame,int duration,int direction,float scale,int attack=2){
-    return meleeAttackX(home,target+(attack==4?(int)(32.f*scale*direction):0),frame,duration,direction,scale);
-}
-inline float starterAttackLift(int attack,int frame,int duration,float scale){
-    if(attack!=4||frame<0||duration<=0)return 0;
-    const float t=frame/(float)duration;
-    return t<.5f?std::max(0.f,std::sin(t*6.2831853f))*64.f*scale:0;
-}
-inline int partySkillX(int home,int target,int member,int frame,int start,int duration,int direction,float scale){
-    const float idle=home-direction*HeroRearSpacing*member*scale;
-    const float forward=direction>0?std::min(home+64.f*scale,target-72.f*scale):std::max(home-64.f*scale,target+72.f*scale);
-    float approach=std::max(0.f,std::min(1.f,std::min(frame/(float)std::max(1,start),(start+duration-frame)/12.f)));
-    approach=approach*approach*(3.f-2.f*approach);
-    return (int)(idle+(forward-idle)*approach);
-}
 inline float lobbyCastleLift(float width,float height) {
     const float scale=width/640.f,baseline=850.f*scale,target=2.2f*width;
     // The authored castle spans the roof finial (y=83) to the wheel contact at 96px.
@@ -135,9 +116,6 @@ struct StatPulse {
 };
 inline float bulletAppearance(int elapsed,int release) {
     return std::max(0.f,std::min(1.f,(elapsed-(release-BulletSpawnFrames))/(float)BulletGrowthFrames));
-}
-inline float actorStep(int elapsed,int end) {
-    return 12.f*std::max(0.f,std::min(1.f,std::min(elapsed/10.f,(end-elapsed)/12.f)));
 }
 // The legacy table stores [idle, cooldown, (approach, attack, return, rest, hits, range) x 3].
 struct EnemyPattern {

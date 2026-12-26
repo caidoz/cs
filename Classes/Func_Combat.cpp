@@ -1054,81 +1054,7 @@ long long int GetAbsorb(OBJECT* pObj, long long int damage)
 		return damage;
 }
 
-//현재 기본공격/스킬이 실제로 사용하는 CMF 모션들의 공격 박스를 훑는다.
-//스킬별 숫자를 따로 관리하면 모션 데이터를 고친 뒤 사거리만 옛 값으로 남으므로,
-//공격 시작점은 이 값에서 자동으로 따라오게 한다.
-static int GetMotionAttackRange(const OBJECT* pObj)
-{
-	const unsigned short* startFrame = NULL;
-	const unsigned short* closingFrame = NULL;
-	const unsigned short* motionData = NULL;
-	int attackCount = 0;
-	int motionCount = 0;
-	int attack = ATTACK_NORMAL;
-	int range = 0;
-
-	if (pObj == NULL || pObj->cmf < 0 || pObj->cmf >= REALMAXCMF
-		|| cmd_m_crash[pObj->cmf] == NULL)
-		return 0;
-
-	switch (pObj->type) {
-	case ROBIN:
-		startFrame = robinSkillStartFrame;
-		closingFrame = robinSkillClosingFrame;
-		motionData = robinSkillMotion;
-		attackCount = robinSkillStartFrame_COUNT;
-		motionCount = robinSkillMotion_COUNT / 4;
-		break;
-	case DIANA:
-		startFrame = dianaSkillStartFrame;
-		closingFrame = dianaSkillClosingFrame;
-		motionData = dianaSkillMotion;
-		attackCount = dianaSkillStartFrame_COUNT;
-		motionCount = dianaSkillMotion_COUNT / 4;
-		break;
-	case MAXX:
-		startFrame = maxxSkillStartFrame;
-		closingFrame = maxxSkillClosingFrame;
-		motionData = maxxSkillMotion;
-		attackCount = maxxSkillStartFrame_COUNT;
-		motionCount = maxxSkillMotion_COUNT / 4;
-		break;
-	default:
-		return 0;
-	}
-
-	if (pObj->currentSkill >= 0 && pObj->currentSkill < gTotalSkill)
-		attack = SkillAttackType(pObj->currentSkill);
-	if (attack <= 0 || attack >= attackCount)
-		attack = ATTACK_NORMAL;
-
-	for (int frameIdx = Max(1, (int)startFrame[attack]);
-		frameIdx <= (int)closingFrame[attack] && frameIdx <= motionCount;
-		frameIdx++) {
-		int motion = motionData[(frameIdx - 1) * 4];
-		if (motion < 0 || motion >= cmf_m_cnt[pObj->cmf])
-			continue;
-
-		const signed short* crash = &cmd_m_crash[pObj->cmf][motion * 8];
-		if (crash[6] <= 0)
-			continue;
-
-		int reach = Max(Abs((int)crash[4]), Abs((int)crash[4] + (int)crash[6]));
-		range = Max(range, (int)(reach * pObj->zoom));
-	}
-
-	//InitMotion()과 같은 장비 크기 보정. 특히 로빈의 큰 검도 접근 거리에 반영한다.
-	if (range > 0 && pObj->equip[EQUIP_WEAPON].type != EMPTY) {
-		int detail = pObj->equip[EQUIP_WEAPON].detail * 2 * _2X;
-		if (pObj->type == ROBIN || pObj->type == DIANA)
-			range += 2 * detail;
-		else if (pObj->type == MAXX)
-			range += detail;
-	}
-
-	return range;
-}
-
+// Native explicit skill cases, then the original actor/weapon default range.
 int GetAttackRange(int obj)
 {
 	int range;
@@ -1149,10 +1075,15 @@ int GetAttackRange(int obj)
 			range = sqrt(DX * DX + DY * DY);
 		//스킬이면
 		else if (pObj->type < ENEMY_SNAIL) {
-			int motionRange = GetMotionAttackRange(pObj);
-			int fallbackRange = (int)((float)attackRange[pObj->type] * pObj->zoom);
-			range = motionRange > 0 ? motionRange : fallbackRange;
-
+            range = (int)(attackRange[pObj->type] * pObj->zoom);
+            const ITEM& weapon=pObj->equip[EQUIP_WEAPON];
+            if(weapon.type!=EMPTY){
+                switch(pObj->type){
+                case ROBIN:range+=weapon.detail*_2X;break;
+                case DIANA:range+=weapon.detail*2*_2X;break;
+                case MAXX:range+=weapon.detail*4*_2X;break;
+                }
+            }
             // Explicit skill ranges precede the motion/default fallback. A homing
             // projectile's reach is not the attack box of its launch pose.
             switch (pObj->currentSkill) {
@@ -1231,6 +1162,16 @@ void SetWheel(void)
 
 int GetSpeed(int obj)
 {
+    // Only the three heroes index dx_walk. NPC locomotion comes from the
+    // current CMF status frame, including authored zero-displacement frames.
+    if(ao[obj].type<0||ao[obj].type>=dx_walk_COUNT){
+        const auto& actor=ao[obj];
+        if(actor.cmf<0||actor.cmf>=MAXCMF||actor.etc<0||actor.etc>=MAXSTATUS)return 0;
+        const auto* state=cmf_status_data[actor.cmf][actor.etc];if(!state||state[0]<=0)return 0;
+        const int raw=state[2+state[0]+std::max(0,actor.frame)%state[0]];
+        return std::abs(raw>=120?(raw-120)*_2X:raw>=100?(raw-100)*_2X:raw);
+    }
+
 	int speed;
 	int maxSpeed;
 	ITEM* it = &ao[obj].equip[EQUIP_BOOTS];

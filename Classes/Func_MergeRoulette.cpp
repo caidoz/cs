@@ -1,4 +1,5 @@
 #include "SkillContactPresentation.h"
+#include "NativeActorTravel.h"
 #include "Data/WeaponCardBounds.h"
 #include "Data/RangedWeaponGrowth.h"
 #include "NativeArtworkScale.h"
@@ -2151,6 +2152,8 @@ struct EnemyTurn {
     std::vector<int> walk;     //다가가는 동작(패턴의 0열). 비어 있으면 제자리에서 친다(원거리)
     std::vector<int> back;     //돌아오는 동작(패턴의 2열). 비어 있으면 walk 를 거꾸로 쓴다
     std::vector<float> walkDistance,backDistance;
+    struct Walker {NativeActorTravel::Walk inbound,outbound;float home=0,target=0;};
+    Walker walkers[3];
     std::vector<int> rest;
     MergeCombat::EnemyPattern pattern;
     float homeX=0,attackX=0;
@@ -2326,7 +2329,7 @@ struct CombatAction {
     int index=-1,skill=-1,kind=-1,crewFrames=0,heroStart=0,heroHit=0;
     int bulletIcon=-1,bulletX=0,bulletY=0,emitterX=0,emitterY=0;
     bool emitterReady=false;
-    int nativeRange=0,approachFrames=0,returnStart=0;float homeX=0,castX=0,returnFromX=0;
+    int nativeRange=0,approachFrames=0,returnStart=0,returnFrames=0;float homeX=0,castX=0,returnFromX=0,nativeWalkStep=0;
     CombatSkill::Profile visual;
     bool heroVisual=false,nativeCrewProjectile=false,planned=false;
     bool handoff=false,sourceHeadKnown=false,targetHeadKnown=false;
@@ -2342,11 +2345,13 @@ struct CombatAction {
 } action;
 
 float combatSkillActorX(int frame){
- if(action.approachFrames<=0)return action.castX;
- if(frame<action.heroStart){const float t=std::max(0.f,std::min(1.f,frame/(float)action.approachFrames));return action.homeX+(action.castX-action.homeX)*t;}
- if(frame>action.returnStart){const float t=std::max(0.f,std::min(1.f,(frame-action.returnStart)/(float)action.approachFrames));return action.returnFromX+(action.homeX-action.returnFromX)*t;}
+ if(frame<action.heroStart)return NativeActorTravel::towards(action.homeX,action.castX,action.nativeWalkStep,frame);
+ if(frame>action.returnStart)return NativeActorTravel::towards(action.returnFromX,action.homeX,action.nativeWalkStep,frame-action.returnStart);
  return action.castX;
 }
+bool combatHeroWalking(){return action.heroVisual&&((action.time.elapsed<action.heroStart&&action.approachFrames>0&&action.time.elapsed<action.approachFrames)||(action.time.elapsed>action.returnStart&&action.time.elapsed<action.returnStart+action.returnFrames));}
+int combatHeroWalkFrame(){return action.time.elapsed>action.returnStart?action.time.elapsed-action.returnStart:action.time.elapsed;}
+
 void prepareCombatPresentation();
 void advanceNativeSkillObjects();
 void advanceCombatContacts(int before);
@@ -2411,14 +2416,11 @@ void requestHeroAction(int requestSkill,bool summoned,int direct=-1,int partyHer
             if(skillMotion[f*4+2])action.heroHit=(f-first+1)*MOTIONDIV;
         }
     }
-    // Robin's original descent is procedural (ROBIN_ATTACK_DOWN_CNT == 0).
-    // Replay its actual DOA0..DOA3 descent and DOA4 landing, as PlayerMove does.
+    // PlayerMove_Attack on the rail immediately enters AFTERDOWN and returns
+    // DOA4; it does not invent a jump or a sixteen-frame descent from standing.
     if(type==ROBIN&&attack==ATTACK_DOWN&&action.heroMotion.empty()){
-        for(int f=0;f<16;++f){
-            action.heroScript.push_back(0);
-            action.heroMotion.push_back(f<12?PO_C0_DOA0+std::min(3,f/3):PO_C0_DOA4);
-            action.heroEvents.push_back(0);action.heroSounds.push_back(f==0?M_DOWN:f==12?M_KUNG:0);
-        }
+        action.heroScript.push_back(0);action.heroMotion.push_back(PO_C0_DOA4);
+        action.heroEvents.push_back(0);action.heroSounds.push_back(M_KUNG);
     }
     // The native down attack is a descent loop; AFTERDOWN owns its landing impact.
     // Play both authored phases as one paid starter skill.
@@ -2502,11 +2504,6 @@ void beginCombatAction() {
                 previous=status;
             }
             if(action.crewMotion.empty())action.crewMotion.assign(24,crewPos[npc*5]);
-        }
-        // Keep a short companion cast readable without adding contacts.
-        if(action.kind!=HEROSKILL&&action.kind!=SUMMONHERO&&action.crewMotion.size()>1&&action.crewMotion.size()<48){
-            const auto authored=action.crewMotion;action.crewMotion.clear();
-            for(int i=0;i<48;++i)action.crewMotion.push_back(authored[i*authored.size()/48]);
         }
         action.crewFrames=std::max(24,(int)action.crewMotion.size());
     }
@@ -2989,14 +2986,14 @@ void drawWorld(const Layout& l,bool combat) {
         enemyX=(int)target;
         const bool inbound=phases.walkingIn(elapsed),outbound=phases.walkingBack(elapsed);
         if(inbound||outbound){
-            const int duration=inbound?phases.approach:phases.returnFrames;
-            const float progress=std::min(1.f,(elapsed-(outbound?phases.returnStart():0))/(float)std::max(1,duration));
-            const auto& poses=outbound&&!enemyTurn.back.empty()?enemyTurn.back:enemyTurn.walk;
-            if(!poses.empty())enemyMotion=poses[std::min((int)poses.size()-1,(int)(progress*poses.size()))];
-            const auto& distance=outbound&&!enemyTurn.backDistance.empty()&&enemyTurn.backDistance.back()>0?enemyTurn.backDistance:enemyTurn.walkDistance;
-            const float movement=MergeCombat::walkProgress(distance,progress);
-            if(enemyTurn.moves)enemyX=(int)(outbound?target+(ex-target)*movement:ex-(ex-target)*movement);
-            enemyDir=outbound&&enemyTurn.moves?RIGHT:LEFT;renderedEnemyWalking=enemyTurn.moves;
+            const auto& walker=enemyTurn.walkers[0];
+            const auto& path=inbound?walker.inbound:walker.outbound;
+            const int at=inbound?elapsed:elapsed-phases.returnStart();
+            enemyX=(int)(inbound?walker.home-path.at(at):walker.target+path.at(at));
+            enemyMotion=at<=path.ticks()?path.pose(at,idle):idle;
+            if(inbound&&path.ticks()==0&&enemyTurn.prepares&&!enemyTurn.walk.empty())enemyMotion=enemyTurn.walk[elapsed%enemyTurn.walk.size()];
+            enemyDir=outbound&&enemyTurn.moves?RIGHT:LEFT;renderedEnemyWalking=at<path.ticks();
+
         }else if(elapsed>=phases.recoveryStart()){
             enemyX=ex;
             if(!enemyTurn.rest.empty())enemyMotion=enemyTurn.rest[std::min((int)enemyTurn.rest.size()-1,elapsed-phases.recoveryStart())];
@@ -3095,14 +3092,19 @@ void drawWorld(const Layout& l,bool combat) {
         drawEnemyHpBar(enemyX,enemyDrawnTop(npc,cmf,enemyMotion,bodyOrigin,drawZoom,monsterVisualClock/60.f,bodyPhase,renderedEnemyPattern,(float)(run.enemyHp/(double)std::max(1LL,run.enemyMax))),run.enemyHp,run.enemyMax,0xE57C9A,npc);
         for(int i=(int)run.monsterObjects.size()-1;i>=0;--i){const auto& unit=run.monsterObjects[i];if(unit.hp<=0)continue;
             const int offset=(int)(gap*unit.steps);
-            const int anchor=(fogra?ex:enemyX)-offset,cx=bodyX-offset;
+            int anchor=(fogra?ex:enemyX)-offset;const int cx=bodyX-offset;
+            if(formationStriking&&!fogra){const auto& walker=enemyTurn.walkers[unit.steps];const int t=enemyTurn.time.elapsed;
+                anchor=(int)(t<enemyTurn.phases.approach?walker.home-walker.inbound.at(t):t<enemyTurn.phases.returnStart()?walker.target:t<enemyTurn.phases.recoveryStart()?walker.target+walker.outbound.at(t-enemyTurn.phases.returnStart()):walker.home);}
             const int memberNpc=run.memberNpc(unit.steps),memberCmf=enemyData[memberNpc*ENEMYDATASIZE+ENEMYDATA_CMF];
             if(cmfLoaded[memberCmf]!=memberCmf)CmfRead(memberCmf,memberCmf);
             const bool memberStriking=formationStriking&&enemyTurn.time.elapsed>=enemyTurn.phases.approach&&enemyTurn.time.elapsed<enemyTurn.phases.recoveryStart()&&(!run.tactical()||unit.debuff[3]==0);
             const int memberClock=run.tactical()&&unit.debuff[3]>0?0:monsterVisualClock;
-            const bool memberWalking=formationStriking&&enemyTurn.moves&&(enemyTurn.phases.walkingIn(enemyTurn.time.elapsed)||formationReturning);
+            const int travelTick=formationReturning?enemyTurn.time.elapsed-enemyTurn.phases.returnStart():enemyTurn.time.elapsed;
+            const auto& memberPath=formationReturning?enemyTurn.walkers[unit.steps].outbound:enemyTurn.walkers[unit.steps].inbound;
+            const bool memberWalking=formationStriking&&travelTick<memberPath.ticks()&&(enemyTurn.phases.walkingIn(enemyTurn.time.elapsed)||formationReturning);
             const auto memberPattern=nativeEnemyPattern(memberNpc,memberCmf,0);
-            const int memberStatus=memberWalking?(formationReturning?memberPattern.back:memberPattern.approach):memberStriking?enemyAttackPattern[memberNpc*ATTACKPATTERNTOTALDATASIZE+3]:enemyAttackPattern[memberNpc*ATTACKPATTERNTOTALDATASIZE];
+            const bool memberPreparing=formationStriking&&enemyTurn.time.elapsed<enemyTurn.phases.approach&&memberPath.ticks()==0&&memberPattern.approach!=enemyAttackPattern[memberNpc*ATTACKPATTERNTOTALDATASIZE];
+            const int memberStatus=(memberWalking||memberPreparing)?(formationReturning?memberPattern.back:memberPattern.approach):memberStriking?enemyAttackPattern[memberNpc*ATTACKPATTERNTOTALDATASIZE+3]:enemyAttackPattern[memberNpc*ATTACKPATTERNTOTALDATASIZE];
             const int memberFrame=memberWalking?enemyTurn.time.elapsed-(formationReturning?enemyTurn.phases.returnStart():0):memberStriking?enemyTurn.time.elapsed-enemyTurn.phases.approach:memberClock;
             int memberMotion=NativeRig::pose(memberCmf,memberStatus,memberFrame,0);
             const float memberZoom=monsterZoom(l,memberNpc,memberCmf,false)*NormalEncounterGroups::scale(run.groupCount);
@@ -3163,7 +3165,7 @@ void drawWorld(const Layout& l,bool combat) {
     //없으므로 히어로가 대신 휘두른다.
     const Shot* firing=combat&&(run.attacking||defenseCasting)&&action.index>=0&&action.index<(int)run.shots.size()?&run.shots[action.index]:nullptr;
     const float fireT=firing?std::min(1.f,action.time.elapsed/(float)std::max(1,action.crewFrames)):0.f;
-    const int lunge=firing?(int)(MergeCombat::actorStep(action.time.elapsed,action.time.end)*s):0;
+    const int lunge=0; // No presentation-only companion displacement.
     const int heroFrame=firing?action.time.elapsed-action.heroStart:-1;
     const bool partyShot=firing&&action.caster.type!=hero.type&&action.caster.type>=DIANA&&action.caster.type<=MAXX&&combatHeroAvailable(action.caster.type)&&!action.heroMotion.empty();
     const bool anyHeroSwing=firing&&!weaponSwap.running()&&!action.heroMotion.empty()&&heroFrame>=0&&heroFrame<action.heroPlayback;
@@ -3198,6 +3200,11 @@ void drawWorld(const Layout& l,bool combat) {
     if(heroSwing&&action.heroVisual&&nativeSkillPlayback&&nativeSkillFrame<nativeSkillFrames.size()&&nativeSkillFrames[nativeSkillFrame].elapsed<=action.time.elapsed)
         heroMotion=nativeSkillFrames[nativeSkillFrame].owner.motion;
     if(firing&&action.handoff&&!partyShot&&action.time.elapsed>=SkillHandoff::Rise+SkillHandoff::Flight&&action.time.elapsed<action.heroStart)heroMotion=PO_C0_SKILLREADY;
+    if(firing&&!partyShot&&combatHeroWalking()){
+        const int walk=GetHeroLoopMotion(action.caster.cmf,HEROLOOP_WALK,combatHeroWalkFrame());
+        if(walk>=0)heroMotion=walk;
+        heroDir=action.time.elapsed>action.returnStart?(ahead>0?LEFT:RIGHT):(ahead>0?RIGHT:LEFT);
+    }
     if(combat&&!heroSwing)heroMotion=heroStatusMotion(hero,heroMotion,run.tactical()&&run.heroDebuff[3]>0);
     if(combat&&heroSortieAge>=0&&heroSortieAge<CastleSortieFrames&&heroExit.running){const int walking=GetHeroLoopMotion(hero.cmf,HEROLOOP_RUN,ticks/3);if(walking>=0)heroMotion=walking;}
     {//몸통 점이 스프라이트 상자를 벗어나면(부위 표의 좌표가 다른 틀일 때) 발 위 36 으로 되돌린다 -
@@ -3279,8 +3286,8 @@ void drawWorld(const Layout& l,bool combat) {
         }
         if(firingMember){
             px=(int)combatSkillActorX(action.time.elapsed);
-            const bool moving=action.approachFrames>0&&(action.time.elapsed<action.heroStart||action.time.elapsed>action.returnStart);
-            if(moving)motion=GetHeroLoopMotion(h,HEROLOOP_WALK,ticks);
+            const bool moving=combatHeroWalking();
+            if(moving){motion=GetHeroLoopMotion(h,HEROLOOP_WALK,combatHeroWalkFrame());direction=action.time.elapsed>action.returnStart?(ahead>0?LEFT:RIGHT):(ahead>0?RIGHT:LEFT);}
             else if(anyHeroSwing)motion=action.heroMotion[std::min((int)action.heroMotion.size()-1,heroFrame/MOTIONDIV)];
         }
         if(firingMember&&nativeSkillPlayback&&nativeSkillFrame<nativeSkillFrames.size()&&action.time.elapsed>=action.heroStart&&action.time.elapsed<=action.returnStart){const auto& owner=nativeSkillFrames[nativeSkillFrame].owner;px=(int)(owner.x*nativeSkillObjectScale);py=(int)(-owner.y*nativeSkillObjectScale);motion=owner.motion;direction=owner.dirF;}
@@ -4316,6 +4323,7 @@ void gameModeReview(const Layout& l);
 #include "DiscardProtectionReview.inc"
 #include "CrewSpacingReview.inc"
 void reviewStep(const Layout& l) {
+    if(getenv("CS_NATIVE_MOTION_AUDIT")){nativeMotionAudit();return;}
     if(review&&getenv("CS_BOSS_ARRIVAL_REVIEW")){bossArrivalReview(l);return;}
     if(review&&getenv("CS_CREW_SPACING_REVIEW")){crewSpacingReview(l);return;}
     if(review&&getenv("CS_DISCARD_PROTECTION_REVIEW")){discardProtectionReview(l);return;}

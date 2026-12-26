@@ -35,7 +35,7 @@ void skillAuditBegin(){
   e.skill=action.caster.currentSkill;e.actor=action.caster.type;e.attack=action.caster.attack;e.utility=action.visual.utility();e.hitCap=e.skill>=0?SkillHitMax(e.skill):0;
   e.expectedActor=crewMatrixDirect>=0?skillValidationCaptain:SkillSummonHeroType(action.skill);
   e.buff=GetPersistentBuffBySkill(e.skill);if(e.buff>=0)e.buffBefore=hero.buff[e.buff];
-  e.motion=action.heroMotion.size()>1;for(int m:action.heroMotion)e.motion=e.motion&&m>=0&&m<cmf_m_cnt[action.caster.cmf];
+  e.motion=nativeSkill.ownerInitialized&&action.heroMotion.size()>1;for(int m:action.heroMotion)e.motion=e.motion&&m>=0&&m<cmf_m_cnt[action.caster.cmf];
   if(e.utility)e.expected=0;
  }else{
   const int npc=crewData[e.crew*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];

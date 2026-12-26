@@ -22,7 +22,7 @@ struct NativeSkillReplay {
  std::vector<unsigned> masks;
  std::vector<int> targetHit=std::vector<int>(TOTALOBJECT*3,0),lastTargetHit=std::vector<int>(TOTALOBJECT*3,-10000);
  int targetHits[3]={},seats[3]={-1,-1,-1};bool physicalTargets=false;
- int cursor=-1,nextScript=0,scriptDoneAt=-1,launchCue=0,spawned=0,collisions=0;bool hasObjects=false,contact=false;
+ int cursor=-1,nextScript=0,scriptDoneAt=-1,launchCue=0,spawned=0,collisions=0;bool hasObjects=false,contact=false,ownerInitialized=false;
 } nativeSkill;
 struct NativeSkillFrame {
  int elapsed=0,collisions=0,spawned=0,cursor=-1,launchCue=0;
@@ -146,8 +146,10 @@ void nativeSkillAnchors(){
  }
  OBJECT& owner=ao[PLAYER];
  //공성전의 상대 턴에는 왼쪽을 보고 쏜다. 방향이 RIGHT 로 고정돼 있으면 총탄과 검기가 반대로 날아간다.
- if(!owner.active){owner=action.caster;owner.active=true;owner.dead=false;owner.target=ENEMY;owner.dirF=owner.dirX=siegeActive&&Siege::swapped?LEFT:RIGHT;
-  owner.zoom=1.f;owner.status=WALK;owner.inTile=GROUND;owner.onTile=TILE_BLOCK;owner.x=action.castX/unit;owner.y=nativeSkillObjectFloor;owner.hp=owner.maxhp=owner.ps[PS_HP]=10000;
+ if(!owner.active){nativeSkill.ownerInitialized=true;owner=action.caster;owner.active=true;owner.dead=false;owner.target=ENEMY;owner.dirF=owner.dirX=siegeActive&&Siege::swapped?LEFT:RIGHT;
+  // Preserve the locomotion state that actually reached the casting point.
+  owner.mx=action.approachFrames>0;owner.pDx=owner.dx=owner.mx?(int)(action.nativeWalkStep/unit):0;
+  owner.moveHandler=PLAYERMOVE;owner.zoom=1.f;owner.status=WALK;owner.inTile=GROUND;owner.onTile=TILE_BLOCK;owner.x=action.castX/unit;owner.y=nativeSkillObjectFloor;owner.hp=owner.maxhp=owner.ps[PS_HP]=10000;
  }
 
 
@@ -257,17 +259,18 @@ void advanceNativeSkillObjects(){
 
    }
    if(action.visual.utility()&&(event==_DIRECTHEAL||event==_ADDBUFF))nativeSkill.contact=true;
-   nativeSkill.nextScript=f+1;
-   if(f<(int)action.heroScript.size()&&action.heroScript[f]>0&&ao[PLAYER].attackFrame!=action.heroScript[f]){
+   nativeSkill.nextScript=(event==_END||event==_ENDTOFALL)?(int)action.heroMotion.size():f+1;
+   if(event!=_END&&event!=_ENDTOFALL&&f<(int)action.heroScript.size()&&action.heroScript[f]>0&&ao[PLAYER].attackFrame!=action.heroScript[f]){
     const int next=ao[PLAYER].attackFrame+1;
     for(size_t j=0;j<action.heroScript.size();++j)if(action.heroScript[j]==next){nativeSkill.nextScript=(int)j;break;}
    }
    if(nativeSkill.nextScript>=(int)action.heroMotion.size())nativeSkill.scriptDoneAt=action.time.elapsed+MOTIONDIV;
   }
-  if(nativeSkill.scriptDoneAt<0||action.time.elapsed<nativeSkill.scriptDoneAt){
+  const bool casting=nativeSkill.scriptDoneAt<0||action.time.elapsed<nativeSkill.scriptDoneAt;
+  if(casting||ao[PLAYER].y<nativeSkillObjectFloor){
    OBJECT& owner=ao[PLAYER];int motion=owner.motion;
    PlayerMove_SkillGravity(&owner,motion);
-   PlayerMove_SkillHorizontal(&owner,true,0,motion);owner.x+=owner.dx;owner.dx=std::abs(owner.dx);owner.y-=owner.dy;
+   if(casting)PlayerMove_SkillHorizontal(&owner,true,0,motion);else {owner.dx=0;owner.mx=false;if(motion>=0)owner.motion=motion;}owner.x+=owner.dx;owner.dx=std::abs(owner.dx);owner.y-=owner.dy;
    if(owner.y>=nativeSkillObjectFloor){owner.y=nativeSkillObjectFloor;owner.status=WALK;owner.onTile=TILE_BLOCK;owner.jumpFrame=0;}
    else owner.onTile=0;
    InitMotion(&owner);
@@ -313,14 +316,18 @@ void advanceNativeSkillObjects(){
 void prepareNativeSkillRange(){
  const float unit=PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.10f,s=DX/640.f;
  int speed=1;
+ const OBJECT unstartedOwner=nativeSkill.world[PLAYER];
  {NativeSkillWorldScope scope;ao[PLAYER]=action.caster;ao[PLAYER].zoom=1.f;action.nativeRange=GetAttackRange(PLAYER);speed=std::max(1,GetSpeed(PLAYER));}
+ // The range query is read-only. Leaving its active probe in the replay world
+ // bypasses nativeSkillAnchors' first-frame placement at the actual cast point.
+ nativeSkill.world[PLAYER]=unstartedOwner;
  const int party=action.caster.type!=hero.type&&combatHeroAvailable(action.caster.type)?(siegeActive?Siege::heroSeat(!Siege::swapped,action.caster.type):action.caster.type):0;
  const int direction=siegeActive&&Siege::swapped?-1:1;
  action.homeX=combatHeroHomeX(layout())-direction*MergeCombat::HeroRearSpacing*party*s;
  const float range=action.nativeRange*unit;
  const float distance=std::max(0.f,direction*(enemyBodyX-action.homeX)-range);
  action.castX=action.visual.utility()?action.homeX:action.homeX+direction*distance;action.returnFromX=action.castX;
- action.approachFrames=(int)std::ceil(std::abs(action.castX-action.homeX)/(speed*unit));
+ action.nativeWalkStep=speed*unit;action.approachFrames=NativeActorTravel::duration(action.homeX,action.castX,action.nativeWalkStep);
  const int oldStart=action.heroStart;action.heroStart=std::max(action.heroStart,action.approachFrames);action.time.release+=action.heroStart-oldStart;action.time.end+=action.heroStart-oldStart;
  action.returnStart=action.heroStart+action.heroPlayback+3*FPS+1;
  if(review){char trace[256];snprintf(trace,sizeof(trace),"NATIVE_RANGE hero=%d skill=%d native=%d home=%.2f cast=%.2f target=%d frames=%d",action.caster.type,action.caster.currentSkill,action.nativeRange,action.homeX,action.castX,enemyBodyX,action.approachFrames);reviewTrace(trace);}
@@ -341,9 +348,22 @@ void planNativeSkillContacts(){
   for(int t=ENEMY;t<ENEMY+3;++t)if(ao[t].active)f.targets.push_back({t,ao[t]});
   for(int i=BULLET;i<ENEMY;++i)if(ao[i].active)f.objects.push_back({i,ao[i]});
   const bool empty=f.objects.empty();nativeSkillFrames.push_back(std::move(f));
-  if(empty&&(action.nativeCrewProjectile||nativeSkill.scriptDoneAt>=0&&action.time.elapsed>=nativeSkill.scriptDoneAt))break;
+  if(empty&&(action.nativeCrewProjectile||nativeSkill.scriptDoneAt>=0&&action.time.elapsed>=nativeSkill.scriptDoneAt&&ao[PLAYER].y>=nativeSkillObjectFloor))break;
  }
  nativeSkillBatch=false;
+ }
+ if(review&&action.heroVisual&&!action.visual.utility()){
+  int width=-100000,height=-100000,joint=0;
+  for(const auto& frame:nativeSkillFrames){const auto& a=frame.owner;for(const auto& entry:frame.targets){const auto& b=entry.second;if(a.ax<=0||a.ay<=0)continue;
+   const int w=std::min(a.x+a.apx+a.ax,b.x+b.cpx+b.cx)-std::max(a.x+a.apx,b.x+b.cpx),h=std::min(a.y+a.apy+a.ay,b.y+b.cpy+b.cy)-std::max(a.y+a.apy,b.y+b.cpy);
+   width=std::max(width,w);height=std::max(height,h);joint+=w>0&&h>0;
+  }}
+  char row[260];snprintf(row,sizeof(row),"NATIVE_GEOMETRY hero=%d skill=%d handler=%d weapon=%d/%d max_overlap=%d/%d joint=%d contacts=%d",action.caster.type,action.caster.currentSkill,action.caster.moveHandler,action.caster.equip[EQUIP_WEAPON].type,action.caster.equip[EQUIP_WEAPON].detail,width,height,joint,(int)nativeSkill.contacts.size());reviewTrace(row);
+  if(nativeSkill.contacts.empty())if(const char* directory=getenv("CS_MERGE_REVIEW_PATH")){
+   const auto name=std::string(directory)+"miss-"+std::to_string(action.caster.currentSkill)+"-"+std::to_string(damageNumberGroup)+".tsv";
+   std::ofstream out(name);out<<"frame\tmotion\tx\ty\tapx\tapy\tax\tay\ttx\tty\tcpx\tcpy\tcx\tcy\tcast_x\tunit\tinitialized\n";
+   for(const auto& f:nativeSkillFrames){const auto& a=f.owner;const auto& b=f.target;out<<f.elapsed<<'\t'<<a.motion<<'\t'<<a.x<<'\t'<<a.y<<'\t'<<a.apx<<'\t'<<a.apy<<'\t'<<a.ax<<'\t'<<a.ay<<'\t'<<b.x<<'\t'<<b.y<<'\t'<<b.cpx<<'\t'<<b.cpy<<'\t'<<b.cx<<'\t'<<b.cy<<'\t'<<action.castX<<'\t'<<nativeSkillObjectScale<<'\t'<<nativeSkill.ownerInitialized<<'\n';}
+  }
  }
  if(action.heroVisual&&nativeSkill.scriptDoneAt>=0)action.heroPlayback=nativeSkill.scriptDoneAt-action.heroStart;
  option.se=savedSound;nativeSkillForecast=false;
@@ -366,7 +386,7 @@ void planNativeSkillContacts(){
  action.contacts=nativeSkill.contacts;
  action.contactIndex=0;action.time=savedTime;action.time.end=std::max(savedTime.end,end);
  action.time.release=playbackRelease;
- if(action.heroVisual){if(!nativeSkillFrames.empty())action.returnFromX=nativeSkillFrames.back().owner.x*nativeSkillObjectScale;action.returnStart=std::max(action.heroStart+action.heroPlayback,nativeSkillFrames.empty()?0:nativeSkillFrames.back().elapsed);action.time.end=std::max(action.time.end,action.returnStart+action.approachFrames);}
+ if(action.heroVisual){if(!nativeSkillFrames.empty())action.returnFromX=nativeSkillFrames.back().owner.x*nativeSkillObjectScale;action.returnStart=std::max(action.heroStart+action.heroPlayback,nativeSkillFrames.empty()?0:nativeSkillFrames.back().elapsed);action.returnFrames=NativeActorTravel::duration(action.returnFromX,action.homeX,action.nativeWalkStep);action.time.end=std::max(action.time.end,action.returnStart+action.returnFrames);}
  action.time.impact=action.contacts.empty()?action.time.end:action.contacts.front();
  nativeSkill.world.assign(TOTALOBJECT,OBJECT());nativeSkill.collisions=0;nativeSkill.spawned=0;nativeSkill.cursor=-1;
  nativeSkillPlayback=true;nativeSkillFrame=0;nativeSkillPlayedFrame=-1;
@@ -388,10 +408,12 @@ void drawNativeSkillObjects(){
  for(int i=BULLET;i<ENEMY;++i)if(ao[i].active){
   const OBJECT original=ao[i];OBJECT& o=ao[i];
   o.x=o.x*nativeSkillObjectScale-xOffset+rx;o.y=origin+o.y*nativeSkillObjectScale;
-  o.icon=o.icon*nativeSkillObjectScale+rx;o.name=origin+o.name*nativeSkillObjectScale;
+  if(o.moveHandler==BULLETBOOMERANGMOVE){o.icon=o.icon*nativeSkillObjectScale+rx;o.name=origin+o.name*nativeSkillObjectScale;}
   o.zoom*=nativeSkillObjectScale;
   DrawObj(&o);if(action.nativeCrewProjectile)skillAuditIcon(o.icon,(int)(original.x*nativeSkillObjectScale),(int)(-original.y*nativeSkillObjectScale));ao[i]=original;++skillObjectsDrawn;
  }
  }
  if(review&&getenv("CS_NATIVE_SKILL_PERF_REVIEW")){char trace[200];snprintf(trace,sizeof(trace),"NATIVE_DRAW skill=%d frame=%d copied=%d ms=%.3f",action.caster.currentSkill,action.time.elapsed,copied,std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-drawStarted).count());reviewTrace(trace);}
 }
+
+#include "NativeMotionAudit.inc"

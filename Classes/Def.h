@@ -69,7 +69,7 @@ int hexcolor = (r << 16) + (g << 8) + b;
 #define Min(a, b)		(((a) < (b)) ? (a) : (b))
 //#define DIR(a)			((a == 0) ? -1 : 1)
 #define DIR(a)			(((a) << 1) - 1)
-#define GetSkillLv(obj, a)		(Min(15, (ao[obj].skillLv[a] == 0 ? 0 : ao[SKILL_DIANA1].skillLv[a] + ao[obj].ps[PS_SKILL])))
+#define GetSkillLv(obj, a)		(Min(15, (ao[obj].skillLv[a] == 0 ? 0 : ao[obj].skillLv[a] + ao[obj].ps[PS_SKILL])))
 #define GetSkillValue(obj, a)	(ao[obj].skillLv[a] == 0 ? 0 : GetSkillLv(obj, a) + 10)
 
 #define LOCALSAVE

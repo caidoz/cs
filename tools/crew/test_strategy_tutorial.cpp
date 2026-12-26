@@ -26,15 +26,7 @@ int main(){
    assert(hit.damage==300); // Quoted TOTAL must survive all caller traits and stars.
   }
  }
- // Called party heroes step from their actual rear seat, cast, then return.
- // Native collision anchors and drawing both call this same mirrored pose.
- for(int member:{1,2})for(int frame:{0,12,24,80,116,128}){
-  const int right=MergeCombat::partySkillX(300,550,member,frame,24,104,1,1.f);
-  const int left=MergeCombat::partySkillX(340,90,member,frame,24,104,-1,1.f);
-  assert(right+left==640);
-  if(frame==0||frame==128)assert(right==300-member*MergeCombat::HeroRearSpacing);
-  if(frame==24)assert(right==364);
- }
+
  Stats stats;stats.weapon=20;stats.realVitals=true;
  for(int i=0;i<64;++i){stats.crew[i].power=10;stats.crew[i].trait=(Trait)MergeTrees::Trait(i);}
  Run r=battle();Block sword;sword.family=Sword;sword.level=1;sword.x=2;sword.y=0;
