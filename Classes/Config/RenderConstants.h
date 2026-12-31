@@ -6,9 +6,9 @@
 
 // 기본 줌 상수
 #define HEROZOOM                   1.5f           // 히어로 줌
-#define CREWZOOM                   1.5f           // 크루 줌
-#define MONSTERZOOM                1.5f           // 몬스터 줌
-#define BOSSZOOM                   2.5f           // 보스 줌
+#define CREWZOOM                   1.2f           // 크루 줌
+#define MONSTERZOOM                1.2f           // 몬스터 줌
+#define BOSSZOOM                   1.5f           // 보스 줌
 
 // --- 보스 등장 연출 ---
 //

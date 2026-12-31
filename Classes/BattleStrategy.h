@@ -47,7 +47,6 @@ inline int linkedEquipment(int crew){return healer(crew)||shielder(crew)||cleans
 inline bool dotCrew(int c){if(c<0||c>=64)return false;const auto a=AllyBalance::Profiles[c].action;return a==AllyBalance::Action::Burn||a==AllyBalance::Action::Poison||a==AllyBalance::Action::Bleed;}
 inline bool areaCrew(int c){return c>=0&&c<64&&!healer(c)&&!shielder(c)&&!engineer(c)&&(AllyBalance::Profiles[c].action==AllyBalance::Action::Volley||MergeTrees::Trait(c)==3);}
 inline const char* raidHint(int k){return k==Window?u8"36초 주기 노출 · 집중 공격":k==Summoner?u8"36초마다 추가 증원 · 광역/포격":boss(k).hint;}
-inline int healPct(int star){return 1+std::max(1,std::min(6,star));}
 inline int engineeringPct(int star){return std::min(STRAT_CANNON_CAP_PCT,STRAT_CANNON_STAR_PCT*std::max(1,std::min(6,star)));}
 inline const char* buildName(int i){static const char* names[]={u8"철벽 유지",u8"회복 지구전",u8"검 집중",u8"표식 집중",u8"광역 정리",u8"빙결 제어",u8"지속 피해",u8"공병 포격",u8"동료 군단",u8"균형 전환"};return names[std::max(0,std::min(9,i))];}
 }

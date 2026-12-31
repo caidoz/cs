@@ -1,4 +1,8 @@
-﻿void armorSupportReview(const Layout& l){
+#include "NativeVanishStrideReview.inc"
+#include "HeroHomeReview.inc"
+#include "TreeBossIdentityReview.inc"
+#include "UpperBattleAlertReview.inc"
+void armorSupportReview(const Layout& l){
  static int phase=0,warmup=0;static Run original;static Stats originalStats;static std::string account;
  if(reviewCapturePending||phase>=6)return;
  if(phase==0){
@@ -47,6 +51,7 @@
   reviewTrace("DONE armor support review");
  }
 }
+#include "BootsEnergyCaptionReview.inc"
 void turnTimelineReview(const Layout& l){
  static int phase=0,warmup=0;static std::string model,account;
  static const float times[]={.02f,.06f,.10f,.14f,.20f,.34f,.64f,1.04f,1.29f,1.36f,1.44f,1.52f,1.57f};
@@ -66,6 +71,11 @@ void turnTimelineReview(const Layout& l){
  }
 }
 void combatTextReview(const Layout& l){
+ if(getenv("CS_HERO_HOME_REVIEW")){heroHomeReview(l);return;}
+ if(getenv("CS_NATIVE_VANISH_STRIDE_REVIEW")){nativeVanishStrideReview(l);return;}
+ if(getenv("CS_TREE_BOSS_IDENTITY_REVIEW")){treeBossIdentityReview(l);return;}
+ if(getenv("CS_UPPER_BATTLE_ALERT_REVIEW")){upperBattleAlertReview(l);return;}
+ if(getenv("CS_BOOTS_ENERGY_CAPTION_REVIEW")){bootsEnergyCaptionReview(l);return;}
  if(getenv("CS_GEAR_SUPPORT_REVIEW")){armorSupportReview(l);return;}
  if(getenv("CS_TURN_TIMELINE_REVIEW")){turnTimelineReview(l);return;}
  static int phase=0,warmup=0;static std::string model,account;

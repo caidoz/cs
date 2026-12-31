@@ -2196,10 +2196,10 @@ int SetEnemy(OBJECT *pObj)
 	if (IsArenaRunning())
 		pObj->moveHandler = ENEMYMOVETURN;
 	else
-		pObj->moveHandler = *(uPtr + 1);
+		pObj->moveHandler = uPtr[ENEMYDATA_MOVEHANDLER];
 	//DrawHandler
 	if (pObj->type < NPC_CAPTAIN)
-		pObj->drawHandler = *(uPtr + 2);
+		pObj->drawHandler = uPtr[ENEMYDATA_DRAWHANDLER];
 	else
 		pObj->drawHandler = ENEMYDRAW;
 	//Name

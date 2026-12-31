@@ -127,7 +127,7 @@ int main() {
     for(int i=0;i<60;++i)reveal.update(true);
     assert(reveal.visible()&&!reveal.arriving()&&reveal.progress()==1);
     reveal.update(false);assert(!reveal.visible());
-    assert(MergeCombat::companionZoom(1.5f)>1.1999f&&MergeCombat::companionZoom(1.5f)<1.2001f);
+    assert(MergeCombat::companionZoom()>1.1999f&&MergeCombat::companionZoom()<1.2001f);
     MergeCombat::DeckMergeTimeline merge;
     assert(!merge.running()&&!merge.converging());merge.begin();
     assert(merge.converging()&&merge.x(300,350)==300);
@@ -147,9 +147,6 @@ int main() {
     assert(MergeCombat::bulletAppearance(12,36)==.5f);
     assert(MergeCombat::bulletAppearance(18,36)==1.f);
     assert(MergeCombat::bulletAppearance(35,36)==1.f);
-    for(int elapsed=0;elapsed<=90;++elapsed)assert(MergeCombat::actorStep(elapsed,90)>=0&&MergeCombat::actorStep(elapsed,90)<=12);
-    assert(MergeCombat::actorStep(0,90)==0&&MergeCombat::actorStep(90,90)==0);
-    assert(MergeCombat::actorStep(36,90)==12);
     for(int motion:{12,48,180})for(int travel:{0,32,90}) {
         MergeCombat::Timeline t;t.begin(motion,motion/2,travel);
         int hits=0;

@@ -29,7 +29,8 @@ void BarHeaderNumber(const char* text,int left,int center,int width,int pixels,i
  SetFontColor(color);FittedTextStrSolid(text,(int)std::round(left+width*.5f-ink.centerOffset*fitted),(int)std::round(center+ink.topToCenter*fitted),width,height,z,CENTER,false);
 }
 void BarSurface(int x,int top,int w,int h,int color,int radius){
- if(w<=0||h<=0)return;const int r=std::max(0,std::min(radius,std::min(w,h)/3));
+ UiSolidBatch batch;
+ if(w<=0||h<=0)return;const int r=std::max(0,std::min(radius,std::min(w,h)/2));
  MemRect(x,top-r,w,h-2*r,color);
  for(int row=0;row<r;++row){const float d=r-row-.5f;const int cut=std::max(0,(int)(r-std::sqrt(std::max(0.f,r*r-d*d))));
   MemRect(x+cut,top-row,w-2*cut,1,color);MemRect(x+cut,top-h+row+1,w-2*cut,1,color);}
@@ -43,22 +44,41 @@ void BarDraw(const BarUi::View& v){
  const int iconX=v.x+v.iconInset,center=v.top-v.h/2;
  const int frameX=hasIcon?iconX+v.iconSize/2:v.x,frameW=v.x+v.w-frameX;
  const int height=v.frameHeight>0?v.frameHeight:hasIcon?std::min((int)(32*s),v.iconSize-(int)(4*s)):v.h,frameTop=center+height/2;
- const int radius=std::max(2*p,std::min(8*p,height/3));
+ const int radius=std::max(2*p,std::min(14*p,(height-2*p)/2));
  const int rim=v.style==BarUi::Purple?0xA76ADC:0xC5A05B,highlight=v.style==BarUi::Purple?0xD5A2FF:0xF3D78C;
  SetColor(0);
+ {
+ UiSolidBatch batch;
  // 1. Frame and optional progress, behind the icon's left overhang.
  if(v.style==BarUi::Backing){BarSurface(frameX,frameTop,frameW,height,0x0A1424,radius);}
- else {
-  BarSurface(frameX,frameTop-2*p,frameW,height,0x060D18,radius);
-  BarSurface(frameX,frameTop,frameW,height,rim,radius);
-  BarSurface(frameX+p,frameTop-p,frameW-2*p,height-2*p,0x112034,std::max(0,radius-p));
+ else if(v.style==BarUi::Ornate){
+  BarSurface(frameX,frameTop,frameW,height,0x060D18,radius);
+  BarSurface(frameX+p,frameTop-p,frameW-2*p,height-3*p,rim,std::max(0,radius-p));
+  BarSurface(frameX+2*p,frameTop-2*p,frameW-4*p,height-5*p,0x102237,std::max(0,radius-2*p));
   MemRect(frameX+radius,frameTop-p,frameW-2*radius,p,highlight);
+ }else{
+  // Rounded dark moulding, not a thin metallic rectangular outline.
+  BarSurface(frameX,frameTop,frameW,height,0x03090F,radius);
+  BarSurface(frameX+p,frameTop-p,frameW-2*p,height-3*p,0x3B5368,std::max(0,radius-p));
+  BarSurface(frameX+2*p,frameTop-2*p,frameW-4*p,height-6*p,0x13283B,std::max(0,radius-2*p));
  }
- if(v.progress>=0){const int left=iconX+v.iconSize+4*p,width=std::max(0,v.x+v.w-6*p-left),y=frameTop-height+4*p;
-  MemRect(left,y,width,2*p,0x29364A);const int fill=(int)(width*std::max(0.f,std::min(1.f,v.progress)));
-  if(fill>0){MemRect(left,y,fill,2*p,v.full?0xFFF19B:0xF2C95B);if(v.shine)MemRect(left+std::max(0,fill-4*p),y,std::min(fill,4*p),2*p,0xFFF5BE);}
+ if(v.progress>=0){
+  const int left=frameX+3*p,width=std::max(0,frameW-6*p-(v.plus?(int)(25*s):0));
+  const int innerTop=frameTop-3*p,innerH=std::max(1,height-7*p),r=std::min(radius-2*p,innerH/2);
+  const int filled=(int)(width*std::max(0.f,std::min(1.f,v.progress)));
+  const auto tint=[](int color,float light){int out=0;for(int shift:{16,8,0}){const int c=(color>>shift)&255;const int n=light>=0?c+(255-c)*light:c*(1+light);out|=std::max(0,std::min(255,n))<<shift;}return out;};
+  for(int row=0;row<innerH;++row){
+   const float distance=row<r?r-row-.5f:row>=innerH-r?row-(innerH-r)+.5f:0;
+   const int cut=distance>0?std::max(0,(int)(r-std::sqrt(std::max(0.f,r*r-distance*distance)))):0;
+   const int span=std::max(0,width-2*cut),fill=std::max(0,std::min(span,filled-cut));
+   const float t=row/(float)std::max(1,innerH-1),light=row<2?.66f:t<.48f?.27f-.08f*t:-.02f-.12f*t;
+   MemRect(left+cut,innerTop-row,span,1,tint(0x172C42,-.3f*t));
+   if(fill>0)MemRect(left+cut,innerTop-row,fill,1,tint(v.fillColor,light));
+   if(v.shine&&fill>3*p&&row>1&&row<innerH-2)MemRect(left+cut+fill-2*p,innerTop-row,p,1,tint(v.fillColor,.65f));
+  }
  }
  if(v.style==BarUi::Ornate){const int n=3*p;for(int side=0;side<2;++side)MemRect(v.x+(side?v.w-9*p:6*p),center+n/2,n,n,0xFFE7A0);}
+ }
  // 2. Number/caption. All resource amounts are right anchored before +.
  const int plusSize=(int)(22*s),plusX=v.x+v.w-plusSize-2*p;
  int left=hasIcon?iconX+v.iconSize+2*p:v.x+6*p,right=v.plus?plusX-3*p:v.x+v.w-6*p;

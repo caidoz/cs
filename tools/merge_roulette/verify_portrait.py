@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
 parser.add_argument('--exe',default='cs_portrait_redesign.exe')
 parser.add_argument('--height',type=int,default=1408)
+parser.add_argument('--output',type=Path)
 parser.add_argument('--stage',type=int,default=9)
 parser.add_argument('--lobby',action='store_true')
 parser.add_argument('--entry',action='store_true')
@@ -31,6 +32,9 @@ dest=ROOT/'output/portrait-redesign'/str(args.height)/name
 if args.sample_assets:
     assert args.stage==0,'Artwork samples currently support the first stage only'
     dest=args.sample_assets.resolve().parent/f'{"lobby" if args.lobby else "battle"}-{args.height}'
+if args.output:
+    dest=args.output.resolve()
+    assert dest.is_relative_to(ROOT/'output')
 dest.mkdir(parents=True,exist_ok=True)
 trace=dest/'checks.log';trace.unlink(missing_ok=True)
 env=os.environ.copy()

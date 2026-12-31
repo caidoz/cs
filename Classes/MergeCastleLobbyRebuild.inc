@@ -87,7 +87,7 @@ float portraitCastleZoom(const Layout& l){
  if(!portraitLobbyWorld())return battleZoom;
  // Width fixes world scale. Aspect ratio changes the viewport, never hull size.
  const float base=(1.21f*.95f*.97f)*(DX-32*l.scale)/(PortraitCastleArt::MaxAssemblyRatio*PortraitCastleArt::Sizes[18].w);
- const float moving=BaseCamp::travel(lobbyDepartureAge,run.stage);return base*(1-moving)+battleZoom*moving;
+ const float moving=lobbyWorldTravel(run.stage);return base*(1-moving)+battleZoom*moving;
 }
 float portraitRailGauge(float worldZoom){
  const int c=std::max(0,std::min(18,siegeHullStage>=0?siegeHullStage:run.stage));
@@ -111,8 +111,8 @@ Box portraitCastleBox(const Layout& l){
   const float left=std::min(0.f,b.w*.15f-wheel*.5f);
   const float right=std::max((float)b.w,b.w*PortraitCastleArt::FrontWheelAt(c)+gunWidth-portraitCannonFootX(c)*z);
   const float parked=((AdaptiveUi::wideLobby()?AdaptiveUi::state().layout.width:DX)-(right-left))*.5f-left;
-  const float destination=battleX-(AdaptiveUi::enabled()?48*l.scale:0);
-  b.x=(int)(parked*(1-BaseCamp::travel(lobbyDepartureAge,c))+destination*BaseCamp::travel(lobbyDepartureAge,c));
+  const float destination=supplyDeparture?supplyDepartureHull.x:battleX-(AdaptiveUi::enabled()?48*l.scale:0);
+  b.x=(int)(parked*(1-lobbyWorldTravel(c))+destination*lobbyWorldTravel(c));
  }
  if(adaptiveCloseBattle())b.x-=(int)(48*l.scale);
  if(portraitCastleMirrored())b.x=DX-b.x-b.w;return b;
@@ -226,10 +226,10 @@ Box lobbyEntryArea(const Layout& l){const auto p=PortraitGame::lobby(DX,DY);cons
 int lobbyStartLift(const Layout& l){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyButtonHeight(64)/2:UiAction::Sizing::px(24,l.scale);}
 Box lobbyStart(const Layout& l){
  if(AdaptiveUi::wideLobby()){const float k=AdaptiveUi::lobbyUiScale();const int w=(int)(264*k),rise=lobbyStartLift(l);return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyActionTop()+rise,w,AdaptiveUi::lobbyButtonHeight(64)+rise};}
- Box b=lobbyEntryArea(l);b.w=UiAction::Sizing::px(264,l.scale);b.x=(DX-b.w)/2;
- b.y=UiAction::Sizing::px(184,l.scale)+AdaptiveUi::portraitBottomInset(DX,DY);b.h=UiAction::Sizing::px(72,l.scale);return b;
+ Box b=lobbyEntryArea(l);b.w=UiAction::Sizing::px(400.f*2/3,l.scale);b.x=(DX-b.w)/2;
+ b.y=UiAction::Sizing::px(200,l.scale)+AdaptiveUi::portraitBottomInset(DX,DY);b.h=UiAction::Sizing::px(80,l.scale);return b;
 }
-Box lobbyUtilityBox(const Layout& l,int slot){if(AdaptiveUi::wideLobby()){const Box start=lobbyStart(l);const float k=AdaptiveUi::lobbyUiScale();const int gap=(int)(16*k),w=(int)(176*k);return {slot?start.x+start.w+gap:start.x-w-gap,start.y,w,AdaptiveUi::lobbyButtonHeight(64)};}Box b=lobbyEntryArea(l);const int gap=UiAction::Sizing::px(UiAction::Sizing::Gap,l.scale);b.w=(b.w-gap)/2;b.x+=slot*(b.w+gap);b.y=UiAction::Sizing::px(252,l.scale)+lobbyStartLift(l)+AdaptiveUi::portraitBottomInset(DX,DY);b.h=UiAction::Sizing::px(UiAction::Sizing::LobbyUtilityHeight,l.scale);return b;}
+Box lobbyUtilityBox(const Layout& l,int slot){if(AdaptiveUi::wideLobby()){const Box start=lobbyStart(l);const float k=AdaptiveUi::lobbyUiScale();const int gap=(int)(16*k),w=(int)(176*k);return {slot?start.x+start.w+gap:start.x-w-gap,start.y,w,AdaptiveUi::lobbyButtonHeight(64)};}const int w=UiAction::Sizing::px(140,l.scale),gap=UiAction::Sizing::px(16,l.scale);return {(DX-2*w-gap)/2+slot*(w+gap),UiAction::Sizing::px(DY/l.scale<1000?312:320,l.scale)+AdaptiveUi::portraitBottomInset(DX,DY),w,lobbyStart(l).h};}
 
 //원정 단추: 옛 "이어서" 줄의 오른쪽. 왼쪽은 행동력 게이지다.
 //PVP 디버그(공성전) 버튼. 오른쪽 위, 나가기 자리 아래.
@@ -308,7 +308,8 @@ void drawPortraitHabitatShell(int castle,const Box& hull){
  if(reveal>0||lens){
   const Box b=portraitInteriorBox(castle,hull);SetAlpha(lens?alpha:(int)(alpha*reveal));
   SetCastleRevealMask(lens,starterInteriorTouchX,starterInteriorTouchY,radius,false);
-  portraitImage(PORTRAIT_INTERIOR_FIRST_IMG+castle,b);SetCastleRevealMask(false);
+  portraitImage(PORTRAIT_INTERIOR_FIRST_IMG+castle,b);
+  DrawCastleRoomLevelLayers(castle,b.x,b.y,b.w,b.h);SetCastleRevealMask(false);
   drawnPortraitInterior=PORTRAIT_INTERIOR_FIRST_IMG+castle;drawnPortraitInteriorBounds=b;
  }
  SetAlpha(alpha);
@@ -340,7 +341,8 @@ void drawCastleHull(const Layout& l,bool combat){
 
 Box lobbyBottomNav(){const float s=DX/640.f;
  if(AdaptiveUi::wideLobby()){const int w=(int)(640*AdaptiveUi::lobbyUiScale());return {((int)AdaptiveUi::state().layout.width-w)/2,AdaptiveUi::lobbyNavTop()+AdaptiveUi::lobbyButtonHeight(80)-AdaptiveUi::lobbyButtonHeight(74),w,AdaptiveUi::lobbyButtonHeight(80)};}
- return {0,PortraitGame::lobby(DX,DY).navTop+(int)(6*s),DX,(int)(80*s)};}
+ const int h=(int)(88*s),full=UiAction::Sizing::navigationHeight(h,true);
+ return {0,AdaptiveUi::portraitBottomInset(DX,DY)+full-(int)(6*s),DX,h};}
 void classicLobbyNavIcon(int index,const Box& b){
  if(index==2){
   // The atlas tile includes purple paint behind its swords. Use the original transparent icon.
@@ -361,33 +363,39 @@ void classicLobbyNavIcon(int index,const Box& b){
 }
 void drawLobbyStartButton(const Box& b){
  const int quote=EarlyBattleEntryCost();char cost[16];if(quote)std::snprintf(cost,sizeof(cost),"%d",quote);else std::snprintf(cost,sizeof(cost),u8"무료");
- auto ui=sortieButton(u8"\uc804\ud22c \uc2dc\uc791",ICON_EVENT_2SWORD,quote,RaisedButton::Green);ui.text=cost;ui.sizeRole=UiAction::LobbyStartSize;
+ auto ui=sortieButton(u8"\ubaa8\ud5d8\uc2dc\uc791",ICON_EVENT_2SWORD,quote,RaisedButton::Yellow);ui.text=cost;ui.sizeRole=UiAction::LobbyStartSize;ui.inlineTitle=false;
  DrawUiActionButton(b.x,b.y,b.w,b.h,ui);
  Box exp=lobbyUtilityBox(layout(),1);exp.y+=b.y-lobbyStart(layout()).y;
  std::snprintf(cost,sizeof(cost),"%d",MergeExpedition::Cost);
  ui=sortieButton(u8"\uc6d0\uc815",GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),MergeExpedition::Cost,RaisedButton::Blue);ui.text=cost;
+ ui.content=UiAction::IconText;ui.amount=MergeExpedition::Cost; // Same icon/amount layout and number fitting as resource production.
  const bool locked=!EarlyModeUnlocked(EarlyProgression::Expedition);
- ui.locked=locked;
- ui.sizeRole=UiAction::LobbyUtilitySize;
+ // Keep the expedition's blue identity while the existing padlock and native gate explain its lock.
+ ui.primary.image=0;
+ ui.primary.paint=[](int x,int top,int n,int){const float z=1.36f;const int extra=(int)(n*(z-1)*.5f);DrawIcon(GetItemIcon(ITEM_GREAVES,0,GRADE_NORMAL),x-extra,top+extra,n*z/(float)ITEMICONSIZE,0,false,false,1.f);};
+ ui.sizeRole=UiAction::LobbyStartSize;
+ ui.inlineTitle=false;
  DrawUiActionButton(exp.x,exp.y,exp.w,exp.h,ui);
  if(locked&&!UiAction::inputBounds().empty()){const auto face=UiAction::inputBounds().back().face;const int size=(int)(32*DX/640.f);UiAction::Icon lock;lock.image=ICON_EVENT_LOCK;DrawUiOutlinedIcon(lock,face.x+(face.w-size)/2,face.top-(face.h-size)/2,size);}
 }
 void drawLobbyBottomNav(float drop=0.f,bool interactive=true){
  if(std::chrono::steady_clock::now()<featureNoticeUntil&&!featureNotice.empty()){const float z=DX/640.f;DrawUiPanel((int)(24*z),DY-(int)(156*z)-AdaptiveUi::portraitTopInset(DX,DY),DX-(int)(48*z),(int)(64*z),0x162632,0x68818D);DrawUiTextBox(featureNotice.c_str(),(int)(36*z),DY-(int)(164*z)-AdaptiveUi::portraitTopInset(DX,DY),DX-(int)(72*z),(int)(48*z),0xFFFFFF,.8f*z);}
 
- if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0)return;
+ if(!MergeRouletteLobbyDockVisible()&&lobbyDepartureAge<0&&lobbyUiExitClock<0)return;
  if(lobbyDepartureAge>=0)interactive=false;
  Box nav=lobbyBottomNav();nav.y-=(int)drop;const float s=DX/640.f;
 
  struct NavItem{const char* text;int command,icon;};
  static const NavItem items[5]={{u8"상점",TOUCH_FUNC_SHOP,0},{u8"\uC7A5\uBE44",TOUCH_FUNC_COLLECTIONS,1},{u8"모험",TOUCH_FUNC_LOBBY_ADVENTURE,2},{u8"\uB3D9\uB8CC",TOUCH_FUNC_POPUP_CREWLIST,3},{u8"\uC131",TOUCH_FUNC_POPUP_CASTLEMENU,4}};
- int selected=2;if(popUpCnt>0){const int t=popUp[0].type;if(t==POPUPTYPE_CREWLIST||t==POPUPTYPE_CREWUPGRADE)selected=3;else if(t==POPUPTYPE_COLLECTIONS)selected=1;else if(t==POPUPTYPE_SHOPINFO||t==POPUPTYPE_EVENTSHOP)selected=0;else if(t==POPUPTYPE_CASTLEMENU)selected=4;}else if(curMenu==MENU_SHOP)selected=0;
+ int selected=curMenu==MENU_SHOP?0:2;if(popUpCnt>0){const int t=popUp[0].type;if(t==POPUPTYPE_CREWLIST||t==POPUPTYPE_CREWUPGRADE)selected=3;else if(t==POPUPTYPE_COLLECTIONS)selected=1;else if(t==POPUPTYPE_SHOPINFO||t==POPUPTYPE_EVENTSHOP)selected=0;else if(t==POPUPTYPE_CASTLEMENU)selected=4;}
+ const int gap=std::max(1,(int)(2*s)),available=nav.w-5*gap;
+ int cursor=nav.x,weight=0;
  for(int i=0;i<5;++i){
-  const Box base={nav.x+i*nav.w/5,nav.y,nav.w*(i+1)/5-nav.w*i/5-std::max(1,(int)(2*s)),nav.h};
-  const float pop=LobbyNavPop(i);if(pop<=.001f)continue;
+  const int nextWeight=weight+(i==selected?5:4),width=available*nextWeight/21-available*weight/21;
+  const Box base={cursor,nav.y,width,nav.h};cursor+=width+gap;weight=nextWeight;
   const bool current=i==selected;
-  const int lift=current?(int)(6*s*pop):-(int)((UiAction::Sizing::navigationHeight(nav.h,true)-nav.h-6*s)*pop);
-  Box b={base.x+(int)(base.w*(1-pop)*.5f),base.y-(int)(base.h*(1-pop)*.5f)+lift,(int)(base.w*pop),(int)(base.h*pop)};
+  const int lift=current?(int)(6*s):-(int)(UiAction::Sizing::navigationHeight(nav.h,true)-nav.h-6*s);
+  Box b={base.x,base.y+lift,base.w,base.h};
   if(interactive&&UiButtonPressed(b.x,b.y,b.w,UiAction::Sizing::navigationHeight(b.h,current)))b.y-=std::max(1,(int)(2*s));
   const int savedAlpha=m_lgrpAlpha;
   SetAlpha(32);

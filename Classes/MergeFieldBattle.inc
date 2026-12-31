@@ -1,4 +1,4 @@
-// 거리 눈금 전투의 화면과 입력. 규칙은 FieldBattleModel.h, 수치는 Data/FieldRules.h.
+﻿// 거리 눈금 전투의 화면과 입력. 규칙은 FieldBattleModel.h, 수치는 Data/FieldRules.h.
 // Included inside Func_MergeRoulette.cpp's private presentation namespace.
 bool fieldCombat(){return run.field.active&&!siegeActive;}
 bool fieldBattleView(){return active&&!siegeActive&&!nativeTitleIsolate&&run.field.active;}
@@ -23,7 +23,7 @@ void fieldSpawnWave(){
         return;
     }
     //졸병 체력은 보스 배수를 뺀 그 웨이브의 값에서 나온다. 보스는 옛 보스 체력 그대로다.
-    const int boss=BossTier(run.wave),mul=boss==3?300:boss==2?250:boss==1?200:100;
+    const int boss=run.bossTier(),mul=boss==3?300:boss==2?250:boss==1?200:100;
     run.beginField(std::max(1LL,full*100/mul),full,attack,CastleTeamBonus(2));
     run.field.bossNpc=stageEnemyNpc(run.wave);
     for(auto& e:run.field.enemies)if(e.kind==FieldRules::Boss)e.npc=stageEnemyNpc(run.wave);

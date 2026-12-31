@@ -107,7 +107,7 @@ static void draw(){
  if(reviewing()){static int frames=0;++frames;
   if(std::string(getenv("CS_NICKNAME_REVIEW"))=="offline"){reviewConnection();return;}
   // Set fixture text after native layout, as a real suggestion response does.
-  if(frames==20&&editor){const std::string mode=getenv("CS_NICKNAME_REVIEW");editor->setText(mode=="max"?u8"가나다라마바사아자차카타파하가":mode=="thai"?u8"ผู้กล้า7":mode=="latin"?u8"NguyễnÉtoile":u8"달빛ねこ-Knight.7");} // QA_LITERAL: input data, never translated
+  if(frames==20&&editor){const std::string mode=getenv("CS_NICKNAME_REVIEW");editor->setText(mode=="max"?u8"가나다라마바사아자차카타파하가":mode=="thai"?u8"ผู้กล้า7":mode=="latin"?u8"NguyễnÉtoile":mode=="rare"?u8"丂丄丅Knight丆":u8"달빛ねこ-Knight.7");} // QA_LITERAL: input data, never translated
   if(frames==45)cocos2d::utils::captureScreen([](bool,const std::string&){},std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"nickname.png");
   if(frames==60&&editor&&getenv("CS_NICKNAME_REVIEW_EDITING"))editor->openKeyboard();
  }

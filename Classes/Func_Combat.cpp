@@ -1071,7 +1071,17 @@ int GetAttackRange(int obj)
 		//크류면
 		//SOLDIER는 SUMMONHERO가 사용하는 임시 전투 캐릭터다. 일반 크루와
 		//같이 화면 전체 사거리를 주면 소환 위치에서 곧바로 공격해 버린다.
-		if (obj >= TOTALCHAR && obj < PLAYERALL && obj != SOLDIER)
+		if(obj>=TOTALCHAR&&obj<PLAYERALL&&pObj->currentSkill>=0&&pObj->currentSkill<gTotalSkill&&SkillKind(pObj->currentSkill)==CREWSUMMON){
+            const int state=SkillSummonEnemy(pObj->currentSkill);int base=pObj->type*ATTACKPATTERNTOTALDATASIZE+2;
+            for(int pattern=0;pattern<3;++pattern)if(enemyAttackPattern[base+pattern*ATTACKPATTERNDATASIZE+GOING]==state){base+=pattern*ATTACKPATTERNDATASIZE;break;}
+            range=(int)(enemyAttackPattern[base+5]*pObj->zoom);
+            if(pObj->type==NPC_LABETH&&state==LABETH_LASER&&state<MAXSTATUS){
+                const auto* clip=cmf_status_data[pObj->cmf][state];const OBJECT original=*pObj;int forward=0;
+                if(clip&&clip[0]>0)for(int f=0;f<clip[0];++f){pObj->motion=clip[2+f];InitMotion(pObj);if(pObj->ax>0&&pObj->ay>0)forward=Max(forward,pObj->dirF==RIGHT?pObj->apx+pObj->ax:-pObj->apx);}
+                *pObj=original;if(forward>0)range=Min(range,forward-1);
+            }
+        }
+		else if (obj >= TOTALCHAR && obj < PLAYERALL && obj != SOLDIER)
 			range = sqrt(DX * DX + DY * DY);
 		//스킬이면
 		else if (pObj->type < ENEMY_SNAIL) {
@@ -1087,7 +1097,12 @@ int GetAttackRange(int obj)
             // Explicit skill ranges precede the motion/default fallback. A homing
             // projectile's reach is not the attack box of its launch pose.
             switch (pObj->currentSkill) {
-            case SKILL_MAXX7: range = 2 * TSIZE; break;
+            case SKILL_MAXX7:{
+                const OBJECT original=*pObj;int forward=0;pObj->attack=MAXX_SKILL_KICK;
+                const int first=maxxSkillStartFrame[MAXX_SKILL_KICK],last=maxxSkillClosingFrame[MAXX_SKILL_KICK];
+                for(int f=first;f<=last&&f<maxxSkillMotion_COUNT/4;++f){pObj->motion=maxxSkillMotion[f*4];InitMotion(pObj);if(pObj->ax>0&&pObj->ay>0)forward=Max(forward,pObj->dirF==RIGHT?pObj->apx+pObj->ax:-pObj->apx);}
+                *pObj=original;range=Max(0,forward-1);break;
+            }
             case SKILL_MAXX10: range = 200; break;
             case SKILL_MAXX11: range = 160; break;
             case SKILL_MAXX12: range = 80; break;

@@ -2,7 +2,14 @@ namespace Mailbox {
 static const int Open=1900000800,Close=1900000801,Refresh=1900000802,Back=1900000803,Claim=1900000804,Retry=1900000805,Row=1900000820;
 static int finger=-1,pressed=-1;static float startX=0,startY=0,lastY=0,scroll=0,maxScroll=0;static bool moved=false;
 void envelope(int x,int top,int n,int){DrawLobbyShortcutArtwork(x,top,n,36);}
-void drawHeader(int x,int top,int size){const float s=DX/640.f;UiAction::Button b;b.surface=UiAction::Shortcut;b.content=UiAction::IconText;b.command=Open;b.primary.paint=envelope;b.iconSize=77;b.text=u8"우편함";b.textZoom=.72f;b.compactCaption=true;b.captionLift=8;b.claimable=claimable();DrawUiActionButton(x+size-(int)(68*s),top,(int)(80*s),(int)(100*s),b);if(unread())DrawUiRedDot(x+size+2*s,top-4*s);}
+void drawHeader(int x,int top,int size){
+ const float s=DX/640.f;const bool home=drawHandle==MD_LOBBY&&curMenu==MENU_PLAY&&!modal();
+ const auto motion=home?GetLobbyUiMotion(LobbyUiMotion::Side):LobbyUiMotion::Pose{};if(motion.alpha<=.001f)return;
+ const int alpha=m_lgrpAlpha;SetAlpha((int)(alpha*motion.alpha));
+ const int w=(int)(80*s),h=(int)(100*s),left=x+size-(int)(68*s)+(int)(w*(1-motion.scale)*.5f),upper=top+(int)(motion.y-h*(1-motion.scale)*.5f);
+  UiAction::Button b;b.surface=UiAction::Shortcut;b.content=UiAction::IconText;b.command=Open;b.primary.paint=envelope;b.primary.staticArtwork=true;b.iconSize=77*motion.scale;b.text=u8"우편함";b.textZoom=.72f*motion.scale;b.compactCaption=true;b.captionLift=8*motion.scale;b.claimable=claimable();
+ DrawUiActionButton(left,upper,(int)(w*motion.scale),(int)(h*motion.scale),b);if(unread())DrawUiRedDot(left+(int)(w*motion.scale)-8*s,upper-4*s);SetAlpha(alpha);
+}
 void text(const std::string& value,int x,int top,int width,int height,float size=.68f){SetFontColor(COLOR_WHITE);FittedTextStrSolid(value.c_str(),x,top,width,height,size*DX/640.f,CENTER);}
 std::string date(long long value){if(!value)return u8"종료 시간은 추후 안내";time_t stamp=(time_t)value;struct tm t=*localtime(&stamp);char b[40];std::snprintf(b,sizeof(b),"%04d.%02d.%02d %02d:%02d",t.tm_year+1900,t.tm_mon+1,t.tm_mday,t.tm_hour,t.tm_min);return b;}
 std::vector<std::string> wrap(const std::string& value,int columns){

@@ -1,0 +1,7 @@
+# Lower hero equipment feedback / 2026-12-30
+
+The enlarged shared gain feed used bodyY + 220 logical pixels even for a single gain, leaving it far above the native hero head. Hero-side gains now start at bodyY + 110 and stack additional simultaneous gains upward in the existing 42px pitch. The nearest row stays close above the hero; small viewports retain the existing horizontal rows. Header ceiling/clamping, camera transform, movement, fade/scroll lifetimes, 36px icons, 28px white values, native artwork/fonts and enemy-side geometry remain unchanged.
+
+Runtime change is confined to CombatWordFeed.inc. No combat/stat/account/save changes. Session -12 build was interrupted before the source edit and its internal STOP/build evidence preserved. Session -13 rebuilds reviewed QA/Release and resumes the same -08 account and original real-time clock; no balance change/reset.
+
+Validation: Debug build passed; native 640x1408 and 640x850 each passed seven captures and unchanged combat-model/account assertions. Actual combat-text-stats.png captures under output/item-series/runtime/lower-gear-feedback-20261230-{1408,850} confirm the lowest enlarged gain directly above the head and short-screen horizontal gains clear of the header. A redundant confirmation rebuild was cancelled before linking; the successfully built executable used in both native reviews is the installer source, SHA256 89874fbb20e800afeac129cc48a93eb927da661b69b5221503b781603e1bddde.

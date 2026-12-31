@@ -169,8 +169,6 @@ void SocialSetView(int view);
 void SocialSetSubTab(int tab);
 void JokboDraw(int, int, float zoom);
 void LevelUpMenuDraw(int lv, int status, int x, int y, float zoom);
-void DeptDiscountDraw(int x, int y, float zoom);
-void DoubleGoldDraw(int x, int y, float zoom);
 
 int GetBoxGold(int boxType);
 int GetBoxQuestItem(int boxType);
@@ -261,8 +259,11 @@ void ShopMonthlyDraw(int x,int top,int w,int h,int kind);
 bool ShopMonthlyClaim();
 void ShopSupplyIcon(int kind,int x,int top,int size);
 void ShopOpenPackageTab(int entry=-1);
+void ShopOpenBattleDeckCatalog();
 
 int ProgressionGridLevel();
+bool ProgressionRequestBattleContinueAd();
+bool ProgressionContinueAdReviewEvent(int event,bool stale=false);
 void ProgressionBossWin();
 bool HeroFragmentSourcesNativeReview();
 void ProgressionWaveWin();
@@ -291,6 +292,7 @@ bool RailStoryTouch(int phase,int finger,float x,float y);
 bool RailStoryCommand(int command);
 void EquipmentMenuFocusItem(long long id);
 void EquipmentMenuHeroGuideOpen(int hero);
+void EquipmentMenuHeroSelect(int hero);
 // Read-only attention queries. Acknowledgement occurs only after a real detail tap.
 bool UiHasAttention(int command);
 bool UiItemHasAttention(int index);
@@ -307,6 +309,8 @@ bool ProgressionPassReviewChecks(bool bottom);
 // Persistent, paid-once construction queue. Presentation never advances combat clocks.
 bool CastleConstructionBusy();
 bool CastleConstructionPresentationActive();
+bool CastleMenuCompletionSurface();
+bool CastleConstructionMenuPresentationDraw();
 void CastleConstructionUpdate();
 bool CastleConstructionCommit();
 void CastleConstructionAcknowledge();

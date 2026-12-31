@@ -19,6 +19,7 @@ void tick(const Layout& l){
  if(run.lost){reviewTrace("FAIL continuous region playthrough lost");done=true;return;}
  if(RewardPopup::open()){
   if(!RewardPopup::chestOpened){tap({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});wait=20;return;}
+  if(RewardPopup::waitingForNext()){tap({DX/2-20,DY/2+20,40,40});return;}
   if(!RewardPopup::ready())return;
   reviewCapture(run.pendingRegionClear?"playthrough-region-reward":"playthrough-wave-reward");
   if(run.pendingRegionClear)reviewTrace("PASS continuous playthrough reached all fifteen actual encounters and region reward");

@@ -1,4 +1,4 @@
-//---- 성 금고 수거 (로비) ----
+﻿//---- 성 금고 수거 (로비) ----
 //
 //성은 들어와 있지 않은 동안에도 골드를 쌓는다(Func_Item 의 CastleIncome*:
 //시간에 비례해 차고, 생산 시설이 올리는 상한에서 멈춘다). 전에는 성 메뉴
@@ -118,17 +118,18 @@ inline bool collect(){
 }
 inline void drawButton(){
  if(LoadoutOpen())return;
- const Box b=box();const float s=DX/640.f;const Plan p=plan();
+ Box b=box();b.y+=(int)GetLobbyUiMotion(LobbyUiMotion::Lower).y;const float s=DX/640.f;const Plan p=plan();
  ITEM materials[4];const bool ready=(p.gold>0||CastleMaterialIncomeNow(materials,4)>0)&&!busy()&&!RewardPopup::open();
  const Box d=b;
  // The chest is the collection action, not a currency glyph. Use the same
  // action-icon size/zoom as the adjacent expedition boot; amount still formats gold.
- UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Yellow;ui.enabled=ready;ui.amount=p.gold;
+ UiAction::Button ui;ui.content=UiAction::IconText;ui.fill=RaisedButton::Green;ui.enabled=ready;ui.amount=p.gold;
  ui.command=TOUCH_FUNC_CASTLE_INCOME;
- ui.sizeRole=UiAction::LobbyUtilitySize;
+ ui.sizeRole=UiAction::LobbyStartSize;
  ui.widthRole=UiAction::MediumWidth; // Match the adjacent expedition button, even for small current amounts.
  ui.claimable=ready;
- ui.title=u8"자원 수령";
+ ui.title=u8"\uc790\uc6d0\uc0dd\uc0b0";
+ ui.inlineTitle=false;
  ui.primary.paint=[](int x,int top,int n,int){portraitGlyph(11,{x,top,n,n});};
  char amount[64];std::snprintf(amount,sizeof(amount),"%lld",p.gold);ui.text=amount;
  DrawUiActionButton(d.x,d.y,d.w,d.h,ui);

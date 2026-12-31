@@ -48,7 +48,9 @@ bool crewSkillSampleTouch(int phase,int id,float x,float y){
  if(id==pressed){if(phase==2||phase==3)pressed=-1;return true;}return false;
 }
 void drawSkillValidationLabel();
+void drawBossRealtimeReview();
 void drawCrewSkillSample(){
+ if(getenv("CS_BOSS_REALTIME_REVIEW")){drawBossRealtimeReview();return;}
  if(getenv("CS_QA_FOGRA_REVIEW")){label(u8"QA 준비계정",DX/2,DY-64,.36f,0xBEE6D5);return;}
  if(getenv("CS_SKILL_FULL_AUDIT")){drawSkillValidationLabel();return;}
  if(getenv("CS_SKILL_TITLE_REVIEW")||getenv("CS_BATTLE_STATUS_REVIEW")||getenv("CS_GROUP_ENCOUNTER_REVIEW")||getenv("CS_REGIONAL_TACTICS_REVIEW")||getenv("CS_REGIONAL_PLAYTHROUGH"))return;
@@ -98,7 +100,9 @@ void billySkillReview(const Layout& l){
  }
 }
 #include "SkillValidationReview.inc"
+#include "BossRealtimeReview.inc"
 void crewSkillSampleReview(const Layout& l){
+ if(getenv("CS_BOSS_REALTIME_REVIEW")){bossRealtimeReview(l);return;}
  if(getenv("CS_REGIONAL_PLAYTHROUGH")){RegionalPlaythroughReview::tick(l);return;}
  if(getenv("CS_SKILL_FULL_AUDIT")){skillValidationReview(l);return;}
  if(getenv("CS_BILLY_REVIEW")){billySkillReview(l);return;}

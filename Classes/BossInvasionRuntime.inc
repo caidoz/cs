@@ -64,7 +64,7 @@ void invasionLobbyArt(){
  if(cmf>=0&&cmf<MAXCMF){
   if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
   const int motion=GetNpcNeutralMotion(npc,ticks);const auto* bounds=cmfMotionImgSize[cmf]+motion*4;
-  const float zoom=NormalEncounterGroups::monsterZoom(enemyZoom[NativeRig::species(npc)],3)*s;
+  const float zoom=NormalEncounterGroups::monsterZoom(3)*s;
   const float progress=invasionAge>=0?std::min(1.f,invasionAge/2.2f):1.f;
   const int oldAlpha=m_lgrpAlpha,oldGray=grayScale,oldColor=baseColor;
   SetAlpha(28);grayScale=0;SetColor(0x263348);

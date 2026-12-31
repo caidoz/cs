@@ -1,4 +1,5 @@
-﻿#include "Core.h"
+#include "Core.h"
+#include "NativeActorTravel.h"
 #include "AdaptiveLayout.h"
 #include <chrono>
 #ifdef GAMEDEBUG
@@ -692,6 +693,8 @@ void LogoDraw(void)
 		break;
 
 	case 40:
+		WarmEquipmentUiSurfaces();
+		WarmLobbyUiSurfaces();
 		break;
 		//case 16:
 		//	DrawGoldNum(9876543210, DX / 2, DY / 2, RIGHT, 0, -1, true, 1, gScreenBuffer, gScreenLayer, false);
@@ -1416,58 +1419,6 @@ namespace
 		SetFontColor(COLOR_WHITE);
 		CenterTextStr("서버 데이터 확인 중...", xOffset + DX / 2,
 			DY / 2 - 110 * _2X, 0.9f);
-	}
-
-	void DrawTitleLoginGate(void)
-	{
-		const int panelW = Min(DX - 32 * _2X, 430 * _2X);
-		const int panelH = 330 * _2X;
-		const int x = xOffset + DX / 2 - panelW / 2;
-		const int y = DY / 2 + panelH / 2;
-		const int buttonW = 250 * _2X;
-		const int buttonH = 40 * _2X;
-		const int buttonX = xOffset + DX / 2 - buttonW / 2;
-		const char* labels[TOTAL_LOGIN] = {
-			"Facebook으로 로그인", "Google로 로그인",
-			"Apple로 로그인", "게스트로 시작"
-		};
-
-		ResetRectPoint();
-		SetAlpha(22);
-		MemRect(0, DY, DX, DY, COLOR_BLACK);
-		SetAlpha(32);
-		DrawSd3dPanel(x,y,panelW,panelH,0);
-
-		SetFontColor(COLOR_WHITE);
-		CenterTextStr("로그인", xOffset + DX / 2, y - 27 * _2X, 1.65f);
-		SetFontColor(COLOR_DARKGREY);
-		SetFontColor(0xD7E9EC);
-		DrawTextStrSystem("게임 데이터를 안전하게 저장합니다.",
-			xOffset + DX / 2, y - 56 * _2X, 0.88f, CENTER, false);
-
-		for (int i = 0; i < TOTAL_LOGIN; i++) {
-			const int by = y - (78 + i * 50) * _2X;
-			const bool guest = (i == LOGIN_GUEST);
-			DrawFrame(buttonX, by, buttonW, buttonH,
-				guest ? FRAME_GREEN : FRAME_BLUE);
-
-			//ETC_IMG의 147행에는 Facebook/Google/Apple/Guest 아이콘이
-			//32x32 순서로 이미 들어 있다. 버튼 왼쪽 여백 안에 맞춰 쓴다.
-			const int oldGray = grayScale;
-			DrawImage(32 * _2X, 32 * _2X,
-				i * 32 * _2X, 147 * _2X,
-				buttonX + 8 * _2X, by - 4 * _2X,
-				false, false, false, false, false, 1.0f,
-				sprite[ETC_IMG], ETC_IMG);
-			grayScale = oldGray;
-
-			SetFontColor(COLOR_WHITE);
-			DrawTextStrSystem(labels[i], buttonX + 48 * _2X,
-				by - buttonH / 2 + 6 * _2X, 0.95f, LEFT, false);
-
-			SetRectPoint(buttonX, by, buttonW, buttonH,
-				TOUCH_FUNC_TITLE_LOGIN_FACEBOOK + i);
-		}
 	}
 }
 
@@ -11190,24 +11141,14 @@ void CastleCrewDrawAt(float left, float top, float w, float h, float scale,
 		// 실제로 걷는 동작을 할 것인가? (걷는 모션 보유 + 슬롯에서 이동 허용 + 첨탑이 아님)
 		const bool isWalking = hasWalkMotion && slot.allowPatrol && (slot.role != LOBBY_ROLE_SPIRE);
 
-		float roleZoomScale = 1.0f;
-		if (slot.role == LOBBY_ROLE_SPIRE) roleZoomScale = 0.75f;
-		else if (slot.role == LOBBY_ROLE_WALL_TOP) roleZoomScale = 0.85f;
-		else if (slot.role == LOBBY_ROLE_WALL_MID) roleZoomScale = 0.90f;
-		else roleZoomScale = 1.00f;
-		if(sdRoom) roleZoomScale=1.0f;
-
 		pCrew->y = slot.baseY;
 
 		if (isWalking) {
-			// 실제 걷는 동료: 좌우로 자연스럽게 이동하며 걷기 모션 재생
-			const float speed = 0.009f + (owned % 3) * 0.002f;
-			const float phaseX = frame * speed + owned * 1.9f;
-			pCrew->x = slot.baseX + sinf(phaseX) * slot.maxRoamX;
-			pCrew->dirX = pCrew->dirF = (cosf(phaseX) >= 0.0f) ? RIGHT : LEFT;
-
-			const int animDiv = (walkFrames >= 12) ? 2 : ((walkFrames >= 6) ? 4 : 8);
-			const int animStep = ((frame / animDiv) + owned * 3) % walkFrames;
+			const int nativeFrame=frame+owned*3;int direction=1;
+			pCrew->x=NativeActorTravel::patrol(slot.baseX,slot.baseX,slot.maxRoamX,
+				NativeActorTravel::cycleDistance(walkMotions+walkFrames,walkFrames,nativeFrame)*CastleCompanionZoom(charZoom,pCrew->type),&direction);
+			pCrew->dirX=pCrew->dirF=direction>0?RIGHT:LEFT;
+			const int animStep=nativeFrame%walkFrames;
 			pCrew->motion = walkMotions[animStep];
 		}
 		else {
@@ -13046,10 +12987,8 @@ void DrawPopUp(int idx)
 		JokboDraw(DX / 2 - (float)(POPUPWINDOWSIZE_X / 2) * p->zoom, p->y + (float)POPUPWINDOWSIZE_Y / 2 * p->zoom, p->zoom);
 		break;
 	case POPUPTYPE_DEPTDISCOUNT:
-		DeptDiscountDraw(DX / 2 - (float)(POPUPWINDOWSIZE_X / 2) * p->zoom, p->y + (float)POPUPWINDOWSIZE_Y / 2 * p->zoom, p->zoom);
 		break;
 	case POPUPTYPE_DOUBLE:
-		DoubleGoldDraw(DX / 2 - (float)(POPUPWINDOWSIZE_X / 2) * p->zoom, p->y + (float)POPUPWINDOWSIZE_Y / 2 * p->zoom, p->zoom);
 		break;
 	case POPUPTYPE_ITEMCOMPARE:
 		ItemDetailDraw(&ao[robin.newItem.type % 3].equip[itemEquipSlot[robin.newItem.type]], xOffset + DX / 2 - (int)(float)(ITEMDETAILWINDOWSIZE_X / 2) * p->zoom, p->y + ITEMDETAILWINDOWSIZE_Y / 2 + 0 * _2X + (float)(ITEMDETAILWINDOWSIZE_Y / 2) * p->zoom, p->zoom, true, false);

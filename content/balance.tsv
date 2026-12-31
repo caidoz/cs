@@ -25,6 +25,8 @@ WAVE_HP_MIDBOSS_MUL	10	중보스 체력 배수
 WAVE_HP_BIGBOSS_MUL	100	대보스 체력 배수
 MERGE_WAVE_HP_PCT	175	합성 전투 적 체력 배율(%). 룰렛 후 반격과 기본 방어막을 포함한 100개 시드 측정 기준의 1차 조정. 2026-12-03
 MERGE_POWER_BASE	81	합성 전투 전력 기준(★1 검 블록 = 공격 27 × 300%). 로스터 최강 블록값 ÷ 이 값의 제곱근만큼 적 체력이 는다(★4 동료 400 → ×2.2, ★6 1400 → ×4.2)
+MERGE_HP_TIER_MUL	140	합성 전투 성 하나마다 적 체력 배수(100 분). 검 값이 별 안 x1.25 · 별이 바뀔 때 x2 로 오르는 장비표(content/equip_value.tsv)에 맞춰 WAVE_HP_TIER_MUL 과 따로 둔다. 2026-12-27
+MERGE_ATK_TIER_MUL	117	합성 전투 성 하나마다 적 공격 배수(100 분). 히어로 체력은 장비 값만큼 오르지 않아 체력 곡선과 따로 옛 값(1.17)을 지킨다. 2026-12-27
 WAVE_SIZE_SUBBOSS_PCT	120	소보스 크기(%). 체력 배수와 짝이다
 WAVE_SIZE_MIDBOSS_PCT	145	중보스 크기(%)
 WAVE_SIZE_BIGBOSS_PCT	180	대보스 크기(%). 넘으면 머리가 화면 밖으로 나간다

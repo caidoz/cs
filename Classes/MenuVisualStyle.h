@@ -49,8 +49,8 @@ inline void section(const char* title,int x,int top,int w){
  label(title,x+16,top-6,w-32,32,24,Light);
  MemRect(x,top-43,w,1,Edge);
 }
-inline void action(const char* text,int x,int top,int w,int h,int command,int fill=RaisedButton::Blue,bool enabled=true){
- UiAction::Button b;b.text=text;b.command=command;b.fill=fill;b.enabled=enabled;b.sizeRole=UiAction::MenuActionSize;
+inline void action(const char* text,int x,int top,int w,int h,int command,int fill=RaisedButton::Blue,bool enabled=true,UiAction::WidthRole widthRole=UiAction::ContentWidth,UiAction::SizeRole sizeRole=UiAction::MenuActionSize){
+ UiAction::Button b;b.text=text;b.command=command;b.fill=fill;b.enabled=enabled;b.sizeRole=sizeRole;b.widthRole=widthRole;
  DrawUiActionButton(x,top,w,h,b);
 }
 }

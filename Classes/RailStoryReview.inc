@@ -4,13 +4,22 @@ namespace RailStoryReview {
 static const char* directory=nullptr;static bool pending=false,started=false,done=false;
 static int previous=-1,wait=0;static std::set<int> captured;
 static bool completionChecked=false;
+static bool preparationPending=false;static int preparationWait=0;
+static std::string captureName,captureRetry;static int captureRetries=0;
 static bool starterOnly(){int gear=0,crew=0;for(int i=0;i<GetMaxInven();++i){const auto& it=robin.inven[i];if(it.type==EMPTY||it.count<=0)continue;if(it.type==ITEM_CREW)crew+=it.count;else if(IsEquipItemType(it.type))++gear;}const auto& worn=robin.charData[ROBIN].equip[EQUIP_WEAPON];if(directory){FILE* f=fopen((std::string(directory)+"phases.log").c_str(),"a");if(f){fprintf(f,"OBS starter gear=%d crew=%d saved_weapon=%d/%d id=%lld story=%d\n",gear,crew,worn.type,worn.detail,worn.id,robin.railStory);fclose(f);}}return gear==1&&crew==0&&worn.type==ITEM_SWORD&&worn.detail==ITEM_SWORD_STICK&&worn.id>0;}
 static void trace(const char* line){if(!directory)return;FILE* f=fopen((std::string(directory)+"phases.log").c_str(),"a");if(f){fprintf(f,"%s\n",line);fclose(f);}}
-static void capture(const char* name){mustRefresh=true;pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;trace(ok?"PASS story capture":"FAIL story capture");},std::string(directory)+name+".png");}
+static void capture(const char* name){
+ if(captureName!=name){captureName=name;captureRetries=0;}
+ mustRefresh=true;pending=true;
+ cocos2d::utils::captureScreen([](bool ok,const std::string&){
+  if(ok){pending=false;captureName.clear();trace("PASS story capture");}
+  else if(++captureRetries<=3){captureRetry=captureName;trace("OBS native screenshot busy; defer capture without advancing QA input");}
+  else {pending=false;trace("FAIL story capture");}
+ },std::string(directory)+name+".png");
+}
 static bool tapBox(const Box& box){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch touch;touch.setTouchInfo(993,box.x+box.w*.5f,DY-box.y+box.h*.5f);
  if(getenv("CS_QA_PVP_PLAY")&&!active){const auto point=touch.getLocation();char out[200];snprintf(out,sizeof(out),"OBS Core PVP pointer expected=%.1f,%.1f actual=%.1f,%.1f",box.x+box.w*.5f,box.y-box.h*.5f,point.x,point.y);trace(out);}
  core->onTouchBegan(&touch,nullptr);core->onTouchEnded(&touch,nullptr);return true;}
-static Box visibleCell(int index,const Layout& l){for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x)if(run.at(x,y)==index)return {l.board.x+x*l.cell,l.board.y-y*l.cellH,l.cell,l.cellH};return {0,0,0,0};}
 static bool tap(int command){Box box;if(!RailStory::find(command,&box))return false;
  float x=box.x+box.w*.5f,y=box.y-box.h*.5f;
  // A content card can contain a separate action. Hit the requested command,
@@ -75,6 +84,13 @@ template<bool TutorialStage=false> static bool normalEncounter(){
  static bool entered=false,chest=false,finished=false,lossSeen=false;static int actions=0,spins=0,merges=0,attacks=0,shells=0,cooldown=0,cleared=0,observedWave=-1;
  static long long initialGold=0,initialEnergy=0;static auto began=std::chrono::steady_clock::now();
  if(stepVisibleDrag())return false;
+ if(SupplyScene::open){
+  for(const auto& target:SupplyScene::targets)if(target.command==2){
+   if(!captured.count(210)){captured.insert(210);capture("qa-normal-owned-preparation");return false;}
+   tapBox(target.box);trace(!SupplyScene::open?"PASS normal play confirms the existing owned preparation through Core input":"FAIL normal preparation confirmation");return false;
+  }
+  return false;
+ }
  static int heartbeat=0;if(entered&&++heartbeat%600==0){char line[280];snprintf(line,sizeof(line),"OBS combat heartbeat wave=%d actions=%d spins=%d merges=%d attacks=%d hp=%lld enemy=%lld energy=%d board=%d tray=%d entering=%d intro=%d spin=%d deck=%d transition=%d attacking=%d animation=%d automerge=%d",run.wave,actions,spins,merges,attacks,run.lives,run.enemyHp,run.battleEnergy,(int)run.board.size(),(int)run.tray.size(),entering(),introActive(),spinFlying(),deckArriving(),waveTransition.active(),run.attacking,animation,automaticMerge.active());trace(line);capture("qa-normal-current");return false;}
  if(cooldown>0){cooldown=std::max(0,cooldown-(getenv("CS_QA_MARATHON")?4:1));return false;}if(finished){if(getenv("CS_QA_MARATHON")){entered=chest=finished=lossSeen=false;actions=spins=merges=attacks=shells=cleared=0;observedWave=-1;}return true;}
  const int target=TutorialStage?CastleTutorial::CompletionWave+1:getenv("CS_QA_ENCOUNTERS")?std::max(1,atoi(getenv("CS_QA_ENCOUNTERS"))):1;
@@ -104,14 +120,14 @@ template<bool TutorialStage=false> static bool normalEncounter(){
    }
    capture("qa-reward-checkpoint");finished=true;return false;}
   if(!chest){for(const auto& item:RewardPopup::entries){char detail[180];snprintf(detail,sizeof(detail),"OBS actual encounter reward type=%d detail=%d count=%lld fragment_hero=%d",item.type,item.detail,item.count,item.fragmentHero);trace(detail);}chest=true;char line[200];std::snprintf(line,sizeof(line),"OBS normal victory wave=%d spins=%d merges=%d attacks=%d cannon=%d seconds=%.1f cards=%d hp=%lld/%lld",observedWave,spins,merges,attacks,shells,std::chrono::duration<float>(std::chrono::steady_clock::now()-began).count(),(int)RewardPopup::entries.size(),run.lives,run.maxLives);trace(line);char image[64];snprintf(image,sizeof(image),"qa-normal-reward-%02d",observedWave);capture(image);return false;}
-  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
+  if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});else if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
  }
  if(chest){char line[200];std::snprintf(line,sizeof(line),"OBS normal confirmed wave=%d gold_delta=%lld energy_after=%lld active=%d account_stage=%d",observedWave,robin.gold-initialGold,robin.heart,active,robin.stage);trace(line);trace("PASS first normal encounter completes through real actions and reward confirmation");++cleared;
   if(cleared>=target||!active){if(!active)trace("PASS sortie completes and returns to lobby after reward");finished=true;cooldown=90;return false;}
   chest=false;observedWave=run.wave;actions=spins=merges=attacks=shells=0;initialGold=robin.gold;began=std::chrono::steady_clock::now();cooldown=30;return false;
  }
  if(run.lost){char line[200];snprintf(line,sizeof(line),"OBS first normal encounter lost wave=%d hp=%lld/%lld energy=%d spins=%d merges=%d attacks=%d cannon=%d",run.wave,run.lives,run.maxLives,run.battleEnergy,spins,merges,attacks,shells);trace(line);capture("qa-normal-loss");lossSeen=true;return false;}
- if(entering()||introActive()||spinFlying()||deckArriving()||waveTransition.active()||run.attacking||animation||automaticMerge.active())return false;
+ if(combatHudEntry>=0||entering()||introActive()||spinFlying()||deckArriving()||waveTransition.active()||run.attacking||animation||automaticMerge.active())return false;
  if(getenv("CS_QA_HERO_OPENING")){
   int expected=1,seen=0;for(int h=1;h<3;++h)if(IsGetHero(h))expected|=1<<h;
   bool valid=run.board.size()==3&&run.tray.empty();
@@ -271,19 +287,27 @@ bool ProgressionBronzeAdReviewChecks();
 bool RailStoryNativeReview(const char* directory){
  if(!getenv("CS_RAIL_STORY_REVIEW"))return false;
  using namespace RailStoryReview;RailStoryReview::directory=directory;
+ if(!captureRetry.empty()){const auto name=captureRetry;captureRetry.clear();capture(name.c_str());return true;}
  if(getenv("CS_QA_SHOP_TOUR")){
-  static int phase=0,last=-1,settle=0;static bool ended=false;static std::string assets;static std::chrono::steady_clock::time_point bottom;
+  static int phase=0,last=-1,lastTab=-1,seenTabs=0,settle=0;static bool ended=false;static std::string assets;static std::chrono::steady_clock::time_point bottom;
   if(ended||pending)return true;
   if(phase==0){NewGame();CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=-1;RailStory::set(RailStoryModel::Shop);phase=1;return true;}
   if(phase==1){if(++settle<90)return true;if(!tap(TOUCH_FUNC_SHOP))return true;phase=2;return true;}
   if(phase==2){
    if(assets.empty()){assets=QAAccountSnapshot();std::ofstream f(std::string(directory)+"assets-before.txt");f<<assets;}
    const int tour=RailStory::shopTour;
-   if(tour==1&&RailStory::shopHold<.7f)return true;
-   if(tour!=last){last=tour;if(tour==1)capture("01-start");if(tour==2){bottom=std::chrono::steady_clock::now();capture("02-bottom");trace(scY[MENU_SHOP]==scT[MENU_SHOP]?"PASS tour reaches actual list bottom":"FAIL incomplete shop tour");}if(tour==3)trace(std::chrono::duration<float>(std::chrono::steady_clock::now()-bottom).count()>=1.1f?"PASS bottom dwell before return":"FAIL bottom dwell");}
+   if(tour==1&&RailStory::shopHold<.2f)return true;
+     if(tour==1&&lastTab!=RailStory::shopTourTab){
+      lastTab=RailStory::shopTourTab;seenTabs|=1<<lastTab;
+      char name[64];snprintf(name,sizeof(name),"tour-tab-%d",lastTab);capture(lastTab==0?"01-start":name);
+      trace("PASS automatic overview visits the next real shop category");
+     }
+     if(tour!=last){last=tour;if(tour==2){bottom=std::chrono::steady_clock::now();char name[64];snprintf(name,sizeof(name),"tour-bottom-%d",RailStory::shopTourTab);capture(name);trace(scY[MENU_SHOP]==scT[MENU_SHOP]?"PASS tour reaches actual list bottom":"FAIL incomplete shop tour");}if(tour==3)trace(std::chrono::duration<float>(std::chrono::steady_clock::now()-bottom).count()>=.3f?"PASS short bottom dwell before return":"FAIL bottom dwell");}
    if(tour<4){if(RailStory::target()!=0)trace("FAIL purchase enabled during tour");return true;}
    {std::ofstream f(std::string(directory)+"assets-after.txt");f<<QAAccountSnapshot();}
    if(QAAccountSnapshot()!=assets){trace("FAIL browsing changed account");ended=true;return true;}
+     if(seenTabs!=7){trace("FAIL overview omitted a shop category");ended=true;return true;}
+     trace("PASS overview visits treasure currency packages then returns without a purchase");
    Box box;if(!RailStory::find(TOUCH_FUNC_PROGRESSION+120,&box))return true;
    trace(box.y>100&&box.y<DY-180?"PASS returns to actual bronze free draw":"FAIL free draw offscreen");capture("03-bronze-guide");phase=3;return true;
   }
@@ -292,7 +316,7 @@ bool RailStoryNativeReview(const char* directory){
   if(phase==5){
    if(RewardPopup::open()){
     if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
-    else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
+    else if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});else if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
     return true;
    }
    if(RailStory::reaction!=1)return true;
@@ -646,6 +670,7 @@ bool RailStoryNativeReview(const char* directory){
    CastleTutorialLoad(CastleTutorial::Done);RailStory::set(RailStoryModel::AfterBattle);phase=1;return true;
   }
   if(RewardPopup::open()){
+   if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});
    if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
    return true;
   }
@@ -759,6 +784,12 @@ bool RailStoryNativeReview(const char* directory){
   if(HeroUnlockPresentation::age==90)capture(HeroUnlockPresentation::hero==DIANA?"qa-gunner-unlocked":"qa-hunter-unlocked");
   if(HeroUnlockPresentation::age>=100)tap(HeroUnlockPresentation::Confirm);return true;
  }
+ // The final entry tick still clears touch targets after advancing its clock.
+ // Wait for the shared dock's actual rendered input, not only clock completion.
+ if(started&&getenv("CS_QA_MENUS")&&!active&&robin.railStory==RailStoryModel::Complete&&curMenu==MENU_PLAY&&popUpCnt==0){
+  Box dock;
+  if(lobbyUiEntryClock>=0||titleLobbyClock>=0||(MergeRouletteLobbyDockVisible()&&!RailStory::find(TOUCH_FUNC_LOBBY_ADVENTURE,&dock)))return true;
+ }
  if(started&&getenv("CS_QA_RAID_PARTY")){if(raidPartyTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_ATTACK_RESTART")){if(attackRestartTour()){trace("DONE rail story review");done=true;}return true;}
  if(started&&getenv("CS_QA_EARLY_CLOCK")&&robin.railStory>=18){if(earlyClockTour()){trace("DONE rail story review");done=true;}return true;}
@@ -812,13 +843,17 @@ bool RailStoryNativeReview(const char* directory){
   trace(loot?"PASS stage-clear weapon quality follows nineteen castle bands without direct six-star drops":"FAIL stage-clear weapon curve");
   started=true;return true;}
  const int step=robin.railStory;
+ if(preparationPending){
+  if(step==RailStoryModel::Battle&&SupplyScene::open&&!active){trace("PASS first guide starts real preparation through Core pointer");preparationPending=false;}
+  else {if(++preparationWait>60){trace("FAIL first guide did not open actual preparation");done=true;}return true;}
+ }
  if(Nickname::qaPending())return true;
  if(step!=previous){previous=step;wait=0;char line[64];snprintf(line,sizeof(line),"INFO story step %d",step);trace(line);}++wait;
  if(step==RailStoryModel::Complete&&completionChecked&&getenv("CS_QA_NORMAL_ENCOUNTER")){
   if(normalEncounter()){trace("DONE rail story review");done=true;}return true;
  }
  if(step==RailStoryModel::Battle){
-  if(step==RailStoryModel::Battle&&!captured.count(101)){
+  if(run.wave==1&&gCastleTutorialStep==CastleTutorial::Energy&&!captured.count(101)){
    if(RewardPopup::open()){
     trace(RewardPopup::entries.size()==3?"PASS first monster chest contains exactly three entries including gold and glove":"FAIL first monster chest exceeds three entries");
     captured.insert(101);bool noEntryEnergy=true,gold=false;
@@ -833,7 +868,7 @@ bool RailStoryNativeReview(const char* directory){
   if(RewardPopup::collection&&RewardPopup::age>20){const int shot=step==RailStoryModel::CastlePart?114:113;
    if(!captured.count(shot)){captured.insert(shot);capture(shot==114?"separate-construction-support":"separate-recruitment");trace("PASS earned clear or recruitment receipt is explicitly presented");return true;}}
   if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
-  else if(RewardPopup::ready()){const bool guided=RewardPopup::collection;tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});if(guided)trace(!RewardPopup::open()?"PASS guided support confirmation owns Core release during camera return":"FAIL guided support confirmation swallowed");}
+  else if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});else if(RewardPopup::ready()){const bool guided=RewardPopup::collection;tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});if(guided)trace(!RewardPopup::open()?"PASS guided support confirmation owns Core release during camera return":"FAIL guided support confirmation swallowed");}
   return true;
  }
  const bool dialogue=RailStoryModel::dialogue(step);
@@ -843,7 +878,7 @@ bool RailStoryNativeReview(const char* directory){
  if(step==RailStoryModel::Evening&&!captured.count(100)&&std::chrono::duration<float>(std::chrono::steady_clock::now()-RailStory::openingEntered).count()>=16.5f){
   captured.insert(100);capture("opening-disembark");trace(campStoryNpc==-1?"PASS only captain disembarks before gameplay guide":"FAIL opening still spawns guide NPC");return true;
  }
- if(wait==18&&!captured.count(step)){captured.insert(step);char name[64];snprintf(name,sizeof(name),"story-%02d",step);capture(name);
+ if(!captured.count(step)&&RailStory::shown==step&&(RailStoryModel::intro(step)||std::chrono::duration<float>(std::chrono::steady_clock::now()-RailStory::entered).count()>=.25f)){captured.insert(step);char name[64];snprintf(name,sizeof(name),"story-%02d",step);capture(name);
   const char *title="",*text="";RailStory::words(&title,&text);const float scale=DX/640.f,zoom=(RailStoryModel::intro(step)?1.2f:1.35f)*scale;
   trace(UiWrappedTextHeight(text,DX-(int)(64*scale),zoom)<=2*UiTextLineHeight(zoom)+1?"PASS story caption fits two lines":"FAIL story caption wraps past two lines");
   if(step==RailStoryModel::Warning||RailStoryModel::notice(step))trace(campStoryNpc==-1&&RailConversationCamera::zoom==1.f&&!RailStoryConversationActive()?"PASS gameplay guide keeps normal camera without NPC":"FAIL guide still stages a conversation");
@@ -865,11 +900,9 @@ bool RailStoryNativeReview(const char* directory){
   ok=ok&&robin.railStory==RailStoryModel::Complete&&robin.railStoryGear==id&&robin.railStoryRoomLevel==target;
   RailStoryUpdate();ok=ok&&robin.railStory==RailStoryModel::Complete;
   trace(ok?"PASS real equip room upgrade free chest and story persistence":"FAIL story completion state");
-  bool recruited=true;for(int crew:{CREW_UNCLE,CREW_GRANDFA,CREW_ADELKNIGHT}){
-   bool owned=false;for(int i=0;i<GetMaxInven();++i){const auto& item=robin.inven[i];if(item.type==ITEM_CREW&&item.detail==crew&&item.count>0&&item.lv>0)owned=true;}
-   recruited=recruited&&owned;
-  }
-  trace(recruited?"PASS first victory recruits attack hero-skill and defense companions":"FAIL starter role recruitment");
+  int companions=0;bool firstCompanion=false;
+  for(int i=0;i<GetMaxInven();++i){const auto& item=robin.inven[i];if(item.type==ITEM_CREW&&item.count>0&&item.lv>0){companions+=(int)item.count;firstCompanion|=item.detail==CREW_UNCLE;}}
+  trace((CrewFeatureUnlocked()?firstCompanion:companions==0)?"PASS companion recruitment respects the first regular stage clear gate":"FAIL companion recruitment gate");
   trace(detailCrewStats(CREW_GRANDFA,1,20,ROBIN).heroSkill&&MergeTrees::Star(CREW_GRANDFA)==1?"PASS starter hero caller uses actual one-star native skill":"FAIL starter hero caller metadata");
   const auto assets=QAAccountSnapshot();std::vector<RewardPopup::Entry> repeated;
   const bool once=RailStoryGrantSupplies(repeated)&&repeated.empty()&&QAAccountSnapshot()==assets;
@@ -883,7 +916,7 @@ bool RailStoryNativeReview(const char* directory){
  if(RailStoryModel::notice(step)){if(!tap(1900000600))trace("FAIL gameplay notice confirm input");wait=0;return true;}
  if(step==RailStoryModel::Warning){
   tapBox({0,DY,2,2});trace(robin.railStory==step?"PASS first guide ignores unrelated touches":"FAIL first guide advances without action");
-  tapBox(lobbyStart(layout()));trace(robin.railStory==RailStoryModel::Battle&&entryChoiceOpen?"PASS first guide starts real preparation through Core pointer":"FAIL first guide did not open actual preparation");wait=0;return true;
+  tapBox(lobbyStart(layout()));preparationPending=true;preparationWait=0;wait=0;return true;
  }
  if(step==RailStoryModel::Equip&&RailStory::worn()&&RailStory::reaction==1){
   if(RailStory::reactionAge()>.6f&&!captured.count(110)){captured.insert(110);capture("equipment-stat-reaction");}
@@ -898,6 +931,15 @@ bool RailStoryNativeReview(const char* directory){
  if(step==RailStoryModel::CastleConfirm&&popUpCnt==0){
   if(CastleCompletionScene::age>1.5f&&!captured.count(112)){captured.insert(112);capture("tutorial-room-completion-focus");trace("PASS tutorial shows actual completed room zoom and effects before shop");}
   wait=0;return true;
+ }
+ if(step==RailStoryModel::FreeChest){
+  if(RailStory::shopTourActive()){wait=0;return true;}
+  if(RailStory::reaction==1){
+   if(RailStory::nextBox.w>0&&RailStory::shown==step&&std::chrono::duration<float>(std::chrono::steady_clock::now()-RailStory::entered).count()>=.7f){
+    tapBox(RailStory::nextBox);trace("PASS actual free chest reminder acknowledgement precedes back practice");wait=0;
+   }
+   return true;
+  }
  }
  const int command=RailStory::target();Box box;if(!command||!RailStory::find(command,&box)){
   if(wait>240){trace("FAIL story target absent");done=true;}return true;}

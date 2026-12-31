@@ -67,6 +67,7 @@ static bool raidPartyTour(){
    }
    if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame){tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});return false;}
    if(RewardPopup::ready()&&!rewardSeen){rewardSeen=true;capture("qa-raid-proof-reward");return false;}
+   if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});
    if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});return false;
   }
   if(!state.won){

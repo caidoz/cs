@@ -15,6 +15,14 @@
       "target": "fonts/CastleUiFallback-Medium.ttf"
     },
     {
+      "source": "Resources/fonts/Maplestory-LICENSE.txt",
+      "target": "fonts/Maplestory-LICENSE.txt"
+    },
+    {
+      "source": "Resources/fonts/MaplestoryBold.ttf",
+      "target": "fonts/MaplestoryBold.ttf"
+    },
+    {
       "source": "Resources/fonts/MaterialIcons-LICENSE.txt",
       "target": "fonts/MaterialIcons-LICENSE.txt"
     },
@@ -474,6 +482,42 @@
       "encoded_sha256": "b3b7fdad04c585da9b698287a79d9b2fbbe30018ef797ba22a60d5b2664a258b"
     },
     {
+      "source": "asset_library/production/runtime-87b0c7ce47e78d51e094d6d95bdbbe5ef2ba715b40fd5228344ff7028e77714a.webp",
+      "target": "res/battle-deck-castle-tier-1-v5.png",
+      "original_source": "asset_library/production/battle-deck-castle-tier-1-v5-native208.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "0df531215ef1b906811394ff1c3ba017af402675841cfc5c31337dc77d556c09",
+      "original_sha256": "55b1d14dea34f972b7c1fcc5f6ed595ad3c8fbbfcb2194e449c1ed7a591f5f6b",
+      "encoded_sha256": "a9576534f7aba05e4e5d450284d43abcc76c1d934b44bf9b38edc192a11fb22a"
+    },
+    {
+      "source": "asset_library/production/runtime-60021a25ff13afb48dfead543f731801f8ae39b745cbc0f6cf1eedc9f0835053.webp",
+      "target": "res/battle-deck-castle-tier-2-v5.png",
+      "original_source": "asset_library/production/battle-deck-castle-tier-2-v5-native208.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "05eb219819364559f8b7ecef0991c6abfb266ba3319682855f0bce3821268bcc",
+      "original_sha256": "ebbcac0b6843c2e6ca46106447eb318b77148e24a0e029c64b1e18283bc99a60",
+      "encoded_sha256": "ad877b30ca9ddab1a34256889133b10fae2b2be5f1db035a5b8f5e9563ead142"
+    },
+    {
+      "source": "asset_library/production/runtime-13be3528e9c129bb96aff0891526fb1240450af8bbd4ce800c0bddd741577c10.webp",
+      "target": "res/battle-deck-castle-tier-3-v5.png",
+      "original_source": "asset_library/production/battle-deck-castle-tier-3-v5-native208.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "55359186c43b8ceca1c704c5fd533a1bb1f0c828be5b9021af3f9c7053bbe41c",
+      "original_sha256": "be3d8ce7a64e9165df9ad3c0cf0fb1ba2b75e0b0ffc1876ab25bca671ac80461",
+      "encoded_sha256": "7a9cea0894b86f9076219137f4deafaa59b217dacdac0d422cf506d9298785fa"
+    },
+    {
+      "source": "asset_library/production/runtime-88ef12f0f4f14041611919674e3d5e5e4f608c981a508d6a9b3e712718b4f90a.webp",
+      "target": "res/battle-deck-castle-tier-4-v5.png",
+      "original_source": "asset_library/production/battle-deck-castle-tier-4-v5-native208.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "6271649cedc62cdf12e1f658ae506b7d4bcf73665cdc7c89a9dd15f71a2741c4",
+      "original_sha256": "6ef2a256ada6b16eae4105d60c9c1aa896adca9885d4616c13014d427d8b3c6d",
+      "encoded_sha256": "5050f68d7b25cfd0e4f6e0391ded7c2e9f9b2f8d973b2bb1a0bfa2275dda4acd"
+    },
+    {
       "source": "asset_library/production/runtime-ce7cbe477e51473561387dbb5717fcb6e95ec492caec179d32d13ccfcb641d73.webp",
       "target": "res/bg0.png",
       "original_source": "asset_library/reference/Resources/res/bg0.png",
@@ -677,8 +721,13 @@
       "target": "res/bgm-siege-iron-standard.ogg"
     },
     {
-      "source": "asset_library/production/boss-arrival-heraldic-v1.png",
-      "target": "res/boss-arrival-heraldic-v1.png"
+      "source": "asset_library/production/runtime-cccd8e04c35ad8d489e13a1f6c30c9e8fe161ec6cc3f2ba0d0d18e535f4a3e0f.webp",
+      "target": "res/boss-arrival-heraldic-v1.png",
+      "original_source": "asset_library/production/boss-arrival-heraldic-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "9235b370a5e42d83f25236da5f8a238870e7155cc0e1483927b21aa4a7db0e2d",
+      "original_sha256": "95dd2a0cdce369d59e534ac408c94c6c7969fda98701141f3ed602c1e2eeb6c7",
+      "encoded_sha256": "2418050fc01296bec08ec6753283e23df33b0a69edd0c4fc16af7f77b731ccff"
     },
     {
       "source": "asset_library/production/runtime-4d01ad03b45c4f57e0cda4d5d5fb9d6e4e0aad137abb4c0ea2ccce923feccd1d.webp",
@@ -5595,22 +5644,22 @@
       "encoded_sha256": "d9d3fd3b4479c5d253be8666365a99869f220b01ae75a1bde0ea6239652122ad"
     },
     {
-      "source": "asset_library/production/runtime-eb228941a0786901d1d32834ad80ec31530916a6685b05f1c901f8d437363165.webp",
+      "source": "asset_library/production/runtime-5bdffe11e71b50ca6b387c8055b32df33fbad267b4a9b85f8c4f3a4364c949b4.webp",
       "target": "res/castle-interior-part-12-08.png",
       "original_source": "asset_library/production/castle-interior-part-12-08.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "dbe64bd319d3763f00431d9b04ed2b537f93dec15bbc79282282bd4471d83962",
+      "original_sha256": "d3a93aa0384c3fc98338088f092b4d5c415d3f21a89a0526e32f3aee67b98cde",
+      "encoded_sha256": "6c34487e393cc67fa6a59f6e0f93dcc2f3ec620b2485d1a475c68fb5131ce839"
+    },
+    {
+      "source": "asset_library/production/runtime-eb228941a0786901d1d32834ad80ec31530916a6685b05f1c901f8d437363165.webp",
+      "target": "res/castle-interior-part-12-09.png",
+      "original_source": "asset_library/production/castle-interior-part-12-09.png",
       "encoding": "webp-lossless",
       "rgba_sha256": "1b0fca1dbb600c9611b07477defc4ed3f21349ea17a667f4ade64afc898f123f",
       "original_sha256": "0400ed1819317f0c62ed010d023f896bd4b4097e3c1c2c3e752eaae61dbc0e2d",
       "encoded_sha256": "02932f5d6962524a1c0606c03a1b3ac595efcd1e4a07b8f9df1d3343c213ffd7"
-    },
-    {
-      "source": "asset_library/production/runtime-12c81dac569bbb78843362ba163f59f16aff15a44f42a5fa65a336b554ccc2ef.webp",
-      "target": "res/castle-interior-part-12-09.png",
-      "original_source": "asset_library/production/castle-interior-part-12-09.png",
-      "encoding": "webp-lossless",
-      "rgba_sha256": "6f837a48bca0f613aaf6f130e94860ac743e6e43aa97c02944b54c4514d4d2de",
-      "original_sha256": "3d1d61f34d80e105680bf21f68ae4c6fc86a0133ccac9709ef6e876183fabe79",
-      "encoded_sha256": "56a3983bf442f904df007a65c81318dda5b88cc2c7c64b12f298cf60ecd74ac3"
     },
     {
       "source": "asset_library/production/runtime-002647ce53d88a17193c8c950beb20db13e7008a506284da240be7ff7e873f6e.webp",
@@ -5928,22 +5977,22 @@
       "encoded_sha256": "4e875e16930161be1f351b45e932ec5c26701094302c127ba6b1dd2ca604ed7b"
     },
     {
-      "source": "asset_library/production/runtime-9397c70e089716d879acb9ebe93d02bb48477fd98be60410e4155cd167defa4c.webp",
+      "source": "asset_library/production/runtime-bc34c8402202b714e2685478eaf719ab0c94d166d3159e1b362f772e3e062bbb.webp",
       "target": "res/castle-interior-part-15-11.png",
       "original_source": "asset_library/production/castle-interior-part-15-11.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "483bc1fe65d4f8594a0f95f3b32965162fdb4c8679b5b5a4bae89420c3602f7e",
-      "original_sha256": "52f1385e905d0f74b838e971f41267c0ae06e8dc1c3efd84e439fe0e0563e543",
-      "encoded_sha256": "8a2213f973f0bb9c472894c02a7fd4ccea358a071a03265def3cac7ffdd2bd8c"
+      "rgba_sha256": "9dfef226c8c35e69558eb53090193f0c2a78e468d6af25c3d74334cc16595887",
+      "original_sha256": "ef50d976124f2362b66e1cf8f72a89e5476e490d542d74476cb4e6d756d2d462",
+      "encoded_sha256": "63ee5752effb72344f6b506546150a11ebb62a1eabbf5fc42e44a915df6c8c49"
     },
     {
-      "source": "asset_library/production/runtime-e10c78f1cdec2a51771aede27d6edc766c9b67f42aac999d4ffe4e6fe8ebd40a.webp",
+      "source": "asset_library/production/runtime-2d7255ea8d5a4fca103d3c789c78e7f5901a23c385ceb37b6d2c84b4e8a6c075.webp",
       "target": "res/castle-interior-part-15-12.png",
       "original_source": "asset_library/production/castle-interior-part-15-12.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "8e2fb0998350da381f1ba8d7597c9c5ec148ad7428394f894874b2220832198c",
-      "original_sha256": "8473f0259e1965294e29302d89d77d7e7faa97c60a74a90edd437ddc3d64ac87",
-      "encoded_sha256": "b2a87e219049b1beec5530adec888dbdb0388b4270f5a6315b147556b4d1f232"
+      "rgba_sha256": "52ae1daa9ca20f848c9a3ddbab5f39b68bbdbd72b57a5f3a0148619cc9c8a73f",
+      "original_sha256": "1f2e82af34355fd779aed440b0cc7bb514d182dac0ddaaee9add7377d0a6742d",
+      "encoded_sha256": "6efa1145eba38c8d8ff9648d9a11f4aa8f45d1b86e747316db28a811aae25929"
     },
     {
       "source": "asset_library/production/runtime-b8c52a6479adf6f2baed8afc50f71090a01db91fa97e26294cc6f605e7627b08.webp",
@@ -6414,13 +6463,13 @@
       "encoded_sha256": "262e4d737a7d6d7f387ff4d8ef09c8b0aa3530f670c89d7ecf0897d770130cb5"
     },
     {
-      "source": "asset_library/production/runtime-935457d704f79d397c48d4616258b5180d7c8c78ca2912ef5d27639492cfe58f.webp",
+      "source": "asset_library/production/runtime-2706747c48fb399889adc9bba354be9160eb59b27d84fdfa55bd7cd2327bc7bc.webp",
       "target": "res/castle-interior-part-18-17.png",
       "original_source": "asset_library/production/castle-interior-part-18-17.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "e56aa0a0def26d74d016060d245146e35b589572527d6c0bc61647e1b57258b0",
-      "original_sha256": "c3cf10f8c224abc39348dcc83395b57f4bbbcbda395c681b842ff915b04ef54a",
-      "encoded_sha256": "bbeb27f8f31600b70ea0a8a4339580c8f941e161c2169da8b807665641699cfe"
+      "rgba_sha256": "ecb803bc6a64b429ffb6f0165afd0de0ebc12984e88f55bb96b65a038a2907cb",
+      "original_sha256": "b48b60755360666060810e8ba2982de96c4289419fe16fe15ec13ddd53dc5d1d",
+      "encoded_sha256": "c1e4967b0bd5a8ff7c0d0b727cc5e8e868a006422112ad00bd9579c8793f8f1f"
     },
     {
       "source": "asset_library/production/runtime-610b28cc9b7ce19d5ceebf28ae542e1cbb9b012ac5cd4a8b62a5605c87e54773.webp",
@@ -6628,6 +6677,177 @@
       "rgba_sha256": "53d652606450972e8183230abb941fad8f1721cca221a8aa176ed3824219e63d",
       "original_sha256": "03609281b8c8840801b3c18a1c900f8613bc635385ce6d61f3c911b514a39331",
       "encoded_sha256": "e66148fb514ef2909bb78804b5d2b2f03a5b37cbe7ecd2f72ef9add602925cbf"
+    },
+    {
+      "source": "asset_library/production/runtime-3aa2f8708626d5865be1169d09848ad6d6d8ed3f20628329b735a624b0f70da7.webp",
+      "target": "res/castle-room-levels-01.png",
+      "original_source": "asset_library/production/castle-room-levels-01.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "79abf62cd5412e23db99720ec72594caf273df288cfe726c28211a3d80f5552e",
+      "original_sha256": "a7efb29ae903e913e72ac7ce620ca5ffb8e434fcb6fcd8902b35d29bde8acda8",
+      "encoded_sha256": "4ffcf85d74cb7a41b8b6f3e1545804f9ff5f70926c787417b70c3bcf95f3a4ac"
+    },
+    {
+      "source": "asset_library/production/runtime-3e61e9be06cc4e3327010e82ba45a6983ae0434090c386ba42acfc7ae0150b7a.webp",
+      "target": "res/castle-room-levels-02.png",
+      "original_source": "asset_library/production/castle-room-levels-02.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "64b6d1e78773fbed7de3d3a76d82958d80b5e4c7a745531795fecea59f197b71",
+      "original_sha256": "a330071eab176f2a1d74b2d84b0cc7d19691ec734f714f3478e4ecaf9d0373d6",
+      "encoded_sha256": "e4a712249042c6e0436ffbe1be3684b99312ecbb0fbf6ac024aeddfd65d2662e"
+    },
+    {
+      "source": "asset_library/production/runtime-7c4ed44b086a346f8e9b16af20347a99539d8d1226905c8f9d37e3491e56117f.webp",
+      "target": "res/castle-room-levels-03.png",
+      "original_source": "asset_library/production/castle-room-levels-03.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "4cbb73934a34162856dcdd096b9af136a92e727a940e49b62750ee40cd473dec",
+      "original_sha256": "c0e95acd16ae058b1ef2bf89104cb9857b18858546faecab8cb2552d0dd229f5",
+      "encoded_sha256": "57172d9c701b01db16cabc499c6b38d89380740357cab180d9a32e233b69101a"
+    },
+    {
+      "source": "asset_library/production/runtime-2575b77bc99c8e87cdd9772026dee719d3b8947da7632b22071f9759b1a562ed.webp",
+      "target": "res/castle-room-levels-04.png",
+      "original_source": "asset_library/production/castle-room-levels-04.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "56afaf59ba237db2df8ee4e6c011dfa246954750a87d7445cb981aad8bb58c61",
+      "original_sha256": "89d17b9cbc91438d97635d0a885013cc3ebefffa51245dbb5270036115c87761",
+      "encoded_sha256": "073ad820dda18972c9c6128affb48aeaa93900d64fb825450c0fe2cc6044edc2"
+    },
+    {
+      "source": "asset_library/production/runtime-15a613fea6a86741fa410a521d294bd7537f67306eeb707ce637ecfc665fd228.webp",
+      "target": "res/castle-room-levels-05.png",
+      "original_source": "asset_library/production/castle-room-levels-05.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "8a93f13902cda5ad13b11acfbeb3791a3344bc7840b1d24bfeba0c9eef146abd",
+      "original_sha256": "ffaff4a8c3f94a294b5dd7c6e5300093a18b46f90ec26e46ad0b704b3f2460ec",
+      "encoded_sha256": "ca401548e96d88fdb46c8153418af6b9a99f525f34d7529ee98e48bf55ea3b47"
+    },
+    {
+      "source": "asset_library/production/runtime-18180d31494ec763f2abc941c20f31e5a02b92ce3c9a5c3b56c777ed24a34a08.webp",
+      "target": "res/castle-room-levels-06.png",
+      "original_source": "asset_library/production/castle-room-levels-06.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "0d018eb76ef63addabdbf0fc91b1aa739d99b5fb2d871017c8d6a33aff807a4a",
+      "original_sha256": "e45d5a2579cc8ae971a2eeb79b23c536a397690d6817abe33cb7830b6607a410",
+      "encoded_sha256": "f9c368c57ea0d3a4c4c315c36e7493db3e165baadd60200440ceaef8053a1130"
+    },
+    {
+      "source": "asset_library/production/runtime-127e67aa8849ec8eb453565258184903de44980906492ae958644faced290e9b.webp",
+      "target": "res/castle-room-levels-07.png",
+      "original_source": "asset_library/production/castle-room-levels-07.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "8ea041e58b96923f45d10f87196ae16dd7637011b9ed9581a18b27dafc95fe22",
+      "original_sha256": "5f3f95951970587eb6c0341d4263b232d9bbc7337e2909f3e044731058681db8",
+      "encoded_sha256": "71f118e0bab167e5a06fc3289dfa0104e9fd79bd850bd6bd55ee3a516272577f"
+    },
+    {
+      "source": "asset_library/production/runtime-c9c31deca4ed0d13813b905465462a749565739f24b3c8acc9fdb1633e61b71e.webp",
+      "target": "res/castle-room-levels-08.png",
+      "original_source": "asset_library/production/castle-room-levels-08.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "59c4c6507e2c4db77e66abcd20797b38ec9db9e52178ca63379fc2c340a42f45",
+      "original_sha256": "d8b0b5227b9ffc404ce787aa2d0e4239e2755ce8d3d680186427d2b9853a7ff3",
+      "encoded_sha256": "04c873536849cb23403f943b2dde8c9f83c65b627fa79921480971f031a598bd"
+    },
+    {
+      "source": "asset_library/production/runtime-bb3678648d044420f0187c2eb3885adee61ade8e750a7546da32f27f17e3be8d.webp",
+      "target": "res/castle-room-levels-09.png",
+      "original_source": "asset_library/production/castle-room-levels-09.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "7f6615530eee19fe4e3bdb3e64637d35b800be87bb306c4f29ef88fb66bff421",
+      "original_sha256": "3841e9ba4167e42b798ba5c296653dfa596841c6155cbdf4f6564da857927e53",
+      "encoded_sha256": "61c7c25269b920f82bc9b69feba6834dafb8c294fc72df030d252e97625394f7"
+    },
+    {
+      "source": "asset_library/production/runtime-5e1bd42cdf20cf1d5e0110695f6383419872771051be864144f4363f279166b7.webp",
+      "target": "res/castle-room-levels-10.png",
+      "original_source": "asset_library/production/castle-room-levels-10.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "998b5aa3b00d039b34fab3860b847a8ce2cb1f91be565d1e394e9e5dabb6c06d",
+      "original_sha256": "8810c1393ed87249e5fcf31d283f4ad0ab2573e10a91606626bb4b072f798a86",
+      "encoded_sha256": "a1619c6dd0ff1dce6f94ba3b69434bc9e7df17e1fef664e121155069d5933a06"
+    },
+    {
+      "source": "asset_library/production/runtime-d9be36cf595c66b2a09e73b9318ffb2e6afd542cde2ef60be60384c946f12b28.webp",
+      "target": "res/castle-room-levels-11.png",
+      "original_source": "asset_library/production/castle-room-levels-11.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "c85457d25fc278666c0370d87a4b1ad98505c38c9144bd6425791265e980c70d",
+      "original_sha256": "2880f706fa8eb569d6d6be6b9c18ca215e389c289d9a246cc6c08cc6ebb1621a",
+      "encoded_sha256": "d6d220bf005b9ebc56fd489a004bc97c5c6dcb241c06237bce68af28d12e4842"
+    },
+    {
+      "source": "asset_library/production/runtime-c8c972b1e30b08f5161d176afbf9fda3a647bd9374bd5ec0c24c6d6b4abb05af.webp",
+      "target": "res/castle-room-levels-12.png",
+      "original_source": "asset_library/production/castle-room-levels-12.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "810bc758bf3490191a0a81d8944c59254e90868f7dd104ecc39831175018c89c",
+      "original_sha256": "8e968c5700f13ea67d63c581b449b7558bf600d08d9cdc4207a438772497a4ad",
+      "encoded_sha256": "93340f6bb9c7db443972c5336b85b136c125adfbffa17a287a32ce48500be43b"
+    },
+    {
+      "source": "asset_library/production/runtime-08fc78c0476ca15ebf9dc9250a92170d5903ea0bafb236cd3f48773706fd4fec.webp",
+      "target": "res/castle-room-levels-13.png",
+      "original_source": "asset_library/production/castle-room-levels-13.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "44d610a4234cf2089a9b59ae51b53ec0e72dbc81e5ad64fbbc4b2e9563bc2a91",
+      "original_sha256": "5083c7cdf2417541aa3948bde14db979227dad5909a52d0c520a7f835bbbf211",
+      "encoded_sha256": "0da3575080975441cd886bb17b454d3e172d99e6a7dcbcc08caa8e42ccd17dba"
+    },
+    {
+      "source": "asset_library/production/runtime-1e1efc23df3224474013144f919090a03e88cd2a2ae3c3f3cc5598f6b018904a.webp",
+      "target": "res/castle-room-levels-14.png",
+      "original_source": "asset_library/production/castle-room-levels-14.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "bcedc0f9878003dbac3a551c43e235f1b36f6d7c3e6542c0d2a59d7071ac8f5d",
+      "original_sha256": "29bbcc1fb7d9ef166aa9e05f1f085616256525c3f686e8510c11bc20c7379bff",
+      "encoded_sha256": "634958ba9bc88512f421ebf948145ca69e0a369e0016dcb77b0cfcdb64f13051"
+    },
+    {
+      "source": "asset_library/production/runtime-2e406476fd4766d79d77e8cb513edaa429b268cac9bca07cf4c9e83aace2b806.webp",
+      "target": "res/castle-room-levels-15.png",
+      "original_source": "asset_library/production/castle-room-levels-15.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "00867ab4d24c50f0697bf96848c511682a0a1f455a8d53d8b4a804c2c2f32832",
+      "original_sha256": "9acb48f42107388b69868dcf303df1dd1ac766d9a87850d7ec8a6a5096a3bf2a",
+      "encoded_sha256": "2f26b53160625234247645f4a145865a88e3d645c7747a793ac940e8d843bbc9"
+    },
+    {
+      "source": "asset_library/production/runtime-fb40fc965b73cf3c8dbaf403e4c89010946bc896a881634141bc834e1cde070b.webp",
+      "target": "res/castle-room-levels-16.png",
+      "original_source": "asset_library/production/castle-room-levels-16.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "c71428ac427ab79ae5b0dc50e0e35821868df05635a914a45aed8ab7962dd05a",
+      "original_sha256": "3af8071a67e2a5bc3ede26640026b2a5b9250d41f5d55e2d02c315959719d05d",
+      "encoded_sha256": "4da156139ca7c5902e1f2455b2d8319a5012852671bc6beea94a13213ac49fec"
+    },
+    {
+      "source": "asset_library/production/runtime-f8ffbae4d4cf8268de2a7b31158fdde234e649e0292fdeff333db91fbb473859.webp",
+      "target": "res/castle-room-levels-17.png",
+      "original_source": "asset_library/production/castle-room-levels-17.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "0d4078037a6a40ba6b8b694644c66a6ce3cf7b2ec66e51628d70e4f445078948",
+      "original_sha256": "2d601a7373c62be3e398fc6a26ce412d46c3de12bb2421ba2643e553e2968cfa",
+      "encoded_sha256": "1d96aad3e18fe601b9a9b9f53128b8faec7520fda40fb334078cce868659de0e"
+    },
+    {
+      "source": "asset_library/production/runtime-95294a906d75e7783d38b7f57e65893cc2c0dbab1e2357ef32d54b1f77aeef17.webp",
+      "target": "res/castle-room-levels-18.png",
+      "original_source": "asset_library/production/castle-room-levels-18.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "093ab01badbd99fe203c76718e9fd96eb97aaa7ded4fd324d2734574bba969dd",
+      "original_sha256": "4b6b034a2ae004a346c3bf00c1763d127d4cb98a7af86b140a714bbd2c958800",
+      "encoded_sha256": "10d839aff2c5de0f5af926d88d041459bb7a94ba1424d2831937e092f96e8bfc"
+    },
+    {
+      "source": "asset_library/production/runtime-88b0f6e3927ec84456b3aeff164f67fc42ab4d40a5f799d3f85fcadbbdff9b06.webp",
+      "target": "res/castle-room-levels-19.png",
+      "original_source": "asset_library/production/castle-room-levels-19.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "873396f130377034cabc06151d3f06efc0d0a429fcd2cbe48c0222684310419b",
+      "original_sha256": "f075135ac544e7c80cd814eb4b6e1642029be3f6c01c485cacdad7ed01b3b395",
+      "encoded_sha256": "48d482d4ee97405d54565f486b4dd58ccb48c89fa012795908794b5eccb44473"
     },
     {
       "source": "asset_library/production/runtime-bf67f87cbe29e4c26f952b7174e4edafad3bf18fab9babe393e4421c84995db5.webp",
@@ -7792,12 +8012,12 @@
     },
     {
       "target": "res/grid_items-grid153.png",
-      "source": "asset_library/production/runtime-a4c108de22c34dbf133a5562c7e8d6a19e14f4d278356a8a883ef356f38885b7.webp",
-      "original_source": "asset_library/production/body-volume-v2-20261220/grid153.png",
+      "source": "asset_library/production/runtime-5b738f2438e504eb41b1715541ee52dfde10d838f506d1f68cd8bb4f1f2509cb.webp",
+      "original_source": "asset_library/production/glove-thumb-four-20261228/grid153.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "cd1aea09fbd7ce097d5a25c9ffa494c26a7fc2e471a4d34e2ef28f6bfe2c7749",
-      "original_sha256": "ac6e7f466ea4b6b1ad28c380c3ad6fd2d34257c353c7a39579cd0d0389f48cf8",
-      "encoded_sha256": "f811af82374e63217719c275fa6c42f13c9faffe3de0081cb2312ee13c36cdeb"
+      "rgba_sha256": "e9613659c9ddfb27f927174b3b41eb39e8c3f0f124140b205ed63846386e0dfd",
+      "original_sha256": "ac4b2de2d9dbf11019673e611ca638e0e3485f0f19d676c8000f87e327df1877",
+      "encoded_sha256": "f5bfe4c0d916d5a1dda9614d08c9a3d18152d7307f45822acf73175814ec4e27"
     },
     {
       "target": "res/grid_items-grid154.png",
@@ -9565,39 +9785,39 @@
     },
     {
       "target": "res/i3.png",
-      "source": "asset_library/production/runtime-c264d226cdaa086c809d7e2ed48ab17c49bfad63b7ea30ec027428c8760841be.webp",
-      "original_source": "asset_library/production/body-volume-v2-20261220/i3.png",
+      "source": "asset_library/production/runtime-a0bcf73d9930a73b203dfd25248b6fe89732fc3cfe90ecdbbe38812a5f609075.webp",
+      "original_source": "asset_library/production/sword-single-icon-20261229/i3.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "2bf47569aff182d19918e960fa20d429dbaf5c901d62341407f00275efa45ffc",
-      "original_sha256": "b1602604c11f84729bb5964df375c5890b62a41c2132c3a999805f28d481ca86",
-      "encoded_sha256": "fe49985f296508ffe0141787b51928fb67702553df276f0b1b49427dcefa28af"
+      "rgba_sha256": "2c27efca10972898053708a9252aabd72a10e3a0860901ec68883827294dd756",
+      "original_sha256": "be364fc5f1cf635c71131c707b8be3d1d4e97a9d8a55263491954e2d26201fe9",
+      "encoded_sha256": "7b4c874759395406f568b20a9ec731e71571f88b14ce33a333dcadc920472172"
     },
     {
       "target": "res/i4.png",
-      "source": "asset_library/production/runtime-b61d3880444f6dd896124a16bfa17495a55f6ed308916723b005d28129a3374d.webp",
+      "source": "asset_library/production/runtime-671e4698c471cf242b806a464907509a16f91abddc328189bdd8e8e0a6a3bb00.webp",
       "original_source": "asset_library/production/body-volume-v2-20261220/i4.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "5df82fcf80c84f9d890c130f9a369392c087b3498e3173346d68fbec0892ad47",
-      "original_sha256": "db65b3702ee3c23a23819723f3a96d2d4d0aa196b829ebfbfebd5465391e5a60",
-      "encoded_sha256": "9cb81bc255532189d7628f1f589b4e91260911702daad1f1d229e52304627258"
+      "rgba_sha256": "e4427ac1e52eb82344e88e3c433702af9fb7059f540ce301bcfca0f3a69a45de",
+      "original_sha256": "604c363778a71d6f12a3d94098eb7fff2c6ba2509abc04d42d28fa986571441d",
+      "encoded_sha256": "cae1b3aeb27ad487939ef51644d8c7d555c957ae0e8c3ad0caaf22bb3a7c99a2"
     },
     {
       "target": "res/i5.png",
-      "source": "asset_library/production/runtime-18333ceecde31271543da134a2f064a48c31a4a8f3140d33f6d572bf34ce297e.webp",
+      "source": "asset_library/production/runtime-9eb2f9625f9a465ff9899cac7b3e80c52ce7895adea2a1707fd693dc8b68503c.webp",
       "original_source": "asset_library/production/body-volume-v2-20261220/i5.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "a099374665c6aa5cc2ae10cd9a03f3cc38ab648209d38bff25335b6ff7cd1130",
-      "original_sha256": "4c91703db883f04f77834eea78dc4fd12214e991a12dae0bed6074d66b9ad918",
-      "encoded_sha256": "b1d6625697769e6fcd535cb39dab400d7f2770948fd8a8c6597a44ae5c902074"
+      "rgba_sha256": "3cfd1294eea14fa0ff1bc269be2377a1c8a4862b605ad7ea1f040750b15c7faf",
+      "original_sha256": "55ab65996d2b9d08b8b2099a3039b44431ff3d04f003fe77a60a17d94d64cfc2",
+      "encoded_sha256": "12c42e44f12995bd3f265084bfdd8d1ca6936ad33372402604811adc3bd5e69b"
     },
     {
       "target": "res/i6.png",
-      "source": "asset_library/production/runtime-9b1185e60abe7b8f5f371e430279dd7dba4476b2755f429e6348be1b64208c2b.webp",
-      "original_source": "asset_library/production/weapon-volume-v2-20261220/i6.png",
+      "source": "asset_library/production/runtime-d7ac39e1f3a8da2308ef2039c4cb5a7895756b690d6b84a6a6dd4e6238007ae1.webp",
+      "original_source": "asset_library/production/sword-single-icon-20261229/i6.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "d84d50c0b773a4ec932a20e3531bf5eb4f7e7f2254678e9d91700ad1547a46fc",
-      "original_sha256": "1386dcb5be32b7fb08ee6ef0b6186262138af2deb2156823d083588ce926e550",
-      "encoded_sha256": "cb676569257f0893b26d979aae83b94f1b6158bd21948378724d6791755ee32b"
+      "rgba_sha256": "4665d1d55307d7e52cce72496709342d50e87f81b7c33feacb27b23457b36df0",
+      "original_sha256": "3e075e01bbe6a97dff0d3f8ddf15a222fc6760eee516a75e974d64c8995fc222",
+      "encoded_sha256": "5275269fb3a3710890bd967496253552f819aece43fc4e0e7341a71ee8095610"
     },
     {
       "source": "asset_library/production/runtime-fec2dd58c6a33323a168b832d60dd5f14147ee73b406eea34a17e164830bdc6d.webp",
@@ -9610,21 +9830,21 @@
     },
     {
       "target": "res/i8.png",
-      "source": "asset_library/production/runtime-3e81a48a7b547eec15f5e73a60401dc77a7e940b180b8af8cd8a26fed790d8d1.webp",
+      "source": "asset_library/production/runtime-62a287c5626f9795adff17a42fe554d641de3d2afd17cfdcefc4900cf66d4eae.webp",
       "original_source": "asset_library/production/gun-visible-length-v1-20261221/i8.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "3c4d99d28ef3e92ad5b9bf7915c2bc84bf077b42b2bd86995425031ca5f48e73",
-      "original_sha256": "154ce1ee25b8ada40918b3c3f24d4fa860b7eb91330fc4e8b76f431f382f5c41",
-      "encoded_sha256": "cb619f8357af86564b3e4b434b13cea421469f492c17cb58239102dbe55139c6"
+      "rgba_sha256": "d7aff66cb461eadc5fed46d06b726873d675c1f7d3429e85247a275f4e630313",
+      "original_sha256": "ea6f3b29602c9e3f3fbdbad78d83a95f5f49a6350b5222ff2de1cb3930c6f4b2",
+      "encoded_sha256": "2fb9da7e7ffff6be9284c4eeac9280e09042ae049218d3bac6ec160c8e206885"
     },
     {
       "target": "res/i9.png",
-      "source": "asset_library/production/runtime-b9b8f7b1d21a8f79ceb1528de04954e58eb8a27907bf84c477660df85cfdf4c5.webp",
-      "original_source": "asset_library/production/body-volume-v2-20261220/i9.png",
+      "source": "asset_library/production/runtime-3cdf6e8c2cf6f97e20e621b892e66df21c94fd928dd261536bd89f0132551293.webp",
+      "original_source": "asset_library/production/glove-thumb-four-20261228/i9.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "31a53f2946042ae776ad29a8bc3e96bf6f4fe1aedbb89b0d75661a2e42534c5b",
-      "original_sha256": "b3311f717603d06f008c7368f2fb65ed6eac09b83173c3a56bdfc10e05508376",
-      "encoded_sha256": "414356ee534a1b344cca9616a55b6713d2692ec0d7c6cfc155684c618a2c9c59"
+      "rgba_sha256": "7ccb8066a9c085f68490f9166de7de4f63d0eb754c31d082ee37c76337a2ce11",
+      "original_sha256": "38f81e37a570d880b5824153f187c15e41f406046e95d5653191f36de278ae13",
+      "encoded_sha256": "2fbfd83131f5e89721560177dd3b09565e9efe2c16c6e9abf1cb3c24afabe984"
     },
     {
       "source": "asset_library/production/ios-bgm-battle-rails-of-courage.m4a",
@@ -10204,36 +10424,40 @@
       "encoded_sha256": "e2df885eee4121e0284bfe1279612727c05a2f3d006b9b8a53a4a836a2f257bf"
     },
     {
-      "source": "asset_library/production/menu-collection-stage-v2.png",
-      "target": "res/menu-collection-stage-v2.png"
+      "source": "asset_library/production/runtime-92bcaff786e52f2be657ad9303477aeb33fe1d699df57c05a894a55da0311597.webp",
+      "target": "res/menu-collection-stage-v2.png",
+      "original_source": "asset_library/production/menu-collection-stage-v2.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "4dbbdf0fe2b3b91c7a698c9504be81afd675ca54e5db3cec055a473306ac02ac",
+      "original_sha256": "cba1be0faec8c065b773926f36aee1053513ab5bffe1498b66ede7141801d642",
+      "encoded_sha256": "e469adc1936394f76f9835a75c825df6fcb61f24c7275b32a4a86b291f693c0e"
     },
     {
-      "source": "asset_library/production/menu-growth-supply-v2.png",
-      "target": "res/menu-growth-supply-v2.png"
+      "source": "asset_library/production/runtime-33d22884ef785a6427abaff70de167a7957a74ef5dd3c433046cc4e04fc20eb1.webp",
+      "target": "res/menu-pass-adventure-v3.png",
+      "original_source": "asset_library/production/menu-pass-adventure-v3.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "aacd4bd49795a0a9073d105bb9a24477e4cf9b5931b23a3337048402d208b22e",
+      "original_sha256": "f43dbc22e13474338905f02193f5d966b3eb715e74f0edd13b1d5528e1d43f79",
+      "encoded_sha256": "5e62155653bcf57b16a701c43a87e27eabd5f78c0beb3e77cf870a3f4244396c"
     },
     {
-      "source": "asset_library/production/menu-pass-adventure-v2.png",
-      "target": "res/menu-pass-adventure-v2.png"
+      "source": "asset_library/production/runtime-918ea36e0e3eed57fb26e854fb67953285ccfff56de351174a0c26c40adca257.webp",
+      "target": "res/menu-pass-boss-v3.png",
+      "original_source": "asset_library/production/menu-pass-boss-v3.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "380e10a2ee7955f82d348fc0480c407e91f204b09338481134692336e8f1d787",
+      "original_sha256": "e162a11154e6787709ecea023bacb97095f5767a2edd548e59e2f3dd6daf8b7d",
+      "encoded_sha256": "959f86a27c229b6feffde5cb39837f7ae9fcecc3d50586c63be8823b4cf60832"
     },
     {
-      "source": "asset_library/production/menu-pass-adventure-v3.png",
-      "target": "res/menu-pass-adventure-v3.png"
-    },
-    {
-      "source": "asset_library/production/menu-pass-boss-v2.png",
-      "target": "res/menu-pass-boss-v2.png"
-    },
-    {
-      "source": "asset_library/production/menu-pass-boss-v3.png",
-      "target": "res/menu-pass-boss-v3.png"
-    },
-    {
-      "source": "asset_library/production/menu-pass-companions-v2.png",
-      "target": "res/menu-pass-companions-v2.png"
-    },
-    {
-      "source": "asset_library/production/menu-pass-companions-v3.png",
-      "target": "res/menu-pass-companions-v3.png"
+      "source": "asset_library/production/runtime-f7178ae9087ab05d037cc0471d512d816373c23c59b89925534a46783088c833.webp",
+      "target": "res/menu-pass-companions-v3.png",
+      "original_source": "asset_library/production/menu-pass-companions-v3.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "c2be2669d4b37c90a3d12f84fdc8cceaea35bc98fc00d5443f534be50292f1cf",
+      "original_sha256": "69a5e250f0738370bf9319870b71cc13a0118f12b93373eaa45f912fc538d859",
+      "encoded_sha256": "92a52c7703b83cedc2cf8442e228cd4e3f0c153b86a63f2c2432a53562e50ddf"
     },
     {
       "source": "asset_library/production/runtime-cb395d1f1c02c23cd5c261586ccce9e5ad4d94b8892243f49f1bdfe852d474ac.webp",
@@ -10639,6 +10863,87 @@
       "rgba_sha256": "6f526189463c6979371920749b7392b0a187d95ed53d1f1ccb53185505085d33",
       "original_sha256": "3045c0916626b45636f9d11970dbbd825c4311abb47be867db4f6045b3a92677",
       "encoded_sha256": "4921aeb270b9cd900d14333ed4bb4783b47e62928ebfd99a8bea4eb48eb01a99"
+    },
+    {
+      "source": "asset_library/production/runtime-ecfff6bee81d2b83ec34c17808f0117f0ec94f56775a0be44971b2d9c43680aa.webp",
+      "target": "res/package-banner-diana-v1.png",
+      "original_source": "asset_library/production/hero-weapon-diana-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "fabba86433d50f6349ac2cfead973a360a6054542233ea7fb251ff1739f81b16",
+      "original_sha256": "f619ae9c7eed0d13a72ae21ab96aff1de1314c83e18bb57efff7436480cc28ce",
+      "encoded_sha256": "a0094fd115df47554c468843ba62f9d16987b6e5b87508728274865b35b49610"
+    },
+    {
+      "source": "asset_library/production/runtime-18053578cc4844c21172973fbd1e64e6a8a28fb997cc067383cd08f3371cc78f.webp",
+      "target": "res/package-banner-maxx-v1.png",
+      "original_source": "asset_library/production/hero-weapon-maxx-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "e407dde7a17b2b14c57252440bdf2af9892d3eb176766123bc0d9186ae67cee2",
+      "original_sha256": "df349173938bf6b92321acc0c6eb944e0862052d73915e4099195ac6f15a2a4d",
+      "encoded_sha256": "7db1d179b0ceee4b702697882c03ee0a9a90bdf70d8e9bfa7dded1bbfb892c9c"
+    },
+    {
+      "source": "asset_library/production/runtime-609a435b9c8374460ad4e1b5a9b925a0a7838710428f0e43602c5c09ec762d80.webp",
+      "target": "res/package-banner-robin-v1.png",
+      "original_source": "asset_library/production/hero-weapon-robin-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "29c8d115314a1c06b814d21a6502c3e9ff64c032949cc5a8461740488b973b3a",
+      "original_sha256": "e7200ad00d0f2c7bef970cb29374fb716a8eddfbfa02b9645041e47afd5cb4b8",
+      "encoded_sha256": "041c27108ac2f8e0aad2def2fb085ce84dddbf456ab41aba9888caff9bb198a3"
+    },
+    {
+      "source": "asset_library/production/runtime-01e77528ac7135a83c4b1077a4c4d313ab361648a68e21f71d5d8c0a12ec8053.webp",
+      "target": "res/package-banner-starter-v1.png",
+      "original_source": "asset_library/production/package-banner-starter-v2.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "67f4a3b7bcaa55807a8b5daf488b4a92d5866fc501188579b5d8280492e0fb72",
+      "original_sha256": "8c4a00d57d6ea0bfb15a74551f9c51206f3d2b4539e13dbc94e2d9c2321059b2",
+      "encoded_sha256": "5d19a41ee5e760d869191abe61caf22b73ceb12dfff06f1b5ff6a680bf8c2b0c"
+    },
+    {
+      "source": "asset_library/production/runtime-712677e932c0eb73a47682758f50af6e52ebab106fa2b2059846a8dfd17e6166.webp",
+      "target": "res/pass-banner-adventure-v1.png",
+      "original_source": "asset_library/production/pass-banner-adventure-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "a3299bd1103411bb8696e9c30812ac07a74aa09c086e0384d68bdc6709c4fa82",
+      "original_sha256": "d1bab55eb5b641c3344168a666256bbc74ada34e749ea0e7022bdfa8c4b96268",
+      "encoded_sha256": "94fc4813b80d84c2242b927c8dcd6fa127ed56c5411c505498d3814a36c737ac"
+    },
+    {
+      "source": "asset_library/production/runtime-7aee587404ba10fd4d6c28ad1a1f969d01461efd769bf93f24cb0bb3da37acb7.webp",
+      "target": "res/pass-banner-boss-v1.png",
+      "original_source": "asset_library/production/pass-banner-boss-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "eb7f2ceda1b8fd761bace1934af8f251677eb0b19c91a20344b0abc916059031",
+      "original_sha256": "6df32ee9362dfab310cfa4523765be2adf4c7a246aaf7638cb8f95f3f1065d87",
+      "encoded_sha256": "4550537624fdaab58a8fb8a1bbe302284eebe019b82416515b6b99588275b2fe"
+    },
+    {
+      "source": "asset_library/production/runtime-cad18c07578878c036b007af91795ad1ea903f9e169d31daaa47278e53e982e4.webp",
+      "target": "res/pass-banner-companions-v1.png",
+      "original_source": "asset_library/production/pass-banner-companions-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "151331308c6a9571ca86f1499051ddb2872303c13b62f93e924f8674dc0a573c",
+      "original_sha256": "0ec1abf98c02eb4887d8b536de9d88bd6c345ac1b160b54b542ccd11b77253e1",
+      "encoded_sha256": "d4918689ca2f64e969832d94a650b133cb49ae2be9d17a2f4fba06f9bd13e23d"
+    },
+    {
+      "source": "asset_library/production/runtime-6e60603371a856c23118b2c400d42be168ce2223bb7406f92e5edd9c405e0334.webp",
+      "target": "res/pass-banner-energy-v1.png",
+      "original_source": "asset_library/production/pass-banner-energy-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "907d6fb8571d8c2e9f2ba4c0bd48cb8c087e52fff15a92c6edea3541141a3117",
+      "original_sha256": "af401f384426de1afccf669e744f6305449f88d3112439cc64fd49e133fa85f9",
+      "encoded_sha256": "b04b6004b6d325a725720bec1dcf5a094345e33a61aa7b13840ddda534a79d38"
+    },
+    {
+      "source": "asset_library/production/runtime-1a0a5f15eec72de386c910400f9651cea090f28b5dfc8da224b11396e53deab7.webp",
+      "target": "res/pass-banner-growth-v1.png",
+      "original_source": "asset_library/production/pass-banner-growth-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "d1a807b5b83b68eb12304325a73fc6857ba566293304e72e2db7958b1ddb169c",
+      "original_sha256": "4ca1f5d5d6fb44d258e79aea964171d2af7d61fa73637937490fabfbb5189ed2",
+      "encoded_sha256": "b56bdd7966482f302d97d3c9c3bdc92a30a45070f74f9e30f068a5f797a996f2"
     },
     {
       "source": "asset_library/production/runtime-d28d01ecd5e8e9c5972ca533ba282079e30c53e273a567e26cfaab9c122bfaea.webp",
@@ -11496,31 +11801,31 @@
       "encoded_sha256": "1e32e3aa7b9d9e728500b368ba1adf2df9f86b933d74f302fc8c6deee8d27e0b"
     },
     {
-      "source": "asset_library/production/runtime-d95e3c22db64ebe0dd9e2bddca88b3aabf2af9b9d4f9a8f13ef9e29e7666b17c.webp",
+      "source": "asset_library/production/runtime-f63369e471ceec495ccdf7ffa02ca436ce074c00e7a4062c0c311e83ab97ed44.webp",
       "target": "res/product-banner-diana.png",
-      "original_source": "asset_library/production/product-banner-diana.png",
+      "original_source": "asset_library/production/hero-package-icon-diana-v1.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "4e1d2767f749fd480164f11cd85d1ec4693e786ef009d1981865584681015fb1",
-      "original_sha256": "f1cdf19fb03e00d5da3f0bfa524bc92cef4000a0e5e206c5110cc7e033682c77",
-      "encoded_sha256": "375f4532e33a8c28f2607725c1d3c94a5c61abbcd41e866ec23e660985e21f9c"
+      "rgba_sha256": "10781b17c5b4f18629d6ee7599550d4bf7f17e3ff489ebeaf38115751e8f030b",
+      "original_sha256": "b58e37fc4855b6c3de0f563f98afdba780b3cacc2089d52c715c24e7f7f4b5a7",
+      "encoded_sha256": "7effc7c0f04cdb430472821481e079f74f9fe72b37d3604ef09f49be4e325866"
     },
     {
-      "source": "asset_library/production/runtime-c82e15ced1630ad3312f1c89bf13d752ae8643745578f10507d61d28c3cce8f8.webp",
+      "source": "asset_library/production/runtime-1c7b1ccc6aae68e85b17f93d2eed0ec38c67ddd885cd6b7f186079010d8b9bae.webp",
       "target": "res/product-banner-maxx.png",
-      "original_source": "asset_library/production/product-banner-maxx.png",
+      "original_source": "asset_library/production/hero-package-icon-maxx-v1.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "972f29a385fd73a7b7b45994ef79fe4b92461929f44d504d25a102ffafb00399",
-      "original_sha256": "5cac06f61457179be025dbde732d4042557e321adc723217dae5913ed4423662",
-      "encoded_sha256": "a9effc1699eec204662d2f48fba503150ae3103cce4a87402188d2e3b88c857d"
+      "rgba_sha256": "48c1e4e4313fa5e849b4fb3a64c358b35716b76d814a3ecccee68b8570687645",
+      "original_sha256": "e7b9f0a8f7e56d3802c2691099a048775a1e6e3f71b2d76d91aa4552ea0b3d8f",
+      "encoded_sha256": "fc4bcf1eb28885ec0a44bdbf10fb7c2190b38c9f931b6bb2a22d2d2d97e2bfcf"
     },
     {
-      "source": "asset_library/production/runtime-80cefeffb7fa71e7bb4f7edcb26697fbc5637a45ef960ef8ed049c374ba3d4f2.webp",
+      "source": "asset_library/production/runtime-f60efd6c5440535c762f6e8cad368255c9c78ea65f0df00b2d061630b867d1cd.webp",
       "target": "res/product-banner-robin.png",
-      "original_source": "asset_library/production/product-banner-robin.png",
+      "original_source": "asset_library/production/hero-package-icon-robin-v1.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "5f03fb6c2813b86e7901a8753f427741e12c0f24c12e8031aa692d628f83a792",
-      "original_sha256": "c4c72c6203fc7ad354f61d9b63a2afae54ed648d6d637264f1beacb09ea3c006",
-      "encoded_sha256": "e561a857759bd0f73fbc9c3f0388a17fdf8f4fb25cfc11ff302be0b04ca3056d"
+      "rgba_sha256": "4cb2e2e088afd441685adb63653de1a711a6a6634983b3cdfa90abb93eaa4785",
+      "original_sha256": "bcf42e0f9ba52077aead61c615f2db3397ca635a9a8eda6ec105dc70e6a3e09a",
+      "encoded_sha256": "da671a874ab9cae5cb3a3adc466c1106f287f932b905797f2edf0015a3495f18"
     },
     {
       "source": "asset_library/production/runtime-17221615790fd949ffc7f23677ccd53d5a111cb872af18b78944e0bbb2c244c1.webp",
@@ -11532,13 +11837,13 @@
       "encoded_sha256": "763b9538925601ec1e185303b98d567cc692c5aa1c43aa4ed71785e478d59fb1"
     },
     {
-      "source": "asset_library/production/runtime-0fca28e6a484987158e94ecd194f39c9618a359732f1658b1ab4823bcba14b65.webp",
+      "source": "asset_library/production/runtime-14786d037a1e5c27a9b6dd0e438103064a13444556d1ebb2af1d6cd424d32a25.webp",
       "target": "res/product-grid-32.png",
-      "original_source": "asset_library/production/product-grid-32.png",
+      "original_source": "asset_library/production/grid-merchandise-frame-v1.png",
       "encoding": "webp-lossless",
-      "rgba_sha256": "20d62b1cadb3d49c581bd6ef18e28b77b46be0322e47402ae93a47f1101ea1b4",
-      "original_sha256": "dd60feca60b11b362c7129ec85be9f5472d564f9c49f59b32a46c802139c3656",
-      "encoded_sha256": "d81e46ffbb892e2318fcb3cb4310c87b71c31f09d9a051234b900794f47d1a18"
+      "rgba_sha256": "310a29adb6fc11175d01117e4c100206ad757b572bb935eb5d15f0e8e4a91b37",
+      "original_sha256": "96e26d41e120ae8decbc5ba52902052bc06e975a2e938f4be0ac03b869ecfcac",
+      "encoded_sha256": "970f7a93284d3732086b3287bc4b8532984c2cafaaa53640557cfdd3bd69c8d8"
     },
     {
       "source": "asset_library/production/runtime-d5f1dbc181e6bdaaf616f3c18394776f0c3dbe9561fdab2e37b09653b6bc151f.webp",
@@ -11993,8 +12298,13 @@
       "encoded_sha256": "80bb84a962324f197940a9d1571118a68ffee7b88d8d20c0997c7736f3be9d5a"
     },
     {
-      "source": "asset_library/production/shop-merchant-banner-v1.png",
-      "target": "res/shop-merchant-banner-v1.png"
+      "source": "asset_library/production/runtime-c8656e62ba705e8663940a0ac32e9b0467125d9b4dc2fc697a9039a3c636849c.webp",
+      "target": "res/shop-merchant-banner-v1.png",
+      "original_source": "asset_library/production/shop-merchant-banner-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "30dd830771f767ac2c7f32240b08eaeba3ac047b489889a7eb43fd2596deed2e",
+      "original_sha256": "e1ad94bc9bba70e616e4308547d6d123bc4833d260b2fff8e8a3a7a1d69d270f",
+      "encoded_sha256": "41e5325da32ff330881ea9d321ea817a68cbab2b7720b8d7ff704c162123351c"
     },
     {
       "source": "asset_library/production/runtime-8d538d98526ddd17e23f95ee20095caad09f451ef5d04644e009595f5554c4c0.webp",
@@ -12411,8 +12721,13 @@
       "encoded_sha256": "aef633091acf3fb7adcbc84937847249cb2558a41c01b6a2c8b2d81bc21a581b"
     },
     {
-      "source": "asset_library/production/turn-heraldic-v1.png",
-      "target": "res/turn-heraldic-v1.png"
+      "source": "asset_library/production/runtime-4f24a35952fa424fc8d3797c61ec590e0306bcab1824878edb99fd9c6e2e521a.webp",
+      "target": "res/turn-heraldic-v1.png",
+      "original_source": "asset_library/production/turn-heraldic-v1.png",
+      "encoding": "webp-lossless",
+      "rgba_sha256": "8f61d889c51985f0640fb86892393d0f95ecce0befb4a0ac3c55984c0ff0f939",
+      "original_sha256": "d27f3c20905169a4fd0cf907c4c0335e179e082fe276e5204bc4dc79dfff6720",
+      "encoded_sha256": "f08133019f93a9f427f28350f514fac5f68d1dc98bbdce586eb4e56b32a55d54"
     },
     {
       "source": "asset_library/production/runtime-878c4c872042f961f8f0027e2b0a177103c1179f5e0508923eccd2cff63f8a11.webp",

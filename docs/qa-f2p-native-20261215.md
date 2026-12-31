@@ -4,11 +4,11 @@
 
 승리를 가정한 기존 228일 경제 계산과 분리한 실제 Windows Debug 게임 실행이다. 그 계산은 실제 완주 결과로 사용하지 않는다.
 
-- 실제 일반 전투 승리 1개 / 패배 0개. 실제 일일 도전 승리 0개.
-- 현재 성 1, 골드 360, 다이아 0, 에너지 31.
-- 실제 조각: 주장 100, 거너 0, 헌터 0. 진형 16칸. 활동일 1일.
-- 가속 실행 중 실제 게임 시간 18.58분. 실행 도구를 포함한 실제 벽시계 23.88분.
-- 게임 시계의 달력 경과 0.013일. 진행 일괄 번호 1 / 접속 1.
+- 실제 일반 전투 승리 19개 / 패배 0개. 실제 일일 도전 승리 0개.
+- 현재 성 1, 골드 4,540, 다이아 50, 에너지 33.
+- 실제 조각: 주장 106, 거너 15, 헌터 0. 진형 16칸. 활동일 1일.
+- 가속 실행 중 실제 게임 시간 8.05분. 실행 도구를 포함한 실제 벽시계 16.75분.
+- 게임 시계의 달력 경과 0.053일. 진행 일괄 번호 1 / 접속 1.
 
 ## 무료 보상 수령
 
@@ -16,10 +16,10 @@
 
 | 종류 | 실제 수령 영수증 |
 |---|---:|
-| 출석 | 0 |
-| 일일 무료 상자 | 0 |
-| 무료 일일 공급 | 0 |
-| 무료 패스 단계 | 0 |
+| 출석 | 1 |
+| 일일 무료 상자 | 1 |
+| 무료 일일 공급 | 1 |
+| 무료 패스 단계 | 2 |
 
 튜토리얼에서 받은 무료 상자와 전투 상자·지역 조각·생산·성장 여정 보상은 같은 실제 계정에 보존한다. 열린 일일 도전은 실제로 싸워 이긴 경우에만 수령한다. 현금 구매·광고 보상 대역·장비/재화 지급 픽스처는 사용하지 않는다.
 
@@ -29,29 +29,29 @@
 
 | 최근 단계 | 결과 | 게임 시간 | 실제 승/패 | 골드 변화 |
 |---|---|---:|---:|---:|
-| 1일-1회 opening | harness_timeout | 898.0초 | 0/0 | 0 → 0 |
-| 1일-1회 opening | harness_discarded_pending_run | 145.0초 | 1/0 | 0 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
-| 1일-1회 opening | harness_or_game_failure | 9.0초 | 0/0 | 360 → 360 |
+| 1일-1회 loadout | complete | 6.0초 | 0/0 | 3,200 → 3,200 |
+| 1일-1회 claims | complete | 3.0초 | 0/0 | 3,200 → 3,200 |
+| 1일-1회 merge | complete | 6.6초 | 0/0 | 3,200 → 3,200 |
+| 1일-1회 loadout | complete | 6.0초 | 0/0 | 3,200 → 3,200 |
+| 1일-1회 growth | complete | 5.1초 | 0/0 | 3,200 → 3,200 |
+| 1일-1회 combat | complete | 12.9초 | 1/0 | 3,200 → 3,360 |
+| 1일-1회 combat | complete | 7.2초 | 1/0 | 3,360 → 3,520 |
+| 1일-1회 combat | complete | 7.2초 | 1/0 | 3,520 → 3,680 |
+| 1일-1회 combat | complete | 7.2초 | 1/0 | 3,680 → 3,840 |
+| 1일-1회 combat | complete | 9.7초 | 1/0 | 3,840 → 4,090 |
+| 1일-1회 claims | complete | 3.8초 | 0/0 | 4,090 → 4,590 |
+| 1일-1회 claims | complete | 3.0초 | 0/0 | 4,590 → 4,590 |
+| 1일-1회 merge | complete | 9.2초 | 0/0 | 4,590 → 4,540 |
+| 1일-1회 loadout | process_exited | 2.3초 | 0/0 | 4,540 → 4,540 |
+| 1일-1회 claims | complete | 3.0초 | 0/0 | 4,540 → 4,540 |
+| 1일-1회 merge | complete | 6.6초 | 0/0 | 4,540 → 4,540 |
+| 1일-1회 loadout | complete | 7.0초 | 0/0 | 4,540 → 4,540 |
+| 1일-1회 growth | complete | 5.1초 | 0/0 | 4,540 → 4,540 |
 
 남겨 둔 검사 실패 기록:
 
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00000-day001-opening: 
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00001-day001-opening: FAIL story target absent; Maintenance input discarded an unfinished paid sortie; not a battle defeat.
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00002-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00003-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00004-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00005-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00006-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00007-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00008-day001-opening: FAIL story target absent
-- output\rail-story\f2p-native-reset-one-hour-20261224-103928\00009-day001-opening: FAIL story target absent
+- output\rail-story\f2p-native-reset-variable-encounters-20261230-08-r001\00000-day001-opening: FAIL story target absent
+- output\rail-story\f2p-native-reset-variable-encounters-20261230-08-r001\00045-day001-loadout:
 
 ## 재현 조건과 범위
 
@@ -62,4 +62,4 @@
 - 테스트를 위해 프로세스를 다시 여는 준비 시간은 게임 예산에서 제외하고 벽시계 시간에 남긴다. 자동 조작의 빠른 읽기·입력은 사람의 평균 플레이 시간과 같다고 주장하지 않는다.
 - 로컬 격리 계정이며 운영 서버·기기 시계·실제 사용자 계정은 바꾸지 않는다. Windows에서 실제 광고를 볼 수 없으므로 광고 보상을 성공 대역으로 지급하지 않는다.
 
-원장: `output\rail-story\f2p-native-reset-one-hour-20261224-103928\state.json`. 각 단계 폴더의 `phases.log`, `before.json`, `after.json`, 게임 시계 진행 파일에서 확인할 수 있다.
+원장: `output\rail-story\f2p-native-reset-variable-encounters-20261230-08-r001\state.json`. 각 단계 폴더의 `phases.log`, `before.json`, `after.json`, 게임 시계 진행 파일에서 확인할 수 있다.

@@ -74,14 +74,3 @@ void drawTurretMuzzleFeedback(const Layout& l,TurretAttack::Point port,TurretAtt
 }
 
 // Tapered strips keep large beams directional instead of square-ended slabs.
-void turretEnergyStrip(float x1,float y1,float x2,float y2,float width,int color,bool touching){
- const float dx=x2-x1,dy=y2-y1,len=std::sqrt(dx*dx+dy*dy);if(len<.5f)return;
- const float nx=-dy/len,ny=dx/len;
- const float stops[4]={0,.12f,.87f,1},weights[4]={.55f,1.f,1.f,touching?1.12f:.10f};
- for(int i=0;i<3;++i){
-  const float a=stops[i],b=stops[i+1],wa=width*weights[i]*.5f,wb=width*weights[i+1]*.5f;
-  const cocos2d::Vec2 points[4]={{x1+dx*a+nx*wa,y1+dy*a+ny*wa},{x1+dx*b+nx*wb,y1+dy*b+ny*wb},
-   {x1+dx*b-nx*wb,y1+dy*b-ny*wb},{x1+dx*a-nx*wa,y1+dy*a-ny*wa}};
-  cuteFace(points,color);
- }
-}

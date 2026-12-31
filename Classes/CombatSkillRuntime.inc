@@ -1,9 +1,9 @@
-// Resolve the queued model once. Hero skills commit at a native collision or
+﻿// Resolve the queued model once. Hero skills commit at a native collision or
 // utility event; cannon volleys present their exact integer result across hits.
 int skillObjectsDrawn=0,skillModelCommits=0;
 void rememberSkillTargetBudgets(){
- action.targetBudgets=run.contactTargets;action.targetSeats.clear();
- for(size_t t=0;t<action.targetBudgets.size();++t)action.targetSeats.push_back(t<run.monsterObjects.size()?run.monsterObjects[t].steps:0);
+ action.targetBudgets=run.contactTargets;action.displayTargetBudgets=run.contactDisplayTargets.empty()?run.contactTargets:run.contactDisplayTargets;action.displayDamage=0;for(auto value:action.displayTargetBudgets)action.displayDamage+=value;action.targetSeats.clear();
+ for(size_t t=0;t<action.targetBudgets.size();++t)action.targetSeats.push_back(run.ship.active?(int)t:t<run.monsterObjects.size()?run.monsterObjects[t].steps:0);
 }
 void prepareCombatPresentation(){
  ++damageNumberGroup;
@@ -102,7 +102,7 @@ void applySkillUtility(){
 void fieldPlan(){
  fieldHits.clear();action.plannedDamage=action.plannedGuard=0;
  Run probe=run;probe.step();
- for(const auto& event:probe.field.events)if(event.type==FieldBattle::Hit){fieldHits.push_back({event.id,event.amount});action.plannedDamage+=event.amount;}
+ for(const auto& event:probe.field.events)if(event.type==FieldBattle::Hit){fieldHits.push_back({event.id,event.displayDamage>0?event.displayDamage:event.amount});action.plannedDamage+=event.amount;}
 }
 void fieldCommit(){
  if(action.index<0||run.nextShot!=action.index)return;
@@ -118,7 +118,7 @@ void fieldContact(int i,int n,bool rapid,float power){
   v.pending+=share;v.hurt=8;
   int cx=0,cy=0,top=0;fieldBody(v,cx,cy,top);
   if(share>0){damagePause.begin();accumulateCombatDamage(share,100+hit.first,(float)cx,(float)top,0xFFE19A);}
-  cuteHitBurst(cx+(rapid?(i%3-1)*9*s:0),cy,action.heroVisual?action.visual.color:0xE098FF,power,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+  cuteHitBurst(cx+(rapid?(i%3-1)*9*s:0),cy,action.heroVisual?action.visual.color:0xE098FF,power,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid,action.heroVisual?action.caster.type:-1);
  }
 }
 void advanceCombatContacts(int before){
@@ -140,7 +140,7 @@ void advanceCombatContacts(int before){
   const bool nativeHits=action.heroVisual&&!action.visual.utility();
   long long damage=nativeHits?SkillContactPresentation::share(action.plannedDamage,i,n):CombatSkill::share(action.plannedDamage,i,n);
   const bool physical=(action.heroVisual||action.nativeCrewProjectile||action.nativeCrewSummon)&&nativeSkill.physicalTargets&&nativeSkill.masks.size()==action.contacts.size();
-  const bool separateTargets=!fieldCombat()&&!siegeActive&&!defenseOn()&&run.groupCount>1&&(physical||std::count_if(action.targetBudgets.begin(),action.targetBudgets.end(),[](long long v){return v>0;})>1);
+  const bool separateTargets=!fieldCombat()&&!siegeActive&&!defenseOn()&&(run.groupCount>1||run.ship.active||run.broodBoss())&&(physical||std::count_if(action.targetBudgets.begin(),action.targetBudgets.end(),[](long long v){return v>0;})>1);
   std::vector<long long> targetShares;
   if(separateTargets){damage=0;for(size_t target=0;target<action.targetBudgets.size();++target){
     const auto total=action.targetBudgets[target];long long share=0;
@@ -150,6 +150,13 @@ void advanceCombatContacts(int before){
     }else share=nativeHits?SkillContactPresentation::share(total,i,n):CombatSkill::share(total,i,n);
     targetShares.push_back(share);damage+=share;
   }}
+  long long displayDamage=nativeHits?SkillContactPresentation::share(action.displayDamage,i,n):CombatSkill::share(action.displayDamage,i,n);
+  std::vector<long long> displayShares;
+  if(separateTargets){displayDamage=0;for(size_t target=0;target<action.displayTargetBudgets.size();++target){const auto total=action.displayTargetBudgets[target];long long share=0;
+    if(physical){const unsigned bit=1u<<action.targetSeats[target];int count=0,ordinal=0;for(int k=0;k<n;++k)if(nativeSkill.masks[k]&bit){++count;if(k<i)++ordinal;}if(nativeSkill.masks[i]&bit)share=nativeHits?SkillContactPresentation::share(total,ordinal,std::max(1,count)):CombatSkill::share(total,ordinal,std::max(1,count));}
+    else share=nativeHits?SkillContactPresentation::share(total,i,n):CombatSkill::share(total,i,n);
+    displayShares.push_back(share);displayDamage+=share;
+  }}
   const long long guard=nativeHits?SkillContactPresentation::share(action.plannedGuard,i,n):CombatSkill::share(action.plannedGuard,i,n);
   if(!fieldCombat()){
    const int prior=run.shots[action.index].statusTargets;
@@ -157,12 +164,12 @@ void advanceCombatContacts(int before){
    run.deliverContact(damage,guard,separateTargets?&targetShares:nullptr);
    if(run.lives>healthBefore)combatLog.push(CombatLog::Healing,2,run.lives-healthBefore,damageNumberGroup);
    // The common guard-display bridge reports every actual recovery once,
-   // including spin/cannon/turn-end recovery without an equipment contact.
+   // including the single recovery committed at attack/cannon start.
    const auto& hit=run.shots[action.index];
-   if(hit.block.family>=Roles&&hit.block.family!=Sword){
+   if(!run.attackGuardRecovery&&hit.block.family>=Roles&&hit.block.family!=Sword){
     if(DefensiveGear(hit.block.family)){
      // Equipment activation advertises its authored value even at full guard.
-     // The capped model and its separate turn-end recharge stay authoritative.
+     // Preserve the already-paid legacy action's original feedback only.
      if(!siegeActive&&!defenseOn()&&run.monsterNpc>=0){
       if(i==0&&hit.skillActive&&run.heroAlive(0))combatLog.push(CombatLog::ShieldRestored,2,run.armorOf(hit.block,stats),damageNumberGroup);
       guardDisplay.set(currentGuard()); // Do not report this contact again via the actual-recovery bridge.
@@ -196,6 +203,8 @@ void advanceCombatContacts(int before){
    const bool laser=cannon&&turretFire.type==TurretAttack::Laser;
    const float cannonPower=rapid?.65f:laser?.4f+TurretEnergy::look(turretFire.castle).width/80.f:turretFire.type==TurretAttack::Mortar?1.4f:turretFire.type==TurretAttack::Magnetic?1.4f:1.15f;
    const float s=DX/640.f;
+   float impactX=(float)enemyBodyX,impactY=(float)enemyBodyY;
+   if(nativeHits)nativeSkillImpactPoint(nativeSkill.physicalTargets?nativeSkill.seats[0]:0,impactX,impactY);
    if(fieldCombat())fieldContact(i,n,rapid,cannon?cannonPower*.8f:.75f);
    else{
     if(separateTargets){
@@ -203,17 +212,19 @@ void advanceCombatContacts(int before){
       const int seat=action.targetSeats[target],key=seat==0?1:100+seat;
       float x=regionalLeaderHeadX-seat*MergeCombat::EnemyFormationSpacing*s,y=regionalLeaderHeadY;
       for(const auto& anchor:skillEnemyAnchors)if(anchor.seat==seat){x=anchor.x;y=anchor.y;break;}
-      accumulateCombatDamage(targetShares[target],key,x,y+22*s,0xFFE19A,true);
+      nativeSkillImpactPoint(seat,x,y);
+      accumulateCombatDamage(displayShares[target],key,x,y+22*s,0xFFE19A,true);
       for(auto& number:combatNumbers)if(number.group==damageNumberGroup&&number.target==key)number.areaTarget=true;
-      cuteHitBurst(x,y-20*s,action.heroVisual?action.visual.color:0xE098FF,.6f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+      cuteHitBurst(x,y-20*s,action.heroVisual?action.visual.color:0xE098FF,.6f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid,action.heroVisual?action.caster.type:-1);
      }
      if(damage>0){damagePause.begin();cuteRecoilAge=0;}
     }else if(nativeHits||(run.shots[action.index].block.family>=0&&run.shots[action.index].block.family<Roles&&(run.shots[action.index].damage>0||action.bulletIcon>=0))){
      // HIT counts every physical contact, including an integer share of zero.
      if(damage>0){damagePause.begin();cuteRecoilAge=0;}
-     accumulateCombatDamage(damage,1,(float)enemyBodyX,enemyBodyY+48*s,0xFFE19A,true);
-    }else floatingDamage(damage,true);
-    if(!separateTargets)cuteHitBurst(enemyBodyX+(rapid?(i%3-1)*11*s:0),enemyBodyY+(rapid?(i%4-1.5f)*12*s:0),action.heroVisual?action.visual.color:0xE098FF,cannon?cannonPower:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid);
+     float hitX=(float)enemyBodyX,hitY=(float)enemyBodyY;nativeSkillImpactPoint(nativeSkill.physicalTargets?nativeSkill.seats[0]:0,hitX,hitY);
+     accumulateCombatDamage(displayDamage,1,hitX,hitY+48*s,0xFFE19A,true);
+    }else floatingDamage(displayDamage,true);
+    if(!separateTargets)cuteHitBurst(impactX+(rapid?(i%3-1)*11*s:0),impactY+(rapid?(i%4-1.5f)*12*s:0),action.heroVisual?action.visual.color:0xE098FF,cannon?cannonPower:1.f,combatImpactKind(run.shots[action.index].block,action.heroVisual),rapid,action.heroVisual?action.caster.type:-1);
    }
    if(rapid){cuteRapidAge=0;cuteRapidDir=i%2?1:-1;}
    const bool strong=cannon||(action.heroVisual&&!action.visual.utility());
@@ -223,7 +234,7 @@ void advanceCombatContacts(int before){
    // every contact doubles their playback; keep all damage/checkpoints, but
    // use the same continuous cadence as beams until the finishing impact.
    const bool denseNative=action.heroVisual&&n>8;
-   cuteRecoilAge=0;cuteHitStop=rapid?(final?3:0):laser?(final?4:0):denseNative?(final?6:0):std::max(cuteHitStop,final?(strong?6:4):2);flash=rapid?2:laser?3:strong&&final?10:6;
+   cuteRecoilAge=0;cuteHitStop=rapid?(final?4:0):laser?(final?5:0):denseNative?(final?7:0):std::max(cuteHitStop,final?(strong?8:6):3);flash=rapid?2:laser?3:strong&&final?10:6;
    if(combatFocusGain<=.001f&&(((rapid||laser)&&i==0)||(cannon&&!rapid&&!laser&&final)||(!cannon&&strong&&i==0)))cuteCamera(rapid?.012f:laser?.018f:cannon?.045f:.032f,(allyBodyX+enemyBodyX)*.5f,layout().ground+55*DX/640.f);
    if(action.heroVisual){
     static int soundGroup=-1,lastSoundFrame=-10000;

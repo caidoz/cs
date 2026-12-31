@@ -56,7 +56,7 @@ static void drawFormationRun(){
  snprintf(copy,sizeof(copy),u8"남은 행동 %d회",std::max(0,48-run.turn));centered(copy,DX-128*s,DY-60*s,208*s,0xD7E4E8);
  healthBar(u8"내구도",run.hp,100,left,DY-98*s,272*s,0x68C49A,s);
  healthBar(u8"적 체력",run.foeHp,90*(run.tier+1)*(run.wave+1),DX-296*s,DY-98*s,272*s,0xE87C85,s);
- text(u8"내 진형",left,548*s+lift,200*s,28*s,PixelTextStyle::Medium);
+ text(u8"내 전투 덱",left,548*s+lift,200*s,28*s,PixelTextStyle::Medium);
  snprintf(copy,sizeof(copy),u8"총 공격력 %d",run.power());centered(copy,DX-160*s,548*s+lift,272*s,0xFFE074,PixelTextStyle::Medium);
  const int gap=8*s,cw=(width-3*gap)/4,ch=76*s+extra;
  const int chosen=run.choice(selected);
@@ -96,5 +96,5 @@ static void drawFormationRun(){
   if(extra>=48*s){snprintf(copy,sizeof(copy),u8"기본 공격 %d",card.power);centered(copy,x+choiceWidth/2,top-height+28*s,choiceWidth-12*s,0xD7E4E8);}
   targets.push_back({50+n,(float)x,(float)top,(float)choiceWidth,(float)height});
  }
- snprintf(copy,sizeof(copy),u8"진형 공격 · %d",run.power());button(40,copy,left,80*s,width,64*s,run.power()>0,true);
+ snprintf(copy,sizeof(copy),u8"전투 덱 공격 · %d",run.power());button(40,copy,left,80*s,width,64*s,run.power()>0,true);
 }

@@ -13,7 +13,7 @@ enum Resource { NoResource, GoldResource, GemResource, EnergyResource };
 namespace Sizing {
 constexpr int Grid=8,MinWidth=80,MinHeight=32,Padding=16,Gap=8;
 constexpr int PriceHeight=48,StandardHeight=48,PrimaryHeight=48;
-constexpr int LobbyUtilityHeight=52; // User-authored +4px utility row exception.
+constexpr int LobbyUtilityHeight=64;
 constexpr int SmallWidthPixels=96,MediumWidthPixels=176,LargeWidthPixels=304;
 constexpr int PriceMaxWidth=304,CurrencyIcon=30,ActionIcon=36,PrimaryIcon=44;
 constexpr int ToolEdge=40,CloseEdge=56,CloseMark=28,TitleHeight=24,TitleGap=8;
@@ -36,7 +36,9 @@ inline int height(SizeRole role,int requested){
  if(role==PriceSize)return PriceHeight;
  if(role==StandardSize)return StandardHeight;
  if(role==PrimarySize)return PrimaryHeight;
- (void)requested;return StandardHeight;
+ // Shared automatic faces grow to the caller's reserved height, rather than
+ // silently collapsing tall buttons and their centered captions back to 48px.
+ return std::max(StandardHeight,requested);
 }
 inline int font(int h){return h<=MinHeight?CompactFont:h>=64?PrimaryFont:StandardFont;}
 inline int actionIcon(int h){return h>=64?PrimaryIcon:ActionIcon;}

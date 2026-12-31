@@ -1,4 +1,4 @@
-﻿// Runtime source rectangles refer to original generated PNGs, never screenshot strips.
+// Runtime source rectangles refer to original generated PNGs, never screenshot strips.
 void artCut(int img,const MergeCastleArt::Rect& r,const Box& b) {
     if(!sprite[img])LoadImg(img);
     if(sprite[img]&&r.w>0&&r.h>0&&b.w>0&&b.h>0)
@@ -32,6 +32,16 @@ void nineSlice(int img,const MergeCastleArt::Rect& f,const Box& b,int edge){
  //조각 사이에 실금이 서지 않게 가운데 줄·열을 먼저 1픽셀 넓게 깔고, 모서리와 변을 그 위에 얹는다.
  //배율이 정수가 아니면 조각 경계가 반 픽셀씩 비어 밑판이 비친다.
  static const int order[9][2]={{1,1},{0,1},{2,1},{1,0},{1,2},{0,0},{2,0},{0,2},{2,2}};
+ // The stationary deck tiles submit the same nine source pieces as one mesh.
+ // Retain the native clipping/zoom path at viewport edges and during impacts.
+ static const bool slow=getenv("CS_MERGE_SLOW_TILE_MESH")!=nullptr;
+ const bool mesh=!slow&&img==PORTRAIT_UI_FIRST_IMG+1&&!HitZoomOn()&&b.x-1>=clipX&&b.x+b.w+1<=clipX2&&b.y+1<=clipY&&b.y-b.h-1>=clipY2;
+ cocos2d::V3F_C4B_T2F vertices[36];unsigned short indices[54];int count=0;
+ auto* tex=sprite[img]->getTexture();
+ const unsigned char alpha=(unsigned char)(m_lgrpAlpha*255/32);
+ const float tint=tex->hasPremultipliedAlpha()?alpha/255.f:1.f;
+ const int color=baseColor?baseColor:0xFFFFFF;
+ const cocos2d::Color4B fill((unsigned char)(((color>>16)&255)*tint),(unsigned char)(((color>>8)&255)*tint),(unsigned char)((color&255)*tint),alpha);
  for(const auto& rc:order){
   const int r=rc[0],c=rc[1];
   const int w=sx[c+1]-sx[c],h=sy[r+1]-sy[r];
@@ -39,7 +49,21 @@ void nineSlice(int img,const MergeCastleArt::Rect& f,const Box& b,int edge){
   if(c==1){x0-=1;x1+=1;} if(r==1){y0+=1;y1-=1;}
   const int dw=x1-x0,dh=y0-y1;
   if(w<=0||h<=0||dw<=0||dh<=0)continue;
-  DrawImageScale(w,h,sx[c],sy[r],x0,y0,false,0,0,0,0,dw/(float)w,dh/(float)h,sprite[img],img);
+  if(!mesh){DrawImageScale(w,h,sx[c],sy[r],x0,y0,false,0,0,0,0,dw/(float)w,dh/(float)h,sprite[img],img);continue;}
+  const float xy[4][2]={{(float)x0,(float)y0},{(float)x1,(float)y0},{(float)x1,(float)y1},{(float)x0,(float)y1}};
+  for(int i=0;i<4;++i){auto& v=vertices[count*4+i];v.vertices={xy[i][0],xy[i][1],0};v.colors=fill;v.texCoords={(float)(i==1||i==2?sx[c+1]:sx[c])/tex->getPixelsWide(),(float)(i>=2?sy[r+1]:sy[r])/tex->getPixelsHigh()};}
+  const int offsets[]={0,1,2,0,2,3};for(int i=0;i<6;++i)indices[count*6+i]=(unsigned short)(count*4+offsets[i]);++count;
+ }
+ if(mesh&&count){
+  static std::vector<cocos2d::Sprite*> pool;static unsigned stamp=~0u;static size_t slot=0;
+  const unsigned frame=cocos2d::Director::getInstance()->getTotalFrames();if(stamp!=frame){stamp=frame;slot=0;}
+  if(slot==pool.size()){auto* q=cocos2d::Sprite::createWithTexture(tex);q->retain();pool.push_back(q);}
+  auto* q=pool[slot++];q->setTexture(tex);q->cocos2d::Node::setContentSize({(float)DX,(float)DY});q->setAnchorPoint({0,0});q->setPosition({0,0});q->setScale(1);q->setColor(cocos2d::Color3B::WHITE);q->setOpacity(255);
+  q->setBlendFunc(BLEND_ORIGIN);
+  q->setGLProgram(cocos2d::GLProgramCache::getInstance()->getGLProgram(grayScale?"grayscale":baseColor==0xFFFFFF?"whitescale":cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP));
+  cocos2d::TrianglesCommand::Triangles triangles;triangles.verts=vertices;triangles.indices=indices;triangles.vertCount=count*4;triangles.indexCount=count*6;
+  cocos2d::PolygonInfo info;info.setTriangles(triangles);info.setRect(cocos2d::Rect(0,0,(float)DX,(float)DY));q->setPolygonInfo(info);
+  AuditDrawnTexture(tex);VisitConversationSceneSprite(q);
  }
 }
 void portraitTile(const Box& b,float angle,bool warehouse=false);

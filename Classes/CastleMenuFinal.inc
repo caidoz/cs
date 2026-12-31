@@ -1,4 +1,4 @@
-﻿#include "Data/CastleRoomAtlas.h"
+#include "Data/CastleRoomAtlas.h"
 // Single scrolling body. Part indices retain the existing save/model ordering.
 #include <chrono>
 #include "Data/CastleRoomUpgrades.h"
@@ -15,12 +15,6 @@
 #include "Data/CastleInteriorParts.h"
 namespace CastleFinal {
 static const int Order[5]={0,3,1,2,4};
-static void GoldPair(long long needed,long long owned,int left,int top,int width){
- SetFontColor(0xBCD6DF);DrawTextStrSystem("필요",left,top-4,.62f,LEFT,false);
- DrawGoldAmount(needed,left+46,top,width/2-58,LEFT);
- DrawTextStrSystem("보유",left+width/2,top-4,.62f,LEFT,false);
- DrawGoldAmount(owned,left+width/2+46,top,width/2-58,LEFT);
-}
 static int HeaderTop(){return DY-std::max(AdaptiveUi::portraitTopInset(DX,DY),GNBHEIGHT-GNB_INIT_HEIGHT)-LOBBY_BAR_H-6;}
 static int BodyTop(){return HeaderTop()-54;}
 static int BodyBottom(){return drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:16;}
@@ -46,13 +40,9 @@ static void FacilityPreview(int c,int room,int lv,int x,int top,int width,int he
  const int cropW=Min(f.w,Max(1,(int)(f.h*width/(float)height)));const float z=Min(width/(float)cropW,height/(float)f.h);
  DrawMenuBackdropCrop(sprite[img]->getTexture(),f.x+(f.w-cropW)/2,f.y,cropW,f.h,x+(int)((width-cropW*z)/2),top,(int)(cropW*z),(int)(f.h*z));
 }
-static void FacilityIcon(int c,int room,int lv,int x,int top,int size){FacilityPreview(c,room,lv,x,top,size,size);}
 
 }
 
-namespace CastleFinal {
-#include "MergeCastleMenuArt.inc"
-}
 bool CastleMenuFinalDrag(int startX,int startY,int x,int y,int previousY){
  if(curMenu!=MENU_CASTLE || !popUpCnt || popUp[popUpCnt-1].type!=POPUPTYPE_CASTLEMENU || castleModal || gTouchRectLocked) return false;
  if(Abs(startX-x)<8 && Abs(startY-y)<8 && scDir==SCROLL_NOTHING) return true;
@@ -132,27 +122,6 @@ bool CastleMenuRatioScrollReview(){
 
 bool CastleMenuBlockPending(int room){
  return (castleModal==2||castleModal==4)&&castleUpgradeIsRoom==(room>=0)&&castleUpgradePart==(room<0?3:room);
-}
-bool CastleMenuActualRoomReviewChecks(){
- const auto saved=robin.castleProgress;const auto gold=robin.gold;const int castle=robin.castle,browse=castleBrowse;
- const long income=robin.castleIncomeTs;bool ok=true;
- robin.castle=castleBrowse=18;robin.castleIncomeTs=MC_knlCurrentTimeStamp();robin.gold=1000000;
- robin.castleProgress={};robin.castleProgress.version=4;robin.castleProgress.owned=(1u<<19)-1;
- for(int r=0;r<CastleRoomGrowth::Count(18);++r){
-  const auto before=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r);
-  ok=ok&&castleModal==4&&castleUpgradePart==r&&castleUpgradePrice==CastleMenuModel::ActualRoomCost(18,0);
-  CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CANCEL);ok=ok&&robin.gold==before&&castleModal==0;
-  CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE+r);CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
-  const auto charged=robin.gold;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);
-  ok=ok&&CastleConstructionBusy()&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,18,r)==0;{auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp();job.started=job.until-CastleConstruction::seconds(job.kind,job.castle,job.level);CastleConstructionUpdate();CastleConstructionAcknowledge();}
-  ok=ok&&charged==before-CastleMenuModel::ActualRoomCost(18,0)&&robin.gold==charged&&CastleMenuModel::ActualRoomLevel(robin.castleProgress,18,r)==1;
- }
- const auto before=robin.gold;
- CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);CastleMenuModel::ActualRoomSlot(robin.castleProgress,0)=2;
- CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CONFIRM);ok=ok&&robin.gold==before;
- castleBrowse=0;CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);ok=ok&&castleModal==0&&robin.gold==before;
- robin.castleProgress=saved;robin.gold=gold;robin.castle=castle;castleBrowse=browse;robin.castleIncomeTs=income;castleModal=0;castleMessage="";castleMessageUntil=0;
- return ok;
 }
 
 bool CastleMenuFinalReviewChecks(){

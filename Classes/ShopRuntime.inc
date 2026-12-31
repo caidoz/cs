@@ -1,4 +1,4 @@
-﻿// Included after the existing catalog/card helpers in Func_Menu.cpp.
+// Included after the existing catalog/card helpers in Func_Menu.cpp.
 #include "ShopCatalogModel.h"
 #include "DailySupplyModel.h"
 #include <memory>
@@ -9,7 +9,7 @@
 namespace ShopSpec {
 int tab=ShopCatalog::Gear,hero=0,detail=-1,page=0;
 constexpr int RecommendChest=1900013700,RecommendSecond=1900013701;
-int pendingJump=-1,sectionOffset[4]={},lastBodyTop=0,lastBodyBottom=0;
+int pendingJump=-1,sectionOffset[4]={},lastBodyTop=0,lastBodyBottom=0,gridOfferOffset=0;
 bool resultOpen=false,purchasing=false,transactionReview=false;
 int resultUntil=0;
 int currencyCardsDrawn=0;
@@ -27,39 +27,33 @@ void Button(const char* text,int x,int y,int w,int h,int command,bool enabled=tr
 }
 // Each offer keeps its title, authored artwork, exact rewards and action together.
 // Shared raised buttons retain the existing progression commands and purchase flow.
-void PackageCard(int product,const char* title,const Progression::Reward& rewards,const char* detail,int x,int top,int w,int command,bool owned=false){
- const int h=272;MenuUi::panel(x,top,w,h,MenuUi::Paper,MenuUi::Edge);
+constexpr int PackageCardHeight=240,PackageCardPitch=256;
+void PackageCard(int product,const Progression::Reward& rewards,int x,int top,int w,int command){
+ const int h=PackageCardHeight,bannerH=w/3;MenuUi::panel(x,top,w,h,MenuUi::Paper,MenuUi::Edge);
  const bool pass=product>=IAP_ADV_PASS&&product<=IAP_BOSS_PASS;
- const char* seals[]={"res/menu-pass-adventure-v3.png","res/menu-pass-companions-v3.png","res/menu-pass-boss-v3.png"};
- if(pass)MenuUi::artwork(seals[product-IAP_ADV_PASS],x+20,top-14,96,96,false);
- else if(product==IAP_STARTER){DrawUiCurrencyIcon(UiAction::GemResource,x+36,top-30,64);}
- if(product>=IAP_ROBIN_GROWTH&&product<=IAP_MAXX_GROWTH)
-  ProgressionUi::illustration(product-IAP_ROBIN_GROWTH,x+20,top-14,96,96);
- MenuUi::label(title,x+136,top-20,w-156,36,26,MenuUi::Ink);
- MenuUi::label(detail,x+136,top-64,w-156,40,18,MenuUi::Ink);
- MemRect(x+20,top-114,w-40,1,MenuUi::PaperShade);
+ if(pass)ProgressionUi::passBannerArt(product-IAP_ADV_PASS,x+4,top-4,w-8,bannerH);
+ else ProgressionUi::packageBannerArt(product==IAP_STARTER?0:1+product-IAP_ROBIN_GROWTH,x+4,top-4,w-8,bannerH);
+ std::string bannerTitle,feature;
+ if(pass){
+  static const char* titles[]={u8"모험 돌파\n패스",u8"동료 수집\n패스",u8"보스 토벌\n패스"};
+  static const char* features[]={u8"웨이브 승리로\n단계별 보상",u8"동료를 모으며\n단계별 보상",u8"보스를 격파해\n단계별 보상"};
+  bannerTitle=titles[product-IAP_ADV_PASS];feature=features[product-IAP_ADV_PASS];
+ }else if(product==IAP_STARTER){bannerTitle=u8"초심자\n패키지";feature=u8"첫 모험을 위한\n다이아·에너지";}
+ else{bannerTitle=std::string(HeroDisplayName(product-IAP_ROBIN_GROWTH))+u8"\n성장 패키지";feature=u8"Lv.1·10·20·30\n단계별 성장 보상";}
+ const int copyW=w/2-18;
+ MenuUi::label(bannerTitle,x+12,top-10,copyW,44,18,MenuUi::Light);
+ MenuUi::label(feature,x+12,top-58,copyW,34,14,0xE8D3A3);
  const long long amounts[]={rewards.gold,rewards.gems,rewards.energy,rewards.boxes,rewards.material};
- static const char* labels[]={u8"골드",u8"다이아",u8"에너지",u8"상자",u8"제작 재료"};
- int count=0;for(auto n:amounts)if(n>0)++count;
- const int gap=8,tile=(w-40-gap*Max(0,count-1))/Max(1,count);int slot=0;
+ const int gap=8,tile=(w-28-gap)/2;int slot=0;
  for(int kind=0;kind<5;++kind)if(amounts[kind]>0){
-  const int at=x+20+slot++*(tile+gap),cy=top-126;
-  if(kind<3)DrawUiCurrencyIcon(kind==0?UiAction::GoldResource:kind==1?UiAction::GemResource:UiAction::EnergyResource,at+(tile-24)/2,cy,24);
+  const int index=slot++,at=x+14+(index%2)*(tile+gap),cy=top-bannerH-14-(index/2)*32;
+  if(kind<3)DrawUiCurrencyIcon(kind==0?UiAction::GoldResource:kind==1?UiAction::GemResource:UiAction::EnergyResource,at,cy,24);
   else if(kind==3){const int image=ChestImageId(BOX_PAID0+rewards.boxTier);if(!sprite[image])LoadImg(image);
-   if(sprite[image])DrawImageScale(510,512,0,0,at+(tile-24)/2,cy,false,false,false,false,false,24.f/512,24.f/512,sprite[image],image);}
-  else DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),at+(tile-24)/2,cy,24.f/ITEMICONSIZE,false,false,false,true);
-  MenuUi::label(UiAction::Sizing::amount(amounts[kind]),at,cy-30,tile,26,20,MenuUi::Ink,true);
-  MenuUi::label(labels[kind],at,cy-57,tile,20,15,MenuUi::Ink,true);
+   if(sprite[image])DrawImageScale(510,512,0,0,at,cy,false,false,false,false,false,24.f/512,24.f/512,sprite[image],image);}
+  else DrawIcon(GetItemIcon(ITEM_IRON,0,GRADE_NORMAL),at,cy,24.f/ITEMICONSIZE,false,false,false,true);
+  MenuUi::label(UiAction::Sizing::amount(amounts[kind]),at+30,cy,tile-30,25,20,MenuUi::Ink);
  }
- MemRect(x+4,top-206,w-8,62,MenuUi::PaperShade);
- MenuUi::label(owned?u8"이용 중":pass?u8"무료 + 프리미엄 총 구성":u8"구성·수령 조건 확인",x+20,top-222,w-252,30,18,MenuUi::Ink);
- MenuUi::action(owned?u8"보상 보기":ProgressionUi::price(product),x+w-228,top-216,208,44,ProgressionUi::command(command),owned?RaisedButton::Green:RaisedButton::Yellow);
-}
-void OfferFooter(const char* title,const char* price,int x,int top,int width,int command,int fill){
- const int buttonWidth=160,gap=16,labelWidth=width-buttonWidth-gap;
- Label(title,x+labelWidth/2,top-10,labelWidth,.64f);
- UiButtonStyle style;style.fill=fill;
- DrawUiButton(x+width-buttonWidth,top,buttonWidth,UiAction::Sizing::PriceHeight,price,ProgressionUi::command(command),false,true,style);
+ MenuUi::action(pass?u8"패스 보기":u8"상품 보기",x+12,top-h+60,w-24,48,ProgressionUi::command(command),RaisedButton::Blue,true,UiAction::MediumWidth,UiAction::PriceSize);
 }
 std::vector<Candidate> Pool(int kind,int who) {
  std::vector<Candidate> out;
@@ -80,9 +74,6 @@ const char* CandidateName(const Candidate& c) {
 }
 //재화 묶음인가. 재화 탭이 따로 받으므로 패키지 탭에서는 뺀다 - 안 빼면
 //같은 상품이 두 탭에 나온다(옛 추천/보급품이 그랬다).
-bool IsCurrencyProduct(int product) {
- return product>=IAP_COIN_01&&product<=IAP_COIN_06;
-}
 void GoldCard(int tier,int x,int y,int w,int h){
  MenuUi::panel(x,y,w,h,MenuUi::Surface,MenuUi::Edge);
  char text[80];sprintf(text,"골드 %lld",ShopGold::Amount(tier));Label(text,x+w/2,y-14,w-16,.75f);
@@ -93,18 +84,30 @@ void GoldCard(int tier,int x,int y,int w,int h){
  const bool can=robin.coin>=ShopGold::Price(tier)&&robin.gold<=GOLD_MAX-ShopGold::Amount(tier)&&!IapIsBusy();
  const int by=y-h+60;
  snprintf(text,sizeof(text),"%lld",(long long)ShopGold::Price(tier));
- UiAction::Button buy;buy.content=UiAction::IconText;buy.primary.image=ITEM_PREMIUM_DIAMOND_ICON;buy.text=text;buy.command=TOUCH_FUNC_SHOP_GOLD+tier;buy.fill=RaisedButton::Green;buy.enabled=can;buy.sizeRole=UiAction::MenuActionSize;
+ UiAction::Button buy;buy.content=UiAction::IconText;buy.primary.image=ITEM_PREMIUM_DIAMOND_ICON;buy.text=text;buy.command=TOUCH_FUNC_SHOP_GOLD+tier;buy.fill=RaisedButton::Yellow;buy.enabled=can;buy.sizeRole=UiAction::PriceSize;buy.widthRole=UiAction::MediumWidth;
  DrawUiActionButton(x+12,by,w-24,48,buy);
 }
 bool EnergyCanBuy(int tier){return robin.coin>=ShopEnergy::Price(tier)&&robin.heart+ShopEnergy::Amount(tier)<=GetInitHeart()&&!IapIsBusy();}
+void EnergyBundleArtwork(int amount,int x,int top,int size){
+ // Reuse the native currency artwork at one unit scale, like a stacked commodity.
+ // Quantity changes the number of visible bolts, never the wallet/HUD icon.
+ const float pile[][2]={{.28f,.30f},{.50f,.28f},{.72f,.30f},{.36f,.51f},{.64f,.51f},{.50f,.72f}};
+ const float bundle[][2]={{.34f,.37f},{.66f,.37f},{.50f,.65f}};
+ const int count=amount>=20?6:amount>=10?3:1,unit=(int)(size*.56f);
+ for(int n=0;n<count;++n){
+  const float cx=count==6?pile[n][0]:count==3?bundle[n][0]:.50f;
+  const float cy=count==6?pile[n][1]:count==3?bundle[n][1]:.50f;
+  DrawUiCurrencyIcon(UiAction::EnergyResource,x+(int)(cx*size)-unit/2,top-(int)(cy*size)+unit/2,unit);
+ }
+}
 void EnergyCard(int tier,int x,int y,int w,int h){
  MenuUi::panel(x,y,w,h,MenuUi::Surface,MenuUi::Edge);
  char text[80];sprintf(text,"에너지 %d",ShopEnergy::Amount(tier));Label(text,x+w/2,y-14,w-12,.85f);
- const int size=Min(w-32,h-116);
- DrawUiCurrencyIcon(UiAction::EnergyResource,x+(w-size)/2,y-44,size);
+ const int area=Min(w-32,h-116),size=Min(104,area);
+ EnergyBundleArtwork(ShopEnergy::Amount(tier),x+(w-size)/2,y-44-(area-size)/2,size);
  const int by=y-h+60;
  snprintf(text,sizeof(text),"%lld",(long long)ShopEnergy::Price(tier));
- UiAction::Button buy;buy.content=UiAction::IconText;buy.primary.image=ITEM_PREMIUM_DIAMOND_ICON;buy.text=text;buy.command=TOUCH_FUNC_SHOP_ENERGY+tier;buy.fill=RaisedButton::Green;buy.enabled=EnergyCanBuy(tier);buy.sizeRole=UiAction::MenuActionSize;
+ UiAction::Button buy;buy.content=UiAction::IconText;buy.primary.image=ITEM_PREMIUM_DIAMOND_ICON;buy.text=text;buy.command=TOUCH_FUNC_SHOP_ENERGY+tier;buy.fill=RaisedButton::Yellow;buy.enabled=EnergyCanBuy(tier);buy.sizeRole=UiAction::PriceSize;buy.widthRole=UiAction::MediumWidth;
  DrawUiActionButton(x+12,by,w-24,48,buy);
 }
 void Overlay(int top) {
@@ -135,59 +138,97 @@ void Overlay(int top) {
 }
 int monthlyFirstVisibleDay=0,monthlyLastVisibleDay=0;
 void Monthly(int x,int y,int w,int h,int kind){
+ if(!ShopMonthlyUnlocked(kind))return;
  const float s=DX/640.f;const long long now=MC_knlCurrentTimeStamp();
+ // This legacy body origin predates the tall-phone inset used by ShopDraw.
+ // Keep the footer fixed while reserving the actual shared-header clearance.
+ const int headerClearance=std::max(0,AdaptiveUi::portraitTopInset(DX,DY)-20);
+ y-=headerClearance;h-=headerClearance;
  const long long until=kind?robin.heartPassTs:robin.growthPassTs;const bool on=until>now;
- Label(u8"30일 추가 보상 전체 목록",x+w/2,y-(int)(10*s),w-20,.60f*s);
- DrawShopPackageArt(kind?4:3,x+(int)(14*s),y-(int)(38*s),(int)(72*s));
+ const int bannerH=(w-16)/3,metaTop=y-bannerH-12;
+ ProgressionUi::passBannerArt(kind?4:3,x+8,y,w-16,bannerH);
+ DrawUiOutlinedText(kind?u8"매일 에너지 보급":u8"매일 성장 보급",x+26,y-52,(w-16)*3/5-32,40,24,0xFFFFFF);
+ DrawUiOutlinedText(u8"무료 보급 · 유료 추가 혜택",x+26,y-102,(w-16)*3/5-32,32,18,0xE3D6AD);
  char text[160];
  if(on)snprintf(text,sizeof(text),u8"이용 중 · %lld일 남음",(until-now+86399)/86400);
- else snprintf(text,sizeof(text),u8"30일 보급 구성 미리보기");
- Label(text,x+w/2+(int)(38*s),y-(int)(44*s),w-(int)(116*s),.44f*s,on?0x8EE6B8:0xCFD6D8);
- Label(u8"KST 00시 초기화 · 미접속분 미지급",x+w/2+(int)(38*s),y-(int)(72*s),w-(int)(116*s),.33f*s,0xA5B5C2);
+ else snprintf(text,sizeof(text),u8"무료 이용 중");
+ Label(text,x+w/2,metaTop,w-20,.44f*s,on?0x8EE6B8:0xCFD6D8);
+ Label(u8"KST 00시 초기화 · 미접속분 미지급",x+w/2,metaTop-(int)(30*s),w-20,.33f*s,0xA5B5C2);
  const auto base=DailySupply::Daily(false,false),paid=DailySupply::Daily(!kind,kind!=0);
  const Progression::Reward extra{paid.gold-base.gold,paid.gems-base.gems,paid.energy-base.energy};
- Label(kind?u8"매일 추가 에너지 10 · 상한 +50 · 회복 2배":u8"매일 추가 골드 700 · 다이아 300 · 전투 골드 +20%",x+w/2,y-(int)(116*s),w-20,.36f*s,0x93C9C4);
- const int listTop=y-(int)(152*s),listBottom=y-h+(int)(184*s),visible=std::max(1,listTop-listBottom),row=(int)(96*s),content=30*row;
+ Label(kind?u8"매일 추가 에너지 10 · 상한 +50 · 회복 2배":u8"매일 추가 골드 700 · 다이아 300 · 전투 골드 +20%",x+w/2,metaTop-(int)(62*s),w-20,.36f*s,0x93C9C4);
+ const int laneW=(w-(int)(88*s))/2,leftX=x+(int)(8*s),rightX=x+w-(int)(12*s)-laneW;
+ const int heading=metaTop-(int)(100*s);
+ DrawPixelPanel(leftX,heading,laneW,(int)(32*s),0x192F40,0x506E82);
+ DrawPixelPanel(rightX,heading,laneW,(int)(32*s),0x302B22,0x927A4D);
+ DrawUiOutlinedText(u8"무료 보상",leftX,heading,laneW,(int)(32*s),20,0xFFFFFF);
+ DrawUiOutlinedText(u8"유료 추가 보상",rightX,heading,laneW,(int)(32*s),20,0xE9CA76);
+ const int listTop=heading-(int)(44*s),listBottom=y-h+(int)(120*s),visible=std::max(1,listTop-listBottom),row=(int)(96*s),content=30*row;
  scT[MENU_SHOP]=std::max(0,content-visible);scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
  monthlyFirstVisibleDay=31;monthlyLastVisibleDay=0;
  SetSectionClip(x,listTop,w,visible,false);
  for(int day=1;day<=30;++day){const int top=listTop-(day-1)*row+scY[MENU_SHOP];
   if(top<listBottom||top-row>=listTop)continue;
   monthlyFirstVisibleDay=std::min(monthlyFirstVisibleDay,day);monthlyLastVisibleDay=day;
-  DrawPixelPanel(x+4,top-2,w-12,row-6,day%2?0x192B37:0x1B303D,0x3C5665);
-  snprintf(text,sizeof(text),u8"%d일차",day);Label(text,x+(int)(48*s),top-(int)(30*s),(int)(82*s),.46f*s);
-  ProgressionUi::currencyRewards(extra,x+(int)(92*s),top-(int)(8*s),w-(int)(112*s),(int)(76*s));
+  DrawPixelPanel(leftX,top-2,laneW,row-6,0x192F40,0x506E82);
+  DrawPixelPanel(rightX,top-2,laneW,row-6,0x302B22,0x927A4D);
+  snprintf(text,sizeof(text),u8"%d일",day);Label(text,x+w/2,top-(int)(30*s),(int)(64*s),.40f*s);
+  ProgressionUi::currencyRewards({base.gold,base.gems,base.energy},leftX+(int)(6*s),top-(int)(8*s),laneW-(int)(12*s),(int)(76*s));
+  ProgressionUi::currencyRewards(extra,rightX+(int)(6*s),top-(int)(8*s),laneW-(int)(12*s),(int)(76*s));
  }
  UnSectionClip(false);
  const int thumb=std::min(visible,std::max((int)(28*s),visible*visible/std::max(1,content)));
  MemRect(x+w-4,listTop,3,visible,0x2E485B);
  if(scT[MENU_SHOP])MemRect(x+w-4,listTop-scY[MENU_SHOP]*(visible-thumb)/scT[MENU_SHOP],3,thumb,0xC6AE72);
  const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
- ProgressionUi::currencyRewards({pending.gold,pending.gems,pending.energy},x+16,y-h+(int)(160*s),w-32,(int)(64*s));
- Button(DailySupply::Any(pending)?u8"오늘 보급 수령":u8"오늘 수령 완료",x+16,y-h+(int)(84*s),w-32,(int)(48*s),TOUCH_FUNC_SHOP_MONTHLY_CLAIM,DailySupply::Any(pending));
- Label(u8"판매 종료 · 기본 보급 별도 · 오늘 보급만 수령 가능",x+w/2,y-h+(int)(22*s),w-20,.31f*s,0x9DADB6);
+ const int footerW=(w-40)/2,product=kind?IAP_PASS_HEART:IAP_PASS_GROWTH;
+ const bool tried=ShopMonthlyExperienced(kind),canBuy=IapCanPurchase(product);
+ Button(DailySupply::Any(pending)?u8"오늘 보급 수령":u8"오늘 수령 완료",x+16,y-h+(int)(84*s),footerW,(int)(48*s),TOUCH_FUNC_SHOP_MONTHLY_CLAIM,DailySupply::Any(pending));
+ if(on)snprintf(text,sizeof(text),u8"유료 혜택 이용 중");
+ else if(!tried)snprintf(text,sizeof(text),u8"무료 보급부터 이용");
+ else snprintf(text,sizeof(text),u8"구매 · %s",ProgressionUi::price(product));
+ Button(text,x+w-16-footerW,y-h+(int)(84*s),footerW,(int)(48*s),TOUCH_FUNC_SHOP_IAP+product,canBuy);
+ Label(on?u8"매일 무료 보상 + 유료 추가 보상":!tried?u8"무료 보급 수령 후 유료 혜택 구매 가능":canBuy?u8"구매일부터 30일 동안 추가 혜택":u8"결제 연결 준비 중",x+w/2,y-h+(int)(22*s),w-20,.31f*s,0x9DADB6);
+}
+void MonthlyOffer(int kind,int x,int top,int w){
+ const int h=264,bannerH=(w-8)/3;
+ DrawRenewalPanel(x,top,w,h,0x192F40,0x506E82);
+ ProgressionUi::passBannerArt(kind?4:3,x+4,top-4,w-8,bannerH);
+ DrawUiOutlinedText(kind?u8"에너지 월정액":u8"성장 월정액",x+12,top-20,w*3/5-20,46,21,0xFFFFFF);
+ DrawUiOutlinedText(u8"무료 보급부터 이용",x+10,top-bannerH-12,w-20,30,18,0xE3D6AD);
+ const auto free=DailySupply::Daily(false,false);
+ ProgressionUi::currencyRewards({free.gold,free.gems,free.energy},x+12,top-bannerH-48,w-24,64);
+ Button(u8"보급 보기",x+12,top-h+54,w-24,42,ProgressionUi::command(130+kind));
 }
 void DailySupplyOffer(int x,int top,int w){
  const long long now=MC_knlCurrentTimeStamp();
  const auto pending=DailySupply::Pending(now,robin.growthPassTs,robin.heartPassTs,robin.dailySupplyClaimDay);
  const bool ready=DailySupply::Any(pending);
- const auto shown=ready?pending:DailySupply::Daily(robin.growthPassTs>now,robin.heartPassTs>now);
- DrawRenewalPanel(x,top,w,184,0x0F1C25,0x526B7B);
- Label(u8"매일 무료 보급",x+(w-184)/2,top-14,w-208,.62f);
- Label(u8"매일 00시 초기화",x+(w-184)/2,top-46,w-208,.37f,0xA5B5C2);
- DrawShopPackageArt(0,x+18,top-84,72);
- const long long amounts[]={shown.gold,shown.gems,shown.energy};int slot=0,count=0;
- for(auto amount:amounts)if(amount>0)++count;
- const int left=x+112,space=w-128,gap=16,tile=76,total=count*tile+(count-1)*gap;
- for(int kind=0;kind<3;++kind)if(amounts[kind]>0)ProgressionUi::rewardChip(kind,amounts[kind],left+(space-total)/2+slot++*(tile+gap),top-88,tile,tile);
- UiAction::Button b;b.text=ready?u8"무료 수령":u8"수령 완료";b.fill=RaisedButton::Green;
+ const int today=DailySupply::Day(now);
+ const bool basicReady=robin.dailySupplyClaimDay[0]<today;
+ const bool monthlyPending=(robin.growthPassTs>now&&robin.dailySupplyClaimDay[1]<today)||(robin.heartPassTs>now&&robin.dailySupplyClaimDay[2]<today);
+ const auto shown=DailySupply::Daily(false,false); // Free offer always contains its two actual base rewards.
+ DrawRenewalPanel(x,top,w,184,0x1B3045,ready?0xD5B368:0x526B7B);
+ const int half=(w-40)/2;
+ const char* names[]={u8"골드",u8"에너지"};const long long amounts[]={shown.gold,shown.energy};
+ const int alpha=m_lgrpAlpha;if(!basicReady)SetAlpha(alpha*3/4);
+ for(int i=0;i<2;++i){
+  const int left=x+20+i*(half+8);
+  DrawUiCurrencyIcon(i?UiAction::EnergyResource:UiAction::GoldResource,left+4,top-22,56);
+  MenuUi::label(names[i],left+76,top-18,half-84,24,18,0xBBD1DE);
+  MenuUi::label(UiAction::Sizing::amount(amounts[i]),left+76,top-45,half-84,34,28,MenuUi::Light);
+ }
+ SetAlpha(alpha);
+ MemRect(x+w/2,top-22,1,56,0x526B7B);
+ const char* meta=monthlyPending?(basicReady?u8"매일 00시 갱신 · 월정액 보상 함께 수령":u8"무료 선물 수령 완료 · 월정액 보상 대기"):u8"매일 00시 갱신";
+ MenuUi::label(meta,x+20,top-92,w-40,22,18,0xA5B5C2,true);
+ UiAction::Button b;b.text=ready?(basicReady?u8"무료로 받기":u8"월정액 보상 받기"):u8"수령 완료";b.fill=RaisedButton::Green;b.sizeRole=UiAction::MenuActionSize;
  b.command=TOUCH_FUNC_SHOP_MONTHLY_CLAIM;b.enabled=ready;b.claimable=ready;
- DrawUiActionButton(x+w-172,top-18,156,40,b);
+ DrawUiActionButton(x+16,top-124,w-32,48,b);
 }
 void CategoryBand(const char* name,int x,int top,int w){
  MenuUi::section(name,x,top,w);
 }
-bool RecommendStarter(){return IapProductVisible(IAP_STARTER)&&!robin.progression[29];}
 void MerchantHeader(int x,int top,int w,int h){
  auto* image=cocos2d::Director::getInstance()->getTextureCache()->addImage("res/shop-merchant-banner-v1.png");
  if(image){image->setAliasTexParameters();const auto size=image->getContentSizeInPixels();DrawMenuBackdropCrop(image,0,0,size.width,size.height,x,top,w,h);}
@@ -195,35 +236,44 @@ void MerchantHeader(int x,int top,int w,int h){
  DrawUiOutlinedText(u8"떠돌이 상점",x+18,top-22,w*3/5-24,42,32,0xFFFFFF);
  DrawUiOutlinedText(u8"모험에 필요한 물자를\n둘러보세요.",x+18,top-75,w*3/5-24,62,22,0xFFFFFF);
 }
-void RecommendedCard(bool second,int x,int top,int w){
- const bool starter=second&&RecommendStarter();const int chest=second?2:0;
- const bool free=!second&&robin.progression[Progression::ChestDay]<Progression::day(MC_knlCurrentTimeStamp());
- MenuUi::panel(x,top,w,156,MenuUi::Surface,MenuUi::Edge);
- if(starter)DrawUiCurrencyIcon(UiAction::GemResource,x+18,top-42,64);
- else {const int image=ChestImageId(BOX_PAID0+chest);if(!sprite[image])LoadImg(image);if(sprite[image])DrawImage(510,512,0,0,x+12,top-38,0,0,0,0,0,86.f/512,sprite[image],image);}
- const char* name=starter?u8"초심자 패키지":second?u8"크리스탈 보물상자":free?u8"오늘의 무료 상자":u8"브론즈 보물상자";
- DrawUiOutlinedText(name,x+104,top-12,w-116,44,22,0xFFFFFF);
- char price[80];if(starter)std::snprintf(price,sizeof(price),"%s",ProgressionUi::price(IAP_STARTER));
- else if(free)std::snprintf(price,sizeof(price),u8"무료");
- else std::snprintf(price,sizeof(price),u8"%lld %s",GetBoxPrice(BOX_PAID0+chest,GRADE_NORMAL),ShopTreasure::UsesGems(chest)?u8"다이아":u8"골드");
- DrawUiOutlinedText(price,x+104,top-58,w-116,28,20,0xFFFFFF);
- UiButtonStyle style;style.fill=RaisedButton::Yellow;
- DrawUiButton(x+w-188,top-100,176,48,u8"상품 보기",second?RecommendSecond:RecommendChest,false,true,style);
+void ShopTabIcon(int x,int top,int size,int kind){
+ if(kind==ShopCatalog::Currency){DrawUiCurrencyArtwork(UiAction::GemResource,x,top,size);return;}
+ if(kind==ShopCatalog::Packages){DrawShopPackageArt(1,x,top,size);return;}
+ const int image=ChestImageId(BOX_PAID0);if(!sprite[image])LoadImg(image);
+ if(sprite[image])DrawImage(510,512,0,0,x,top,false,0,0,0,0,size/512.f,sprite[image],image);
+}
+void Tabs(int x,int top,int w){
+ // Visual order is independent of stable catalog IDs used by existing shortcuts.
+ const int order[]={ShopCatalog::Gear,ShopCatalog::Currency,ShopCatalog::Packages};
+ const char* names[]={u8"보물·전투 덱",u8"재화",u8"패키지"};
+ const int gap=8,cell=(w-2*gap)/3;
+ MemRect(x,top-62,w,2,0x40566F);
+ for(int i=0;i<3;++i){
+  const bool selected=tab==order[i];const int left=x+i*(cell+gap);
+  UiAction::Button b;b.surface=UiAction::Secondary;b.content=UiAction::IconText;
+  b.command=TOUCH_FUNC_SHOP_MAIN_TAB+order[i];b.text=names[i];b.selected=selected;
+  b.fill=selected?RaisedButton::Yellow:RaisedButton::Blue;b.textColor=selected?0x382812:0xFFFFFF;
+  b.primary.paint=ShopTabIcon;b.primary.tag=order[i];b.sizeRole=UiAction::MenuActionSize;
+  DrawUiActionButton(left,top,cell,56,b);
+  if(selected)MemRect(left+24,top-62,cell-48,3,0xFFD575);
+ }
 }
 void Draw(float x,float y,float w,float h,float zoom) {
+ // The unified list refreshed daily/season state through supply() on every draw.
+ // Keep that existing synchronization independent of the visible category.
+ ProgressionUi::refresh();
  if(AdaptiveUi::centeredMenu()){x=(float)AdaptiveUi::menuLeft();w=(float)AdaptiveUi::menuWidth();}
  currencyCardsDrawn=0;
  const int top=(int)y,head=AdaptiveUi::enabled()?std::max(58,(int)std::ceil(AdaptiveUi::minimumTouch())+12):58,pad=18;
- const int bodyTop=top-head-12,bottom=drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:12;
+ const int bodyTop=top-head-94,bottom=drawHandle==MD_LOBBY?MergeRouletteBottomNavHeight()+10:12;
+ Tabs((int)x+pad,top-head-6,(int)w-pad*2);
  lastBodyTop=bodyTop;lastBodyBottom=bottom;
 
  // Live treasure products are shared; no hero picker or unavailable cards precede them.
  SetSectionClip((int)x,bodyTop,(int)w,Max(1,bodyTop-bottom),false);
  int cy=bodyTop+scY[MENU_SHOP];const int inner=(int)w-2*pad,cw=(inner-8)/2;
+ if(tab==ShopCatalog::Gear){
  const int bannerH=inner/3;MerchantHeader((int)x+pad,cy,inner,bannerH);cy-=bannerH+18;
- CategoryBand(u8"추천 상품",(int)x+pad,cy,inner);cy-=54;
- RecommendedCard(false,(int)x+pad,cy,(inner-12)/2);RecommendedCard(true,(int)x+pad+(inner+12)/2,cy,(inner-12)/2);cy-=180;
- sectionOffset[ShopCatalog::Gear]=bodyTop+scY[MENU_SHOP]-cy;
  {
   //---- 무료 수령 ----
   if(ShopCatalog::DailyConfigured()) {
@@ -238,57 +288,73 @@ void Draw(float x,float y,float w,float h,float zoom) {
   cy-=12;
 
   //---- 종합 상자 ----
+  sectionOffset[ShopCatalog::Gear]=bodyTop+scY[MENU_SHOP]-cy;
   CategoryBand(u8"보물상자",(int)x+pad,cy,inner);cy-=58;
-  const int columns=3,boxW=(inner-16)/columns,cardH=280,pitch=cardH+12;
-  for(int k=0;k<6;++k)ShopBoxCard(k,x+pad+(k%columns)*(boxW+8),cy-(k/columns)*pitch,boxW,cardH,1);
-  cy-=pitch*2+24;
-  cy-=ProgressionUi::supply((int)x+pad,cy,inner,false);
-  CategoryBand(u8"매일 무료 보급",(int)x+pad,cy,inner);cy-=54;
-  DailySupplyOffer((int)x+pad,cy,inner);cy-=208;
+  const int columns=2,boxW=(inner-12)/columns,cardH=280,pitch=cardH+12;
+  for(int k=0;k<6;++k){
+   const int bx=(int)x+pad+(k%columns)*(boxW+12),by=cy-(k/columns)*pitch;
+   ShopBoxCard(k,bx,by,boxW,cardH,1);
+   if(k>=3){const int size=Min(boxW-20,cardH-126);DrawShopPremiumArtworkEffect(bx+(boxW-size)/2,by-60,size,size,k-2);}
+  }
+  cy-=pitch*3+24;
+ }
+ gridOfferOffset=sectionOffset[3]=bodyTop+scY[MENU_SHOP]-cy;
+ CategoryBand(u8"전투 덱",(int)x+pad,cy,inner);cy-=54;
+ ProgressionUi::gridOffer((int)x+pad,cy,inner);cy-=ProgressionUi::GridOfferHeight+24;
  }
  sectionOffset[ShopCatalog::Packages]=bodyTop+scY[MENU_SHOP]-cy;
- {
-  CategoryBand(u8"30일 시즌 패스",(int)x+pad,cy,inner);cy-=54;
+ if(tab==ShopCatalog::Packages){
+  CategoryBand(u8"시즌 패스",(int)x+pad,cy,inner);cy-=54;
+  const int packageW=(inner-12)/2;int shown=0;
   for(int pass=0;pass<3;++pass){
    const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
    if(!IapProductVisible(IAP_ADV_PASS+pass)&&!owned)continue;
    Progression::Reward total={};
    for(int tier=0;tier<Progression::Tiers;++tier){const auto free=Progression::reward(pass,tier,false),paid=Progression::reward(pass,tier,true);total.gold+=free.gold+paid.gold;total.gems+=free.gems+paid.gems;total.energy+=free.energy+paid.energy;total.boxes+=free.boxes+paid.boxes;total.material+=free.material+paid.material;}
-   PackageCard(IAP_ADV_PASS+pass,ProgressionUi::passNames[pass],total,u8"30일 · 진행 단계별 수령",(int)x+pad,cy,inner,10+pass,owned);cy-=288;
+   PackageCard(IAP_ADV_PASS+pass,total,(int)x+pad+(shown%2)*(packageW+12),cy-(shown/2)*PackageCardPitch,packageW,10+pass);++shown;
+  }
+  cy-=((shown+1)/2)*PackageCardPitch;shown=0;
+  int monthlyCount=0;for(int kind=0;kind<2;++kind)if(ShopMonthlyUnlocked(kind))++monthlyCount;
+  if(monthlyCount){
+   CategoryBand(u8"매일 보급",(int)x+pad,cy,inner);cy-=54;int index=0;
+   for(int kind=0;kind<2;++kind)if(ShopMonthlyUnlocked(kind)){MonthlyOffer(kind,(int)x+pad+(index%2)*(packageW+12),cy,packageW);++index;}
+   cy-=280;
   }
   sectionOffset[3]=bodyTop+scY[MENU_SHOP]-cy;
   CategoryBand(u8"성장 패키지",(int)x+pad,cy,inner);cy-=54;
   if(IapProductVisible(IAP_STARTER)){
-   PackageCard(IAP_STARTER,u8"초심자 패키지",{0,2000,300},u8"첫 모험을 위한 보급 · 계정 1회",(int)x+pad,cy,inner,19);cy-=288;
+   PackageCard(IAP_STARTER,{0,2000,300},(int)x+pad,cy,packageW,19);++shown;
   }
   for(int who=0;who<3;++who){
    if(!IapProductVisible(IAP_ROBIN_GROWTH+who))continue;
-   char caption[128];std::snprintf(caption,sizeof(caption),u8"%s 성장 패키지",HeroDisplayName(who));
-   PackageCard(IAP_ROBIN_GROWTH+who,caption,Progression::heroTotal(),u8"Lv.1 · 10 · 20 · 30 달성 보상",(int)x+pad,cy,inner,13+who);cy-=288;
+   PackageCard(IAP_ROBIN_GROWTH+who,Progression::heroTotal(),(int)x+pad+(shown%2)*(packageW+12),cy-(shown/2)*PackageCardPitch,packageW,13+who);++shown;
   }
+  cy-=((shown+1)/2)*PackageCardPitch;
  }
  sectionOffset[ShopCatalog::Currency]=bodyTop+scY[MENU_SHOP]-cy;
- {
+ if(tab==ShopCatalog::Currency){
+  CategoryBand(u8"오늘의 무료 선물",(int)x+pad,cy,inner);cy-=54;
+  DailySupplyOffer((int)x+pad,cy,inner);cy-=208;
+  cy-=ProgressionUi::supply((int)x+pad,cy,inner,false,2);
   //---- 재화 ----
   //
   // Premium gems use the existing coin-product grants; gold is exchanged for gems.
   int shown=0;
   CategoryBand(u8"다이아",(int)x+pad,cy,inner);cy-=54;
-  const int columns=3,cardW=(inner-16)/columns,cardH=240,pitch=cardH+16;
+  const int columns=2,cardW=(inner-12)/columns,cardH=260,pitch=cardH+16;
   for(int i=IAP_COIN_01;i<=IAP_COIN_06;++i) {
    if(!IapProductVisible(i))continue;
-   ShopCard(i,x+pad+(shown%columns)*(cardW+8),cy-(shown/columns)*pitch,cardW,cardH,1);++shown;++currencyCardsDrawn;
+   ShopCard(i,x+pad+(shown%columns)*(cardW+12),cy-(shown/columns)*pitch,cardW,cardH,1);++shown;++currencyCardsDrawn;
   }
   cy-=((shown+columns-1)/columns)*pitch+14;shown=0;
-  CategoryBand(u8"골드 · 다이아로 구매",(int)x+pad,cy,inner);cy-=54;
+  CategoryBand(u8"골드",(int)x+pad,cy,inner);cy-=54;
   for(int i=0;i<6;++i) {
-   GoldCard(i,x+pad+(shown%columns)*(cardW+8),cy-(shown/columns)*pitch,cardW,cardH);++shown;++currencyCardsDrawn;
+   GoldCard(i,x+pad+(shown%columns)*(cardW+12),cy-(shown/columns)*pitch,cardW,cardH);++shown;++currencyCardsDrawn;
   }
   cy-=((shown+columns-1)/columns)*pitch+14;shown=0;
-  CategoryBand(u8"에너지 · 다이아로 충전",(int)x+pad,cy,inner);cy-=54;
-  {char now[64];snprintf(now,sizeof(now),"현재 에너지 %lld / %d",(long long)robin.heart,GetInitHeart());Label(now,(int)(x+w/2),cy-4,inner,.6f,0xCFD6D8);cy-=30;}
+  CategoryBand(u8"에너지",(int)x+pad,cy,inner);cy-=54;
   for(int i=0;i<ShopEnergy::Tiers;++i) {
-   EnergyCard(i,x+pad+(shown%columns)*(cardW+8),cy-(shown/columns)*pitch,cardW,cardH);++shown;
+   EnergyCard(i,x+pad+(shown%columns)*(cardW+12),cy-(shown/columns)*pitch,cardW,cardH);++shown;
   }
   cy-=((shown+columns-1)/columns)*pitch;
  }
@@ -316,7 +382,13 @@ void ShopMonthlyDraw(int x,int top,int w,int h,int kind){ShopSpec::Monthly(x,top
 void ShopSupplyIcon(int kind,int x,int top,int size){
  DrawUiCurrencyIcon(kind==0?UiAction::GemResource:kind==1?UiAction::GoldResource:UiAction::EnergyResource,x,top,size);
 }
-void ShopOpenPackageTab(int entry){ProgressionUi::view=-1;ShopSpec::tab=entry==12?ShopCatalog::Currency:entry==13?ShopCatalog::Gear:ShopCatalog::Packages;ShopSpec::pendingJump=ShopSpec::tab==ShopCatalog::Gear?-1:ShopSpec::tab;scY[MENU_SHOP]=scT[MENU_SHOP]=0;}
+void ShopOpenPackageTab(int entry){ProgressionUi::view=-1;ShopSpec::tab=entry==12?ShopCatalog::Currency:entry==13?ShopCatalog::Gear:ShopCatalog::Packages;ShopSpec::pendingJump=-1;scAccelY=0;scY[MENU_SHOP]=scT[MENU_SHOP]=0;}
+void ShopOpenBattleDeckCatalog(){
+ if(drawHandle==MD_LOBBY&&(curMenu!=MENU_SHOP||popUpCnt==0)){
+  while(popUpCnt>0)ClosePopUp();touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;
+ }
+ ShopOpenPackageTab(13);ShopSpec::pendingJump=3;mustRefresh=true;
+}
 bool ShopMonthlyClaim(){
  using namespace ShopSpec;
  if(purchasing||IapIsBusy()||IsStageRealtime()||StageRunPersistentEquipment(0))return false;
@@ -339,7 +411,7 @@ bool ShopCurrencyReviewChecks(){
 bool ShopCatalogTouch(int command) {
  using namespace ShopSpec;
  if(command==RecommendChest||command==RecommendSecond){
-  if(curMenu==MENU_SHOP&&ProgressionUi::view<0)pendingJump=command==RecommendSecond&&RecommendStarter()?3:ShopCatalog::Gear;
+  if(curMenu==MENU_SHOP&&ProgressionUi::view<0)pendingJump=ShopCatalog::Gear;
   return true;
  }
  if(command==TOUCH_FUNC_SHOP_MONTHLY_CLAIM){ShopMonthlyClaim();return true;}
@@ -367,7 +439,7 @@ bool ShopCatalogTouch(int command) {
  }
  if(command>=TOUCH_FUNC_SHOP_MAIN_TAB&&command<TOUCH_FUNC_SHOP_MAIN_TAB+3) {
   ProgressionUi::view=-1;tab=command-TOUCH_FUNC_SHOP_MAIN_TAB;detail=-1;resultOpen=false;granted.clear();message.clear();
-  pendingJump=tab==ShopCatalog::Gear?-1:tab;
+  pendingJump=-1;scAccelY=0;scDir=SCROLL_NOTHING;
   if(tab==ShopCatalog::Gear)hero=Max(0,Min(TOTALCHAR-1,(int)curHero));
   scY[MENU_SHOP]=scT[MENU_SHOP]=0;return true;
  }

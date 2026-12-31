@@ -10,6 +10,7 @@ parser.add_argument('--exe', default='proj.win32/Debug.win32/cs.exe')
 parser.add_argument('--height', type=int, nargs='+', default=[850, 1408])
 parser.add_argument('--lesson', nargs='+', default=['inspire', 'heal', 'shield', 'expose', 'strike', 'volley', 'chill', 'burn', 'cannon', 'summon', 'hero'])
 parser.add_argument('--workers', type=int, default=2)
+parser.add_argument('--output-prefix', default='')
 args = parser.parse_args()
 spec = importlib.util.spec_from_file_location('native_review', ROOT/'tools/items/verify_runtime.py')
 review = importlib.util.module_from_spec(spec)
@@ -17,7 +18,7 @@ spec.loader.exec_module(review)
 review.EXE = (ROOT/args.exe).resolve()
 def run_case(case):
     height, mode = case
-    folder = f'crew-strategy-{mode}-{height}'
+    folder = f'{args.output_prefix}crew-strategy-{mode}-{height}'
     account = ROOT/'output/item-series/runtime'/folder/'debug-strategy-account'
     account.mkdir(parents=True, exist_ok=True)
     review.run(height, {'CS_CREW_SKILL_SAMPLE': 'buff', 'CS_CREW_STRATEGY_REVIEW': mode,

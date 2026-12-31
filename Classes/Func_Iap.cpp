@@ -6,6 +6,7 @@
 #include "Config/IapConfig.h"
 #include "Config/ShopConfig.h"
 #include "Mailbox.h"
+#include "MonthlySupplyAccess.h"
 #include <chrono>
 #if (CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID)
 #include "platform/android/jni/JniHelper.h"
@@ -125,6 +126,9 @@ bool IapGrowthPass(void)
 {
 	return IapPassOn(robin.growthPassTs);
 }
+bool ShopMonthlyUnlocked(int kind){return MonthlySupplyAccess::unlocked(kind,robin.adventureCleared,robin.lv,kind?robin.heartPassTs:robin.growthPassTs);}
+bool ShopMonthlyExperienced(int kind){return kind>=0&&kind<2&&MonthlySupplyAccess::experienced(robin.dailySupplyClaimDay[0],kind?robin.heartPassTs:robin.growthPassTs);}
+bool ShopMonthlyUpgradeEligible(int kind){return MonthlySupplyAccess::canUpgrade(kind,robin.adventureCleared,robin.lv,robin.dailySupplyClaimDay[0],kind?robin.heartPassTs:robin.growthPassTs,MC_knlCurrentTimeStamp());}
 
 const char* IapProductId(int product)
 {
@@ -761,10 +765,12 @@ bool IapCanPurchase(int product)
     if(!IapProductVisible(product))return false;
 	// Both mobile adapter and production receipt verifier are currently placeholders.
 	// Existing pending journals still recover through IapUpdate; only new sales stop.
-	if(product<0||product>=TOTALIAPPRODUCT||product==IAP_INVEN_20||product==IAP_PASS_HEART||product==IAP_PASS_GROWTH)return false;
+	if(product<0||product>=TOTALIAPPRODUCT||product==IAP_INVEN_20)return false;
+    if((product==IAP_PASS_HEART||product==IAP_PASS_GROWTH)&&!ShopMonthlyUpgradeEligible(product==IAP_PASS_HEART?1:0))return false;
 	// Retired product numbers remain receipt-journal compatible; never sell them.
 	if(product>=IAP_HEART_01&&product<=IAP_CASH_06)return false;
 	if(product==IAP_STARTER&&robin.progression[29])return false;
+	if(product==IAP_GRID_32&&robin.progressionOwned[6]>0)return false;
 	if(product>=IAP_ADV_PASS&&product<=IAP_BOSS_PASS&&(!SeasonPass::id(MC_knlCurrentTimeStamp())||SeasonPass::owned(robin.progressionOwned[product-IAP_ADV_PASS],MC_knlCurrentTimeStamp())))return false;
 	return SHOP_STORE_CONNECTED&&SHOP_RECEIPTS_VERIFIED&&IapVerificationReady()&&!Mailbox::maintenance()&&gNetUserId>0&&!NetLoginUsesLocalData()&&IapPriceText(product)[0]!=0;
 }

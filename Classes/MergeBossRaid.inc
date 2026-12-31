@@ -53,7 +53,7 @@ bool storeOverview(){return review&&std::getenv("CS_STORE_VIDEO_REVIEW")&&std::g
 float storeOverviewScale(){return storeOverview()?castleZoom/PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight):1.f;}
 
 float scale(){return DX/640.f;}
-float actorZoom(){return PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.05f*storeOverviewScale();}
+float actorZoom(){return HEROZOOM*WorldActorScale::Multiplier*storeOverviewScale();}
 int floorY(){return ground+(int)(20*scale());}
 int screenX(float x){return heroX+(int)(x*lane);}
 long long epochDay(){return (long long)(std::time(nullptr)/86400);}
@@ -64,18 +64,18 @@ Box lobbyBox(){
     return {siege.x,siege.y-(int)(104*s),siege.w,(int)(110*s)};
 }
 bool lobbyAllowed(){
-    return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&
+    return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyUiEntryClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&
         !RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!titleCampOnly&&!MergeTutorialLive();
 }
 //중단한 전투(중간 저장). 로비에 처음 설 때 한 번 먼저 묻는다.
 bool resumeAsk=false,resumeChecked=false,savePending=false;
 void checkSave();
-void drawLobbyButton(){
-    if(!lobbyAllowed())return;
+void drawLobbyButton(bool presenting=false){
+    if(!lobbyAllowed()&&!presenting)return;
     invasionUpdate();
     if(!EarlyModeUnlocked(EarlyProgression::Raid))return;
     invasionLobbyArt();
-    const float s=scale();const Box b=lobbyBox();
+    const float s=scale();const auto motion=GetLobbyUiMotion(LobbyUiMotion::Side,3);const Box b=lobbySideMotionBox(lobbyBox(),motion);
     const int lift=lobbyFinger>=0?(int)(3*s):0;
     const long long now=(long long)std::time(nullptr);
     const long long remaining=BossRaidRules::secondsUntilInvasion(now);checkSave();
@@ -85,7 +85,7 @@ void drawLobbyButton(){
     else if(phase==BossInvasion::Active){const long long left=std::max(0LL,(long long)campaign.value[BossInvasion::Deadline]-(long long)MC_knlCurrentTimeStamp());
         std::snprintf(text,sizeof(text),u8"\uBCF4\uC2A4\uB808\uC774\uB4DC\n%lld:%02lld:%02lld",left/3600,left/60%60,left%60);
     }else std::snprintf(text,sizeof(text),phase==BossInvasion::Cleared?u8"\uBCF4\uC2A4 \uACA9\uD30C!":u8"\uCE68\uACF5 \uC885\uB8CC");
-    UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=text;ui.iconSize=64;ui.textZoom=.58f;
+    UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;ui.text=text;ui.iconSize=64*motion.scale;ui.textZoom=.58f*motion.scale;
     ui.primary.tag=std::max(0,std::min(STAGEBG_REGION_CNT-1,combatRegion()));
     ui.primary.paint=[](int x,int top,int size,int region){
      const float s=size/64.f;const int cx=x+size/2,cy=top-size/2;
@@ -100,7 +100,7 @@ void drawLobbyButton(){
       DrawCmfDetail(cmf,motion,cx,cy,LEFT,zoom,0,true);
      }
     };
-    DrawUiActionButton(b.x,b.y-lift,b.w,(int)(110*s),ui);
+    const int alpha=m_lgrpAlpha;SetAlpha((int)(alpha*motion.alpha));DrawUiActionButton(b.x,b.y-lift,b.w,b.h,ui);SetAlpha(alpha);
 }
 
 //---- 들어가기 ----
@@ -191,8 +191,7 @@ int raidMinionType(int region,int slot){
 }
 Look battleLook(int type,bool boss){
  Look v=makeLook(type,1,1);if(v.cmf<0)return v;
- const int base=NativeRig::species(v.npc);
- v.zoom=NormalEncounterGroups::monsterZoom(base>=0&&base<enemyZoom_COUNT?enemyZoom[base]:1.f,boss?3:0)*scale()*storeOverviewScale();
+ v.zoom=NormalEncounterGroups::monsterZoom(boss?3:0)*scale()*storeOverviewScale();
  return v;
 }
 bool raidPaused=false;   //첫 안내가 떠 있는 동안 전투를 멈춘다

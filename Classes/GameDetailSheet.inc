@@ -1,4 +1,4 @@
-#include "Data/AllyBalanceData.h"
+﻿#include "Data/AllyBalanceData.h"
 #include "Data/BossRaidRules.h"
 #include "Data/FieldRules.h"
 #include "Data/CastleTurretProgression.h"
@@ -95,6 +95,7 @@ static std::vector<Row> rows(int k,ITEM* it,int who){
  }
  if(k==DetailCrew){
   const int c=it->detail,star=MergeTrees::Star(c);const auto* p=AllyBalance::Get(c);
+  if(mode!=2){const auto bps=MergeRouletteDetailCrewPercentBps(c,it->lv);if(bps>=0){char coefficient[80];snprintf(coefficient,sizeof(coefficient),"%.2f%%",bps/100.);add(out,u8"\uc5f0\uacb0 \ubb34\uae30 \uacf5\uaca9\ub825",coefficient,0xF1CE75);if(page&&it->lv<GetCrewMaxLevelFor(it)){snprintf(coefficient,sizeof(coefficient),"%.2f%% > %.2f%%",bps/100.,MergeRouletteDetailCrewPercentBps(c,it->lv+1)/100.);add(out,u8"\ub2e4\uc74c \ub808\ubca8 \ubc30\uc728",coefficient,0x82D6B4);}}}
   if(page){
    add(out,u8"고유 등급 / 영구 강화",number(star)+u8"성 / Lv."+number(it->lv));
    if(it->lv<GetCrewMaxLevelFor(it)){

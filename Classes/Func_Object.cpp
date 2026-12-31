@@ -1,4 +1,4 @@
-﻿#include "Data/RangedWeaponGrowth.h"
+#include "Data/RangedWeaponGrowth.h"
 #include "Core.h"
 #include "Func.h"
 #include "Data.h"
@@ -261,51 +261,6 @@ static void DrawStatusIconCell(int debuffIdx, int turnNumber,
  *
  * 높이는 enemyData 의 YPOS(설계상 몸 높이)를 쓴다. 고정값을 쓰면 개구리처럼
  * 큰 몬스터에서 아이콘이 몸 한가운데에 박힌다. */
-static void DrawStatusFxOverObject(OBJECT* pObj, int obj)
-{
-	if (drawHandle == MD_LOBBY)
-		return;
-	const float fxZoom = 0.5f;
-	int debuffIdx;
-	float scale;
-	float rotation;
-	float numScale;
-	float bodyH;
-
-	if (statusApplyFxFrame[obj] > 0) {
-		debuffIdx = statusApplyDebuff[obj];
-		scale = GetStatusApplyIconScale(statusApplyFxFrame[obj]);
-		rotation = GetStatusApplyIconRotation(statusApplyFxFrame[obj]);
-		numScale = GetStatusApplyNumScale(statusApplyFxFrame[obj]);
-	}
-	else if (statusRecoverFxFrame[obj] > 0) {
-		debuffIdx = statusRecoverDebuff[obj];
-		scale = GetStatusRecoverIconScale(statusRecoverFxFrame[obj]);
-		rotation = GetStatusRecoverIconRotation(statusRecoverFxFrame[obj]);
-		numScale = GetStatusRecoverNumScale(statusRecoverFxFrame[obj]);
-	}
-	else if (statusStackFxFrame[obj] > 0) {
-		//턴이 하나 쌓였을 뿐이므로 아이콘은 제 크기 그대로 두고 숫자만 튄다.
-		debuffIdx = statusStackDebuff[obj];
-		scale = 1.0f;
-		rotation = 0.0f;
-		numScale = GetStatusApplyNumScale(statusStackFxFrame[obj]);
-	}
-	else
-		return;
-
-	if (scale <= 0.0f)
-		return;
-
-	bodyH = GetNeutralDrawHeight(pObj) * pObj->zoom;
-
-	DrawStatusIconCell(debuffIdx, GetDebuffDisplayTurn(pObj, debuffIdx),
-		xOffset + pObj->x - rx,
-		STATUSWIN_Y + (rh - 4) * TSIZE - (pObj->y - OBJIMGGAP) - ry
-			//스턴 별/중독 연기보다 위에 떠서 캐릭터 상태 연출을 가리지 않는다.
-			+ bodyH + (float)(32 * _2X),
-		fxZoom * STATUSICONSHRINK * scale, rotation, 1.05f, numScale);
-}
 
 #include "BattleStatusRenderer.inc"
 

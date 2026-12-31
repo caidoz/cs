@@ -13,9 +13,10 @@ parser.add_argument('--skill',type=int,default=80)
 args=parser.parse_args()
 out=ROOT/f'output/hit-particle-visibility/{args.label}{"-guard" if args.guard else ""}-{args.height}'
 out.mkdir(parents=True,exist_ok=True)
+account=out/'isolated-account';account.mkdir(exist_ok=True)
 trace=out/'checks.log';trace.write_text('')
 env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
-env.update(CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(args.height),
+env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(args.height),
  CS_MERGE_REVIEW_PATH=out.as_posix()+'/',CS_CREW_SKILL_SAMPLE='hero',
  CS_COMBAT_FX_REVIEW='1',CS_HIT_PARTICLE_REVIEW='1')
 env['CS_HIT_PARTICLE_SKILL']=str(args.skill)

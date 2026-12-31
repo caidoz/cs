@@ -12,7 +12,10 @@ static UnitUpgrade::View upgradeView(ITEM* it){
  v.have=it->count;v.need=GetCrewUpgradeCost(it,0);v.gold=GetCrewUpgradeCost(it,1);v.enabled=CanCrewLevelUp(it);
  v.upgrade=TOUCH_FUNC_CREW_LEVELUP;v.close=UpgradeBack;
  const char* names[]={u8"일반 피해",u8"공성전 피해",u8"레이드 피해"};const int icons[]={ICON_EVENT_SWORD,ICON_SHIELD,ICON_EVENT_AXE};
- for(int mode=0;mode<3;++mode)v.stats.push_back({icons[mode],names[mode],DetailSheet::crewHit(it->detail,it->lv,mode),DetailSheet::crewHit(it->detail,Min(it->lv+1,v.maximumLevel),mode)});
+ for(int mode=0;mode<3;++mode){const auto percent=mode==0?MergeRouletteDetailCrewPercentBps(it->detail,it->lv):-1;
+  if(percent>=0)v.stats.push_back({icons[mode],u8"\uc2a4\ud0ac \ubc30\uc728",percent,MergeRouletteDetailCrewPercentBps(it->detail,Min(it->lv+1,v.maximumLevel)),true});
+  else v.stats.push_back({icons[mode],names[mode],DetailSheet::crewHit(it->detail,it->lv,mode),DetailSheet::crewHit(it->detail,Min(it->lv+1,v.maximumLevel),mode)});
+ }
  return v;
 }
 

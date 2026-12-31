@@ -18,7 +18,7 @@
 #include "QuietCardStyle.h"
 #include "RaisedButtonStyle.h"
 void DrawCastleMenuBackdrop(int,int,int,int,int);
-void DrawHeroCastleBackdrop(int,int,int,int,int);
+void DrawHeroCastleBackdrop(int,int,int,int,int,bool grounded=false);
 void DrawMenuRoomBackdrop(int,int,int,int,int,int);
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 
@@ -402,20 +402,6 @@ static float sCrewEquipBtnH = 0.0f;
 // 자라므로 아래로 갈수록 y가 준다.
 
 //늘리지 않고 그대로. 크기는 zoom으로만 정한다.
-static void DrawWinFlat(int sx, int sy, int sw, int sh, float x, float y, float z)
-{
- if(sx==WP_CLOSE_X&&sy==WP_CLOSE_Y){DrawUiPopupClose((int)x,(int)y,(int)(sw*z));return;}
-
-	if(PixelEquipmentUi()) {
-		DrawPixelPanel((int)x,(int)y,(int)(sw*z),(int)(sh*z));
-		const float tz=Min(1.5f,sw*z/24);
-		SetFontColor(COLOR_WHITE);CenterTextStrSolid(sx==WP_CLOSE_X?"X":">",(int)(x+sw*z/2),(int)(y-(sh*z-FONT_HEIGHT*tz)/2),tz);
-		return;
-	}
-	DrawImageScale(sw, sh, sx, sy, x, y,
-		false, false, false, false, false, z, z,
-		sprite[WIN_IMG], WIN_IMG);
-}
 
 //9조각. 네 모서리는 그대로 두고 변과 가운데만 늘린다.
 //모서리 장식이 찌그러지지 않는다.
@@ -685,81 +671,6 @@ static void CdDrawFrame(int titleTextIdx, int closeTouchFunc = TOUCH_FUNC_CLOSEA
 //옮겨 다닐 때 버튼이 움찔거려 보이기 때문에, 아예 한 군데서만 정한다.
 //
 //needPiece 가 0 이면 카드는 안 든다는 뜻이라 그 자리를 비운다.
-static void DrawCdCost(long long needPiece, long long havePiece,
-	long long needGold, bool canUp, int touchFunc)
-{
-	float inL = (float)CD_BODY_X + 56.0f;
-	float inW = (float)CD_DESIGNW - inL * 2;
-
-	float cy = (float)CD_COST_Y;
-	float ch = (float)CD_COST_H;
-	float cw = inW * 0.80f;
-	float cl = inL + (inW - cw) / 2;
-
-	//카드 뒷면. 원본은 242x340 이라 높이에서 폭이 나온다.
-	float backH = ch - 30.0f;
-	float backZ = backH / 340.0f;
-	float backW = 242.0f * backZ;
-	float backX = cl + cw * 0.24f;
-
-	//금화. DrawIcon 은 ITEMICONSIZE(32) 를 1.0 으로 친다.
-	//자리는 아래에서 액수 폭을 재고 정한다.
-	float coinS = 88.0f;
-
-	float by = (float)CD_BTN_Y;
-	float bh = (float)CD_BTN_H;
-	float bw = inW * 0.56f;
-	float bl = inL + (inW - bw) / 2;
-
-	bool enoughGold = (robin.gold >= needGold);
-
-	DrawWin9(WP_INNER_X, WP_INNER_Y, WP_INNER_W, WP_INNER_H, WP_INNER_CAP,
-		Loc(cl), LocY(cy), cw * sCdU, ch * sCdU, sCdU);
-
-	CdBodyId(TEXT_CREW_NEEDCURRENCY, cl + 24.0f,
-		CdMidY(cy, ch, 1.54f) - 8.0f, 1.54f, LEFT, CD_INK);
-
-	//드는 것은 이 놈의 카드라서, 뽑기에서 카드가 튀어나올 때 보이는 그 뒷면을
-	//그대로 쓴다. backFrame 1 이 뒤집히기 전 온전한 뒷면이다.
-	if (needPiece > 0) {
-		bool enoughPiece = (havePiece >= needPiece);
-
-		DrawItemCardBack(1, Loc(backX), LocY(cy + (ch - backH) / 2),
-			backZ * sCdU, 1);
-
-		memset(&tempStr, 0, sizeof(tempStr));
-		sprintf(tempStr, "x%lld", needPiece);
-
-		//카드 그림 위에 걸치므로 테두리를 둘러 그림에서 떼어낸다.
-		//네 자리까지 온다. 오른쪽 금화와 부딪히지 않게 왼쪽 맞춤이다.
-		CdText(tempStr, backX + backW + 16.0f, CdMidY(cy, ch, 2.0f) - 8.0f,
-			2.0f, LEFT, enoughPiece ? CD_INK : COLOR_REALRED);
-	}
-
-	memset(&tempStr, 0, sizeof(tempStr));
-	sprintf(tempStr, "%lld", needGold);
-
-	//금화를 액수 바로 앞에 붙인다.
-	//
-	//전에는 칸 폭의 56% 라는 고정 자리였다. 액수는 오른쪽 맞춤이라 자릿수가
-	//늘면 숫자가 왼쪽으로 자라 금화를 파고들고, 적으면 금화와 숫자 사이가
-	//휑하게 벌어졌다. 액수 폭을 재서 그 왼쪽에 8 칸을 띄우고 놓는다.
-	DrawGoldAmount(needGold,(int)Loc(cl+cw-24),(int)LocY(cy+32),(int)(cw*.65f*sCdU),RIGHT);
-
-	//---- 버튼 ----
-	if (canUp)
-		SetRectPoint(Loc(bl), LocY(by), bw * sCdU, bh * sCdU, touchFunc);
-
-	//못 누르면 판째로 회색이다. 글자만 흐리게 하면 노란 판이 그대로 밝아
-	//눌러도 되는 것으로 보인다.
-	if (canUp == false)
-		grayScale = CD_DISABLE_GREY;
-
-	UiButtonStyle upgradeStyle;upgradeStyle.fill=RaisedButton::Yellow;
-	DrawUiButton(Loc(bl),LocY(by),bw*sCdU,bh*sCdU,TEXTPTR(TEXT_UPGRADE),0,false,canUp,upgradeStyle);
-
-	grayScale = 0;
-}
 
 //설계판 좌표로 부르는 껍데기들.
 static void DrawPanel(float px, float py, float pw, float ph)
@@ -797,30 +708,12 @@ static void DrawCdRibbon(int textIdx, float cx, float topY, float plateW,
 #define CD_SUMMON_DROP	4.0f
 
 //스킬 아이콘을 사각틀에 넣어 그린다. 시안의 스킬 칸 모양이다.
-static void DrawCrewSkillIconFramed(int skillIdx, float px, float py, float box)
-{
-	//controlMark가 그리는 카드와 아이콘 선택, 여백, 흰 배경, 금테까지
-	//완전히 같아야 한다. 별도 복제 렌더러를 쓰지 않고 같은 함수를 호출한다.
-	const float cardZoom = box * sCdU / (float)SKILLCARDSIZE_X;
-	DrawSkillCard(skillIdx, 1, Loc(px), LocY(py), cardZoom, 0);
-}
 
 
 //한 줄로 앉힌다. 칸보다 넓으면 배율을 줄인다.
 //
 //이름은 접히면 안 된다. 접히느니 작아지는 쪽이 낫다. 소환수 이름처럼 긴
 //것이 있어서 넉넉한 폭을 줘도 넘칠 때가 있다.
-static void CdOneLine(const char* s, float px, float py, float w, float z, int col)
-{
-	float wide = StringWidth(s, z * sCdU) / sCdU;
-
-	if (wide > w && wide > 0.0f)
-		z = z * w / wide;
-
-	SetFontColor(col);
-	DrawTextStrSystem(s, Loc(px), LocY(py), z * sCdU, LEFT, false);
-	SetFontColor(COLOR_WHITE);
-}
 
 //==========================================================================
 // 멸망전 입장창
@@ -3579,38 +3472,10 @@ void LevelUpMenuDraw(int lv,int status,int x,int y,float zoom){
  (void)lv;(void)status;(void)x;(void)y;(void)zoom;DrawAccountLevelMenu();
 }
 
-void DeptDiscountDraw(int x, int y, float zoom)
-{
-	ITEM* it = &ao[PLAYER].equip[EQUIP_WEAPON];
-	int itemType = it->type;
-	int itemDetail = it->detail;
-	int itemGrade = it->grade;
-	int collectionIdx = GetCollectionIdx(itemType, itemDetail, itemGrade);
-	float itemValueZoom = 1.0f;
-	float w = (float)ROULETTECARDSIZE_X * zoom;
-	float h = (float)ROULETTECARDSIZE_Y * zoom;
-	float bigNumWidth = (float)ITEMICONSIZE * itemValueZoom * zoom * 1.7f;
-	int type;
 
 
-}
 
 
-void DoubleGoldDraw(int x, int y, float zoom)
-{
-	ITEM* it = &ao[PLAYER].equip[EQUIP_WEAPON];
-	int itemType = it->type;
-	int itemDetail = it->detail;
-	int itemGrade = it->grade;
-	int collectionIdx = GetCollectionIdx(itemType, itemDetail, itemGrade);
-	float itemValueZoom = 1.0f;
-	float w = (float)ROULETTECARDSIZE_X * zoom;
-	float h = (float)ROULETTECARDSIZE_Y * zoom;
-	float bigNumWidth = (float)ITEMICONSIZE * itemValueZoom * zoom * 1.7f;
-	int type;
-
-
-}
 
 
 
@@ -5021,7 +4886,7 @@ void CrewMenuDraw(int x, int y, float zoom)
  }
  const int sceneHeight=(int)(208*zoom);
  if(drawHandle==MD_LOBBY&&menuDepth==0){
-  UiAction::Button formation;formation.text=u8"진형 관리";formation.command=TOUCH_FUNC_PROGRESSION+154;formation.surface=UiAction::Secondary;
+  UiAction::Button formation;formation.text=u8"전투 덱 관리";formation.command=TOUCH_FUNC_PROGRESSION+154;formation.surface=UiAction::Secondary;
   DrawUiActionButton(x+(int)WINX-170,y-6,154,44,formation);
  }
  DrawCrewMenuIllustration(x+(int)(12*zoom),y-(int)(68*zoom),(int)WINX-(int)(24*zoom),sceneHeight,zoom,true);
@@ -5908,14 +5773,6 @@ static int InvenCardBorderColor(const ITEM& item)
  static const int colors[6]={0xC4CCDB,0xA3D739,0x39B9F3,0xBE6ADB,0xFFC341,0xFFB342};
  return colors[Max(1,Min(6,GetItemStar(item.type,item.detail,item.grade)))-1];
 }
-// Shared card thumbnails intersect the current list clip before submitting quads.
-static bool DrawCollectibleGearThumbnail(int type,int detail,int x,int top,int w,int h){
- const int id=GridItems::FromItem(type,detail);if(id<0||id>=225||w<=0||h<=0)return false;
- const int img=GRID_ITEM_FIRST_IMG+id;if(!sprite[img])LoadImg(img);if(!sprite[img])return false;
- const auto& b=WeaponCardBounds::Artwork[id];const int sw=b.right-b.left,sh=b.bottom-b.top;if(sw<=0||sh<=0)return false;
- const float z=Min(w/(float)sw,h/(float)sh);const int dw=Max(1,(int)std::round(sw*z)),dh=Max(1,(int)std::round(sh*z));
- DrawMenuBackdropCrop(sprite[img]->getTexture(),b.left,b.top,sw,sh,x+(w-dw)/2,top-(h-dh)/2,dw,dh);return true;
-}
 void DrawEquipmentCollectibleCard(int type,int detail,int grade,int enhancement,int x,int top,int w,int h,bool selected){
  const int previousColor=baseColor;SetColor(0);
  const float zoom=w/240.f,scale=zoom/.42f;
@@ -5923,10 +5780,11 @@ void DrawEquipmentCollectibleCard(int type,int detail,int grade,int enhancement,
  DrawIllustratedCardFrame(x,top,w,h,star,selected,type,star-1);
  DrawCollectibleCardStars(x+w/2,top-(int)(40*zoom),star,zoom);
  const int artX=x+(int)(12*scale),artTop=top-(int)(34*scale),artW=w-(int)(24*scale),artH=h-(int)(66*scale);
- if(!DrawCollectibleGearThumbnail(type,detail,artX,artTop,artW,artH)){
-  const int size=Min(artW,artH);DrawIcon(GetItemIcon(type,detail,grade),artX+(artW-size)/2,artTop-(artH-size)/2,size/(float)ITEMICONSIZE,false,false,false,true);
- }
- const int alpha=m_lgrpAlpha,inset=Max(2,(int)(3*scale)),band=(int)(26*scale);
+ const int size=Min(artW,artH);
+ DrawIcon(GetItemIcon(type,detail,grade),artX+(artW-size)/2,artTop-(artH-size)/2,size/(float)ITEMICONSIZE,false,false,false,true);
+ // Keep the label band inside the same inner contour as DrawIllustratedCardFrame.
+ const int p=Max(1,DX/640),inset=Max(2*p,Min(6*p,Min(w,h)/24))+p;
+ const int alpha=m_lgrpAlpha,band=(int)(26*scale);
  SetAlpha(alpha*21/32);MemRect(x+inset,top-h+band+inset,w-2*inset,band,0x071018);SetAlpha(alpha);
  char level[32];snprintf(level,sizeof(level),"Lv %d",Max(0,enhancement)+1);
  DrawUiTextBox(level,x+inset,top-h+band+inset,w-2*inset,band,0xFFFFFF,.58f*scale);SetColor(previousColor);
@@ -6028,13 +5886,7 @@ static void EquipMergeBtnDraw(void)
 
 static void EquipSellBtnDraw(void)
 {
-	int x, y, w, h;
-
-	EquipMergeBtnDraw();
-	EquipSellBtnRect(&x, &y, &w, &h);
-
-	MenuButton(x, y, w, h, "일반 판매", BUTTON_COLOR_BROWN, true,
-		TOUCH_FUNC_EQUIPTAB_SELL, 0.52f);
+ EquipMergeBtnDraw();
 }
 
 static void EquipTabDraw(float zoom)
@@ -6760,6 +6612,7 @@ enum {
 };
 
 static bool DrawIapProductArtwork(int product,int x,int top,int size){
+ if(product==IAP_GRID_32){if(size<=0)return false;DrawBattleGridProductArtwork(4,x,top,size,size);return true;}
  const char* path=nullptr;
  static const char* gems[]={"res/shop_gems_v1-tier-01.png","res/shop_gems_v1-tier-02.png","res/shop_gems_v1-tier-03.png","res/shop_gems_v1-tier-04.png","res/shop_gems_v1-tier-05.png","res/shop_gems_v1-tier-06.png"};
  if(product>=IAP_COIN_01&&product<=IAP_COIN_06)path=gems[product-IAP_COIN_01];
@@ -6771,7 +6624,6 @@ static bool DrawIapProductArtwork(int product,int x,int top,int size){
  case IAP_ROBIN_GROWTH:path="res/product-banner-robin.png";break;
  case IAP_DIANA_GROWTH:path="res/product-banner-diana.png";break;
  case IAP_MAXX_GROWTH:path="res/product-banner-maxx.png";break;
- case IAP_GRID_32:path="res/product-grid-32.png";break;
  }
  if(!path||size<=0)return false;
  auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(path);if(!texture)return false;
@@ -7108,7 +6960,7 @@ static void ShopCard(int product, float x, float y, float w, float h, float zoom
 
 	//가격은 버튼 위에 따로 두고, 동료 강화창과 같은 노란 버튼을 쓴다.
 	SetFontColor(COLOR_WHITE);
-	MenuUi::action(price,(int)(x+12*zoom),(int)by,(int)(w-24*zoom),(int)bh,TOUCH_FUNC_SHOP_IAP+product,RaisedButton::Blue,canTouch);
+	MenuUi::action(price,(int)(x+12*zoom),(int)by,(int)(w-24*zoom),(int)bh,TOUCH_FUNC_SHOP_IAP+product,RaisedButton::Yellow,canTouch,UiAction::MediumWidth,UiAction::PriceSize);
 }
 
 //코인으로 사는 상자 한 칸.
@@ -7130,6 +6982,7 @@ static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
   DrawImage(510,512,0,0,px,py,false,0,0,0,0,size/512.f,sprite[image],image);
  };
  const int size=(int)Min(w-20,h-126);
+ if(i>=3)DrawShopPremiumArtworkAura((int)(x+(w-size)/2),(int)y-60,size,size,i-2);
  DrawUiOutlinedIcon(art,(int)(x+(w-size)/2),y-60,size);
  const int by=y-h+60;
  UiAction::Button action;action.fill=free?RaisedButton::Green:RaisedButton::Blue;
@@ -7139,12 +6992,13 @@ static void ShopBoxCard(int i, float x, float y, float w, float h, float zoom)
   action.resource=ShopTreasure::UsesGems(i)?UiAction::GemResource:UiAction::GoldResource;
   action.primary.tag=action.resource;action.primary.paint=[](int px,int py,int n,int tag){DrawUiCurrencyArtwork((UiAction::Resource)tag,px,py,n);};}
  if(i==0&&!free){
-  const int videoWidth=52,gap=8;
+  const int videoWidth=64,gap=8,buyWidth=UiAction::Sizing::MediumWidthPixels;
+  const int rowLeft=(int)x+((int)w-videoWidth-gap-buyWidth)/2;
   UiAction::Button video;video.content=UiAction::IconText;video.primary.paint=DrawUiVideoArtwork;
   video.command=TOUCH_FUNC_PROGRESSION+124;video.enabled=!ProgressionUi::chestAdBusy();video.sizeRole=UiAction::BattleActionSize;
-  DrawUiActionButton(x+10,by,videoWidth,48,video);
-  action.sizeRole=UiAction::BattleActionSize;action.textZoom=.8f;
-  DrawUiActionButton(x+10+videoWidth+gap,by,w-20-videoWidth-gap,48,action);
+  DrawUiActionButton(rowLeft,by,videoWidth,48,video);
+  action.sizeRole=UiAction::PriceSize;action.widthRole=UiAction::MediumWidth;
+  DrawUiActionButton(rowLeft+videoWidth+gap,by,buyWidth,48,action);
  }else DrawUiActionButton(x+10,by,w-20,48,action);
 }
 
@@ -7200,23 +7054,24 @@ void ShopDraw(int x,int y,float zoom)
 
 #include "CastleMenuRuntime.inc"
 bool LobbyMainMenuDockVisible(){
- if(drawHandle!=MD_LOBBY||popUpCnt!=1||menuDepth!=0||GameDetailOverlayOpen()||SharedRewardOpen())return false;
- const int type=popUp[0].type;
- if(type==POPUPTYPE_SHOPINFO||type==POPUPTYPE_EVENTSHOP)return ProgressionActiveView()<0&&!ShopRatesScroll::active&&ShopSpec::detail<0&&!ShopSpec::resultOpen;
- if(type==POPUPTYPE_COLLECTIONS)return !EquipmentV2::mergeOpen&&EquipmentV2::guideHero<0&&!EquipmentSalvageOpen();
- if(type==POPUPTYPE_CREWLIST)return true;
- if(type==POPUPTYPE_CASTLEMENU)return castleModal==0;
+ // Main pages own the full viewport, including the former lobby dock area.
+ // Input dispatch and layout reservations share this gate with dock painting.
  return false;
 }
 void DrawCastleRepairPart(int c,int part,int x,int top,int w,int h){
  if(part==CastleRepair::Turret)MergeRouletteManagementTurret(c,x,top,w,h);
- else CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(c)+part,x,top,w,h);
+ else CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(c)+part,CastleMenuActualRoomLevel(c,part,false),x,top,w,h);
 }
 
 #include "UiAttentionState.inc"
 void CastleMenuDraw(int x,int y,float zoom) { CastleMenuNewDraw(); }
 
 void RetroUiReviewMenuDraw(int v){
+ if(getenv("CS_EQUIPMENT_DETAIL_ICON_REVIEW")&&v>=100&&v<105){
+  const int types[]={ITEM_SWORD,ITEM_SWORD,ITEM_GUN,ITEM_BOOMERANG,ITEM_GUNTLET};
+  const int details[]={1,34,34,34,0};ITEM gear;MakeItem(&gear,types[v-100],1,GRADE_NORMAL,(getenv("CS_SINGLE_SWORD_ICON_REVIEW")&&v==100?7:details[v-100]),0);
+  gear.id=880100+v;gear.count=1;DrawLobbyEquipmentDetail(&gear);return;
+ }
  if(v==8)CrewDetailDraw(&robin.inven[100],0,0,1,530);
  if(v==9){menuItem=20;DrawLobbyEquipmentDetail(&robin.inven[20]);}
  if(v==10)TreasurePurchaseDraw(BOX_PAID0);

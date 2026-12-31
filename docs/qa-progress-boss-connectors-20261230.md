@@ -1,0 +1,7 @@
+# Visible boss connectors and stronger frames / 2026-12-30
+
+A 30px center gap left only 1px between a 16px dot and a 42px square, so the connecting rail was effectively hidden. Ordinary dot-to-dot pitch stays 30px. Connections touching boss squares now use max(reference pitch, both endpoint half-widths + 12px), exposing a real segment before/after every boss. Reached fill uses actual node positions. Centering includes the first/last node radii, so the entire visible group remains centered even when its final node is a larger boss. Arrays are fixed-size stack storage; no per-frame layout heap allocations.
+
+The protected header grows horizontally to 520px to contain the expanded 15-point row. Height/caption/portrait size remain unchanged. Boss squares now explicitly paint a 3px state-colored rim plus their existing dark inner face; the generic panel painter discarded the requested colors and used a thin popup outline. Existing portrait clipping/face focus, flags, identities, combat, UI interaction, accounts and clocks remain unchanged. USER STOP retained; build/static geometry validation only, no simulator launches.
+
+The combined final user-corrected build is output/uniform-icon-canvas-connectors-20261230; both normal configurations passed. It retains this connector/frame fix alongside the explicitly requested nominal icon-canvas scaling and removal of per-item normalization data.

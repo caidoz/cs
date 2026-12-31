@@ -1,0 +1,9 @@
+# Equipment sections and a visible neutral affinity — 2026-12-30
+
+The previous implementation separated only the two stat cells and explicitly omitted the neutral-affinity icon. The user's follow-up rejects both decisions. Every affinity now occupies a visible 32px symbol slot: neutral uses a dedicated uncharged silver orb; existing non-neutral art and the native stone for earth retain their identities. Element assignments, names and combat matchups are unchanged. No source image is edited.
+
+The stat and affinity frames have a clear 28px gap. The two effect lines remain immediately below them, in their own teal panel. Current and next enhancement occupy separate blue/green cards with a connecting arrow. Materials, the gold-cost action and equip footer each have distinct contained surfaces and visible spacing. The layout remains scroll-free; the same native enhancement quotes, costs, physical inventory IDs, disabled-worn behavior and actual input handlers are retained.
+
+Bounded reviews use new isolated accounts under `output/equipment-detail-sections-20261230`. They retain the previous instance/equip/upgrade/MAX checks and neutral/fire/frost/earth captures at native 640x1408 and 640x850. The user's game is not terminated, reset or funded; continuous F2P remains stopped.
+
+Final Debug 640x1408, Debug 640x850 and Release 640x850 each passed 14 native captures, 7 prior instance/input checks and 9 compact-detail checks. Neutral icon presence is additionally checked from the actual native PNG: 122 silver-rim pixels in its symbol column in each viewport. Visual review confirms the icon, separate surfaces, two-line effect immediately under the stat row, actual next-stat quotes and safe footer bounds. Final hashes and individual checks are in verification.json. Both configuration builds exited zero; the existing protected-resource checks also passed. Normal executable replacement waits for the running manual game to close, without terminating it.

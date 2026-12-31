@@ -1,7 +1,8 @@
 #pragma once
 #include <algorithm>
+#include "UiButtonColorPolicy.h"
 namespace RaisedButton {
-constexpr int Red=0xE94F42,Green=0x72BD32,Blue=0x229ACF,Yellow=0xFFC400;
+constexpr int Red=UiButtonColorPolicy::Red,Green=UiButtonColorPolicy::Green,Blue=UiButtonColorPolicy::Blue,Yellow=UiButtonColorPolicy::Yellow;
 enum Tone { RedTone,GreenTone,BlueTone,YellowTone,NeutralTone };
 struct Palette {int face,depth,edge,light;};
 inline Tone tone(int fill){

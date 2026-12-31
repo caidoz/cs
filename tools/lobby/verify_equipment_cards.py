@@ -8,14 +8,18 @@ import time
 root=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
 parser.add_argument('--exe',default='cs.equipment-cards.exe')
+parser.add_argument('--output',type=Path)
 args=parser.parse_args()
 for height in (850,1408):
-    out=root/f'output/equipment-cards-{height}'
+    out=(args.output.resolve()/str(height)) if args.output else root/f'output/equipment-cards-{height}'
+    assert out.resolve().is_relative_to((root/'output').resolve())
     out.mkdir(parents=True,exist_ok=True)
     trace=out/'phases.log'
     trace.write_text('')
     env=dict(os.environ,CS_PIXEL_EQUIP_REVIEW='1',CS_EQUIPMENT_CARDS_REVIEW='1',
              CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_BATTLE_MENU_REVIEW='1',CS_BATTLE_MENU_HEIGHT=str(height))
+    account=out/'account';account.mkdir(exist_ok=True)
+    env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_DEBUG_LOCAL_SAVE='1')
     startup=subprocess.STARTUPINFO()
     startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow=0

@@ -127,7 +127,7 @@ bool AppDelegate::applicationDidFinishLaunching() {
         EnableExactQaFrame(static_cast<GLViewImpl*>(glview));
 #endif
 		// Set the design resolution
-		glview->setFrameSize(640, 640 * 134 / 100);//WINDOWS
+		glview->setFrameSize(640, 640 * 220 / 100);//WINDOWS
 		if(const char* height=getenv("CS_WINDOW_HEIGHT"))glview->setFrameSize(640,Max(850,Min(1600,atoi(height))));
 		if(getenv("CS_MERGE_REVIEW")) {
 			const char* height=getenv("CS_MERGE_REVIEW_HEIGHT");
@@ -173,10 +173,8 @@ bool AppDelegate::applicationDidFinishLaunching() {
 	// turn on display FPS
 	director->setDisplayStats(true);
 
-	// set FPS. the default value is 1.0/60 if you don't call this
-	//director->setAnimationInterval(1.0f / 60.0f);
-	//director->setAnimationInterval(1.0f / 6.0f);
-	//director->setAnimationInterval(1.0f / 20.0f);
+	// Native rendering and the fixed combat update both target 60 Hz.
+	director->setAnimationInterval(1.0f / 60.0f);
 
 	//CCLog("AppDelegate frameSize %f, %f", frameSize.width, frameSize.height); //디바이스 해상도
 	//CCLog("AppDelegete director %f, %f", director->getWinSize().width, director->getWinSize().height); //개발 해상도 

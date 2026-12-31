@@ -20,6 +20,14 @@ void drawCombatText(const std::string& text,float center,float top,float zoom,in
   }
  }
 }
+Box combatProgressHeaderBox(const Layout& l){const float s=l.scale;return {DX/2-(int)(260*s),DY-AdaptiveUi::portraitTopInset(DX,DY)-(AdaptiveUi::enabled()?l.exit.h+(int)(24*s):(int)(8*s)),(int)(520*s),(int)(88*s)};}
+float combatAlertCenterY(const Layout& l){
+ const auto header=combatProgressHeaderBox(l);const float rail=portraitRailGround>0?portraitRailGround-portraitCameraY:l.ground-portraitCameraY;
+ return rail+((header.y-header.h)-rail)*(2.f/3.f);
+}
+int combatAlertFitHeight(const Layout& l,int height){const auto header=combatProgressHeaderBox(l);return std::min(height,std::max(1,(int)std::floor(2*(header.y-header.h-8*l.scale-combatAlertCenterY(l)))));}
+int combatBossBannerWidth(const Layout& l){const float rail=portraitRailGround>0?portraitRailGround-portraitCameraY:l.ground-portraitCameraY;const float height=2*std::max(32*l.scale,combatAlertCenterY(l)-rail-100*l.scale);return (int)std::min(std::min(DX-48*l.scale,464*l.scale),3*height);}
+int combatAlertTop(const Layout& l,int height){const auto header=combatProgressHeaderBox(l);return (int)std::round(std::min(combatAlertCenterY(l)+height*.5f,header.y-header.h-8*l.scale));}
 void drawTurnCallout(const Layout& l,bool enemy,float age){
  if(age>=CombatText::Duration||age<0)return;
  // Approved heraldic artwork; presentation only, independent of combat effects.
@@ -30,14 +38,10 @@ void drawTurnCallout(const Layout& l,bool enemy,float age){
  const float s=l.scale;
  const int sourceX=108,sourceY=enemy?632:128,sourceW=1320,sourceH=340;
  const int originalW=(int)std::min(DX-48*s,568*s);
- const int originalH=(int)std::round(originalW*sourceH/(float)sourceW);
- const int w=(int)std::round(originalW*.70f);
- const int h=(int)std::round(w*sourceH/(float)sourceW);
+ const int baseW=(int)std::round(originalW*.70f),baseH=(int)std::round(baseW*sourceH/(float)sourceW);
+ const int h=combatAlertFitHeight(l,baseH),w=h==baseH?baseW:(int)std::round(h*sourceW/(float)sourceH);
  const int x=(int)(DX*.5f+(enemy?1:-1)*CombatText::slide(age)*DX-w*.5f);
- // Keep the former lower edge above the actors; leave room below the battle HUD.
- const int formerTop=(int)std::min(DY-AdaptiveUi::portraitTopInset(DX,DY)-112*s,l.ground+242*s);
- const int originalTop=(int)std::min(DY-AdaptiveUi::portraitTopInset(DX,DY)-72*s,formerTop+originalH-104*s);
- const int top=originalTop-(originalH-h)/2;
+ const int top=combatAlertTop(l,h);
  SetColor(0);grayScale=0;SetAlpha((int)(32*CombatText::alpha(age)));
  DrawMenuBackdropCrop(atlas,sourceX,sourceY,sourceW,sourceH,x,top,w,h);
  grayScale=oldGray;SetColor(oldColor);SetAlpha(keep);

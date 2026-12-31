@@ -38,6 +38,33 @@ struct Plan {
  long long amount=0;
 };
 inline int bit(int lesson){return 1<<(8+lesson);}
+// Recommend a move only: actual occupied cells, owned attack values and all
+// other deployed pieces remain untouched. A blocked strongest weapon falls
+// back to the next strongest weapon with a legal adjacent seat.
+inline Plan weaponPlacement(const MergeRoulette::Run& run,const MergeRoulette::Stats& stats,int source){
+ using namespace MergeRoulette;
+ Plan none;
+ if(source<0||source>=(int)run.board.size()||Run::targetFamily(run.board[source])!=Sword)return none;
+ std::vector<int> weapons;
+ for(int i=0;i<(int)run.board.size();++i)if(run.board[i].family==Sword&&run.heroAlive(run.board[i].weaponHero))weapons.push_back(i);
+ const auto power=[&](const Block& b){return b.weaponHero>0?std::max(0LL,stats.partyAttack[b.weaponHero-1]):stats.weaponDamageOf(b)*Run::HeroGearPct/100;};
+ std::stable_sort(weapons.begin(),weapons.end(),[&](int a,int b){return power(run.board[a])>power(run.board[b]);});
+ const auto& actor=run.board[source];
+ for(int target:weapons){
+  Plan p;p.source=source;p.actor=actor.crew;p.recipient=target;p.x=actor.x;p.y=actor.y;
+  if(run.linkedTo(actor,run.board[target])){p.ready=true;return p;}
+  int nearest=0x7fffffff;
+  for(int x=run.shape.width-1;x>=0;--x)for(int y=0;y<run.shape.height;++y){
+   Block moved=actor;moved.x=x;moved.y=y;
+   if(!run.fits(moved,source)||!run.linkedTo(moved,run.board[target]))continue;
+   const int distance=std::abs(x-actor.x)+std::abs(y-actor.y);
+   if(distance>=nearest)continue;
+   nearest=distance;p.x=x;p.y=y;
+  }
+  if(nearest!=0x7fffffff)return p;
+ }
+ return none;
+}
 inline bool boostsWeapon(const MergeRoulette::Run& run,const MergeRoulette::Stats& stats,int actor,int* recipient=nullptr,int actorIndex=-1){
  using namespace MergeRoulette;
  Run removed=run;
@@ -87,6 +114,14 @@ inline Plan choose(const MergeRoulette::Run& run,const MergeRoulette::Stats& sta
  if(seen&bit(lesson))continue;
  for(int i=0;i<(int)run.board.size();++i){
   const auto& b=run.board[i];
+  if(b.family>=0&&b.family<Roles&&Run::targetFamily(b)==Sword&&lesson!=EquipmentLesson&&lesson!=MultiLinkLesson){
+   Plan best=weaponPlacement(run,stats,i);
+   if(best.source>=0){
+    Run trial=run;trial.board[i].x=best.x;trial.board[i].y=best.y;
+    if(eligible(lesson,trial,stats,trial.board[i])&&
+      ((lesson!=InspireLesson&&lesson!=ExposeLesson)||boostsWeapon(trial,stats,b.crew,nullptr,i))){best.lesson=lesson;return best;}
+   }
+  }
   if(!eligible(lesson,run,stats,b)){
    if(b.family<0||(b.family>=Roles&&lesson!=EquipmentLesson))continue;
    for(int x=run.shape.width-1;x>=0;--x)for(int y=0;y<run.shape.height;++y){

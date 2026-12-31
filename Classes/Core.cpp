@@ -1375,18 +1375,22 @@ void Core::Run(float delta) {
 			memset(&sameTextLabelCur, 0, sizeof(sameTextLabelCur));
 			// Unused legacy text lookup table.
 
+			auto* defaultSpriteProgram=GLProgramCache::getInstance()->getGLProgram(GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP);
 			for (i = 0; i < curRenderCnt; i++) {
 
 				if (!screenBuffer)
 					curScene->removeChild(renderSprite[curRenderSpriteArr[i]], false);
 
-				renderSprite[curRenderSpriteArr[i]]->setScale(1.0f);
-				renderSprite[curRenderSpriteArr[i]]->setFlippedX(false);
-				renderSprite[curRenderSpriteArr[i]]->setRotation(0);
-				renderSprite[curRenderSpriteArr[i]]->setOpacity(EMPTY);
-				renderSprite[curRenderSpriteArr[i]]->setGLProgram(GLProgramCache::getInstance()->getGLProgram(GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP));
-				renderSprite[curRenderSpriteArr[i]]->setBlendFunc(BLEND_ORIGIN);
-				renderSprite[curRenderSpriteArr[i]]->setColor(Color3B((0xFFFFFF >> 16) & 0xFF, (0xFFFFFF >> 8) & 0xFF, 0xFFFFFF & 0xFF));
+				auto* pooled=renderSprite[curRenderSpriteArr[i]];
+				// Sprite setters invalidate transforms/colors even when unchanged.
+				// Restore exactly the same defaults without rewriting every mesh.
+				if(pooled->getScaleX()!=1.f||pooled->getScaleY()!=1.f)pooled->setScale(1.f);
+				if(pooled->isFlippedX())pooled->setFlippedX(false);
+				if(pooled->getRotationSkewX()!=0||pooled->getRotationSkewY()!=0)pooled->setRotation(0);
+				if(pooled->getOpacity()!=EMPTY)pooled->setOpacity(EMPTY);
+				if(pooled->getGLProgram()!=defaultSpriteProgram)pooled->setGLProgram(defaultSpriteProgram);
+				pooled->setBlendFunc(BLEND_ORIGIN);
+				if(pooled->getColor()!=Color3B::WHITE)pooled->setColor(Color3B::WHITE);
 			}
 			curRenderCnt = 0;
 			memset(&curRenderSpriteArr, 0, sizeof(curRenderSpriteArr));

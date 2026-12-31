@@ -7,6 +7,7 @@ static bool salvageTour(){
  const char* crash=getenv("CS_QA_EQUIPMENT_CRASH");
  const auto checkpoint=[&](){std::ofstream f(std::string(directory)+"equipment-reward-account.txt");f<<QAAccountSnapshot()<<"|weapon="<<ao[PLAYER].equip[EQUIP_WEAPON].id<<','<<ao[PLAYER].equip[EQUIP_WEAPON].cooldown<<'\n';trace("PASS actual Core equipment transaction before immediate termination");};
  if(RewardPopup::open()){
+  if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});
   if(RewardPopup::ready()){if(!rewardCapture){rewardCapture=true;capture("qa-earned-resource-reveal");return false;}tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});}
   else if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});return false;
  }

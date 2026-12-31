@@ -87,6 +87,17 @@ void InitMotion(OBJECT* pObj)
 	pObj->apx = -DIR(pObj->dirF) * *(scPtr + 4) * pObj->zoom - pObj->dirF * pObj->ax;
 	pObj->apy = *(scPtr + 5) * pObj->zoom;
 
+	// The old kick rectangle reaches 128 source pixels while its active poses
+	// draw a foot only 32-78 pixels from the origin. Keep contact inside the
+	// actual mirrored pose; every caller and range forecast shares InitMotion.
+	if(pObj->type==MAXX&&pObj->attack==MAXX_SKILL_KICK&&GetObjFromPtr(pObj)<PLAYERALL&&pObj->ax>0&&pObj->ay>0){
+		const auto* visible=cmfMotionImgSize[pObj->cmf]+motion*4;
+		const int w=visible[2]*pObj->zoom,h=visible[3]*pObj->zoom;
+		const int x=-DIR(pObj->dirF)*visible[0]*pObj->zoom-pObj->dirF*w,y=visible[1]*pObj->zoom;
+		const int left=Max(pObj->apx,x),top=Max(pObj->apy,y),right=Min(pObj->apx+pObj->ax,x+w),bottom=Min(pObj->apy+pObj->ay,y+h);
+		pObj->apx=left;pObj->apy=top;pObj->ax=Max(0,right-left);pObj->ay=Max(0,bottom-top);
+	}
+
 	//플레이어 공격사이즈 변경
 	motion = GetObjFromPtr(pObj);
 
@@ -2521,6 +2532,7 @@ void GotoTitle(void)
 
 void GotoLobby(void)
 {
+ BeginLobbyUiMotion();
 	MergeRouletteLobbyTimedEntry();
 	MergeRouletteCampArrive();
 	StageRunEquipmentEnd();

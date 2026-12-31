@@ -1,6 +1,7 @@
 ﻿#include "Data/CastleNativeEntrances.h"
 // Resting party is sourced from actual inventory, never the combat-review roster.
 #include "OutdoorCompanionScale.h"
+#include "WorldActorScale.h"
 int campDrawnCrew[3]={-1,-1,-1},campDrawnCrewCount=0,campFireFrame=0;
 int campStoryNpc=-1;bool campStoryHero=false;
 float campFireDrawX=0,campFireDrawY=0,campFireDrawScale=1;
@@ -21,6 +22,8 @@ std::vector<LobbyCamp::Owned> portraitCampOwned(){
  }
  return owned;
 }
+constexpr float CampPatrolSpeed=32.f; // Logical pixels per second, independent of combat stats.
+constexpr float CampPatrolTempo=.35f; // Resting outdoor party strolls; combat and boarding keep native timing.
 float campGatherAge=0;
 #include "CampfireObject.inc"
 int campInteriorCount=0,campOutsideCount=0;bool campFireDrawn=false,campHeroInside=false;
@@ -38,23 +41,43 @@ float campPatrolAmplitude(const Layout& l){return std::min(32*l.scale,(campPatro
 float campFirePosition(const Layout& l){const Box hull=portraitCastleBox(l),gun=castleCannonBox(l);
  const float edge=AdaptiveUi::wideLobby()?std::max(hull.x+hull.w,gun.x+gun.w):(float)(hull.x+hull.w);
  return std::min(campViewportWidth()-76*l.scale,std::max(400*l.scale,edge+76*l.scale));}
-float campOutsidePositionAt(const Layout& l,int actor,float age){
+float campHeroPresentationReferenceHeight();
+float campOutsidePositionAt(const Layout& l,int actor,float age,int* facing=nullptr,bool* walking=nullptr,int* walkTick=nullptr){
  const float left=campPatrolLeft(l),right=campPatrolRight(l),s=l.scale;
- if(AdaptiveUi::wideLobby()&&campShowHeroParty()&&campHeroPartyCount()>1){
-  const float offset=actor==0?-90.f:46.f+54.f*(actor-1);
-  return std::min(campViewportWidth()-34*s,campFirePosition(l)+offset*s)+6*s*BaseCamp::wander(age*.90f,actor);
- }
- if(campShowHeroParty()&&campHeroPartyCount()>1){
-  if(actor==0)return 104*s+6*s*BaseCamp::wander(age*.90f,0);
-  return (400+68*(std::max(1,std::min(3,actor))-1))*s+6*s*BaseCamp::wander(age*.90f,actor);
- }
  const float fraction=actor==0?.10f:actor==1?.36f:actor==2?.63f:.88f;
  static const float offsets[4]={-88,-43,43,88};
- const float gathered=std::min(campViewportWidth()-34*s,campFirePosition(l)+offsets[std::max(0,std::min(3,actor))]*s);
- const float begin=2.6f+actor*.75f,spread=BaseCamp::ease(age,begin,begin+6.f+actor*.45f);
- const float rest=2*s*BaseCamp::wander(age*1.2f,actor);
- const float patrol=std::max(left,std::min(right,left+(right-left)*fraction+campPatrolAmplitude(l)*BaseCamp::wander(age*1.3f,actor)));
- return (gathered+rest)*(1-spread)+patrol*spread;
+ float from=std::min(campViewportWidth()-34*s,campFirePosition(l)+offsets[std::max(0,std::min(3,actor))]*s);
+ float center=left+(right-left)*fraction,radius=campPatrolAmplitude(l),begin=2.6f+actor*.75f;
+ if(AdaptiveUi::wideLobby()&&campShowHeroParty()&&campHeroPartyCount()>1){
+  const float offset=actor==0?-90.f:46.f+54.f*(actor-1);
+  from=center=std::min(campViewportWidth()-34*s,campFirePosition(l)+offset*s);radius=6*s;begin=0;
+ }else if(campShowHeroParty()&&campHeroPartyCount()>1){
+  from=center=(actor==0?104:400+68*(std::max(1,std::min(3,actor))-1))*s;radius=6*s;begin=0;
+ }
+ const int walkingHero=actor>=4?actor-4:hero.type;
+ if(actor>=4){int slot=1;for(int h=0;h<walkingHero;++h)if(h!=hero.type&&IsGetHero(h))++slot;from=center=campOutsidePositionAt(l,0,0)+96*slot*s;radius=6*s;begin=0;}
+ const float travelTick=std::max(0.f,(age-begin)*FPS*CampPatrolTempo);
+ const int tick=(int)std::floor(travelTick);float distance=0;bool hasWalk=false;
+ if(walkTick)*walkTick=tick;
+ if(actor==0||actor>=4){const OBJECT saved=ao[PLAYER];ao[PLAYER]=hero;if(walkingHero!=hero.type){ao[PLAYER].type=ao[PLAYER].cmf=walkingHero;std::memcpy(ao[PLAYER].equip,robin.charData[walkingHero].equip,sizeof(ao[PLAYER].equip));}distance=travelTick*GetSpeed(PLAYER)*(88*s/campHeroPresentationReferenceHeight())*WorldActorScale::Multiplier;ao[PLAYER]=saved;hasWalk=true;}
+ else{const auto owned=LobbyCamp::highestOwned(portraitCampOwned());if(actor-1<(int)owned.size()){
+  const int npc=crewData[owned[actor-1].id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
+  int count=0;const signed short* motions=nullptr;hasWalk=CrewWalkMotion(cmf,npc,count,motions);
+  if(hasWalk){const float a=NativeActorTravel::cycleDistance(motions+count,count,tick),b=NativeActorTravel::cycleDistance(motions+count,count,tick+1);
+   distance=(a+(b-a)*(travelTick-tick))*OutdoorCompanionScale::zoom(s)*WorldActorScale::Multiplier;}
+ }}
+ if(walking)*walking=hasWalk&&age>=begin;
+ if(!hasWalk){if(facing)*facing=1;return from;}
+ distance=std::min(distance,std::max(0.f,age-begin)*CampPatrolSpeed*s);
+ // Heroes settle into their lobby seat instead of pacing forever, especially
+ // in the six-pixel party lanes. Boarding uses its separate native run path.
+ if(actor==0||actor>=4){
+  const float approach=std::abs(center-from);
+  if(walking)*walking=hasWalk&&age>=begin&&distance<approach;
+  if(facing)*facing=center>=from?1:-1;
+  return from+(center>=from?1.f:-1.f)*std::min(distance,approach);
+ }
+ return NativeActorTravel::patrol(from,center,radius,distance,facing);
 }
 float campOutsidePosition(const Layout& l,int actor){return campOutsidePositionAt(l,actor,campGatherAge);}
 float campOutsideVelocity(const Layout& l,int actor){return (campOutsidePositionAt(l,actor,campGatherAge+.05f)-campOutsidePosition(l,actor))/.05f;}
@@ -145,13 +168,13 @@ void drawCastleResidents(const Layout& l,int castle,const Box& hull){
     const float foot=floor+row*rise;
     //옆이 비어 있으면 걷는 그림이 있는 사람은 제 자리 둘레를 거닌다.
     const float roam=std::max(0.f,std::min(16*s,(pitch-slot)*.5f));
-    const float phase=ticks*.018f+id*1.7f;
     const int walk=roam>3*s?crewWalkMotion(id,ticks+id*3):-1;
-    if(walk>=0)x+=roam*std::sin(phase);
+    int nativeDirection=1;
+    if(walk>=0){int count=0;const signed short* motions=nullptr;if(CrewWalkMotion(cmf,npc,count,motions))x=NativeActorTravel::patrol(x,x,roam,NativeActorTravel::cycleDistance(motions+count,count,ticks+id*3)*residentZoom,&nativeDirection);}
     const int idle=crewIdleMotion(id,ticks+id*24);
     int motion=walk>=0?walk:idle>=0?idle:crewPos[npc*5];
     if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
-    const int dir=walk>=0?(std::cos(phase)>=0?RIGHT:LEFT):(id%2?LEFT:RIGHT);
+    const int dir=walk>=0?(nativeDirection>0?RIGHT:LEFT):(id%2?LEFT:RIGHT);
     ++campResidentCount;
     if(lens){
      const float dx=x-starterInteriorTouchX,dy=foot+height*.5f-starterInteriorTouchY;
@@ -183,7 +206,7 @@ void campCrewSprite(int id,int motion,float x,float foot,float height,int dir,bo
  const int npc=crewData[id*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];if(cmf<0||cmf>=MAXCMF)return;
  if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
  if(motion<0||motion>=cmf_m_cnt[cmf])motion=crewPos[npc*5];
- const float z=height/campCrewPresentationReferenceHeight();
+ const float z=height/campCrewPresentationReferenceHeight()*WorldActorScale::Multiplier;
  campCrewZoomSeen[id]=z;
  if(shadow)DrawCmfDetailShadow(cmf,motion,(int)x,(int)foot,dir,z);else DrawCmfDetail(cmf,motion,(int)x,(int)foot,dir,z,0,false);
 }
@@ -202,12 +225,13 @@ void campHeroSprite(float x,float foot,float height,bool running,int dir,bool sh
  if(who>=ROBIN&&who<=MAXX&&who!=hero.type){resident.type=resident.cmf=who;std::memcpy(resident.equip,robin.charData[who].equip,sizeof(resident.equip));}
  if(resident.cmf<0||resident.cmf>=MAXCMF)return;if(cmfLoaded[resident.cmf]!=resident.cmf)CmfRead(resident.cmf,resident.cmf);
  // Expanded hero poses advance at 30 Hz, matching the shared neutral cadence.
- int motion=running?GetHeroLoopMotion(resident.cmf,HEROLOOP_RUN,ticks/2):GetHeroLoopMotion(resident.cmf,HEROLOOP_WALK,ticks/2);
+ const int walkTicks=lobbyDepartureAge<0&&!titleCampOnly?(int)(ticks*CampPatrolTempo):ticks;
+ int motion=running?GetHeroLoopMotion(resident.cmf,HEROLOOP_RUN,ticks/2):GetHeroLoopMotion(resident.cmf,HEROLOOP_WALK,walkTicks/2);
  if(motion<0||titleCampOnly||(!running&&!walking))motion=heroNeutralMotion(resident);
  // Keep one actor scale while its authored body/weapon bounds animate.
- const float zoom=height/campHeroPresentationReferenceHeight();
+ const float zoom=height/campHeroPresentationReferenceHeight()*WorldActorScale::Multiplier;
  if(resident.type>=0&&resident.type<3)campHeroZoomSeen[resident.type]=zoom;
- if((running||walking)&&shadow&&!titleCampOnly&&heroGroundGait(resident.cmf,motion))drawRunningDust((int)x,(int)foot,dir,zoom,ticks);
+ if(running&&shadow&&!titleCampOnly&&heroGroundGait(resident.cmf,motion))drawRunningDust((int)x,(int)foot,dir,zoom,ticks);
  DrawPlayer(&resident,motion,(int)x,(int)foot,dir,zoom,0,false,shadow);
  campDrawnHeroMask|=1u<<resident.type;
 }
@@ -317,11 +341,10 @@ void drawPortraitLobbyCamp(const Layout& l){
   clipX=std::max(cx,hole.x);clipX2=std::min(cx2,hole.x+hole.w);clipY=std::min(cy,hole.y);clipY2=std::max(cy2,hole.y-hole.h);};
  const float heroAt=BaseCamp::boarding(lobbyDepartureAge,0);
  if(!departing){
-  campHeroX=campOutsidePosition(l,0);
+  int nativeDirection=1;bool walking=false;campHeroX=campOutsidePositionAt(l,0,campGatherAge,&nativeDirection,&walking);
   if(campShowHeroParty())campHeroX=std::min(campHeroX,DX-(64+96*(campHeroPartyCount()-1))*s);
   if(hero.type>=0&&hero.type<3)campPartyX[hero.type]=campHeroX;
-  const float speed=campOutsideVelocity(l,0);const bool walking=std::abs(speed)>2*s;
-  campHeroSprite(campHeroX,foot,88*s,false,walking?(speed<0?LEFT:RIGHT):(campHeroX<fireX?RIGHT:LEFT),true,walking);
+  campHeroSprite(campHeroX,foot,88*s,false,walking?(nativeDirection<0?LEFT:RIGHT):(campHeroX<fireX?RIGHT:LEFT),true,walking);
   campStoryHero=RailStoryOpeningCast();
  }else if(heroAt<1.f){
   const CampBoard b=campBoard(heroAt,lobbyRecallX[0],lobbyRecallY[0]+l.ground-lobbyRecallGround,doorX,doorFoot,s);
@@ -336,15 +359,15 @@ void drawPortraitLobbyCamp(const Layout& l){
    //방 안의 사람은 drawCastleResidents 가 그렸다. 여기서는 셋 중 안에 있는 한 명으로만 센다.
    if(drawnPortraitInterior>=0)campDrawnCrew[campDrawnCrewCount++]=id;
   }else{
-   const int actor=i+1;const float from=departing?lobbyRecallX[actor]:campOutsidePosition(l,actor);
+   const int actor=i+1;int nativeDirection=1,walkTick=0;bool nativeWalking=false;const float from=departing?lobbyRecallX[actor]:campOutsidePositionAt(l,actor,campGatherAge,&nativeDirection,&nativeWalking,&walkTick);
    CampBoard b={from,foot,1,1,true,false,RIGHT};
    if(departing)b=campBoard(at,from,lobbyRecallY[actor]+l.ground-lobbyRecallGround,doorX,doorFoot,s);
    float x=b.x;const float y=b.y;
-   const int walk=crewWalkMotion(id,departing?ticks/2+i*3:ticks+i*3);
-   const bool walking=walk>=0&&(departing||std::abs(campOutsideVelocity(l,actor))>2*s);
+   const int walk=crewWalkMotion(id,departing?ticks/2+i*3:walkTick);
+   const bool walking=walk>=0&&(departing||nativeWalking);
    // Characters without native walking frames rest in place, then hop while boarding.
    if(walk<0&&!departing)x=campOutsidePositionAt(l,actor,0);
-   const int dir=departing?b.dir:walking?(campOutsideVelocity(l,actor)<0?LEFT:RIGHT):(x<fireX?RIGHT:LEFT);
+   const int dir=departing?b.dir:walking?(nativeDirection<0?LEFT:RIGHT):(x<fireX?RIGHT:LEFT);
    if(b.gate)throughGate();
    SetAlpha((int)(32*b.alpha));
    campCrewSprite(id,walking?walk:crewIdleMotion(id,ticks+i*24),x,y+(departing&&!walking&&b.ground?std::abs(std::sin(ticks*.6f))*3*s:0),(departing?campBoardActorHeight(l,63,campCrewPresentationReferenceHeight()):campOutdoorCrewHeight(l))*b.size,dir,b.ground);
@@ -360,8 +383,8 @@ void drawPortraitLobbyCamp(const Layout& l){
    if(h==hero.type||!IsGetHero(h))continue;
    ++slot;
    if(!departing){
-    campPartyX[h]=campHeroX+96*slot*s;
-    campHeroSprite(campPartyX[h],foot,88*s,false,campPartyX[h]<fireX?RIGHT:LEFT,true,false,h);
+    int nativeDirection=1;bool walking=false;campPartyX[h]=campOutsidePositionAt(l,4+h,campGatherAge,&nativeDirection,&walking);
+    campHeroSprite(campPartyX[h],foot,88*s,false,walking?(nativeDirection<0?LEFT:RIGHT):(campPartyX[h]<fireX?RIGHT:LEFT),true,walking,h);
    }else{
     const float at=BaseCamp::boarding(lobbyDepartureAge,slot);
     if(at>=1.f)continue;

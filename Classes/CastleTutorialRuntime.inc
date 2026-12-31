@@ -1,4 +1,5 @@
-#include "CastleTutorialModel.h"
+﻿#include "CastleTutorialModel.h"
+#include "TutorialPointerPresentation.h"
 #include <chrono>
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
 namespace DialoguePortrait {
@@ -106,14 +107,11 @@ static void GuideFrame(int x,int top,int w,int h,float clock){
  }
 }
 static void Speech(const char* text,int x,int top,int w,int h,int color,float size){
- const float s=DX/640.f;
- const int accent=GuideColor(GuideClock()*.45f);
- const int ink=(((accent>>16)&255)/2<<16)|(((accent>>8)&255)/2<<8)|((accent&255)/2);
- TutorialTextOutlineScope outline(ink,std::max(1,(int)(2*s)));
  DrawUiTextBox(text,x,top,w,h,color,size);
 }
 static int HandFrame(float age){return (int)(age*8.f);}
 static void Hand(float x,float y,int frame,float zoom){
+ TutorialPointer::Scope pointerScope;
  // DrawHand supplies the authored press frames and the legacy bounce.
  DrawHand((int)roundf(x-17*_2X*zoom),(int)roundf(y+3*_2X*zoom),frame,zoom);
 }
@@ -174,7 +172,7 @@ void DrawCrewStrategySpotlight(const int rects[2][4],int count,float age,bool dr
  float holes[2][4]={};Holes(rects,count,holes);
  Spotlight(holes,count,Min(1.f,age/.25f));
  SetAlpha(32);
- if(count>0){
+ if(count>0&&TutorialPointer::ready(age,!touchDisable&&!IsTurnPhaseAnnouncementActive())){
   const float phase=std::fmod(age,2.f),t=drag?Max(0.f,Min(1.f,(phase-.25f)/1.1f)):0;
   const float eased=t*t*(3-2*t);
   const float x=holes[0][0]+(drag&&count>1?(holes[1][0]-holes[0][0])*eased:0);
@@ -183,10 +181,10 @@ void DrawCrewStrategySpotlight(const int rects[2][4],int count,float age,bool dr
  }
  SetAlpha(savedAlpha);
 }
-void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height){
+void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height,int footerHeight){
  const float scale=DX/640.f;
  CastleGuide::GuideFrame(x,top,width,height,CastleGuide::GuideClock());
- CastleGuide::Speech(text,x+(int)(12*scale),top-(int)(5*scale),width-(int)(24*scale),height-(int)(10*scale),0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
+ CastleGuide::Speech(text,x+(int)(12*scale),top-(int)(5*scale),width-(int)(24*scale),height-(int)(10*scale)-footerHeight,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
 }
 bool CastleModeGuideAllowed(){return getenv("CS_MODE_TUTORIAL_REVIEW")||!CastleGuide::DisabledReview();}
 //본 것으로 남긴다. 검증 실행은 계정에 저장하지 않는다.
@@ -201,7 +199,7 @@ void CastleModeGuideDraw(const int rects[2][4],int count,const char* title,const
  SetAlpha(32);
  char progress[16];snprintf(progress,sizeof(progress),"%d / %d",page+1,pages);
  CardBody(lit,count,title,text,progress,observe,skip,0);
- if(hand)Hand(hand[0],hand[1],HandFrame(age),1.8f);
+ if(hand&&TutorialPointer::ready(age,!touchDisable&&!IsTurnPhaseAnnouncementActive()))Hand(hand[0],hand[1],HandFrame(age-TutorialPointer::ReadingDelay),1.8f);
  SetAlpha(savedAlpha);
 }
 void CastleConversationGuideDraw(const int speaker[4],const char* title,const char* text){
@@ -239,7 +237,7 @@ void CastleTutorialEvent(int event){
 bool CastleTutorialReadable(){
  using namespace CastleGuide;
  return sShownStep==gCastleTutorialStep&&sShownScene==drawHandle&&
-  std::chrono::duration<float>(std::chrono::steady_clock::now()-sAppeared).count()>=MaskDelay+MaskFade;
+  std::chrono::duration<float>(std::chrono::steady_clock::now()-sAppeared).count()>=MaskDelay+TutorialPointer::ReadingDelay;
 }
 bool CastleTutorialSkipBox(int rect[4]){
  for(int k=0;k<4;++k)rect[k]=CastleGuide::sSkip[k];
@@ -279,10 +277,10 @@ void CastleTutorialDraw(){
  using namespace CastleTutorial;
  using namespace CastleGuide;
  sSkip[2]=0;
- if(DisabledReview()||!CastleGuide::Scene()||RailStoryOverlayActive())return;
- if(gCastleTutorialStep<0||gCastleTutorialStep>=Done||popUpCnt>0||isDemo)return;
+ if(DisabledReview()||!CastleGuide::Scene()||RailStoryOverlayActive()||gCastleTutorialStep<0||gCastleTutorialStep>=Done||popUpCnt>0||isDemo){sShownStep=sShownScene=-1;return;}
  int holes[2][4]={};const int count=CastleTutorialFocus(holes);
- if(!count){sShownStep=sShownScene=-1;return;} // Start the reading delay only after the actual target has settled.
+ const char *captionTitle="",*captionText="";
+ if(!count||!MergeTutorialCaption(&captionTitle,&captionText)){sShownStep=sShownScene=-1;return;} // Start the reading delay only after the actual target has settled.
  // Give each newly visible screen time to be read before the focus appears.
  const auto now=std::chrono::steady_clock::now();
  if(sShownStep!=gCastleTutorialStep||sShownScene!=drawHandle){sShownStep=gCastleTutorialStep;sShownScene=drawHandle;sAppeared=now;}
@@ -300,9 +298,9 @@ void CastleTutorialDraw(){
  SetAlpha(32); // Keep cached per-glyph labels fully legible throughout the mask fade.
  Card(lit,count);
  //읽기만 하는 단계에는 손가락을 올리지 않는다 - 누를 것이 없다.
- if(!(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck())){
+ if(TutorialPointer::ready(seconds-MaskDelay,!touchDisable&&!IsTurnPhaseAnnouncementActive())&&!(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck())){
   const bool drag=count==2&&MergeTutorialDrag();
-  const float handAge=Max(0.f,seconds-MaskDelay);
+  const float handAge=Max(0.f,seconds-MaskDelay-TutorialPointer::ReadingDelay);
   const float phase=std::fmod(handAge,2.2f);
   const float t=drag?Min(1.f,Max(0.f,(phase-.3f)/1.2f)):0.f;
   const float eased=t*t*(3-2*t);

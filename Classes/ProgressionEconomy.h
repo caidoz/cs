@@ -15,16 +15,19 @@ inline void discover(int* state,int detail){
  state[Collection]=std::max(state[Collection],count);
 }
 inline int day(long long now){return now>0?(int)(now/86400)+1:0;}
-inline int gridLevel(int gems,int cash){return std::max(0,std::min(3,gems))+(cash>0&&gems>=3?1:0);}
+inline int gridLevel(int gems,int cash){return cash>0?4:std::max(0,std::min(3,gems));}
 inline int gridCost(int level){const int a[]={3000,8000,15000};return level>=0&&level<3?a[level]:0;}
+inline bool buyGrid(int* state,int cash,int target,long long& diamonds){
+ if(target<1||target>3||target<=gridLevel(state[Grid],cash))return false;
+ const int cost=gridCost(target-1);if(diamonds<cost)return false;
+ diamonds-=cost;state[Grid]=std::max(state[Grid],target);return true;
+}
 inline int threshold(int pass,int tier){return BalancePacing::passThreshold(pass,tier);}
 struct Reward {long long gold=0,gems=0,energy=0;int boxes=0,boxTier=0,material=0,heroFragments=0;};
 inline Reward reward(int pass,int tier,bool paid){
  if(pass<0||pass>=3||tier<0||tier>=Tiers)return {};
  Reward r;r.gold=(paid?2000+1000*pass:250)*(tier+1);r.gems=paid?600+300*pass:25;
- r.energy=(tier%5==4)?(paid?100+50*pass:5):0;
- if(tier%5==4){r.boxes=paid?2:1;r.boxTier=paid?std::min(3,1+pass):0;}
- if(tier%3==2)r.material=paid?30+pass*10:3;
+ // Each lane grants exactly two authored rewards: gold and diamonds.
  return r;
 }
 inline bool canClaim(int progress,int claims,int pass,int tier,bool owned){
@@ -39,7 +42,7 @@ inline Reward adReward(int kind){return kind==0?Reward{1000,0,0}:kind==1?Reward{
 inline int adCap(int kind){return kind==2?1:3;}
 struct AdSession {
  unsigned token=0;int kind=-1;bool awarded=false;
- unsigned begin(int placement){if(kind>=0||placement<0||placement>3)return 0;kind=placement;awarded=false;return ++token;}
+ unsigned begin(int placement){if(kind>=0||placement<0||placement>4)return 0;kind=placement;awarded=false;return ++token;}
  bool earn(unsigned id){if(id!=token||kind<0||awarded)return false;awarded=true;return true;}
  void close(unsigned id){if(id==token){kind=-1;awarded=false;}}
 };

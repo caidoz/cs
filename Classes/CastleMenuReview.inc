@@ -1,4 +1,4 @@
-#ifdef GAMEDEBUG
+﻿#ifdef GAMEDEBUG
 #include "CrewPreset.h"
 const char* CrewPresetLockNotice();
 // Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
@@ -43,6 +43,9 @@ bool CastleFacilityCompletionNativeReview(const char* path);
 bool CastleDamageNativeReview(const char* path);
 bool EquipmentMergeNativeReview(const char* path);
 bool BattleSupplyNativeReview(const char* path);
+bool SupplyTransitionNativeReview(const char* path);
+bool BattleResultNativeReview(const char* path);
+bool HudZoomNativeReview(const char* path);
 bool FeatureReleaseNativeReview(const char* path);
 bool ShopStorefrontNativeReview(const char* path);
 #include <chrono>
@@ -69,6 +72,9 @@ static void CastleMenuReviewStep()
     if(MenuPreviewNativeReview(path))return;
     if(ShopStorefrontNativeReview(path))return;
     if(FeatureReleaseNativeReview(path))return;
+    if(BattleResultNativeReview(path))return;
+    if(HudZoomNativeReview(path))return;
+    if(SupplyTransitionNativeReview(path))return;
     if(BattleSupplyNativeReview(path))return;
     if(AccountUpgradeNativeReview(path))return;
     if(CrewChestUnlockNativeReview(path))return;
@@ -123,7 +129,8 @@ static void CastleMenuReviewStep()
     }
     if(getenv("CS_CENTERED_LOBBY_NAV_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
-        if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
+        static std::string assets;
+        if(tick==1){NewGame();robin.railStory=18;robin.mergeStageCleared=1;robin.heroUnlockSeen=6;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);gCastleTutorialHints|=CastleTutorial::HintCrewReward|CastleTutorial::HintCrewMenu|CastleTutorial::HintCrewSkill;GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);}
         const int actions[5]={TOUCH_FUNC_SHOP,TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_POPUP_CASTLEMENU,TOUCH_FUNC_LOBBY_ADVENTURE};
         for(int page=0;page<5;++page){
             if(tick==20+page*30){while(popUpCnt>0)ClosePopUp();}
@@ -131,11 +138,25 @@ static void CastleMenuReviewStep()
             if(page==0&&tick==36)touchFunc(TOUCH_FUNC_SHOP_MAIN_TAB+2);
             if(tick==45+page*30){
                 const int commands[5]={TOUCH_FUNC_SHOP,TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_LOBBY_ADVENTURE,TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_POPUP_CASTLEMENU};
-                bool valid=page==4?MergeRouletteBottomNavHeight()>0:MergeRouletteBottomNavHeight()==0;
+                bool valid=page==4?MergeRouletteBottomNavHeight()>0:MergeRouletteBottomNavHeight()==AdaptiveUi::portraitBottomInset(DX,DY);
                 for(int tab=0;tab<5;++tab){int count=0;for(int i=0;i<touchIndex;++i)count+=touchRect[i][4]==commands[tab];valid=valid&&count==(page==4?1:0);}
                 valid=valid&&(MergeRouletteLobbyDockVisible()==(page==4));
                 const int types[4]={POPUPTYPE_SHOPINFO,POPUPTYPE_COLLECTIONS,POPUPTYPE_CREWLIST,POPUPTYPE_CASTLEMENU};
                 valid=valid&&(page==4?popUpCnt==0:popUpCnt==1&&popUp[0].type==types[page]);
+                // Freeze the prepared NewGame fixture after its first page has
+                // settled, then compare all subsequent navigation and returns.
+                if(page==0)assets=QAAccountSnapshot();
+                valid=valid&&assets==QAAccountSnapshot();
+                char state[240];snprintf(state,sizeof(state),"OBS page=%d menu=%d popups=%d root=%d dock=%d bottom=%d safe=%d same_assets=%d",page,curMenu,popUpCnt,popUpCnt?popUp[0].type:-1,MergeRouletteLobbyDockVisible(),MergeRouletteBottomNavHeight(),AdaptiveUi::portraitBottomInset(DX,DY),assets==QAAccountSnapshot());CastleReviewTrace(state);
+                if(page==4){
+                    int selectedWidth=0,idleWidth=0,previousRight=0;
+                    for(int tab=0;tab<5;++tab)for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==commands[tab]){
+                        const auto& r=touchRect[i];valid=valid&&r[0]>=previousRight&&r[0]+r[2]<=DX;
+                        previousRight=r[0]+r[2];if(tab==2)selectedWidth=r[2];else idleWidth=std::max(idleWidth,r[2]);
+                    }
+                    valid=valid&&selectedWidth>idleWidth;
+                    CastleReviewTrace(selectedWidth>idleWidth?"PASS selected lobby action is wider with nonoverlapping native touch geometry":"FAIL selected lobby width");
+                }
                 CastleReviewTrace(valid?"PASS section owns full height with no dock targets; lobby restores five actions":"FAIL section dock ownership");
                 char name[40];snprintf(name,sizeof(name),"dock-page-%d.png",page);pending=true;
                 cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS dock capture":"FAIL dock capture");},std::string(path)+name);
@@ -144,7 +165,7 @@ static void CastleMenuReviewStep()
         if(tick==180){CastleReviewClick(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
         if(tick==190){CastleReviewClick(TOUCH_FUNC_SETTING);PlayKey(PLAYER);systemKey=0;}
         if(tick==205){
-            bool modal=popUpCnt>=2&&!MergeRouletteLobbyDockVisible()&&MergeRouletteBottomNavHeight()==0;
+            bool modal=popUpCnt>=2&&!MergeRouletteLobbyDockVisible()&&MergeRouletteBottomNavHeight()==AdaptiveUi::portraitBottomInset(DX,DY);
             for(int i=0;i<touchIndex;++i){for(int a:actions)if(touchRect[i][4]==a)modal=false;if(touchRect[i][4]==TOUCH_FUNC_SETTING)modal=false;}
             CastleReviewTrace(modal?"PASS nested modal owns input above section and resource bar":"FAIL nested modal priority");
             pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS modal capture":"FAIL modal capture");},std::string(path)+"nested-modal.png");
@@ -209,7 +230,13 @@ static void CastleMenuReviewStep()
             if(tick==198){AccountUpgradeReset();menuDepth=0;touchFunc(TOUCH_FUNC_EQUIPTAB+EQUIPTAB_STAT);}
             if(tick==205){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS stat icon overview capture":"FAIL stat icon overview capture");},std::string(path)+"equipment-stat.png");}
         }
-        if(tick==(getenv("CS_HERO_FRAGMENTS_REVIEW")?280:210))CastleReviewTrace("DONE equipment stats review");
+        if(getenv("CS_EQUIP_COMPACT_REVIEW")){
+            const int compactStep=tick==215?5:tick==240?6:tick==265?7:tick==290?8:tick==315?9:tick==340?10:tick==350?11:tick==385?12:tick==420?13:-1;
+            if(compactStep>=0)CastleReviewTrace(EquipmentDetailStatsReview(compactStep)?"PASS compact gear layout quote and native action":"FAIL compact gear detail");
+            const char* compactShot=tick==230?"compact-01-armor.png":tick==250?"compact-02-upgrade-ready.png":tick==280?"compact-03-upgraded.png":tick==305?"compact-04-equipped-disabled.png":tick==330?"compact-05-max.png":tick==365?"compact-06-fire.png":tick==400?"compact-07-frost.png":tick==435?"compact-08-earth.png":nullptr;
+            if(compactShot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS compact gear capture":"FAIL compact gear capture");},std::string(path)+compactShot);}
+        }
+        if(tick==(getenv("CS_EQUIP_COMPACT_REVIEW")?450:getenv("CS_HERO_FRAGMENTS_REVIEW")?280:210))CastleReviewTrace("DONE equipment stats review");
         return;
     }
     if(getenv("CS_ENTRY_CHOICE_REVIEW")){
@@ -488,6 +515,33 @@ static void CastleMenuReviewStep()
         }
         if(tick==70){CastleReviewClick(TOUCH_FUNC_POPUP_CLOSE);PlayKey(PLAYER);systemKey=0;}
         if(tick==100)CastleReviewTrace("DONE shared navigation review");
+        return;
+    }
+    if(getenv("CS_LOBBY_DOCK_HEIGHT_REVIEW")){
+        static int tick=0;static bool pending=false;if(pending)return;++tick;
+        if(tick==1){NewGame();robin.railStory=RailStoryModel::Complete;robin.heroUnlockSeen=6;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);titleLobbyClock=lobbyUiEntryClock=-1;}
+        if(tick==60){
+            const auto nav=MergeRouletteBottomNavHeight();
+            int count=0,minHeight=DY,maxTop=0,minBottom=DY,maxBottom=0;
+            const int commands[]={TOUCH_FUNC_SHOP,TOUCH_FUNC_COLLECTIONS,TOUCH_FUNC_LOBBY_ADVENTURE,TOUCH_FUNC_POPUP_CREWLIST,TOUCH_FUNC_POPUP_CASTLEMENU};
+            for(int command:commands)for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==command){++count;minHeight=std::min(minHeight,touchRect[i][3]);maxTop=std::max(maxTop,touchRect[i][1]);const int bottom=touchRect[i][1]-touchRect[i][3];minBottom=std::min(minBottom,bottom);maxBottom=std::max(maxBottom,bottom);break;}
+            CastleReviewTrace(count==5&&minHeight>=88*DX/640&&maxBottom-minBottom<=1&&minBottom>=0&&maxTop<=nav+6*DX/640?"PASS five full-height dock buttons share safe baseline and input bounds":"FAIL dock height or input bounds");
+            pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS lobby dock capture":"FAIL lobby dock capture");},std::string(path)+"lobby-dock.png");
+        }
+        if(tick==65)CastleReviewTrace("DONE lobby dock height review");
+        return;
+    }
+    if(getenv("CS_HEADER_PASS_CLIP_REVIEW")){
+        static int tick=0;static bool pending=false;if(pending)return;++tick;
+        if(tick==1){NewGame();robin.gold=9388;robin.heart=50;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);}
+        if(tick==20){touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;}
+        if(tick==40){ProgressionReviewPassFixtures();ProgressionOpen(0);}
+        if(tick==60||tick==90||tick==120){scY[MENU_SHOP]=std::max(0,scT[MENU_SHOP]-(tick==60?0:tick==90?48:96));scDir=SCROLL_NOTHING;scAccelY=0;}
+        if(tick==30||tick==50||tick==70||tick==100||tick==130){
+            const char* name=tick==30?"header-shop.png":tick==50?"pass-top.png":tick==70?"pass-bottom.png":tick==100?"pass-partial-48.png":"pass-partial-96.png";
+            pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS header/pass capture":"FAIL header/pass capture");},std::string(path)+name);
+        }
+        if(tick==140){CastleReviewTrace(ProgressionPassReviewChecks(false)||scT[MENU_SHOP]>0?"PASS native pass scroll remains available":"FAIL native pass scroll");CastleReviewTrace("DONE header pass clip review");}
         return;
     }
     if(getenv("CS_PROGRESSION_REVIEW")){

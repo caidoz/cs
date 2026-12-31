@@ -14,6 +14,7 @@
 #include "../../Classes/Data/RegionCombatRoster.h"
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <cstring>
 #include <cassert>
@@ -21,6 +22,12 @@ using namespace MergeRoulette;
 static int gHpMul=100;   //MERGE_WAVE_HP_PCT 위에 더 곱해 볼 배율(%)
 static long long gPower=81;
 static bool gStrategyMode=false;
+// 검 값(content/equip_value.tsv 앞 35칸). 같은 별 안 x1.25, 별이 바뀔 때 x2. 합성 단계 L = 별 L 의 첫 검.
+static const long long SwordValue[35]={10,13,16,20,24,49,61,76,95,119,238,298,373,466,582,1164,1455,1819,2274,2842,3553,4441,8882,11102,13878,17347,21684,27105,33881,67763,84703,105879,132349,165436,206795};
+// SIM_LADDER=old 면 옛 식(단계 배율 GearMulOf, 성마다 공격 x1.28)으로 잰다. 새 식과 비교용.
+static bool oldLadder(){static const bool v=std::getenv("SIM_LADDER")&&!std::strcmp(std::getenv("SIM_LADDER"),"old");return v;}
+// 성 s 에서 히어로가 든 검: 19성을 35자루에 고르게 편다.
+static int stageSwordDetail(int stage){return std::min(34,(stage*34+9)/18);}
 static int gBuildBias=-1,gExpansion=-1;
 static bool gTargeted=false;
 static const BalanceQA::NativeProfile* gNativeProfile=nullptr;
@@ -108,9 +115,14 @@ static void settleDamageShots(Run& run,Result& res){
 }
 Result simulate(int stage,int maxStar,long long weapon,int cannonPct,unsigned seed,int useCannon){
     Roster roster;for(int c=0;c<64;++c){const int star=MergeTrees::Star(c);if(star>=1&&star<=maxStar)roster.add(MergeTrees::Role(c),star,c);}
+    if(!gNativeProfile){
+        if(!oldLadder())weapon=27*SwordValue[stageSwordDetail(stage)]/10;   // 성 s 의 검 한 자루가 히어로 평타
+    }
     Stats st;st.weapon=weapon;st.realVitals=true;
+    if(!gNativeProfile)for(int l=0;l<MaxLevel;++l)st.weaponBy[l]=oldLadder()?(long long)(weapon*MergeBoard::GearMulOf(0,l+1)):27*SwordValue[MergeTrees::GearDetail(4,stageSwordDetail(stage),l+1)]/10;
     for(int c=0;c<64;++c){st.crew[c].power=StarPower[std::max(1,std::min(6,MergeTrees::Star(c)))];st.crew[c].trait=(Trait)MergeTrees::Trait(c);if(gStrategyMode)st.crew[c].cannonSupportPct=BattleStrategy::engineer(c)?8:0;}
-    long long health=(long long)(60*std::pow(1.23,stage));
+    // SIM_PARTY=3 이면 같이 싸우는 히어로 셋의 체력 합(실제 체력통).
+    long long health=(long long)(60*std::pow(1.23,stage))*(std::getenv("SIM_PARTY")?std::atoi(std::getenv("SIM_PARTY")):1);
     st.heroHealth=health;st.heroArmor=health;
     for(int g=0;g<GearCount;++g)for(int l=1;l<=MaxLevel;++l)st.armor[g][l-1]=20*l*health/60;
     if(gNativeProfile){assert(stage==gNativeProfile->stage);st=gNativeProfile->stats;health=st.heroHealth;weapon=st.weapon;roster=gNativeProfile->owned;}

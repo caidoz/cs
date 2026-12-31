@@ -491,13 +491,13 @@ void drawGuardCrew(int ex,int ey,float z,int dir){
 }
 void drawFoe(const Layout& l,int ex,int ey){
     const float s=l.scale;
-    const float z=siegeActorZoom();
+    const float z=combatActorZoom();
     markFallen();
     //DrawPlayer 의 dirF 는 몸만 돌리고 무기 그림은 객체의 dirX/dirF 를 본다 - 둘 다 맞춘다.
     foeHero.dirX=foeHero.dirF=swapped?RIGHT:LEFT;
     //다이애나의 쉬는 동작은 16장이 매 틱 바뀌어 떨려 보인다. 반 속도로 돌린다.
     const int motion=heroStatusMotion(foeHero,heroNeutralMotion(foeHero),false),direction=swapped?RIGHT:LEFT;
-    drawGuardCrew(ex,ey,z,direction);
+    drawGuardCrew(ex,ey,MergeCombat::companionZoom(),direction);
     const bool defenderMine=swapped;const unsigned alive=livingMask(defenderMine);const bool fallen=!(alive&1);
     std::fill(defenderPartyVisible,defenderPartyVisible+3,false);
     if(sideHp(defenderMine)>0){

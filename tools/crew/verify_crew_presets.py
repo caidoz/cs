@@ -2,7 +2,7 @@
 from pathlib import Path
 import argparse,os,subprocess,time,json
 root=Path(__file__).resolve().parents[2]
-p=argparse.ArgumentParser();p.add_argument('--battle',action='store_true');p.add_argument('--cooldowns',action='store_true');p.add_argument('--detail',action='store_true');p.add_argument('--effects',action='store_true');p.add_argument('--height',type=int,default=850);p.add_argument('--crew',type=int,default=0);a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--exe',default='proj.win32/Debug.win32/cs.exe');p.add_argument('--battle',action='store_true');p.add_argument('--cooldowns',action='store_true');p.add_argument('--detail',action='store_true');p.add_argument('--effects',action='store_true');p.add_argument('--height',type=int,default=1408);p.add_argument('--crew',type=int,default=0);a=p.parse_args()
 out=root/'output'/('crew-preset-'+str(time.time_ns()));(out/'account').mkdir(parents=True)
 env={k:v for k,v in os.environ.items() if not k.startswith('CS_')}
 env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=(out/'account').as_posix()+'/',CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_HIDE_DEBUG='1')
@@ -21,7 +21,7 @@ else:
 startup=subprocess.STARTUPINFO();startup.dwFlags|=subprocess.STARTF_USESHOWWINDOW;startup.wShowWindow=0
 print(out,flush=True)
 with (out/'native.log').open('w') as log:
- proc=subprocess.Popen([str(root/'proj.win32/Debug.win32/cs.exe')],cwd=root/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log,creationflags=subprocess.IDLE_PRIORITY_CLASS)
+ proc=subprocess.Popen([str(root/a.exe)],cwd=root/'Resources',env=env,startupinfo=startup,stdout=log,stderr=log,creationflags=subprocess.IDLE_PRIORITY_CLASS)
  try:
   deadline=time.monotonic()+180
   while time.monotonic()<deadline:

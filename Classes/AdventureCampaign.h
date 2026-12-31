@@ -36,10 +36,11 @@ inline bool rareVariant(int stage,int wave){
  const int n=local(stage)+1;
  return (wave==4||wave==9)&&(n==10||n==25||n==50||n==75||n==100);
 }
+inline int bossIdentity(int npc){return npc==ENEMY_TREE?ENEMY_TREE_RED:npc;}
 inline int npc(int stage,int wave,int member=0){
  const int r=region(stage),n=local(stage);
  // The mandatory opening teaches snail, snail, then the single tree boss.
- if(stage==0&&wave<3)return wave==2?ENEMY_TREE:ENEMY_SNAIL;
+ if(stage==0&&wave<3)return wave==2?ENEMY_TREE_RED:ENEMY_SNAIL;
  if(wave==0)return basic(r,0);
  if(member==0){
   if(finalBoss(stage,wave))return RegionCombat::Rows[r].boss[2];
@@ -53,7 +54,8 @@ inline int npc(int stage,int wave,int member=0){
  // Enumerate both identities independently at all three occupied seats.
  const int group=wave/5,slot=wave%5;
  const int combination=(n+group*3+slot)%8;
- return basic(r,(combination>>member)&1);
+ const int chosen=basic(r,(combination>>member)&1);
+ return member==0&&(wave==4||wave==9||wave==14)?bossIdentity(chosen):chosen;
 }
 inline int healthPct(int wave){
  static const int curve[15]={40,48,56,64,150,82,92,102,112,270,168,184,200,216,560};

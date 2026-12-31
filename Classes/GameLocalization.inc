@@ -1,5 +1,7 @@
 ﻿#include "ReadableFontCoverage.h"
 #include "LocalizationTemplate.h"
+#include "MapleUiFontCoverage.h"
+#include "FallbackFontCoverage.h"
 #include <algorithm>
 #include <cstring>
 namespace GameLocalization {
@@ -85,12 +87,16 @@ std::string render(const char* source,int language){
 }
 // Whole-string fallback preserves mixed-script names, punctuation and symbols.
 const char* font(const char* value){
+ bool themed=true,primary=true,fallback=true;
  const unsigned char* s=(const unsigned char*)(value?value:"");
  while(*s){unsigned cp=*s++;if(cp<=32)continue;
   int n=cp<128?0:cp>=240?3:cp>=224?2:1;
   if(n){cp&=n==3?7:n==2?15:31;for(int i=0;i<n&&*s;++i)cp=(cp<<6)|(*s++&63);}
-  if(!ReadableFont::PrimaryContains(cp))return "fonts/CastleUiFallback-Medium.ttf";
+  if(!MapleUiFont::Contains(cp))themed=false;
+  if(!ReadableFont::PrimaryContains(cp))primary=false;
+  if(!FallbackFont::Contains(cp))fallback=false;
  }
- return "fonts/Pretendard-Medium.otf";
+ // 한 글자라도 위 폰트에 없으면 이름 전체를 unifont 하나로 그린다(글자별로 서체를 섞지 않는다).
+ return themed?"fonts/MaplestoryBold.ttf":primary?"fonts/Pretendard-Medium.otf":fallback?"fonts/CastleUiFallback-Medium.ttf":"fonts/unifont-16.0.01.otf";
 }
 }

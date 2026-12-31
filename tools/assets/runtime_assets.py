@@ -11,10 +11,15 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / 'content/runtime-assets.json'
 LIBRARY = ROOT / 'asset_library/reference/Resources'
+def check_room_upgrade_guards(data):
+    if any(a['target'].startswith('res/castle-room-levels-') for a in data['assets']):
+        subprocess.run([sys.executable, str(ROOT/'tools/castles/check_room_level_boundaries.py'), '--verify-only'], cwd=ROOT, check=True)
 EXTENSIONS = {'.png', '.webp', '.jpg', '.jpeg', '.plist', '.pvr', '.ccz', '.ttf', '.otf', '.mp3', '.wav', '.ogg', '.m4a', '.pack'}
 DYNAMIC = ['res/inventory_helm/*.png', 'res/inventory_boomerang/*.png',
            'res/inventory_cannon/*.png', 'res/inventory_gun/*.png',
@@ -97,6 +102,7 @@ def bootstrap():
 
 def stage(output, prune=False):
     data = load()
+    check_room_upgrade_guards(data)
     header = ROOT / 'Classes/ApprovedRuntimeImages.h'
     names = sorted(a['target'] for a in data['assets'] if a['target'].startswith('res/'))
     code = ('// Generated from content/runtime-assets.json by runtime_assets.py stage.\n'
@@ -199,6 +205,7 @@ def add_batch(entries):
 
 def check(output):
     data = load()
+    check_room_upgrade_guards(data)
     output = inside(output, ROOT)
     expected = {a['target'] for a in data['assets']} | {'manifest.tsv'}
     actual = {p.relative_to(output).as_posix() for p in output.rglob('*') if p.is_file()}

@@ -12,6 +12,7 @@ enum TitleAlign { TitleCenter, TitleLeft, TitleRight };
 #pragma pack(push, 4)
 struct Icon {
  int image=0,tag=0;
+ bool staticArtwork=false;
  void (*paint)(int x,int top,int size,int tag)=nullptr;
  void (*legacyPaint)(int x,int top,int size)=nullptr;
 };
@@ -23,14 +24,15 @@ struct Button {
  WidthRole widthRole=ContentWidth;
  Resource resource=NoResource;
  long long amount=-1;
- const char* title=nullptr; // Separate label ABOVE the button, never in its face.
+ const char* title=nullptr; // Above the face by default; inlineTitle opts into an action/cost face.
  const char* text="";      // Caption, price or amount inside the face.
  Icon primary,secondary;
- int fill=0x229ACF,command=0,iconSize=40,textColor=0xFFFFFF,navigationIndex=0;
+ int fill=0x229ACF,command=0,iconSize=40,textColor=0xFFFFFF,navigationIndex=0,fontPixels=0;
  float textZoom=1.f,titleZoom=1.f;
  bool enabled=true,selected=false,pressed=false,claimable=false,compactCaption=false;
  int captionLift=0;
  bool locked=false; // Disabled artwork while inspection input remains available.
+ bool inlineTitle=false; // Shared action + title + optional currency/amount layout.
 };
 #pragma pack(pop)
 // Legacy adapters may register input before or after painting. Both use the final face.

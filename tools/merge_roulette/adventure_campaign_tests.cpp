@@ -27,7 +27,7 @@ static int actions(Run r,bool area){
  return 1001;
 }
 int main(){
- assert(AdventureCampaign::npc(0,0)==ENEMY_SNAIL&&AdventureCampaign::npc(0,1)==ENEMY_SNAIL&&AdventureCampaign::npc(0,2)==ENEMY_TREE);
+ assert(AdventureCampaign::npc(0,0)==ENEMY_SNAIL&&AdventureCampaign::npc(0,1)==ENEMY_SNAIL&&AdventureCampaign::npc(0,2)==ENEMY_TREE_RED);
  FILE* csv=std::fopen("output/region-campaign-20261223/encounters.csv","w");assert(csv);
  std::fprintf(csv,"campaign,region,stage,wave,count,npc0,npc1,npc2,hp,attack,counter_mean,single_actions,area_actions\n");
  int variants=0,finals=0,curveErrors=0;std::set<std::string> formations[15];
@@ -39,8 +39,9 @@ int main(){
    std::string formation;
    for(int m=0;m<r.groupCount;++m){
     const int n=r.memberNpc(m);assert(MonsterParts::enemy(n));formation+=std::to_string(n)+",";
-    if(!RegionalEncounter::boss(w))assert(n==AdventureCampaign::basic(stage/100,0)||n==AdventureCampaign::basic(stage/100,1));
-    if(n>=54){assert(m==0&&AdventureCampaign::rareVariant(stage,w));++variants;}
+    if(!(stage==0&&w==2)&&!RegionalEncounter::boss(w))assert(n==AdventureCampaign::basic(stage/100,0)||n==AdventureCampaign::basic(stage/100,1));
+    if(n>=54){assert(m==0&&(AdventureCampaign::rareVariant(stage,w)||n==ENEMY_TREE_RED));if(AdventureCampaign::rareVariant(stage,w))++variants;}
+    if(m==0&&RegionalEncounter::boss(w))assert(n!=ENEMY_TREE);
     if(stage/100==0&&n==ENEMY_FROG){assert(stage==99&&w==14&&m==0);++finals;}
    }
    if(!RegionalEncounter::boss(w))formations[stage/100].insert(formation);

@@ -1,29 +1,43 @@
-"""Capture native fixed-size rewards, 1/3/12/30 entries and six star tiers."""
-import importlib.util
-import argparse
+"""Native Core taps on disposable accounts: four-column manual chest reveal."""
 from pathlib import Path
-
-root=Path(__file__).resolve().parents[2]
-spec=importlib.util.spec_from_file_location('runtime',root/'tools/items/verify_runtime.py')
-runtime=importlib.util.module_from_spec(spec)
-spec.loader.exec_module(runtime)
+import os,subprocess,time,json,argparse
+from PIL import Image
+ROOT=Path(__file__).resolve().parents[2]
 parser=argparse.ArgumentParser()
-parser.add_argument('--exe',default='cs.reward-reveal.exe')
+parser.add_argument('--exe',default='cs-reward-scale25-20261228.exe')
+parser.add_argument('--output',default='output/reward-scale25-20261228')
+parser.add_argument('--height',type=int,choices=[1408,1069])
+parser.add_argument('--swords',action='store_true')
 args=parser.parse_args()
-runtime.EXE=root/'proj.win32/Debug.win32'/args.exe
-for height in (850,1408):
-    folder=f'reward-reveal-{height}'
-    runtime.run(height,{'CS_REWARD_REVEAL_REVIEW':'1'},folder,'DONE reward reveal review',17 if height==850 else 16)
-    log=(root/'output/item-series/runtime'/folder/'checks.log').read_text()
-    assert 'PASS native card back is visible before the face turn' in log,log
-    assert 'PASS cards turn one at a time' in log,log
-    assert 'PASS one chest tap automatically reaches rare face reveal' in log,log
-    assert 'PASS chest launches from enemy and opens before cards' in log,log
-    assert log.count('PASS fixed card size independent of count')==4,log
-    assert log.count('PASS confirm closes revealed rewards')==4,log
-    assert 'PASS sample mixes all six native star tiers' in log,log
-    assert 'PASS height-dependent scrolling' in log,log
-    assert log.count('PASS summary begins at complete first row')==4,log
-    assert 'PASS skip reveals without dismissing rewards' in log,log
-    if height==850:assert 'PASS drag returns to first row' in log,log
-    print(f'PASS {height}: fixed native cards, responsive rows, mixed tiers, drag and confirmation',flush=True)
+OUT=ROOT/args.output
+EXE=ROOT/'proj.win32/Debug.win32'/args.exe
+for height in ([args.height] if args.height else (1408,1069)):
+    dest=OUT/f'native-{height}';dest.mkdir(parents=True,exist_ok=True)
+    account=dest/('account-'+str(time.time_ns()));account.mkdir()
+    (account/'terms.txt').write_text('#terms\t1\n#age_ok\t1\n')
+    trace=dest/'checks.log';trace.write_text('')
+    env={k:v for k,v in os.environ.items() if not k.startswith(('CS_','INSAM_'))}
+    env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_MERGE_REVIEW='1',CS_MERGE_REVIEW_HEIGHT=str(height),CS_MERGE_REVIEW_PATH=dest.as_posix()+'/',CS_REWARD_REVEAL_REVIEW='1',CS_HIDE_DEBUG='1',CS_SOCIAL_REVIEW_URL='')
+    if args.swords:env['CS_REWARD_SWORD_REVIEW']='1'
+    with (dest/'native.log').open('w') as log:
+        proc=subprocess.Popen([str(EXE)],cwd=ROOT/'Resources',env=env,stdout=log,stderr=log)
+        try:
+            deadline=time.monotonic()+240
+            while time.monotonic()<deadline:
+                status=trace.read_text(encoding='utf-8',errors='replace')
+                if 'FAIL ' in status:raise RuntimeError(status)
+                if 'DONE reward reveal review' in status:
+                    time.sleep(1);break
+                if proc.poll() is not None:raise RuntimeError(f'exit {proc.returncode}')
+                time.sleep(.2)
+            else:raise TimeoutError(status)
+        finally:
+            if proc.poll() is None:proc.terminate()
+            proc.wait(timeout=30)
+    for image in dest.glob('*.png'):
+        with Image.open(image) as im:assert im.size==(640,height)
+    assert status.count('PASS initial touch releases only one card')==(1 if args.swords else 5),status
+    assert status.count('PASS waiting never auto reveals or shows confirm')==(1 if args.swords else 4),status
+    assert status.count('PASS final confirm closes exactly once')==(1 if args.swords else 5),status
+    (dest/'results.json').write_text(json.dumps(dict(passed=True,height=height,checks=status.splitlines()),indent=2))
+    print(f'PASS native {height}: manual reveal, four columns, safe header/footer, scroll, account unchanged',flush=True)

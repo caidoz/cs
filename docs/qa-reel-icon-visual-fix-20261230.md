@@ -1,0 +1,11 @@
+# Native visual diagnosis of first-glove roulette size / 2026-12-30
+
+The user explicitly authorized bounded visible native simulator inspection after repeated unverified fixes. Continuous balance QA remains USER STOPped; every visual review uses a separate account directory.
+
+Direct inspection of the original atlas and actual native before-pair screenshot establishes the cause: every source icon cell is 256x256 and runtime equipment zoom is the same 1.75f, but the corrected first glove artwork painted only 190x181px inside its cell. Thus equal canvas zoom legitimately displayed a smaller glove. Previous attempts changed layout/normalization instead of correcting this source packing.
+
+Keep all rendering zooms unchanged. Repack the existing first-glove artwork offline to the established 224px authored icon extent (224x213 actual painted content) centered inside the SAME 256px i9 cell584. No new artwork is drawn; thumb/fingers/material/colors/aspect are retained. All pixels outside that cell are bit-identical. The separate battle-deck grid image remains unchanged. Update only the existing i9 master/catalog lossless encoding/runtime target. No runtime item-size lookup or family-specific reel multiplier is introduced.
+
+A narrowly scoped CS_REEL_ICON_PAIR_REVIEW fixture paints actual first-glove/first-boots/first-boots reels through production DrawIcon. Native reel-scale.log proves nominal=32 and zoom=1.75000000 for both types before and after. Before/after screenshots are under output/reel-icon-visual-fix-20261230/before-pair and after-pair; both were visually inspected. Original/failure evidence and packing/encoding proof are retained in that folder. All owned native windows close after capture; no campaign resume/reset, funding, purchases or time changes.
+
+Final native visual checks passed at Debug 640x1408, Debug 640x850 and Release 640x1408. The actual before/after full-screen captures were inspected directly. Every trace retains the same 1.75f equipment zoom. Runtime asset check passed all 1502 exact approved targets; source/Debug/Release atlas digests match the catalog. Normal builds passed; review windows are closed and continuous supervisors remain stopped. Evidence: results.json, source-packing-fix.json, all before/after captures and reel-scale.log under output/reel-icon-visual-fix-20261230.

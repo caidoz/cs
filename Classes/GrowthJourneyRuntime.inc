@@ -24,7 +24,7 @@ static bool validCatalog(const JourneyChallenge::Run& value){for(int n=0;n<value
 // Temporarily disconnected from player screens; stable mode/save IDs remain.
 static bool visibleMode(int mode){return mode>=0&&mode<GrowthJourney::Modes&&(mode!=GrowthJourney::CastleShooter||FeatureAvailability::shooter());}
 static const char* modeName(int mode){return mode==0?u8"장비 합성 도전":mode==1?u8"동료 합성 도전":u8"질주하는 성";}
-static const char* milestoneName(int n){const char* names[]={u8"첫 진형 확장 자금",u8"거너 합류",u8"두 번째 진형 확장 자금",u8"세 번째 진형 확장 자금",u8"부메랑헌터 합류"};return names[n];}
+static const char* milestoneName(int n){const char* names[]={u8"첫 전투 덱 확장 자금",u8"거너 합류",u8"두 번째 전투 덱 확장 자금",u8"세 번째 전투 덱 확장 자금",u8"부메랑헌터 합류"};return names[n];}
 static void text(const std::string& value,int x,int top,int w,int h,PixelTextStyle::Size role=PixelTextStyle::Medium){DrawUiTextBox(value.c_str(),x,top,w,h,0xFFFFFF,UiTextSizeZoom(role));}
 static void button(int cmd,const std::string& value,float x,float top,float w,float h,bool enabled=true,bool claim=false){
  UiAction::Button b;b.text=value.c_str();b.surface=claim?UiAction::Raised:UiAction::Secondary;b.fill=claim?0x72B62F:0x17333F;b.enabled=enabled;b.claimable=claim&&(cmd==4||(cmd>=20&&cmd<25));
@@ -109,7 +109,7 @@ static void drawRun(){
     DrawRewardIconCard(run.mode==0?ITEM_HAMMER:ITEM_IRON,run.mode==1?5:0,0,run.tier+1,338*s,top-344*s,94*s,110*s,false);
    }else text(u8"오늘의 보상은 이미 받았습니다.",32*s,top-300*s,576*s,72*s);
    button(4,available?u8"보상 확인":u8"확인",100*s,top-500*s,440*s,64*s,true,available);}
-  else {if(!run.status){text(run.mode==2?u8"좌우로 이동하고 점프로 적을 피하세요. 포탄은 자동 발사됩니다.":u8"카드를 선택한 뒤 칸을 누르세요. 같은 카드를 겹치면 강화됩니다. 진형 공격으로 3웨이브를 돌파하세요.",40*s,top-265*s,560*s,96*s,PixelTextStyle::Small);button(2,u8"계속하기",100*s,top-380*s,440*s,64*s);}button(3,u8"도전 종료",100*s,top-470*s,440*s,64*s);}
+  else {if(!run.status){text(run.mode==2?u8"좌우로 이동하고 점프로 적을 피하세요. 포탄은 자동 발사됩니다.":u8"카드를 선택한 뒤 칸을 누르세요. 같은 카드를 겹치면 강화됩니다. 전투 덱 공격으로 3웨이브를 돌파하세요.",40*s,top-265*s,560*s,96*s,PixelTextStyle::Small);button(2,u8"계속하기",100*s,top-380*s,440*s,64*s);}button(3,u8"도전 종료",100*s,top-470*s,440*s,64*s);}
   return;
  }
  if(run.mode==2){

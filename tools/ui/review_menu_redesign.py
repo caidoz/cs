@@ -10,6 +10,7 @@ p.add_argument('--exe', required=True)
 p.add_argument('--tag', required=True)
 p.add_argument('--height', type=int, default=1408)
 p.add_argument('--output')
+p.add_argument('--button-colors', action='store_true')
 p.add_argument('--cases', nargs='+', default=['shop', 'details', 'crew'])
 a = p.parse_args()
 if a.output:OUT=ROOT/a.output
@@ -44,6 +45,9 @@ for case in a.cases:
                CS_MERGE_REVIEW_HEIGHT=str(a.height), CS_SOCIAL_REVIEW_URL='',
                CS_HIDE_DEBUG='1', ALSOFT_DRIVERS='null', **flags)
     if case in ('cards','reward'):env['CS_MERGE_REVIEW_PATH']=dest.as_posix()+'/'
+    if a.button_colors:
+        env['CS_BUTTON_COLOR_REVIEW_PATH']=dest.as_posix()+'/'
+        env['CS_FREEZE_LOBBY_UI_MOTION']='1'
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0

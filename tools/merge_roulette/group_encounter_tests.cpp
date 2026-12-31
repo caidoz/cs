@@ -37,5 +37,21 @@ int main(){
  Run migrated;assert(migrated.decode(legacy.encode())&&migrated.monsterObjects.size()==2&&migrated.monsterHealth()==total);
  auto summon=group(1);summon.wave=14;summon.monsterNpc=ENEMY_CASTLE_BOSS3;summon.enemyHp=summon.enemyMax=100000;
  for(int i=0;i<20;++i)summon.takeCounter();assert(summon.monsterObjects.size()<=2);
+ assert(summon.monsterObjects.size()==2);
+ const auto survivorHp=summon.monsterObjects[1].hp;
+ summon.hurtMonster(summon.monsterObjects[0].hp);assert(summon.monsterObjects.size()==1);
+ summon.completeCounterEffects();assert(summon.monsterObjects.size()==2&&summon.monsterObjects[0].hp==survivorHp);
+ auto slots=group(1);slots.configureGroup(ENEMY_CASTLE_BOSS3,3);assert(slots.groupCount==1&&slots.monsterHealth()==3000);slots.completeCounterEffects();
+ const auto frontHp=slots.monsterObjects[1].hp;slots.collisionTargets=1u<<1;assert(slots.fireCannon(st,100000));assert(slots.step());assert(slots.monsterObjects.size()==1&&slots.monsterObjects[0].steps==2&&slots.monsterObjects[0].hp==frontHp);slots.completeCounterEffects();assert(slots.monsterObjects.size()==2&&slots.monsterObjects[0].steps==2&&slots.monsterObjects[0].hp==frontHp&&slots.monsterObjects[1].steps==1);
+ auto reinforcements=group(1);reinforcements.stage=5;reinforcements.wave=14;reinforcements.configureGroup(ENEMY_MAMMOTH,1);
+ for(int turn=0;turn<24;++turn){reinforcements.completeCounterEffects();unsigned occupied=0;for(const auto& e:reinforcements.monsterObjects){assert(e.steps>=1&&e.steps<=2);assert(!(occupied&(1u<<e.steps)));occupied|=1u<<e.steps;}}
+ assert(reinforcements.monsterObjects.size()==2);const auto reinforcedHp=reinforcements.monsterObjects[0].hp;
+ reinforcements.monsterObjects[0].steps=3;reinforcements.monsterObjects[1].steps=0;reinforcements.normalizeMonsterSeats();assert(reinforcements.monsterObjects[0].hp==reinforcedHp&&reinforcements.monsterObjects[0].steps!=reinforcements.monsterObjects[1].steps);
+ auto ownParts=group(1);ownParts.configureGroup(ENEMY_SHIP,3);assert(ownParts.groupCount==1&&ownParts.monsterObjects.empty()&&ownParts.monsterHealth()==3000);
+ auto ship=group(1);ship.configureMonster(ENEMY_SHIP);assert(ship.ship.active&&ship.ship.health()==ship.enemyHp);
+ const long long budget=ship.enemyHp,hull=ship.ship.hull;
+ for(int part=0;part<4;++part){assert(ship.ship.target()==part);const auto hp=ship.ship.cannon[part];ship.hurtMonster(budget);assert(ship.enemyHp==ship.ship.health()&&ship.ship.hull==hull&&ship.ship.cannon[part]==0);assert(hp>0);Run restored;assert(restored.decode(ship.encode())&&restored.encode()==ship.encode());}
+ assert(ship.ship.target()==4&&ship.enemyHp==hull);ship.hurtMonster(budget);assert(ship.enemyHp==0&&ship.ship.hull==0);
+ auto pendingShip=group(1);pendingShip.configureMonster(ENEMY_SHIP);assert(pendingShip.fireCannon(st,30));assert(pendingShip.planContact(0));assert(pendingShip.contactTargets.size()==5);const auto queued=pendingShip.contactTargets;Run resumedShip;assert(resumedShip.decode(pendingShip.encode())&&resumedShip.encode()==pendingShip.encode());resumedShip.deliverContact(resumedShip.contactDamage,0,&queued);assert(resumedShip.ship.health()==resumedShip.enemyHp&&resumedShip.ship.hull==pendingShip.ship.hull);
  std::puts("PASS 1000 group count bands, first snail solo, conserved HP/attack budgets, real single/AOE/contact damage, all-member victory, exact resume and legacy four-body migration");
 }

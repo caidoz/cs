@@ -1,4 +1,4 @@
-﻿// Included by Func_Menu.cpp.
+// Included by Func_Menu.cpp.
 #include "CastleArtilleryModel.h"
 #include "Data/CastleFacilities.h"
 #include "Data/InventoryCannonSprites.h"
@@ -11,7 +11,6 @@ bool castleUpgradeIsRoom=false;
 int castleUpgradeCastle=0,castleUpgradePart=0,castleUpgradeLevel=0,castleUpgradePrice=0;
 int castleMessageUntil=0; float castlePanY=0;
 const char* castleMessage="";
-int CastleInventoryUsed() { int n=0; for(int i=0;i<GetMaxInven();++i) if(robin.inven[i].type!=EMPTY&&robin.inven[i].count>0) ++n; return n; }
 void CastleLabel(const char* s,int x,int y,int width,float z=0.7f) {
     SetFontColor(COLOR_WHITE);
     FittedTextStrSolid(s,x,y,width,22,z,CENTER);
@@ -224,7 +223,7 @@ void CastleMenuToast(float u) {
 void CastleConstructionDrawCompletedPart(int x,int top,int width,int height){
  if(!CastleConstructionBusy())return;const auto& j=robin.castleConstruction;
  DrawUiPopupFrame(x,top,width,height);
- if(j.kind==CastleConstruction::Room)CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(j.castle)+j.part,x+16,top-14,width-32,height-70);
+ if(j.kind==CastleConstruction::Room)CastleFinal::InteriorPartImage(CastleInteriorParts::Begin(j.castle)+j.part,j.level+1,x+16,top-14,width-32,height-70);
  else MergeRouletteCastleTurretPreview(j.castle,x+16,top-14,width-32,height-70);
  char text[120];snprintf(text,sizeof(text),u8"Lv.%d → Lv.%d · 업그레이드 완료",CastleRoomGrowth::DisplayLevel(j.level),CastleRoomGrowth::DisplayLevel(j.level+1));CastleLabel(text,x+width/2,top-height+40,width-24,.72f*DX/640.f);
 }

@@ -34,12 +34,15 @@ void drawCrewUnlocks(int castle,float top,float s){
 }
 #include "CastleRevealCurtain.inc"
 #include "CastleFacilityCompletion.inc"
-bool safe(){const auto& job=robin.castleConstruction;const bool tutorialFacility=robin.railStory==RailStoryModel::CastleConfirm&&job.version&&job.kind==CastleConstruction::Room&&job.part==0&&job.committed;return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
- !BossRaidScene::open&&(!RailStoryActive()||tutorialFacility)&&(!RailStoryConversationReturning()||tutorialFacility)&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!LobbyCastleDamage::popupOpen()&&LiveOpsUi::selected<0&&starterInteriorFinger<0&&portraitCameraFinger<0;}
-bool draw(){
+bool safe(bool menuSurface=false){const auto& job=robin.castleConstruction;const bool tutorialFacility=robin.railStory==RailStoryModel::CastleConfirm&&job.version&&job.kind==CastleConstruction::Room&&job.part==0&&job.committed;return !active&&drawHandle==MD_LOBBY&&!titleCampOnly&&titleLobbyClock<0&&lobbyDepartureAge<0&&
+ !BossRaidScene::open&&(!RailStoryActive()||tutorialFacility)&&(!RailStoryConversationReturning()||tutorialFacility)&&!CastleTutorialLive()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&(popUpCnt==0||(menuSurface&&CastleMenuCompletionSurface()))&&!LoadoutOpen()&&!DebugControlsOpen()&&!LobbyCastleDamage::popupOpen()&&LiveOpsUi::selected<0&&starterInteriorFinger<0&&portraitCameraFinger<0;}
+bool draw(bool menuSurface=false){
+ // The full-screen castle page owns this presentation pass. Never advance it
+ // invisibly behind that page or draw the same completion twice per frame.
+ if(!menuSurface&&popUpCnt>0&&curMenu==MENU_CASTLE)return false;
  auto& job=robin.castleConstruction;
  if(age<0){
-  if(!safe())return false;
+  if(!safe(menuSurface))return false;
   CastleRepairUpdate();CastleConstructionUpdate();
   const long long now=MC_knlCurrentTimeStamp();
   const bool ready=CastleConstructionBusy()&&(job.committed||CastleConstruction::remaining(job,now)<=(job.kind==CastleConstruction::Expansion?10:0));

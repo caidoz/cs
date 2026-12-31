@@ -48,7 +48,9 @@ def main(apply=False):
                 if not backup.exists():Image.open(ROOT/a.get('original_source',a['source'])).convert('RGBA').save(backup)
                 atlases[aid]=Image.open(backup).convert('RGBA')
             x=(1+icon%8*33)*8;y=(1+(icon%64)//8*33)*8
-            oldicon=atlases[aid].crop((x,y,x+256,y+256));newicon=paint(oldicon,tile,4)
+            oldicon=atlases[aid].crop((x,y,x+256,y+256))
+            # Differently angled sword references must never repaint the fixed icon mask.
+            newicon=oldicon if job['type']==0 else paint(oldicon,tile,4)
             atlases[aid].paste(newicon,(x,y));records[-1].update(icon=icon,atlas=f'res/i{aid}.png',icon_rect=[x,y,256,256])
     assert len(records)==48 and len({r['grid_id'] for r in records})==48
     for aid,im in atlases.items():

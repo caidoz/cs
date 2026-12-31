@@ -79,6 +79,7 @@ void DrawMenuPlaque(const char* text,int x,int top,int w,int h,float size){
 // Shared menu navigation: one large, left-aligned back action.
 // Google Material Icons arrow_back (Apache-2.0), rasterized from its 24px path.
 void DrawMenuBackArrow(int x,int top,int size,int){
+ UiSolidBatch solids;
  static const float points[][2]={{20,11},{7.83f,11},{13.42f,5.41f},{12,4},{4,12},{12,20},{13.41f,18.59f},{7.83f,13},{20,13}};
  const int ink=baseColor?baseColor:0xFFFFFF;
  for(int row=0;row<size;++row){
@@ -127,7 +128,7 @@ void DrawCastleMenuBackdrop(int x,int top,int w,int h,int castle){
 }
 
 // Every castle has its own fitting room, including the painted circular dais.
-void DrawHeroCastleBackdrop(int x,int top,int w,int h,int castle){
+void DrawHeroCastleBackdrop(int x,int top,int w,int h,int castle,bool grounded){
  castle=Max(0,Min(9,castle));
  static cocos2d::Texture2D* rooms[10]={};
  if(!rooms[castle]){
@@ -141,5 +142,5 @@ void DrawHeroCastleBackdrop(int x,int top,int w,int h,int castle){
  const auto size=room->getContentSizeInPixels();const int tw=(int)size.width,th=(int)size.height;
  const float scale=Max(w/(float)tw,h/(float)th);
  const int sw=Min(tw,(int)(w/scale)),sh=Min(th,(int)(h/scale));
- DrawMenuBackdropCrop(room,(tw-sw)/2,(th-sh)/2,sw,sh,x,top,w,h);
+ DrawMenuBackdropCrop(room,(tw-sw)/2,grounded?th-sh:(th-sh)/2,sw,sh,x,top,w,h);
 }

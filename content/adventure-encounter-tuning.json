@@ -1,0 +1,31 @@
+{
+  "revision": 2,
+  "first_stage_lengths": [
+    3,
+    5,
+    3,
+    5,
+    5
+  ],
+  "later_stage_lengths": [
+    12,
+    5,
+    15,
+    5,
+    12,
+    3,
+    15,
+    5
+  ],
+  "boss_multiplier": 5,
+  "easy_health_pct": 100,
+  "hard_health_pct": 155,
+  "easy_attack_pct": 100,
+  "hard_attack_pct": 160,
+  "stage_overrides": {
+    "6": {
+      "health_pct": 115,
+      "attack_pct": 108
+    }
+  }
+}

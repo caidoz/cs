@@ -624,7 +624,8 @@ void PlayKey(int obj)
 
 	if(systemKey>=AVK_SELECT_HERO && systemKey<AVK_SELECT_HERO+TOTALCHAR) {
         const int hero=systemKey-AVK_SELECT_HERO;
-        if(!IsGetHero(hero))EquipmentMenuHeroGuideOpen(hero);
+        if(curEquipTab==EQUIPTAB_GEAR)EquipmentMenuHeroSelect(hero);
+        else if(!IsGetHero(hero))EquipmentMenuHeroGuideOpen(hero);
         else {SetPlayerHero(hero);scY[MENU_COLLECTIONS]=0;}
         systemKey=0;return;
     }
@@ -3819,7 +3820,8 @@ void touchFunc(int func)
 			systemKey = AVK_CLR;
 			break;
 		case TOUCH_ALERT_ITEMSELL:
-			systemKey = AVK_SELLITEM;
+			OutOfAlert();
+			systemKey = 0;
 			break;
 		case TOUCH_ALERT_NO:
 			systemKey = AVK_CLR;
@@ -4127,8 +4129,7 @@ void touchFunc(int func)
 		}
 
 		case TOUCH_FUNC_EQUIPTAB_SELL:
-			//파는 것은 되돌릴 수 없다. 한 번 묻는다.
-			SetAlert(ALERT_SELL);
+			// Retired equipment sale command: do not open a destructive confirmation.
 			systemKey = 0;
 			return;
 

@@ -1,8 +1,8 @@
 {
-  "original_bytes": 257417861,
-  "optimized_bytes": 187972797,
-  "saved_bytes": 69445064,
-  "converted_files": 1347,
+  "original_bytes": 306905073,
+  "optimized_bytes": 223834428,
+  "saved_bytes": 83070645,
+  "converted_files": 1369,
   "all_rgba_exact": true,
   "images": [
     {
@@ -758,6 +758,70 @@
       "selected_webp": true
     },
     {
+      "source_sha256": "55b1d14dea34f972b7c1fcc5f6ed595ad3c8fbbfcb2194e449c1ed7a591f5f6b",
+      "encoded_sha256": "a9576534f7aba05e4e5d450284d43abcc76c1d934b44bf9b38edc192a11fb22a",
+      "rgba_sha256": "0df531215ef1b906811394ff1c3ba017af402675841cfc5c31337dc77d556c09",
+      "size": [
+        208,
+        139
+      ],
+      "source_bytes": 48555,
+      "encoded_bytes": 38588,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/battle-deck-castle-tier-1-v5.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "ebbcac0b6843c2e6ca46106447eb318b77148e24a0e029c64b1e18283bc99a60",
+      "encoded_sha256": "ad877b30ca9ddab1a34256889133b10fae2b2be5f1db035a5b8f5e9563ead142",
+      "rgba_sha256": "05eb219819364559f8b7ecef0991c6abfb266ba3319682855f0bce3821268bcc",
+      "size": [
+        208,
+        139
+      ],
+      "source_bytes": 48707,
+      "encoded_bytes": 35178,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/battle-deck-castle-tier-2-v5.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "be3d8ce7a64e9165df9ad3c0cf0fb1ba2b75e0b0ffc1876ab25bca671ac80461",
+      "encoded_sha256": "7a9cea0894b86f9076219137f4deafaa59b217dacdac0d422cf506d9298785fa",
+      "rgba_sha256": "55359186c43b8ceca1c704c5fd533a1bb1f0c828be5b9021af3f9c7053bbe41c",
+      "size": [
+        208,
+        139
+      ],
+      "source_bytes": 50261,
+      "encoded_bytes": 40234,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/battle-deck-castle-tier-3-v5.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "6ef2a256ada6b16eae4105d60c9c1aa896adca9885d4616c13014d427d8b3c6d",
+      "encoded_sha256": "5050f68d7b25cfd0e4f6e0391ded7c2e9f9b2f8d973b2bb1a0bfa2275dda4acd",
+      "rgba_sha256": "6271649cedc62cdf12e1f658ae506b7d4bcf73665cdc7c89a9dd15f71a2741c4",
+      "size": [
+        208,
+        139
+      ],
+      "source_bytes": 56238,
+      "encoded_bytes": 45844,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/battle-deck-castle-tier-4-v5.png",
+      "selected_webp": true
+    },
+    {
       "source_sha256": "7bde747d42c826d1cd20cc5e19a0676369bad28740fe74fd8309dd23c08d476d",
       "encoded_sha256": "c500cb9ee498ccee8a7f408152e3a4dddff30dd5437866a4889f48c664a2b0fb",
       "rgba_sha256": "35b3795d3db00ac00513bb12cb726f6bea7a24548af336994bf9615cbb1825d4",
@@ -1059,6 +1123,22 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/bg9.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "95dd2a0cdce369d59e534ac408c94c6c7969fda98701141f3ed602c1e2eeb6c7",
+      "encoded_sha256": "2418050fc01296bec08ec6753283e23df33b0a69edd0c4fc16af7f77b731ccff",
+      "rgba_sha256": "9235b370a5e42d83f25236da5f8a238870e7155cc0e1483927b21aa4a7db0e2d",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1301890,
+      "encoded_bytes": 1014978,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/boss-arrival-heraldic-v1.png",
       "selected_webp": true
     },
     {
@@ -7494,22 +7574,6 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "b7261ee936877b34f4f3f7886eb1129f1099722ec51d79f72b3ddacf84b7ae43",
-      "encoded_sha256": "348bc0248990e36e9420a6b14a4fcaecb7a8c73ee7572dab16cee8ff2276d3c1",
-      "rgba_sha256": "3b8d8ef3750c470f191a1fdb3c4d44fb459c97fff9147df492f6d866eda0797c",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 31550,
-      "encoded_bytes": 23198,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c429.png",
-      "selected_webp": true
-    },
-    {
       "source_sha256": "7d2d8f498bad830a5f72b10702c3306338a7af375d815d41120d0bdce6be0ff6",
       "encoded_sha256": "087db7fab459b7d3c6c10ce2a1695f8da507b75e9e0c84f2236a29b179422c14",
       "rgba_sha256": "71bd1f393fd1c6a12cefe773351ddc056736e26cf52ef70a50d2f79773626658",
@@ -7526,166 +7590,6 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "79cac05721b9176834310c32e2ec0d3ac89dd65016a62324b8e9d1ec5e873002",
-      "encoded_sha256": "19c1da05c8c892630a39216891e91ada35bee914beea709fae7c5162bd8e023f",
-      "rgba_sha256": "774786ecfadf6bdd0c0c4df5e45eae91c49326c6a2c261fa499ecf4e2ea417a9",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 19739,
-      "encoded_bytes": 14076,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c430.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "7d21888128e8bd0ce070b595feb61fedebca49c9711d7d0ba4de7e4dfcd0686c",
-      "encoded_sha256": "df401bb2dbcdd825fdd730ec63ada0970bae15dc7756ac27e3d0ad96121aaa96",
-      "rgba_sha256": "887201089f85ef4086ba1029f13454cbe5e1574442df2be8b46c649116347557",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 22601,
-      "encoded_bytes": 15874,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c431.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "9b30582ebefe26999027defb83cfa3ab970b137e93dafdd4bfec4b27b54e917b",
-      "encoded_sha256": "930dae0f182cd226dbcdd4d5a9fdca4a40cea93c9e938b1f37cfe9bb069595dd",
-      "rgba_sha256": "844f190a444ee43c0a050070f7fbe49f316b2659c677219e8020d3d84524f48b",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 26993,
-      "encoded_bytes": 19764,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c432.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "edfd8402b7631aa15b40ff4cef1e659369fad35ff846c72b0b9a2813085d6d41",
-      "encoded_sha256": "ef23194e0befe7a39687d59c84a1bd231f29d412a409fd3837e04a5302312e43",
-      "rgba_sha256": "c08c9fcc03628b884db12ec67ef3ae526846571fb920e2eb1daa371a25582c3d",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 30630,
-      "encoded_bytes": 22568,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c433.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "c400fb2e63d8dd2442a11ae08b1c0cf56c6687f8c3a2756e8854a5c8c7ac82d9",
-      "encoded_sha256": "307bd59431612d7e0de6dd3acf3e7e21fc1e50e5ff8726662751d74f7f895ddb",
-      "rgba_sha256": "997f3454b102d190330d89e7d074bc6b48ac1f43372f2229012d7401a47d0f4f",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 25462,
-      "encoded_bytes": 18992,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c434.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "8c2e11b4e8e81f7708a73677f688aabf7f6010c9f8d8e1a307b701c590b7b84a",
-      "encoded_sha256": "a78178a1fb09c70e6068b2bffeb35ae4fc414fb9b2cd2d94477a832fcdc95147",
-      "rgba_sha256": "7b11947f2d16c968a6b37f4b8fcc4794f96bed400fe458794f52505c088f40c4",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 28070,
-      "encoded_bytes": 20652,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c435.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "f460c2b5fe5e588e254b3171cfc9f0ca7b2ac5851aa9ca1ef98d8921ae2ed2ed",
-      "encoded_sha256": "1ac96b914695b68f0b864d26e4ee25b7a39305f99549c8f02752b993a00feab6",
-      "rgba_sha256": "3911dfda0faa66dcd3933becba52a8441e637bee5349d9342552bcb7739d1254",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 34005,
-      "encoded_bytes": 24932,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c436.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "7e0cf0fb067f28f8ee34d2313002ae57b1ebcc1d3bd20dbdf0257227f60f3430",
-      "encoded_sha256": "ada5b1b7f07e1b3adf35f5aabffe4e8b3d24da62daa87f6efbc5b4211e4ed3df",
-      "rgba_sha256": "feef8c23c8f5e566f086fdc9b3f7019ea59bb579bc8dbe18ca5a2a9e1f812f06",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 10355,
-      "encoded_bytes": 7070,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c437.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "b32538b7e5b744110b44300d52b3917da7dcb216da12c54c6e885ec179ef6d19",
-      "encoded_sha256": "a8474edd31837092ec719aeb953967fdd6d0d95584efbf8bf80bd576e1960845",
-      "rgba_sha256": "b2155aebce569309e8963a62ef11b7f8c9e83da744db4d38b030f611f5e4ebb0",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 41928,
-      "encoded_bytes": 31388,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c438.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "3e881b76f3cd896cd502c02de5aa8104f634d95e88e167d51a4909bc04ddae23",
-      "encoded_sha256": "c8442d6abe2d916d830761c0377c7ece361b4d1ee763c2101ad92ef8b208dba8",
-      "rgba_sha256": "368a6f68ca5d7153208c466ad061c2d8b6c77a11e4c914bc31c2da740099570a",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 46690,
-      "encoded_bytes": 35930,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c439.png",
-      "selected_webp": true
-    },
-    {
       "source_sha256": "65ac7bff5e145f0b7bdde1c8951b47b7f5474e862d2cee3256723a4a340e1811",
       "encoded_sha256": "b301602c34ddb9077d502012c520127ee0a76526cdd34c0d219196b95d4f1f31",
       "rgba_sha256": "07828747650e1490fe6b81f12f55f93d3ff71f75d4590cebcb473e9c655624a1",
@@ -7699,102 +7603,6 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/c44.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "ebba73ea9af71a077acf454617ed96bbf95f7717b38d41329b0bdcba12271447",
-      "encoded_sha256": "7d231c0a889b0dada9a14658bb89ef1fae12846f13111d28545927cf362fa67e",
-      "rgba_sha256": "c5e3e64e561d9fc678ef1e31ec97b791fc402997bb271e44f6bf82599a10b940",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 52037,
-      "encoded_bytes": 39658,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c440.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "7fa9bb611230e5da701515a7707c1ec7c8008822b36fd646c8ba5925d210b489",
-      "encoded_sha256": "d270dc7d044ec92adaf45c86bcd7ac713df5e347213641c05d142aeed7a0f6d7",
-      "rgba_sha256": "12d023fd0480185e86741c0444ee87a391d7e05753a43e88d8c63f8772a4c304",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 53099,
-      "encoded_bytes": 40950,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c441.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "d336c3124decda3486c52efd922777aa3bd6dea9b8f779b54a002604dbabfe7c",
-      "encoded_sha256": "4bb45d3882e65cee9b324f95ca27ecf7dbd4be6600bd6e3eafa293d9b0cd911b",
-      "rgba_sha256": "eeb3c9dd5ae29d0f1b60d484dd85c14623451ed5b933842f0f98f9e477eb5529",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 59444,
-      "encoded_bytes": 44986,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c442.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "f2cfb3a6fa5b55fefa9cb703f946e2677d332dd3403f5ae71d64b4d33594b07c",
-      "encoded_sha256": "dd90687b014b5f180f451743482e5a2b26c60d7ac2b706f374fc197869262d10",
-      "rgba_sha256": "c9664aa450e9aa60931ff4cc3a02a60c1a672cbfdd2e5041c6954700308a66a4",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 46181,
-      "encoded_bytes": 35326,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c443.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "bef32427f22ebef9ef80194c4e53b307a2f31fa2c447933ae8f6b13db999529c",
-      "encoded_sha256": "c3b14237f3c4ebf53b50eb40ef777b139ffbe0f12463b50b1f51e49faa1462ed",
-      "rgba_sha256": "961af8c783e326791592cb3b0e9e286060342e0943670fceb2dae4a07e10eb04",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 51575,
-      "encoded_bytes": 39056,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c444.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "04d0a9d29ed586c26bc9dc855b7920f038354824e4c6b0bcb1142ea99d9e40c9",
-      "encoded_sha256": "8265ea710335cf0db8d5b42147e693db49a9fda83f7ce4bfda4f74de74447145",
-      "rgba_sha256": "c69afeb7f242736d0bf07c7d245d149ec51020fc00180e0e01dd4a8a9ba23f1a",
-      "size": [
-        288,
-        288
-      ],
-      "source_bytes": 45947,
-      "encoded_bytes": 35346,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/c445.png",
       "selected_webp": true
     },
     {
@@ -10070,6 +9878,22 @@
       "selected_webp": true
     },
     {
+      "source_sha256": "d3a93aa0384c3fc98338088f092b4d5c415d3f21a89a0526e32f3aee67b98cde",
+      "encoded_sha256": "6c34487e393cc67fa6a59f6e0f93dcc2f3ec620b2485d1a475c68fb5131ce839",
+      "rgba_sha256": "dbe64bd319d3763f00431d9b04ed2b537f93dec15bbc79282282bd4471d83962",
+      "size": [
+        55,
+        109
+      ],
+      "source_bytes": 13487,
+      "encoded_bytes": 9906,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-interior-part-12-08.png",
+      "selected_webp": true
+    },
+    {
       "source_sha256": "0400ed1819317f0c62ed010d023f896bd4b4097e3c1c2c3e752eaae61dbc0e2d",
       "encoded_sha256": "02932f5d6962524a1c0606c03a1b3ac595efcd1e4a07b8f9df1d3343c213ffd7",
       "rgba_sha256": "1b0fca1dbb600c9611b07477defc4ed3f21349ea17a667f4ade64afc898f123f",
@@ -10079,22 +9903,6 @@
       ],
       "source_bytes": 14074,
       "encoded_bytes": 9852,
-      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
-      "rgba_exact": true,
-      "alpha_semantics_preserved": true,
-      "target": "res/castle-interior-part-12-08.png",
-      "selected_webp": true
-    },
-    {
-      "source_sha256": "3d1d61f34d80e105680bf21f68ae4c6fc86a0133ccac9709ef6e876183fabe79",
-      "encoded_sha256": "56a3983bf442f904df007a65c81318dda5b88cc2c7c64b12f298cf60ecd74ac3",
-      "rgba_sha256": "6f837a48bca0f613aaf6f130e94860ac743e6e43aa97c02944b54c4514d4d2de",
-      "size": [
-        50,
-        109
-      ],
-      "source_bytes": 11405,
-      "encoded_bytes": 7672,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -10662,15 +10470,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "52f1385e905d0f74b838e971f41267c0ae06e8dc1c3efd84e439fe0e0563e543",
-      "encoded_sha256": "8a2213f973f0bb9c472894c02a7fd4ccea358a071a03265def3cac7ffdd2bd8c",
-      "rgba_sha256": "483bc1fe65d4f8594a0f95f3b32965162fdb4c8679b5b5a4bae89420c3602f7e",
+      "source_sha256": "ef50d976124f2362b66e1cf8f72a89e5476e490d542d74476cb4e6d756d2d462",
+      "encoded_sha256": "63ee5752effb72344f6b506546150a11ebb62a1eabbf5fc42e44a915df6c8c49",
+      "rgba_sha256": "9dfef226c8c35e69558eb53090193f0c2a78e468d6af25c3d74334cc16595887",
       "size": [
-        193,
+        174,
         95
       ],
-      "source_bytes": 43298,
-      "encoded_bytes": 32130,
+      "source_bytes": 39204,
+      "encoded_bytes": 29166,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -10678,15 +10486,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "8473f0259e1965294e29302d89d77d7e7faa97c60a74a90edd437ddc3d64ac87",
-      "encoded_sha256": "b2a87e219049b1beec5530adec888dbdb0388b4270f5a6315b147556b4d1f232",
-      "rgba_sha256": "8e2fb0998350da381f1ba8d7597c9c5ec148ad7428394f894874b2220832198c",
+      "source_sha256": "1f2e82af34355fd779aed440b0cc7bb514d182dac0ddaaee9add7377d0a6742d",
+      "encoded_sha256": "6efa1145eba38c8d8ff9648d9a11f4aa8f45d1b86e747316db28a811aae25929",
+      "rgba_sha256": "52ae1daa9ca20f848c9a3ddbab5f39b68bbdbd72b57a5f3a0148619cc9c8a73f",
       "size": [
-        49,
+        36,
         110
       ],
-      "source_bytes": 11564,
-      "encoded_bytes": 8468,
+      "source_bytes": 9334,
+      "encoded_bytes": 7242,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -11526,15 +11334,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "c3cf10f8c224abc39348dcc83395b57f4bbbcbda395c681b842ff915b04ef54a",
-      "encoded_sha256": "bbeb27f8f31600b70ea0a8a4339580c8f941e161c2169da8b807665641699cfe",
-      "rgba_sha256": "e56aa0a0def26d74d016060d245146e35b589572527d6c0bc61647e1b57258b0",
+      "source_sha256": "b48b60755360666060810e8ba2982de96c4289419fe16fe15ec13ddd53dc5d1d",
+      "encoded_sha256": "c1e4967b0bd5a8ff7c0d0b727cc5e8e868a006422112ad00bd9579c8793f8f1f",
+      "rgba_sha256": "ecb803bc6a64b429ffb6f0165afd0de0ebc12984e88f55bb96b65a038a2907cb",
       "size": [
-        53,
+        39,
         104
       ],
-      "source_bytes": 11855,
-      "encoded_bytes": 8504,
+      "source_bytes": 9586,
+      "encoded_bytes": 7332,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -11907,6 +11715,310 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/castle-native-entrances.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "a7efb29ae903e913e72ac7ce620ca5ffb8e434fcb6fcd8902b35d29bde8acda8",
+      "encoded_sha256": "4ffcf85d74cb7a41b8b6f3e1545804f9ff5f70926c787417b70c3bcf95f3a4ac",
+      "rgba_sha256": "79abf62cd5412e23db99720ec72594caf273df288cfe726c28211a3d80f5552e",
+      "size": [
+        2000,
+        186
+      ],
+      "source_bytes": 434699,
+      "encoded_bytes": 311414,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-01.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "a330071eab176f2a1d74b2d84b0cc7d19691ec734f714f3478e4ecaf9d0373d6",
+      "encoded_sha256": "e4a712249042c6e0436ffbe1be3684b99312ecbb0fbf6ac024aeddfd65d2662e",
+      "rgba_sha256": "64b6d1e78773fbed7de3d3a76d82958d80b5e4c7a745531795fecea59f197b71",
+      "size": [
+        1510,
+        633
+      ],
+      "source_bytes": 704126,
+      "encoded_bytes": 489634,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-02.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "c0e95acd16ae058b1ef2bf89104cb9857b18858546faecab8cb2552d0dd229f5",
+      "encoded_sha256": "57172d9c701b01db16cabc499c6b38d89380740357cab180d9a32e233b69101a",
+      "rgba_sha256": "4cbb73934a34162856dcdd096b9af136a92e727a940e49b62750ee40cd473dec",
+      "size": [
+        1800,
+        602
+      ],
+      "source_bytes": 979056,
+      "encoded_bytes": 681080,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-03.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "89d17b9cbc91438d97635d0a885013cc3ebefffa51245dbb5270036115c87761",
+      "encoded_sha256": "073ad820dda18972c9c6128affb48aeaa93900d64fb825450c0fe2cc6044edc2",
+      "rgba_sha256": "56afaf59ba237db2df8ee4e6c011dfa246954750a87d7445cb981aad8bb58c61",
+      "size": [
+        880,
+        696
+      ],
+      "source_bytes": 773529,
+      "encoded_bytes": 519456,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-04.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "ffaff4a8c3f94a294b5dd7c6e5300093a18b46f90ec26e46ad0b704b3f2460ec",
+      "encoded_sha256": "ca401548e96d88fdb46c8153418af6b9a99f525f34d7529ee98e48bf55ea3b47",
+      "rgba_sha256": "8a93f13902cda5ad13b11acfbeb3791a3344bc7840b1d24bfeba0c9eef146abd",
+      "size": [
+        1370,
+        602
+      ],
+      "source_bytes": 866882,
+      "encoded_bytes": 599088,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-05.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "e45d5a2579cc8ae971a2eeb79b23c536a397690d6817abe33cb7830b6607a410",
+      "encoded_sha256": "f9c368c57ea0d3a4c4c315c36e7493db3e165baadd60200440ceaef8053a1130",
+      "rgba_sha256": "0d018eb76ef63addabdbf0fc91b1aa739d99b5fb2d871017c8d6a33aff807a4a",
+      "size": [
+        1140,
+        583
+      ],
+      "source_bytes": 839006,
+      "encoded_bytes": 597778,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-06.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "5f3f95951970587eb6c0341d4263b232d9bbc7337e2909f3e044731058681db8",
+      "encoded_sha256": "71f118e0bab167e5a06fc3289dfa0104e9fd79bd850bd6bd55ee3a516272577f",
+      "rgba_sha256": "8ea041e58b96923f45d10f87196ae16dd7637011b9ed9581a18b27dafc95fe22",
+      "size": [
+        1110,
+        699
+      ],
+      "source_bytes": 800897,
+      "encoded_bytes": 565460,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-07.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "d8b0b5227b9ffc404ce787aa2d0e4239e2755ce8d3d680186427d2b9853a7ff3",
+      "encoded_sha256": "04c873536849cb23403f943b2dde8c9f83c65b627fa79921480971f031a598bd",
+      "rgba_sha256": "59c4c6507e2c4db77e66abcd20797b38ec9db9e52178ca63379fc2c340a42f45",
+      "size": [
+        1080,
+        753
+      ],
+      "source_bytes": 1015943,
+      "encoded_bytes": 722800,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-08.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "3841e9ba4167e42b798ba5c296653dfa596841c6155cbdf4f6564da857927e53",
+      "encoded_sha256": "61c7c25269b920f82bc9b69feba6834dafb8c294fc72df030d252e97625394f7",
+      "rgba_sha256": "7f6615530eee19fe4e3bdb3e64637d35b800be87bb306c4f29ef88fb66bff421",
+      "size": [
+        1540,
+        752
+      ],
+      "source_bytes": 1183331,
+      "encoded_bytes": 834872,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-09.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "8810c1393ed87249e5fcf31d283f4ad0ab2573e10a91606626bb4b072f798a86",
+      "encoded_sha256": "a1619c6dd0ff1dce6f94ba3b69434bc9e7df17e1fef664e121155069d5933a06",
+      "rgba_sha256": "998b5aa3b00d039b34fab3860b847a8ce2cb1f91be565d1e394e9e5dabb6c06d",
+      "size": [
+        1230,
+        1116
+      ],
+      "source_bytes": 1316595,
+      "encoded_bytes": 887588,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-10.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "2880f706fa8eb569d6d6be6b9c18ca215e389c289d9a246cc6c08cc6ebb1621a",
+      "encoded_sha256": "d6d220bf005b9ebc56fd489a004bc97c5c6dcb241c06237bce68af28d12e4842",
+      "rgba_sha256": "c85457d25fc278666c0370d87a4b1ad98505c38c9144bd6425791265e980c70d",
+      "size": [
+        1095,
+        1012
+      ],
+      "source_bytes": 1201341,
+      "encoded_bytes": 825598,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-11.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "8e968c5700f13ea67d63c581b449b7558bf600d08d9cdc4207a438772497a4ad",
+      "encoded_sha256": "93340f6bb9c7db443972c5336b85b136c125adfbffa17a287a32ce48500be43b",
+      "rgba_sha256": "810bc758bf3490191a0a81d8944c59254e90868f7dd104ecc39831175018c89c",
+      "size": [
+        1465,
+        959
+      ],
+      "source_bytes": 1275477,
+      "encoded_bytes": 902576,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-12.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "5083c7cdf2417541aa3948bde14db979227dad5909a52d0c520a7f835bbbf211",
+      "encoded_sha256": "0da3575080975441cd886bb17b454d3e172d99e6a7dcbcc08caa8e42ccd17dba",
+      "rgba_sha256": "44d610a4234cf2089a9b59ae51b53ec0e72dbc81e5ad64fbbc4b2e9563bc2a91",
+      "size": [
+        1435,
+        1204
+      ],
+      "source_bytes": 1472711,
+      "encoded_bytes": 1027052,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-13.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "29bbcc1fb7d9ef166aa9e05f1f085616256525c3f686e8510c11bc20c7379bff",
+      "encoded_sha256": "634958ba9bc88512f421ebf948145ca69e0a369e0016dcb77b0cfcdb64f13051",
+      "rgba_sha256": "bcedc0f9878003dbac3a551c43e235f1b36f6d7c3e6542c0d2a59d7071ac8f5d",
+      "size": [
+        1380,
+        955
+      ],
+      "source_bytes": 1248394,
+      "encoded_bytes": 887740,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-14.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "9acb48f42107388b69868dcf303df1dd1ac766d9a87850d7ec8a6a5096a3bf2a",
+      "encoded_sha256": "2f26b53160625234247645f4a145865a88e3d645c7747a793ac940e8d843bbc9",
+      "rgba_sha256": "00867ab4d24c50f0697bf96848c511682a0a1f455a8d53d8b4a804c2c2f32832",
+      "size": [
+        2025,
+        1319
+      ],
+      "source_bytes": 1964921,
+      "encoded_bytes": 1391398,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-15.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "3af8071a67e2a5bc3ede26640026b2a5b9250d41f5d55e2d02c315959719d05d",
+      "encoded_sha256": "4da156139ca7c5902e1f2455b2d8319a5012852671bc6beea94a13213ac49fec",
+      "rgba_sha256": "c71428ac427ab79ae5b0dc50e0e35821868df05635a914a45aed8ab7962dd05a",
+      "size": [
+        1430,
+        1197
+      ],
+      "source_bytes": 1649228,
+      "encoded_bytes": 1184190,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-16.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "2d601a7373c62be3e398fc6a26ce412d46c3de12bb2421ba2643e553e2968cfa",
+      "encoded_sha256": "1d96aad3e18fe601b9a9b9f53128b8faec7520fda40fb334078cce868659de0e",
+      "rgba_sha256": "0d4078037a6a40ba6b8b694644c66a6ce3cf7b2ec66e51628d70e4f445078948",
+      "size": [
+        1375,
+        1352
+      ],
+      "source_bytes": 1735200,
+      "encoded_bytes": 1247622,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-17.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "4b6b034a2ae004a346c3bf00c1763d127d4cb98a7af86b140a714bbd2c958800",
+      "encoded_sha256": "10d839aff2c5de0f5af926d88d041459bb7a94ba1424d2831937e092f96e8bfc",
+      "rgba_sha256": "093ab01badbd99fe203c76718e9fd96eb97aaa7ded4fd324d2734574bba969dd",
+      "size": [
+        1660,
+        1585
+      ],
+      "source_bytes": 2114392,
+      "encoded_bytes": 1490928,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-18.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "f075135ac544e7c80cd814eb4b6e1642029be3f6c01c485cacdad7ed01b3b395",
+      "encoded_sha256": "48d482d4ee97405d54565f486b4dd58ccb48c89fa012795908794b5eccb44473",
+      "rgba_sha256": "873396f130377034cabc06151d3f06efc0d0a429fcd2cbe48c0222684310419b",
+      "size": [
+        2005,
+        2037
+      ],
+      "source_bytes": 3177715,
+      "encoded_bytes": 2244796,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/castle-room-levels-19.png",
       "selected_webp": true
     },
     {
@@ -17830,6 +17942,70 @@
       "selected_webp": true
     },
     {
+      "source_sha256": "cba1be0faec8c065b773926f36aee1053513ab5bffe1498b66ede7141801d642",
+      "encoded_sha256": "e469adc1936394f76f9835a75c825df6fcb61f24c7275b32a4a86b291f693c0e",
+      "rgba_sha256": "4dbbdf0fe2b3b91c7a698c9504be81afd675ca54e5db3cec055a473306ac02ac",
+      "size": [
+        1774,
+        887
+      ],
+      "source_bytes": 1992914,
+      "encoded_bytes": 1559770,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/menu-collection-stage-v2.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "f43dbc22e13474338905f02193f5d966b3eb715e74f0edd13b1d5528e1d43f79",
+      "encoded_sha256": "5e62155653bcf57b16a701c43a87e27eabd5f78c0beb3e77cf870a3f4244396c",
+      "rgba_sha256": "aacd4bd49795a0a9073d105bb9a24477e4cf9b5931b23a3337048402d208b22e",
+      "size": [
+        256,
+        256
+      ],
+      "source_bytes": 48636,
+      "encoded_bytes": 35338,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/menu-pass-adventure-v3.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "e162a11154e6787709ecea023bacb97095f5767a2edd548e59e2f3dd6daf8b7d",
+      "encoded_sha256": "959f86a27c229b6feffde5cb39837f7ae9fcecc3d50586c63be8823b4cf60832",
+      "rgba_sha256": "380e10a2ee7955f82d348fc0480c407e91f204b09338481134692336e8f1d787",
+      "size": [
+        256,
+        256
+      ],
+      "source_bytes": 54932,
+      "encoded_bytes": 39468,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/menu-pass-boss-v3.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "69a5e250f0738370bf9319870b71cc13a0118f12b93373eaa45f912fc538d859",
+      "encoded_sha256": "92a52c7703b83cedc2cf8442e228cd4e3f0c153b86a63f2c2432a53562e50ddf",
+      "rgba_sha256": "c2be2669d4b37c90a3d12f84fdc8cceaea35bc98fc00d5443f534be50292f1cf",
+      "size": [
+        256,
+        256
+      ],
+      "source_bytes": 64776,
+      "encoded_bytes": 47888,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/menu-pass-companions-v3.png",
+      "selected_webp": true
+    },
+    {
       "source_sha256": "f2b6ae812e3fcd0f6011df63d4586b3afca9f42075ddbd6a8e9c3218bee59d67",
       "encoded_sha256": "0320e17060eee70130701c20cf082540efb42dc69872b2ce908b92c99934a0a1",
       "rgba_sha256": "6f5ea6987be87612c526864e4e6b72a2820ba042ca97ddef72540dd829093be5",
@@ -18547,6 +18723,150 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/p2_8.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "f619ae9c7eed0d13a72ae21ab96aff1de1314c83e18bb57efff7436480cc28ce",
+      "encoded_sha256": "a0094fd115df47554c468843ba62f9d16987b6e5b87508728274865b35b49610",
+      "rgba_sha256": "fabba86433d50f6349ac2cfead973a360a6054542233ea7fb251ff1739f81b16",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1709381,
+      "encoded_bytes": 1197114,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/package-banner-diana-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "df349173938bf6b92321acc0c6eb944e0862052d73915e4099195ac6f15a2a4d",
+      "encoded_sha256": "7db1d179b0ceee4b702697882c03ee0a9a90bdf70d8e9bfa7dded1bbfb892c9c",
+      "rgba_sha256": "e407dde7a17b2b14c57252440bdf2af9892d3eb176766123bc0d9186ae67cee2",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1580058,
+      "encoded_bytes": 1073984,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/package-banner-maxx-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "e7200ad00d0f2c7bef970cb29374fb716a8eddfbfa02b9645041e47afd5cb4b8",
+      "encoded_sha256": "041c27108ac2f8e0aad2def2fb085ce84dddbf456ab41aba9888caff9bb198a3",
+      "rgba_sha256": "29c8d115314a1c06b814d21a6502c3e9ff64c032949cc5a8461740488b973b3a",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1537781,
+      "encoded_bytes": 1062482,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/package-banner-robin-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "8c4a00d57d6ea0bfb15a74551f9c51206f3d2b4539e13dbc94e2d9c2321059b2",
+      "encoded_sha256": "5d19a41ee5e760d869191abe61caf22b73ceb12dfff06f1b5ff6a680bf8c2b0c",
+      "rgba_sha256": "67f4a3b7bcaa55807a8b5daf488b4a92d5866fc501188579b5d8280492e0fb72",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1746020,
+      "encoded_bytes": 1298950,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/package-banner-starter-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "d1bab55eb5b641c3344168a666256bbc74ada34e749ea0e7022bdfa8c4b96268",
+      "encoded_sha256": "94fc4813b80d84c2242b927c8dcd6fa127ed56c5411c505498d3814a36c737ac",
+      "rgba_sha256": "a3299bd1103411bb8696e9c30812ac07a74aa09c086e0384d68bdc6709c4fa82",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1708764,
+      "encoded_bytes": 1309640,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/pass-banner-adventure-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "6df32ee9362dfab310cfa4523765be2adf4c7a246aaf7638cb8f95f3f1065d87",
+      "encoded_sha256": "4550537624fdaab58a8fb8a1bbe302284eebe019b82416515b6b99588275b2fe",
+      "rgba_sha256": "eb7f2ceda1b8fd761bace1934af8f251677eb0b19c91a20344b0abc916059031",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1552958,
+      "encoded_bytes": 1114698,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/pass-banner-boss-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "0ec1abf98c02eb4887d8b536de9d88bd6c345ac1b160b54b542ccd11b77253e1",
+      "encoded_sha256": "d4918689ca2f64e969832d94a650b133cb49ae2be9d17a2f4fba06f9bd13e23d",
+      "rgba_sha256": "151331308c6a9571ca86f1499051ddb2872303c13b62f93e924f8674dc0a573c",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1859234,
+      "encoded_bytes": 1361558,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/pass-banner-companions-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "af401f384426de1afccf669e744f6305449f88d3112439cc64fd49e133fa85f9",
+      "encoded_sha256": "b04b6004b6d325a725720bec1dcf5a094345e33a61aa7b13840ddda534a79d38",
+      "rgba_sha256": "907d6fb8571d8c2e9f2ba4c0bd48cb8c087e52fff15a92c6edea3541141a3117",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1647732,
+      "encoded_bytes": 1211528,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/pass-banner-energy-v1.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "4ca1f5d5d6fb44d258e79aea964171d2af7d61fa73637937490fabfbb5189ed2",
+      "encoded_sha256": "b56bdd7966482f302d97d3c9c3bdc92a30a45070f74f9e30f068a5f797a996f2",
+      "rgba_sha256": "d1a807b5b83b68eb12304325a73fc6857ba566293304e72e2db7958b1ddb169c",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1739300,
+      "encoded_bytes": 1319436,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/pass-banner-growth-v1.png",
       "selected_webp": true
     },
     {
@@ -20070,15 +20390,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "f1cdf19fb03e00d5da3f0bfa524bc92cef4000a0e5e206c5110cc7e033682c77",
-      "encoded_sha256": "375f4532e33a8c28f2607725c1d3c94a5c61abbcd41e866ec23e660985e21f9c",
-      "rgba_sha256": "4e1d2767f749fd480164f11cd85d1ec4693e786ef009d1981865584681015fb1",
+      "source_sha256": "b58e37fc4855b6c3de0f563f98afdba780b3cacc2089d52c715c24e7f7f4b5a7",
+      "encoded_sha256": "7effc7c0f04cdb430472821481e079f74f9fe72b37d3604ef09f49be4e325866",
+      "rgba_sha256": "10781b17c5b4f18629d6ee7599550d4bf7f17e3ff489ebeaf38115751e8f030b",
       "size": [
-        256,
-        256
+        1254,
+        1254
       ],
-      "source_bytes": 104248,
-      "encoded_bytes": 79234,
+      "source_bytes": 728935,
+      "encoded_bytes": 492298,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -20086,15 +20406,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "5cac06f61457179be025dbde732d4042557e321adc723217dae5913ed4423662",
-      "encoded_sha256": "a9effc1699eec204662d2f48fba503150ae3103cce4a87402188d2e3b88c857d",
-      "rgba_sha256": "972f29a385fd73a7b7b45994ef79fe4b92461929f44d504d25a102ffafb00399",
+      "source_sha256": "e7b9f0a8f7e56d3802c2691099a048775a1e6e3f71b2d76d91aa4552ea0b3d8f",
+      "encoded_sha256": "fc4bcf1eb28885ec0a44bdbf10fb7c2190b38c9f931b6bb2a22d2d2d97e2bfcf",
+      "rgba_sha256": "48c1e4e4313fa5e849b4fb3a64c358b35716b76d814a3ecccee68b8570687645",
       "size": [
-        256,
-        256
+        1254,
+        1254
       ],
-      "source_bytes": 107685,
-      "encoded_bytes": 82536,
+      "source_bytes": 437882,
+      "encoded_bytes": 296406,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -20102,15 +20422,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "c4c72c6203fc7ad354f61d9b63a2afae54ed648d6d637264f1beacb09ea3c006",
-      "encoded_sha256": "e561a857759bd0f73fbc9c3f0388a17fdf8f4fb25cfc11ff302be0b04ca3056d",
-      "rgba_sha256": "5f03fb6c2813b86e7901a8753f427741e12c0f24c12e8031aa692d628f83a792",
+      "source_sha256": "bcf42e0f9ba52077aead61c615f2db3397ca635a9a8eda6ec105dc70e6a3e09a",
+      "encoded_sha256": "da671a874ab9cae5cb3a3adc466c1106f287f932b905797f2edf0015a3495f18",
+      "rgba_sha256": "4cb2e2e088afd441685adb63653de1a711a6a6634983b3cdfa90abb93eaa4785",
       "size": [
-        256,
-        256
+        1254,
+        1254
       ],
-      "source_bytes": 109886,
-      "encoded_bytes": 84264,
+      "source_bytes": 536625,
+      "encoded_bytes": 347206,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -20134,15 +20454,15 @@
       "selected_webp": true
     },
     {
-      "source_sha256": "dd60feca60b11b362c7129ec85be9f5472d564f9c49f59b32a46c802139c3656",
-      "encoded_sha256": "d81e46ffbb892e2318fcb3cb4310c87b71c31f09d9a051234b900794f47d1a18",
-      "rgba_sha256": "20d62b1cadb3d49c581bd6ef18e28b77b46be0322e47402ae93a47f1101ea1b4",
+      "source_sha256": "96e26d41e120ae8decbc5ba52902052bc06e975a2e938f4be0ac03b869ecfcac",
+      "encoded_sha256": "970f7a93284d3732086b3287bc4b8532984c2cafaaa53640557cfdd3bd69c8d8",
+      "rgba_sha256": "310a29adb6fc11175d01117e4c100206ad757b572bb935eb5d15f0e8e4a91b37",
       "size": [
-        256,
-        256
+        1254,
+        1254
       ],
-      "source_bytes": 72384,
-      "encoded_bytes": 53090,
+      "source_bytes": 447501,
+      "encoded_bytes": 253924,
       "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
@@ -20595,6 +20915,22 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/shine.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "e1ad94bc9bba70e616e4308547d6d123bc4833d260b2fff8e8a3a7a1d69d270f",
+      "encoded_sha256": "41e5325da32ff330881ea9d321ea817a68cbab2b7720b8d7ff704c162123351c",
+      "rgba_sha256": "30dd830771f767ac2c7f32240b08eaeba3ac047b489889a7eb43fd2596deed2e",
+      "size": [
+        2172,
+        724
+      ],
+      "source_bytes": 1629819,
+      "encoded_bytes": 1247074,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/shop-merchant-banner-v1.png",
       "selected_webp": true
     },
     {
@@ -21331,6 +21667,22 @@
       "rgba_exact": true,
       "alpha_semantics_preserved": true,
       "target": "res/touch.png",
+      "selected_webp": true
+    },
+    {
+      "source_sha256": "d27f3c20905169a4fd0cf907c4c0335e179e082fe276e5204bc4dc79dfff6720",
+      "encoded_sha256": "f08133019f93a9f427f28350f514fac5f68d1dc98bbdce586eb4e56b32a55d54",
+      "rgba_sha256": "8f61d889c51985f0640fb86892393d0f95ecce0befb4a0ac3c55984c0ff0f939",
+      "size": [
+        1536,
+        1024
+      ],
+      "source_bytes": 1729527,
+      "encoded_bytes": 1276632,
+      "encoding": "webp-lossless-exact-v2-alpha-compatible-method4",
+      "rgba_exact": true,
+      "alpha_semantics_preserved": true,
+      "target": "res/turn-heraldic-v1.png",
       "selected_webp": true
     },
     {

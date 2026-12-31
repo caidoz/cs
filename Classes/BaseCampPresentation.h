@@ -17,5 +17,4 @@ inline float speed(float age,int castle=0){const float t=std::max(0.f,std::min(1
 inline float arrivalProgress(float t,int castle){t=std::pow(std::max(0.f,std::min(1.f,t)),1.f+.5f*std::max(0,std::min(18,castle))/18.f);return t*t*t*(10+t*(-15+6*t));}
 inline float uiExit(float age){return age<0?0:ease(age,0,.40f);}
 inline float duration(int castle=0){return 1.65f+accelerationSeconds(castle);}
-inline float wander(float time,int actor){return std::sin(time*.62f+actor*2.1f);}
 }

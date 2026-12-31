@@ -1,6 +1,8 @@
 #include "AccountLevelModel.h"
 #include "HeroLevelModel.h"
+bool UnitUpgradeNativeReview(const char*);
 static bool AccountLevelReview(const char* path){
+ if(getenv("CS_UNIT_GROWTH_REVIEW"))return UnitUpgradeNativeReview(path);
  if(!getenv("CS_ACCOUNT_LEVEL_REVIEW"))return false;
  static int tick=0;static bool pending=false;if(pending)return true;++tick;
  auto check=[](bool ok,const char* name){CastleReviewTrace((std::string(ok?"PASS ":"FAIL ")+name).c_str());};
@@ -56,6 +58,7 @@ static bool AccountLevelReview(const char* path){
  if(shot){pending=true;cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS account capture":"FAIL account capture");},std::string(path)+shot);}
  if(getenv("CS_HERO_GROWTH_REVIEW")){
   const auto pointer=[&](int cmd){for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==cmd){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return false;cocos2d::Touch input;input.setTouchInfo(991,touchRect[i][0]+touchRect[i][2]/2,DY-touchRect[i][1]+touchRect[i][3]/2);core->onTouchBegan(&input,nullptr);core->onTouchEnded(&input,nullptr);return true;}return false;};
+  if(getenv("CS_HERO_GROWTH_SIMPLE_REVIEW")&&(tick==195||tick==251))AccountUpgradeReset(); // Isolate hero screenshots from prior model-fixture celebrations.
   if(tick==195){while(popUpCnt)ClosePopUp();robin.heroFragments[ROBIN]=102;robin.charData[ROBIN].exps=0;robin.gold=250;SetPlayerHero(ROBIN);touchFunc(TOUCH_FUNC_COLLECTIONS);PlayKey(PLAYER);systemKey=0;}
   if(tick==202)check(pointer(TOUCH_FUNC_SELECT_HERO+DIANA),"Core pointer opens locked hero fragment guide");
   if(tick==210)check(pointer(1900001100),"Core pointer closes locked hero guide");

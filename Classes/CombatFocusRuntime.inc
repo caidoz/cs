@@ -21,21 +21,23 @@ void drawBossArrival(const Layout& l){
  const float age=bossArrivalAge,s=l.scale;
  const float enter=std::max(0.f,1-age/.26f),leave=std::max(0.f,(age-1.88f)/.32f);
  const float slide=enter*enter*enter-leave*leave*leave;
- const int width=(int)std::min(DX-48*s,464*s),height=(int)(width*art->getPixelsHigh()/(float)art->getPixelsWide());
+ const int width=combatBossBannerWidth(l),height=(int)(width*art->getPixelsHigh()/(float)art->getPixelsWide());
+ const bool compact=width<std::min(DX-48*s,464*s);
  const int center=(int)(DX*.5f+slide*DX);
- const int top=(int)std::min(DY-AdaptiveUi::portraitTopInset(DX,DY)-78*s,l.ground+330*s);
+ const int top=combatAlertTop(l,height);
  const int keep=m_lgrpAlpha,oldColor=baseColor,oldGray=grayScale;
  const float alpha=std::min(1.f,std::min(age/.07f,(BossArrivalDuration-age)/.12f));
  SetColor(0);grayScale=0;SetAlpha((int)(32*std::max(0.f,alpha)));
  DrawMenuBackdropCrop(art,0,0,art->getPixelsWide(),art->getPixelsHigh(),center-width/2,top,width,height);
- const int nameWidth=(int)(408*s),nameTop=top-height+(int)(8*s);
- SetAlpha((int)(25*std::max(0.f,alpha)));MemRect(center-nameWidth/2,nameTop,nameWidth,(int)(44*s),0x1C0811);
+ const int nameWidth=(int)std::min(408*s,width*1.2f),nameTop=top-height+(int)((compact?6:8)*s);
+ SetAlpha((int)(25*std::max(0.f,alpha)));MemRect(center-nameWidth/2,nameTop,nameWidth,(int)((compact?24:44)*s),0x1C0811);
  SetAlpha((int)(32*std::max(0.f,alpha)));
- DrawUiOutlinedText(bossArrivalName.c_str(),center-nameWidth/2,nameTop-(int)(4*s),nameWidth,(int)(36*s),(int)(28*s),0xFFF0CA);
+ DrawUiOutlinedText(bossArrivalName.c_str(),center-nameWidth/2,nameTop-(int)(4*s),nameWidth,(int)((compact?22:36)*s),(int)((compact?18:28)*s),0xFFF0CA);
  grayScale=oldGray;SetColor(oldColor);SetAlpha(keep);
 }
 enum CombatFocusSubject { FocusNone,FocusCrew,FocusTransfer,FocusHero,FocusProjectile,FocusEnemy,FocusBeneficiary };
 void updateCombatFocus(const Layout& l){
+ if(review&&hitParticleReviewFrozen&&std::getenv("CS_HIT_PARTICLE_REVIEW"))return;
  static float focusX=0,focusY=0;
  const bool playing=active&&!siegeActive&&!defenseOn()&&!RewardPopup::open()&&!entering()&&!run.lost;
  const bool valid=playing&&action.index>=0&&action.index<(int)run.shots.size();
@@ -140,6 +142,12 @@ void updateCombatFocus(const Layout& l){
  // cannot uncover unrendered black edges while following an edge target.
  cuteCameraX=std::max(0.f,std::min((float)DX,(z*focusX-centerX)/combatFocusGain));
  cuteCameraY=std::max(0.f,std::min((float)DY,(z*focusY-centerY)/combatFocusGain));
+ // Keep the lowest visible hero's feet above the fixed stat bar while panning.
+ float feet=l.ground+20*l.scale;
+ for(int h=0;h<3;++h)if(drawnPartyVisible[h])feet=std::min(feet,drawnPartyY[h]);
+ const float barTop=AdaptiveUi::enabled()?l.ground-24*l.scale:l.arenaBottom;
+ const float pan=BossAttackCamera::keepAbove(-combatFocusGain*cuteCameraY,z*feet,barTop+32*l.scale);
+ cuteCameraY=-pan/combatFocusGain;
  skillAuditPresentation(z,x,y,subject);
 }
 void drawCombatSkillTitle(const Layout& l){

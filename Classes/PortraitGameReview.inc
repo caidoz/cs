@@ -45,6 +45,25 @@ void portraitReviewFixture(){
 #include "CastleSortieReview.inc"
 bool portraitReviewLobby(){
  if(!portraitReviewEnabled()||!std::getenv("CS_PORTRAIT_LOBBY"))return false;
+ if(std::getenv("CS_TUTORIAL_POINTER_REVIEW")){
+  static int phase=0;if(phase>=3||reviewCapturePending)return true;
+  const auto account=QAAccountSnapshot();const std::string journal=run.encode();
+  const int savedStep=gCastleTutorialStep,savedDisable=touchDisable;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=lobbyUiEntryClock=lobbyDepartureAge=-1;robin.railStory=RailStoryModel::Complete;
+  MergeRouletteLobbySceneDraw();gCastleTutorialStep=CastleTutorial::Depart;
+  TutorialPointer::paints()=0;
+  DrawHand(10,100,0,1.f);DrawHandAtTarget(50,100,0,1.f);
+  reviewTrace(TutorialPointer::paints()==0?"PASS underlying hands suppressed while tutorial owns guidance":"FAIL legacy hand before guide");
+  const auto start=lobbyStart(layout());int rects[2][4]={{start.x,start.y,start.w,start.h},{}};const int hand[2]={start.x+start.w/2,start.y-start.h/2};
+  touchDisable=phase==2?1:0;
+  CastleModeGuideDraw(rects,1,"Tutorial pointer timing","Read this guide before touching the highlighted action.",0,1,false,phase==0?.1f:.8f,hand,nullptr);
+  reviewTrace(TutorialPointer::paints()==(phase==1?1:0)?"PASS pointer follows caption delay and actual input readiness":"FAIL tutorial pointer timing");
+  gCastleTutorialStep=savedStep;touchDisable=savedDisable;
+  reviewTrace(journal==run.encode()&&account==QAAccountSnapshot()?"PASS pointer presentation preserves journal and account":"FAIL pointer changed state");
+  char name[64];snprintf(name,sizeof(name),"pointer-%d",phase);reviewCapture(name);
+  active=true;drawHandle=MD_PLAY;
+  if(++phase==3)reviewTrace("DONE tutorial pointer review");return true;
+ }
  if(std::getenv("CS_HOME_NIGHT_REVIEW")){
   static int sample=0;if(reviewCapturePending||sample>=3)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;starterInteriorReveal=0;lobbyDepartureAge=-1;
@@ -111,6 +130,26 @@ bool portraitReviewLobby(){
   char name[48];std::snprintf(name,sizeof(name),"fire-motion-%02d",sample);reviewCapture(name);
   if(++sample==32)reviewTrace("DONE fire motion review");return true;
  }
+ if(std::getenv("CS_HERO_REST_REVIEW")){
+  static int sample=0;static float settledX=0;
+  if(reviewCapturePending||sample>=4)return true;
+  if(!sample){campReviewScenario=2;}
+  active=false;drawHandle=MD_LOBBY;starterInteriorReveal=0;lobbyDepartureAge=-1;
+  const float ages[]={0.f,6.f,20.f,40.f};campGatherAge=ages[sample];
+  MergeRouletteLobbySceneDraw();
+  const auto l=layout();bool walking=false;int facing=0;
+  const float x=campOutsidePositionAt(l,0,ages[sample],&facing,&walking);
+  if(sample==2){settledX=x;reviewTrace(!walking?"PASS hero settles into neutral lobby rest":"FAIL hero still walking after arrival");}
+  if(sample==3){
+   reviewTrace(!walking&&std::abs(x-settledX)<.001f?"PASS hero stays resting without pacing or reversals":"FAIL hero resumes restless patrol");
+   bool continuous=true;float previous=campOutsidePositionAt(l,0,0);
+   for(int i=1;i<=2400;++i){const float at=campOutsidePositionAt(l,0,i/60.f);continuous&=std::abs(at-previous)<=CampPatrolSpeed*l.scale/60.f+.01f;previous=at;}
+   reviewTrace(continuous?"PASS hero approach remains continuous at calm speed":"FAIL hero approach jumps");
+  }
+  char name[48];snprintf(name,sizeof(name),"hero-rest-%d",sample);reviewCapture(name);
+  active=true;drawHandle=MD_PLAY;
+  if(++sample==4)reviewTrace("DONE hero rest review");return true;
+ }
  if(std::getenv("CS_CALM_CAMP_REVIEW")){
   static int sample=0,previousFrame=-1,changes=0,emitted=0;static float firstAge=0,lastAge=0,lastX=0,maxSpeed=0;
   if(reviewCapturePending||sample>=3)return true;
@@ -130,7 +169,9 @@ bool portraitReviewLobby(){
    reviewTrace(gathered?"PASS party initially rests around campfire":"FAIL initial camp gathering");
   }
   if(sample==2){
-   reviewTrace(campHeroX<fireX-140*l.scale&&maxSpeed<85?"PASS party gradually walks toward castle without position jumps":"FAIL camp dispersal continuity");
+   const OBJECT saved=ao[PLAYER];ao[PLAYER]=hero;const float nativeSpeed=GetSpeed(PLAYER)*FPS*88.f/campHeroPresentationReferenceHeight();ao[PLAYER]=saved;
+   reviewTrace(campHeroX<fireX-88*l.scale&&maxSpeed<=std::min(nativeSpeed*CampPatrolTempo,CampPatrolSpeed)+1?"PASS party gradually walks toward castle without position jumps":"FAIL camp dispersal continuity");
+   char speed[160];snprintf(speed,sizeof(speed),"OBS outdoor patrol maximum=%.3f px/s native=%.3f tempo=%.2f",maxSpeed,nativeSpeed,CampPatrolTempo);reviewTrace(speed);
    reviewTrace(changes>30?"PASS sixteen frame flame advances above fixed fuel":"FAIL flame cadence");
    bool small=true;for(const auto& e:campfire.embers)small&=e.size<=2&&e.speed<=27;
    reviewTrace(small&&campfire.emitted-emitted>10&&campfire.emitted-emitted<45?"PASS small sparse embers drift upward":"FAIL calm ember emission");
@@ -173,6 +214,20 @@ bool portraitReviewLobby(){
   reviewCapture(phase?"expedition-unlocked":"expedition-locked");
   hold=0;if(++phase==2)reviewTrace("DONE expedition lock review");active=true;drawHandle=MD_PLAY;return true;
  }
+ if(std::getenv("CS_LOBBY_LAYOUT_REVIEW")){
+  static bool done=false;static int wait=0;if(done||reviewCapturePending)return true;
+  active=false;drawHandle=MD_LOBBY;titleLobbyClock=lobbyUiEntryClock=lobbyDepartureAge=-1;starterInteriorReveal=0;
+  entryChoiceOpen=resumePromptOpen=quitPromptOpen=false;resumePromptChecked=true;robin.railStory=RailStoryModel::Complete;
+  MergeRouletteLobbySceneDraw();
+  AccountUpgradeDraw(0);
+  active=true;drawHandle=MD_PLAY;
+  if(++wait<30)return true;
+  const auto l=layout();const auto start=lobbyStart(l),utility=lobbyUtilityBox(l,1);const float s=l.scale;
+  reviewTrace(start.w==UiAction::Sizing::px(400.f*2/3,s)&&start.h==UiAction::Sizing::px(80,s)&&utility.w==UiAction::Sizing::px(140,s)&&utility.h==start.h?"PASS requested lobby widths and common 80px height":"FAIL lobby dimensions");
+  bool painted=false;for(const auto& b:UiAction::inputBounds())if(b.slot.x==start.x&&b.slot.top==start.y&&b.slot.w==start.w&&b.slot.h==start.h)painted=b.face.x==start.x&&b.face.top==start.y&&b.face.w==start.w&&b.face.h==start.h;
+  reviewTrace(painted?"PASS lobby start paint matches native input":"FAIL start paint input mismatch");
+  reviewCapture("lobby-layout");reviewTrace("DONE lobby layout review");done=true;return true;
+ }
  if(std::getenv("CS_LOBBY_PRIMARY_REVIEW")){
   static bool done=false;if(done||reviewCapturePending)return true;
   active=false;drawHandle=MD_LOBBY;titleLobbyClock=-1;lobbyDepartureAge=-1;starterInteriorReveal=0;
@@ -199,7 +254,7 @@ bool portraitReviewLobby(){
   const float scale=DX/640.f;const Layout outdoorLayout=layout();bool valid=true;
   for(int h=0;h<3;++h){
    campHeroSprite((140+180*h)*scale,320*scale,88*scale,phase==2,RIGHT,false,phase==1,h);
-   const float expected=88*scale/campHeroPresentationReferenceHeight();
+   const float expected=88*scale/campHeroPresentationReferenceHeight()*WorldActorScale::Multiplier;
    valid=valid&&std::abs(campHeroZoomSeen[h]-expected)<.00001f;
   }
   for(int id=0;id<64;++id){
@@ -208,15 +263,15 @@ bool portraitReviewLobby(){
    const int previousAlpha=m_lgrpAlpha;SetAlpha(0);
    campCrewSprite(id,motion,0,0,campOutdoorCrewHeight(outdoorLayout),RIGHT,false);SetAlpha(previousAlpha);
    // Independent release baseline, not a repeat of the implementation's denominator.
-   valid=valid&&std::abs(campCrewZoomSeen[id]-.9f*scale)<.00001f;
+   valid=valid&&std::abs(campCrewZoomSeen[id]-.9f*scale*WorldActorScale::Multiplier)<.00001f;
   }
   reviewTrace(valid?"PASS outdoor heroes and companions preserve native size ratios at common fixed scales":"FAIL outdoor actor baseline scale");
   // Show a human companion and the dog at exactly the same native-pixel zoom.
   campCrewSprite(0,crewIdleMotion(0,ticks),200*scale,410*scale,campOutdoorCrewHeight(outdoorLayout),RIGHT,false);
   campCrewSprite(38,crewIdleMotion(38,ticks),440*scale,410*scale,campOutdoorCrewHeight(outdoorLayout),LEFT,false);
   reviewTrace(std::abs(campCrewZoomSeen[0]-campCrewZoomSeen[38])<.00001f?"PASS human companion and dog use identical pixel zoom":"FAIL dog size normalization");
-  const bool sizeBaseline=campCrewReferenceHeight(0)==60.f&&campCrewReferenceHeight(38)==50.f&&std::abs(campCrewZoomSeen[0]*60-54.f*scale)<.001f&&std::abs(campCrewZoomSeen[38]*50-45.f*scale)<.001f;
-  reviewTrace(sizeBaseline?"PASS outdoor child 60px source paints at 54px and dog 50px at 45px":"FAIL outdoor companion approved physical baseline");
+  const bool sizeBaseline=campCrewReferenceHeight(0)==60.f&&campCrewReferenceHeight(38)==50.f&&std::abs(campCrewZoomSeen[0]*60-54.f*scale*WorldActorScale::Multiplier)<.001f&&std::abs(campCrewZoomSeen[38]*50-45.f*scale*WorldActorScale::Multiplier)<.001f;
+  reviewTrace(sizeBaseline?"PASS outdoor child and dog apply shared world multiplier to 54px and 45px bases":"FAIL outdoor companion approved physical baseline");
   char reference[180];snprintf(reference,sizeof(reference),"OUTDOOR_SCALE hero_reference=%.2f hero_zoom=%.5f hero_target=88 crew_zoom=%.5f child_height=%.2f dog_height=%.2f",campHeroPresentationReferenceHeight(),campHeroZoomSeen[0]/scale,campCrewZoomSeen[0]/scale,campCrewZoomSeen[0]*60/scale,campCrewZoomSeen[38]*50/scale);reviewTrace(reference);
   reviewTrace(NativeArtworkScale::crewCard(1.f)==1.f&&NativeArtworkScale::crew().height==128.f&&NativeArtworkScale::interior().height==128.f?"PASS card and indoor calibration remain unchanged":"FAIL unrelated companion calibration changed");
   char name[64];snprintf(name,sizeof(name),"lobby-hero-restored-%d",phase);reviewCapture(name);
@@ -463,10 +518,10 @@ bool portraitReviewLobby(){
   static int phase=0;static float still=-1;static bool done=false;if(done||reviewCapturePending)return true;
   active=false;drawHandle=MD_LOBBY;
   if(phase==0){titleEntranceClock=3.f;MergeRouletteTitleCastlesDraw();DrawTitleCampOverlay();still=castleScrollSeconds;reviewTrace(campDrawnCrewCount==0?"PASS title uses castle, hero and fire without owned companions":"FAIL title companions");reviewCapture("title-camp");BeginTitleLobbyMotion();
-   titleLobbyClock=1.08f;const bool order=LobbyNavPop(0)>0&&LobbyNavPop(2)==0&&LobbyNavPop(4)==0;
-   titleLobbyClock=.91f;const bool impact=LobbyTopbarDrop()<0;
-   titleLobbyClock=1.24f;const bool pop=LobbyNavPop(0)>1.f;
-   reviewTrace(order&&impact&&pop?"PASS topbar impact and left-to-right overshoot timings":"FAIL staggered lobby curves");
+   lobbyUiEntryClock=0;const auto begin=GetLobbyUiMotion(LobbyUiMotion::Lower);
+   lobbyUiEntryClock=1.24f;const auto settled=GetLobbyUiMotion(LobbyUiMotion::Lower);
+   reviewTrace(begin.y<0&&settled.y==0&&begin.scale==1&&settled.scale==1?"PASS lobby dock uses one lower slide with stable native button geometry":"FAIL shared lobby dock motion");
+   lobbyUiEntryClock=0;
    titleLobbyClock=0;++phase;}
   else{
    MergeRouletteLobbySceneDraw();
@@ -643,7 +698,7 @@ bool portraitReviewStep(const Layout& l){
   int cells=0;for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x)cells+=run.shape.contains(x,y);
   const float expectedZoom=PortraitGame::battleCastleScale(DX,PortraitCastleArt::BattleReferenceAssemblyHeight);
   const bool world=std::abs(portraitCastleZoom(l)-expectedZoom)<.0001f&&std::abs(expectedZoom*(PortraitCastleArt::BattleReferenceAssemblyHeight)-.90f*(DX*2.2f-PortraitGame::battle(DX,(int)(DX*2.2f+.5f)).ground))<1&&std::abs(hull.x+hull.w-DX/3.f)<1&&
-    std::abs(drawnBattleHeroZoom-PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w))<.0001f&&std::abs(drawnBattleCompanionZoom-drawnBattleHeroZoom*.8f)<.0001f;
+    std::abs(drawnBattleHeroZoom-HEROZOOM*WorldActorScale::Multiplier)<.0001f&&std::abs(drawnBattleCompanionZoom-CREWZOOM*WorldActorScale::Multiplier)<.0001f;
   reviewTrace(world?"PASS largest castle fits battle height with right edge at one third and fixed actors":"FAIL fixed battle actor scale");
   reviewTrace(run.shape.height==4&&cells==16+run.stage&&cells<=36&&l.board.x>=0&&l.board.x+l.board.w<=DX?"PASS four rows and exactly one extra grid cell per castle":"FAIL four-row grid progression");
   reviewTrace(drawnPortraitTurret==PORTRAIT_TURRET_FIRST_IMG+run.stage?"PASS battle turret and carriage drawn":"FAIL battle turret");

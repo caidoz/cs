@@ -1,0 +1,9 @@
+# Expedition amount / 2026-12-30
+
+User requests the expedition number match the adjacent resource-production number. Both now use UiAction::IconText with an explicit amount and LobbyStartSize, so they share the same default font, one action-icon reservation and right alignment. The expedition previously reserved a second currency-icon column in its narrow face, shrinking its two digits. Native boot enlargement, lock, button bounds and actual cost remain unchanged.
+
+Source: Classes/MergeCastleLobbyRebuild.inc. Normal executable build and continuous native balance validation follow this presentation-only change. No extra reset is introduced by the UI change. The already-authorized hard-stage 6 balance revision requires its next fresh account independently; previous stage 6 three one-action boss wins and its 115% HP/108% attack adjustment remain recorded under variable-encounters-20261230-07/revision-001. Its model-test shell quoting failure is corrected using an actual .cmd file, preserving all prior evidence.
+
+The currently running manual cs.exe is left open. output/expedition-amount-20261230/install_when_closed.py waits for the reviewed normal build and atomically installs it when Windows releases the executable. It verifies the source hash and avoids replacing a newer independently installed build; installation.json records the result.
+
+Validation: Release and the actually running Debug configurations both built successfully. Release cs.exe is installed and hash-verified. The observed manual process is proj.win32/Debug.win32/cs.exe (PID 29872), so a matching Debug executable was built without mixing engine DLL configurations. install_debug_when_closed.py now waits for that process to release Debug cs.exe, then atomically replaces it; debug-installation.json currently records waiting_for_game_exit. Allow about three seconds after closing before relaunch. Neither helper closes the game or changes account data.

@@ -3171,9 +3171,9 @@ static const float skillEfficiency_builtin[] = {
 	1,
 };
 static const int dx_walk_builtin[] = {
+	3 * _2X,
 	4 * _2X,
-	5 * _2X,
-	6 * _2X,
+	4 * _2X,
 	//4 * _2X,
 	//5 * _2X,
 	//6 * _2X,

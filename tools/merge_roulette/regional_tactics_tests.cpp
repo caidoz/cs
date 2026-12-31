@@ -17,7 +17,8 @@ static Block weapon(){Block b;b.family=Sword;b.x=b.y=0;return b;}
 int main(){
  for(int wave=0;wave<3;++wave){assert(RegionalEncounter::count(0,wave)==1);assert(RegionalEncounter::npc(0,wave)==(wave==2?ENEMY_TREE:ENEMY_SNAIL));}
  for(int count=1;count<=3;++count)assert(NormalEncounterGroups::scale(count)==1.f);
- for(float authored:{.4f,.7f,1.f,1.5f})for(int tier=0;tier<=3;++tier)assert(NormalEncounterGroups::monsterZoom(authored,tier)==(tier?1.5f:1.2f));
+ for(int tier=0;tier<=3;++tier)assert(NormalEncounterGroups::monsterZoom(tier)==(tier?BOSSZOOM:MONSTERZOOM)*WorldActorScale::Multiplier);
+ assert(NormalEncounterGroups::rearOffset(1,86)==86&&NormalEncounterGroups::rearOffset(2,86)==43&&NormalEncounterGroups::rearOffset(3,86)==0);
  {auto r=fight(0,0,ENEMY_FOGRA);const auto all=(1u<<r.monsterLoadout().weaponCount)-1;
   assert(r.counterHit(all)==r.counterHit()&&r.monsterAbsorption(all)==r.monsterAbsorption());
   const auto hp=r.lives;r.takeCounter(0);assert(r.lives==hp&&r.counterHit(0)==0);

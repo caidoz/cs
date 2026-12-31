@@ -79,9 +79,11 @@ void configure(bool initial){
  if(horizontal>0&&(drawHandle==MD_PLAY||drawHandle==MD_BOSSRAID)&&!menuRequested)next=tabletopLayout(frame.width/d,frame.height/d,horizontal,horizontalGap);
  if(menuRequested)next=centeredMenuLayout(next,frame.width/d,frame.height/d);
  next.headerScale=baseHeader*next.width/baseWidth;
+ const bool bufferSizeChanged=!gScreenBuffer||(int)state().layout.width!=(int)next.width||DY!=next.logicalHeight;
  state().layout=next;state().dpPerLogical=(frame.width/d)/next.width;state().ready=true;++state().revision;
  lastFrameW=frame.width;lastFrameH=frame.height;
- view->setDesignResolutionSize(next.width,next.height,
+ const auto previousDesign=view->getDesignResolutionSize();
+ if(initial||previousDesign.width!=next.width||previousDesign.height!=next.height)view->setDesignResolutionSize(next.width,next.height,
 #if defined(CS_STEAM_PC)
  ResolutionPolicy::SHOW_ALL
 #else
@@ -91,9 +93,14 @@ void configure(bool initial){
  DX=640;DY=next.logicalHeight;SCREENRATIO=UpDiv(DY*100*100/DX,100);REALDY=PLAYAREA_Y;STATUSWIN_Y=DY-REALDY;xOffset=(DX-PLAYAREA_X)/2;
  is_key_pressed=is_touchkey_pressed=is_key_released=false;is_press_finished=is_release_finished=true;isTouchKey=0;
  if(!initial){
-  if(gScreenBuffer){gScreenBuffer->removeFromParent();gScreenBuffer->release();gScreenBuffer=nullptr;}
-  if(gScreenLayer){gScreenLayer->release();gScreenLayer=nullptr;}
-  InitScreenBuffer();SetScreenRatio();ResetRectPoint();
+  // Opening a portrait menu changes input/layout state, not the render-target
+  // dimensions. Keep its GPU storage instead of destroying/reallocating it.
+  if(bufferSizeChanged){
+   if(gScreenBuffer){gScreenBuffer->removeFromParent();gScreenBuffer->release();gScreenBuffer=nullptr;}
+   if(gScreenLayer){gScreenLayer->release();gScreenLayer=nullptr;}
+   InitScreenBuffer();
+  }
+  SetScreenRatio();ResetRectPoint();
  }
  mustRefresh=true;
  CCLOG("Adaptive viewport %dx%d => %s %.0fx%.0f controls=%s",(int)frame.width,(int)frame.height,next.split?"split":"portrait",next.width,next.height,preferLeft?"left":"right");

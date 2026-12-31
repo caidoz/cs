@@ -76,13 +76,25 @@ std::vector<Part> parts(int npc,int cmf,int motion,float seconds,float phase,int
   out.push_back({motion,0,0,0});
  }else if(n==ENEMY_MACHINE){
   // Only the travelling spirit is an arena actor. Room corners and laser walls stay out.
-  const int m=attack?PO_C25_A0_L+std::min(7,(int)(phase*8)):PO_C25_W0_L;
-  out.push_back({m,0,attack?-std::sin(phase*3.14159265f)*16*_2X:0,8*_2X+std::sin(seconds*2)*3*_2X});
+  out.push_back({motion,0,0,0});
  }else{
   out.push_back({motion,0,0,0});
   if(n==ENEMY_CASTLE_BOSS3){if(health>1.f/3)out.push_back({PO_C50_DOWNSKIN,0,0,0});if(health>2.f/3)out.push_back({PO_C50_UPSKIN,0,0,0});}
  }
  return out;
+}
+float groundBottom(int npc,int cmf,int motion=-1){
+ if(motion<0||motion>=cmf_m_cnt[cmf])motion=idle(npc,crewPos[npc*5]);
+ if(species(npc)==ENEMY_MACHINE){
+  // The spirit's idle MIS rectangle is stale by 32 source pixels. Measure its
+  // actual body pieces; attack-only flashes are separate from its floor anchor.
+  float bottom=1.e30f;const int count=cmd_m_cnt[cmf][motion*2+1];const auto* pieces=cmd_m_img[cmf]+cmd_m_cnt[cmf][motion*2]*4;
+  for(int i=0;i<count;++i){const auto* p=pieces+i*4;if(p[0]<IMG_C25_17||p[0]>=TOTALC25OFF)continue;const auto* image=cmd_i_offset[cmf]+p[0]*4;const int rotation=p[3]&6,height=(rotation==2||rotation==6)?image[2]:image[3];bottom=std::min(bottom,-(float)(p[2]+height*((p[3]>>6)+1)));}
+  if(bottom<1.e29f)return bottom;
+ }
+ const auto* body=cmfMotionImgSize[cmf]+motion*4;float bottom=-(float)(body[1]+body[3]);
+ for(const auto& part:parts(npc,cmf,motion,0,-1,0,1)){const auto* b=cmfMotionImgSize[cmf]+part.motion*4;bottom=std::min(bottom,part.y-b[1]-b[3]);}
+ return bottom;
 }
 void bounds(int npc,int cmf,float& left,float& right,float& top,float& bottom){
  static std::map<int,std::vector<float>> cache;const auto old=cache.find(npc);

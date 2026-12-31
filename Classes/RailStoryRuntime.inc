@@ -1,12 +1,14 @@
-#include "RailStoryModel.h"
+﻿#include "RailStoryModel.h"
 namespace RailStory {
 using namespace RailStoryModel;
 static int shown=-1,finger=-1,held=0;static bool passing=false;
-static std::chrono::steady_clock::time_point entered;
+static std::chrono::steady_clock::time_point entered,lastGuideDraw;
+static std::string shownCopy;
+static bool guideReady(){const auto now=std::chrono::steady_clock::now();return shown==robin.railStory&&TutorialPointer::ready(std::chrono::duration<float>(now-entered).count(),!touchDisable&&!IsTurnPhaseAnnouncementActive()&&titleLobbyClock<0&&lobbyUiEntryClock<0&&lobbyDepartureAge<0)&&std::chrono::duration<float>(now-lastGuideDraw).count()<.25f;}
 static std::chrono::steady_clock::time_point openingEntered;
 static bool openingStarted=false;
 static int reaction=0;
-static int shopTour=0,shopReturn=-1;
+static int shopTour=0,shopReturn=-1,shopTourTab=0,shopFirstBottom=0;
 static float shopOffset=0,shopHold=0;
 static std::chrono::steady_clock::time_point shopTick;
 static long long beforeDamage=0,beforePower=0;
@@ -35,33 +37,46 @@ static void set(int step){
  if(step==Ruins)Funnel::Mark(Funnel::PrologueBegin);if(step==Warning)Funnel::Mark(Funnel::PrologueEnd);
  if(step==Complete){Funnel::Mark(Funnel::OnboardingComplete);StartupEventPopup::account=gNetUserId;StartupEventPopup::prepared=true;}
  robin.railStory=step;shown=-1;reaction=0;SaveGame();if(step==EquipmentCard)EquipmentMenuFocusItem(robin.railStoryGear);if(step==Camp){titleLobbyClock=-1;campGatherAge=0;}
- if(step==FreeChest){shopTour=0;shopReturn=-1;}
+ if(step==FreeChest){shopTour=0;shopReturn=-1;shopTourTab=shopFirstBottom=0;}
 }
 static void closeMenu(){while(popUpCnt)ClosePopUp();menuDepth=0;}
 static bool find(int command,Box* box){for(int i=touchIndex-1;i>=0;--i)if(touchRect[i][4]==command&&touchRect[i][2]>0&&touchRect[i][3]>0){*box={touchRect[i][0],touchRect[i][1],touchRect[i][2],touchRect[i][3]};return true;}return false;}
-// Presentation time only: browse the real shared list before enabling its free draw.
+// Presentation time only: browse each real category before enabling the free draw.
 static bool shopTourActive(){return robin.railStory==FreeChest&&popUpCnt>0&&curMenu==MENU_SHOP&&shopTour<4;}
 static bool drawShopTour(){
  if(!shopTourActive())return false;
  const auto now=std::chrono::steady_clock::now();
- if(shopTour==0){scY[MENU_SHOP]=0;shopOffset=shopHold=0;shopReturn=-1;shopTick=now;shopTour=1;return true;}
+ if(shopTour==0){scY[MENU_SHOP]=0;shopOffset=shopHold=0;shopReturn=-1;shopTourTab=shopFirstBottom=0;shopTick=now;shopTour=1;return true;}
  const float dt=std::min(.1f,std::max(0.f,std::chrono::duration<float>(now-shopTick).count()));shopTick=now;
- const float speed=std::max(220.f,std::min(420.f,DY*.42f));
+ const float speed=std::max(900.f,scT[MENU_SHOP]/.8f);
  Box chest;
- if(shopTour==1&&shopHold>=.7f&&shopReturn<0&&find(TOUCH_FUNC_PROGRESSION+120,&chest)&&chest.y>120&&chest.y<DY-200){
+ if(shopTour==1&&shopHold>=.2f&&shopReturn<0&&find(TOUCH_FUNC_PROGRESSION+120,&chest)&&chest.y>120&&chest.y<DY-200){
   shopReturn=std::max(0,std::min(scT[MENU_SHOP],scY[MENU_SHOP]+(int)(DY*.32f)-chest.y));
  }
  scDir=SCROLL_NOTHING;scAccelY=0;
  if(shopTour==1){
-  shopHold+=dt;if(shopHold<.7f)return true;
+  shopHold+=dt;if(shopHold<.2f)return true;
   shopOffset=std::min((float)scT[MENU_SHOP],shopOffset+speed*dt);scY[MENU_SHOP]=(int)shopOffset;
-  if(scT[MENU_SHOP]>0&&scY[MENU_SHOP]>=scT[MENU_SHOP]){shopTour=2;shopHold=0;}
- }else if(shopTour==2){shopHold+=dt;if(shopHold>=1.2f)shopTour=3;}
+  if(scY[MENU_SHOP]>=scT[MENU_SHOP]){shopTour=2;shopHold=0;if(shopTourTab==0)shopFirstBottom=scT[MENU_SHOP];}
+ }else if(shopTour==2){
+  shopHold+=dt;if(shopHold>=.35f){
+   if(shopTourTab<2){
+    // Stable category IDs are treasure=0, packages=1, currency=2.
+    const int order[]={0,2,1};++shopTourTab;
+    ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB+order[shopTourTab]);
+    shopOffset=shopHold=0;shopTour=1;
+   }else{
+    ShopCatalogTouch(TOUCH_FUNC_SHOP_MAIN_TAB);
+    shopOffset=(float)shopFirstBottom;scY[MENU_SHOP]=shopFirstBottom;shopTour=3;
+   }
+  }
+ }
  else if(shopTour==3){
   // Record the actual action on the return pass as well if a short viewport clipped it outbound.
   if(shopReturn<0&&find(TOUCH_FUNC_PROGRESSION+120,&chest)&&chest.y>120&&chest.y<DY-200)shopReturn=std::max(0,std::min(scT[MENU_SHOP],scY[MENU_SHOP]+(int)(DY*.32f)-chest.y));
   const int destination=shopReturn<0?0:shopReturn;
-  shopOffset=std::max((float)destination,shopOffset-speed*dt);scY[MENU_SHOP]=(int)shopOffset;
+  const float returnSpeed=std::max(1400.f,(scT[MENU_SHOP]-destination)/1.2f);
+  shopOffset=std::max((float)destination,shopOffset-returnSpeed*dt);scY[MENU_SHOP]=(int)shopOffset;
   if(shopOffset<=destination){shopTour=4;shown=-1;}
  }
  mustRefresh=true;return true;
@@ -213,7 +228,7 @@ static void update(){
   }
   if(!CrewFeatureUnlocked()){closeMenu();set(Equipment);return;}
   if(popUpCnt>0&&curMenu==MENU_CREW&&(crewAssigned()||crewCard()<0))reaction=2;
-  else if(reaction>=2&&popUpCnt==0){gCastleTutorialHints|=CastleTutorial::HintCrewMenu;set(Complete);}
+  else if(reaction>=2&&popUpCnt==0){gCastleTutorialHints|=CastleTutorial::HintCrewMenu;set(completeRoom()?Complete:Equipment);}
   return;
  }
  if(s==Equipment&&popUpCnt>0&&curMenu==MENU_COLLECTIONS)set(EquipmentCard);
@@ -221,6 +236,8 @@ static void update(){
  else if(s==Equip&&worn()){
   if(!reaction&&(popUpCnt==0||curMenu!=MENU_COLLECTIONS))return;
   if(!reaction){if(beforePower==0){beforeDamage=ao[PLAYER].ps[PS_DMG];beforePower=GetCombatPower(&ao[PLAYER]);}menuDepth=0;reaction=1;reacted=std::chrono::steady_clock::now();PlayMusic(M_POWERUP);}
+  if(reaction==1&&reactionAge()>=2.8f){reaction=2;shown=-1;}
+  EquipmentTutorialReaction(reactionAge(),beforeDamage,beforePower,reaction>=2);
   if(reaction>=2&&popUpCnt==0)set(CastleMenuModel::ActualRoomLevel(robin.castleProgress,robin.castle,0)>=5?Shop:Castle);
  }
  else if(s==Castle&&popUpCnt>0&&curMenu==MENU_CASTLE&&reaction){
@@ -238,26 +255,21 @@ static void update(){
  }
 }
 static void draw(){
- nextBox=skipBox={0,0,0,0};if(!overlay()||RewardPopup::open()||AccountUpgradeActive()||robin.railStory==Finish)return;
+ nextBox=skipBox={0,0,0,0};if(!overlay()||RewardPopup::open()||AccountUpgradeActive()||robin.railStory==Finish){shown=-1;return;}
  if(drawShopTour())return;
  if(robin.railStory==CastleConfirm&&completeRoom()&&popUpCnt==0)return;
  const bool equipReaction=robin.railStory==Equip&&worn()&&reaction==1;
  const bool castleIntro=robin.railStory==Castle&&popUpCnt>0&&curMenu==MENU_CASTLE&&reaction==0;
  const bool shopReminder=robin.railStory==FreeChest&&reaction==1;
  if(shown!=robin.railStory){shown=robin.railStory;entered=std::chrono::steady_clock::now();}
- if(robin.railStory==Equip&&worn()&&reaction>=1){
-  int panel[4],button[4],stats[4];EquipmentTutorialGuideBounds(panel,button,stats);
-  EquipmentTutorialReaction(reactionAge(),beforeDamage,beforePower,reaction>=2);
-  if(reaction==1){
-   nextBox={button[0],button[1],button[2],button[3]};UiAction::Button action;action.text=u8"확인";action.command=1900000600;action.selected=true;action.sizeRole=UiAction::BattleActionSize;
-   DrawUiActionButton(nextBox.x,nextBox.y,nextBox.w,nextBox.h,action);
-  }
-  return;
- }
+ // Let the actual equipped hero and counting stat rows remain unobstructed.
+ if(equipReaction)return;
  const float scale=DX/640.f;
 
- const float age=std::chrono::duration<float>(std::chrono::steady_clock::now()-entered).count();
  const char *title="",*text="";words(&title,&text);
+ const std::string copy=std::string(title)+"\n"+text;if(copy!=shownCopy){shownCopy=copy;entered=std::chrono::steady_clock::now();}
+ lastGuideDraw=std::chrono::steady_clock::now();
+ const float age=std::chrono::duration<float>(lastGuideDraw-entered).count();
  if(intro(robin.railStory)){
   const int top=(int)(DY*.96f),left=(int)(32*scale),width=DX-2*left;
   DrawUiOutlinedText(title,left,top,width,(int)(48*scale),28,0xFFE1A0);
@@ -283,7 +295,7 @@ static void draw(){
   int rects[2][4]={{focus.x,focus.y,focus.w,focus.h},{}};const int hand[]={actionBox.x+actionBox.w/2,actionBox.y-actionBox.h/2};
   int count=focus.w>0?1:0;
   if(robin.railStory==CastleConfirm&&completeRoom()&&roomVisible&&located){rects[1][0]=actionBox.x;rects[1][1]=actionBox.y;rects[1][2]=actionBox.w;rects[1][3]=actionBox.h;count=2;}
-  CastleModeGuideDraw(rects,count,title,text,0,1,false,age,located?hand:nullptr,nullptr);
+  CastleModeGuideDraw(rects,count,title,text,0,1,false,age,located&&guideReady()?hand:nullptr,nullptr);
  }
  const bool controls=ShowOpeningControls||!intro(robin.railStory);
  if(controls&&(RailStoryModel::notice(robin.railStory)||equipReaction||castleIntro||shopReminder)){
@@ -300,13 +312,14 @@ static bool command(int command){
  if(!live())return true;
  if(command==1900000601)return true; // Opening lessons are mandatory; stale skip commands are inert.
  if(shown!=robin.railStory||std::chrono::duration<float>(std::chrono::steady_clock::now()-entered).count()<.7f)return true;
- if(robin.railStory==Equip&&worn()&&reaction==1){if(reactionAge()>=2.5f)reaction=2;return true;}
+ if(robin.railStory==Equip&&worn())return true; // Only the real back action completes this practice.
  if(robin.railStory==Castle&&popUpCnt>0&&reaction==0){reaction=1;return true;}
  if(robin.railStory==FreeChest&&reaction==1){reaction=2;shown=-1;return true;}
  set(RailStoryModel::next(robin.railStory));return true;
 }
 static bool touch(int phase,int id,float x,float y){
  if(!overlay()||RewardPopup::open()||AccountUpgradeActive())return false;
+ if(phase==0&&!intro(robin.railStory)&&!guideReady())return true;
  if(robin.railStory==Warning&&phase==0&&lobbyStart(layout()).has(x,y)){set(Battle);return false;}
  if(phase==0){if(finger>=0)return true;finger=id;held=nextBox.has(x,y)?1:skipBox.has(x,y)?2:0;Box targetBox;
   passing=!dialogue(robin.railStory)&&!(robin.railStory==Equip&&worn()&&reaction==1&&reactionAge()<2.5f)&&target()!=0&&find(target(),&targetBox)&&targetBox.has(x,y)&&!held;return !passing;}

@@ -40,8 +40,8 @@ void passReward(int pass,int tier,bool paid,int cx,int top){
  const int columns=2,chipW=PassChipSize,chipH=PassChipSize,gap=PassChipGap;int slot=0;
  const auto chip=[&](int kind,long long amount,int detail=0){if(amount<=0)return;const int index=slot++;
   const int chipTop=top-18-(index/columns)*(chipH+gap);
-  // Native number labels are not scissored; draw only complete reward chips.
-  if(chipTop<=clipY&&chipTop-chipH>=clipY2)rewardChip(kind,amount,left+10+(index%columns)*(chipW+gap),chipTop,chipW,chipH,detail);
+  const int type=kind==0||kind==1?ITEM_GOLD:kind==2?ITEM_HEART:kind==3?ITEM_BOX:ITEM_IRON;
+  DrawClippedRewardIconCard(type,detail,GRADE_NORMAL,amount,left+10+(index%columns)*(chipW+gap),chipTop,chipW,chipH,kind==1?UiAction::GemResource:UiAction::NoResource);
  };
  chip(0,reward.gold);chip(1,reward.gems);chip(2,reward.energy);chip(3,reward.boxes,reward.boxTier);chip(4,reward.material);
  if(claimed)passCheck(left+width-26,top+4);else if(!owned)passLock(left+width-26,top+2);
@@ -54,21 +54,21 @@ void passView(int x,int top,int w,int bottom){
  int done=0;while(done<Progression::Tiers&&progress>=Progression::threshold(pass,done))++done;
  char label[160]; // The shared page header owns the single title.
  const bool owned=SeasonPass::owned(robin.progressionOwned[pass],MC_knlCurrentTimeStamp());
- productBanner(pass,x+(w-ProductBannerWidth)/2,top-64,false,pass);
+ productBanner(pass,x+(w-PassBannerWidth)/2,top-64,false,pass);
  const int previous=done?Progression::threshold(pass,done-1):0;
  const int next=done<Progression::Tiers?Progression::threshold(pass,done):previous;
  const float fraction=next>previous?std::min(1.f,(progress-previous)/(float)(next-previous)):1.f;
- const int barX=x+24,barY=top-206,barW=w-96;
+ const int barX=x+24,barY=top-64-PassBannerHeight-14,barW=w-96;
  DrawPixelPanel(barX,barY,barW,30,0x172735,0x4C6A7E);
  MemRect(barX+3,barY-3,(int)((barW-6)*fraction),24,0xC4A44F);
  std::snprintf(label,sizeof(label),done==Progression::Tiers?u8"20단계 완료":pass==0?u8"웨이브 승리 %d / %d":pass==1?u8"동료 카드 %d / %d":u8"보스 격퇴 %d / %d",progress-previous,next-previous);
  DrawUiOutlinedText(label,barX+8,barY-2,barW-16,28,20);
  passMark(x+w-43,barY-15,std::min(Progression::Tiers,done+1),true);
  const int offset=(w+40)/4,left=DX/2-offset,right=DX/2+offset;
- DrawPixelPanel(x+12,top-250,w/2-44,35,0x1B3447,0x50768D);
- DrawPixelPanel(DX/2+32,top-250,w/2-44,35,0x382D1A,0x8D7847);
- text(u8"무료 보상",left,top-257,232,.52f);text(u8"프리미엄 보상",right,top-257,232,.52f,0xFFE28A);
- const int listTop=top-296,listBottom=bottom+104,visible=std::max(1,listTop-listBottom);
+ DrawPixelPanel(x+12,barY-44,w/2-44,35,0x1B3447,0x50768D);
+ DrawPixelPanel(DX/2+32,barY-44,w/2-44,35,0x382D1A,0x8D7847);
+ text(u8"무료 보상",left,barY-51,232,.52f);text(u8"프리미엄 보상",right,barY-51,232,.52f,0xFFE28A);
+ const int listTop=barY-90,listBottom=bottom+104,visible=std::max(1,listTop-listBottom);
  const int content=passTierOffset(pass,Progression::Tiers)+32;
  scT[MENU_SHOP]=std::max(0,content-visible);
  if(passAutoScroll){scY[MENU_SHOP]=passTierOffset(pass,std::max(0,done-2));passAutoScroll=false;scRecoveryFrameY=0;}
@@ -95,7 +95,7 @@ void passView(int x,int top,int w,int bottom){
  if(scT[MENU_SHOP])MemRect(x+w-6,listTop-scY[MENU_SHOP]*(visible-thumb)/scT[MENU_SHOP],3,thumb,0xC6AE72);
  if(owned){int ready=0;for(int tier=0;tier<Progression::Tiers;++tier)for(int paid=0;paid<2;++paid)ready+=Progression::canClaim(progress,robin.progression[(paid?Progression::PaidClaims:Progression::FreeClaims)+pass],pass,tier,true);
   std::snprintf(label,sizeof(label),u8"프리미엄 활성 · 수령 가능 %d개",ready);roundedReward(x+w/2-190,bottom+66,380,40,0x1A3B30,0x5A9E78);text(label,DX/2,bottom+58,364,.43f,0x8DDEAE);}
- else{std::snprintf(label,sizeof(label),u8"프리미엄 구매 · %s",price(IAP_ADV_PASS+pass));MenuUi::action(label,x+w/2-190,bottom+80,380,56,command(4),RaisedButton::Yellow,IapCanPurchase(IAP_ADV_PASS+pass));}
+ else MenuUi::action(price(IAP_ADV_PASS+pass),x+16,bottom+80,w-32,48,command(4),RaisedButton::Yellow,!IapIsBusy(),UiAction::MediumWidth,UiAction::PriceSize);
  const long long leftTime=SeasonPass::remaining(MC_knlCurrentTimeStamp());
  if(leftTime>=86400)std::snprintf(label,sizeof(label),u8"시즌 %d · 종료까지 %lld일 %02lld시간",SeasonPass::id(MC_knlCurrentTimeStamp()),leftTime/86400,leftTime/3600%24);
  else{const long long minutes=(leftTime+59)/60;std::snprintf(label,sizeof(label),u8"시즌 %d · 종료까지 %02lld시간 %02lld분",SeasonPass::id(MC_knlCurrentTimeStamp()),minutes/60,minutes%60);}

@@ -5,6 +5,9 @@
 #include <string>
 #include <cmath>
 #include <chrono>
+#include <array>
+#include <algorithm>
+#include <cstdio>
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -35,20 +38,40 @@ inline long now(){
 inline void flush(){if(!enabled())return;setup();const auto tmp=state().output+".tmp";{std::ofstream out(tmp);out<<state().base<<' '<<state().frames<<' '<<now()<<'\n';out.flush();if(!out)return;}MoveFileExA(tmp.c_str(),state().output.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);}
 inline void freeze(){if(!enabled())return;state().frozen=true;flush();}
 struct FixedDirector: cocos2d::Director {
- static void setDelta(){auto field=&FixedDirector::_deltaTime;cocos2d::Director::getInstance()->*field=1.f/30.f;}
+ static void setDelta(){auto field=&FixedDirector::_deltaTime;cocos2d::Director::getInstance()->*field=1.f/60.f;}
 };
 inline void frame(){
  if(!enabled())return;setup();FixedDirector::setDelta();
- if(state().running&&!state().frozen)state().frames+=2;
+ if(state().running&&!state().frozen)++state().frames;
  if(state().running&&!state().frozen&&state().frames%60==0)flush();
  static bool vsync=false;if(!vsync){
   using Swap=BOOL(WINAPI*)(int);auto swap=(Swap)wglGetProcAddress("wglSwapIntervalEXT");if(swap){swap(0);vsync=true;}
  }
 }
+inline void renderedFrame(){
+ const char* path=std::getenv("CS_QA_FRAME_PROFILE");if(!path)return;
+ using Clock=std::chrono::steady_clock;
+ static Clock::time_point previous;static bool ready=false;
+ static std::array<double,300> intervals;static int count=0;static long long firstTick=0;
+ if(!state().running||state().frozen){ready=false;count=0;return;}
+ const auto now=Clock::now();
+ if(!ready){previous=now;firstTick=state().frames;ready=true;return;}
+ intervals[count++]=std::chrono::duration<double,std::milli>(now-previous).count();previous=now;
+ if(count!=(int)intervals.size())return;
+ double total=0;for(double ms:intervals)total+=ms;
+ std::sort(intervals.begin(),intervals.end());
+ const auto temp=std::string(path)+".tmp";
+ if(FILE* f=std::fopen(temp.c_str(),"w")){
+  std::fprintf(f,"{\"render_frames\":300,\"clock_updates\":%lld,\"target_fps\":60,\"fixed_delta\":%.9f,\"fps\":%.3f,\"mean_ms\":%.3f,\"p95_ms\":%.3f,\"max_ms\":%.3f}\n",state().frames-firstTick,1./60.,300000./total,total/300,intervals[284],intervals[299]);
+  std::fclose(f);MoveFileExA(temp.c_str(),path,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH);
+ }
+ count=0;firstTick=state().frames;
+}
 inline void install(){
  if(!enabled())return;setup();auto* director=cocos2d::Director::getInstance();
- director->setAnimationInterval(std::getenv("CS_QA_NATIVE_REALTIME_START_UNIX")?1.f/30.f:1.f/600.f);
+ director->setAnimationInterval(1.f/60.f);
  director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_BEFORE_UPDATE,[](cocos2d::EventCustom*){frame();});
+ director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW,[](cocos2d::EventCustom*){renderedFrame();});
 }
 }
 bool QAF2PExtrasFrame();

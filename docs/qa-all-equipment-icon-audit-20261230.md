@@ -1,0 +1,11 @@
+# All equipment source icon audit / 2026-12-30
+
+Audited all 225 equipment IDs through the actual GetItemIcon mapping and existing original 256px atlas cells. Native before and after catalogs render every icon using the same 1.75f equipment zoom on five 640x1408 pages. All five before/after pages were directly inspected; final Debug and Release native runs both passed.
+
+37 additional source cells had excessive padding relative to their authored peers: one gun, eight boomerangs, and 28 body-gear icons. Repack only these cells offline, retaining aspect/anatomy/design, to the existing 240px gun or 224px body/boomerang source extent. 188 icons remain unchanged, including intentionally slender swords, short/wide but already adequately framed weapon shapes, and normally packed icons. The first glove fixed previously is preserved.
+
+Only five EXISTING atlas masters/runtime targets change (i3/i4/i5/i8/i9). Every pixel outside selected cells is verified bit-identical. Atlas dimensions, source icon/virtual IDs, separate battle-deck grid art, actor art, fingerprints, prices, ownership, queues, RNG/results and clocks are unchanged. No runtime fitting, per-item size table or new image target is added. Existing verified lossless encoding pipeline is reused.
+
+Evidence: output/all-equipment-icon-audit-20261230/audit-before.json (offline inspection only), packing-changes.json with the 37 source-cell edits and lossless proofs, before-masters and catalog backup, before-native / after-native / after-release five-page actual native captures, and runtime-check.log. All review accounts are isolated; previous USER STOP and the continuous campaign remain untouched. Owned review windows close after capture.
+
+Final normal builds and isolated native Debug/Release catalogs passed; all actual before/after pages were visually reviewed. Runtime asset check passes all 1502 targets and protected castle/room art. Root, Debug and Release runtime copies match updated approved atlas hashes. The current common 1.75f reel equipment zoom is unchanged and no per-item runtime size table exists. Both cs.exe installers only replace binaries after exit and never start a game. Old pending first-glove installers superseded; owned review windows closed, continuous campaign still USER STOPped.

@@ -23,7 +23,7 @@ static std::string Effect(int c,int room,int lv){
 }
 static void PartArt(int c,int room,int lv,int x,int top,int w,int h){
  if(room<0)MergeRouletteManagementTurret(c,x,top,w,h);
- else InteriorPartImage(CastleInteriorParts::Begin(c)+room,x,top,w,h);
+ else InteriorPartImage(CastleInteriorParts::Begin(c)+room,lv,x,top,w,h);
 }
 static bool Working(int c,int room){const auto& j=robin.castleConstruction;return CastleConstructionBusy()&&j.castle==c&&j.kind==(room<0?CastleConstruction::Turret:CastleConstruction::Room)&&j.part==Part(room);}
 static void TimeRow(int x,int top,int w,int kind,int c,int lv,bool working){
@@ -57,7 +57,7 @@ static void FacilityRow(int c,int room,int x,int top,int w){
  action.title=damaged?u8"수리":working?u8"공사 중":lv>=5?u8"완료":u8"업그레이드";action.command=command;action.fill=0x76BC2B;
  action.enabled=c==robin.castle&&!SaveConflict()&&(damaged||(!CastleConstructionBusy()&&lv<5&&robin.gold>=action.amount&&CastleUpgradeMaterialsReady(c,part,lv)));
  if(completed&&!damaged){action.content=UiAction::Text;action.primary={};action.resource=UiAction::NoResource;action.amount=-1;action.title=u8"업그레이드";action.text=u8"완료";}
- if(!castleModal)DrawUiActionButton(x+w-148,top-44,136,44,action);
+ if(!castleModal)DrawUiActionButton(x+w-166,top-44,136,44,action);
 }
 static void OverviewStats(int x,int top,int w){
  DrawRenewalPanel(x,top,w,44,0x14222C,0x536570);
@@ -99,7 +99,9 @@ static void ComparisonPopup(){
  confirm.title=repair?u8"수리 시작":upgrade?u8"업그레이드 시작":u8"성 증축";confirm.fill=0x76BC2B;confirm.command=TOUCH_FUNC_CASTLE_NEW_CONFIRM;confirm.enabled=enough;DrawUiActionButton(x+24,bottom+88,w-48,52,confirm);
 }
 }
+bool CastleMenuCompletionSurface(){return curMenu==MENU_CASTLE&&popUpCnt==1&&castleModal==0&&!AdaptiveUi::popupAnimating();}
 void CastleMenuNewDraw(){
+ if(CastleMenuCompletionSurface()&&CastleConstructionMenuPresentationDraw())return;
  using namespace CastleFinal;panelDrawSlot=0;CastleProgressEnsure();const int c=castleBrowse;
  const bool owned=CastleMenuModel::Owned(robin.castleProgress,c);const int body=BodyTop(),bottom=BodyBottom(),x=AdaptiveUi::menuLeft()+16,w=AdaptiveUi::menuWidth()-48;
  scT[MENU_CASTLE]=ScrollMax();scY[MENU_CASTLE]=Min(scT[MENU_CASTLE],Max(0,scY[MENU_CASTLE]));int y=body+scY[MENU_CASTLE];

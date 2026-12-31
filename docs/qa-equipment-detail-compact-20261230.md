@@ -1,0 +1,17 @@
+# Compact equipment detail — 2026-12-30
+
+The lobby equipment popup now uses the actual item name as its title. Stars sit above the existing square icon; the permanent enhancement level sits below it. The old repeated title/state lines, protection and salvage controls, acquisition prose and scrolling stat list are removed from this popup.
+
+The main stat and elemental identity share one row. Exactly two effect-description lines follow that row immediately, before the current/next level and native stat-value comparison. Armor describes replenishing guard on attack, capped by maximum guard. Other slots describe their actual primary/support effects; boots retain health and recovery support, with no energy/spin claim.
+
+Enhancement presentation maps saved `cooldown + 1` to displayed `Lv.`. It never increments the distinct native item `lv` field for a preview. The next stat comes from a copy with only its enhancement step incremented, using the same `GetEquipValue`/intrinsic rows as the actual item. All existing hammer, material and gold requirements remain required. Material icons show required quantities, and the large gold-price action invokes the existing `TOUCH_FUNC_ITEM_UPGRADE` handler. Terminal enhancements show MAX without a fictitious next quote. Equip retains the real physical inventory command and becomes disabled gray if this instance is already worn; there is no unequip action on this popup.
+
+Popup height is capped and its exhibition area yields space on short viewports. Controls remain at fixed readable sizes. Blank detail gestures cannot scroll either the popup or the inventory behind it; actual close/upgrade/equip buttons retain normal input dispatch.
+
+Validation is bounded to separate fixture accounts under `output/equipment-detail-compact-20261230`. The existing instance/equip/duplicate/enhancement checks are retained, with added armor, ready/paid upgrade, worn-disabled and MAX captures. The user's manual account and continuous F2P STOP remain preserved.
+
+Latest follow-up: main-stat and element are separate half-width frames with a 12px gap. The elemental frame uses the actual authored element and its existing icon; neutral gear says only neutral, never a sword placeholder. The two effect lines remain immediately beneath the stat frames. Native fire, frost and earth specimens are included in the bounded review; element mechanics and assignments are unchanged.
+
+The native earth affinity previously pointed to an empty armor-skill cell. This popup reuses the existing native stone artwork for earth and explicitly loads elemental icon atlases before drawing. No affinity table, matchup, status, source image or battle HUD changes are made.
+
+Final validation: Debug 640x1408, Debug 640x850 and Release 640x850 all passed (14 native captures per case). Each final executable hash is recorded in verification.json. The seven existing instance/input checks and nine compact-detail checks passed in each case, including actual gold-price upgrade dispatch, exact native next-stat settlement, physical-item equip, gray/disabled worn action, MAX, and authored fire/frost/earth identities. Native armor, worn, fire, frost and earth renderings were visually inspected. Initial symbol/frame review evidence is retained under the initial-icons, native-icons-pass and split-frames directories. No source images were changed. The normal executable installers wait for the user game to close, without terminating it.

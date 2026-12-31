@@ -125,52 +125,61 @@ void drawPortraitEnergy(const Layout& l){
  const int w=b.w-(int)(68*s);portraitSkin(0,{b.x,b.y,w,b.h});
  for(int i=0;i<Run::BattleEnergyMax;++i){const int x=b.x+(int)(8*s)+i*(w-(int)(16*s))/5;
   bool filled=i<heartDisplay;if(i==spentHeart&&heartBlink>0)filled=((int)(heartBlink/.09f)%2)==0;
-  bevel({x,b.y-(int)(6*s),(w-(int)(24*s))/5,(int)(14*s)},filled?0xFFD447:0x2D3B46,(int)(2*s));}
+  const Box segment={x,b.y-(int)(6*s),(w-(int)(24*s))/5,(int)(14*s)};
+  if(combatHudEntry>=0){
+   bevel(segment,0x2D3B46,(int)(2*s));
+   const float fill=std::max(0.f,std::min(1.f,std::min((float)run.battleEnergy,(combatHudEntry-.25f)/.14f)-i));
+   if(fill>0){Box charging=segment;charging.w=std::max(1,(int)(charging.w*fill));bevel(charging,0xFFD447,(int)(2*s));}
+  }else bevel(segment,filled?0xFFD447:0x2D3B46,(int)(2*s));}
  char n[20];std::snprintf(n,sizeof(n),"%d / %d",heartDisplay,Run::BattleEnergyMax);label(n,b.x+b.w-(int)(24*s),b.y-(int)(3*s),.66f);
+}
+Box lobbySideMotionBox(Box box,const LobbyUiMotion::Pose& motion){
+ box.x+=(int)(box.w*(1-motion.scale)*.5f);box.y+=(int)(motion.y-box.h*(1-motion.scale)*.5f);
+ box.w=std::max(1,(int)(box.w*motion.scale));box.h=std::max(1,(int)(box.h*motion.scale));return box;
 }
 void drawPortraitLobby(const Layout& l){
  UnSectionClip(false);
  const float s=l.scale;const auto p=PortraitGame::lobby(DX,DY);
- const auto exitMotion=[&](int group){if(BossRaidScene::lobbyExit(group)!=0)return BossRaidScene::lobbyExit(group);return lobbyDepartureAge<0?0.f:-(DY+100*s)*BaseCamp::ease(lobbyDepartureAge,group*.12f,group*.12f+.50f);};
- const float leaving=exitMotion(2);
+ const auto castleMotion=GetLobbyUiMotion(LobbyUiMotion::CastleName),regionMotion=GetLobbyUiMotion(LobbyUiMotion::Region),lowerMotion=GetLobbyUiMotion(LobbyUiMotion::Lower);
+ uiSceneMotionX=uiSceneMotionY=0;
  // Keep the rail arches and fading piers visible behind the separate lobby panels.
  const int stage=std::max(0,std::min(18,run.stage));
  char line[96];
- uiSceneMotionY=leaving+(titleLobbyClock>=0?-160*s*(1.f-TitleLobbyEase(.64f,1.1f)):0);
- const int nameCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box castleTag={nameCenter-(int)(150*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyActionTop()+(int)(100*AdaptiveUi::lobbyUiScale()):p.statsTop+(int)(44*s),(int)(300*s),(int)(28*s)};
+ const int nameCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box castleTag={nameCenter-(int)(150*s)+(int)castleMotion.x,AdaptiveUi::wideLobby()?AdaptiveUi::lobbyActionTop()+(int)(100*AdaptiveUi::lobbyUiScale()):l.ground+(int)(4*s),(int)(300*s),(int)(28*s)};
  BarUi::View plaque;plaque.x=castleTag.x;plaque.top=castleTag.y;plaque.w=castleTag.w;plaque.h=castleTag.h;plaque.style=BarUi::Ornate;plaque.fontPixels=18;plaque.color=0xF3E4A5;plaque.text=PortraitCastleArt::Names[stage];BarDraw(plaque);
- uiSceneMotionY=leaving+(titleLobbyClock>=0?-260*s*(1.f-TitleLobbyEase(.76f,1.24f)):0);
- const int regionCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box destination={regionCenter-(int)(224*s),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRegionTop():DY-(int)(74*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(448*s),(int)(24*s)};
+ const int regionCenter=AdaptiveUi::wideLobby()?(int)(AdaptiveUi::state().layout.width/2):DX/2;const Box destination={regionCenter-(int)(160*s)+(int)regionMotion.x,AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRegionTop():DY-(int)((DY/s<1000?72:96)*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(320*s),(int)(64*s)};
  const int destinationStage=AdventureCampaign::clamp(robin.adventureCleared);
- std::snprintf(line,sizeof(line),u8"%s · %d/100 · %02d/15",RaidRegionScenery::name(AdventureCampaign::scene(destinationStage)),AdventureCampaign::local(destinationStage)+1,std::max(1,std::min(15,(int)robin.curWaveIdx+1)));
- BarUi::View region;region.x=destination.x;region.top=destination.y;region.w=destination.w;region.h=destination.h;region.style=BarUi::Purple;region.fontPixels=18;region.color=0xEFE5BF;region.text=line;BarDraw(region);
- uiSceneMotionY=exitMotion(0)+(titleLobbyClock>=0?-240*s*(1.f-TitleLobbyEase(.88f,1.36f)):0);
- const Box start=lobbyStart(l);drawLobbyStartButton(start);
- uiSceneMotionY=exitMotion(1);
- drawLobbyBottomNav(0,true);
+ std::snprintf(line,sizeof(line),GameLocalization::text(u8"스테이지 %d"),AdventureCampaign::local(destinationStage)+1);
+ BarUi::View region;region.x=destination.x;region.top=destination.y;region.w=destination.w;region.h=destination.h;region.style=BarUi::Ornate;BarDraw(region);
+ DrawUiOutlinedText(RaidRegionScenery::name(AdventureCampaign::scene(destinationStage)),destination.x+(int)(18*s),destination.y-(int)(7*s),destination.w-(int)(36*s),(int)(28*s),22,0xFFE4A3);
+ DrawUiOutlinedText(line,destination.x+(int)(18*s),destination.y-(int)(36*s),destination.w-(int)(36*s),(int)(22*s),18,0xFFF7E7);
+ for(int side=0;side<2;++side)for(int edge=0;edge<2;++edge){const int pixel=std::max(1,(int)s),cx=destination.x+(side?destination.w-9*pixel:6*pixel),cy=destination.y-(edge?destination.h-9*pixel:6*pixel);MemRect(cx,cy,3*pixel,3*pixel,0xF6D47C);}
+ Box start=lobbyStart(l);start.y+=(int)lowerMotion.y;drawLobbyStartButton(start);
+ drawLobbyBottomNav(-lowerMotion.y,true);
  // Existing expeditions/PVP remain reachable; upgrades keep their existing UI.
- uiSceneMotionY=exitMotion(3);
- uiSceneMotionX=BossRaidScene::lobbyExit(3);
+ const auto sideMotion=GetLobbyUiMotion(LobbyUiMotion::Side,3);
+ const int sideAlpha=m_lgrpAlpha;SetAlpha((int)(sideAlpha*sideMotion.alpha));
  if(FeatureAvailability::pvp()){
- Box pvp=lobbyPvp(l);
- UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"공성전";siege.textZoom=.65f;siege.iconSize=64;
+ Box pvp=lobbySideMotionBox(lobbyPvp(l),sideMotion);
+ UiAction::Button siege; siege.content=UiAction::IconText;siege.surface=UiAction::Shortcut;siege.text=u8"공성전";siege.textZoom=.65f*sideMotion.scale;siege.iconSize=64*sideMotion.scale;
  siege.primary.paint=[](int x,int top,int n,int){const int alpha=m_lgrpAlpha,p=std::max(1,n/32);SetAlpha(alpha*22/32);for(int k=0;k<10;++k){const float a=k*.6283185f+ticks*.018f;const int r=(int)(n*.46f);MemRect(x+n/2+(int)(std::cos(a)*r)-p,top-n/2+(int)(std::sin(a)*r)+p,2*p,2*p,k%3?0x58B7D9:0xC6F4FF);}SetAlpha(alpha);const int img=LOBBY_NAV_CASTLE_IMG;if(!sprite[img])LoadImg(img);if(sprite[img])artCut(img,{0,0,128,128},{x,top,n,n});};
  DrawUiActionButton(pvp.x,pvp.y,pvp.w,pvp.h,siege);
  }
  if(FeatureAvailability::social()){
- const Box social=lobbySocial(l);UiAction::Button friends;friends.content=UiAction::IconText;friends.surface=UiAction::Shortcut;friends.text=u8"소셜";friends.iconSize=64;friends.textZoom=.65f;
+ const Box social=lobbySideMotionBox(lobbySocial(l),sideMotion);UiAction::Button friends;friends.content=UiAction::IconText;friends.surface=UiAction::Shortcut;friends.text=u8"소셜";friends.iconSize=64*sideMotion.scale;friends.textZoom=.65f*sideMotion.scale;
  friends.primary.paint=[](int x,int top,int n,int){auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage("res/social-friends.png");if(texture){const auto d=texture->getContentSizeInPixels();DrawMenuBackdropCrop(texture,0,0,(int)d.width,(int)d.height,x,top,n,n);}};
  DrawUiActionButton(social.x,social.y,social.w,social.h,friends);
  if(SocialHub::unread()){const int p=std::max(2,(int)(6*s));MemRect(social.x+social.w-p*2,social.y,p*2,p*2,0xED6250);}
  }
  if(defenseEventAvailableId>=0){const Box e=defenseEventBox(l);DrawUiButton(e.x,e.y,e.w,e.h,u8"\uc131 \ubc29\uc5b4",0);}
+ SetAlpha(sideAlpha);
  uiSceneMotionY=uiSceneMotionX=0;
  // MergeRouletteTouch owns the PVP hit box.
 }
 
 void drawPortraitTopbar(){
  AdaptiveUi::HeaderScope adaptiveHeader;
- const float s=DX/640.f;const int top=ResourceHeaderLayout::top(DX,DY),h=(int)(ResourceHeaderLayout::Height*s);
+ const float s=DX/640.f;const int baseTop=ResourceHeaderLayout::top(DX,DY),top=baseTop+(drawHandle==MD_LOBBY&&curMenu==MENU_PLAY?(int)GetLobbyUiMotion(LobbyUiMotion::Upper).y:0),h=(int)(ResourceHeaderLayout::Height*s);
  BarUi::View backing;backing.x=(int)(8*s);backing.top=top+(int)(4*s);backing.w=DX-(int)(16*s);backing.h=h+(int)(8*s);backing.style=BarUi::Backing;BarDraw(backing);
  char n[64];
  UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_SETTING;
@@ -178,23 +187,11 @@ void drawPortraitTopbar(){
  DrawUiActionButton((int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(0):572)*s),top,(int)(56*s),h,settings);
  const int settingsX=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(0):572)*s);
  const int toolDrop=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolDrop(1):0)*s);
- const int shieldX=(int)((AdaptiveUi::enabled()?AdaptiveUi::headerToolX(1):512)*s);
- // Keep the original silver shield artwork; solid=0 removes the added white rim.
- if(FeatureAvailability::pvp()){
- SetRectPoint(shieldX,top-toolDrop,(int)(56*s),h,1900000790);
- DrawIcon(ICON_SHIELD,shieldX+(int)(10*s),top-toolDrop-(int)(10*s),36*s/(float)ITEMICONSIZE,0,false,false,1.f);
- }else{
-  // Deferred PVP remains visible without registering an active command.
-  const int oldColor=baseColor;SetColor(0x46505C);
-  DrawIcon(ICON_SHIELD,shieldX+(int)(8*s),top-toolDrop-(int)(8*s),40*s/(float)ITEMICONSIZE,0,false,false,1.f);
-  SetColor(oldColor);
-  UiAction::Icon lock;lock.image=ICON_EVENT_LOCK;
-  DrawUiOutlinedIcon(lock,shieldX+(int)(16*s),top-toolDrop-(int)(18*s),(int)(24*s));
- }
+ // The retired shield header slot is now part of the four resource meters.
 
  // The second tool row shares space with menu close controls. It belongs to
  // the unobstructed lobby; never cover a construction comparison's close X.
- if(!popUpCnt&&!RewardPopup::open())Mailbox::drawHeader(settingsX,top-(int)(64*s)-toolDrop,(int)(56*s));
+ if(!popUpCnt&&!RewardPopup::open())Mailbox::drawHeader(settingsX,baseTop-(int)(64*s)-toolDrop,(int)(56*s));
  const int glyphs[3]={6,7,3};
  const long long values[3]={std::max(0LL,robin.gold-gLobbyGoldInFlight),robin.coin,robin.heart};
  for(int i=0;i<3;++i){
@@ -218,9 +215,10 @@ void drawPortraitTopbar(){
   }
   const bool recovering=i==2&&robin.heart<GetInitHeart();
   const auto cell=ResourceHeaderLayout::Cells[i+1];
-  BarUi::View row;row.x=(int)(cell.x*s);row.top=top;row.w=(int)(cell.w*s);row.h=h;row.text=n;row.fontPixels=amountPixels;row.headerNumbers=true;row.right=true;row.plus=true;
+  BarUi::View row;row.x=(int)(cell.x*s);row.top=top;row.w=(int)(cell.w*s);row.h=h;row.frameHeight=(int)(ResourceHeaderLayout::FrameHeight*s);row.text=n;row.fontPixels=amountPixels;row.headerNumbers=true;row.right=true;row.plus=true;
   row.iconSize=(int)(ResourceHeaderLayout::GlyphSize*s);row.iconInset=(int)(-4*s);row.iconTag=glyphs[i];
   row.paintIcon=[](int x,int top,int size,int tag){portraitGlyph(tag,{x,top,size,size});};
+  if(i==2){row.progress=(float)std::min(1.,std::max(0.,values[i]/(double)std::max(1,GetInitHeart())));row.fillColor=0x299ECF;}
   BarDraw(row);
   if(recovering){
    const long long missing=GetInitHeart()-robin.heart;
@@ -229,7 +227,7 @@ void drawPortraitTopbar(){
    const long long elapsed=robin.heartTimeStamp>0&&robin.heartTimeStamp<=now?now-robin.heartTimeStamp:0;
    const long long remaining=std::max(0LL,((missing+amount-1)/amount)*interval-elapsed);
    std::snprintf(n,sizeof(n),u8"완충 %02lld:%02lld:%02lld",remaining/3600,(remaining/60)%60,remaining%60);
-   DrawUiOutlinedText(n,(int)(380*s),top-(int)(58*s),(int)(128*s),(int)(18*s),14,0xB7CFDE);
+   DrawUiOutlinedText(n,(int)(ResourceHeaderLayout::Cells[3].x*s),top-(int)(58*s),(int)(ResourceHeaderLayout::Cells[3].w*s),(int)(18*s),14,0xB7CFDE);
   }
  }
  const int actions[4]={TOUCH_FUNC_POPUP_LVUPREWARD,TOUCH_FUNC_GOTO_GOLD_IAP,TOUCH_FUNC_GOTO_GEM_IAP,TOUCH_FUNC_GOTO_ENERGY_IAP};

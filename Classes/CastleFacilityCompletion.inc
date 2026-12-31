@@ -29,7 +29,19 @@ void drawFacility(){
  }
  SetConversationSceneTransform(facilityZoom,facilityDx,facilityDy);
  SetConversationSceneViewportClip(AdaptiveUi::sceneLeft(),AdaptiveUi::sceneTop(DY),AdaptiveUi::sceneWidth(),AdaptiveUi::sceneTop(DY)-AdaptiveUi::sceneBottom(0));
+ // Before / after: the part flips between its old and new look so the change is visible. It settles on the new one.
+ const float blinkBegin=1.1f,blinkEnd=3.3f,beat=.32f;
+ const bool blinking=!repair&&age>=blinkBegin&&age<blinkEnd;
+ const bool showOld=blinking&&((int)((age-blinkBegin)/beat)%2==0);
+ unsigned char* slot=nullptr;unsigned char restoreLevel=0;
+ if(showOld){
+  auto& p=robin.castleProgress;
+  slot=job.kind==CastleConstruction::Turret?(job.castle<CastleMenuModel::Count?&p.parts[job.castle][3]:&p.rooms[job.castle-CastleMenuModel::Count][4]):
+   job.part<CastleMenuModel::ActualRoomCount(job.castle)?&CastleMenuModel::ActualRoomSlot(p,job.part):nullptr;
+  if(slot){restoreLevel=*slot;*slot=(unsigned char)job.level;}
+ }
  drawWorld(l,false);
+ if(slot)*slot=restoreLevel;
  SetConversationSceneTransform(1,0,0);
  UnSectionClip(false);
  // Camera never applies to the resource HUD or completion captions.
@@ -62,9 +74,20 @@ void drawFacility(){
   if(repair)std::snprintf(effect,sizeof(effect),u8"시설 성능 %d%%",CastleRepair::effect(robin.castleRepair,job.part,100));
   else if(turret)std::snprintf(effect,sizeof(effect),u8"포격 위력 %d%% → %d%%",CastleMenuModel::CannonTurnPercent(job.castle,job.level),CastleMenuModel::CannonTurnPercent(job.castle,job.level+1));
   else std::snprintf(effect,sizeof(effect),u8"%s +%d%s → +%d%s",CastleRoomGrowth::Names[CastleRoomGrowth::Room(job.castle,job.part).effect],CastleRoomGrowth::Value(job.castle,job.part,job.level),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(job.castle,job.part).effect),CastleRoomGrowth::Value(job.castle,job.part,job.level+1),CastleRoomGrowth::Unit(CastleRoomGrowth::Room(job.castle,job.part).effect));
-  const auto caption=[&](const char* text,float logicalY,float zoom){SetFontColor(COLOR_WHITE);FittedTextStrSolid(text,DX/2,sceneBottom+logicalY*s,DX-48*s,32*s,zoom*s,CENTER);};
-  caption(title,714,.95f);caption(levels,267,.9f);caption(effect,224,.76f);
-  caption(repair?(CastleRepair::damaged(robin.castleRepair,job.part)?u8"수리 이후 추가 손상이 있습니다.":u8"손상 복구 · 시설 효과 회복"):u8"외형 유지 · 시설 효과 강화",184,.57f);
+  const auto caption=[&](const char* text,float logicalY,float zoom,int color=COLOR_WHITE){SetFontColor(color);FittedTextStrSolid(text,DX/2,sceneBottom+logicalY*s,DX-48*s,32*s,zoom*s,CENTER);};
+  // 바뀌는 순간을 짚어 준다: 지금 보이는 것이 이전인지 이후인지 위쪽 줄에 표시한다.
+  if(!repair&&blinking){const char* tag=showOld?u8"이전":u8"이후";caption(tag,672,.9f,showOld?0xBFC7CC:0xFFE08A);}
+  caption(title,714,.95f);caption(levels,282,.85f);caption(effect,246,.74f);
+  if(!repair){
+   // 얼마나 올랐는지 숫자로 따로 크게 알린다.
+   char gain[120];int before=0,after=0;const char* unit="%";const char* label=u8"포격 위력";
+   if(turret){before=CastleMenuModel::CannonTurnPercent(job.castle,job.level);after=CastleMenuModel::CannonTurnPercent(job.castle,job.level+1);}
+   else{const auto& room=CastleRoomGrowth::Room(job.castle,job.part);before=CastleRoomGrowth::Value(job.castle,job.part,job.level);after=CastleRoomGrowth::Value(job.castle,job.part,job.level+1);unit=CastleRoomGrowth::Unit(room.effect);label=CastleRoomGrowth::Names[room.effect];}
+   std::snprintf(gain,sizeof(gain),u8"%s +%d%s 증가!",label,after-before,unit);
+   const float pop=1+.12f*std::max(0.f,1-std::fabs(age-2.f)*1.5f);
+   caption(gain,205,.95f*pop,0xFFE08A);
+  }
+  caption(repair?(CastleRepair::damaged(robin.castleRepair,job.part)?u8"수리 이후 추가 손상이 있습니다.":u8"손상 복구 · 시설 효과 회복"):u8"시설 외형 · 효과 강화",168,.55f);
   SetAlpha(old);
  }
  // Confetti celebrates the completed facility while the camera shows its real effect.

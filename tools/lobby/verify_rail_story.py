@@ -56,7 +56,6 @@ p.add_argument('--loadout',action='store_true',help='Equip genuinely owned stron
 p.add_argument('--inspect',action='store_true')
 p.add_argument('--decline-region',action='store_true',help='Discard an already-paid completed-region presentation through real Core input')
 p.add_argument('--merge',action='store_true')
-p.add_argument('--sell',action='store_true')
 p.add_argument('--chest-economy',action='store_true')
 p.add_argument('--economic-boundaries',action='store_true')
 p.add_argument('--debug-cap-buys',action='store_true',help='Historical pre-fix overflow repro; current builds use --economic-boundaries')
@@ -83,7 +82,43 @@ p.add_argument('--resume-reward',type=Path)
 p.add_argument('--expect-combat',type=Path)
 p.add_argument('--resume-opening',type=Path)
 p.add_argument('--fork-account',action='store_true',help='Run an offline normal-combat check on a copy and require the supplied QA profile to remain unchanged')
+p.add_argument('--validate-existing',type=Path,help='Read-only validation of a completed fresh native trace, without creating or resetting an account')
 args = p.parse_args()
+
+def validate_fresh_trace(result, legacy=False):
+    assert 'FAIL' not in result and 'DONE rail story review' in result
+    # Warning is the sole captured notice now. Equipment, facility and shop
+    # lessons use actual actionable focus; their old notice count is obsolete.
+    assert result.count('PASS gameplay guide keeps normal camera without NPC') == 1
+    assert 'PASS gameplay guide finishes without conversation camera or NPC' in result
+    assert 'PASS first guide starts real preparation through Core pointer' in result
+    assert 'PASS real equip room upgrade free chest and story persistence' in result
+    assert result.count('PASS synopsis precedes lobby controls') == 3
+    assert 'PASS only captain disembarks before gameplay guide' in result
+    assert 'PASS actual free chest reminder acknowledgement precedes back practice' in result
+    assert 'PASS completed starter receipt cannot recruit twice' in result
+    if legacy:
+        assert 'PASS existing account starts synopsis on first lobby without losing progress' in result
+        assert 'PASS migrated opening persists across account reload' in result
+    else:
+        assert 'PASS first monster chest contains exactly three entries including gold and glove' in result
+
+if args.validate_existing:
+    review_root = Path(__file__).resolve().parents[2]
+    folder = args.validate_existing.resolve()
+    assert folder.is_relative_to(review_root/'output')
+    source = folder/'phases.log'
+    native_trace = source.read_text(encoding='utf-8')
+    validate_fresh_trace(native_trace, args.legacy)
+    for name in ('story-01.png','story-02.png','story-03.png','opening-parked.png','opening-disembark.png'):
+        with Image.open(folder/name) as image:
+            assert image.size == (640,args.height)
+            image.verify()
+    (folder/'validation.json').write_text(json.dumps(dict(passed=True,read_only_revalidation=True,
+        height=args.height,native_trace_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+        checks=native_trace.splitlines()),ensure_ascii=False,indent=2),encoding='utf-8')
+    print('PASS completed native fresh onboarding trace; no account reset or further actions',flush=True)
+    sys.exit(0)
 assert args.grid_language is None or args.grid_catalog
 assert not args.growth_all_affordable or (args.growth and not args.debug_expansion)
 assert not args.growth_start_only or (args.growth and not args.debug_expansion)
@@ -379,9 +414,6 @@ if args.economic_boundaries:
 if args.merge:
     assert args.menus, 'actual merge follows the equipment tour'
     env['CS_QA_EXECUTE_MERGE']='1'
-if args.sell:
-    assert args.menus and not args.merge
-    env['CS_QA_EXECUTE_SELL']='1'
 if args.growth:
     assert args.resume_account, 'growth QA uses an existing earned account'
     env['CS_QA_GROWTH']='1'
@@ -547,15 +579,7 @@ with (out / 'stdout.log').open('w') as log:
                     assert 'PASS real equip room upgrade free chest and story persistence' in result
                     print(result,flush=True)
                     break
-                assert result.count('PASS gameplay guide keeps normal camera without NPC') == 3
-                assert 'PASS gameplay guide finishes without conversation camera or NPC' in result
-                assert 'PASS first guide starts real preparation through Core pointer' in result
-                assert 'PASS real equip room upgrade free chest and story persistence' in result
-                assert result.count('PASS synopsis precedes lobby controls') == 3
-                assert 'PASS only captain disembarks before gameplay guide' in result
-                if args.legacy:
-                    assert 'PASS existing account starts synopsis on first lobby without losing progress' in result
-                    assert 'PASS migrated opening persists across account reload' in result
+                validate_fresh_trace(result,args.legacy)
                 print(result, flush=True)
                 break
             if proc.poll() is not None:

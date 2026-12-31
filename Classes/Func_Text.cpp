@@ -381,7 +381,8 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 	src = fontLabel[getFontLabelIdx];
 	const int outlineBefore=src->getTTFConfig().outlineSize;
 	if(tutorialOutlineWidth>0)src->enableOutline(Color4B((tutorialOutlineColor>>16)&255,(tutorialOutlineColor>>8)&255,tutorialOutlineColor&255,255),tutorialOutlineWidth);
-	else if(outlineBefore)src->disableEffect(cocos2d::LabelEffect::OUTLINE);
+	else src->enableOutline(Color4B(0,0,0,255),PixelTextStyle::OutlinePixels);
+	if(!src->isShadowEnabled())src->enableShadow(Color4B(0,0,0,145),Size(0,-2),0);
 	length = strlen(labelStr);
 	textSize = src->getContentSize();
 	if(auto* atlas=src->getFontAtlas())atlas->setAntiAliasTexParameters();
@@ -401,7 +402,8 @@ float DrawTextStrSystem(const char* str, int x, int y, float zoom, int align, bo
 		src->setAnchorPoint(Vec2(1.0f, 1.0f));
 		break;
 	}
-	const int ink=fontColor==PixelTextStyle::Dark?PixelTextStyle::Dark:PixelTextStyle::Light;
+	// Menu captions and ordinary UI share white faces with the thin black edge.
+	const int ink=PixelTextStyle::captionInkOverride()>=0?PixelTextStyle::captionInkOverride():PixelTextStyle::Light;
 	for(int n=0;n<length;++n)bmFontColor[n]=ink;
 	const Color3B textColor((ink >> 16) & 0xFF, (ink >> 8) & 0xFF, ink & 0xFF);
 	const bool parentColorChanged=src->getColor()!=textColor;

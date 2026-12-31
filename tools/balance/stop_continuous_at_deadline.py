@@ -22,6 +22,7 @@ def now():return dt.datetime.now(dt.timezone.utc).isoformat()
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--keep-awake',action='store_true',help='Keep this visible overnight native test awake until its stop is recorded')
     args=parser.parse_args();out=args.output.resolve()
     assert out.is_relative_to(ROOT/'output/rail-story') and out.name.startswith('f2p-native-reset-')
     request=out/'duration-request.json';config=read(request)
@@ -54,6 +55,20 @@ def main():
             'completed_phase_count':sum(p.get('status')=='complete' for p in state.get('phases',[])),
             'natural_wins':margins['wins'],'natural_losses':margins['losses'],'close_wins':margins['close_wins'],
             'account_reset':False,'stop_file':str(stop)}
+    if 'baseline_phase_count' in config:
+        session=state.get('phases',[])[config['baseline_phase_count']:]
+        report.update(baseline_phase_count=config['baseline_phase_count'],
+                      session_phase_count=len(session),
+                      session_native_wins=sum(p.get('victories',0) for p in session),
+                      session_native_losses=sum(p.get('defeats',0) for p in session),
+                      session_failed_phases=sum(p.get('status')!='complete' for p in session))
     write(out/('three-hour-result.json' if config['duration_seconds']==10800 else 'duration-result.json'),report);write(status,report)
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    awake=os.name=='nt' and '--keep-awake' in __import__('sys').argv
+    if awake:
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000003)
+    try:main()
+    finally:
+        if awake:ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)

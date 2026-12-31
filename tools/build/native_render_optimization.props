@@ -1,0 +1,11 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- Keep symbols and the debug runtime. Optimize the per-frame adapters so
+       the visible development/QA build can meet the native 60 Hz budget. -->
+  <ItemGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile Update="..\Classes\Core.cpp;..\Classes\Func_Graphics.cpp;..\Classes\Func_MergeRoulette.cpp;..\Classes\Func_Text.cpp;..\Classes\Func_Bar.cpp">
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+    </ClCompile>
+  </ItemGroup>
+</Project>

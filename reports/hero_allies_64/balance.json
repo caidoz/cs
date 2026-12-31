@@ -237,7 +237,7 @@
   },
   {
     "id": 6,
-    "ability": "신병의 엄호",
+    "ability": "버크의 경쟁심",
     "attack_seconds": 3.8,
     "attack_percent": 95,
     "cols": 1,
@@ -663,7 +663,7 @@
   },
   {
     "id": 17,
-    "ability": "성문의 질풍검",
+    "ability": "질풍의 빈틈 베기",
     "attack_seconds": 2.7,
     "attack_percent": 105,
     "cols": 1,
@@ -857,7 +857,7 @@
   },
   {
     "id": 22,
-    "ability": "전위병의 연계 지원",
+    "ability": "로즈의 행운 사격",
     "attack_seconds": 3.0,
     "attack_percent": 100,
     "cols": 1,
@@ -1599,7 +1599,7 @@
   },
   {
     "id": 41,
-    "ability": "성등의 재건 기도",
+    "ability": "비스트로의 온기",
     "attack_seconds": 4.4,
     "attack_percent": 85,
     "cols": 1,
@@ -1831,7 +1831,7 @@
   },
   {
     "id": 47,
-    "ability": "공성포 집중타",
+    "ability": "브루스의 발경",
     "attack_seconds": 3.0,
     "attack_percent": 120,
     "cols": 1,
@@ -2387,7 +2387,7 @@
   },
   {
     "id": 61,
-    "ability": "왕성 수호의 일격",
+    "ability": "에번의 방랑 검무",
     "attack_seconds": 2.4,
     "attack_percent": 115,
     "cols": 2,

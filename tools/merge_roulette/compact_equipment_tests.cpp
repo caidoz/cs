@@ -25,7 +25,7 @@ int main(){
   Block armor;armor.family=Armor;armor.level=2;armor.visualW=1;armor.visualH=2;armor.geometryExplicit=true;
   r=normal();const auto old=r.armorOf(armor,transition);armor.level=3;armor.visualH=1;assert(old==30&&r.armorOf(armor,transition)==30);}
  assert(CompactEquipment::bonus(20,40)==30&&CompactEquipment::bonus(40,20)==40);
- r=normal();for(int lv=1;lv<=6;++lv){Block boot;boot.family=Boots;boot.level=lv;boot.visualW=boot.visualH=1;boot.geometryExplicit=true;assert(r.bootSupply(boot)==(std::min(3,lv)+1)/2);assert(r.bootSpins(boot)==(MergeBoard::NeckSpins(lv)+1)/2);}
+ r=normal();for(int lv=1;lv<=6;++lv){Block boot;boot.family=Boots;boot.level=lv;boot.visualW=boot.visualH=1;boot.geometryExplicit=true;assert(r.bootSupply(boot)==0);assert(r.bootSpins(boot)==0);}
  Roster roster;roster.add(0,1,0);long long gear=0,crew=0,little=0;int allGear=0;
  for(unsigned seed=1;seed<=10000;++seed){Run roll=normal();roll.roster=&roster;roll.families[0]=Sword;roll.families[1]=0;roll.families[2]=Armor;roll.rng=seed;assert(roll.spin());int gears=0;for(const auto& b:roll.tray){if(b.family<Sword)++crew;else{++gear;++gears;little+=b.family>Sword&&EquipmentFootprint::count(Footprint(b))==1;}}assert(gears>=1);allGear+=gears==3;}
  const double pct=crew*100./(gear+crew),smallPct=little*100./(gear+crew);

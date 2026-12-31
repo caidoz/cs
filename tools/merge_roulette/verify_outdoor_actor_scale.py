@@ -17,6 +17,6 @@ for height in (850,1408):
     text=(account.parent/'checks.log').read_text(encoding='utf-8')
     assert text.count('PASS outdoor heroes and companions preserve native size ratios at common fixed scales')==3
     assert text.count('PASS human companion and dog use identical pixel zoom')==3
-    assert text.count('PASS outdoor child 60px source paints at 54px and dog 50px at 45px')==3
+    assert text.count('PASS outdoor child and dog apply shared world multiplier to 54px and 45px bases')==3
     assert text.count('PASS card and indoor calibration remain unchanged')==3
     print(f'PASS {height}: three heroes and sixty-four companions retain common pixel scales and native size ratios across poses',flush=True)

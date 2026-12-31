@@ -1,0 +1,12 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Condition="'$(Configuration)'=='Debug'">
+    <!-- Preserve Debug ABI, assertions and symbols; remove /Od and /RTC from
+         render submission/scene traversal, not simulation or account code. -->
+    <ClCompile Update="CCSprite.cpp;CCNode.cpp;CCLabel.cpp;CCRenderTexture.cpp;CCFontAtlas.cpp;CCLabelAtlas.cpp;..\base\CCDirector.cpp;..\math\Mat4.cpp;..\math\Vec2.cpp;..\math\Vec3.cpp;..\renderer\CCRenderer.cpp;..\renderer\CCGLProgram.cpp;..\renderer\CCGLProgramState.cpp;..\renderer\CCQuadCommand.cpp;..\renderer\CCRenderCommand.cpp;..\renderer\CCTexture2D.cpp;..\renderer\CCTextureAtlas.cpp;..\renderer\CCTrianglesCommand.cpp">
+      <Optimization>MaxSpeed</Optimization>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+</Project>

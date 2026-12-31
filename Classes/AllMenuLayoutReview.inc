@@ -79,7 +79,7 @@ static bool AllMenuLayoutReview(const char* directory){
   if(getenv("CS_ALL_MENU_ONLY_CASTLE"))index=23;
   if(getenv("CS_ALL_MENU_ONLY_SETTINGS"))index=31;
   NewGame();robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);
-  if(getenv("CS_MENU_REDESIGN_REVIEW"))robin.mergeStageCleared=1; // Prepared first-stage unlock, never a natural campaign.
+  if(getenv("CS_MENU_REDESIGN_REVIEW")||getenv("CS_BUTTON_COLOR_REVIEW_PATH"))robin.mergeStageCleared=1; // Prepared first-stage unlock, never a natural campaign.
   if(getenv("CS_MENU_NAV_LOCK_REVIEW"))robin.mergeStageCleared=0;
   // Prepared list contents test scrolling, never natural acquisition or grants.
   ITEM club={};for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_SWORD&&robin.inven[n].count){club=robin.inven[n];break;}
@@ -136,6 +136,16 @@ static bool AllMenuLayoutReview(const char* directory){
  if(step==26)action(sample.c);
  if(step==26&&!std::strcmp(sample.name,"settings-sound-toggle"))action(-2);
  if(step==34){
+  if(getenv("CS_EQUIPMENT_NO_SALE_REVIEW")&&!std::strcmp(sample.name,"equipment")){
+   const std::string before=QAAccountSnapshot();long long quantity=-1;bool eligible=false,visible=false;
+   for(int n=0;n<GetMaxInven();++n)eligible=eligible||EquipmentCanSell(n);
+   for(int n=0;n<touchIndex;++n)visible=visible||touchRect[n][4]==TOUCH_FUNC_EQUIPTAB_SELL;
+   log(!eligible&&!visible&&EquipmentSaleQuote(&quantity)==0&&quantity==0&&SellNormalItems()==0?"PASS":"FAIL","no equipment sale target, eligibility, quote or payout");
+   touchFunc(TOUCH_FUNC_EQUIPTAB_SELL);PlayKey(PLAYER);systemKey=0;
+   log(alert!=ALERT_SELL&&QAAccountSnapshot()==before?"PASS":"FAIL","legacy sale command preserves inventory gold and receipts without opening confirmation");
+   log(EquipmentMergePreview(quantity)>=0?"PASS":"FAIL","equipment merge preview remains available");
+  }
+
   if(getenv("CS_MENU_NAV_LOCK_REVIEW")){
    log(curMenu==MENU_PLAY&&popUpCnt==0&&!CrewFeatureUnlocked()?"PASS":"FAIL","locked main-menu tap preserves the lobby and does not unlock crew");
    log(QAAccountSnapshot()==dockAssets?"PASS":"FAIL","locked main-menu tap preserves the account");
@@ -174,6 +184,7 @@ static bool AllMenuLayoutReview(const char* directory){
  if(step==59){
   if(getenv("CS_MENU_NAV_LOCK_REVIEW")){finished=true;CastleReviewTrace("DONE locked dock native review");return true;}
   ++index;
+  if(getenv("CS_EQUIPMENT_NO_SALE_REVIEW")&&index==4){finished=true;CastleReviewTrace("DONE equipment no-sale review");return true;}
   if(getenv("CS_MENU_REDESIGN_REVIEW")&&!std::strcmp(cases[index].name,"settings")){finished=true;CastleReviewTrace("DONE bottom-menu native review");return true;}
   if((getenv("CS_ALL_MENU_ONLY_EVENTS")&&index==23)||(getenv("CS_ALL_MENU_ONLY_CASTLE")&&index==27)||(getenv("CS_ALL_MENU_ONLY_SETTINGS")&&index==35)){finished=true;CastleReviewTrace("DONE all-menu native review");return true;}
   if(index==(int)(sizeof(cases)/sizeof(cases[0]))){index=0;++cycle;log("CYCLE","complete");

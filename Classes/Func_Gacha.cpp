@@ -5,6 +5,7 @@
 #include "Data.h"
 #include "Config/ShopConfig.h"
 #include "EncounterLoot.h"
+#include "RewardRevealLayout.h"
 #include "Data/MergeTreeData.h"
 #include <algorithm>
 #include <vector>
@@ -1526,7 +1527,7 @@ int GetWeightedNormalizedReward(
 // All chest openings use the shared ribbon and reward-card grid.
 bool gachaGrantedPresentation=false;
 float GachaChestZoom(){return Min(224.f*DX/640.f,DY*.34f)/512.f;}
-float GachaChestBaseY(){return 96.f*DX/640.f;}
+float GachaChestBaseY(){return RewardReveal::Layout(DX,DY,0).footerTop+8.f*DX/640.f;}
 
 int StageClearWeaponDetail(int type,int castleIndex){
  if(type<ITEM_SWORD||type>ITEM_BOOMERANG)return 0;

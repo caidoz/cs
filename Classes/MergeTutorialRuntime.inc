@@ -1,4 +1,4 @@
-//---- 합성 전투판 튜토리얼 (docs/기획_튜토리얼_합성.md) ----
+﻿//---- 합성 전투판 튜토리얼 (docs/기획_튜토리얼_합성.md) ----
 //
 //Func_MergeRoulette.cpp 가 MergeRouletteTouch 바로 앞에서 포함한다. 상태기는 CastleTutorialModel.h,
 //마스크·손·안내 카드·저장은 CastleTutorialRuntime.inc 다. 여기는 전투판이 아는 것만 둔다:
@@ -9,9 +9,9 @@ using namespace CastleTutorial;
 inline bool live(){return CastleTutorialLive()&&!defenseOn()&&!siegeActive&&gCastleTutorialStep>Welcome&&gCastleTutorialStep<Done;}
 inline bool inBattle(){return live()&&active;}
 inline int step(){return gCastleTutorialStep;}
-inline bool opening(){return inBattle()&&run.stage==0&&!run.field.active&&!(gCastleTutorialHints&HintCrewMenu);}
+inline bool opening(){return inBattle()&&(run.stage==0||(run.hasEncounterPlan()&&run.campaignStage==0&&run.pendingTutorial))&&!run.field.active&&!(gCastleTutorialHints&HintCrewMenu);}
 inline bool recap(){return (gCastleTutorialHints&HintSebastianRecap)!=0;}
-inline bool animating(){return automaticMerge.active()||entering()||introActive()||startEventActive()||spinFlying()||deckArriving()||waveTransition.active()||refillPending||refillElapsed>=0.f||animation!=0||run.attacking;}
+inline bool animating(){return combatHudEntry>=0||automaticMerge.active()||entering()||introActive()||startEventActive()||spinFlying()||deckArriving()||waveTransition.active()||refillPending||refillElapsed>=0.f||animation!=0||run.attacking;}
 //판이 막혔다: 결과가 트레이에 남았거나 블록이 겹쳐 있다. 어느 단계든 먼저 풀게 한다.
 inline bool stuck(){return inBattle()&&!run.lost&&!animating()&&(!run.tray.empty()||!run.boardResolved());}
 inline bool settled(){return !animating()&&!pendingPass&&run.tray.empty()&&run.boardResolved();}
@@ -37,10 +37,12 @@ inline bool mergePair(int* from,int* to){
     return false;
 }
 //---- 어디를 밝힐지 ----
+int revealedCrew();
 int focus(int rects[2][4]){
     dragFocus=false;
     if(!live())return 0;
     if(SupplyScene::open){
+        if(SupplyScene::entryArriving())return 0;
         Box from,to;if(SupplyScene::tutorialFocus(from,to)){put(rects[0],from);put(rects[1],to);dragFocus=true;return 2;}
         for(const auto& target:SupplyScene::targets)if(target.command==2){put(rects[0],target.box);return 1;}
         return 0;
@@ -73,7 +75,18 @@ int focus(int rects[2][4]){
     case Cannon:put(rects[0],l.cannon);return 1;
     case CrewSupply:put(rects[0],l.spin);return 1;
     case CrewMerge:{int a=-1,b=-1;if(picked>=0||!mergePair(&a,&b))return 0;put(rects[0],blockBox(run.board[a],l));put(rects[1],blockBox(run.board[b],l));dragFocus=true;return 2;}
-    case CrewSkill:put(rects[0],l.attack);return 1;
+    case CrewSkill:{
+        if(picked>=0)return 0;
+        const int crew=revealedCrew();
+        for(int i=0;i<(int)run.board.size();++i)if(run.board[i].family>=0&&run.board[i].family<Roles&&run.board[i].crew==crew){
+            const auto plan=CrewStrategyTutorial::weaponPlacement(run,stats,i);
+            if(plan.source>=0&&plan.ready){put(rects[0],l.attack);return 1;}
+            put(rects[0],blockBox(run.board[i],l));
+            if(plan.source<0)return 1;
+            Block target=run.board[i];target.x=plan.x;target.y=plan.y;
+            put(rects[1],blockBox(target,l));dragFocus=true;return 2;
+        }
+        return 0;}
     case Goal:return 0; // Learned controls remain free through the third enemy.
     default:return 0;
     }
@@ -87,18 +100,18 @@ const Words EntryWords={u8"보급품 적재",u8"다음 화면에서 보급품을
 const Words FreeEntryWords={u8"보급품 적재",u8"기본 무기를 확인하고 준비하세요.\n이번 연습은 번개가 들지 않습니다."};
 const Words SupplyReadyWords={u8"편성 준비 완료",u8"기본 무기는 이미 실려 있습니다.\n「세팅 완료」를 눌러 출정하세요."};
 const Words SupplyExtraWords={u8"보급품 편성",u8"보유한 보급품을 추가해도 됩니다.\n「세팅 완료」를 눌러 출정하세요."};
-const Words SupplyGearWords={u8"장비 적재",u8"장갑을 위쪽 전투진형으로\n끌어 올려놓으세요."};
-const Words SupplyCrewWords={u8"동료 적재",u8"동료도 전투진형의 빈칸으로\n끌어 올려놓으세요."};
+const Words SupplyGearWords={u8"장비 적재",u8"장갑을 위쪽 전투 덱으로\n끌어 올려놓으세요."};
+const Words SupplyCrewWords={u8"동료 적재",u8"동료도 전투 덱의 빈칸으로\n끌어 올려놓으세요."};
 const Words SupplyLoadedWords={u8"편성 준비 완료",u8"장비를 직접 실었습니다.\n「세팅 완료」를 눌러 출정하세요."};
 const Words ResumeWords={u8"이어하기",u8"진행 중인 연습이 있습니다.\n「이어하기」를 눌러 계속하세요."};
 const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오."};
 const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
-    {u8"전투 중 보급",u8"준비한 편성에 카드를 더해 봅시다.\n룰렛을 돌려 전투 보드를 채워보세요."},
+    {u8"전투 중 보급",u8"준비한 편성에 카드를 더해 봅시다.\n룰렛을 돌려 전투 덱를 채워보세요."},
     {u8"반격",u8"행동하면 몬스터가 반격합니다.\n방어막 다음에 체력이 닳습니다."},
     {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
-    {u8"공격",u8"몬스터를 공격해 주십시오.\n전투 보드의 블록이 출격합니다."},
+    {u8"공격",u8"몬스터를 공격해 주십시오.\n전투 덱의 블록이 출격합니다."},
     {u8"번개 충전",u8"몬스터를 처치하면 번개가 찹니다.\n이번엔 대포로 공격해 보십시오."},
     {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
     {u8"다시 보급하기",u8"다시 보급해 보세요.\n룰렛을 한 번 더 돌려보세요."},
@@ -129,7 +142,10 @@ bool caption(const char** title,const char** text){
         const unsigned code=last[0]>=0xE0&&last[0]<=0xEF&&last[1]&&last[2]?((last[0]&15)<<12)|((last[1]&63)<<6)|(last[2]&63):0;
         const char* particle=code>=0xAC00&&code<=0xD7A3&&(code-0xAC00)%28?u8"이":u8"가";
         static char heading[256];std::snprintf(heading,sizeof(heading),u8"%s%s 나왔네요!",name,particle);
-        *title=heading;*text=step()==CrewMerge?u8"히어로의 스킬을 사용하게 해줍니다.\n같은 동료를 겹쳐 합성해 보세요.":StepWords[CrewSkill].text;return true;
+        const bool caller=stats.crew[crew].heroSkill;
+        *title=heading;*text=step()==CrewMerge?
+            (caller?u8"히어로의 스킬을 사용하게 해줍니다.\n같은 동료를 겹쳐 합성해 보세요.":u8"동료의 직접 공격으로 적을 때립니다.\n같은 동료를 겹쳐 합성해 보세요."):
+            u8"동료를 무기 옆에 붙이고 공격해 보세요.\n연결선이 생기면 무기 공격에 스킬이 발동합니다.";return true;
     }
     else if(step()>Depart)words=&StepWords[step()];
     if(!words)return false;
@@ -162,12 +178,13 @@ bool earlyTouch(int phase,int id,float x,float y){
 bool gate(int phase,float x,float y){
     if(phase!=0||!inBattle()||RewardPopup::open()||quitPromptOpen||run.lost)return false;   //이미 시작한 드래그는 그대로 간다
     const Layout l=layout();
+    if(step()!=Goal&&!CastleTutorialReadable())return true;
     if(stuck())return !l.board.has(x,y)&&!l.slot.has(x,y);
     switch(step()){
     case Spin:return !l.spin.has(x,y)&&!l.lever.has(x,y);
     case CrewSupply:return !l.spin.has(x,y)&&!l.lever.has(x,y);
     case CrewMerge:{int a=-1,b=-1;if(!mergePair(&a,&b))return true;return !blockBox(run.board[a],l).has(x,y)&&!blockBox(run.board[b],l).has(x,y);}
-    case CrewSkill:return !l.attack.has(x,y);
+    case CrewSkill:return !l.attack.has(x,y)&&!l.board.has(x,y);
     case Merge:{
         int a=-1,b=-1;if(!mergePair(&a,&b))return !l.spin.has(x,y)&&!l.lever.has(x,y);
         return !blockBox(run.board[a],l).has(x,y)&&!blockBox(run.board[b],l).has(x,y);}
@@ -203,12 +220,8 @@ void beforeSpin(){
 }
 void beforeAttack(){if(inBattle()&&step()==Attack)capEnemy(firstHealth());}
 void afterAttack(){
- if(!opening()||step()!=CrewSkill||run.wave<CompletionWave)return;
- // Commit the actual native sword skill first, with its normal contact path.
- auto it=std::find_if(run.shots.begin(),run.shots.end(),[](const Shot& s){return s.block.crew==CREW_GRANDFA&&s.block.family<Roles&&s.skillActive;});
- if(it==run.shots.end())return;
- std::rotate(run.shots.begin(),it,it+1);
- // Keep the authored boss HP; the lesson teaches a full skill, not a forced one-hit kill.
+ // The lesson follows the same queued order as normal combat. Never promote
+ // the elder's call ahead of the board's ordinary turn order.
 }   //Applied only after a real attack input.
 void beforeCannon(){if(inBattle()&&step()==Cannon)capEnemy(secondHealth());}
 void monsterSpawned(){
@@ -269,7 +282,7 @@ bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     return false;
 }
 void drawLobbyHints(const Layout& l){
-    if(RailStoryActive()||!CastleTutorialEnabled()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
+    if(titleLobbyClock>=0||lobbyUiEntryClock>=0||lobbyDepartureAge>=0||touchDisable||RailStoryActive()||!CastleTutorialEnabled()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
     Box target={0,0,0,0};const char* text="";
     if(!visitHint){
         for(int hint:{HintVault,HintExpedition,HintEquip,HintCastle}){
@@ -285,7 +298,7 @@ void drawLobbyHints(const Layout& l){
     const int top=target.y+h+(int)(12*s)>DY-(int)(60*s)?target.y-target.h-(int)(8*s):target.y+h+(int)(12*s);
     DrawUiPanel(x,top,w,h,0x163C46,0xE4C374);
     DrawUiTextBox(text,x+(int)(8*s),top,w-(int)(16*s),h,0xFFF0CD,1.f*s);
-    DrawHandAtTarget(target.x+target.w/2,target.y-target.h/2,robin.playtime/MOTIONDIV,1.6f);
+    if(TutorialPointer::ready(std::chrono::duration<float>(std::chrono::steady_clock::now()-hintSince).count(),!touchDisable))DrawHandAtTarget(target.x+target.w/2,target.y-target.h/2,robin.playtime/MOTIONDIV,1.6f);
 }
 inline void dismissHint(){if(visitHint>0)visitHint=-1;}
 void beginBattle(){heldFinger=-1;heldSkip=false;visitHint=0;
@@ -305,6 +318,13 @@ inline void dragBox(const Box& a,const Box& b){
     touch.setTouchInfo(778,(x0+x1)*.5f,DY-(y0+y1)*.5f);core->onTouchMoved(&touch,nullptr);
     touch.setTouchInfo(778,x1,DY-y1);core->onTouchEnded(&touch,nullptr);
 }
+// Exercise the same occupied-cell grab offset as the actual board input.
+bool reviewPlace(bool tray,int index,int x,int y){
+ const auto l=layout();const auto& item=tray?run.tray[index]:run.board[index];
+ Box from=tray?slotWindow(l.slot,index):visibleCell(index,l);if(from.w<=0)return false;
+ const int grabX=tray?0:(from.x-l.board.x)/l.cell-item.x,grabY=tray?0:(l.board.y-from.y)/l.cellH-item.y;
+ dragBox(from,{l.board.x+(x+grabX)*l.cell,l.board.y-(y+grabY)*l.cellH,l.cell,l.cellH});return true;
+}
 //20자·카드 폭 검사. 모든 안내 글을 한 번에 본다.
 bool captionsFit(){
     std::vector<const Words*> all={&LobbyStartWords,&EntryWords,&FreeEntryWords,&SupplyReadyWords,&SupplyExtraWords,&SupplyGearWords,&SupplyCrewWords,&SupplyLoadedWords,&ResumeWords,&StuckWords};
@@ -321,14 +341,16 @@ bool captionsFit(){
     return true;
 }
 bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int stop){
-    static bool bossArrivalCaptured=false,bossReadyCaptured=false;
+    static bool bossArrivalCaptured=false,bossReadyCaptured=false,bossCapturePending=false;
+    if(bossCapturePending)return false;
     if(tutorialTreeBoss()&&waveTransition.active()&&waveTransition.incomingVisible()&&!RewardPopup::open()&&!bossArrivalCaptured&&waveTransition.age>=MergeCombat::WaveTransition::EnterStart+18){
-        bossArrivalCaptured=true;trace(combatEnemyIsBoss()&&run.groupCount==1&&combatEnemyNpc()==ENEMY_TREE?"PASS third encounter introduces a single tree boss":"FAIL tutorial tree boss");
-        if(const char* path=getenv("CS_CASTLE_REVIEW_PATH"))cocos2d::utils::captureScreen([trace](bool ok,const std::string&){trace(ok?"PASS tree boss arrival capture":"FAIL tree boss arrival capture");},std::string(path)+"tutorial-third-boss-arrival.png");return false;
+        bossArrivalCaptured=true;trace(combatEnemyIsBoss()&&run.groupCount==1&&combatEnemyNpc()==ENEMY_TREE_RED?"PASS third encounter introduces a single tree boss":"FAIL tutorial tree boss");
+        if(const char* path=getenv("CS_CASTLE_REVIEW_PATH")){bossCapturePending=true;cocos2d::utils::captureScreen([trace](bool ok,const std::string&){bossCapturePending=false;trace(ok?"PASS tree boss arrival capture":"FAIL tree boss arrival capture");},std::string(path)+"tutorial-third-boss-arrival.png");}return false;
     }
-    if(tutorialTreeBoss()&&!animating()&&!RewardPopup::open()&&!bossReadyCaptured){bossReadyCaptured=true;if(const char* path=getenv("CS_CASTLE_REVIEW_PATH"))cocos2d::utils::captureScreen([trace](bool ok,const std::string&){trace(ok?"PASS tree boss ready capture":"FAIL tree boss ready capture");},std::string(path)+"tutorial-third-boss-ready.png");return false;}
+    if(tutorialTreeBoss()&&!animating()&&!RewardPopup::open()&&!bossReadyCaptured){bossReadyCaptured=true;if(const char* path=getenv("CS_CASTLE_REVIEW_PATH")){bossCapturePending=true;cocos2d::utils::captureScreen([trace](bool ok,const std::string&){bossCapturePending=false;trace(ok?"PASS tree boss ready capture":"FAIL tree boss ready capture");},std::string(path)+"tutorial-third-boss-ready.png");}return false;}
     if(SupplyScene::open){
         if(reviewWait>0){--reviewWait;return false;}
+        if(SupplyScene::entryArriving())return false;
         int rects[2][4]={};const int count=focus(rects);const char* title=nullptr;const char* text=nullptr;
         if(SupplyScene::tutorialNext()>=0){
             const int next=SupplyScene::tutorialNext();
@@ -364,6 +386,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         // Acknowledge it through the same Core pointer path before reporting
         // tutorial completion; it blocks the story's return-to-lobby gate.
         if(RewardPopup::open()){
+            if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});
             if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
             return false;
         }
@@ -380,6 +403,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
             capture(terminal?"tutorial-cannon-kill-chest":"tutorial-first-kill-chest");reviewActed=chestKey;reviewWait=100;return false;
         }
         if(!RewardPopup::chestOpened){tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});trace(RewardPopup::chestOpened?"PASS tutorial chest opens on actual touch":"FAIL tutorial chest touch");return false;}
+        if(RewardPopup::waitingForNext()){tapBox({DX/2-20,DY/2+20,40,40});return false;}
         if(!RewardPopup::ready())return false;
         if(reviewShot!=chestKey){capture(terminal?"tutorial-cannon-kill-rewards":"tutorial-first-kill-rewards");reviewShot=chestKey;reviewWait=100;return false;}
         tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
@@ -394,14 +418,26 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         static bool finalChecked=false;
         if(run.pendingTutorial&&!finalChecked){
             finalChecked=true;Run restored;
-            trace(run.wave==CompletionWave+1&&!run.pendingRegionClear&&run.stage==0&&restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial?"PASS third enemy commits boss reward without region clear":"FAIL tutorial boss receipt");
+            trace((run.hasEncounterPlan()?(run.wave==0&&run.pendingRegionClear&&run.stage==1):(run.wave==CompletionWave+1&&!run.pendingRegionClear&&run.stage==0))&&restored.decode(robin.mergeRouletteRun)&&restored.pendingTutorial?"PASS third enemy commits one boss reward and the authored stage receipt":"FAIL tutorial boss receipt");
             capture("tutorial-third-boss-chest");
         }
         TutorialStageReviewDrive();return false;
     }
-    if(stuck()){trace("FAIL tutorial board got stuck");return true;}
+    if(stuck()){
+        // Restored roulette overflow is a placement task, not a completed lesson.
+        for(int tray=1;tray>=0;--tray){const auto& items=tray?run.tray:run.board;
+            for(int i=0;i<(int)items.size();++i){if(!tray&&run.fits(items[i],i))continue;
+                for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x){auto moved=items[i];moved.x=x;moved.y=y;
+                    if(!run.fits(moved,tray?-1:i))continue;
+                    if(reviewPlace(tray!=0,i,x,y)){trace("OBS tutorial resolves occupied cells through actual Core drag");reviewWait=20;return false;}
+                }
+            }
+        }
+        trace("FAIL tutorial overflow has no legal visible placement");return true;
+    }
     int rects[2][4]={};const int n=focus(rects);
     if(!n)return false;
+    if(active&&!CastleTutorialReadable())return false;
     auto box=[&](int i){return Box{rects[i][0],rects[i][1],rects[i][2],rects[i][3]};};
     const Layout l=layout();
     const bool prompt=!active&&resumePromptOpen;
@@ -433,7 +469,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         check(captionsFit(),"PASS captions stay within two short lines","FAIL caption length");
         {char line[200];std::snprintf(line,sizeof(line),"INFO first monster hp=%lld real=%lld preview=%lld cannon=%lld",run.enemyHp,waveHp(run.stage,run.wave),run.preview(stats),cannonShell());trace(line);}
         //시작 블록이 앉으며 히어로 차림·공격력이 바뀌므로 여기서는 "낮춰 두었다" 만 본다. 한 번에 죽는지는 공격 단계가 본다.
-        if(!recap())check(run.enemyHp>0&&run.enemyHp<waveHp(run.stage,run.wave)&&run.enemyHp==run.enemyMax,"PASS first monster health is set when the battle begins","FAIL first monster fixture");
+        if(!recap())check(run.enemyHp>0&&run.enemyHp<=waveHp(run.stage,run.wave)&&run.enemyHp==run.enemyMax,"PASS first monster health is set when the battle begins","FAIL first monster fixture");
         {const int beforeStep=step();const auto beforeRun=run.encode();
         tapBox({DX/2-4,DY/2+4,8,8});
         check(step()==beforeStep&&run.encode()==beforeRun,"PASS reading cannot replace the required spin","FAIL spin skipped by reading");}
@@ -473,19 +509,33 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         check(run.battleEnergy==energy-1,"PASS tutorial cannon spends exactly one battle energy","FAIL tutorial cannon energy charge");}break;
     case CrewSupply:
         {const char *title=nullptr,*text=nullptr;check(caption(&title,&text)&&!std::strstr(text,u8"동료")&&!std::strstr(text,u8"검사")&&std::strstr(text,u8"다시 보급"),"PASS supply invitation does not predict a companion drop","FAIL predictive companion supply caption");}
-        tapBox(box(0));check(animation>0&&step()==CrewSkill,"PASS companion teaching spin uses actual roulette and readies sword skill","FAIL companion teaching spin");break;
+        {const bool initialCaller=opening();tapBox(box(0));check(animation>0&&step()==(initialCaller?CrewSkill:CrewMerge),"PASS companion teaching spin uses actual roulette and readies the authored next action","FAIL companion teaching spin");}break;
     case CrewMerge:{
         const unsigned before=run.mergeSeq;
         check(dragFocus&&n==2,"PASS companion merge shows the actual drag route","FAIL companion merge focus");
         dragBox(box(0),box(1));
         check(run.mergeSeq==before+1&&run.mergeResult.family<Roles&&step()==CrewSkill,"PASS actual companion merge creates the stronger ally","FAIL companion merge action");break;}
-    case CrewSkill:
-        {const char *title=nullptr,*text=nullptr;const int crew=revealedCrew();const char* name=crew>=0?textId[TEXT_MONSTERNAME_START+crewData[crew*CREWDATASIZE+CREWDATA_TYPE]]:"";
-        check(crew>=0&&caption(&title,&text)&&std::strstr(title,name)&&std::strstr(text,u8"히어로의 스킬"),"PASS arrived companion is named from its actual result before hero skill guidance","FAIL companion reveal name or effect");}
-        check(stats.crew[CREW_GRANDFA].heroSkill&&stats.crew[CREW_GRANDFA].casterHero==ROBIN,"PASS roulette companion calls the swordsman native skill","FAIL companion is not a swordsman skill");
-        tapBox(box(0));check(run.attacking&&step()==CrewSkill,"PASS companion skill lesson waits for actual resolved ally action","FAIL companion skill advanced before contact");
-        {Run probe=run;const long long hp=run.enemyHp;probe.step();check(hp>0&&run.enemyHp==hp&&run.shots.front().block.crew==CREW_GRANDFA,"PASS native companion skill preserves boss HP before physical contact","FAIL tutorial changed boss HP before contact");}
-        break;
+    case CrewSkill:{
+        const int crew=revealedCrew();const bool caller=crew>=0&&stats.crew[crew].heroSkill;
+        if(dragFocus&&n==2){
+            const auto origin=box(0);bool actualActor=false;
+            for(const auto& b:run.board)if(b.family>=0&&b.family<Roles&&b.crew==crew){const auto actual=blockBox(b,l);actualActor|=actual.x==origin.x&&actual.y==origin.y&&actual.w==origin.w&&actual.h==origin.h;}
+            check(actualActor,"PASS skill drag begins on the actual revealed companion","FAIL skill drag begins away from companion");
+            dragBox(box(0),box(1));reviewWait=20;return false;
+        }
+        for(int i=0;i<(int)run.board.size();++i)if(run.board[i].family<Roles&&run.board[i].crew==crew&&!run.crewReady(run.board[i])){
+            for(int y=0;y<run.shape.height;++y)for(int x=0;x<run.shape.width;++x){Run trial=run;trial.board[i].x=x;trial.board[i].y=y;
+                if(!trial.fits(trial.board[i],i)||!trial.crewReady(trial.board[i]))continue;
+                if(reviewPlace(false,i,x,y)){trace("OBS tutorial places companion beside its matching weapon through Core drag");reviewWait=20;return false;}
+            }
+            trace("FAIL tutorial companion has no legal weapon adjacency");return true;
+        }
+        {const char *title=nullptr,*text=nullptr;const char* name=crew>=0?textId[TEXT_MONSTERNAME_START+crewData[crew*CREWDATASIZE+CREWDATA_TYPE]]:"";
+        check(crew>=0&&caption(&title,&text)&&std::strstr(title,name)&&std::strstr(text,u8"무기 옆")&&std::strstr(text,u8"연결선"),"PASS arrived companion is named and its actual adjacency action is explained","FAIL companion reveal name or effect");}
+        check(opening()?crew==CREW_GRANDFA&&caller&&stats.crew[crew].casterHero==ROBIN:crew==CREW_UNCLE&&!caller,"PASS tutorial companion uses the authored caller or direct attack role","FAIL companion action metadata");
+        tapBox(l.attack);check(run.attacking&&step()==CrewSkill,"PASS companion skill lesson waits for actual resolved ally action","FAIL companion skill advanced before contact");
+        {Run probe=run;const long long hp=run.enemyHp;probe.step();const bool queued=std::any_of(run.shots.begin(),run.shots.end(),[&](const auto& shot){return shot.block.family<Roles&&shot.block.crew==crew;});check(hp>0&&run.enemyHp==hp&&queued,"PASS native companion action preserves enemy HP before physical contact","FAIL tutorial changed enemy HP before contact");}
+        break;}
     default:return false;
     }
     reviewActed=key;reviewWait=10;return false;

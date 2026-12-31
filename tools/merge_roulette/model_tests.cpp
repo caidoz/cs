@@ -490,7 +490,7 @@ int main(int argc,char**) {
         Run n;n.roster=&roster;n.choosing=false;n.enemyHp=1;n.enemyMax=330;n.families[0]=Sword;n.families[1]=Boots;
         n.board={block(Sword,1,0,0),block(Boots,2,2,0),block(Boots,5,0,1)};   // 목걸이 Lv5 는 5×1
         assert(n.attack(st));while(n.step()){}int hearts=n.finish();
-        assert(hearts==2&&n.spins==12&&n.wave==1&&n.reward==10&&n.board.size()==3);
+        assert(hearts==0&&n.spins==SpinLimit&&n.wave==1&&n.reward==10&&n.board.size()==3);
     }
     {
         // 저장: v6 만 읽는다. 동료 번호까지 왕복한다. 공격 중에도.

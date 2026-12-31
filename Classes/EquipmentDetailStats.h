@@ -57,93 +57,20 @@ bool EquipDetailStatsTouch(int phase,int id,float x,float y){
  if(drawHandle!=MD_LOBBY||menuDepth!=1||popUpCnt<=0||popUp[popUpCnt-1].type!=POPUPTYPE_COLLECTIONS||IsTutorialPlaying()||menuItem<0||menuItem>=GetMaxInven()||!IsEquipItemType(robin.inven[menuItem].type)||!visible){finger=-1;return false;}
  if(phase==0){
   if(x<left||x>left+width||y>top||y<top-height)return false;
-  if(finger<0){finger=id;lastY=y;}return true;
+  // Native buttons retain their actual Core input; blank detail space owns a
+  // stationary gesture, so the inventory behind the popup cannot scroll.
+  for(int n=0;n<touchIndex;++n){const int command=touchRect[n][4];
+   if(command!=TOUCH_FUNC_CLOSEALERT&&command!=TOUCH_FUNC_ITEM_UPGRADE&&command!=TOUCH_FUNC_EQUIP_INVENTORY+menuItem)continue;
+   if(x>=touchRect[n][0]&&x<=touchRect[n][0]+touchRect[n][2]&&y<=touchRect[n][1]&&y>=touchRect[n][1]-touchRect[n][3])return false;
+  }
+  finger=id;return true;
  }
  if(finger!=id)return false;
- if(phase==1){scroll=Max(0.f,Min(limit,scroll+y-lastY));lastY=y;}
  if(phase==2||phase==3)finger=-1;
  return true;
 }
 
-static void DrawLobbyEquipmentDetail(ITEM* it){
- using namespace EquipDetailStats;
- const int idx=index(it);if(idx!=selected){selected=idx;scroll=0;finger=-1;}
- auto stats=rows(it);const bool worn=equipped(it);const long long enhanceCost=EquipmentEnhanceCost(it);
- stats.push_back({ICON_HAMMER,u8"강화 단계",std::string("+")+std::to_string(it->cooldown)+" / +"+std::to_string(itemUpgradeHammer_COUNT)});
- if(enhanceCost>=0){ITEM next=*it;++next.cooldown;const auto nextRows=rows(&next);
-  if(!nextRows.empty())stats.push_back({nextRows[0].icon,std::string("+")+std::to_string(next.cooldown)+u8" 강화 후 "+nextRows[0].text,nextRows[0].value});
-  stats.push_back({ICON_HAMMER,u8"필요 해머 / 보유",std::to_string(enhanceCost)+" / "+std::to_string(robin.hammer)});
- }
- if(enhanceCost>=0){
-  stats.push_back({ICON_HAMMER,u8"해머 획득처",u8"장비 분해"});
-  stats.push_back({ICON_GOLD,u8"\uac15\ud654 \uace8\ub4dc / \ubcf4\uc720",std::to_string(EquipmentEnhanceGold(it))+" / "+std::to_string(robin.gold)});
-  for(int m=0;m<2;++m){const auto need=EquipmentEnhanceMaterial(it,m);if(need.count>0)stats.push_back({GetItemIcon(need.type,need.detail,0),textId[TEXT_ITEMNAME_START+GetItemName(need.type,need.detail,0)],std::to_string(GetItemCount(need.type,need.detail,0))+" / "+std::to_string(need.count)});}
-  stats.push_back({ICON_HAMMER,u8"\uc7ac\ub8cc \ud68d\ub4dd\ucc98",u8"\uc131 \uc0dd\uc0b0 / \uc6d0\uc815"});
- }
- const int mergeTarget=EquipmentMergeTarget(it);
- if(mergeTarget>=0){
-  stats.push_back({GetItemIcon(it->type,mergeTarget,0),u8"합성 결과",textId[TEXT_ITEMNAME_START+GetItemName(it->type,mergeTarget,0)]});
-  stats.push_back({ICON_GOLD,u8"합성 필요 카드 / 골드",std::to_string(EquipmentMergeRequired(it))+u8"장 / "+std::to_string(EquipmentMergeGold(it))});
-  if(EquipmentMergeMaterial(it,0))stats.push_back({GetItemIcon(ITEM_IRON,5,0),u8"미스릴 결정",std::to_string(EquipmentMergeMaterial(it,0))});
-  if(EquipmentMergeMaterial(it,1))stats.push_back({GetItemIcon(ITEM_IRON,6,0),u8"오리하르콘",std::to_string(EquipmentMergeMaterial(it,1))});
-  if(EquipmentMergeMaterial(it,2))stats.push_back({GetItemIcon(ITEM_ESSENCE,18,0),u8"용맹의 증표",std::to_string(EquipmentMergeMaterial(it,2))});
- }
- const auto popup=MenuUi::detailRect();const int dialogH=popup.h,upper=popup.top;
- const int art=Max(156,Min(260,dialogH-624)),inner=popup.x+24,innerW=popup.w-48;
- MenuUi::panel(popup.x,upper,popup.w,dialogH,MenuUi::Canvas,MenuUi::Edge);
- DrawUiOutlinedText(u8"장비 상세",popup.x+80,upper-12,popup.w-160,32,24,MenuUi::Muted);
- const auto close=RetroUi::Close(popup,DX);DrawUiPopupClose(close.x,close.top,close.w);SetRectPoint(close.x,close.top,close.w,close.h,TOUCH_FUNC_CLOSEALERT);
- const char* name=textId[GetItemName(it->type,it->detail,it->grade)+TEXT_ITEMNAME_START];
- DrawUiOutlinedText(name,inner,upper-68,innerW,40,30,MenuUi::Light);
- const std::string state=std::to_string(GetItemStar(it->type,it->detail,it->grade))+u8"성 · 강화 +"+std::to_string(it->cooldown)+(worn?u8" · 착용 중":u8" · 보유 장비");
- DrawUiOutlinedText(state.c_str(),inner,upper-112,innerW,28,18,MenuUi::Muted);
- const int stage=upper-156,foot=stage-art;
- DrawHeroCastleBackdrop(inner,stage,innerW,art,robin.castle);
- DrawRewardGearThumbnail(it->type,it->detail,DX/2-132,stage-12,264,art-36);
- MenuUi::panel(inner,foot-16,innerW,64,MenuUi::Paper,MenuUi::PaperShade);
- if(!stats.empty()){
-  DrawIcon(stats[0].icon,inner+16,foot-30,32.f/ITEMICONSIZE,false,false,false,true);
-  MenuUi::label(stats[0].text,inner+64,foot-33,innerW/2-64,28,22,MenuUi::Ink);
-  MenuUi::label(stats[0].value,inner+innerW/2,foot-29,innerW/2-24,36,30,MenuUi::Ink,true);
- }
- const int footer=upper-dialogH+76;
- const int bw=(innerW-12)/2;
- UiAction::Button protect;protect.text=it->locked?u8"보호 해제":u8"장비 보호";protect.command=TOUCH_FUNC_ITEM_LOCK;protect.surface=UiAction::Secondary;protect.sizeRole=UiAction::MenuActionSize;protect.enabled=!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(inner,footer+140,bw,40,protect);
- UiAction::Button salvage;salvage.text=u8"분해";salvage.command=EquipmentSalvageOpenCommand;salvage.surface=UiAction::Secondary;salvage.sizeRole=UiAction::MenuActionSize;salvage.enabled=idx>=0&&CanSalvageEquipment(idx)&&!IsTutorialPlaying()&&!RailStoryActive();DrawUiActionButton(inner+bw+12,footer+140,bw,40,salvage);
- left=inner;top=foot-96;width=innerW;height=Max(40,top-footer-156);visible=true;
- const int rowH=56,first=stats.empty()?0:1,count=Max(0,(int)stats.size()-first);
- limit=Max(0.f,(float)count*rowH-height);scroll=Max(0.f,Min(limit,scroll));
- MenuUi::panel(left,top,width,height,MenuUi::Surface,MenuUi::Edge);
- SetSectionClip(left+4,top-4,width-8,height-8,false);
- for(int n=first;n<(int)stats.size();++n){
-  const Row& row=stats[n];const int y=top-12-(n-first)*rowH+(int)scroll;
-  //글자는 칸에서 잘리지 않으므로 다 들어오는 줄만 그린다.
-  if(y>top-2||y-32<top-height+2)continue;
-  DrawIcon(row.icon,left+12,y,28.f/ITEMICONSIZE,false,false,false,true);
-  MenuUi::label(row.text,left+52,y-3,width-(row.value.empty()?76:224),36,20,MenuUi::Light);
-  if(!row.value.empty()){MenuUi::label(row.value,left+width-176,y-3,156,36,20,0x9BDFC2,true);}
-  MemRect(left+16,y-40,width-32,1,MenuUi::Edge);
- }
- UnSectionClip(false);
- if(limit>0){const int thumb=Max(24,height*height/Max(1,count*rowH));MemRect(left+width-6,top-(int)(scroll*(height-thumb)/limit),3,thumb,MenuUi::Gold);}
- if(enhanceCost>=0){
-  DrawUiOutlinedText(u8"강화 재료 · 보유 / 필요",left,footer+92,width,20,16,MenuUi::Muted);
-  const auto rare=EquipmentEnhanceMaterial(it,1);const int costCount=rare.count>0?3:2,cw=(width-8*(costCount-1))/costCount;
-  DrawUpgradeMaterialCost({ITEM_GOLD,0,(int)EquipmentEnhanceGold(it)},left,footer+64,cw,32);
-  for(int m=0;m<costCount-1;++m)DrawUpgradeMaterialCost(EquipmentEnhanceMaterial(it,m),left+(m+1)*(cw+8),footer+64,cw,32);
- }
- sEquipBtnX=inner;sEquipBtnY=footer;sEquipBtnW=bw;sEquipBtnH=56;
- UiAction::Button equip;equip.text=worn?u8"장착 해제":u8"장착하기";equip.command=worn?EquipmentUnequipCommand:TOUCH_FUNC_EQUIP_INVENTORY+Max(0,idx);
- equip.surface=worn?UiAction::Secondary:UiAction::Raised;equip.fill=0x72BB27;equip.enabled=idx>=0&&(!worn||(!IsTutorialPlaying()&&!RailStoryActive()));
- equip.sizeRole=UiAction::MenuActionSize;DrawUiActionButton(inner,footer,bw,56,equip);
- UiAction::Button upgrade;upgrade.content=UiAction::IconText;upgrade.primary.image=ICON_HAMMER;upgrade.fill=RaisedButton::Yellow;upgrade.sizeRole=UiAction::MenuActionSize;
- const std::string upgradePrice=u8"강화 · "+UiAction::Sizing::amount(Max(0LL,enhanceCost));upgrade.text=upgradePrice.c_str();upgrade.command=TOUCH_FUNC_ITEM_UPGRADE;
- upgrade.enabled=EquipmentEnhanceReady(it)&&!(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT);
- if(enhanceCost<0){upgrade.content=UiAction::Text;upgrade.amount=-1;upgrade.text=u8"강화 완료";}
- DrawUiActionButton(inner+bw+12,footer,bw,56,upgrade);
- SetFontColor(COLOR_WHITE);
- EquipmentSalvageDraw();
-}
+#include "EquipmentDetailCompact.inc"
 
 bool EquipmentDetailStatsReview(int step){
  using namespace EquipDetailStats;
@@ -152,7 +79,7 @@ bool EquipmentDetailStatsReview(int step){
  if(step==0){
   bool exact=false;for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==TOUCH_FUNC_EQUIP_INVENTORY+20)exact=true;
   const auto data=rows(it);
-  return exact&&!equipped(it)&&data.size()>=14&&data[0].value=="+100"&&data[1].icon==CombatElement::icon(CombatElement::equipment(it->type,it->detail));
+  return exact&&limit==0&&scroll==0&&!equipped(it)&&data.size()>=14&&data[0].value=="+100"&&data[1].icon==CombatElement::icon(CombatElement::equipment(it->type,it->detail));
  }
  if(step==1){
   if(limit<=0)return true;
@@ -182,6 +109,46 @@ bool EquipmentDetailStatsReview(int step){
   const auto level=item.cooldown;item.cooldown=itemUpgradeHammer_COUNT;robin.hammer=1000000;
   ok=ok&&EquipmentEnhanceCost(&item)<0&&!EnhanceEquipmentInventory(target)&&robin.hammer==1000000;
   item.cooldown=level;return ok&&!EnhanceEquipmentInventory(-1);
+ }
+ if(step==5){
+  AccountUpgradeReset();menuDepth=1;menuItem=21;
+  ITEM armor;MakeItem(&armor,ITEM_ARMOR,1,GRADE_NORMAL,0,0);armor.id=880003;armor.count=1;armor.cooldown=0;armor.value=24;
+  robin.inven[21]=armor;return true;
+ }
+ if(step==6){
+  bool clean=limit==0&&scroll==0&&sEquipBtnY-sEquipBtnH>=top-height;
+  for(int n=0;n<touchIndex;++n)clean=clean&&touchRect[n][4]!=TOUCH_FUNC_ITEM_LOCK&&touchRect[n][4]!=EquipmentSalvageOpenCommand;
+  robin.hammer=EquipmentEnhanceCost(it);robin.gold=EquipmentEnhanceGold(it);
+  for(int m=0;m<2;++m){const auto need=EquipmentEnhanceMaterial(it,m);if(need.count)GetItem(need.type,1,need.detail,0,need.count,false);}
+  return clean&&EquipmentEnhanceReady(it);
+ }
+ if(step==7){
+  const auto gold=robin.gold,goldCost=EquipmentEnhanceGold(it),hammer=robin.hammer,hammerCost=EquipmentEnhanceCost(it);
+  ITEM next=*it;++next.cooldown;const auto expected=GetEquipValue(&next);const int step=it->cooldown;
+  bool clicked=false;for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==TOUCH_FUNC_ITEM_UPGRADE){
+   ExecTouchFunc(touchRect[n][0]+touchRect[n][2]/2,touchRect[n][1]-touchRect[n][3]/2);PlayKey(PLAYER);systemKey=0;clicked=true;break;
+  }
+  AccountUpgradeReset();return clicked&&it->cooldown==step+1&&GetEquipValue(it)==expected&&robin.gold==gold-goldCost&&robin.hammer==hammer-hammerCost;
+ }
+ if(step==8){
+  ExecTouchFunc(sEquipBtnX+sEquipBtnW/2,sEquipBtnY-sEquipBtnH/2);PlayKey(PLAYER);systemKey=0;
+  return robin.inven[menuItem].id==880003&&equipped(&robin.inven[menuItem]);
+ }
+ if(step==9){
+  bool disabled=equipped(it);for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==TOUCH_FUNC_EQUIP_INVENTORY+menuItem)disabled=false;
+  it->cooldown=itemUpgradeHammer_COUNT;return disabled;
+ }
+ if(step==10){
+  bool disabled=EquipmentEnhanceCost(it)<0&&limit==0;
+  for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==TOUCH_FUNC_ITEM_UPGRADE)disabled=false;
+  return disabled;
+ }
+ if(step>=11&&step<=13){
+  const int type[]={ITEM_VEST,ITEM_ARMOR,ITEM_ARMOR},detail[]={6,7,5};
+  const int element[]={CombatElement::Fire,CombatElement::Frost,CombatElement::Earth};
+  ITEM gear;MakeItem(&gear,type[step-11],1,GRADE_NORMAL,detail[step-11],0);gear.id=881000+step;gear.count=1;
+  robin.inven[22]=gear;menuItem=22;menuDepth=1;
+  return CombatElement::equipment(gear.type,gear.detail)==element[step-11];
  }
  return false;
 }

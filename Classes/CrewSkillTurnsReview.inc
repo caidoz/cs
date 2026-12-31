@@ -15,7 +15,7 @@ void crewSkillTurnsReview(const Layout& l){
  }
  if(phase==1){
   if(++age<35||deckArriving())return;
-  reviewTrace(std::abs(drawnBattleCompanionZoom-MergeCombat::companionZoom(drawnBattleHeroZoom))<.0001f?"PASS fixed companion world scale without crowd fitting":"FAIL companion world scale");
+  reviewTrace(std::abs(drawnBattleCompanionZoom-CREWZOOM*WorldActorScale::Multiplier)<.0001f?"PASS fixed companion world scale without crowd fitting":"FAIL companion world scale");
   run.board[0].x=turn==2?0:1;
   hp=run.monsterHealth();quote=run.preview(stats);Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
   if(!core){reviewTrace("FAIL cooldown missing Core");phase=4;return;}

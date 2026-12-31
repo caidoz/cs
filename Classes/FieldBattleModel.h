@@ -22,7 +22,7 @@ struct Enemy {
 };
 // 화면이 재생할 일. 모델은 한 번에 계산하고, 그리는 쪽이 차례로 보여 준다.
 enum EventType { Hit, Death, Knock, Advance, Attack, CastleHit, Summon, SpawnIn };
-struct Event { int type; int id; int from, to; long long amount; bool onHero; };
+struct Event { int type; int id; int from, to; long long amount; bool onHero; long long displayDamage=0; };
 
 struct State {
 	bool active = false;
@@ -100,7 +100,7 @@ struct State {
 		const long long dealt = std::min(e.hp, damage);
 		e.hp -= dealt;
 		if (cannon) e.shield = false;		// 방패 파괴: 피해는 그대로 들어가고 방패가 풀린다
-		events.push_back({ Hit, e.id, e.row, e.row, dealt, false });
+		events.push_back({ Hit, e.id, e.row, e.row, dealt, false, damage });
 		return dealt;
 	}
 	// 죽은 적을 치운다. 분열체는 같은 줄에 조각 둘을 남긴다. 잡은 수를 돌려준다.

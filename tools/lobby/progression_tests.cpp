@@ -56,7 +56,7 @@ int main(int argc,char** argv){
   assert(reward(1,31).gold==500&&reward(2,31).energy==10&&reward(32,31).gems==0);
  }
  if(argc>1&&!std::strcmp(argv[1],"--attendance-only")){std::puts("PASS 30-claim attendance: migration, skips, month boundaries, daily gate, clock rollback, cycle restart and rewards");return 0;}
- for(int level=0;level<4;++level){assert(gridLevel(level,0)==level);assert(gridLevel(level,1)==level+(level==3));}
+ for(int level=0;level<4;++level){assert(gridLevel(level,0)==level);assert(gridLevel(level,1)==4);}
  assert(gridCost(0)==3000&&gridCost(1)==8000&&gridCost(2)==15000&&gridCost(3)==0);
  assert(gridLevel(-2,0)==0&&gridLevel(99,1)==4);
  int state[StateCount]={};for(int id:{0,31,32,63,31,-1,64})discover(state,id);assert(state[Collection]==4);
@@ -70,15 +70,22 @@ int main(int argc,char** argv){
   }assert(free==500&&paid==12000+pass*6000);
  }
  assert(!canClaim(999,0,0,-1,true)&&!canClaim(999,0,0,20,true));
- assert(reward(0,4,false).boxes==1&&reward(0,4,false).boxTier==0);
- assert(reward(1,4,true).boxTier==2&&reward(2,4,true).boxTier==3);
- assert(reward(0,14,true).material==30&&reward(2,14,true).material==50);
+ for(int pass=0;pass<3;++pass)for(int tier=0;tier<Tiers;++tier)for(bool paid:{false,true}){
+  const auto r=reward(pass,tier,paid);
+  assert(r.gold==(paid?2000+1000*pass:250)*(tier+1)&&r.gems==(paid?600+300*pass:25));
+  assert(!r.energy&&!r.boxes&&!r.material&&!r.heroFragments);
+  assert((r.gold>0)+(r.gems>0)+(r.energy>0)+(r.boxes>0)+(r.material>0)+(r.heroFragments>0)==2);
+ }
  AdSession ad;unsigned first=ad.begin(0);assert(first&&ad.begin(1)==0);
  assert(!ad.earn(first+1)&&ad.earn(first)&&!ad.earn(first));ad.close(first);
  assert(!ad.earn(first));unsigned second=ad.begin(2);assert(second>first);ad.close(first);assert(ad.kind==2);
  ad.close(second);assert(!ad.earn(second)); // Dismissal without completion gives nothing.
  unsigned bronze=ad.begin(3);assert(bronze>second&&!ad.begin(3)&&!ad.earn(second));
- assert(ad.earn(bronze)&&!ad.earn(bronze));ad.close(bronze);assert(!ad.earn(bronze)&&!ad.begin(4));
+ assert(ad.earn(bronze)&&!ad.earn(bronze));ad.close(bronze);assert(!ad.earn(bronze)&&!ad.begin(5));
+ unsigned continuation=ad.begin(4);assert(continuation>bronze&&!ad.begin(4));
+ assert(!ad.earn(bronze)&&ad.earn(continuation)&&!ad.earn(continuation));
+ ad.close(continuation);assert(!ad.earn(continuation));
+ continuation=ad.begin(4);ad.close(continuation);assert(!ad.earn(continuation));
  assert(fits({10,20,30},90,0,0,100)&&!fits({11,0,0},90,0,0,100));
  assert(adCap(0)==3&&adCap(1)==3&&adCap(2)==1);
  assert(heroTotal().gems==6000&&heroTotal().gold==120000&&heroTotal().energy==240);

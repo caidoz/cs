@@ -17,12 +17,13 @@ static bool RetroUiReview(const char* path){
  if((tick-30)%8==5){char name[80];snprintf(name,sizeof(name),"retro-%02d.png",view);pending=true;
   cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;CastleReviewTrace(ok?"PASS retro UI capture":"FAIL retro UI capture");},std::string(path)+name);
  }
- if((tick-30)%8==7&&++view==(getenv("CS_DECK_LINK_DETAILS")?6:getenv("CS_DETAIL_SHEET_REVIEW")?24:getenv("CS_RAISED_BUTTON_GALLERY")?15:14)){retroReviewView=-1;done=true;CastleReviewTrace("DONE retro UI review");}
+ if((tick-30)%8==7&&++view==(getenv("CS_EQUIPMENT_DETAIL_ICON_REVIEW")?5:getenv("CS_DECK_LINK_DETAILS")?6:getenv("CS_DETAIL_SHEET_REVIEW")?24:getenv("CS_RAISED_BUTTON_GALLERY")?15:14)){retroReviewView=-1;done=true;CastleReviewTrace("DONE retro UI review");}
  return true;
 }
 void RetroUiReviewDraw(){
  if(!getenv("CS_RETRO_UI_REVIEW")||retroReviewView<0)return;
  const int v=retroReviewView;
+ if(getenv("CS_EQUIPMENT_DETAIL_ICON_REVIEW")){RetroUiReviewMenuDraw(100+v);return;}
  if(getenv("CS_DETAIL_SHEET_REVIEW")){GameDetailReviewDraw(v);return;}
  if(getenv("CS_RAISED_BUTTON_GALLERY")&&v==0){
   ResetRectPoint();SetAlpha(32);MemRect(0,DY,DX,DY,0x101821);

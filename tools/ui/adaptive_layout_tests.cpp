@@ -192,6 +192,13 @@ int main(){
  const auto retina3=UiViewportSizing::title(1387,1179.f/3,2556.f/3,393.f/640,false,1);
  assert(retina2.width==retina3.width&&retina2.height==retina3.height);
  for(float pan:{0.f,-60.f,-500.f,-900.f})for(float bottom:{120.f,518.f,980.f}){const float ui=BossAttackCamera::controls(pan,bottom,12);assert(ui>=pan&&ui<=0&&bottom+ui>=11.999f);++checks;}
+ for(float feet:{400.f,600.f,800.f})for(float zoom:{1.f,1.26f,1.36f})for(float pan:{0.f,-60.f,-500.f}){
+  const float bar=feet-40,minimum=bar+12;
+  const float safe=BossAttackCamera::keepAbove(pan,zoom*feet,minimum);
+  assert(zoom*feet+safe>=minimum-.001f&&safe>=pan);
+  if(zoom*feet+pan>=minimum)assert(safe==pan);
+  ++checks;
+ }
  for(float height:{850.f,1069.f,1408.f})for(float top:{720.f,940.f,1120.f}){
   BossAttackCamera::State pan;const float safe=height-112;pan.begin(top,top-400,safe,0);
   for(int f=0;f<12;++f){pan.advance();assert(pan.y<=0&&pan.y>=pan.target);}

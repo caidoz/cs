@@ -100,6 +100,9 @@ int IapPendingCount(void);
 // 맞춰진 시각이라(Func_Net.h 의 gNetTimeOffset), 기기 시계를 돌려도 안 늘어난다.
 bool IapHeartPass(void);
 bool IapGrowthPass(void);
+bool ShopMonthlyUnlocked(int kind);
+bool ShopMonthlyExperienced(int kind);
+bool ShopMonthlyUpgradeEligible(int kind);
 
 //상품의 스토어 ID. 로그와 서버에 보낼 때 쓴다.
 const char* IapProductId(int product);

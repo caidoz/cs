@@ -11,7 +11,25 @@ int stockLayoutBuilds=0,stockLayoutCell=0,stockLayoutRows=0,stockLayoutPan=0;
 bool stockLayoutUpright=false;
 Box stockLayoutBox={};
 int dragTurns=0;
+Block rejectedDrop;
+bool rejectedDropOnGrid=false;
+Box rejectedDropPoint={};
+std::chrono::steady_clock::time_point rejectedDropUntil;
+bool rejectedDropVisible(){return std::chrono::steady_clock::now()<rejectedDropUntil;}
 float worldLift=0;
+float entryClock=MergeCastleTransition::Duration;
+unsigned long long entryFrame=~0ULL;
+bool entryArriving(){return entryClock<MergeCastleTransition::Duration;}
+void beginEntry(){entryClock=MergeCastleTransition::CoverEnd;entryFrame=~0ULL;}
+void advanceEntry(){
+    const auto frame=cocos2d::Director::getInstance()->getTotalFrames();
+    if(entryFrame==frame)return;entryFrame=frame;
+    if(!entryArriving()||(review&&reviewCapturePending))return;
+    const float before=entryClock;
+    entryClock=std::min(MergeCastleTransition::Duration,entryClock+std::min(.05f,std::max(0.f,cocos2d::Director::getInstance()->getDeltaTime())));
+    int count=0;for(int y=0;y<formation.shape.height;++y)for(int x=0;x<formation.shape.width;++x)count+=formation.shape.contains(x,y);
+    for(int i=0;i<count;++i){const float land=MergeCastleTransition::TileLand(i,count);if(before<land&&entryClock>=land)PlayMusic(M_DOWN);}
+}
 int gesture=0,dragInventory=-1,dragBoard=-1;
 std::chrono::steady_clock::time_point pressedAt;
 struct StockCard {int inventory;Block block;Box box;ITEM item;bool acquired;};
@@ -40,10 +58,10 @@ void rebuildCatalogue(){
         catalogue.push_back({n,b,{},battleGearCopy(ITEM_CREW,c,0,0),n>=0||seen});
     }
 }
-void resetView(){tutorialRevealed=-1;boardPanX=boardPanY=stockPan=worldLift=stockVelocity=0;gesture=0;dragInventory=dragBoard=-1;stockCards.clear();warehouseHero=0;rebuildCatalogue();}
+void resetView(){tutorialRevealed=-1;boardPanX=boardPanY=stockPan=worldLift=stockVelocity=0;gesture=0;dragInventory=dragBoard=-1;rejectedDropUntil={};stockCards.clear();warehouseHero=0;rebuildCatalogue();}
 void selectWarehouseHero(int h){if(h==0||IsGetHero(h)){warehouseHero=h;stockPan=stockVelocity=0;notice.clear();}}
 struct SupplyLayout {Layout world,grid;Box boardView,stock;int stockRows;};
-SupplyLayout sceneLayout(bool advance=false){
+SupplyLayout sceneLayout(bool advance=false,bool settle=false){
     SupplyLayout view;const bool wasActive=active;const Shape priorShape=run.shape;
     active=true;run.shape=formation.shape;view.world=layout();run.shape=priorShape;active=wasActive;
     view.grid=view.world;
@@ -57,7 +75,8 @@ SupplyLayout sceneLayout(bool advance=false){
     view.stock={(int)(16*s),bottom+stockHeight,DX-(int)(32*s),stockHeight};
     const int boardBottom=view.stock.y+(int)(40*s);
     const int lift=std::max(0,boardBottom-(view.grid.board.y-displayRows*cell));
-    if(advance)worldLift=BattleMenuLayout::Approach(worldLift,(float)lift);
+    if(settle)worldLift=(float)lift;
+    else if(advance)worldLift=BattleMenuLayout::Approach(worldLift,(float)lift);
     const int shownLift=(int)std::round(worldLift);
     view.world.ground+=shownLift;view.world.arenaBottom+=shownLift;view.world.board.y+=shownLift;
     view.grid=view.world;view.grid.cell=view.grid.cellH=cell;
@@ -114,6 +133,7 @@ void stockLayout(const SupplyLayout& l){
     remember();
 }
 bool tutorialFocus(Box& from,Box& to){
+    if(entryArriving())return false;
     const int next=tutorialNext();if(next<0)return false;
     const auto l=sceneLayout();stockLayout(l);Block b;if(!tutorialBlock(next,b))return false;
     bool found=false;for(const auto& card:stockCards)if(card.inventory==next){from=card.box;SetTurns(b,QuarterTurns(card.block));found=true;break;}
@@ -170,7 +190,7 @@ void scrollTo(const SupplyLayout& l,float x){
  const auto track=scrollTrack(l),thumb=scrollThumb(l);const int maxPan=std::max(0,stockContentWidth-track.w);
  stockPan=track.w>thumb.w?std::max(0.f,std::min((float)maxPan,(x-scrollThumbGrab-track.x)*maxPan/(track.w-thumb.w))):0;
 }
-const char* const GuideText=u8"창고에서 전투진형으로 장비와 동료를 옮기세요.";
+const char* const GuideText=u8"창고에서 전투 덱으로 장비와 동료를 옮기세요.";
 Box guideBox(const SupplyLayout& l){const float s=l.world.scale;return {(int)(16*s),(int)(96*s),DX-(int)(32*s),(int)(40*s)};}
 void previewWorld(const Layout& l){
     const OBJECT saved=hero;const Run savedRun=run;const Stats savedStats=stats;
@@ -178,9 +198,11 @@ void previewWorld(const Layout& l){
     const int oldHeroSortie=heroSortieAge,oldPartySortie=partySortieAge;
     const float oldEntry=entryElapsed,oldIntro=introElapsed,oldEvent=startEventElapsed;
     int best[GearCount]={};long long bestPower[GearCount]={};
-    run=formation;active=true;openingWeaponPending=false;heroSortieAge=partySortieAge=-1;
-    run.configureMonster(run.encounterNpc(run.wave));
-    run.enemyHp=run.enemyMax=waveHp(run.stage,run.wave);
+    run=admitted?savedRun:formation;run.board=formation.board;run.tray=formation.tray;run.shape=formation.shape;
+    // Preparation is a quiet equipment preview, never a paused attack pose.
+    run.attacking=false;
+    active=true;openingWeaponPending=false;heroSortieAge=partySortieAge=-1;
+    if(!admitted){run.configureMonster(run.encounterNpc(run.wave));run.enemyHp=run.enemyMax=waveHp(run.stage,run.wave);}
     entryElapsed=MergeCastleTransition::Duration;introElapsed=startEventElapsed=-1;
     for(int g=0;g<GearCount;++g){hero.equip[costumeSlots[g]]=ITEM();hero.equip[costumeSlots[g]].type=EMPTY;hero.equipImg[costumeSlots[g]]=0;}
     previewCrew.clear();
@@ -192,8 +214,8 @@ void previewWorld(const Layout& l){
     refreshHeroVitals();run.lives=run.maxLives;
     run.setCastleHealth(SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2)).castle);
     preview=true;drawWorld(l,true);
-    drawPortraitStats({(int)(24*l.scale),l.arenaBottom,DX/2-(int)(32*l.scale),l.plateH},run.preview(stats),currentGuard(),run.lives,run.maxLives);
-    drawPortraitEnemyHealth(l);
+    const int statSlide=(int)((1-MergeCastleTransition::BoardEnter(entryClock))*DX*.5f);
+    drawPortraitStats({(int)(24*l.scale)-statSlide,l.arenaBottom,DX/2-(int)(32*l.scale),l.plateH},run.preview(stats),currentGuard(),run.lives,run.maxLives);
     drawBattleHeaderBackdrop(l);drawWaveHeader(l);
     preview=false;hero=saved;run=savedRun;stats=savedStats;active=wasActive;
     openingWeaponPending=oldPending;heroSortieAge=oldHeroSortie;partySortieAge=oldPartySortie;
@@ -224,23 +246,37 @@ void draw(){
     if(!open)return;
     ResetRectPoint();targets.clear();SetAlpha(32);SetColor(0);
     if(getenv("CS_GUN_NEIGHBOR_CAPTURE")&&getenv("CS_BATTLE_SUPPLY_REVIEW")){drawGunNeighbors();return;}
-    const auto l=sceneLayout(true);const float s=l.world.scale;const int cell=l.grid.cell;
+    advanceEntry();
+    auto l=sceneLayout(true);const float s=l.world.scale;const int cell=l.grid.cell;
+    const int controlsDrop=(int)((1-MergeCastleTransition::ControlsEnter(entryClock-MergeCastleTransition::CoverEnd))*(l.stock.y+48*s));
+    l.stock.y-=controlsDrop;
     advanceStockScroll(l,cocos2d::Director::getInstance()->getDeltaTime());
     ticks+=1;previewWorld(l.world);
-    const int pad=(int)(8*s),top=(int)(48*s);
+    const int pad=(int)(8*s),top=(int)(48*s)-controlsDrop;
     const Box warehouse={l.stock.x-pad,l.stock.y+pad,l.stock.w+2*pad,l.stock.h+2*pad};
     // Both surfaces keep identical grid geometry; stock has a neutral grey skin.
-    portraitSkin(0,{l.grid.board.x-pad,l.grid.board.y+pad,l.grid.board.w+2*pad,l.grid.board.h+2*pad});
+    int capacity=0;for(int y=0;y<formation.shape.height;++y)for(int x=0;x<formation.shape.width;++x)capacity+=formation.shape.contains(x,y);
+    if(entryClock>=MergeCastleTransition::TileLand(capacity-1,capacity))portraitSkin(0,{l.grid.board.x-pad,l.grid.board.y+pad,l.grid.board.w+2*pad,l.grid.board.h+2*pad});
     DrawUiPanel(warehouse.x,warehouse.y,warehouse.w,warehouse.h,0x363A40,0x7C838C,NeutralPanel);
     char text[200];
     std::snprintf(text,sizeof(text),u8"보급력 %d / %d",used(),BattleSupply::allowance(robin.lv));
     label(text,(int)(112*s),top,.61f);
-    const auto oldShape=run.shape;const float oldEntry=entryElapsed;run.shape=formation.shape;entryElapsed=MergeCastleTransition::Duration;
-    SetSectionClip(l.boardView.x,l.boardView.y,l.boardView.w,l.boardView.h,false);
+    const auto oldShape=run.shape;const float oldEntry=entryElapsed;run.shape=formation.shape;entryElapsed=entryClock;
+    if(!entryArriving())SetSectionClip(l.boardView.x,l.boardView.y,l.boardView.w,l.boardView.h,false);
+    int ordinal=0;
     for(int y=0;y<formation.shape.height;++y)for(int x=0;x<formation.shape.width;++x){
-        if(formation.shape.contains(x,y))portraitTile(inset(gridBox(x,y,1,1,l.grid),std::max(1,(int)(2*s))),0);
+        if(!formation.shape.contains(x,y))continue;
+        Box tile=gridBox(x,y,1,1,l.grid);float angle=0;
+        if(gridArrivalPose(tile,angle,l.grid,ordinal++,capacity,entryClock))portraitTile(inset(tile,std::max(1,(int)(2*s))),angle);
     }
-    for(int i=0;i<(int)formation.board.size();++i){const Box b=cardBox(formation.board[i],l.grid);drawBlock(formation.board[i],b,false,&formation);if(i==selected)MemRectFrame(b.x,b.y,b.w,b.h,0xFFE189);}
+    for(int i=0;i<(int)formation.board.size();++i){const float age=entryClock-gridCardLand(formation,formation.board[i]);if(entryArriving()&&age<0)continue;const Box b=entryArriving()?gridCardPop(cardBox(formation.board[i],l.grid),age):cardBox(formation.board[i],l.grid);drawBlock(formation.board[i],b,false,&formation);if(i==selected)MemRectFrame(b.x,b.y,b.w,b.h,0xFFE189);}
+    if(rejectedDropVisible()&&rejectedDropOnGrid){
+        const auto shape=Footprint(rejectedDrop);
+        for(int y=0;y<shape.h;++y)for(int x=0;x<shape.w;++x)if(EquipmentFootprint::at(shape,x,y)){
+            const auto cell=inset(gridBox(rejectedDrop.x+x,rejectedDrop.y+y,1,1,l.grid),std::max(1,(int)(2*s)));
+            MemRectFrameThick(cell.x,cell.y,cell.w,cell.h,0xFF3D43,std::max(2,(int)(3*s)));
+        }
+    }
     UnSectionClip(false);
     stockLayout(l);SetSectionClip(l.stock.x,l.stock.y+(int)(36*s),l.stock.w,l.stock.h+(int)(36*s),false);
     for(int bandIndex=0;bandIndex<(int)stockBands.size();++bandIndex){
@@ -275,26 +311,28 @@ void draw(){
         if(b.family>=0){const float before=entryElapsed;entryElapsed=MergeCastleTransition::Duration;const auto shape=stockShape(b);
             const float gx=AdaptiveUi::uprightGrid()?grabY:grabX,gy=AdaptiveUi::uprightGrid()?Wide(b)-grabX:grabY;
             drawBlock(b,{(int)(dragX-gx*cell),(int)(dragY+gy*cell),shape.w*cell,shape.h*cell},true,&formation);entryElapsed=before;}}
-    const auto guide=guideBox(l);
-    const char* instruction=tutorialNext()==TutorialGear?u8"장갑을 위쪽 전투진형으로 끌어 올리세요.":tutorialNext()==TutorialCrew?u8"동료도 위쪽 전투진형으로 끌어 올리세요.":CastleTutorialLive()?u8"기본 편성을 확인하고 「세팅 완료」를 누르세요.":GuideText;
+    if(rejectedDropVisible()&&!rejectedDropOnGrid)MemRectFrameThick(rejectedDropPoint.x,rejectedDropPoint.y,rejectedDropPoint.w,rejectedDropPoint.h,0xFF3D43,std::max(2,(int)(3*s)));
+    auto guide=guideBox(l);guide.y-=controlsDrop;
+    const char* instruction=tutorialNext()==TutorialGear?u8"장갑을 위쪽 전투 덱으로 끌어 올리세요.":tutorialNext()==TutorialCrew?u8"동료도 위쪽 전투 덱으로 끌어 올리세요.":CastleTutorialLive()?u8"기본 편성을 확인하고 「세팅 완료」를 누르세요.":GuideText;
     DrawTutorialGuideLine(notice.empty()?instruction:notice.c_str(),guide.x,guide.y,guide.w,guide.h);
     if(!CastleTutorialLive())ui(1,l.world.exit,"II");
-    ui(2,{DX-(int)(200*s),(int)(52*s),(int)(176*s),(int)(48*s)},u8"세팅 완료",validate(),UiAction::PopupAction);
+    ui(2,{DX-(int)(200*s),(int)(52*s)-controlsDrop,(int)(176*s),(int)(48*s)},u8"세팅 완료",validate(),UiAction::PopupAction);
+    if(entryArriving())targets.clear();
 }
 bool stockHit(const StockCard& card,float x,float y){
     if(!card.box.has(x,y))return false;const auto shape=stockShape(card.block);const int dx=(int)((x-card.box.x)/(card.box.w/(float)shape.w)),dy=(int)((card.box.y-y)/(card.box.h/(float)shape.h));
     return EquipmentFootprint::at(shape,dx,dy);
 }
-bool drop(int inventory,int board,float x,float y){
+bool tryDrop(int inventory,int board,float x,float y){
     if(board<0&&tutorialNext()>=0&&inventory!=tutorialNext()){reject(u8"안내 중인 기본 보급 카드를 먼저 올려 주세요.");return false;}
     const auto l=sceneLayout();if(!l.boardView.has(x,y)){
         if(board>=0&&l.stock.has(x,y)){const bool removable=sources[board]>=0;selected=board;action(8);return removable;}
-        reject(u8"창고 또는 전투진형 안에 놓아 주세요.");return false;
+        reject(u8"창고 또는 전투 덱 안에 놓아 주세요.");return false;
     }
     const auto p=CombatGridProjection::logical(AdaptiveUi::uprightGrid(),formation.shape.width,(x-l.grid.board.x)/l.grid.cell,(l.grid.board.y-y)/l.grid.cellH);
     Block b;if(board>=0)b=formation.board[board];else{
         if(!available(inventory)||!itemBlock(inventory,b)){reject(u8"이미 실었거나 사용할 수 없는 보유품입니다.");return false;}
-        if(used()+BattleSupply::cost(b.level)>BattleSupply::allowance(robin.lv)){reject(u8"보급력이 부족합니다.");return false;}
+        if(used()+BattleSupply::cost(b.level)>BattleSupply::allowance(robin.lv)){rejectSupply(b);return false;}
         SetTurns(b,dragTurns);
     }
     b.x=(int)std::floor(p.x-grabX+.5f);b.y=(int)std::floor(p.y-grabY+.5f);
@@ -303,8 +341,25 @@ bool drop(int inventory,int board,float x,float y){
     else {formation.board.push_back(b);sources.push_back(tutorialStock?tutorialSource(inventory):inventory);selected=(int)sources.size()-1;}
     notice.clear();PlayMusic(M_BUTTON);return true;
 }
+bool drop(int inventory,int board,float x,float y){
+    if(tryDrop(inventory,board,x,y)){rejectedDropUntil={};return true;}
+    const auto l=sceneLayout();Block b;bool known=false;
+    if(board>=0&&board<(int)formation.board.size()){b=formation.board[board];known=true;}
+    else if(itemBlock(inventory,b)){SetTurns(b,dragTurns);known=true;}
+    rejectedDropOnGrid=known&&l.boardView.has(x,y);
+    if(rejectedDropOnGrid){
+        const auto p=CombatGridProjection::logical(AdaptiveUi::uprightGrid(),formation.shape.width,(x-l.grid.board.x)/l.grid.cell,(l.grid.board.y-y)/l.grid.cellH);
+        b.x=(int)std::floor(p.x-grabX+.5f);b.y=(int)std::floor(p.y-grabY+.5f);rejectedDrop=b;
+    }else{const int size=std::max(24,(int)(32*l.world.scale));rejectedDropPoint={(int)x-size/2,(int)y+size/2,size,size};}
+    // tryDrop owns the existing M_ERROR / sfx-ui-denied cue. Drawing the
+    // transient outline never replays sound or changes placement/supply.
+    rejectedDropUntil=std::chrono::steady_clock::now()+std::chrono::milliseconds(650);
+    return false;
+}
 bool touch(int phase,int id,float x,float y){
-    if(!open)return false;const auto l=sceneLayout();
+    if(!open)return false;
+    if(supplyDeparture||entryArriving())return true;
+    const auto l=sceneLayout();
     if(phase==0){
         if(pointer>=0)return true;pointer=id;pressed=-1;downX=dragX=x;downY=dragY=y;gesture=0;dragInventory=dragBoard=-1;pressedAt=std::chrono::steady_clock::now();
         stockVelocity=0;stockLastX=x;stockMovedAt=pressedAt;stockLayout(l);

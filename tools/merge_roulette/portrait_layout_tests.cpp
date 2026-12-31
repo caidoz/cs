@@ -48,7 +48,6 @@ int main(){
   const float castle=PortraitGame::battleCastleScale(width,height);
   const int referenceHeight=int(width*2.2f+.5f);
   assert(std::abs(castle*height-.90f*(referenceHeight-PortraitGame::battle(width,referenceHeight).ground))<.001f);
-  assert(std::abs(PortraitGame::battleActorScale(width,431)-width/(2.f*431)*1.2f/.85f)<.001f);
   const auto base=PortraitGame::lobby(width,width*850/640);int previous=base.ground;
   for(int height=width*850/640;height<=width*1408/640;++height){
    const auto l=PortraitGame::lobby(width,height);

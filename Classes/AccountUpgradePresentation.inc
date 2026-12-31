@@ -9,7 +9,7 @@
 #include "RailStoryModel.h"
 #include <deque>
 namespace AccountUpgradeFx {
-struct UpgradeEvent {int beforeLevel=0,afterLevel=0,stars=0;long long before=0,after=0,energy=0;float age=0,x=.5f,y=.45f;std::string title,detail;};
+struct UpgradeEvent {bool compact=false;int beforeLevel=0,afterLevel=0,stars=0;long long before=0,after=0,energy=0;float age=0,x=.5f,y=.45f;std::string title,detail;};
 static std::deque<UpgradeEvent> queue;
 static int finger=-1;static bool pressed=false;
 constexpr int Confirm=1900001180;
@@ -34,10 +34,11 @@ static MeterFrame meterFrame(const UpgradeEvent& e,float age){
 }
 static bool visible(){return (drawHandle==MD_LOBBY||drawHandle==MD_GAMEMENU)&&!(RailStoryOverlayActive()&&RailStoryModel::intro(robin.railStory))&&!MergeRoulettePreparationOpen()&&!CastleConstructionPresentationActive()&&!SharedRewardOpen()&&!GrowthJourneyIsOpen()&&!SocialAuth::modal();}
 }
-bool AccountUpgradeActive(){return !AccountUpgradeFx::queue.empty()&&AccountUpgradeFx::visible();}
+bool AccountUpgradeActive(){return !AccountUpgradeFx::queue.empty()&&!AccountUpgradeFx::queue.front().compact&&AccountUpgradeFx::visible();}
 void AccountUpgradeReset(){AccountUpgradeFx::queue.clear();AccountUpgradeFx::finger=-1;}
 void AccountUpgradeAward(int kind,int rarity,int level,const char* title,const char* detail,float x,float y){
  AccountGrowthAward(AccountUpgrade::stars(kind,rarity,level),title,detail,x,y);
+ if(kind==AccountUpgrade::Hero&&!AccountUpgradeFx::queue.empty())AccountUpgradeFx::queue.back().compact=true;
 }
 void AccountGrowthAward(int stars,const char* title,const char* detail,float x,float y){
  if(stars<=0)return;
@@ -50,7 +51,7 @@ void AccountGrowthAward(int stars,const char* title,const char* detail,float x,f
  else queue.push_back(e); // Presentation only. Caller checkpoints stars with the upgrade.
 }
 bool AccountUpgradeTouch(int phase,int id,float x,float y){
- using namespace AccountUpgradeFx;if(queue.empty()||!visible())return false;
+ using namespace AccountUpgradeFx;if(queue.empty()||queue.front().compact||!visible())return false;
  const float s=DX/640.f;const int left=(int)(80*s),top=DY/2-(int)(125*s),width=(int)(480*s),height=(int)(64*s);
  const bool inside=x>=left&&x<left+width&&y<=top&&y>top-height;
  if(phase==0&&finger<0){finger=id;pressed=inside&&queue.front().age>=celebrationAt(queue.front())+.2f;}
@@ -78,9 +79,9 @@ void AccountUpgradeDraw(float delta){
  char label[96];
  if(maximum)snprintf(label,sizeof(label),"MAX");
  else snprintf(label,sizeof(label),"%s",UiAction::Sizing::amount(current).c_str());
- BarUi::View meterBar;meterBar.x=x;meterBar.top=top;meterBar.w=w;meterBar.h=h;meterBar.text=label;meterBar.fontPixels=ResourceHeaderLayout::AmountPixels;meterBar.headerNumbers=true;meterBar.levelFontPixels=ResourceHeaderLayout::LevelPixels;meterBar.color=0xF6E6B8;
+ BarUi::View meterBar;meterBar.x=x;meterBar.top=top;meterBar.w=w;meterBar.h=h;meterBar.frameHeight=(int)(ResourceHeaderLayout::FrameHeight*s);meterBar.text=label;meterBar.fontPixels=ResourceHeaderLayout::AmountPixels;meterBar.headerNumbers=true;meterBar.levelFontPixels=ResourceHeaderLayout::LevelPixels;meterBar.color=0xF6E6B8;
  meterBar.icon=ICON_STAR;meterBar.iconSize=(int)(ResourceHeaderLayout::StarSize*s);meterBar.iconInset=(int)(8*s);meterBar.iconPulse=event?1.f+.10f*meter.glow:1.f;meterBar.level=level+1;
- meterBar.progress=(float)std::min(1.,current/(double)need);meterBar.full=meter.full;meterBar.shine=event&&age>=Flight&&age<filledAt(*event);
+ meterBar.fillColor=0x328FD1;meterBar.progress=(float)std::min(1.,current/(double)need);meterBar.full=meter.full;meterBar.shine=event&&age>=Flight&&age<filledAt(*event);
  BarDraw(meterBar);
  }
 
@@ -101,7 +102,8 @@ void AccountUpgradeDraw(float delta){
   }
   SetFontColor(0xF2D17C);char text[64];snprintf(text,sizeof(text),u8"성장 별 +%d",event->stars);CenterTextStrSolid(text,event->x*DX,event->y*DY-40*s,.75f*s);
  }
- if(age>=celebrationAt(*event)){
+ if(event->compact&&age>=celebrationAt(*event)){queue.pop_front();SetFontColor(COLOR_WHITE);SetAlpha(oldAlpha);return;}
+ if(!event->compact&&age>=celebrationAt(*event)){
   SetAlpha(18);MemRect(0,DY,DX,DY,0x000000);SetAlpha(32);
   const int left=(int)(48*s),top=DY/2+(int)(150*s),width=DX-(int)(96*s),height=(int)(360*s);
   MemRect(left,top,width,height,0x10252D);MemRectFrame(left,top,width,height,0x728A82);

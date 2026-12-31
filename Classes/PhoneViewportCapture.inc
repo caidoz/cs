@@ -1,9 +1,15 @@
 // Local screenshot fixture using actual title/lobby/battle renderers.
+#include "LobbyUiMotionReview.inc"
+#include "FirstPlayerTurnReview.inc"
+#include "UiPolishReview.inc"
 void TitlePhoneViewportDraw();
 bool PhoneViewportCaptureDraw(){
 #ifdef GAMEDEBUG
  const char* directory=getenv("CS_PHONE_CAPTURE_PATH");
  if(!directory||!getenv("CS_QA_ACCOUNT_PATH")||!getenv("CS_DEBUG_LOCAL_SAVE"))return false;
+ if(getenv("CS_UI_POLISH_REVIEW"))return UiPolishNativeReview(directory);
+ if(getenv("CS_FIRST_PLAYER_TURN_REVIEW"))return FirstPlayerTurnReviewCapture(directory);
+ if(getenv("CS_LOBBY_UI_MOTION_REVIEW"))return LobbyUiMotionReviewCapture(directory);
  // This fixture returns false: the normal PaintClet/LobbyDraw path owns every frame.
  if(getenv("CS_HOME_MOTION_REVIEW")){
   static bool initialized=false,pending=false,done=false;static int sample=0,warmFrames=0;
@@ -13,7 +19,7 @@ bool PhoneViewportCaptureDraw(){
    initialized=true;NewGame();robin.nickname="MotionReview";robin.railStory=18;robin.demoSeen[DEMO_TUTORIAL_END]=true;robin.mergeStageCleared=1;
    CastleTutorialLoad(CastleTutorial::Done);gCastleTutorialHints|=CastleTutorial::HintCrewMenu;robin.heroUnlockSeen=6;GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
    StartupEventPopup::account=gNetUserId;StartupEventPopup::prepared=true;
-   review=false;active=false;titleLobbyClock=-1;lobbyDepartureAge=-1;entryChoiceOpen=resumePromptOpen=quitPromptOpen=false;resumePromptChecked=true;
+   review=false;active=false;titleLobbyClock=lobbyUiEntryClock=-1;lobbyDepartureAge=-1;entryChoiceOpen=resumePromptOpen=quitPromptOpen=false;resumePromptChecked=true;
    cocos2d::Director::getInstance()->setDisplayStats(false);began=std::chrono::steady_clock::now();
   }
   if(warmFrames<30){if(++warmFrames==30)began=std::chrono::steady_clock::now();return false;}

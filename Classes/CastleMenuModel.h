@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "Data/CastleFacilities.h"
 #include "Data/CastleInteriorParts.h"
 #include <cstring>
@@ -18,7 +18,6 @@ inline unsigned char& Turret(Progress& p,int c){c=ClampVisual(c);return c<Count?
 inline int TurretLevel(const Progress& p,int c){c=ClampVisual(c);return c<Count?p.parts[c][3]:p.rooms[c-Count][4];}
 inline int RoomLevel(const Progress& p,int c,int i){return p.rooms[p.version>=4?0:Clamp(c)][i];}
 inline bool Owned(const Progress& p,int c) { return c>=0&&c<VisualCount&&(p.owned&(1u<<c))!=0; }
-inline bool EnableAllCastles(Progress& p) {const unsigned all=(1u<<VisualCount)-1;const bool changed=p.owned!=all;p.owned=all;return changed;}
 inline int Current(const Progress& p){int c=0;for(int i=0;i<VisualCount;++i)if(Owned(p,i))c=i;return c;}
 // The 40 retired cosmetic part slots hold the current castle's independent
 // room levels. Turret slots, legacy earned bonuses, raw save size and network

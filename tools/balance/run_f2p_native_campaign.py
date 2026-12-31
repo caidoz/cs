@@ -47,7 +47,7 @@ def show_native_window(pid, day, kind, paid=False):
         if owner.value == pid and user.IsWindowVisible(hwnd):
             user.ShowWindow(hwnd, 9)
             user.SetWindowPos(hwnd, None, 10, 10, 0, 0, 0x0001 | 0x0004 | 0x0040)
-            user.SetWindowTextW(hwnd, f'Castle Survivor - {"Paid survival" if paid else "F2P"} day {day} / {kind}')
+            user.SetWindowTextW(hwnd, f'{"Paid survival" if paid else "F2P"} | {kind} | day {day} - Castle Survivor')
             user.SetForegroundWindow(hwnd)
             found.append(int(hwnd))
         return True
@@ -177,6 +177,7 @@ def main():
     p.add_argument('--purchase-set',choices=('full','starter-growth'),default='full')
     p.add_argument('--phase-limit',type=int,help='Stop at a safe completed phase so paired lanes can alternate')
     p.add_argument('--native-phases',nargs='+',choices=('claims','extras','merge','loadout','growth','combat','inspect'),help='Resume an existing account for explicitly named native phases')
+    p.add_argument('--adventure-only',action='store_true',help='Ordinary campaign plus real claims/equipment growth; skip separate challenge/PvP extras')
     a = p.parse_args()
     if a.native_phases:
         assert a.resume, 'Named native phases require an existing account; never reset it'
@@ -201,7 +202,12 @@ def main():
     account = out / 'account'
     if not a.resume:
         if a.fresh:
-            account.mkdir(exist_ok=False)
+            # A prelaunch assertion can leave only consent, before NewGame or
+            # any account exists. Retain it and retry without resetting saves.
+            if account.exists():
+                assert all(p.name == 'terms.txt' for p in account.iterdir()), 'Untracked account must never be reset'
+            else:
+                account.mkdir(exist_ok=False)
             (account / 'terms.txt').write_text('#terms\t1\n#age_ok\t1\n#marketing\t0\n#marketing_night\t0\n', encoding='utf-8')
         elif account.exists():
             assert hashlib.sha256((account / 'serverdb.dat').read_bytes()).hexdigest() == hashlib.sha256((source / 'serverdb.dat').read_bytes()).hexdigest(), 'Untracked existing account differs from the fresh source'
@@ -211,8 +217,12 @@ def main():
     assert bool(build.get('paid_survival')) == a.paid_survival
     binary = ROOT / build['exe']
     assert build['passed'] and hashlib.sha256(binary.read_bytes()).hexdigest() == build['exe_sha256']
+    assert all(hashlib.sha256((ROOT/name).read_bytes()).hexdigest()==digest for name,digest in build.get('runtime_dependencies',{}).items())
+    if a.continuous:
+        assert build.get('render_fps')==60 and build.get('native_updates_per_frame')==1, 'Continuous native QA requires a reviewed 60 FPS, one-update-per-frame build'
     if a.frozen_build:
-        assert a.resume and a.session_minutes and a.wall_start_unix and a.build_manifest and 'comparison-' in out.name
+        assert a.resume and a.wall_start_unix and a.build_manifest
+        assert (a.session_minutes and 'comparison-' in out.name) or (a.continuous and out.name.startswith('f2p-native-reset-'))
     else:
         assert all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name, digest in build['sources'].items())
     assert all(hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest for name,digest in build.get('qa_sources',{}).items())
@@ -224,7 +234,7 @@ def main():
         initial=snapshot(account), executable=build['exe'], executable_sha256=build['exe_sha256'],
         simulated_active_seconds=0., actual_wall_seconds=0., initial_normal_source_trace=str(a.source_trace),
         cash=False, ads=False, funding=False, assumed_victories=False,
-        clock_scope='30 render frames/virtual second, two actual 1/60 native physics updates per frame; only offline gaps skipped. Test-process bootstrap excluded.',
+        clock_scope='60 rendered frames/virtual second, one actual 1/60 native physics update per frame; only offline gaps skipped. Test-process bootstrap excluded.',
         requested=dict(days=a.days, minutes_per_day=a.minutes, visits_per_day=a.visits))
     if a.session_minutes is not None:
         assert a.session_minutes>0 and 'comparison-' in out.name, 'Use new named comparison accounts'
@@ -261,6 +271,12 @@ def main():
         state.setdefault('build_history', []).append(dict(executable=state['executable'], sha256=state['executable_sha256']))
         state['executable'] = build['exe']
         state['executable_sha256'] = build['exe_sha256']
+    if state.get('native_render_fps')!=build.get('render_fps'):
+        state.setdefault('frame_policy_history',[]).append(dict(phase_start=len(state['phases']),
+            render_fps=build.get('render_fps'),native_updates_per_frame=build.get('native_updates_per_frame'),
+            previous_clock_scope=state.get('clock_scope')))
+    state['native_render_fps']=build.get('render_fps')
+    state['native_updates_per_frame']=build.get('native_updates_per_frame')
     start_wall = time.monotonic()
     initial_phase_count = len(state['phases'])
     prior_wall = state['actual_wall_seconds']
@@ -306,7 +322,8 @@ def main():
             shutil.copy2(account / 'serverdb.dat', phase / 'before.dat')
         env = env_base.copy()
         env.update(CS_CASTLE_REVIEW_PATH=phase.as_posix() + '/',
-            CS_QA_NATIVE_CLOCK=clock_input.as_posix(), CS_QA_NATIVE_CLOCK_PROGRESS=clock_output.as_posix())
+            CS_QA_NATIVE_CLOCK=clock_input.as_posix(), CS_QA_NATIVE_CLOCK_PROGRESS=clock_output.as_posix(),
+            CS_QA_FRAME_PROFILE=(phase / 'frame-profile.json').as_posix())
         if kind == 'opening':
             env.pop('CS_QA_RESUME', None)
             if before.get('sha256'):
@@ -404,6 +421,8 @@ def main():
                 setup_error = 'Assumed purchase setup did not persist all selected entitlements.'
         row = dict(kind=kind, day=state['day'], visit=state['visit'], status=status,
             executable_sha256=build['exe_sha256'],
+            render_fps=build.get('render_fps'),native_updates_per_frame=build.get('native_updates_per_frame'),
+            frame_profile=json.loads((phase/'frame-profile.json').read_text()) if (phase/'frame-profile.json').exists() else None,
             play_policy=env.get('CS_QA_PLAY_POLICY'), game_clock_before=initial_base + initial_remainder / 60, game_clock_after=state['clock'],
             path=str(phase.relative_to(ROOT)), game_seconds=round(seconds, 3),
             wall_seconds=round(time.monotonic() - began, 3),
@@ -427,7 +446,7 @@ def main():
         # A confirmed terminal tutorial reward intentionally retires its run
         # before the equipment/castle guides finish. This is not abandonment.
         terminal_tutorial = (kind == 'opening'
-            and 'PASS third enemy commits boss reward without region clear' in text
+            and ('PASS third enemy commits boss reward without region clear' in text or 'PASS third enemy commits one boss reward and the authored stage receipt' in text)
             and after['flags'].get(14, {}).get(0) == 18)
         row['settled_tutorial_receipt'] = terminal_tutorial
         discarded = kind != 'combat' and before['run'] and not after['run'] and not terminal_tutorial
@@ -480,12 +499,14 @@ def main():
     if a.paid_survival and not state.get('paid_setup_complete'):
         run('paid-setup')
         save(paid_setup_complete=True)
-    if a.session_minutes is not None:
+    if a.session_minutes is not None or (a.continuous and a.wall_start_unix):
+        # Continuous real-time play never enters the accelerated daily schedule.
         # No daily resets, visit jumps, forced incoming defeats or unearned grants.
-        deadline=state['base_epoch']+a.session_minutes*60
+        deadline=state['base_epoch']+a.session_minutes*60 if a.session_minutes is not None else float('inf')
+        state.setdefault('comparison_idle_seconds',0.)
         start_phases=len(state['phases'])
         def maintenance():
-            kinds=['claims','extras','claims','merge','loadout','growth']
+            kinds=['claims','merge','loadout','growth'] if a.adventure_only else ['claims','extras','claims','merge','loadout','growth']
             if a.paid_survival:kinds.append('paid')
             for kind in kinds:
                 if state['clock']>=deadline:return
@@ -511,6 +532,8 @@ def main():
                         while time.time()-began_wait<wait and calendar_now()<deadline:
                             time.sleep(min(10,max(.1,wait-(time.time()-began_wait))))
                             save(clock=calendar_now(),waiting_for_energy=True)
+                            if a.stop_file and a.stop_file.exists():
+                                raise CampaignSliceComplete()
                         wait=time.time()-began_wait
                     state['comparison_idle_seconds']+=wait
                     save(clock=calendar_now() if a.wall_start_unix else state['clock']+wait,waiting_for_energy=False)

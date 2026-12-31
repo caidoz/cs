@@ -1,8 +1,9 @@
-﻿// Procedural transient blocks: shared by skills, cannon and roulette. No runtime art.
+// Procedural transient blocks: shared by skills, cannon and roulette. No runtime art.
 enum class ImpactKind { Blunt, Slash, Pierce, Fire, Ice, Energy, Blast, Guard, Poison };
-struct CuteBurst{float x,y;int age,color,count;float power;bool healing;bool hit=false;ImpactKind kind=ImpactKind::Blunt;bool rapid=false;};
+struct CuteBurst{float x,y;int age,color,count;float power;bool healing;bool hit=false;ImpactKind kind=ImpactKind::Blunt;bool rapid=false;int actor=-1;};
 std::vector<CuteBurst> cuteBursts;
 bool hitParticleReviewFrozen=false,hitParticleReviewHidden=false;
+bool heroParticleReviewHidden=false;
 int cuteRapidAge=100,cuteRapidDir=1;
 int cuteHitStop=0,cuteRecoilAge=100,cuteHealAge=100,cuteAllyAge=100,cuteCameraAge=100;
 float cuteImpactPower=1.f,cuteCameraGain=0.f,cuteCameraX=0.f,cuteCameraY=0.f;
@@ -14,6 +15,12 @@ float cuteCameraZoom(){
  return 1.f+cuteCameraGain*attack*attack*(3-2*attack)*release*release*(3-2*release);
 }
 void cuteCamera(float gain,float x,float y){cuteCameraAge=0;cuteCameraGain=std::min(.045f,gain);cuteCameraX=x;cuteCameraY=y;}
+// UI is the default drawing space. Only explicit world/effect scopes opt in.
+struct CombatUiScope {
+ float zoom=battleSceneZoom,hit=hitZoom;bool world=worldDrawing;
+ CombatUiScope(){battleSceneZoom=hitZoom=1.f;worldDrawing=false;}
+ ~CombatUiScope(){battleSceneZoom=zoom;hitZoom=hit;worldDrawing=world;}
+};
 struct BattleSceneScope {
  AdaptiveUi::WorldScope adaptiveWorld{AdaptiveUi::state().ground,(float)DY};
  AdaptiveUi::PanScope bossPan{bossCameraPanY()};
@@ -55,31 +62,22 @@ void cuteLine(float x1,float y1,float x2,float y2,float width,int color){
  const float dx=x2-x1,dy=y2-y1;const int n=std::max(1,(int)(std::sqrt(dx*dx+dy*dy)/4.f));
  for(int i=0;i<=n;++i){float t=i/(float)n;mergeRect((int)(x1+dx*t-width*.5f),(int)(y1+dy*t+width*.5f),std::max(1,(int)width),std::max(1,(int)width),color);}
 }
-void cuteBeam(float x1,float y1,float x2,float y2,float progress,int color,float width,int age){
- const int alpha=m_lgrpAlpha;progress=std::max(0.f,std::min(1.f,progress));const float x=x1+(x2-x1)*progress,y=y1+(y2-y1)*progress;
- SetAlpha(alpha/4);cuteLine(x1,y1,x,y,width*2.2f,color);SetAlpha(alpha);
- cuteLine(x1,y1,x,y,width,color);cuteLine(x1,y1,x,y,std::max(2.f,width*.37f),0xFFF9FF);
- const float s=DX/640.f;
- for(int i=0;i<9;++i){const float t=std::fmod(age*.027f+i/9.f,1.f);if(t>progress)continue;
-  const float side=i%2?1.f:-1.f;cuteCube(x1+(x2-x1)*t,y1+(y2-y1)*t+side*(width+5*s),3.2f*s,color,true);}
- cuteCube(x,y,7*s,color);SetAlpha(alpha);
-}
 void cuteBurst(float x,float y,int color,float power=1.f,bool healing=false){
  if(cuteBursts.size()>=16)cuteBursts.erase(cuteBursts.begin());cuteBursts.push_back({x,y,0,color,healing?12:8,power,healing});
  if(healing)cuteHealAge=0;
 }
-void cuteHitBurst(float x,float y,int color,float power=1.f,ImpactKind kind=ImpactKind::Blunt,bool rapid=false){
+void cuteHitBurst(float x,float y,int color,float power=1.f,ImpactKind kind=ImpactKind::Blunt,bool rapid=false,int actor=-1){
  const float s=DX/640.f;
  // Large enemies can have their centre beyond the viewport. Keep the contact
  // feedback on the visible part of the struck body, clear of the screen edge.
  x=std::max(48*s,std::min(DX-48*s,x));y=std::max(48*s,std::min(DY-88*s,y));
  for(auto it=cuteBursts.rbegin();it!=cuteBursts.rend();++it){
   if(it->hit&&it->age==0&&std::abs(it->x-x)<2*s&&std::abs(it->y-y)<2*s){
-   it->power=std::max(it->power,power);it->color=color;it->kind=kind;it->rapid=rapid;return;
+   it->power=std::max(it->power,power);it->color=color;it->kind=kind;it->rapid=rapid;it->actor=actor;return;
   }
  }
  if(cuteBursts.size()>=16)cuteBursts.erase(cuteBursts.begin());
- cuteBursts.push_back({x,y,0,color,rapid?5:12,power,false,true,kind,rapid});
+ cuteBursts.push_back({x,y,0,color,rapid?5:12,power,false,true,kind,rapid,actor});
 }
 void cuteAdvance(bool actors=true){
  if(actors){++cuteRapidAge;++cuteRecoilAge;++cuteHealAge;++cuteAllyAge;++cuteCameraAge;}
@@ -92,6 +90,10 @@ void drawCuteBursts(){
  for(const auto& b:cuteBursts){
   if(hitParticleReviewHidden&&!b.healing)continue;
   if(b.hit){
+   const int type=b.actor>=ROBIN&&b.actor<=MAXX?b.actor:4;
+   const int count=hitMarkData[type*3+2]-1;
+   const int nativeAge=b.age*count/(b.rapid?12:28);
+   if(nativeAge<count){SetAlpha(alpha);const int first=hitMarkData[type*3+(b.power>=1.2f?1:0)];DrawEffect(1000+first+nativeAge,(int)b.x,(int)b.y,RIGHT,0,HITMARKZOOM*s);}
    const float t=b.age/(b.rapid?12.f:28.f),travel=1-std::pow(1-t,2.f);
    SetAlpha((int)(alpha*std::min(1.f,(1-t)*2.f)));
    for(int i=0;i<b.count;++i){
@@ -116,6 +118,23 @@ void drawCuteBursts(){
     else if(b.kind==ImpactKind::Fire)mergeRect((int)x-size/2,(int)y+size,size,size*2,tone);
     else if(b.age<12)cuteLine(x-std::cos(angle)*16*s,y-std::sin(angle)*16*s,x,y,(float)size,tone);
     else mergeRect((int)x-size/2,(int)y+size/2,size,size,tone);
+   }
+   // Hero contacts throw a second layer of solid pixel fragments around the
+   // native hit mark. It shares the real contact emitter and lifetime.
+   if(b.actor>=ROBIN&&b.actor<=MAXX&&!heroParticleReviewHidden){
+    const int fragments=b.rapid?6:12;
+    for(int i=0;i<fragments;++i){
+     const float angle=i*2.399963f+b.actor*.71f+.35f;
+     const float speed=70+(i%3)*20,spread=14+speed*travel;
+     const float x=b.x+std::cos(angle)*spread*s;
+     const float y=b.y+(std::sin(angle)*spread*.85f+20*travel-64*t*t)*s;
+     const int size=std::max(6,(int)((i%3==0?14:11)*(1-.2f*t)*s));
+     int tint=0;for(int shift:{0,8,16}){const int channel=(b.color>>shift)&255;tint|=(channel+(255-channel)*2/5)<<shift;}
+     if(i%3==0)tint=0xFFF4CF;
+     cuteLine(x-std::cos(angle)*18*s,y-std::sin(angle)*14*s,x,y,std::max(2.f,4*s),tint);
+     mergeRect((int)x-size/2,(int)y+size/2,size,size,tint);
+     if(i%3==0){const int core=std::max(2,size/3);mergeRect((int)x-core/2,(int)y+core/2,core,core,0xFFFFFF);}
+    }
    }
    if(b.age<5){
     const float r=(13-b.age)*s;

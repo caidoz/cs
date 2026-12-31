@@ -67,10 +67,20 @@ def render():
               'static const signed char Owner[CrewCount]={' + ','.join(str(info[c][3]) for c in range(64)) + '};',
               'inline int OwnerHero(int crew) {return crew>=0&&crew<CrewCount?Owner[crew]:-1;}',
               'inline int OwnedCrewAt(int hero,int role,int star,int k) {for(int c=0;c<CrewCount;++c)if(Crew[c].role==role&&Crew[c].star==star&&(hero<0||Owner[c]==hero)&&k--==0)return c;return -1;}',
-              '// 코스튬 6부위의 Lv → detail. 무기는 6칸, 나머지 부위는 1칸씩 성장.',
-              'inline int GearDetail(int family,int detail,int level) {',
-              ' const int step=family==4?6:1,cap=family==4?34:7;',
-              ' return detail<0?0:(detail+(level-1)*step>cap?cap:detail+(level-1)*step);', '}', '}']
+              '// 합성 단계 = 장비의 별. 단계 L 은 별 L 의 첫 장비다(같은 별 안 x1.25, 별이 바뀔 때 x2: content/equip_value.tsv).',
+              '// 단계 1 은 낀 장비 그대로, 낀 장비가 별 k 면 단계 L 은 별 min(6,k+L-1). 검·총·부메랑 35자루, 나머지 부위 8자루.',
+              '// 8자루 부위는 별이 나뉘는 모양이 로빈 줄(A)과 디아나·맥스 줄(B)로 갈린다.',
+              'inline int GearStarOf(int family,int detail,int hero=0) {',
+              ' if(family==4)return detail<5?1:detail<10?2:detail<15?3:detail<22?4:detail<29?5:6;',
+              ' static const signed char A[8]={1,2,3,3,4,5,6,6},B[8]={1,1,2,2,3,4,5,6};',
+              ' return (hero==0?A:B)[detail<0?0:detail>7?7:detail];', '}',
+              'inline int GearDetail(int family,int detail,int level,int hero=0) {',
+              ' if(detail<0)detail=0;',
+              ' if(level<=1)return detail;',
+              ' static const signed char Sword[7]={0,0,5,10,15,22,29},A[7]={0,0,1,2,4,5,6},B[7]={0,0,2,4,5,6,7};',
+              ' const int star=GearStarOf(family,detail,hero)+level-1>6?6:GearStarOf(family,detail,hero)+level-1;',
+              ' const int first=family==4?Sword[star]:(hero==0?A:B)[star];',
+              ' return detail>first?detail:first;', '}', '}']
     return '\n'.join(lines) + '\n'
 
 

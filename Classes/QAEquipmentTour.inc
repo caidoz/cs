@@ -1,15 +1,26 @@
 // This tour uses only the inventory earned by the ongoing QA account.
 static bool equipmentTour(){
- static int phase=0,hold=0,attempts=0,index=-1;static long long gold=0,quantity=0;static bool enhanceReady=false,equipped=false,saleCaptured=false;static EquipmentMergePlan quote;
+ static const int dwell=[](){const char* value=getenv("CS_QA_EQUIPMENT_HOLD_FRAMES");return value?std::max(0,std::min(1800,atoi(value))):0;}();
+ static int listDwell=0,detailDwell=0;
+ static int phase=0,hold=0,attempts=0,index=-1;static long long gold=0,quantity=0;static bool enhanceReady=false,equipped=false;static EquipmentMergePlan quote;
  static long long selectedId=0;
+ if(dwell&&(phase==1||phase==3)){
+  int& count=phase==1?listDwell:detailDwell;
+  if(count<dwell){++count;if(count==dwell)trace((std::string("OBS isolated native equipment dwell completes screen=")+(phase==1?"list":"detail")+" frames="+std::to_string(count)).c_str());return false;}
+ }
  if(selectedId)for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&&robin.inven[i].id==selectedId){index=i;break;}
  const auto stock=[](){long long total=0;for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY)total+=std::max(0LL,(long long)robin.inven[i].count);return total;};
  if(hold>0){--hold;return false;}hold=24;
  const auto check=[](bool value,const char* pass,const char* fail){trace(value?pass:fail);return value;};
- if(phase==0){if(resumePromptOpen){tapBox(resumeChoiceBox(0));trace("OBS declined unfinished sortie through actual Core dialog for the equipment tour");return false;}if(!tap(TOUCH_FUNC_COLLECTIONS)){trace("FAIL equipment entry missing in actual lobby");return true;}++phase;return false;}
+ if(phase==0){if(resumePromptOpen){trace("FAIL equipment tour must follow the completed saved sortie");return true;}if(!tap(TOUCH_FUNC_COLLECTIONS)){
+  char state[256];snprintf(state,sizeof(state),"OBS equipment entry draw=%d menu=%d popups=%d dock=%d entry=%.2f title=%.2f departure=%.2f tutorial=%d targets=%d",drawHandle,curMenu,popUpCnt,MergeRouletteLobbyDockVisible(),lobbyUiEntryClock,titleLobbyClock,lobbyDepartureAge,gTutorialTouchFunc,touchIndex);trace(state);
+  for(int i=0;i<touchIndex;++i){snprintf(state,sizeof(state),"OBS input command=%d rect=%d,%d,%d,%d",touchRect[i][4],touchRect[i][0],touchRect[i][1],touchRect[i][2],touchRect[i][3]);trace(state);}
+  capture("loss-equipment-entry");trace("FAIL equipment entry missing in actual lobby");return true;
+ }++phase;return false;}
  if(phase==1){
   int ownedCrew=0,ownedGear=0;for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&&robin.inven[i].count>0){if(robin.inven[i].type==ITEM_CREW)++ownedCrew;else if(IsEquipItemType(robin.inven[i].type))++ownedGear;}char ledger[120];snprintf(ledger,sizeof(ledger),"OBS actual inventory owned_crew=%d owned_equipment=%d",ownedCrew,ownedGear);trace(ledger);
   if(!check(curMenu==MENU_COLLECTIONS&&popUpCnt>0,"PASS actual equipment dock opens owned inventory","FAIL equipment dock did not open"))return true;
+  if(getenv("CS_QA_CAPTURE_MENUS"))capture("qa-equipment-list");
   for(int i=0;i<GetMaxInven();++i){const auto& it=robin.inven[i];if(it.type==ITEM_SWORD&&it.count>0&&(index<0||it.value>robin.inven[index].value))index=i;}
   if(index<0){trace("FAIL real starter weapon absent from owned equipment");return true;}selectedId=robin.inven[index].id;++phase;return false;
  }
@@ -49,40 +60,11 @@ static bool equipmentTour(){
   char line[180];snprintf(line,sizeof(line),"OBS actual merge recipes=%d gold=%lld materials=%d/%d/%d ready=%d",(int)quote.steps.size(),quote.gold,quote.materials[0],quote.materials[1],quote.materials[2],quote.ready);trace(line);capture("qa-actual-merge-quote");
   tap(1900000300);++phase;return false;
  }
- static int protectedIndex=-1;
- if(phase==9){Box x;check(!RailStory::find(1900000300,&x)&&robin.gold==gold&&stock()==quantity,"PASS merge X cancels without spending or consuming cards","FAIL merge cancellation mutates inventory or stays open");
-  if(getenv("CS_QA_EXECUTE_SELL")){
-   for(int n=0;n<GetMaxInven();++n){const auto& it=robin.inven[n];if(it.type==EMPTY||!IsEquipItemType(it.type)||it.locked||it.grade!=GRADE_NORMAL)continue;bool worn=false;for(int h=0;h<TOTALCHAR;++h)for(int e=0;e<TOTALEQUIP;++e)worn|=ao[h].equip[e].type!=EMPTY&&ao[h].equip[e].id==it.id;Box b;if(!worn&&RailStory::find(TOUCH_FUNC_ITEMDETAIL+n,&b)){protectedIndex=n;tap(TOUCH_FUNC_ITEMDETAIL+n);phase=19;return false;}}
-   trace("FAIL sale protection test has no visible spare equipment");return true;
-  }
-  check(tap(TOUCH_FUNC_EQUIPTAB_SELL),"PASS actual sell control receives Core release","FAIL sell control absent after merge close");++phase;return false;}
- if(phase==19){if(!check(menuDepth==1&&menuItem==protectedIndex&&tap(TOUCH_FUNC_ITEM_LOCK),"PASS spare equipment protection receives actual Core release","FAIL sale protection input"))return true;phase=20;return false;}
- if(phase==20){if(!check(robin.inven[protectedIndex].locked,"PASS spare equipment is protected before batch sale","FAIL protection did not persist in inventory"))return true;tap(TOUCH_FUNC_CLOSEALERT);phase=21;return false;}
- if(phase==21){check(tap(TOUCH_FUNC_EQUIPTAB_SELL),"PASS actual sell control receives Core release","FAIL sell control absent after protection");phase=10;return false;}
- if(phase==10){
-  if(!saleCaptured){saleCaptured=true;char line[240];snprintf(line,sizeof(line),"OBS sell modal draw=%d key=%d depth=%d rects=%d alert=%d gold_delta=%lld quantity_delta=%lld",drawHandle,keyHandle,menuDepth,touchIndex,alert,robin.gold-gold,stock()-quantity);trace(line);capture("qa-sell-state");return false;}
-  Box no;if(!check(RailStory::find(TOUCH_ALERT_NO,&no)&&robin.gold==gold&&stock()==quantity,"PASS selling asks before removing real equipment","FAIL sell confirmation missing or spends early"))return true;
-  capture("qa-actual-sell-confirmation");phase=14;return false;
+ if(phase==9){
+  Box button;if(!check(!RailStory::find(1900000300,&button)&&robin.gold==gold&&stock()==quantity,"PASS merge X cancels without spending or consuming cards","FAIL merge cancellation mutates inventory or stays open"))return true;
+  if(!check(!RailStory::find(TOUCH_FUNC_EQUIPTAB_SELL,&button)&&!RailStory::find(TOUCH_ALERT_ITEMSELL,&button),"PASS permanent inventory exposes no sale or sale confirmation input","FAIL retired equipment sale action is visible"))return true;
+  if(getenv("CS_QA_EXECUTE_MERGE")){phase=15;return false;}trace("PASS real earned equipment tour completes");return true;
  }
- static std::vector<ITEM> saleBefore;static long long saleGold=0,saleCount=0;
- if(phase==14){
-  if(getenv("CS_QA_EXECUTE_SELL")){
-   saleBefore.resize(GetMaxInven());for(int n=0;n<GetMaxInven();++n)saleBefore[n]=robin.inven[n];saleGold=saleCount=0;
-   saleGold=EquipmentSaleQuote(&saleCount);
-   if(!check(saleCount>0&&tap(TOUCH_ALERT_ITEMSELL),"PASS actual sale confirmation receives Core release","FAIL sale confirmation or eligible inventory absent"))return true;phase=18;return false;
-  }
-  tap(TOUCH_ALERT_NO);phase=11;return false;
- }
- if(phase==18){
-  bool ok=robin.gold==gold+saleGold&&stock()==quantity-saleCount;
-  for(const auto& it:saleBefore){if(it.type==EMPTY||!IsEquipItemType(it.type))continue;bool worn=false;for(int h=0;h<TOTALCHAR;++h)for(int e=0;e<TOTALEQUIP;++e)worn|=ao[h].equip[e].type!=EMPTY&&ao[h].equip[e].id==it.id;
-   for(int h=0;h<TOTALCHAR;++h)for(int e=0;e<TOTALEQUIP;++e)worn|=robin.charData[h].equip[e].type!=EMPTY&&robin.charData[h].equip[e].id==it.id;
-   const bool keep=it.count<=0||it.id<=0||it.grade!=GRADE_NORMAL||it.locked||worn;int found=-1;for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type!=EMPTY&&robin.inven[n].id==it.id)found=n;ok=ok&&(keep?(found>=0&&EquipmentSalvageFingerprint(&robin.inven[found])==EquipmentSalvageFingerprint(&it)):found<0);
-  }
-  char out[160];snprintf(out,sizeof(out),"OBS actual sale items=%lld quoted_gold=%lld gold_delta=%lld",saleCount,saleGold,robin.gold-gold);trace(out);
-  check(ok,"PASS sale grants exact gold once and preserves worn protected and unrelated inventory","FAIL sale quote or ownership mismatch");capture("qa-earned-sale-complete");trace("PASS real earned equipment tour completes");return true;
- }
- if(phase==11){check(robin.gold==gold&&stock()==quantity,"PASS sell cancellation preserves all real inventory","FAIL sell cancellation loses inventory");if(getenv("CS_QA_EXECUTE_MERGE")){phase=15;return false;}trace("PASS real earned equipment tour completes");return true;}
  static std::vector<ITEM> expectedMerge;static int materialBefore[3]={};static std::vector<std::pair<int,unsigned long long>> unownedBefore;
  if(phase==15){quote=BuildEquipmentMergePlan();if(!quote.ready){trace("OBS actual owned equipment has no affordable merge; no resources injected");trace("PASS real earned equipment tour completes");return true;}
   gold=robin.gold;expectedMerge.resize(GetMaxInven());for(int n=0;n<GetMaxInven();++n)expectedMerge[n]=robin.inven[n];

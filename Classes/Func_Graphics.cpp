@@ -1,6 +1,8 @@
-﻿#include "CastleRoomGrowth.h"
+﻿#include "TutorialPointerPresentation.h"
+#include "CastleRoomGrowth.h"
 #include "Core.h"
 #include "AdaptiveLayout.h"
+#include "Data/CastleRoomLevelArt.h"
 #include "Data/ChestCatalog.h"
 #include <chrono>
 #include "TitleLobbyMotion.h"
@@ -19,13 +21,25 @@
 #include "ApprovedRuntimeImages.h"
 #include <unordered_map>
 #include <unordered_set>
+#include <map>
 #include <sstream>
 #include "QuietCardStyle.h"
 #include "RaisedButtonStyle.h"
 #include "HeroFragmentGrowth.h"
+#include "TitleLobbyMotion.h"
 // Opaque pixel-cut surfaces keep the scene from showing through the card.
+static void CardSurfaceMesh(int,int,int,int,int,int,int);
+static bool CollectUiSolidRect(int,int,int,int,int);
+static bool uiStaticCapture=false,uiCoverageCapture=false;
+static bool DrawCachedUiArtwork(const UiAction::Icon&,int,int,int,bool);
+static cocos2d::GLProgram* UiCoverageProgram();
+static bool uiEquipmentPrewarming=false;
+static int uiEquipmentWarmCreated=0;
+static bool DrawCachedUiVisual(const std::string&,int,int,int,int,bool,const std::function<void(int,int,bool)>&);
 static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color){
  if(w<=0||h<=0)return;
+ static const bool slow=getenv("CS_UI_SLOW_CARD_SURFACE")!=nullptr;
+ if(!slow){CardSurfaceMesh(x,top,w,h,radius,shape,color);return;}
  const int r=Max(0,Min(radius,Min(w,h)/3));
  if(!r){MemRect(x,top,w,h,color);return;}
  MemRect(x,top-r,w,h-2*r,color);
@@ -38,9 +52,167 @@ static void CardSurface(int x,int top,int w,int h,int radius,int shape,int color
  }
 }
 void DrawMenuBackdropCrop(cocos2d::Texture2D*,int,int,int,int,int,int,int,int);
+static void PaintCastleRoomLevelArt(int castle,int room,int level,int x,int top,int width,int height,bool includeBase){
+ if(castle<0||castle>=19||room<0||room>=CastleRoomGrowth::Count(castle)||width<=0||height<=0)return;
+ const int part=CastleInteriorParts::Begin(castle)+room;
+ const auto& p=CastleInteriorParts::Parts[part];level=CastleRoomLevelArt::Level(level);
+ const float z=Min(width/(float)p.w,height/(float)p.h);
+ const int w=Max(1,(int)(p.w*z)),h=Max(1,(int)(p.h*z));
+ if(includeBase){
+  const int base=CASTLE_INTERIOR_PART_FIRST_IMG+CastleInteriorParts::ImageIndex(part);
+  if(!sprite[base])LoadImg(base);if(!sprite[base])return;
+  DrawImage(p.w,p.h,0,0,x+(width-w)/2,top-(height-h)/2,false,0,0,0,0,z,sprite[base],base);
+ }
+ if(!level)return;
+ const int img=CASTLE_ROOM_LEVEL_FIRST_IMG+castle;
+ if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const int sx=(level-1)*CastleRoomLevelArt::Stride[castle],sy=CastleRoomLevelArt::Y(castle,room);
+ // The native image path shares the lobby's reveal mask and tint state.
+ DrawImage(p.w,p.h,sx,sy,x+(width-w)/2,top-(height-h)/2,false,0,0,0,0,z,sprite[img],img);
+}
+void DrawCastleRoomLevelArt(int castle,int room,int level,int x,int top,int width,int height){
+ PaintCastleRoomLevelArt(castle,room,level,x,top,width,height,true);
+}
+void DrawCastleRoomLevelLayers(int castle,int x,int top,int width,int height){
+ if(castle<0||castle>=19)return;
+ const int img=PORTRAIT_INTERIOR_FIRST_IMG+castle;
+ if(!sprite[img])LoadImg(img);if(!sprite[img])return;
+ const auto native=sprite[img]->getTexture()->getContentSizeInPixels();
+ // Keep the authored castle, shell and every unselected room on the base pass.
+ for(int room=0;room<CastleRoomGrowth::Count(castle);++room){
+  const int level=CastleMenuModel::ActualRoomLevel(robin.castleProgress,castle,room);if(level<=0)continue;
+  const auto& p=CastleRoomGrowth::Room(castle,room);
+  const int left=x+(int)std::lround(p.x*width/native.width),upper=top-(int)std::lround(p.y*height/native.height);
+  const int w=(int)std::lround((p.x+p.w)*width/native.width)-(left-x);
+  const int h=(int)std::lround((p.y+p.h)*height/native.height)-(top-upper);
+  PaintCastleRoomLevelArt(castle,room,level,left,upper,w,h,false);
+ }
+}
+// Presentation-only precious-metal glints. Independent of game/receipt clocks.
+void DrawShopPremiumArtworkEffect(int x,int top,int width,int height,int rank,bool deckFrame){
+ if(rank<1||width<12||height<12||x+width<clipX||x>clipX2||top<clipY2||top-height>clipY)return;
+ rank=std::min(rank,3);
+ static const auto born=std::chrono::steady_clock::now();
+ const float seconds=std::chrono::duration<float>(std::chrono::steady_clock::now()-born).count();
+ static std::vector<cocos2d::DrawNode*> pool;static unsigned lastFrame=0;static size_t slot=0;
+ const unsigned currentFrame=cocos2d::Director::getInstance()->getTotalFrames();
+ if(lastFrame!=currentFrame){slot=0;lastFrame=currentFrame;}
+ if(slot==pool.size()){auto* node=cocos2d::DrawNode::create();node->retain();pool.push_back(node);}
+ auto* shine=pool[slot++];shine->clear();
+ static const float chest[][2]={{.30f,.20f},{.74f,.27f},{.22f,.69f},{.78f,.72f},{.50f,.42f}};
+ static const float wall[][2]={{.13f,.20f},{.86f,.27f},{.10f,.78f},{.90f,.83f},{.50f,.13f}};
+ const float scale=std::min(width,height)/154.f,cycle=4.4f-rank*.35f,life=.55f+rank*.06f;
+ for(int i=0;i<rank+2;++i){
+  const float age=std::fmod(seconds+i*.73f+rank*.19f,cycle);if(age>=life)continue;
+  const float pulse=std::sin(age/life*3.14159265f),r=(3.f+3.f*pulse+rank*.5f)*scale;
+  const float px=x+(deckFrame?wall[i][0]:chest[i][0])*width,py=top-(deckFrame?wall[i][1]:chest[i][1])*height+age*2*scale;
+  if(px-r*1.5f<clipX||px+r*1.5f>clipX2||py+r*1.5f>clipY||py-r*1.5f<clipY2)continue;
+  const auto star=[&](float radius,float thickness,const cocos2d::Color4F& color){
+   shine->drawTriangle({px-thickness,py},{px+thickness,py},{px,py+radius},color);
+   shine->drawTriangle({px-thickness,py},{px,py-radius},{px+thickness,py},color);
+   shine->drawTriangle({px,py-thickness},{px-radius,py},{px,py+thickness},color);
+   shine->drawTriangle({px,py-thickness},{px,py+thickness},{px+radius,py},color);
+  };
+  const float alpha=pulse*m_lgrpAlpha/32.f;
+  star(r*1.45f,2.2f*scale,{1.f,.70f,.22f,alpha*.20f});
+  star(r,std::max(.7f,1.1f*scale),{1.f,.92f,.65f,alpha*.86f});
+  shine->drawDot({px,py},std::max(.7f,1.f*scale),{1.f,1.f,.95f,alpha});
+ }
+ AdaptiveUi::visit(shine);
+}
+// A continuous backlight, painted BEFORE artwork so only the surrounding aura
+// and rotating rays remain visible. Geometry is clipped away from text/actions.
+void DrawShopPremiumArtworkAura(int x,int top,int width,int height,int rank,bool deckFrame){
+ if(rank<1||width<12||height<12)return;
+ const float left=std::max(clipX,x-14),right=std::min(clipX2,x+width+14);
+ const float upper=std::min(clipY,top),lower=std::max(clipY2,top-height-6);
+ if(right<=left||upper<=lower)return;
+ rank=std::min(rank,3);
+ static const auto born=std::chrono::steady_clock::now();
+ const float seconds=std::chrono::duration<float>(std::chrono::steady_clock::now()-born).count();
+ static std::vector<cocos2d::DrawNode*> pool;static unsigned lastFrame=0;static size_t slot=0;
+ const unsigned currentFrame=cocos2d::Director::getInstance()->getTotalFrames();
+ if(lastFrame!=currentFrame){slot=0;lastFrame=currentFrame;}
+ // DrawNode's vertex shader already premultiplies RGB by opacity. ONE avoids
+ // applying that opacity a second time and making the backlight disappear.
+ if(slot==pool.size()){auto* node=cocos2d::DrawNode::create();node->retain();node->setBlendFunc({GL_ONE,GL_ONE});pool.push_back(node);}
+ auto* aura=pool[slot++];aura->clear();
+ const auto polygon=[&](const cocos2d::Vec2* points,int count,const cocos2d::Color4F& color){
+  cocos2d::Vec2 p[12],q[12];for(int n=0;n<count;++n)p[n]=points[n];
+  for(int side=0;side<4&&count;++side){
+   const float edge=side==0?left:side==1?right:side==2?lower:upper;
+   const auto coordinate=[&](const cocos2d::Vec2& v){return side<2?v.x:v.y;};
+   const auto inside=[&](const cocos2d::Vec2& v){return side==0||side==2?coordinate(v)>=edge:coordinate(v)<=edge;};
+   int out=0;auto previous=p[count-1];bool wasInside=inside(previous);
+   for(int n=0;n<count;++n){const auto current=p[n];const bool isInside=inside(current);
+    if(wasInside!=isInside){const float t=(edge-coordinate(previous))/(coordinate(current)-coordinate(previous));q[out++]=previous+(current-previous)*t;}
+    if(isInside)q[out++]=current;previous=current;wasInside=isInside;
+   }
+   count=out;for(int n=0;n<count;++n)p[n]=q[n];
+  }
+  if(count>=3)aura->drawSolidPoly(p,count,color);
+ };
+ const float cx=x+width*.5f,cy=top-height*.5f,pulse=.94f+.06f*std::sin(seconds*1.8f);
+ const float rx=width*(deckFrame?.61f:.65f)*pulse,ry=height*.65f*pulse,alpha=m_lgrpAlpha/32.f;
+ const auto color=[&](float angle,float opacity){
+  if(rank==1)return cocos2d::Color4F(.59f,.24f,1.f,opacity*alpha);
+  if(rank==2)return cocos2d::Color4F(1.f,.63f,.13f,opacity*alpha);
+  const float mix=.5f+.5f*std::sin(angle+seconds*.7f);
+  return cocos2d::Color4F(.68f+.32f*mix,.22f+.50f*mix,1.f-.72f*mix,opacity*alpha);
+ };
+ for(int ring=0;ring<8;++ring){
+  const float r=1.f-ring*.09f,opacity=(rank==1?.018f:rank==2?.047f:.068f)*(1.f+ring*.025f);
+  for(int n=0;n<32;++n){const float a=n*6.2831853f/32,b=(n+1)*6.2831853f/32;
+   const cocos2d::Vec2 tri[]={{cx,cy},{cx+std::cos(a)*rx*r,cy+std::sin(a)*ry*r},{cx+std::cos(b)*rx*r,cy+std::sin(b)*ry*r}};
+   polygon(tri,3,color((a+b)*.5f,opacity));
+  }
+ }
+ if(rank>=2)for(int n=0;n<(rank==3?12:8);++n){
+  const float a=seconds*.18f+n*6.2831853f/(rank==3?12:8),spread=rank==3?.09f:.065f;
+  const cocos2d::Vec2 ray[]={{cx+std::cos(a)*rx*.25f,cy+std::sin(a)*ry*.25f},
+   {cx+std::cos(a-spread)*rx,cy+std::sin(a-spread)*ry},
+   {cx+std::cos(a)*rx*1.08f,cy+std::sin(a)*ry*1.08f},
+   {cx+std::cos(a+spread)*rx,cy+std::sin(a+spread)*ry}};
+  polygon(ray,4,color(a,(rank==3?.24f:.15f)*(.85f+.15f*std::sin(seconds+n))));
+ }
+ AdaptiveUi::visit(aura);
+}
+// Connected castle walls and a corner spire; cells remain the live BattleShape.
+void DrawBattleGridProductArtwork(int expansion,int x,int top,int width,int height){
+ if(width<1||height<1)return;
+ const int tier=std::max(1,std::min(4,expansion))-1;
+ static const char* paths[]={"res/battle-deck-castle-tier-1-v5.png","res/battle-deck-castle-tier-2-v5.png","res/battle-deck-castle-tier-3-v5.png","res/battle-deck-castle-tier-4-v5.png"};
+ auto* frame=cocos2d::Director::getInstance()->getTextureCache()->addImage(paths[tier]);if(!frame)return;
+ frame->setAliasTexParameters();const auto native=frame->getContentSizeInPixels();
+ const float scale=std::min(width/native.width,height/native.height);
+ const int w=(int)(native.width*scale),h=(int)(native.height*scale),left=x+(width-w)/2,upper=top-(height-h)/2;
+ // Three UI slices reserve most vertical space for the live deck, while the
+ // connected battlements/spire and gate remain compact decorative caps.
+ const int sy1=(int)(native.height*.43f),sy2=(int)(native.height*.72f);
+ const int cap=(int)(h*.31f),foot=(int)(h*.18f),bay=h-cap-foot;
+ if(expansion==4)DrawShopPremiumArtworkAura(left,upper,w,h,3,true);
+ DrawMenuBackdropCrop(frame,0,0,(int)native.width,sy1,left,upper,w,cap);
+ DrawMenuBackdropCrop(frame,0,sy1,(int)native.width,sy2-sy1,left,upper-cap,w,bay);
+ DrawMenuBackdropCrop(frame,0,sy2,(int)native.width,(int)native.height-sy2,left,upper-cap-bay,w,foot);
+ DrawAccountBattleGridPreview(expansion,left+(int)(w*.17f),upper-cap-8,std::max(1,(int)(w*.69f)),std::max(1,bay-16));
+ if(expansion>=3)DrawShopPremiumArtworkEffect(left,upper,w,h,expansion-1,true);
+}
 // Unframed 64px pixel shortcuts share a small palette and coarse material highlights.
 void DrawLobbyShortcutArtwork(int x,int top,int size,int tag){
  const int saved=baseColor;const float z=size/64.f;
+ bool heroPackage=tag==32; // Package index 14 is hero growth; index 13 is treasure.
+#ifdef GAMEDEBUG
+ if(getenv("CS_HERO_PACKAGE_ICON_BEFORE"))heroPackage=false;
+#endif
+ if(heroPackage){
+  int who=0;for(int h=0;h<3;++h)if(ProgressionHasClaimable(3+h)){who=h;break;}
+  // Match the existing hero-growth destination's first claimable/default hero.
+  static const char* paths[]={"res/product-banner-robin.png","res/product-banner-diana.png","res/product-banner-maxx.png"};
+  auto* texture=cocos2d::Director::getInstance()->getTextureCache()->addImage(paths[who]);
+  if(texture){texture->setAliasTexParameters();const auto dim=texture->getContentSizeInPixels();const float scale=std::min(size/dim.width,size/dim.height);
+   DrawMenuBackdropCrop(texture,0,0,(int)dim.width,(int)dim.height,x+(int)((size-dim.width*scale)/2),top-(int)((size-dim.height*scale)/2),(int)(dim.width*scale),(int)(dim.height*scale));SetColor(saved);return;}
+ }
+ UiSolidBatch solids;
  const auto box=[&](int a,int b,int w,int h,int c){MemRect(x+(int)(a*z),top-(int)(b*z),std::max(1,(int)(w*z)),std::max(1,(int)(h*z)),baseColor?baseColor:c);};
  if(tag==36){ // Red postbox, letter slot and a single bright envelope.
   box(10,11,46,43,0x171923);box(15,7,36,48,0x171923);box(13,12,40,39,0xB92E35);
@@ -65,10 +237,10 @@ void DrawLobbyShortcutArtwork(int x,int top,int size,int tag){
   box(12,24,15,2,0xFFD78C);box(39,24,13,2,0xFFD78C);box(30,26,2,25,0xFFF3BA);
   box(35,28,3,23,0xD29A43);box(20,12,7,2,0xFFF0A9);box(38,12,7,2,0xFFF0A9);
   box(12,52,40,3,0x75412D);
-  if(tag>18){const int icons[]={ICON_STAR,ICON_EVENT_THOR,ICON_EVENT_BLUEJEWEL,ICON_EVENT_CROWN};DrawIcon(icons[(tag-18)%4],x+(int)(18*z),top-(int)(32*z),18*z/(float)ITEMICONSIZE,0,false,false,true);}
+  if(tag>18){solids.finish();const int icons[]={ICON_STAR,ICON_EVENT_THOR,ICON_EVENT_BLUEJEWEL,ICON_EVENT_CROWN};DrawIcon(icons[(tag-18)%4],x+(int)(18*z),top-(int)(32*z),18*z/(float)ITEMICONSIZE,0,false,false,true);}
  }else{
   static const int icons[]={ICON_EVENT_CROWN,ICON_EVENT_BLUEFLAG,ICON_EVENT_CLOVER,ICON_EVENT_REDBOOK,ICON_EVENT_SWORD,ICON_EVENT_MUSHROOM,ICON_EVENT_TROPHY,ICON_EVENT_GOLDSHEILD,ICON_EVENT_2SWORD,ICON_EVENT_HEART,ICON_EVENT_REDJEWEL,ICON_EVENT_GREENPOUCH,ICON_EVENT_CLOCK,ICON_EVENT_REDFLAG,ICON_EVENT_KEY,ICON_EVENT_BLUEJEWEL,ICON_EVENT_THOR};
-  DrawIcon(icons[std::max(0,std::min(16,tag-1))],x+size/8,top-size/8,(size*3/4)/(float)ITEMICONSIZE,0,false,false,true);
+  solids.finish();DrawIcon(icons[std::max(0,std::min(16,tag-1))],x+size/8,top-size/8,(size*3/4)/(float)ITEMICONSIZE,0,false,false,true);
  }
  SetColor(saved);
 }
@@ -82,9 +254,23 @@ static bool DrawNativeCardScene(int x,int top,int w,int h,int radius,int shape,i
  const int cropW=Min(sw,Max(1,(int)(w/z))),cropH=Min(sh,Max(1,(int)(h/z)));
  const int sx=(index%5)*sw+(sw-cropW)/2,sy=(index/5)*sh+(sh-cropH)/2;
  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2;
+ static const bool slow=getenv("CS_UI_SLOW_CARD_SURFACE")!=nullptr;
+ static std::vector<cocos2d::V3F_C4B_T2F> vertices;
+ static std::vector<unsigned short> indices;
+ vertices.clear();indices.clear();
+ const unsigned char opacity=(unsigned char)(m_lgrpAlpha*255/32);
+ const float premultiply=texture->hasPremultipliedAlpha()?opacity/255.f:1.f;
+ const int tint=baseColor?baseColor:0xFFFFFF;
+ const cocos2d::Color4B fill((unsigned char)(((tint>>16)&255)*premultiply),(unsigned char)(((tint>>8)&255)*premultiply),(unsigned char)((tint&255)*premultiply),opacity);
  const auto band=[&](int left,int upper,int width,int height){
   clipX=Max(cx,left);clipX2=Min(cx2,left+width);clipY=Min(cy,upper);clipY2=Max(cy2,upper-height);
-  if(clipX2>clipX&&clipY>clipY2)DrawMenuBackdropCrop(texture,sx,sy,cropW,cropH,x,top,w,h);
+  if(clipX2<=clipX||clipY<=clipY2)return;
+  if(slow){DrawMenuBackdropCrop(texture,sx,sy,cropW,cropH,x,top,w,h);return;}
+  const int l=Max(x,clipX),r=Min(x+w,clipX2),t=Min(top,clipY),b=Max(top-h,clipY2);if(l>=r||t<=b)return;
+  const unsigned short first=(unsigned short)vertices.size();
+  const float xy[4][2]={{(float)l,(float)t},{(float)r,(float)t},{(float)r,(float)b},{(float)l,(float)b}};
+  for(const auto& p:xy){cocos2d::V3F_C4B_T2F v;v.vertices={p[0],p[1],0};v.colors=fill;v.texCoords={(sx+(p[0]-x)*cropW/w)/texture->getPixelsWide(),(sy+(top-p[1])*cropH/h)/texture->getPixelsHigh()};vertices.push_back(v);}
+  for(int i:{0,1,2,0,2,3})indices.push_back(first+i);
  };
  const int r=Max(0,Min(radius,Min(w,h)/3));
  band(x,top-r,w,h-2*r);
@@ -93,7 +279,19 @@ static bool DrawNativeCardScene(int x,int top,int w,int h,int radius,int shape,i
   const int right=shape==3?0:cut;
   band(x+cut,top-row,w-cut-right,1);band(x+right,top-h+row+1,w-cut-right,1);
  }
- clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;return true;
+ clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
+ if(!slow&&!vertices.empty()){
+  static std::vector<cocos2d::Sprite*> pool;static unsigned stamp=~0u;static size_t slot=0;
+  const unsigned frame=cocos2d::Director::getInstance()->getTotalFrames();if(stamp!=frame){stamp=frame;slot=0;}
+  if(slot==pool.size()){auto* q=cocos2d::Sprite::createWithTexture(texture);q->retain();pool.push_back(q);}
+  auto* q=pool[slot++];q->setTexture(texture);q->cocos2d::Node::setContentSize({(float)DX,(float)DY});q->setAnchorPoint({0,0});q->setPosition({0,0});q->setScale(1);q->setColor(cocos2d::Color3B::WHITE);q->setOpacity(255);
+  q->setGLProgram(cocos2d::GLProgramCache::getInstance()->getGLProgram(grayScale?"grayscale":cocos2d::GLProgram::SHADER_NAME_POSITION_TEXTURE_COLOR_NO_MVP));
+  cocos2d::TrianglesCommand::Triangles triangles;triangles.verts=vertices.data();triangles.indices=indices.data();triangles.vertCount=(int)vertices.size();triangles.indexCount=(int)indices.size();
+  cocos2d::PolygonInfo info;info.setTriangles(triangles);info.setRect(cocos2d::Rect(0,0,(float)DX,(float)DY));q->setPolygonInfo(info);
+  if(uiCoverageCapture){if(auto* coverage=UiCoverageProgram())q->setGLProgram(coverage);}
+  AuditDrawnTexture(texture);VisitConversationSceneSprite(q);
+ }
+ return true;
 }
 void DrawUnitCardFrame(int x,int top,int w,int h,int rank,bool selected,bool locked){
  if(w<16||h<20)return;
@@ -151,25 +349,29 @@ void DrawCrewCollectionFrame(int x,int top,int w,int h,int rank,bool locked){
 }
 void DrawUnitCardProgress(int x,int top,int w,int h,long long have,long long need){
  if(w<8||h<6)return;
- const bool ready=need>0&&have>=need;
- const int fill=need>0?(int)((w-4)*std::min(1.0,std::max(0.0,have/(double)need))):w-4;
- MemRect(x,top,w,h,0x0A1729);
- MemRectFrameThick(x,top,w,h,0x8CA9C4,1);
- if(fill>0){MemRect(x+2,top-2,fill,h-4,ready?0x65B72F:0x269BC8);MemRect(x+2,top-2,fill,Max(1,(h-4)/3),ready?0xB6EB71:0x72D9F0);}
  char amount[80];if(need>0)snprintf(amount,sizeof(amount),"%lld / %lld",have,need);else snprintf(amount,sizeof(amount),"MAX");
- DrawUiOutlinedText(amount,x+2,top,w-4,h,Min(18,Max(10,h-3)));
+ BarUi::View bar;bar.x=x;bar.top=top;bar.w=w;bar.h=h;bar.frameHeight=h;bar.text=amount;
+ bar.progress=need>0?(float)std::min(1.,std::max(0.,have/(double)need)):1.f;
+ bar.fillColor=need>0&&have>=need?0x45DF32:0x2CA6EE;bar.fontPixels=Min(18,Max(10,h-3));
+ BarDraw(bar);
 }
+
 void DrawIllustratedCardFrame(int x,int top,int w,int h,int rank,bool selected,int itemType,int backgroundIndex,int borderTint){
- if(itemType==ITEM_CREW){DrawUnitCardFrame(x,top,w,h,rank,selected,false);return;}
  if(w<8||h<8)return;
+ const bool equipment=itemType>=ITEM_SWORD&&itemType<ITEM_NECK;
+ if(!uiStaticCapture&&equipment&&rank>=1&&rank<=6&&backgroundIndex==rank-1&&borderTint<0&&baseColor==0&&grayScale==0
+  &&(uiEquipmentPrewarming||(drawHandle==MD_LOBBY&&curMenu==MENU_COLLECTIONS&&popUpCnt>0&&x>=clipX&&x+w<=clipX2&&top<=clipY&&top-h-4*Max(1,DX/640)>=clipY2))){
+  std::ostringstream key;key<<"equipment:"<<w<<':'<<h<<':'<<rank<<':'<<selected<<':'<<DX;
+  if(DrawCachedUiVisual(key.str(),x,top,w,h,uiEquipmentPrewarming,[=](int left,int upper,bool){DrawIllustratedCardFrame(left,upper,w,h,rank,selected,ITEM_SWORD,backgroundIndex,-1);})||uiEquipmentPrewarming)return;
+ }
  const int p=Max(1,DX/640),edge=Max(2*p,Min(6*p,Min(w,h)/24));
- const bool crew=itemType==ITEM_CREW,gold=itemType==ITEM_GOLD,energy=itemType==ITEM_HEART;
+ const bool gold=itemType==ITEM_GOLD,energy=itemType==ITEM_HEART;
  const bool material=itemType>=ITEM_GEM&&itemType<=ITEM_QUEST;
- const int shape=crew||gold?0:energy?3:material?2:1;
- const int radius=material?0:Max(3*p,Min(w,h)/(gold?5:crew?9:12));
+ const int shape=gold?0:energy?3:material?2:1;
+ const int radius=material?0:Max(3*p,Min(w,h)/(gold?5:12));
  const int border=borderTint>=0?borderTint:gold?0xD7AF66:energy?0xE3C457:QuietCard::Color(rank);
- const int fill=crew?0x192D2B:gold?0x322A1C:energy?0x2E2C1B:material?0x2B2531:0x202B37;
- const int motif=crew?0x263D37:gold?0x443A25:energy?0x434028:material?0x3C3343:0x2C3A48;
+ const int fill=gold?0x322A1C:energy?0x2E2C1B:material?0x2B2531:0x202B37;
+ const int motif=gold?0x443A25:energy?0x434028:material?0x3C3343:0x2C3A48;
  CardSurface(x,top,w,h,radius,shape,0x0D141B);
  CardSurface(x+p,top-p,w-2*p,h-2*p,Max(0,radius-p),shape,border);
  const int inset=edge+p,iw=w-2*inset,ih=h-2*inset;
@@ -1053,14 +1255,20 @@ void HitZoomUpdate(void)
 // resource pruning can be checked against actual renderer requests.
 static std::unordered_map<unsigned int,std::string> auditTextureNames;
 static std::unordered_set<unsigned long long> auditTextureEdges;
+static const std::string& AssetDrawAuditPath(){
+ // Review configuration is supplied before process launch, never changed by
+ // gameplay. Avoid a CRT environment scan for every submitted sprite.
+ static const std::string path=[](){const char* p=getenv("CS_ASSET_DRAW_AUDIT");return p?std::string(p):std::string();}();
+ return path;
+}
 static void RegisterAuditTexture(const std::string& name,cocos2d::Texture2D* tex){
- if(!tex||!getenv("CS_ASSET_DRAW_AUDIT"))return;
+ const auto& path=AssetDrawAuditPath();if(!tex||path.empty())return;
  static bool started=false;
- if(!started){FILE* file=fopen(getenv("CS_ASSET_DRAW_AUDIT"),"ab");if(file){fprintf(file,"BEGIN\n");fclose(file);}started=true;}
+ if(!started){FILE* file=fopen(path.c_str(),"ab");if(file){fprintf(file,"BEGIN\n");fclose(file);}started=true;}
  auditTextureNames[tex->getName()]=name;
 }
 void AuditDrawnTexture(cocos2d::Texture2D* tex){
- const char* path=getenv("CS_ASSET_DRAW_AUDIT");if(!path||!*path||!tex)return;
+ const auto& auditPath=AssetDrawAuditPath();if(auditPath.empty()||!tex)return;const char* path=auditPath.c_str();
  const unsigned int source=tex->getName();
  const unsigned int dest=gRenderTarget?gRenderTarget->getSprite()->getTexture()->getName():0;
  const unsigned long long edge=((unsigned long long)dest<<32)|source;
@@ -1189,24 +1397,28 @@ void LoadSpriteFromTexture(int textureIdx)
 //드로우 콜마다 렌더타겟을 바인딩하거나 renderer->render() 로 플러시하지 않는다.
 //gRenderTarget �� nullptr �̸� ��������Ʈ�� ���� ���̴� ���Ž� ��θ�?����.
 float titleLobbyClock=-1.f,uiSceneMotionY=0.f,uiSceneMotionX=0.f,titleEntranceClock=0.f;
-void BeginTitleLobbyMotion(){titleLobbyClock=0.f;}
+float lobbyUiExitClock=-1.f,lobbyUiEntryClock=-1.f;
+LobbyUiMotion::Pose GetLobbyUiMotion(LobbyUiMotion::Group group,int row){return LobbyUiMotion::pose(group,lobbyUiEntryClock,lobbyUiExitClock,(float)DX,(float)DY,row);}
+void BeginLobbyUiMotion(){
+ lobbyUiEntryClock=0.f;lobbyUiExitClock=-1.f;
+#ifdef GAMEDEBUG
+ if(getenv("CS_FREEZE_LOBBY_UI_MOTION")&&getenv("CS_QA_ACCOUNT_PATH"))lobbyUiEntryClock=-1.f;
+#endif
+}
+void AdvanceLobbyUiMotion(float dt){if(lobbyUiEntryClock>=0){
+ const float before=lobbyUiEntryClock;lobbyUiEntryClock+=std::max(0.f,std::min(.1f,dt));
+ if(before<.36f&&lobbyUiEntryClock>=.36f)PlayMusic(M_DOWN);
+ if(before<.78f&&lobbyUiEntryClock>=.78f)PlayMusic(M_BUTTON);
+ if(lobbyUiEntryClock>=1.55f)lobbyUiEntryClock=-1.f;
+}}
+void BeginTitleLobbyMotion(){titleLobbyClock=0.f;BeginLobbyUiMotion();}
 void AdvanceTitleLobbyMotion(float dt){if(titleLobbyClock>=0){
- const float before=titleLobbyClock;titleLobbyClock+=std::max(0.f,std::min(.1f,dt));
- if(before<.84f&&titleLobbyClock>=.84f)PlayMusic(M_DOWN);
- for(int i=0;i<5;++i){const float pop=.98f+i*.13f;if(before<pop&&titleLobbyClock>=pop)PlayMusic(M_BUTTON);}
+ titleLobbyClock+=std::max(0.f,std::min(.1f,dt));
  if(titleLobbyClock>=2.10f)titleLobbyClock=-1.f;
 }}
 float TitleLobbyEase(float begin,float end){if(titleLobbyClock<0)return 1.f;float t=std::max(0.f,std::min(1.f,(titleLobbyClock-begin)/(end-begin)));return 1.f-(1.f-t)*(1.f-t)*(1.f-t);}
 float TitleEntranceEase(float begin,float end){float t=std::max(0.f,std::min(1.f,(titleEntranceClock-begin)/(end-begin)));return t*t*(3.f-2.f*t);}
-float LobbyTopbarDrop(){
- if(titleLobbyClock<0)return 0;float t=titleLobbyClock-.36f;
- if(t<.48f){float q=std::max(0.f,t/.48f);return (DY+120*DX/640.f)*(1-q)*(1-q)*(1-q);}
- float q=t-.48f;return -14*DX/640.f*std::exp(-7*q)*std::sin(22*q);
-}
-float LobbyNavPop(int i){
- if(titleLobbyClock<0)return 1;float t=std::max(0.f,std::min(1.f,(titleLobbyClock-.98f-i*.13f)/.42f));
- if(t<=0)return 0;float q=t-1;return 1+2.70158f*q*q*q+1.70158f*q*q;
-}
+float LobbyTopbarDrop(){return GetLobbyUiMotion(LobbyUiMotion::Upper).y;}
 float battleSceneZoom=1.f,battleSceneFocusX=0.f,battleSceneFocusY=0.f;
 static bool distantCastleHaze=false;
 void SetDistantCastleHaze(bool enabled){distantCastleHaze=enabled;}
@@ -1229,6 +1441,11 @@ void main(){
  if(program)target->setGLProgram(program);
 }
 #include "ConversationSceneTransform.inc"
+static cocos2d::GLProgram* UiCoverageProgram(){
+ static cocos2d::GLProgram* coverage=nullptr;
+ if(!coverage){coverage=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,"varying vec4 v_fragmentColor; varying vec2 v_texCoord; void main(){gl_FragColor=vec4(1.0,1.0,1.0,texture2D(CC_Texture0,v_texCoord).a*v_fragmentColor.a);}");if(coverage)coverage->retain();}
+ return coverage;
+}
 void AfterSpriting(cocos2d::Sprite* src) {
  ApplyDistantCastleHaze(src);
  const auto scenePosition=src->getPosition();if(uiSceneMotionY!=0||uiSceneMotionX!=0)src->setPosition(scenePosition+cocos2d::Vec2(uiSceneMotionX,uiSceneMotionY));
@@ -1236,6 +1453,12 @@ void AfterSpriting(cocos2d::Sprite* src) {
  ApplyCastleRevealMask(src);
  ApplyCastleAmbientEffect(src);
 	AuditDrawnTexture(src->getTexture());
+ if(uiStaticCapture){
+  src->setBlendFunc(BLEND_ORIGIN);
+  if(uiCoverageCapture){
+   if(auto* coverage=UiCoverageProgram())src->setGLProgram(coverage);
+  }
+ }
 
 	if (gRenderTarget)
 		VisitConversationSceneSprite(src);
@@ -1316,6 +1539,7 @@ std::string  GetResourceName(int type, int idx)
         if(idx==LOGIN_GOOGLE_IOS_IMG)return "res/login-google-ios-en.png";
         if(WeaponArtworkView::Id(idx)>=0)return "res/grid_items-grid"+std::to_string(WeaponArtworkView::Id(idx))+".png";
 		if(idx>=CASTLE_INTERIOR_PART_FIRST_IMG&&idx<=CASTLE_INTERIOR_PART_LAST_IMG){const auto& p=CastleInteriorParts::Parts[CastleInteriorParts::PartIndex(idx-CASTLE_INTERIOR_PART_FIRST_IMG)];char n[80];snprintf(n,sizeof(n),"res/castle-interior-part-%02d-%02d.png",p.castle+1,p.local);return n;}
+		if(idx>=CASTLE_ROOM_LEVEL_FIRST_IMG&&idx<=CASTLE_ROOM_LEVEL_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/castle-room-levels-%02d.png",idx-CASTLE_ROOM_LEVEL_FIRST_IMG+1);return n;}
 		if(idx>=PORTRAIT_UI_FIRST_IMG&&idx<=PORTRAIT_UI_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-ui-%02d.png",idx-PORTRAIT_UI_FIRST_IMG);return n;}
 		if(idx>=PORTRAIT_CASTLE_FIRST_IMG&&idx<=PORTRAIT_CASTLE_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-castle-%02d.png",idx-PORTRAIT_CASTLE_FIRST_IMG+1);return n;}
 		if(idx>=PORTRAIT_WHEEL_FIRST_IMG&&idx<=PORTRAIT_WHEEL_LAST_IMG){char n[64];snprintf(n,sizeof(n),"res/portrait-wheel-%02d.png",idx-PORTRAIT_WHEEL_FIRST_IMG+1);return n;}
@@ -1529,6 +1753,7 @@ static void RotateImageAxes(int w, int h, int xs, int ys, int x, int y, bool fli
 	renderSprite[getSpriteIdx]->setTextureRect(Rect(xs, ys, w, h));
 	renderSprite[getSpriteIdx]->setPosition(Vec2(x, y));
     ReviewRangedArtworkAxes(renderSprite[getSpriteIdx],srcIdx,"rotate");
+    renderSprite[getSpriteIdx]->setColor(Color3B::WHITE);
 
 	if (baseColor)//if (baseColor != 0x000000 && !baseColor)
 	{
@@ -1580,28 +1805,12 @@ bool DrawItemSeriesInBox(int icon,int x,int y,int w,int h,int alpha,bool rotate)
     if(!sprite[img])LoadImg(img);
     if(!sprite[img])return false;
     if(alpha<=0)return true;
-    const auto& a=ItemSeries::Artwork[id];
-    if(a.w<=0 || a.h<=0)return false;
     const float z=Min(w,h)/(float)ItemSeries::Size;
-    if(rotate)RotateImage(a.w,a.h,a.x,a.y,x+w/2,y-h/2,false,90,0,alpha,z,Vec2(.5f,.5f),sprite[img],img);
-    else DrawImage(a.w,a.h,a.x,a.y,x+(int)((w-a.w*z)*.5f),y-(int)((h-a.h*z)*.5f),false,0,0,0,alpha,z,sprite[img],img);
+    if(rotate)RotateImage(ItemSeries::Size,ItemSeries::Size,0,0,x+w/2,y-h/2,false,90,0,alpha,z,Vec2(.5f,.5f),sprite[img],img);
+    else DrawImage(ItemSeries::Size,ItemSeries::Size,0,0,x+(int)((w-ItemSeries::Size*z)*.5f),y-(int)((h-ItemSeries::Size*z)*.5f),false,0,0,0,alpha,z,sprite[img],img);
     return true;
 }
 
-// Reward UI thumbnail only. Board/inventory/held artwork retains its fixed zoom.
-bool DrawRewardGearThumbnail(int type,int detail,int x,int y,int w,int h) {
-    const int id=GridItems::FromItem(type,detail);
-    if(id<0||id>=225||w<=0||h<=0)return false;
-    const int img=GRID_ITEM_FIRST_IMG+id;
-    if(!sprite[img])LoadImg(img);
-    if(!sprite[img])return false;
-    const auto& b=WeaponCardBounds::Artwork[id];
-    const int sw=b.right-b.left,sh=b.bottom-b.top;
-    if(sw<=0||sh<=0)return false;
-    const float z=std::min(w/(float)sw,h/(float)sh);
-    RotateImage(sw,sh,b.left,b.top,x+w/2,y-h/2,false,0,0,m_lgrpAlpha,z,Vec2(.5f,.5f),sprite[img],img);
-    return true;
-}
 bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate,int contentBottomInset) {
     rotate+=EquipmentFootprint::artworkTurns(type);
     const int id=GridItems::FromItem(type,detail);
@@ -1614,11 +1823,15 @@ bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int
     const auto size=sprite[img]->getContentSize();
     if(size.width<=0 || size.height<=0)return false;
     // Preserve every original artwork aspect ratio; the board footprint is independent.
-    const float z=NativeArtworkScale::gearFor(id,DX/640.f);
+    float z=NativeArtworkScale::gearFor(id,DX/640.f);
+    const bool glove=type>=ITEM_GUNTLET&&type<=ITEM_GLOVE;
+    if(glove){const auto& bounds=WeaponCardBounds::Artwork[id];const bool sideways=((rotate%4+4)%4)%2!=0;
+        z=NativeGearIcons::DisplayZoom(z,w,h,sideways?bounds.bottom-bounds.top:bounds.right-bounds.left,sideways?bounds.right-bounds.left:bounds.bottom-bounds.top);}
     // One centre anchor and raster route for every orientation. Corner snapping
     // must not change texture sampling when the same artwork rotates.
     const int cx=x+w/2;
     float cy=y-h/2,sourceX=size.width*.5f,sourceY=size.height*.5f;
+    if(glove){const auto& bounds=WeaponCardBounds::Artwork[id];sourceX=(bounds.left+bounds.right)*.5f;sourceY=(bounds.top+bounds.bottom)*.5f;}
     if(contentBottomInset>=0){
         const auto& bounds=WeaponCardBounds::Artwork[id];
         const bool sideways=((rotate%4+4)%4)%2!=0;
@@ -2196,6 +2409,7 @@ void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int 
 	renderSprite[getSpriteIdx]->setTextureRect(Rect(xs, ys, w, h));
 	renderSprite[getSpriteIdx]->setPosition(Vec2(fx, fy));
     ReviewRangedArtworkAxes(renderSprite[getSpriteIdx],srcIdx,"axis-draw");
+    renderSprite[getSpriteIdx]->setColor(Color3B::WHITE);
 
 	if (baseColor) {
 		if (baseColor == 0xFFFFFF && !grayScale) {
@@ -2265,6 +2479,7 @@ void ShadowImageAxes(int w, int h, int xs, int ys, int x, int y, int res, float 
 	src->setScaleY(magnifyY);
 	src->setTextureRect(Rect(sourceX, sourceY, sourceW, sourceH));
 	src->setPosition(Vec2(drawX, drawY));
+	src->setColor(Color3B::WHITE);
 	if (baseColor)//if (baseColor != 0x000000 && !baseColor)
 	{
 		if (baseColor == 0xFFFFFF)
@@ -2695,6 +2910,7 @@ void MemRect(int x, int y, int w, int h, int fillCol)
 #endif
 
 
+	if(CollectUiSolidRect(x,y,w,h,color))return;
 	LoadSpriteFromTexture(MEMRECT_IMG);
 	src = renderSprite[getSpriteIdx];
 
@@ -4478,29 +4694,11 @@ static const char* GetAlphaText(int idx)
 
 //goldFont.png의 느낌표는 기존 PER(%) 별칭 좌표와 전혀 다른 위치에 있다.
 //문자열 파서에서 느낌표만 실제 아틀라스 영역을 직접 사용한다.
-static void GetGoldAlphaGlyphInfo(char value, int type,
-	int& w, int& h, int& srcX, int& srcY)
-{
-	if (value == '!') {
-		w = 24;
-		h = 43;
-		srcX = 419;
-		srcY = 288;
-		return;
-	}
-
-	int glyph = GetAlphaGlyph(value);
-	int base = TOTALALPHA * 6 * type;
-	w = goldAlphaInfo[base + TOTALALPHA * 0 + glyph];
-	h = goldAlphaInfo[base + TOTALALPHA * 1 + glyph];
-	srcX = goldAlphaInfo[base + TOTALALPHA * 2 + glyph];
-	srcY = goldAlphaInfo[base + TOTALALPHA * 3 + glyph];
-}
 
 // Shared smooth face for legacy numeric/English sprite-font adapters.
 static float ReadableNumberZoom(float inkHeight){
  static float nativeInk=0;
- if(!nativeInk){auto* sample=Label::createWithTTF("8","fonts/Pretendard-Medium.otf",FONT_HEIGHT+_2X);
+ if(!nativeInk){auto* sample=Label::createWithTTF("8","fonts/MaplestoryBold.ttf",FONT_HEIGHT+_2X);
   auto* glyph=sample->getLetter(0);nativeInk=glyph?glyph->getBoundingBox().size.height:18.f;}
  return inkHeight/Max(1.f,nativeInk);
 }
@@ -4513,7 +4711,7 @@ static std::string ReadableNumber(long long value,int sign,int digit,bool comma)
 }
 static void DrawReadableLegacy(const char* text,int x,int y,int align,float height){
  const float z=ReadableNumberZoom(height);
- static float line=0;if(!line){auto* l=Label::createWithTTF("8","fonts/Pretendard-Medium.otf",FONT_HEIGHT+_2X);line=l->getContentSize().height;}
+ static float line=0;if(!line){auto* l=Label::createWithTTF("8","fonts/MaplestoryBold.ttf",FONT_HEIGHT+_2X);line=l->getContentSize().height;}
  FittedTextStrSolid(text,x,y,100000,Max(1,(int)ceilf(line*z)),z,align,false);
 }
 
@@ -4687,7 +4885,7 @@ float GetNumDxTTF(long long int num, int sign, int font, int digit, bool comma, 
 	return GetNumDx(num, sign, font, digit, comma, zoom, fixed);
 	memset(&tempStr, 0, sizeof(tempStr));
 	addCommasToNumber(num, sign, tempStr, sizeof(tempStr));
-	fontLabelWidth = Label::createWithTTF(tempStr, "fonts/Pretendard-Medium.otf", FONT_HEIGHT + 1 * _2X);
+	fontLabelWidth = Label::createWithTTF(tempStr, "fonts/MaplestoryBold.ttf", FONT_HEIGHT + 1 * _2X);
 	textSize = fontLabelWidth->getContentSize();
 	width = textSize.width;
 	//fontLabelWidth->release();
@@ -7004,6 +7202,8 @@ void PushButtonDraw(int betType, int x, int y, int motion, float zoom, bool auto
 
 void DrawHand(int x, int y, int hFrame, float zoom)
 {
+ if(!TutorialPointer::allowed(RailStoryActive()||CastleTutorialLive()))return;
+ ++TutorialPointer::paints();
 	int imgIdx = IMG_HAND1 + (hFrame % 7 < 5 ? 0 : (hFrame % 7 - 4));
 
 	DrawImage(imgArray[imgIdx * 4 + 2], imgArray[imgIdx * 4 + 3], imgArray[imgIdx * 4 + 0], imgArray[imgIdx * 4 + 1], x + (float)(hFrame % 7 < 5 ? 0 : (hFrame % 7 == 5 ? 1 : 0)) * _2X * zoom, y - (float)(hFrame % 7 < 5 ? 0 : (hFrame % 7 == 5 ? -4 : -3)) * _2X * zoom, false, false, false, false, false, zoom, sprite[COMMON_IMG], COMMON_IMG);
@@ -7012,6 +7212,8 @@ void DrawHand(int x, int y, int hFrame, float zoom)
 // Do not apply DrawHand's legacy bounce: the tip must stay on the target.
 void DrawHandAtTarget(int x, int y, int frame, float zoom)
 {
+ if(!TutorialPointer::allowed(RailStoryActive()||CastleTutorialLive()))return;
+ ++TutorialPointer::paints();
 	const int phase = frame % 7;
 	const int hand = phase < 5 ? 0 : phase - 4;
 	static const int tip[3][2] = {{17,3},{12,1},{16,13}};
@@ -7350,3 +7552,156 @@ void BoxDraw(OBJECT* pObj)
 }
 
 #include "RaidRegionScenery.inc"
+
+// Keep the exact scanline mask, but submit one polygon instead of a Sprite
+// for every rounded-edge scanline. Reuse the existing white-geometry pool.
+static void CardSurfaceMesh(int x,int top,int w,int h,int radius,int shape,int color){
+ if(!texture[MEMRECT_IMG])LoadImg(MEMRECT_IMG);
+ static std::vector<cocos2d::V3F_C4B_T2F> vertices;
+ static std::vector<unsigned short> indices;
+ vertices.clear();indices.clear();
+ const unsigned char alpha=(unsigned char)(m_lgrpAlpha*255/32);
+ const float tint=texture[MEMRECT_IMG]->hasPremultipliedAlpha()?alpha/255.f:1.f;
+ const cocos2d::Color4B fill((unsigned char)(((color>>16)&255)*tint),(unsigned char)(((color>>8)&255)*tint),(unsigned char)((color&255)*tint),alpha);
+ const cocos2d::Tex2F uv(.5f/texture[MEMRECT_IMG]->getPixelsWide(),.5f/texture[MEMRECT_IMG]->getPixelsHigh());
+ const auto rect=[&](int left,int upper,int width,int height){
+  if(AdaptiveUi::centeredMenu()&&!AdaptiveUi::inWorld()&&!AdaptiveUi::state().bypass&&gRenderTarget==gScreenBuffer&&left==0&&upper==DY&&width==DX&&height==DY){left=AdaptiveUi::sceneLeft();width=AdaptiveUi::sceneWidth();}
+  if(HitZoomOn()){HitZoomPoint(&left,&upper);width=(int)(width*hitZoom);height=(int)(height*hitZoom);}
+#ifdef CLIPPING
+  if(left<clipX){width+=left-clipX;left=clipX;}if(left+width>clipX2)width=clipX2-left;
+  if(upper>clipY){height-=upper-clipY;upper=clipY;}if(upper-height<clipY2)height=upper-clipY2;
+#endif
+  if(width<=0||height<=0)return;
+  const unsigned short first=(unsigned short)vertices.size();
+  const float xy[4][2]={{(float)left,(float)upper},{(float)(left+width),(float)upper},{(float)(left+width),(float)(upper-height)},{(float)left,(float)(upper-height)}};
+  for(const auto& p:xy){cocos2d::V3F_C4B_T2F v;v.vertices={p[0],p[1],0};v.colors=fill;v.texCoords=uv;vertices.push_back(v);}
+  for(int i:{0,1,2,0,2,3})indices.push_back(first+i);
+ };
+ const int r=Max(0,Min(radius,Min(w,h)/3));
+ if(!r)rect(x,top,w,h);
+ else {
+  rect(x,top-r,w,h-2*r);
+  for(int row=0;row<r;++row){
+   const float d=r-row-.5f;
+   const int cut=shape==0?Max(0,(int)(r-std::sqrt(Max(0.f,r*r-d*d)))):r-row;
+   const int right=shape==3?0:cut;
+   rect(x+cut,top-row,w-cut-right,1);rect(x+right,top-h+row+1,w-cut-right,1);
+  }
+ }
+ if(vertices.empty())return;
+ if(!texture[MERGE_SOLID_RECTS_IMG]){texture[MERGE_SOLID_RECTS_IMG]=texture[MEMRECT_IMG];texture[MERGE_SOLID_RECTS_IMG]->retain();}
+ LoadSpriteFromTexture(MERGE_SOLID_RECTS_IMG);auto* sp=renderSprite[getSpriteIdx];
+ sp->cocos2d::Node::setContentSize({(float)DX,(float)DY});sp->setAnchorPoint({0,0});sp->setPosition({0,0});sp->setScale(1);sp->setColor(cocos2d::Color3B::WHITE);sp->setOpacity(255);
+ cocos2d::TrianglesCommand::Triangles triangles;
+ triangles.verts=vertices.data();triangles.indices=indices.data();triangles.vertCount=(int)vertices.size();triangles.indexCount=(int)indices.size();
+ cocos2d::PolygonInfo info;info.setTriangles(triangles);info.setRect(cocos2d::Rect(0,0,(float)DX,(float)DY));
+ sp->setPolygonInfo(info);AfterSpriting(sp);
+}
+
+namespace {
+struct UiSolidBatchState {
+ int depth=0;
+ std::vector<cocos2d::V3F_C4B_T2F> vertices;
+ std::vector<unsigned short> indices;
+};
+UiSolidBatchState& uiSolidBatchState(){static UiSolidBatchState s;return s;}
+}
+void BeginUiSolidBatch(){
+ auto& s=uiSolidBatchState();if(s.depth++==0){s.vertices.clear();s.indices.clear();}
+}
+static bool CollectUiSolidRect(int x,int top,int w,int h,int color){
+ auto& s=uiSolidBatchState();if(!s.depth)return false;
+ if(w<=0||h<=0)return true;
+ if(!texture[MEMRECT_IMG])LoadImg(MEMRECT_IMG);
+ CCASSERT(s.vertices.size()+4<65536,"UI geometry batch exceeds native index range");
+ const unsigned short first=(unsigned short)s.vertices.size();
+ const unsigned char alpha=(unsigned char)(m_lgrpAlpha*255/32);
+ const float premultiply=texture[MEMRECT_IMG]->hasPremultipliedAlpha()?alpha/255.f:1.f;
+ const cocos2d::Color4B fill((unsigned char)(((color>>16)&255)*premultiply),(unsigned char)(((color>>8)&255)*premultiply),(unsigned char)((color&255)*premultiply),alpha);
+ const cocos2d::Tex2F uv(.5f/texture[MEMRECT_IMG]->getPixelsWide(),.5f/texture[MEMRECT_IMG]->getPixelsHigh());
+ const float xy[4][2]={{(float)x,(float)top},{(float)(x+w),(float)top},{(float)(x+w),(float)(top-h)},{(float)x,(float)(top-h)}};
+ for(const auto& p:xy){cocos2d::V3F_C4B_T2F v;v.vertices={p[0],p[1],0};v.colors=fill;v.texCoords=uv;s.vertices.push_back(v);}
+ for(int i:{0,1,2,0,2,3})s.indices.push_back(first+i);
+ return true;
+}
+void EndUiSolidBatch(){
+ auto& s=uiSolidBatchState();CCASSERT(s.depth>0,"Unbalanced UI geometry scope");if(--s.depth||s.vertices.empty())return;
+ if(!texture[MERGE_SOLID_RECTS_IMG]){texture[MERGE_SOLID_RECTS_IMG]=texture[MEMRECT_IMG];texture[MERGE_SOLID_RECTS_IMG]->retain();}
+ LoadSpriteFromTexture(MERGE_SOLID_RECTS_IMG);auto* sp=renderSprite[getSpriteIdx];
+ sp->cocos2d::Node::setContentSize({(float)DX,(float)DY});sp->setAnchorPoint({0,0});sp->setPosition({0,0});sp->setScale(1);sp->setColor(cocos2d::Color3B::WHITE);sp->setOpacity(255);
+ cocos2d::TrianglesCommand::Triangles triangles;triangles.verts=s.vertices.data();triangles.indices=s.indices.data();triangles.vertCount=(int)s.vertices.size();triangles.indexCount=(int)s.indices.size();
+ cocos2d::PolygonInfo info;info.setTriangles(triangles);info.setRect(cocos2d::Rect(0,0,(float)DX,(float)DY));sp->setPolygonInfo(info);AfterSpriting(sp);
+}
+
+// Cache only explicitly static icon painters, never text, ownership-dependent
+// hero art, fades or animation. Separate RGB/coverage captures preserve the
+// original straight-alpha compositing over arbitrary moving backgrounds.
+static bool DrawCachedUiVisual(const std::string& key,int x,int top,int width,int height,bool allowCreate,const std::function<void(int,int,bool)>& paint){
+ static const bool disabled=getenv("CS_UI_NO_ART_CACHE")!=nullptr;
+ if(uiSolidBatchState().depth)return false;
+ if(disabled||uiStaticCapture||m_lgrpAlpha!=32||width<=0||height<=0||width>512||height>512||gRenderTarget!=gScreenBuffer||HitZoomOn()||AdaptiveUi::enabled()||AdaptiveUi::inWorld()||AdaptiveUi::popupAnimating()||AdaptiveUi::panning()||AdaptiveUi::movingControls()||uiSceneMotionX!=0||uiSceneMotionY!=0)return false;
+ static cocos2d::GLProgram* program=nullptr;
+ if(!program){program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,R"(
+varying vec4 v_fragmentColor;
+varying vec2 v_texCoord;
+uniform sampler2D uCoverage;
+uniform vec2 uExtent;
+uniform vec2 uOrigin;
+uniform vec2 uSize;
+uniform vec4 uClip;
+void main(){
+ vec2 uv=v_texCoord/uExtent;
+ vec2 p=uOrigin+vec2(uv.x,uv.y-1.0)*uSize;
+ if(p.x<uClip.x||p.x>=uClip.z||p.y>uClip.y||p.y<=uClip.w)discard;
+ gl_FragColor=vec4(texture2D(CC_Texture0,v_texCoord).rgb,texture2D(uCoverage,v_texCoord).r)*v_fragmentColor;
+})");if(program)program->retain();else return false;}
+ struct Entry {cocos2d::RenderTexture* rgb=nullptr; cocos2d::RenderTexture* coverage=nullptr;};
+ static std::map<std::string,Entry> cache;
+ auto found=cache.find(key);
+ const int pad=std::max(4,UiAction::Sizing::px(UiAction::Sizing::InkOutline,DX/640.f)+3),w=width+pad*2,h=height+pad*2;
+ if(found==cache.end()){
+  if(!allowCreate||cache.size()>=128)return false;
+  Entry e;e.rgb=cocos2d::RenderTexture::create(w,h);e.coverage=cocos2d::RenderTexture::create(w,h);if(!e.rgb||!e.coverage)return false;
+  e.rgb->retain();e.coverage->retain();
+  const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2,col=baseColor,gray=grayScale;
+  uiStaticCapture=true;
+  PushRenderTarget(e.rgb,nullptr,true);SetSectionClip(0,h,w,h,true);paint(pad,h-pad,false);PopRenderTarget();
+  uiCoverageCapture=true;
+  PushRenderTarget(e.coverage,nullptr,true);SetSectionClip(0,h,w,h,true);paint(pad,h-pad,true);PopRenderTarget();
+  uiStaticCapture=uiCoverageCapture=false;clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;SetColor(col);grayScale=gray;
+  found=cache.emplace(key,e).first;
+  if(uiEquipmentPrewarming)++uiEquipmentWarmCreated;
+ }
+ if(uiEquipmentPrewarming)return true;
+ static std::vector<cocos2d::Sprite*> pool;static unsigned stamp=~0u;static size_t slot=0;
+ const unsigned frame=cocos2d::Director::getInstance()->getTotalFrames();if(stamp!=frame){stamp=frame;slot=0;}
+ const auto& entry=found->second;auto* tex=entry.rgb->getSprite()->getTexture();tex->setAliasTexParameters();entry.coverage->getSprite()->getTexture()->setAliasTexParameters();
+ if(slot==pool.size()){auto* q=cocos2d::Sprite::createWithTexture(tex);q->retain();q->setGLProgramState(cocos2d::GLProgramState::create(program));pool.push_back(q);}
+ auto* q=pool[slot++];q->setTexture(tex);q->setFlippedY(true);q->setAnchorPoint({0,1});q->setTextureRect(cocos2d::Rect(0,0,(float)w,(float)h));q->setPosition({(float)(x-pad),(float)(top+pad)});q->setScale(1);q->setColor(cocos2d::Color3B::WHITE);q->setOpacity(255);q->setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
+ auto* state=q->getGLProgramState();state->setUniformTexture("uCoverage",entry.coverage->getSprite()->getTexture());state->setUniformVec2("uExtent",{w/(float)tex->getPixelsWide(),h/(float)tex->getPixelsHigh()});state->setUniformVec2("uOrigin",{(float)(x-pad),(float)(top+pad)});state->setUniformVec2("uSize",{(float)w,(float)h});state->setUniformVec4("uClip",{(float)clipX,(float)clipY,(float)clipX2,(float)clipY2});
+ AuditDrawnTexture(tex);AdaptiveUi::visit(q);return true;
+}
+static bool DrawCachedUiArtwork(const UiAction::Icon& art,int x,int top,int size,bool enabled){
+ if(!art.staticArtwork||size>256)return false;
+ std::ostringstream key;key<<"icon:"<<(uintptr_t)art.paint<<':'<<(uintptr_t)art.legacyPaint<<':'<<art.image<<':'<<art.tag<<':'<<size<<':'<<enabled<<':'<<DX;
+ return DrawCachedUiVisual(key.str(),x,top,size,size,uiEquipmentPrewarming,[&](int left,int upper,bool coverage){DrawUiOutlinedIcon(art,left,upper,size,coverage||enabled);});
+}
+int WarmStaticUiArtwork(const UiAction::Icon& art,int size){
+ if(AdaptiveUi::enabled()||gRenderTarget!=gScreenBuffer)return 0;
+ const int alpha=m_lgrpAlpha,col=baseColor,gray=grayScale,before=uiEquipmentWarmCreated;
+ SetAlpha(32);SetColor(0);grayScale=0;uiEquipmentPrewarming=true;
+ DrawCachedUiArtwork(art,0,size,size,true);
+ uiEquipmentPrewarming=false;SetAlpha(alpha);SetColor(col);grayScale=gray;return uiEquipmentWarmCreated-before;
+}
+void WarmEquipmentUiSurfaces(){
+ if(AdaptiveUi::enabled()||gRenderTarget!=gScreenBuffer)return;
+ static bool complete=false;if(complete)return;
+ const int alpha=m_lgrpAlpha,col=baseColor,gray=grayScale;
+ SetAlpha(32);SetColor(0);grayScale=0;uiEquipmentPrewarming=true;
+ const int cell=(AdaptiveUi::menuWidth()-72)/6;
+ const int sizes[][2]={{(int)(240.f*(cell/240.f)),(int)(332.f*(cell/240.f))},{72,72},{48,48}};
+ for(const auto& size:sizes)for(int rank=1;rank<=6;++rank)for(int selected=0;selected<2;++selected)
+  DrawIllustratedCardFrame(0,size[1],size[0],size[1],rank,selected!=0,ITEM_SWORD,rank-1,-1);
+ uiEquipmentPrewarming=false;SetAlpha(alpha);SetColor(col);grayScale=gray;complete=true;
+ if(const char* path=getenv("CS_UI_CACHE_PROFILE"))if(FILE* f=fopen(path,"a")){fprintf(f,"equipment startup_entries=%d list=%dx%d preview=72,48\n",uiEquipmentWarmCreated,sizes[0][0],sizes[0][1]);fclose(f);}
+}

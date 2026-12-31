@@ -18,6 +18,7 @@ static bool castleGrowthTour(){
  if((phase==0||phase==1)&&HeroUnlockPresentation::open()){if(HeroUnlockPresentation::age>=80)tap(HeroUnlockPresentation::Confirm);return false;}
  const auto check=[](bool ok,const char* pass,const char* fail){trace(ok?pass:fail);return ok;};
  if(RewardPopup::open()){
+  if(RewardPopup::waitingForNext())tapBox({DX/2-20,DY/2+20,40,40});
   if(RewardPopup::ready())tapBox({RewardPopup::bx,RewardPopup::by,RewardPopup::bw,RewardPopup::bh});
   else if(!RewardPopup::chestOpened&&RewardPopup::age>=RewardPopup::ChestReadyFrame)tapBox({DX/2-20,(int)(GachaChestBaseY()+112*DX/640.f)+20,40,40});
   return false;

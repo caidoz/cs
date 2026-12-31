@@ -1,4 +1,4 @@
-#include "RetroLobbyIcons.inc"
+﻿#include "RetroLobbyIcons.inc"
 #include "Data/LobbyLiveOps.h"
 #include "SeasonPass.h"
 namespace LiveOpsUi {
@@ -18,8 +18,8 @@ static bool OfferVisible(int c,int entry){
  if(!c&&entry>=1&&entry<=3)return IapProductVisible(IAP_ADV_PASS+entry-1)||SeasonPass::owned(robin.progressionOwned[entry-1],MC_knlCurrentTimeStamp());
  if(!c)return true;
  if(entry==0)return IapProductVisible(IAP_STARTER);
- if(entry==3)return IapProductVisible(IAP_PASS_GROWTH)||IapGrowthPass();
- if(entry==4)return IapProductVisible(IAP_PASS_HEART)||IapHeartPass();
+ if(entry==3)return ShopMonthlyUnlocked(0)&&(IapProductVisible(IAP_PASS_GROWTH)||IapGrowthPass());
+ if(entry==4)return ShopMonthlyUnlocked(1)&&(IapProductVisible(IAP_PASS_HEART)||IapHeartPass());
  if(entry==12)return IapProductVisible(IAP_GRID_32);
  if(entry==5){for(int p=0;p<3;++p)if(IapProductVisible(IAP_ADV_PASS+p)||SeasonPass::owned(robin.progressionOwned[p],MC_knlCurrentTimeStamp()))return true;return false;}
  if(entry==13||entry==14){for(int h=0;h<3;++h)if(IapProductVisible(IAP_ROBIN_GROWTH+h))return true;return false;}
@@ -27,10 +27,10 @@ static bool OfferVisible(int c,int entry){
 }
 static int CatalogCount(int c){int count=0;for(int n=0;n<LobbyLiveOps::DisplayCount(c,ProductionCatalog());++n)if(OfferVisible(c,LobbyLiveOps::DisplayIndex(c,n,ProductionCatalog())))++count;return count;}
 static int CatalogIndex(int c,int index){for(int n=0;n<LobbyLiveOps::DisplayCount(c,ProductionCatalog());++n){const int entry=LobbyLiveOps::DisplayIndex(c,n,ProductionCatalog());if(OfferVisible(c,entry)&&index--==0)return entry;}return -1;}
-static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
+static bool Visible(){return !active&&drawHandle==MD_LOBBY&&titleLobbyClock<0&&lobbyUiEntryClock<0&&lobbyDepartureAge<0&&popUpCnt==0&&!LoadoutOpen()&&!DebugControlsOpen()&&!RewardPopup::open()&&!entryChoiceOpen&&!resumePromptOpen&&!quitPromptOpen;}
 static float RailScale(){return DX/640.f*(AdaptiveUi::wideLobby()?AdaptiveUi::lobbyUiScale():1.f);}
 static int Slots(){return AdaptiveUi::wideLobby()?AdaptiveUi::lobbyEventSlots():std::max(1,std::min(9,(int)(((DY-AdaptiveUi::portraitTopInset(DX,DY))/(DX/640.f)-150-PortraitGame::lobby(DX,DY).ground/(DX/640.f)-256)/132)));}
-static Box Rail(int c){const float s=RailScale();const int surface=AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX;return {c?surface-(int)(104*s)+(int)(16*DX/640.f):(int)(8*s)-(int)(16*DX/640.f),AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop():DY-(int)(132*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)(96*s),(int)((24+c*24+std::min(Slots(),CatalogCount(c))*132)*s)};}
+static Box Rail(int c){const float s=RailScale();const int surface=AdaptiveUi::wideLobby()?(int)AdaptiveUi::state().layout.width:DX,drift=AdaptiveUi::wideLobby()?(int)(16*DX/640.f):0;return {c?surface-(int)(80*s)+drift:(int)(8*s)-drift,AdaptiveUi::wideLobby()?AdaptiveUi::lobbyRailTop():DY-(int)(132*s)-AdaptiveUi::portraitTopInset(DX,DY),(int)((c?80:96)*s),(int)((24+c*24+std::min(Slots(),CatalogCount(c))*132)*s)};}
 static Box Tile(int c,int n){Box b=Rail(c);const float s=RailScale();b.y-=(int)((24+c*24+n*132)*s);b.h=(int)((c?126:112)*s);return b;}
 static Box Modal(){const auto r=RetroUi::Dialog(DX,DY);return {r.x,r.top,r.w,r.h};}
 static Box Close(){const auto r=RetroUi::Close(RetroUi::Dialog(DX,DY),DX);return {r.x,r.top,r.w,r.h};}
@@ -47,25 +47,40 @@ static bool Claimable(int c,int entry){
  if(entry==13)return ProgressionHasClaimable(8);
  return false;
 }
+static void PaintShortcut(int x,int top,int size,int tag){RetroLobbyArt::Draw(tag,{x,top,size,size},false);}
+static int ShortcutTag(int c,int entry){return (!c&&LobbyLiveOps::At(c,entry).route==LobbyLiveOps::Monsters)?6:c*18+entry+(c==0&&entry>=10?1:0);}
+static int WarmShortcuts(){
+ int created=0;
+ for(int c=0;c<2;++c)for(int entry=0;entry<LobbyLiveOps::Count(c);++entry){
+  UiAction::Icon art;art.tag=ShortcutTag(c,entry);if(art.tag==32)continue;
+  art.paint=PaintShortcut;art.staticArtwork=true;created+=WarmStaticUiArtwork(art,77);
+ }
+ return created;
+}
 static void Draw(bool departing=false){
- if(!Visible()&&!departing){selected=-1;owner=-1;return;}const float s=DX/640.f;
- if(departing){selected=-1;owner=-1;}const float savedMotionX=uiSceneMotionX;
- for(int c=0;c<2;++c){const int departureX=departing?(int)((c?1:-1)*DX*BaseCamp::ease(lobbyDepartureAge,.12f+c*.12f,.60f+c*.12f)):0;Box rail=Rail(c);rail.x+=departureX;first[c]=std::max(0,std::min(CatalogCount(c)-Slots(),first[c]));
+ const bool arriving=(titleLobbyClock>=0||lobbyUiEntryClock>=0)&&!active&&drawHandle==MD_LOBBY&&popUpCnt==0&&!LoadoutOpen()&&!RewardPopup::open();
+ if(!Visible()&&!departing&&!arriving){selected=-1;owner=-1;return;}const float s=DX/640.f;
+ if(departing||arriving){selected=-1;owner=-1;}
+ for(int c=0;c<2;++c){Box rail=Rail(c);first[c]=std::max(0,std::min(CatalogCount(c)-Slots(),first[c]));
   char page[60];std::snprintf(page,sizeof(page),u8"<%s %d/%d>",c?u8"패키지":u8"이벤트",(first[c]+Slots()-1)/Slots()+1,(CatalogCount(c)+Slots()-1)/Slots());
   
-  for(int n=0;n<std::min(Slots(),CatalogCount(c));++n){const int entry=CatalogIndex(c,first[c]+n);const auto& e=LobbyLiveOps::At(c,entry);Box b=Tile(c,n);b.x+=departureX;
+  for(int n=0;n<std::min(Slots(),CatalogCount(c));++n){const int entry=CatalogIndex(c,first[c]+n);const auto& e=LobbyLiveOps::At(c,entry);Box b=Tile(c,n);
+   const auto motion=GetLobbyUiMotion(LobbyUiMotion::Side,n+1);if(motion.alpha<=.001f)continue;
+   b=lobbySideMotionBox(b,motion);
+   const int alpha=m_lgrpAlpha;SetAlpha((int)(alpha*motion.alpha));
    const bool held=owner>=0&&pressed==first[c]+n&&!dragged&&column==c;
    UiAction::Button ui;ui.content=UiAction::IconText;ui.surface=UiAction::Shortcut;std::string caption=GameLocalization::render(c?e.name:entry==0?u8"출석":e.shortName);
-   if(c&&entry==0){const auto split=caption.rfind(' ');if(split!=std::string::npos)caption[split]='\n';}
-   ui.text=caption.c_str();ui.textZoom=.72f;ui.iconSize=77;ui.compactCaption=true;ui.captionLift=c?8:10;ui.pressed=held;
+   if(c){for(const std::string suffix:{std::string(u8"\ud328\ud0a4\uc9c0"),std::string("Package"),std::string("package")}){const auto at=caption.find(suffix);if(at!=std::string::npos)caption.erase(at,suffix.size());}while(!caption.empty()&&caption.back()==' ')caption.pop_back();}
+   ui.text=caption.c_str();ui.textZoom=.72f*motion.scale;ui.iconSize=77*motion.scale;ui.compactCaption=true;ui.captionLift=(c?8:10)*motion.scale;ui.pressed=held;
    // Keep authored atlas slots stable after removing the duplicate siege tile.
-   ui.primary.tag=(!c&&e.route==LobbyLiveOps::Monsters)?6:c*18+entry+(c==0&&entry>=10?1:0);
+   ui.primary.tag=ShortcutTag(c,entry);
+   ui.primary.staticArtwork=ui.primary.tag!=32;
    ui.claimable=Claimable(c,entry);
-   ui.primary.paint=[](int x,int top,int size,int tag){RetroLobbyArt::Draw(tag,{x,top,size,size},false);};
+   ui.primary.paint=PaintShortcut;
    DrawUiActionButton(b.x,b.y-(int)(6*s),b.w,b.h-(int)(6*s),ui);
+   SetAlpha(alpha);
   }
  }
- uiSceneMotionX=savedMotionX;
  if(selected>=0&&!OfferVisible(column,selected))selected=-1;
  if(selected<0)return;
  ResetRectPoint();SetAlpha(24);MemRect(0,DY,DX,DY,0x000000);SetAlpha(ALPHA_MAX);

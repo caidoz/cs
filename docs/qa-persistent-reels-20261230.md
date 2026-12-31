@@ -1,0 +1,11 @@
+# Persistent occupied reels / 2026-12-30
+
+The preparation handoff explicitly cleared hasReelSymbols. The stopped renderer then read the shrinking pending tray and hid a reel while its card merged, causing blank/changed windows. Reels now use a separate immutable three-symbol display and always seed it from actual starting cards (or the existing basic gear families when no cards exist), without a random draw or card grant.
+
+A fixed three-Block snapshot in Run adds no per-forecast heap allocation. It records the actual committed spin result after authored tutorial/owned-card selection, including the existing two-result duplicate-match mapping. Placement, merges, attacks and wave settlement never rewrite it. Optional REELS1 metadata freezes display identities/levels/owned IDs and real footprints alongside the paid run. Old runs without REELS1 preserve their wire representation until presentation is initialized; pending older runs seed from their available cards, without reconstructing missing historical results.
+
+Native SupplyTransitionReview checks that all three reels are painted after preparation while admission, spin count and RNG remain unchanged. Standalone model coverage checks partial tray removal, empty tray, save/resume, malformed metadata atomic rejection and legacy wire roundtrips, alongside the full 1500-stage and paid-contact audit.
+
+Continuous QA session -12 rebuilds reviewed QA/Release and resumes the same -08 account/clock. No balance reset or changes. Manual Debug game remains open; the verified replacement installs after exit and supersedes older pending UI installers.
+
+Validation: the fixed-storage model audit passed all 1500 stage arrays and reel/owned-identity/paid-save roundtrips. Debug build and actual native 640x1408/640x850 supply-transition reviews passed, including all three painted reel windows and unchanged spin/RNG/admission balances. Actual captures are in output/persistent-reels-20261230/native-1408 and native-850. The older arrival fixture was also attempted and retained under arrival/1408; it cannot produce its required fresh companion spin from its current starting inventory (FAIL no fresh crew spin fixture), so its normal-spin animation assertions were not reached. No production reward/inventory rules were changed to satisfy that obsolete fixture.

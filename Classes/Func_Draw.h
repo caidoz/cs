@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 bool LobbySectionOwnsPopups();
-void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height);
+void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height,int footerHeight=0);
 // Draw핸들
 void DrawWindow3(int x, int y, int w, int h, int index, float zoom);
 void DrawWindow4(int x, int y, int w, int h, int index, float zoom);

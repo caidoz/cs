@@ -1,7 +1,9 @@
-﻿#pragma once
+#pragma once
 #include <algorithm>
 #include <vector>
 #include <cmath>
+#include "Config/RenderConstants.h"
+#include "WorldActorScale.h"
 
 namespace MergeCombat {
 inline std::vector<int> contactFrames(const std::vector<int>& native,int wanted){
@@ -13,7 +15,6 @@ inline std::vector<int> contactFrames(const std::vector<int>& native,int wanted)
 constexpr float HeroForwardOffset=32.f;
 constexpr float BattleStartRetreat=32.f;
 constexpr float HeroRearSpacing=80.f;
-inline bool starterAttack(int attack){return attack==2||attack==4;}
 inline float lobbyCastleLift(float width,float height) {
     const float scale=width/640.f,baseline=850.f*scale,target=2.2f*width;
     // The authored castle spans the roof finial (y=83) to the wheel contact at 96px.
@@ -46,7 +47,7 @@ struct ResidentReveal {
     bool arriving() const {return age>=0&&age<Duration;}
     float progress() const {return std::max(0.f,std::min(1.f,age/(float)Duration));}
 };
-inline float companionZoom(float heroZoom) {return heroZoom*.8f;}
+inline float companionZoom() {return CREWZOOM*WorldActorScale::Multiplier;}
 struct DeckMergeTimeline {
     enum { GatherFrames=18, Duration=GatherFrames+ResidentReveal::Duration };
     int age=-1;
@@ -140,7 +141,7 @@ inline float enemyAttackPosition(float home,float target,int range,float zoom,bo
 }
 // Defeat, travel with an empty deck, incoming monster, then a short ready hold.
 struct WaveTransition {
-    enum { DefeatFrames=24, TravelFrames=120, TravelDistance=480, EnterFrames=48, SettleFrames=18,
+    enum { DefeatFrames=30, TravelFrames=120, TravelDistance=480, EnterFrames=48, SettleFrames=18,
            EnterStart=DefeatFrames+TravelFrames, SettleStart=EnterStart+EnterFrames,
            Duration=SettleStart+SettleFrames };
     int age=-1;

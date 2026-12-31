@@ -238,9 +238,7 @@ func (s *Store) publishAsyncDefense(ctx context.Context, user int64, p asyncProf
 	if grid < 0 || grid > 3 {
 		return errAsyncInvalid
 	}
-	if grid == 3 && own32 > 0 {
-		grid++
-	}
+	grid = effectiveBattleDeckLevel(grid, own32 > 0)
 	if grid != p.Grid {
 		return errAsyncInvalid
 	}

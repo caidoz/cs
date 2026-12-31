@@ -1,7 +1,8 @@
 #pragma once
 // Opt-in isolated QA only. Ordinary gameplay rendering is unchanged.
 static void ReviewRangedArtworkAxes(cocos2d::Sprite* drawn,int image,const char* route){
-    if(!std::getenv("CS_RANGED_AXIS_REVIEW"))return;
+    static const bool enabled=std::getenv("CS_RANGED_AXIS_REVIEW")!=nullptr;
+    if(!enabled)return;
     const int id=WeaponArtworkView::Id(image);if(id<35||id>=105)return;
     const char* path=std::getenv("CS_MERGE_REVIEW_PATH");if(!path)return;
     const auto rect=drawn->getTextureRect();const auto texture=drawn->getTexture()->getContentSizeInPixels();

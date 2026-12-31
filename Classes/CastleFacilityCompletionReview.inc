@@ -2,30 +2,57 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  if(!getenv("CS_FACILITY_COMPLETION_REVIEW"))return false;
  static bool initialized=false,pending=false,done=false,opened=false;
  static int scenario=0,shot=0,rest=0;static long long gold=0;
+ const bool menuDeadline=getenv("CS_FACILITY_MENU_COMPLETION_REVIEW")!=nullptr;
+ static bool menuEntered=false,oldCaptured=false;
  const int reviewCastle=getenv("CS_FACILITY_REVIEW_CASTLE")?std::max(0,std::min(18,atoi(getenv("CS_FACILITY_REVIEW_CASTLE")))):4;
  const int reviewPart=getenv("CS_FACILITY_REVIEW_PART")?std::max(0,std::min(CastleRoomGrowth::Count(reviewCastle)-1,atoi(getenv("CS_FACILITY_REVIEW_PART")))):2;
  if(pending||done)return true;
  const auto trace=[&](const char* text){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<text<<'\n';};
- const auto pointer=[&](int phase,int id,float x,float y){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return;cocos2d::Touch input;input.setTouchInfo(id,x,DY-y);if(phase==0)core->onTouchBegan(&input,nullptr);else if(phase==1)core->onTouchMoved(&input,nullptr);else if(phase==2)core->onTouchEnded(&input,nullptr);else core->onTouchCancelled(&input,nullptr);};
+ const auto pointer=[&](int phase,int id,float x,float y){Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;if(!core)return;const auto ui=cocos2d::Director::getInstance()->convertToUI(cocos2d::Vec2(x,y));cocos2d::Touch input;input.setTouchInfo(id,ui.x,ui.y);if(phase==0)core->onTouchBegan(&input,nullptr);else if(phase==1)core->onTouchMoved(&input,nullptr);else if(phase==2)core->onTouchEnded(&input,nullptr);else core->onTouchCancelled(&input,nullptr);};
  const auto click=[&](int cmd){int hit=-1;for(int n=0;n<touchIndex;++n)if(touchRect[n][4]==cmd&&(hit<0||touchRect[n][1]<touchRect[hit][1]))hit=n;if(hit<0)return false;const float x=touchRect[hit][0]+touchRect[hit][2]*.5f,y=touchRect[hit][1]-touchRect[hit][3]*.5f;pointer(0,977,x,y);pointer(2,977,x,y);return true;};
  const auto prepare=[&](){
+  if(menuDeadline)while(popUpCnt)ClosePopUp();
   CastleCompletionScene::restoreFacility();CastleCompletionScene::age=-1;
   const int kind=scenario?CastleConstruction::Turret:CastleConstruction::Room;
-  trace(CastleConstructionReviewPrepare(kind,reviewCastle,true,reviewPart)?"PASS paid facility completes before presentation":"FAIL facility completion fixture");
+  trace(CastleConstructionReviewPrepare(kind,reviewCastle,!menuDeadline,reviewPart)?"PASS paid facility receipt prepared":"FAIL facility completion fixture");
+  if(menuDeadline)AccountUpgradeReset(); // Only prior fixture celebrations, never the actual play account.
   gold=robin.gold;robin.castleIncomeTs=MC_knlCurrentTimeStamp()+3600;robin.castleRepair.materialIncomeTs=robin.castleIncomeTs;
   starterInteriorReveal=0;starterInteriorFinger=-1;portraitCameraFinger=-1;portraitCameraY=0;
   active=true;drawHandle=MD_PLAY;trace(!CastleCompletionScene::draw()&&!CastleCompletionScene::open()?"PASS facility focus waits for safe lobby entry":"FAIL facility focus interrupted battle");active=false;drawHandle=MD_LOBBY;
-  opened=false;shot=rest=0;
+  opened=false;shot=rest=0;menuEntered=oldCaptured=false;
  };
  if(!initialized){
-  NewGame();robin.railStory=RailStoryModel::Complete;CastleTutorialLoad(CastleTutorial::Done);robin.demoSeen[DEMO_TUTORIAL_END]=true;GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
+  NewGame();robin.railStory=RailStoryModel::Complete;CastleTutorialLoad(CastleTutorial::Done);robin.demoSeen[DEMO_TUTORIAL_END]=true;
+  if(menuDeadline){robin.mergeStageCleared=1;robin.earlyProgression.legacy=1;}
+  GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
   if(getenv("CS_INTERIOR_BODY_SCALE_REVIEW")){
    for(int id:{0,4,9,38}){ITEM& item=robin.inven[20+id];MakeItem(&item,ITEM_CREW,1,GRADE_NORMAL,id,0);item.count=1;}
   }
   active=false;drawHandle=MD_LOBBY;titleCampOnly=false;titleLobbyClock=lobbyDepartureAge=-1;resumePromptOpen=entryChoiceOpen=false;resumePromptChecked=true;LobbyCastleDamage::selected=-1;
+  if(menuDeadline){touchDisable=false;StartupEventPopup::account=gNetUserId;StartupEventPopup::prepared=true;}
   prepare();initialized=true;return true;
  }
  const float t=CastleCompletionScene::age;opened|=t>=0;
+ if(menuDeadline){
+  if(!menuEntered){
+   if(popUpCnt==0){
+    static int attempts=0;
+    if(++attempts%30!=0)return true;
+    const bool hit=click(TOUCH_FUNC_POPUP_CASTLEMENU);
+    if(attempts%60==0){char diagnostic[200];snprintf(diagnostic,sizeof(diagnostic),"OBS menu deadline input hit=%d popup=%d menu=%d age=%.2f targets=%d disabled=%d",hit,popUpCnt,curMenu,t,touchIndex,touchDisable);trace(diagnostic);}
+    if(attempts==120){pending=true;cocos2d::utils::captureScreen([](bool,const std::string&){pending=false;},std::string(path)+"menu-entry-diagnostic.png");}
+    return true;
+   }
+   if(!CastleMenuCompletionSurface())return true;
+   // Arm the isolated short deadline only once startup asset loading and the
+   // actual menu opening have settled. Normal construction times are untouched.
+   robin.castleConstruction.started=MC_knlCurrentTimeStamp();
+   robin.castleConstruction.until=robin.castleConstruction.started+3;
+   menuEntered=true;trace("PASS construction menu opened through Core before deadline");
+  }
+  if(!opened&&MC_knlCurrentTimeStamp()<robin.castleConstruction.until)return true;
+  if(opened&&!oldCaptured){trace(popUpCnt==1&&curMenu==MENU_CASTLE&&MC_knlCurrentTimeStamp()>=robin.castleConstruction.until&&MC_knlCurrentTimeStamp()-robin.castleConstruction.until<=1?"PASS deadline starts completion on visible castle menu without lobby return":"FAIL menu completion deadline");oldCaptured=true;}
+ }
  const float times[]={.35f,1.6f,4.6f};
  if(shot<3&&t>=times[shot]){
   if(shot==1){
@@ -63,6 +90,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
   }
   if(rest==18){
    trace(!CastleCompletionScene::open()&&!CastleConstructionBusy()&&robin.gold==gold?"PASS completed facility focus never replays or grants":"FAIL repeated completion focus");
+   if(menuDeadline)trace(popUpCnt==1&&curMenu==MENU_CASTLE?"PASS completed reveal returns to the same castle menu":"FAIL menu completion return");
    if(scenario++==0)prepare();else{done=true;trace("DONE facility completion focus review");}
   }
  }

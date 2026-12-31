@@ -4,6 +4,7 @@
 // Translation only. Never change actor size, model coordinates or attack RNG.
 namespace BossAttackCamera {
 inline float downward(float top,float safeTop){return std::min(0.f,safeTop-top);}
+inline float keepAbove(float pan,float feet,float safeBottom){return std::max(pan,safeBottom-feet);}
 inline float controls(float pan,float gaugeBottom,float margin){return std::max(pan,std::min(0.f,margin-gaugeBottom));}
 struct State {
  float y=0,from=0,target=0,bodyTop=0,bodyBottom=0,safeTop=0,baseY=0;int age=0,duration=0;bool attacking=false;

@@ -23,6 +23,7 @@
  ****************************************************************************/
 
 #include "main.h"
+#include <mmsystem.h>
 #include "AppDelegate.h"
 #include "cocos2d.h"
 #include "Func_Net.h"
@@ -31,6 +32,64 @@
 #include "MergeRouletteCrashReview.h"
 
 USING_NS_CC;
+
+#pragma comment(lib,"winmm.lib")
+namespace {
+// Read the existing application interval; Director/background changes still
+// own the target. No renderer or native simulation updates are skipped.
+struct NativeApplicationClock: cocos2d::Application {
+ static LONGLONG interval(){auto member=&NativeApplicationClock::_animationInterval;return std::max(1LL,(cocos2d::Application::getInstance()->*member).QuadPart);}
+};
+struct NativeRenderConfiguration: cocos2d::Configuration {
+ static void disableVao(){auto field=&NativeRenderConfiguration::_supportsShareableVAO;cocos2d::Configuration::getInstance()->*field=false;cocos2d::GL::bindVAO(0);}
+};
+int RunNativeFrameLoop(AppDelegate& app){
+ TIMECAPS caps;UINT resolution=0;
+ if(timeGetDevCaps(&caps,sizeof(caps))==TIMERR_NOERROR){resolution=std::min(std::max(caps.wPeriodMin,1u),caps.wPeriodMax);timeBeginPeriod(resolution);}
+ app.initGLContextAttrs();
+ if(!app.applicationDidFinishLaunching()){if(resolution)timeEndPeriod(resolution);return 1;}
+ const char* vendor=(const char*)glGetString(GL_VENDOR);
+ const std::string rendererVendor=vendor?vendor:"";
+ const bool amd=rendererVendor.find("ATI")!=std::string::npos||rendererVendor.find("AMD")!=std::string::npos;
+ if(std::getenv("CS_NATIVE_NO_VAO")||(amd&&!std::getenv("CS_NATIVE_USE_VAO")))NativeRenderConfiguration::disableVao();
+ auto* director=cocos2d::Director::getInstance();auto* view=director->getOpenGLView();view->retain();
+ const char* loopProfile=std::getenv("CS_NATIVE_LOOP_PROFILE");
+ LARGE_INTEGER drawStart={},drawEnd={},updateStart={},updateEnd={};
+ if(loopProfile){
+  director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_BEFORE_UPDATE,[&](cocos2d::EventCustom*){QueryPerformanceCounter(&updateStart);});
+  director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_UPDATE,[&](cocos2d::EventCustom*){QueryPerformanceCounter(&updateEnd);});
+  director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_BEFORE_DRAW,[&](cocos2d::EventCustom*){QueryPerformanceCounter(&drawStart);});
+  director->getEventDispatcher()->addCustomEventListener(cocos2d::Director::EVENT_AFTER_DRAW,[&](cocos2d::EventCustom*){QueryPerformanceCounter(&drawEnd);});
+ }
+ int profileCount=0;double profileLoop=0,profileDraw=0,profilePoll=0,profileBefore=0,profileAfter=0,profileUpdate=0,profileClear=0;
+ LARGE_INTEGER frequency,last,now;QueryPerformanceFrequency(&frequency);QueryPerformanceCounter(&last);last.QuadPart-=NativeApplicationClock::interval();
+ while(!view->windowShouldClose()){
+  QueryPerformanceCounter(&now);const LONGLONG target=NativeApplicationClock::interval(),elapsed=now.QuadPart-last.QuadPart;
+  if(elapsed>=target){
+   // Keep the deadline after a small overrun instead of permanently adding
+   // that overrun to every following frame. Long pauses never cause bursts:
+   // retain at most one frame of debt, then resynchronize to real time.
+   last.QuadPart+=target;if(now.QuadPart-last.QuadPart>target)last=now;
+   LARGE_INTEGER begin={},rendered={},polled={};if(loopProfile)QueryPerformanceCounter(&begin);
+   director->mainLoop();if(loopProfile)QueryPerformanceCounter(&rendered);
+   view->pollEvents();
+   if(loopProfile){
+    QueryPerformanceCounter(&polled);const double ms=1000./frequency.QuadPart;
+    profileLoop+=(rendered.QuadPart-begin.QuadPart)*ms;profilePoll+=(polled.QuadPart-rendered.QuadPart)*ms;
+    profileDraw+=(drawEnd.QuadPart-drawStart.QuadPart)*ms;
+    profileBefore+=(drawStart.QuadPart-begin.QuadPart)*ms;profileAfter+=(rendered.QuadPart-drawEnd.QuadPart)*ms;
+    profileUpdate+=(updateEnd.QuadPart-updateStart.QuadPart)*ms;profileClear+=(drawStart.QuadPart-updateEnd.QuadPart)*ms;
+    if(++profileCount==300){if(FILE* file=std::fopen(loopProfile,"a")){std::fprintf(file,"main_loop_ms=%.3f before_draw_ms=%.3f update_ms=%.3f clear_ms=%.3f draw_ms=%.3f after_draw_ms=%.3f poll_ms=%.3f frames=300\n",profileLoop/300,profileBefore/300,profileUpdate/300,profileClear/300,profileDraw/300,profileAfter/300,profilePoll/300);std::fclose(file);}profileCount=0;profileLoop=profileDraw=profilePoll=profileBefore=profileAfter=profileUpdate=profileClear=0;}
+   }
+  }else{
+   const LONGLONG wait=(target-elapsed)*1000/frequency.QuadPart-1;
+   if(wait>1)Sleep((DWORD)wait);
+  }
+ }
+ if(view->isOpenGLReady()){director->end();director->mainLoop();}
+ view->release();if(resolution)timeEndPeriod(resolution);return 0;
+}
+}
 
 int WINAPI _tWinMain(HINSTANCE hInstance,
                        HINSTANCE hPrevInstance,
@@ -66,7 +125,7 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
         }
 #endif
     }
-#ifdef _DEBUG
+#if defined(_DEBUG) || defined(CS_NATIVE_QA_BUILD)
     // Account-owned files (including the IAP journal) load during Core::init,
     // before NetInit runs on the first frame. Select the isolated account now.
     if (const char* accountPath = getenv("CS_QA_ACCOUNT_PATH"))
@@ -81,5 +140,5 @@ int WINAPI _tWinMain(HINSTANCE hInstance,
 #endif
     // create the application instance
     AppDelegate app;
-    return Application::getInstance()->run();
+    return RunNativeFrameLoop(app);
 }

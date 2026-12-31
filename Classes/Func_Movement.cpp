@@ -1,4 +1,5 @@
 #include "NativeSkillObjects.h"
+#include "SkillSweepContact.h"
 #include "Core.h"
 #include "Func.h"
 #include "Data.h"
@@ -342,7 +343,9 @@ int AttackCrash(OBJECT* obj1, OBJECT* obj2)
 	if (obj1->ax == 0 || obj2->cx == 0)
 		return false;
 
-	// NPC-GHOST가 INVISI모드일때는 공격받지 않음.
+	// Local turn targets have explicit visible hurtboxes. Room-only immunity
+	// and non-hittable lower robes must not suppress their geometric contacts.
+	if(!nativeSkillObjectReplay||GetObjFromPtr(obj2)<ENEMY)
 	switch (obj2->type) {
 	case ENEMY_GHOST:
 	case ENEMY_GHOST_RED:
@@ -421,7 +424,7 @@ int AttackCrash(OBJECT* obj1, OBJECT* obj2)
 	crY = Max(obj1->y + obj1->apy, PxlUp(obj2));
 	crW = Min(obj1->x + obj1->apx + obj1->ax, PxlRight(obj2)) - crX;
 	//DEATH 몬스터 아랫부분은 맞지 않음.
-	if (obj2->type == ENEMY_DEATH)
+	if (obj2->type == ENEMY_DEATH&&!nativeSkillObjectReplay)
 		crH = Min(obj1->y + obj1->apy + obj1->ay, PxlDown(obj2) - 32 * _2X) - crY;
 	else
 		crH = Min(obj1->y + obj1->apy + obj1->ay, PxlDown(obj2)) - crY;
@@ -485,6 +488,7 @@ int GetOnTile(OBJECT* pObj)
 
 int ClearGap(OBJECT* pObj, int type)
 {
+    if(nativeSkillObjectReplay)return type==0?(pObj->dirX==LEFT?-pObj->x:(int)(DX/nativeSkillObjectScale)-pObj->x):(pObj->dirY==UP?nativeSkillObjectCeiling-pObj->y:nativeSkillObjectFloor-pObj->y);
 	if (type == 0) {
 		if (pObj->dirX == LEFT) {
 			if (PxlLeft(pObj) % TSIZE != 0)
@@ -784,7 +788,7 @@ void MoveObj(OBJECT* pObj)
 	int tempSystemKey = systemKey;
 	// Stage actors are drawn on castle decks and the boss is drawn separately.
 	// Track those visible anchors rather than the legacy ground-lane positions.
-	if(IsStageRealtime() && obj>=BULLET && obj<ENEMYUSEROBJ && pObj->active
+	if(!nativeSkillObjectReplay && IsStageRealtime() && obj>=BULLET && obj<ENEMYUSEROBJ && pObj->active
 	 && pObj->mom>=CREW && pObj->mom<CREW+MAXCREW) {
 	 if(!StageRtAutoOn() || waveStatus!=WAVESTATUS_PLAY || attackSequence!=ATTACKSEQUENCE_READY) return;
 	 const int target=pObj->target;
@@ -4231,7 +4235,7 @@ void AddObject(OBJECT* pObj, int motionEvent)
 				objPtr=&ao[i];memset(objPtr,0,sizeof(OBJECT));objPtr->active=true;
 				objPtr->dirX=objPtr->dirF=pObj->dirF;objPtr->zoom=pObj->zoom*.18f;
 				objPtr->cmf=DIANA;objPtr->motion=dianaBulletData[0];objPtr->moveHandler=dianaBulletData[1];objPtr->drawHandler=dianaBulletData[2];
-				objPtr->x=pObj->x+24*_2X*DIR(pObj->dirF);objPtr->y=pObj->y-20*_2X;
+				objPtr->x=pObj->x+NativeDianaBasicMuzzleX*_2X*DIR(pObj->dirF);objPtr->y=pObj->y-20*_2X;
 				objPtr->status=3;objPtr->mom=objPtr->target=GetObjFromPtr(pObj);break;
 			}break;
 		}
@@ -4437,7 +4441,7 @@ void AddObject(OBJECT* pObj, int motionEvent)
 
 void PlayerMove_SkillMotionDelta(OBJECT* pObj)
 {
- int xy,i;
+ int xy;
 	GetMotionPtr(pObj);
 
 	xy = skillMotion[pObj->attackFrame * 4 - 3];
@@ -4486,29 +4490,6 @@ void PlayerMove_SkillMotionDelta(OBJECT* pObj)
 		if (pObj->attack == ATTACK_AIR)
 			pObj->pDx = pObj->dx = pObj->pDx * 2 / 3;
 		else {
-			pObj->mx = false;
-			pObj->pDx = pObj->dx = 0;
-		}
-	}
-
-	//하이퍼차지는 현재 지정 대상에서 멈추지 않고 적 진형의 가장 뒤쪽을
-	//완전히 관통한다. 스킬 종료 뒤의 공통 COMING 흐름이 nx, ny로 복귀시킨다.
-	if (pObj->type == ROBIN && pObj->currentSkill == SKILL_ROBIN9) {
-		int farthestX = -0x3fffffff;
-		bool foundEnemy = false;
-		for (i = ENEMY; i < NEUTRAL; i++) {
-			if (!ao[i].active)
-				continue;
-			farthestX = Max(farthestX, PxlRight(&ao[i]));
-			foundEnemy = true;
-		}
-
-		if (foundEnemy && PxlLeft(pObj) <= farthestX + 8 * _2X) {
-			pObj->mx = true;
-			pObj->dirX = pObj->dirF = RIGHT;
-			pObj->pDx = pObj->dx = Max(pObj->dx, 12 * _2X);
-		}
-		else if (foundEnemy) {
 			pObj->mx = false;
 			pObj->pDx = pObj->dx = 0;
 		}
@@ -6080,7 +6061,7 @@ void LightningMove(OBJECT* pObj, int speed)
 void BugMove(OBJECT* pObj)
 {
 	// 캐릭터와 너무 붙지 않게
-	if (pObj->frame % 15 == 0)
+	if (pObj->frame % 15 == 0 && !(nativeSkillObjectReplay&&pObj->turnPosition==COMING))
 		pObj->dirF = pObj->dirX = pObj->x > ao[NearPlayer(pObj)].x ? LEFT : RIGHT;
 
 	pObj->dx = Abs(pObj->dx) * DIR(pObj->dirX);
@@ -7153,7 +7134,7 @@ void BahamutBodyMove(OBJECT* pObj)
 	case BAHAMUT_BULLET:
 	case BAHAMUT_ATTACK:
 		if (pObj->frame > (pObj->etc == BAHAMUT_ATTACK ? 56 : 30)) {
-			ao[pObj->mom].y = VERTICALPOS;// TSIZE * 3;
+			ao[pObj->mom].y = nativeSkillObjectReplay?pObj->y-98*_2X*pObj->zoom:VERTICALPOS;
 			ao[pObj->mom].etc = BAHAMUT_HEAD_NEUTRAL;
 			ao[pObj->mom].frame = 0;
 			pObj->frame = 0;
@@ -7504,6 +7485,7 @@ void ShipSubMove(OBJECT* pObj)
 					AddObject(&ao[i], pObj, ADDOBJ_SHIPCANNONSHOT);
 					ao[i].dx = pos == pObj->mom - 1 ? speed : -speed * (pObj->mom - 2 - pos) / 2;
 					ao[i].dy = speed;
+					if(nativeSkillObjectReplay)GotoObj(&ao[NearPlayer(pObj)], &ao[i], speed);
 					break;
 				}
 			}
@@ -7599,11 +7581,11 @@ void DebrionBodyMove(OBJECT* pObj)
 		int disX = ao[pObj->tileX1].x - pObj->x;
 		int disY = ao[pObj->tileX1].y - pObj->y;
 
-		if (pObj->frame >= 12) {
+		if (pObj->frame >= 24) {
 			pObj->x += disX > 0 ? Min(48 * _2X, disX) : Max(-48 * _2X, disX);
 			pObj->y += disY > 0 ? Min(48 * _2X, disY) : Max(-48 * _2X, disY);
 		}
-		if (pObj->frame == 16) {
+		if (pObj->frame >= ret) {
 			pObj->frame = 0;
 			pObj->etc = CASTLEBOSS1_BODY_NEUTRAL;
 		}
@@ -7619,7 +7601,7 @@ void DebrionBodyMove(OBJECT* pObj)
 			}
 		}
 
-		if (pObj->frame > 12) {
+		if (pObj->frame >= ret - 1) {
 			pObj->frame = 0;
 			pObj->etc = CASTLEBOSS1_BODY_NEUTRAL;
 		}
@@ -7668,21 +7650,22 @@ void DebrionArmMove(OBJECT* pObj)
 	case CASTLEBOSS1_DARM_MOVE:
 	case CASTLEBOSS1_UARM_MOVE:
 		//살짝 움츠러 들었다가
-		if (pObj->frame < 8) {
-			pObj->x += pObj->dirX == RIGHT ? -2 * _2X * pObj->zoom : 2 * _2X * pObj->zoom;
-			pObj->y += pObj->etc == CASTLEBOSS1_DARM_MOVE ? -2 * _2X * pObj->zoom : 2 * _2X * pObj->zoom;
+		if (pObj->frame < 16) {
+			pObj->x += pObj->dirX == RIGHT ? -_2X * pObj->zoom : _2X * pObj->zoom;
+			pObj->y += pObj->etc == CASTLEBOSS1_DARM_MOVE ? -_2X * pObj->zoom : _2X * pObj->zoom;
 		}
-		else if (pObj->frame < 12) {
+		else if (pObj->frame < 24) {
 			// 전진하면서 타일과 부딧힐때까지 간다
-			while (TileCrash(pObj) == false && cnt < 2) {
+			while ((nativeSkillObjectReplay ? (pObj->dirX == RIGHT ? pObj->x < pObj->nx : pObj->x > pObj->nx) : TileCrash(pObj) == false) && cnt < 2) {
 				//while (pObj->x > 4 * TSIZE && pObj->x < rw * TSIZE - 4 * TSIZE && pObj->y > 4 * TSIZE && pObj->y < PLAYAREA_Y - 4 * TSIZE && cnt < 2) {
-				pObj->x += pObj->dirX == RIGHT ? TSIZE : -TSIZE;
-				pObj->y += pObj->etc == CASTLEBOSS1_DARM_MOVE ? TSIZE : -TSIZE;
+				const int step = nativeSkillObjectReplay ? Min(TSIZE, Abs(pObj->nx - pObj->x)) : TSIZE;
+				pObj->x += pObj->dirX == RIGHT ? step : -step;
+				pObj->y += pObj->etc == CASTLEBOSS1_DARM_MOVE ? step : -step;
 				cnt++;
 			}
 		}
 
-		if (pObj->frame >= 15) {
+		if (pObj->frame >= ret - 1) {
 			pObj->frame = 0;
 			pObj->etc = pObj->etc == CASTLEBOSS1_DARM_MOVE ? CASTLEBOSS1_DARM_NEUTRAL : CASTLEBOSS1_UARM_NEUTRAL;
 		}
@@ -7701,7 +7684,7 @@ void DebrionArmMove(OBJECT* pObj)
 			}
 		}
 
-		if (pObj->frame > 40) {
+		if (pObj->frame >= ret - 1) {
 			pObj->frame = 0;
 			pObj->etc = pObj->etc == CASTLEBOSS1_DARM_BULLET ? CASTLEBOSS1_DARM_NEUTRAL : CASTLEBOSS1_UARM_NEUTRAL;
 		}
@@ -7714,7 +7697,7 @@ void DebrionArmMove(OBJECT* pObj)
 			pObj->frame = 0;
 			pObj->etc = pObj->etc == CASTLEBOSS1_DARM_NEUTRAL ? CASTLEBOSS1_DARM_BULLET : CASTLEBOSS1_UARM_BULLET;
 		}
-		else if (pObj->frame > 60 && ao[pObj->mom].etc != CASTLEBOSS1_BODY_MOVEWAIT && TileCrash(pObj) == false) {
+		else if (!nativeSkillObjectReplay && pObj->frame > 60 && ao[pObj->mom].etc != CASTLEBOSS1_BODY_MOVEWAIT && TileCrash(pObj) == false) {
 			pObj->frame = 0;
 			pObj->etc = pObj->etc == CASTLEBOSS1_DARM_NEUTRAL ? CASTLEBOSS1_DARM_MOVE : CASTLEBOSS1_UARM_MOVE;
 			ao[pObj->mom].etc = CASTLEBOSS1_BODY_MOVEWAIT;
@@ -8369,7 +8352,8 @@ void Bullet3wayMove(OBJECT* pObj)
 	ITEM* it = &ao[PLAYER].equip[EQUIP_WEAPON];
 	int collectionIdx = GetCollectionIdx(it->type, it->detail, it->grade);
 	//만약 주인공쪽 공격스킬이면
-	if (pObj->mom < PLAYERALL && pObj->hitCount > 0 && IsHitPossible(pObj, &ao[pObj->mom])) {
+	if(nativeSkillObjectReplay&&pObj->status==3&&pObj->mom<PLAYERALL&&pObj->target>=ENEMY&&ao[pObj->mom].type==DIANA&&ao[pObj->mom].attack==ATTACK_NORMAL){pObj->x+=pObj->dx;pObj->y+=pObj->dy;}
+	else if (pObj->mom < PLAYERALL && pObj->hitCount > 0 && IsHitPossible(pObj, &ao[pObj->mom])) {
 		switch (pObj->status) {
 		case 0:
 			pObj->x += DIR(pObj->dirF) * 4 * _2X;
@@ -8431,24 +8415,25 @@ void Bullet3wayMove(OBJECT* pObj)
 
 void BulletLaserMove(OBJECT* pObj)
 {
+	const int step = BULLET_LASER_DX / 2;
 	ITEM* it = &ao[PLAYER].equip[EQUIP_WEAPON];
 	int collectionIdx = GetCollectionIdx(it->type, it->detail, it->grade);
 
 	pObj->status = 0;
-	pObj->x += DIR(pObj->dirX) * BULLET_LASER_DX;// *(BULLET_LASER_DX + pObj->frame/*(pObj->frame / (FPS / 5))*/);
+	pObj->x += DIR(pObj->dirX) * step;
 
 	GetTile(pObj);
 
 	if (TileCrash(pObj) || pObj->x < TSIZE) {
-		pObj->x -= DIR(pObj->dirX) * BULLET_LASER_DX;// (BULLET_LASER_DX + pObj->frame/*(pObj->frame / (FPS / 5))*/);
+		pObj->x -= DIR(pObj->dirX) * step;
 		pObj->dirF = pObj->dirX = 1 - pObj->dirX;
 		pObj->status = 1;
 	}
 
-	pObj->y += DIR(pObj->dirY) * BULLET_LASER_DX;// (BULLET_LASER_DX + pObj->frame/*(pObj->frame / (FPS / 5))*/);
+	pObj->y += DIR(pObj->dirY) * step;
 
 	if (TileCrash(pObj)) {
-		pObj->y -= DIR(pObj->dirY) * BULLET_LASER_DX;// (BULLET_LASER_DX + pObj->frame/*(pObj->frame / (FPS / 5))*/);
+		pObj->y -= DIR(pObj->dirY) * step;
 		pObj->dirY = 1 - pObj->dirY;
 		pObj->status += 10;
 	}
@@ -8783,6 +8768,7 @@ void BulletHealMove(OBJECT* pObj)
 
 void BulletBoomerangMove(OBJECT* pObj)
 {
+ const int previousX=pObj->x,previousY=pObj->y;
 	int i, rt;
 
 	//부메랑의 충돌 검사는 이동 두 프레임마다 한 번만 수행한다.
@@ -8973,10 +8959,11 @@ void BulletBoomerangMove(OBJECT* pObj)
 		//for (i = PLAYER; i < PLAYERALL; i++) {
 		for (i = ROBIN; i < SOLDIER + 1; i++) {
 			if (pObj->target == i) {
-				//빠른 복귀 중에는 한 프레임 사이에 충돌 사각형을 통과할 수 있다.
-				//사각 충돌뿐 아니라 소유자 중심 근처까지 오면 잡힌 것으로 처리한다.
-				if (ObjCrash(&ao[i], pObj)
-					|| DistanceCheck(&ao[i], pObj, 24 * _2X)) {
+				// Reuse the actual CMF body rectangles, including a fast frame's path.
+                float when=0;
+				if (ObjCrash(&ao[i], pObj)||SkillSweepContact::crossing(previousX,previousY,pObj->x,pObj->y,
+                    PxlLeft(&ao[i])-pObj->cpx-pObj->cx,PxlUp(&ao[i])-pObj->cpy-pObj->cy,
+                    PxlRight(&ao[i])-pObj->cpx,PxlDown(&ao[i])-pObj->cpy,when)) {
 					pObj->active = false;
 					boomerangAway[pObj->target] = false;
 
@@ -9927,7 +9914,7 @@ void EnemyMove_AddObj(OBJECT* pObj)
 		}
 
 		//mainFrame 14초마다 한번씩 벌레생성
-		if (robin.playtime % (200 - pObj->attack * 10) == 0) {
+		if (!nativeSkillObjectReplay && robin.playtime % (200 - pObj->attack * 10) == 0) {
 			for (i = GetObjFromPtr(pObj) + 1; i < NEUTRAL; i++) {
 				if (ao[i].active == false && ao[i].type == 0) {
 					AddObject(&ao[i], pObj, ADDOBJ_BOSS3BUG);
@@ -10136,9 +10123,9 @@ void EnemyMove_AddObj2(OBJECT* pObj)
 	case ENEMY_CRYSTAL_GOLD:
 	case ENEMY_CRYSTAL_BLACK:
 		//mx : 소환물 최대 갯수
-		if (obj < PLAYERALL) {
+		if (obj < PLAYERALL || nativeSkillObjectReplay) {
 			if (pObj->motion == PO_C23_A1 && pObj->mx < 3) {
-				for (i = SOLDIER; i < PLAYERALL; i++) {
+				for (i = obj < PLAYERALL ? SOLDIER : ENEMY; i < (obj < PLAYERALL ? PLAYERALL : NEUTRAL); i++) {
 					if (ao[i].active == false && ao[i].type == 0) {
 						AddObject(&ao[i], pObj, ADDOBJ_CRYSTAL);
 						ao[i].dirF = ao[i].dirX = pObj->dirX;
@@ -15007,8 +14994,6 @@ void CrewMove(OBJECT* pObj)
 		//바뀌어도 끝까지 재생하고 원래 동료 자리로 돌려보낸다.
 		if (SkillKind(pObj->currentSkill) == CREWSUMMON) {
 			if (pObj->turnPosition == THERE) {
-				const bool elkeinDash = pObj->type == NPC_ELKEIN
-					&& pObj->etc == ELKEIN_DASH;
 				const bool labethMagic = pObj->type == NPC_LABETH
 					&& pObj->etc == LABETH_MAGIC;
 
@@ -15045,19 +15030,13 @@ void CrewMove(OBJECT* pObj)
 					goto END;
 				}
 
-				const int attackFrames = Max(1, ret) * (elkeinDash ? 2 : 1);
-				const int finishHoldFrames = elkeinDash ? 30 : 0;
-
-				//첫 공격 사이클에만 판정을 낸다. 이후 30프레임은 베고 지나간
-				//마지막 자세를 유지해 일섬의 여운만 보여주고 재타격하지 않는다.
-				//일섬은 CMF 한 프레임을 두 게임 프레임 동안 유지해 이동/모션을
-				//모두 절반 속도로 재생한다. 발사체 생성과 판정은 원래 프레임에만 한다.
+				const int attackFrames = Max(1, ret);
+				// Advance the original CMF frame, displacement and events together.
 				if (pObj->mainFrame < attackFrames) {
-					const int motionFrame = elkeinDash
-						? pObj->mainFrame / 2 : pObj->mainFrame;
+					const int motionFrame = pObj->mainFrame;
 					pObj->motion = cmf_status_data[pObj->cmf][pObj->etc]
 						[2 + Min(ret - 1, motionFrame)];
-					if (!elkeinDash || pObj->mainFrame % 2 == 0) {
+					{
 						// Attack states carry their own authored displacement, too.
 						const auto* state=cmf_status_data[pObj->cmf][pObj->etc];
 						const int frame=Min(ret-1,motionFrame);
@@ -15078,7 +15057,7 @@ void CrewMove(OBJECT* pObj)
 				}
 				pObj->mainFrame++;
 
-				if (pObj->mainFrame >= attackFrames + finishHoldFrames) {
+				if (pObj->mainFrame >= attackFrames) {
 					pObj->apx = pObj->x;
 					pObj->apy = pObj->y;
 					pObj->target = 0; //죽은 적을 계속 바라보지 않고 복귀 방향을 사용한다.
@@ -15484,31 +15463,20 @@ void CrewMove(OBJECT* pObj)
 							}
 
 							if (pObj->actionOwner == 1) {
-								int crewIdx = GetCrewIdxFromType(pObj->type);
-								int skillLevel = 0;
-								if (crewIdx >= 0) {
-									for (int level = 0; level < 3; level++) {
-										if (crewData[crewIdx * CREWDATASIZE + CREWDATA_SKILL1 + level]
-											== pObj->currentSkill) {
-											skillLevel = level;
-											break;
-										}
-									}
-								}
-
-								int patternBase = pObj->type * ATTACKPATTERNTOTALDATASIZE + 2
-									+ skillLevel * ATTACKPATTERNDATASIZE;
-								int attackRange = enemyAttackPattern[patternBase + 5];
+								const int patternBase=pObj->type*ATTACKPATTERNTOTALDATASIZE+2;
+								const int attackRange=GetAttackRange(obj);
 								pObj->target = NearEnemy(pObj);
+                                if(pObj->target<ENEMY||pObj->target>=NEUTRAL){pObj->turnPosition=COMING;pObj->frame=0;goto END;}
+                                InitMotion(pObj);
+                                const int moveDir=ao[pObj->target].x>=pObj->x?RIGHT:LEFT,sign=DIR(moveDir);
+                                const int ownFront=moveDir==RIGHT?PxlRight(pObj):PxlLeft(pObj);
+                                const int targetFront=moveDir==RIGHT?PxlLeft(&ao[pObj->target]):PxlRight(&ao[pObj->target]);
+                                const int gap=sign*(targetFront-ownFront),reach=Max(0,attackRange-sign*(ownFront-pObj->x));
 
 
-								if (pObj->target >= ENEMY && pObj->target < NEUTRAL
-									&& Abs(ao[pObj->target].x - pObj->x) > attackRange * pObj->zoom) {
+								if (gap>reach) {
 									int moveSpeed = GetSpeed(obj);
-									if (elkeinDash && moveSpeed > 0)
-										moveSpeed = Max(1, moveSpeed / 2);
-									int moveDir = (ao[pObj->target].x >= pObj->x) ? RIGHT : LEFT;
-									GotoObjXY(pObj, ao[pObj->target].x, pObj->y, moveSpeed);
+									GotoObjXY(pObj,targetFront-sign*Max(attackRange,sign*(ownFront-pObj->x)),pObj->y,moveSpeed);
 									pObj->x += pObj->dx;
 									pObj->dirX = pObj->dirF = moveDir;
 									pObj->etc = enemyAttackPattern[patternBase + HERE];
@@ -16090,7 +16058,7 @@ void TileCheckY2(OBJECT* pObj)
 	if (pObj->block && pObj->type < NPC_CAPTAIN)
 		pObj->maxhp = pObj->y;
 
-	if (obj >= ENEMY && obj < NEUTRAL) {
+	if (!nativeSkillObjectReplay && obj >= ENEMY && obj < NEUTRAL) {
 		pObj->x += 4 * DIR(pObj->dirX) * _2X;
 		GetTile(pObj);
 		pObj->x -= 4 * DIR(pObj->dirX) * _2X;

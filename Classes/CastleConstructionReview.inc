@@ -33,6 +33,10 @@ bool CastleConstructionReviewPrepare(int kind,int c,bool committed,int part){
  const int price=kind==CastleConstruction::Expansion?CastleMenuModel::GoldPrice(c+1):kind==CastleConstruction::Turret?CastleMenuModel::UpgradeCost(c,0,false):CastleMenuModel::ActualRoomCost(c,0);
  const bool started=CastleConstructionStart(kind,c,part,0,price);
  auto& job=robin.castleConstruction;job.until=MC_knlCurrentTimeStamp()+(committed?0:kind==3?10:0);job.started=job.until-CastleConstruction::seconds(kind,c,0);
- if(committed||kind!=3)CastleConstructionCommit();
+ // Isolated fixture: observe a real wall-clock deadline while its menu stays
+ // open. This does not alter normal authored construction durations.
+ const bool menuDeadline=getenv("CS_FACILITY_MENU_COMPLETION_REVIEW")&&!committed;
+ if(menuDeadline){job.started=MC_knlCurrentTimeStamp();job.until=job.started+3600;}
+ else if(committed||kind!=3)CastleConstructionCommit();
  return started&&CastleConstructionBusy();
 }

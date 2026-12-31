@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <algorithm>
 #include <cmath>
 #include "AdaptiveLayout.h"
@@ -11,8 +11,6 @@ inline int battleRailOffset(int width,float gauge){
  const float s=width/640.f;
  return (int)(std::ceil(std::max(40*s,gauge+12*s))-gauge-4*s);
 }
-// Actor size is independent of the castle camera scale.
-inline float battleActorScale(int width,int largestHullWidth){return width/(2.f*largestHullWidth)*1.20f/.85f;}
 inline int railLift(int width,int height){
  const float s=width/640.f;
  // Resolution alone fixes the rail. At 640-wide, its lower edge clears the
@@ -29,11 +27,14 @@ inline Battle battle(int width,int height,int rows=4,int columns=9) {
     const float s=width/640.f;
     Battle b={};b.scale=s;
     // Height changes only the battlefield above this bottom-anchored stack.
-    b.actionTop=(int)(76*s);b.actionHeight=(int)(64*s);
+    b.actionTop=(int)(80*s);b.actionHeight=(int)(72*s);
     b.energyTop=(int)(108*s);
-    b.slotWidth=(int)(348*s);
-    b.slotHeight=(int)(b.slotWidth*691.f/2064.f+.5f);b.slotTop=(int)(120*s)+b.slotHeight;
-    b.boardBottom=b.slotTop+(int)(16*s);
+    const int originalSlotHeight=(int)((int)(348*s)*691.f/2064.f+.5f);
+    b.slotWidth=(int)(384*s);
+    b.slotHeight=(int)(b.slotWidth*691.f/2064.f+.5f);
+    b.slotTop=(int)(128*s)+originalSlotHeight;
+    // Enlarge only the reel into its existing gaps: deck, rail and world anchors stay fixed.
+    b.boardBottom=(int)(136*s)+originalSlotHeight;
     b.cell=std::max(1,std::min((int)(64*s),(width-(int)(48*s))/std::max(1,columns)));
     b.cellHeight=b.cell;
     b.boardTop=b.boardBottom+rows*b.cell;
@@ -89,7 +90,7 @@ inline Lobby lobby(int width,int height) {
     const float s=width/640.f;
     const int bottom=AdaptiveUi::portraitBottomInset(width,height);
     return {(int)(84*s)+bottom,(int)(170*s)+bottom,(int)(280*s)+bottom,
-            0,(int)(296*s)+bottom,(int)(336*s)+railLift(width,height)+(int)(48*s*std::max(0.f,std::min(1.f,(height/s-850.f)/558.f)))};
+            0,(int)(296*s)+bottom,(int)((height/s<1000?368:336)*s)+railLift(width,height)+(int)(48*s*std::max(0.f,std::min(1.f,(height/s-850.f)/558.f)))};
 }
 inline float castleScale(int width,int height,bool inLobby) {
     const float s=width/640.f;

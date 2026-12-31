@@ -24,8 +24,13 @@ enum { WavesPerStage=15 };
 inline int bossTier(int wave){return wave==4?1:wave==9?2:wave==14?3:0;}
 inline long long hpFor(int stage){
     const int tier=std::max(0,std::min(stage,(int)WAVE_HP_MAX_TIER));
-    const double hp=WAVE_HP_BASE*std::pow(WAVE_HP_TIER_MUL/100.0,tier);
+    const double hp=WAVE_HP_BASE*std::pow(MERGE_HP_TIER_MUL/100.0,tier);
     return (long long)std::min(hp,1000000000000000.0);
+}
+// 적 공격의 기준. 체력과 같은 성 계단이지만 히어로 체력이 따라 오르는 만큼(1.17)만 오른다.
+inline long long atkBaseFor(int stage){
+    const int tier=std::max(0,std::min(stage,(int)WAVE_HP_MAX_TIER));
+    return (long long)std::min(WAVE_HP_BASE*std::pow(MERGE_ATK_TIER_MUL/100.0,tier),1000000000000000.0);
 }
 inline double powerFactor(long long powerIndex){
     return std::sqrt(std::max(1.0,powerIndex/(double)std::max(1,(int)MERGE_POWER_BASE)));
@@ -45,6 +50,6 @@ inline long long waveHp(int stage,int wave,long long powerIndex,int campaign=-1)
 inline long long waveAttack(int stage,int wave,int campaign=-1){
     if(campaign>=0)return std::max(1LL,(long long)std::ceil(WAVE_HP_BASE*AdventureCampaign::growth(campaign)*AdventureCampaign::attackPct(wave)/100/14*.65*(AdventureCampaign::rareVariant(campaign,wave)||AdventureCampaign::finalBoss(campaign,wave)?1.5:1.0)));
     const int w=std::max(0,std::min(WavesPerStage-1,wave));
-    return std::max(1LL,hpFor(stage)*(50+10*w)/100/14*BalancePacing::encounterAttackPct(stage)/100);
+    return std::max(1LL,atkBaseFor(stage)*(50+10*w)/100/14*BalancePacing::encounterAttackPct(stage)/100);
 }
 }

@@ -1,4 +1,4 @@
-﻿// Only the newly authored portrait library supplies surfaces and UI icons.
+// Only the newly authored portrait library supplies surfaces and UI icons.
 void portraitSkin(int kind,const Box& b,bool sliced=true){
  (void)sliced;DrawUiRetroSurface(b.x,b.y,b.w,b.h,kind==3,true);
 }
@@ -70,19 +70,6 @@ void portraitDemonHeartIcon(const Box& b){
  const int previous=baseColor;SetColor(0);
  DrawCmfDetail(cmf,pose,b.x+b.w/2-(int)((q[0]+q[2]*.5f)*z),b.y-(int)((b.h-q[3]*z)*.5f)+(int)(q[1]*z),RIGHT,z,false,false);
  SetColor(previous);
-}
-void portraitHeroIcon(const Box& b){
- const int cmf=hero.cmf;if(cmf<0||cmf>=MAXCMF)return;
- if(cmfLoaded[cmf]!=cmf)CmfRead(cmf,cmf);
- const int pose=GetHeroLoopMotion(cmf,HEROLOOP_NEUTRAL,0);if(pose<0||pose>=cmf_m_cnt[cmf])return;
- const auto* bounds=cmfMotionImgSize[cmf]+pose*4;
- const float z=std::min((b.w-4.f*DX/640.f)/std::max(1,(int)bounds[2]),(b.h-4.f*DX/640.f)/std::max(1,(int)bounds[3]));
- const int x=b.x+b.w/2-(int)((bounds[0]+bounds[2]*.5f)*z);
- const int y=b.y-(int)((b.h-bounds[3]*z)*.5f)+(int)(bounds[1]*z);
- const int cx=clipX,cy=clipY,cx2=clipX2,cy2=clipY2,previous=baseColor;
- SetSectionClip(b.x,b.y,b.w,b.h,false);SetColor(0);
- DrawPlayer(&hero,pose,x,y,RIGHT,z,0,false,true);
- SetColor(previous);clipX=cx;clipY=cy;clipX2=cx2;clipY2=cy2;
 }
 Box portraitBackdropBox(int ground){
  const float s=DX/640.f;const int fixedGround=ground-(int)portraitCameraY;

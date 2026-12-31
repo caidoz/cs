@@ -36,6 +36,13 @@ void skillAuditBegin(){
   e.expectedActor=crewMatrixDirect>=0?skillValidationCaptain:SkillSummonHeroType(action.skill);
   e.buff=GetPersistentBuffBySkill(e.skill);if(e.buff>=0)e.buffBefore=hero.buff[e.buff];
   e.motion=nativeSkill.ownerInitialized&&action.heroMotion.size()>1;for(int m:action.heroMotion)e.motion=e.motion&&m>=0&&m<cmf_m_cnt[action.caster.cmf];
+  if(action.caster.attack==ATTACK_DOWN){
+   bool landed=false,rebounded=false,settled=false;int previousY=0;
+   e.motion=nativeSkill.ownerInitialized&&action.jumpPrelude.size()==JUMPFRAME&&action.heroMotion.size()==1;
+   for(const auto& p:action.jumpPrelude){e.motion=e.motion&&p.y<=previousY&&p.motion>=0&&p.motion<cmf_m_cnt[action.caster.cmf];previousY=p.y;}
+   for(const auto& f:nativeSkillFrames){e.motion=e.motion&&f.owner.motion>=0&&f.owner.motion<cmf_m_cnt[action.caster.cmf];if(f.owner.y>=nativeSkillObjectFloor){if(!landed)landed=true;else if(rebounded)settled=true;}else if(landed)rebounded=true;}
+   e.motion=e.motion&&previousY<0&&landed&&rebounded&&settled&&action.returnFrames>=0;
+  }
   if(e.utility)e.expected=0;
  }else{
   const int npc=crewData[e.crew*CREWDATASIZE+CREWDATA_TYPE],cmf=enemyData[npc*ENEMYDATASIZE+ENEMYDATA_CMF];
@@ -177,6 +184,13 @@ void skillValidationReview(const Layout& l){
  }
  if(++frames>3600){reviewTrace("FAIL full audit action timeout");phase=9;return;}
  // Captures come from actual rendered frames; never advance a case while PNG is pending.
+ if(getenv("CS_DOWN_ATTACK_REVIEW")&&action.index>=0&&action.heroVisual&&action.caster.attack==ATTACK_DOWN){
+  static std::set<std::string> taken;int bounceFrame=action.heroStart+1,bounceY=0;bool landed=false;
+  for(const auto& f:nativeSkillFrames){if(f.owner.y>=nativeSkillObjectFloor)landed=true;if(landed&&f.owner.y-nativeSkillObjectFloor<bounceY){bounceY=f.owner.y-nativeSkillObjectFloor;bounceFrame=f.elapsed;}}
+  const int points[]={std::max(1,action.approachFrames/2),action.jumpStart+JUMPFRAME-1,action.jumpStart+JUMPFRAME+3,action.contacts.empty()?action.heroStart:action.contacts.front(),bounceFrame,action.returnStart+std::max(1,action.returnFrames/2)};
+  const char* names[]={"run","apex","descent","impact","bounce","return"};
+  for(int phase=0;phase<6;++phase)if(action.time.elapsed>=points[phase]){const std::string name="down-h"+std::to_string(action.caster.type)+"-case"+std::to_string(skillValidationIndex)+"-shot"+std::to_string(action.index)+"-"+names[phase];if(taken.insert(name).second){reviewCapture(name.c_str());return;}}
+ }
  if(!skillValidationEvents.empty()){
   const auto& e=skillValidationEvents.back();
   if(e.index!=lastCaptured&&(e.iconSeen||(!e.native&&action.bulletIcon<0&&e.finished))){

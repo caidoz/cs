@@ -4064,6 +4064,7 @@ const char* const textId[] = {
 	"login-google-web-en",
 	"login-apple-ios-en",
 	"login-google-ios-en",
+#include "CastleRoomLevelNames.inc"
 
 
 	"인벤토리",//TEXT_GAMEMENU_SINGLEINVEN

@@ -26,9 +26,10 @@ void drawChestNotice(int x,int top,int w){
  DrawPixelPanel(x+16,top-68,w-32,56,0x172732,0x8DBECF);
  text(notice.c_str(),x+w/2,top-78,w-56,.62f,0xFFFFFF);
 }
-void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,int color=0x229ACF){
- UiAction::Button b;b.text=caption;b.command=command(cmd);b.enabled=enabled;b.fill=color;
- DrawUiActionButton(x,top,w,40,b);
+void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,int color=0x229ACF,int height=40,UiAction::WidthRole widthRole=UiAction::ContentWidth){
+ UiAction::Button b;b.text=caption;b.command=command(cmd);b.enabled=enabled;b.fill=color;b.widthRole=widthRole;
+ if(widthRole!=UiAction::ContentWidth)b.sizeRole=UiAction::PriceSize;
+ DrawUiActionButton(x,top,w,height,b);
 }
 #include "ProductPresentation.inc"
 #include "GridExpansionView.inc"
@@ -36,8 +37,8 @@ void button(const char* caption,int x,int top,int w,int cmd,bool enabled=true,in
 void promotion(int who,int x,int top,int w,int h,bool starter=false){
  if(top-h>clipY+8||top<clipY2-8)return;
  productBanner(who,x+(w-ProductBannerWidth)/2,top,starter);
- char caption[160];snprintf(caption,sizeof(caption),u8"현재 Lv.%d · 전체 단계 총보상",HeroGrowthLevel(who));
- text(starter?u8"초심자 보급 구성":caption,x+w/2,top-136,w-24,UiTextSizeZoom(PixelTextStyle::Small),COLOR_WHITE);
+ char caption[160];snprintf(caption,sizeof(caption),"Lv.%d",HeroGrowthLevel(who));
+ if(!starter)text(caption,x+w/2,top-136,w-24,UiTextSizeZoom(PixelTextStyle::Small),COLOR_WHITE);
  currencyRewards(starter?Progression::Reward{0,2000,300}:Progression::heroTotal(),x+12,top-162,w-24,80);
 
 }
@@ -80,10 +81,14 @@ bool grant(const Progression::Reward& r){
  extraGrantLoot=items;return true;
 }
 void revealExtraGrant(){if(extraFragmentHero>=0){SharedRewardShow(extraGrantLoot.data(),(int)extraGrantLoot.size(),extraFragmentHero,extraFragments,extraFragmentGems);extraGrantLoot.clear();extraFragmentHero=-1;extraFragments=0;return;}if(extraGrantLoot.empty())return;const auto items=extraGrantLoot;extraGrantLoot.clear();if(extraGrantTier<0||!GotoGachaGranted(items.data(),(int)items.size(),BOX_PAID0+extraGrantTier))SharedRewardShow(items.data(),(int)items.size());}
-void rewardText(const Progression::Reward& r,char* out,size_t size){std::snprintf(out,size,u8"골드 %lld · 다이아 %lld%s",r.gold,r.gems,r.energy?u8" · 번개 포함":"");}
-void buy(int product){if(IapCanPurchase(product)&&!IapIsBusy())IapBuy(product);else notice=u8"스토어 상품·영수증 검증 연결 후 구매할 수 있습니다";}
+void buy(int product){if(IapIsBusy()){notice=u8"결제 처리 중입니다";return;}if(IapCanPurchase(product))IapBuy(product);else notice=u8"스토어에 연결할 수 없습니다";}
 void adEvent(unsigned token,int event){
  if(token!=ad.token||ad.kind<0)return;
+ if(ad.kind==4){
+  if(event==1){if(ad.earn(token))MergeRouletteContinueAdRewarded();}
+  else if(event==2||event==3){const bool earned=ad.awarded;ad.close(token);MergeRouletteContinueAdClosed(earned,event==3);}
+  return;
+ }
  if(ad.kind==3)chestNoticeUntil=std::chrono::steady_clock::now()+std::chrono::seconds(4);
  if(event==1){refresh();const int kind=ad.kind;
   if(kind==3){
@@ -100,10 +105,10 @@ void adEvent(unsigned token,int event){
 }
 bool adsAvailable();
 void requestAd(int kind){
- if(kind<0||kind>3||ad.kind>=0)return;
+ if(kind<0||kind>4||ad.kind>=0)return;
  refresh();
  if(kind==3){if(robin.progression[Progression::ChestDay]<Progression::day(MC_knlCurrentTimeStamp()))return;}
- else if(robin.progression[Progression::AdGold+kind]>=Progression::adCap(kind)||!Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX))return;
+ else if(kind!=4&&(robin.progression[Progression::AdGold+kind]>=Progression::adCap(kind)||!Progression::fits(Progression::adReward(kind),robin.gold,robin.coin,robin.heart,GOLD_MAX)))return;
  if(kind==3)chestNoticeUntil=std::chrono::steady_clock::now()+std::chrono::seconds(4);
  if(!adsAvailable()){notice=u8"시청 가능한 광고를 준비하고 있습니다";return;}
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
@@ -127,7 +132,7 @@ int adStatus(){
 bool adsAvailable(){return adStatus()==2;}
 // The same reward surfaces live in the shop and the lobby supply shortcut.
 // Claiming the free chest never starts an advertisement.
-int supply(int x,int top,int w,bool showChest=true){
+int supply(int x,int top,int w,bool showChest=true,int columns=3){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());
  const bool chest=robin.progression[Progression::ChestDay]<today;
  if(showChest){
@@ -142,8 +147,9 @@ int supply(int x,int top,int w,bool showChest=true){
  const int status=adStatus();
  // Unsupported platform / missing adapter or unit: no offer, hitbox or space.
  if(status<0)return showChest?110:0;
- const bool ads=status==2;const int cw=(w-16)/3;
- for(int k=0;k<3;++k){const int left=x+k*(cw+8),ty=top-110;
+ columns=std::max(1,std::min(3,columns));const int rows=(3+columns-1)/columns;
+ const bool ads=status==2;const int cw=(w-(columns-1)*8)/columns;
+ for(int k=0;k<3;++k){const int left=x+(k%columns)*(cw+8),ty=top-110-(k/columns)*236;
   DrawPixelPanel(left,ty,cw,224,0x172732,0x526B7B);
   rewardChip(k==0?0:k==1?2:1,k==0?1000:k==1?10:20,left+8,ty-6,cw-16,88);
   const int used=robin.progression[Progression::AdGold+k],cap=Progression::adCap(k);
@@ -154,8 +160,8 @@ int supply(int x,int top,int w,bool showChest=true){
   video.command=command(121+k);video.enabled=ads&&ad.kind<0&&used<cap;video.fill=0x229ACF;video.sizeRole=UiAction::StandardSize;
   DrawUiActionButton(left+8,ty-168,cw-16,48,video);
  }
- if(!notice.empty())text(notice.c_str(),x+w/2,top-344,w-12,.35f,0xFFD183);
- return SupplyHeight-(showChest?0:110);
+ if(!notice.empty())text(notice.c_str(),x+w/2,top-344-(rows-1)*236,w-12,.35f,0xFFD183);
+ return SupplyHeight-(showChest?0:110)+(rows-1)*236;
 }
 bool dailyChest(bool reveal=true){
  refresh();const int today=Progression::day(MC_knlCurrentTimeStamp());if(robin.progression[Progression::ChestDay]>=today)return false;
@@ -183,6 +189,21 @@ int heroLevel(int who){return HeroGrowthLevel(who);}
 #include "AttendanceCalendarView.inc"
 }
 int ProgressionGridLevel(){return Progression::gridLevel(robin.progression[Progression::Grid],robin.progressionOwned[6]);}
+static bool BattleContinueIsolatedReview(){
+#ifdef GAMEDEBUG
+ return getenv("CS_GAME_OVER_CONTINUE_REVIEW")&&getenv("CS_QA_ACCOUNT_PATH")&&getenv("CS_DEBUG_LOCAL_SAVE");
+#else
+ return false;
+#endif
+}
+bool ProgressionRequestBattleContinueAd(){
+ if(BattleContinueIsolatedReview())return ProgressionUi::ad.begin(4)!=0;
+ ProgressionUi::requestAd(4);return ProgressionUi::ad.kind==4;
+}
+bool ProgressionContinueAdReviewEvent(int event,bool stale){
+ if(!BattleContinueIsolatedReview()||ProgressionUi::ad.kind!=4)return false;
+ ProgressionUi::adEvent(ProgressionUi::ad.token+(stale?1:0),event);return true;
+}
 bool ProgressionHasClaimable(int view){
  const long long now=MC_knlCurrentTimeStamp();if(now<=0)return false;
  int state[Progression::StateCount];std::copy(robin.progression,robin.progression+Progression::StateCount,state);
@@ -214,15 +235,16 @@ bool ProgressionMusicEvent(){const int view=ProgressionUi::view;return (view>=0&
 int ProgressionActiveView(){return ProgressionUi::view;}
 const char* ProgressionNoticeForReview(){return ProgressionUi::notice.c_str();}
 void ProgressionOpen(int view){
- const int product=view>=0&&view<3?IAP_ADV_PASS+view:view>=3&&view<6?IAP_ROBIN_GROWTH+view-3:view==6?IAP_GRID_32:view==9?IAP_STARTER:-1;
+ if(view==6){Funnel::Mark(Funnel::GridDetail);ShopOpenBattleDeckCatalog();return;}
+ if((view==10||view==11)&&!ShopMonthlyUnlocked(view-10))return;
+ const int product=view>=0&&view<3?IAP_ADV_PASS+view:view>=3&&view<6?IAP_ROBIN_GROWTH+view-3:view==9?IAP_STARTER:-1;
  const bool ownedPass=view>=0&&view<3&&SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp());
  if(product>=0&&!IapProductVisible(product)&&!ownedPass)return;
- if(view==6)Funnel::Mark(Funnel::GridDetail);else if((view>=0&&view<6)||view==9)Funnel::Mark(Funnel::ProductDetail);
+ if((view>=0&&view<6)||view==9)Funnel::Mark(Funnel::ProductDetail);
  if(ProgressionUi::view<0&&view>=0){ProgressionUi::openedFromLobby=false;ProgressionUi::catalogReturnY=scY[MENU_SHOP];ProgressionUi::catalogReturnLimit=scT[MENU_SHOP];}
  if(view<0)ProgressionUi::openedFromLobby=false;
  ProgressionUi::view=std::max(-1,std::min(12,view));ProgressionUi::passAutoScroll=view>=0&&view<3;
  ProgressionUi::attendanceAutoScroll=view==7;
- if(view==6)ProgressionUi::gridPreviewLevel=std::min(4,ProgressionGridLevel()+1);
  scY[MENU_SHOP]=scT[MENU_SHOP]=0;scDir=SCROLL_NOTHING;scAccelY=0;scRecoveryFrameY=0;
  ProgressionUi::notice.clear();ProgressionUi::refresh();
  mustRefresh=true; // A product/back transition must repaint the actual page, not the cached catalog.
@@ -240,7 +262,7 @@ bool ProgressionBack(){
 #include "MonsterJournalMenu.inc"
 void ProgressionDraw(){
  using namespace ProgressionUi;refresh(); // ShopDraw already registered the page's back button.
- const int product=view>=0&&view<3?IAP_ADV_PASS+view:view>=3&&view<6?IAP_ROBIN_GROWTH+view-3:view==6?IAP_GRID_32:view==9?IAP_STARTER:-1;
+ const int product=view>=0&&view<3?IAP_ADV_PASS+view:view>=3&&view<6?IAP_ROBIN_GROWTH+view-3:view==9?IAP_STARTER:-1;
  const bool ownedPass=view>=0&&view<3&&SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp());
  if(product>=0&&!IapProductVisible(product)&&!ownedPass){ProgressionBack();return;}
  const int x=24,w=DX-48,top=DY-136,bottom=MergeRouletteBottomNavHeight()+24;
@@ -254,33 +276,31 @@ void ProgressionDraw(){
   const int levels[]={1,10,20,30};const int lv=heroLevel(who);const bool owned=robin.progressionOwned[3+who]>0;
   int received=0,available=0;
   const int listTop=top-332,listBottom=bottom+104,listHeight=std::max(1,listTop-listBottom);
-  scT[MENU_SHOP]=std::max(0,4*84-listHeight);scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
+  scT[MENU_SHOP]=std::max(0,4*104-8-listHeight);scY[MENU_SHOP]=std::max(0,std::min(scY[MENU_SHOP],scT[MENU_SHOP]));
   SetSectionClip(x+10,listTop,w-20,listHeight,false);
-  for(int n=0;n<4;++n){const int ty=listTop-n*84+scY[MENU_SHOP];const auto r=Progression::heroReward(n);
+  for(int n=0;n<4;++n){const int ty=listTop-n*104+scY[MENU_SHOP];const auto r=Progression::heroReward(n);
    const bool done=(robin.progression[Progression::HeroClaims+who]&(1<<n))!=0;
    const bool ready=owned&&IsGetHero(who)&&lv>=levels[n]&&!done;if(done)++received;if(ready)++available;
-   const auto level=std::string("Lv.")+std::to_string(levels[n]);DrawUiOutlinedText(level.c_str(),x+16,ty,64,34,18);
-   currencyRewards(r,x+86,ty,w-216,76);
-   button(done?u8"완료":ready?u8"받기":owned?u8"미달성":u8"구매 후",x+w-112,ty-18,96,90+n,ready&&ty-58>=listBottom&&ty-18<=listTop,0x208C46);
+   DrawPixelPanel(x+12,ty,w-24,96,done?0x17352C:0x172B39,done?0x539B78:0x4B687A);
+   const auto level=std::string("Lv.")+std::to_string(levels[n]);
+   if(ty-10<=listTop&&ty-44>=listBottom)DrawUiOutlinedText(level.c_str(),x+24,ty-10,64,34,18);
+   if(ty-10<=listTop&&ty-86>=listBottom)currencyRewards(r,x+90,ty-10,w-232,76);
+   if(ty-24<=listTop&&ty-72>=listBottom)button(done?u8"완료":ready?u8"받기":owned?u8"미달성":u8"잠김",x+w-116,ty-24,96,90+n,ready,RaisedButton::Green,48,UiAction::SmallWidth);
   }
   UnSectionClip(false);
   if(owned){
    std::snprintf(line,sizeof(line),received==4?u8"전체 성장 보상 수령 완료":u8"성장 패키지 활성 · 수령 %d / 4",received);
    roundedReward(x+16,bottom+72,w-32,44,0x1B3B30,0x5A9E78);text(line,DX/2,bottom+62,w-48,.46f,0x8DDEAE);
   }else{
-   std::snprintf(line,sizeof(line),u8"구매 · %s",price(IAP_ROBIN_GROWTH+who));
-   button(line,x+w/2-176,bottom+66,352,4,IsGetHero(who)&&IapCanPurchase(IAP_ROBIN_GROWTH+who),0xD9971B);
-   text(u8"조각으로 히어로 강화 · 달성 단계별 1회 수령",DX/2,bottom+16,w-32,UiTextSizeZoom(PixelTextStyle::Small),COLOR_WHITE);
+   button(IsGetHero(who)?price(IAP_ROBIN_GROWTH+who):u8"히어로 미보유",x+16,bottom+72,w-32,4,IsGetHero(who)&&!IapIsBusy(),RaisedButton::Yellow,48,UiAction::MediumWidth);
   }
- }else if(view==6){
-  gridExpansionView(x,top,w,bottom);
  }else if(view==7){attendanceView(x,top,w,bottom);
  }else if(view==9){
   promotion(0,x+16,top-80,w-32,248,true);
   text(u8"구매 즉시 지급 · 뽑기와 출정 준비 지원",DX/2,top-356,w-32,.47f,0xFFE284);
   text(u8"계정당 1회 구매",DX/2,top-402,w-32,.44f,0xB4CCD2);
   if(robin.progression[29]){roundedReward(x+16,bottom+72,w-32,44,0x1B3B30,0x5A9E78);text(u8"구매 완료 · 구성품 지급 완료",DX/2,bottom+62,w-48,.48f,0x8DDEAE);}
-  else button(u8"구매 · 1,100원",x+w/2-144,bottom+66,288,4,IapCanPurchase(IAP_STARTER)&&!IapIsBusy(),0xD9971B);
+  else button(price(IAP_STARTER),x+16,bottom+72,w-32,4,!IapIsBusy(),RaisedButton::Yellow,48,UiAction::MediumWidth);
  }else if(view==10||view==11){
   ShopMonthlyDraw(x+12,top-20,w-24,std::max(360,top-bottom-20),view-10);
  }else{
@@ -301,12 +321,21 @@ bool ProgressionTouch(int cmd){
   touchFunc(TOUCH_FUNC_SHOP);PlayKey(PLAYER);systemKey=0;ProgressionOpenFromLobby(6);return true;
  }
  if(n==130||n==131){monthlyCatalogOffset=scY[MENU_SHOP];ProgressionOpen(10+n-130);return true;}
- if(n>=150&&n<154){ProgressionOpen(6);gridPreviewLevel=n-149;return true;}
- if(view==6&&n>=140&&n<144){gridPreviewLevel=n-139;return true;}
+ if(n>=150&&n<154){ProgressionOpen(6);return true;}
  if(n>=10&&n<=19){ProgressionOpen(n-10);return true;}
  if((view==-1||view==8)&&n==120){dailyChest();return true;}
  if((view==-1||view==8)&&n>=121&&n<124){requestAd(n-121);return true;}
  if(view==-1&&n==124){requestAd(3);return true;}
+ if(n>=100&&n<104){
+  if((view!=6&&(view!=-1||curMenu!=MENU_SHOP))||IsStageRealtime()||StageRunPersistentEquipment(0)||IapIsBusy())return true;
+  const int target=n-99;if(target<=ProgressionGridLevel())return true;
+  if(target==4){buy(IAP_GRID_32);return true;}
+  long long diamonds=robin.coin;
+  if(Progression::buyGrid(robin.progression,robin.progressionOwned[6],target,diamonds)){
+   robin.coin=diamonds;Funnel::Mark(Funnel::GridUpgrade);SaveGame();NetCheckpoint();PlayMusic(M_COIN);mustRefresh=true;
+  }
+  return true;
+ }
  if(view<0)return true;
 
  if(n==4){if(view==9&&!robin.progression[29])buy(IAP_STARTER);else if(view<3&&!SeasonPass::owned(robin.progressionOwned[view],MC_knlCurrentTimeStamp()))buy(IAP_ADV_PASS+view);else if(view>=3&&view<6&&!robin.progressionOwned[view]&&IsGetHero(view-3))buy(IAP_ROBIN_GROWTH+view-3);return true;}
@@ -316,9 +345,6 @@ bool ProgressionTouch(int cmd){
  }
  if(view>=3&&view<6&&n>=90&&n<94){const int who=view-3,tier=n-90,levels[]={1,10,20,30};int& claims=robin.progression[Progression::HeroClaims+who];
   if(robin.progressionOwned[3+who]&&IsGetHero(who)&&heroLevel(who)>=levels[tier]&&!(claims&(1<<tier))&&grant(Progression::heroReward(tier))){claims|=1<<tier;SaveGame();NetCheckpoint();PlayMusic(M_COIN);revealExtraGrant();}return true;
- }
- if(view==6&&n>=100&&n<104){const int level=ProgressionGridLevel();if(n-100!=level||IsStageRealtime()||StageRunPersistentEquipment(0))return true;
-  if(level<3&&robin.coin>=Progression::gridCost(level)){robin.coin-=Progression::gridCost(level);robin.progression[Progression::Grid]=level+1;Funnel::Mark(Funnel::GridUpgrade);SaveGame();NetCheckpoint();PlayMusic(M_COIN);}else if(level==3)buy(IAP_GRID_32);return true;
  }
  if(view==7&&n>=160&&n<191){
   const long long now=MC_knlCurrentTimeStamp();const int date=n-159;
@@ -398,7 +424,7 @@ bool ProgressionReviewChecks(){
  ok=ok&&claimedGold==beforeChestGold+chestGold;
  ok=ok&&robin.progression[Progression::ChestDay]==Progression::day(MC_knlCurrentTimeStamp())&&!ProgressionUi::dailyChest(false)&&robin.gold==claimedGold;
  const long long ironBefore=GetItemCount(ITEM_IRON,0,GRADE_NORMAL),mixedGold=robin.gold,mixedGems=robin.coin;
- const auto mixed=Progression::reward(0,14,true);
+ auto mixed=Progression::reward(0,14,true);mixed.material=30;mixed.boxes=2;mixed.boxTier=1; // Explicit mixed-grant fixture, independent of pass catalog.
  ok=ok&&ProgressionUi::grant(mixed)&&GetItemCount(ITEM_IRON,0,GRADE_NORMAL)==ironBefore+mixed.material
   &&robin.gold>=mixedGold+mixed.gold&&robin.coin==mixedGems+mixed.gems&&!ProgressionUi::extraGrantLoot.empty();
  ProgressionUi::extraGrantLoot.clear();

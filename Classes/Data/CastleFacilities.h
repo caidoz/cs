@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 #include "PortraitCastleArt.h"
 #include "CastleTurretProgression.h"
 // Four permanent facilities; historical save arrays retain their fifth slot.
@@ -27,7 +27,6 @@ inline int Output(int castle,int room,int level){
  level=level<0?0:level>5?5:level;
  return level*(room==FoodRoom?25:room==MedicalRoom?6:4);
 }
-inline bool Food(int castle,int room){return castle>=0&&castle<PortraitCastleArt::Count&&room==FoodRoom;}
 inline bool Armory(int castle,int room){return castle>=0&&castle<PortraitCastleArt::Count&&room==WeaponRoom;}
 inline const char* Effect(int castle,int room){return room==FoodRoom?"골드 생산량":room==WeaponRoom?"히어로 공격력":room==MedicalRoom?"히어로 최대 체력":"히어로 방어력";}
 template<class Progress> inline int Bonus(const Progress& p,int castle,bool energy){

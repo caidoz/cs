@@ -9,6 +9,7 @@ namespace BarUi {
 enum Style { Gold, Purple, Ornate, Backing };
 // Presentation data only. Callers retain ownership of values and touch commands.
 struct View {
+ int fillColor=0x2A9ECE;
  int x=0,top=0,w=0,h=0,frameHeight=0,fontPixels=24,color=0xFFFFFF;
  Style style=Gold;const char* text="";bool right=false,plus=false;
  int icon=0,iconSize=0,iconInset=0,iconTag=0,level=-1;

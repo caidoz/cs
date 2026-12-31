@@ -1,4 +1,4 @@
-// Preparation owns no wallet transaction. Only confirmed cards cross into a run.
+﻿// Preparation owns no wallet transaction. Only confirmed cards cross into a run.
 namespace SupplyScene {
 bool open=false,ready=false,admitted=false;
 float admittedStartEvent=-1;
@@ -123,16 +123,17 @@ void begin(){
     entryChoiceOpen=false;entryChoiceFinger=entryChoicePressed=-1;ResetRectPoint();mustRefresh=true;
 }
 void reject(const char* text){notice=text;PlayMusic(M_ERROR);}
-void add(int n){
-    if(tutorialStock&&(n==TutorialGear||n==TutorialCrew)){reject(u8"카드를 눌러서 넣지 말고, 위쪽 전투진형으로 끌어 올려 주세요.");return;}
-    if(!available(n)){reject(u8"이미 적재했거나 다른 영웅 전용인 보유품입니다.");return;}
-    Block b;if(!itemBlock(n,b))return;
-    if(used()+BattleSupply::cost(b.level)>BattleSupply::allowance(robin.lv)){reject(u8"보급력이 부족합니다. 적재한 카드를 내려 주세요.");return;}
-    formation.tray.push_back(b);
-    const int at=(int)formation.tray.size()-1;
-    if(!formation.autoPlace(at)){formation.tray.pop_back();reject(u8"보드 공간이나 모양이 맞지 않습니다.");return;}
-    sources.push_back(n);selected=(int)formation.board.size()-1;notice=u8"적재했습니다. 보드에서 위치와 회전을 바꿀 수 있습니다.";PlayMusic(M_BUTTON);
+void rejectSupply(const Block& b){
+    char text[128];
+    snprintf(text,sizeof(text),u8"필요 보급력 %d · 남은 보급력 %d",BattleSupply::cost(b.level),std::max(0,BattleSupply::allowance(robin.lv)-used()));
+    reject(text);
 }
+void add(int n){
+    // Warehouse taps never choose a board seat. Placement belongs exclusively
+    // to a deliberate drag released on a legal board cell, in every mode.
+    notice=u8"전투 덱의 원하는 칸으로 끌어 놓으세요.";PlayMusic(M_BUTTON);
+}
+
 Layout boardLayout(){
     const Shape previous=run.shape;run.shape=formation.shape;Layout l=layout();run.shape=previous;
     const int cols=AdaptiveUi::uprightGrid()?formation.shape.height:formation.shape.width;
@@ -145,7 +146,10 @@ Box cardBox(const Block& b,const Layout& l){
 }
 void action(int command){
     if(command>=10&&command<=12){selectWarehouseHero(command-10);return;}
-    if(command==1){if(CastleTutorialLive())return;checkpoint();open=ready=false;selected=-1;targets.clear();PlayMusic(M_CLOSEWINDOW);return;}
+    if(command==1){if(CastleTutorialLive())return;checkpoint();open=ready=false;selected=-1;targets.clear();
+        supplyDeparture=false;lobbyDepartureAge=-1;portraitCameraY=0;starterInteriorReveal=0;
+        PlayMusic(M_CLOSEWINDOW);return;}
+    if(supplyDeparture)return;
     if(command==2){
         if(!validate()){reject(u8"보유품과 보드 배치를 다시 확인해 주세요.");return;}
         ready=true;open=false;targets.clear();

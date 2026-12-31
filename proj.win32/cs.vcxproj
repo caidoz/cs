@@ -486,6 +486,16 @@
     <ClInclude Include="..\Classes\**\*.inc" />
   </ItemGroup>
   <Import Project="..\tools\build\native_include_guard.props" />
+  <Import Project="..\tools\build\native_render_optimization.props" />
+  <PropertyGroup Condition="'$(NativeQaBuild)'=='true'">
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(NativeQaBuild)'=='true'">
+    <ClCompile>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <PreprocessorDefinitions>CS_NATIVE_QA_BUILD=1;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

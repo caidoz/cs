@@ -9,6 +9,20 @@ inline long long share(long long total,int index,int count){
  const long long remainder=total%count;
  return total/count+remainder*(index+1)/count-remainder*index/count;
 }
+// Keep real contact frames across the whole animation, separately per enemy.
+// Never fabricate a contact when the native weapon/projectile did not reach it.
+inline void limitContacts(std::vector<int>& contacts,std::vector<unsigned>& masks,int maximum){
+ if(maximum<=0||contacts.empty())return;
+ if(masks.size()!=contacts.size())masks.assign(contacts.size(),1);
+ std::vector<unsigned> selected(contacts.size(),0);
+ for(int seat=0;seat<5;++seat){
+  std::vector<int> valid;for(size_t i=0;i<masks.size();++i)if(masks[i]&(1u<<seat))valid.push_back((int)i);
+  const int count=std::min(maximum,(int)valid.size());
+  for(int i=0;i<count;++i){const int at=count==1?0:i*((int)valid.size()-1)/(count-1);selected[valid[at]]|=1u<<seat;}
+ }
+ size_t keep=0;for(size_t i=0;i<contacts.size();++i)if(selected[i]){contacts[keep]=contacts[i];masks[keep++]=selected[i];}
+ contacts.resize(keep);masks.resize(keep);
+}
 struct Timeline {
  int begin,first,last,end,windup,hits,recovery;
  Timeline(int start,int finish,const std::vector<int>& contacts):begin(start),first(contacts.empty()?finish:contacts.front()),last(contacts.empty()?finish:contacts.back()),end(finish){

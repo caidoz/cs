@@ -64,9 +64,7 @@ func (s *Store) savedSiegeDefense(ctx context.Context, tx *sql.Tx, user int64) (
 	if p.Grid < 0 || p.Grid > 3 {
 		return p, errAsyncInvalid
 	}
-	if p.Grid == 3 && cash > 0 {
-		p.Grid++
-	}
+	p.Grid = effectiveBattleDeckLevel(p.Grid, cash > 0)
 	if word(15, 5) >= 100 {
 		p.Heroes |= 2
 	}

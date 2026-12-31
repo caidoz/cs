@@ -1650,40 +1650,11 @@ int EquipmentMergePreview(long long& gold){const auto plan=BuildEquipmentMergePl
 //"버리기보다는 낫다" 정도가 된다.
 //
 //착용 중인 것은 건드리지 않는다. 판 뒤에 빈손이 되면 안 된다.
-bool EquipmentCanSell(int index){
- if(index<0||index>=GetMaxInven())return false;const ITEM& it=robin.inven[index];
- if(it.type==EMPTY||!IsEquipItemType(it.type)||it.grade!=GRADE_NORMAL||it.locked||it.count<=0||it.id<=0)return false;
- for(int h=0;h<TOTALCHAR;++h)for(int e=0;e<TOTALEQUIP;++e)
-  if((ao[h].equip[e].type!=EMPTY&&ao[h].equip[e].id==it.id)||(robin.charData[h].equip[e].type!=EMPTY&&robin.charData[h].equip[e].id==it.id))return false;
- return true;
-}
-long long EquipmentSaleUnitGold(const ITEM* it){return it&&IsEquipItemType(it->type)?BalancePacing::equipmentSaleGold(GetItemStar(it->type,it->detail,it->grade)):0;}
-long long EquipmentSaleQuote(long long* quantity){
- long long gold=0,count=0;for(int n=0;n<GetMaxInven();++n)if(EquipmentCanSell(n)){const ITEM& it=robin.inven[n];count+=it.count;gold+=EquipmentSaleUnitGold(&it)*it.count;}
- if(quantity)*quantity=count;return gold;
-}
-long long SellNormalItems(void)
-{
-	const long long got=EquipmentSaleQuote();
-	if(got<=0||robin.gold>GOLD_MAX-got||(NetLastRequest()==NETREQ_SAVE&&NetLastResult()==NETRESULT_ERR_CONFLICT))return 0;
-
-	for (int i = 0; i < GetMaxInven(); i++) {
-		ITEM* it = &robin.inven[i];
-		if(!EquipmentCanSell(i))continue;
-		memset(it, 0, sizeof(ITEM));
-		it->type = EMPTY;
-
-		if (robin.count > 0)
-			robin.count--;
-	}
-
-	if (got > 0)
-		UiAttentionInvalidate();
-	if (got > 0)
-		GetItem(ITEM_GOLD, false, false, false, got, false);
-
-	return got;
-}
+// Equipment is retained for loadouts and merging; legacy sale entry points are inert.
+bool EquipmentCanSell(int){return false;}
+long long EquipmentSaleUnitGold(const ITEM*){return 0;}
+long long EquipmentSaleQuote(long long* quantity){if(quantity)*quantity=0;return 0;}
+long long SellNormalItems(void){return 0;}
 
 //---- 잠금 ----
 //

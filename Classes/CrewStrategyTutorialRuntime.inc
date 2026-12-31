@@ -8,6 +8,7 @@ static std::chrono::steady_clock::time_point appeared;
 static std::chrono::steady_clock::time_point plannedAt;
 static Plan cached;
 static Box card={0,0,0,0},confirm={0,0,0,0},acknowledgeBox={0,0,0,0};
+static Box handTarget={0,0,0,0};
 static void qa();
 void reset(){shown=cached=Plan();plannedAt=std::chrono::steady_clock::time_point();deferred=visible=armed=acknowledged=false;acknowledgeFinger=-1;owner=gNetUserId;}
 void resolved(){
@@ -33,8 +34,8 @@ static bool available(){
  const bool ownPreparation=!siegeActive||(!Siege::swapped&&Siege::phase==0&&Siege::bannerAge>=Siege::BannerEnd);
  return active&&ownPreparation&&!defenseOn()&&!run.field.active&&gCastleTutorialStep>=CastleTutorial::Done&&
   !run.lost&&!run.attacking&&!run.choosing&&!entering()&&!introActive()&&!startEventActive()&&
-  !spinFlying()&&!deckArriving()&&!automaticMerge.active()&&!waveTransition.active()&&!pendingPass&&animation==0&&
-  !quitPromptOpen&&!RewardPopup::open()&&popUpCnt==0&&!isDemo&&
+  !spinFlying()&&!deckArriving()&&!automaticMerge.active()&&!waveTransition.active()&&combatHudEntry<0&&!pendingPass&&animation==0&&
+  !quitPromptOpen&&!RewardPopup::open()&&!IsTurnPhaseAnnouncementActive()&&popUpCnt==0&&!isDemo&&
   (!review||getenv("CS_CREW_STRATEGY_REVIEW"));
 }
 static void rect(int out[4],const Box& b){out[0]=b.x;out[1]=b.y;out[2]=b.w;out[3]=b.h;}
@@ -70,8 +71,16 @@ void draw(){
  }else if((shown.lesson==CrewStrategyTutorial::InspireLesson||shown.lesson==CrewStrategyTutorial::ExposeLesson)&&shown.recipient>=0){
   rect(holes[1],blockBox(run.board[shown.recipient],l));count=2;
  }
- if(shown.ready){rect(holes[1],confirm);count=2;}
- DrawCrewStrategySpotlight(holes,count,age-.65f,!shown.ready);
+ if(shown.ready){rect(holes[0],confirm);rect(holes[1],blockBox(run.board[shown.source],l));count=2;}
+ handTarget=shown.ready?confirm:blockBox(run.board[shown.source],l);
+ DrawCrewStrategySpotlight(holes,acknowledged?count:0,age-.65f,!shown.ready);
+ if(acknowledged&&shown.ready){
+  const auto& source=run.board[shown.source];const int alpha=m_lgrpAlpha;
+  SetAlpha(18+(int)(10*(.5f+.5f*std::sin(age*5))));
+  footprintOutline(source,blockBox(source,l),0xFFE47A,std::max(1,(int)(2*s)));
+  for(const auto& target:run.board)if(run.linkedTo(source,target))footprintOutline(target,blockBox(target,l),0xFFE47A,std::max(1,(int)(2*s)));
+  SetAlpha(alpha);
+ }
  DrawRenewalPanel(card.x,card.y,card.w,card.h,0x172C37,0xD8BB73);
  const char* title=CrewStrategyTutorial::title(shown.lesson);
  const int npc=shown.actor>=0?crewData[shown.actor*CREWDATASIZE+CREWDATA_TYPE]:-1;
@@ -182,6 +191,7 @@ static void qa(){
  }
  if(phase==3){
   if(!shown.ready)return;
+  if(!TutorialPointer::ready(std::chrono::duration<float>(std::chrono::steady_clock::now()-appeared).count()-.65f,!touchDisable&&!IsTurnPhaseAnnouncementActive()))return;
   if(lesson>=CrewStrategyTutorial::EquipmentLesson){reviewTrace("PASS Core drag establishes actual equipment or multiple recipient links");reviewCapture("crew-lesson-ready");phase=4;return;}
   if(lesson==CrewStrategyTutorial::InspireLesson||lesson==CrewStrategyTutorial::ExposeLesson){
    reviewTrace(CrewStrategyTutorial::boostsWeapon(run,stats,shown.actor)?"PASS actual Core drag establishes real next-weapon buff":"FAIL Core drag did not establish buff");
@@ -213,6 +223,7 @@ static void qa(){
   reviewCapture("crew-lesson-ready");phase=4;return;
  }
  if(phase==4){
+  reviewTrace(handTarget.x==confirm.x&&handTarget.y==confirm.y&&handTarget.w==confirm.w&&handTarget.h==confirm.h?"PASS ready lesson hand targets the actual action button":"FAIL ready lesson hand targets equipment");
   const int hints=gCastleTutorialHints;const auto before=run.encode();
   pointer(0,card.x+card.w*.8f,card.y-card.h+30);pointer(2,card.x+card.w*.8f,card.y-card.h+30);
   reviewTrace(gCastleTutorialHints==hints&&run.encode()==before?"PASS former later area cannot skip or acknowledge the lesson":"FAIL lesson skipped without action");

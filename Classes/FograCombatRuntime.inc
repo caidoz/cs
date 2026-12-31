@@ -1,4 +1,4 @@
-// Arena-local Fogra choreography using the authored CMF poses, attack boxes and
+﻿// Arena-local Fogra choreography using the authored CMF poses, attack boxes and
 // satellite projectile directions. No room objects, inventory or visual-only damage.
 namespace FograCombat {
 struct Sprite {float x=0,y=0;int motion=0;};
@@ -44,7 +44,7 @@ void begin(int npc,int cmf,const Layout& l){
  const float z=monsterZoom(l,npc,cmf),floor=l.ground+20*l.scale,home=monsterHomeX(l,npc,cmf);
  float aim=combatHeroHomeX(l);
  std::vector<Target> targets;
- const float heroZ=PortraitGame::battleActorScale(DX,PortraitCastleArt::Sizes[18].w)*1.10f;
+ const float heroZ=combatActorZoom();
  if(run.counterContacts.active()?run.counterContacts.castleTarget:run.heroDown()){const Box hull=portraitCastleBox(l);aim=hull.x+hull.w-24*l.scale;targets.push_back({(float)hull.x,(float)hull.y,(float)hull.w,(float)hull.h});}
  else for(int h=0;h<3;++h)if(h==0||combatHeroAvailable(h)){
   const int motion=std::max(0,GetHeroLoopMotion(h,HEROLOOP_NEUTRAL,0));const short* box=cmd_m_crash[h]+motion*8;
@@ -117,7 +117,7 @@ void begin(int npc,int cmf,const Layout& l){
  enemyTurn.phases.begin(0,end,0,0);enemyTurn.impacts={impact};enemyTurn.time.begin(end,impact,0,1);
  scheduleEnemyContacts(physicalContacts);
  if(review){char line[360];snprintf(line,sizeof(line),"FOGRA native frames=%d approach=%d laser=%d fire_start=%d emitted=%d mask=%u targets=%u impact=%d zoom=%.4f pattern=%d power_pct=%d laser_contacts=%d idle_satellite_body_damage=0",end,approach,laserFrames,fireStart,(int)shots.size(),hitMask,targetMask,impact,z,pattern,powerPct,laserContacts);reviewTrace(line);}
- if(review){char line[200];snprintf(line,sizeof(line),"MONSTER_PATTERN npc=%d turn=%d boss=%d pattern=%d status=%d clips=1",npc,run.monsterActionTurn,RegionalEncounter::boss(run.wave),pattern,enemyTurn.pattern.attack);reviewTrace(line);}
+ if(review){char line[200];snprintf(line,sizeof(line),"MONSTER_PATTERN npc=%d turn=%d boss=%d pattern=%d status=%d clips=1",npc,run.monsterActionTurn,run.bossWave(),pattern,enemyTurn.pattern.attack);reviewTrace(line);}
 }
 const Frame& at(int frame){return frames[std::max(0,std::min((int)frames.size()-1,frame))];}
 void draw(const Frame& frame,int cmf,float z,float dx=0,float dy=0,float relativeScale=1){

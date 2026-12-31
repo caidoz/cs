@@ -1,8 +1,14 @@
 #pragma once
+#include "UiSolidBatch.h"
 #include "PixelTextStyle.h"
 int ChestImageId(int detail);
 bool CollectCastleSupply();
 void DrawFormationGridPreview(int columns,int x,int top,int width,int height);
+int AccountBattleGridCapacity(int expansion);
+void DrawAccountBattleGridPreview(int expansion,int x,int top,int width,int height,int owned=-1);
+void DrawBattleGridProductArtwork(int expansion,int x,int top,int width,int height);
+void DrawShopPremiumArtworkEffect(int x,int top,int width,int height,int rank,bool deckFrame=false);
+void DrawShopPremiumArtworkAura(int x,int top,int width,int height,int rank,bool deckFrame=false);
 void DrawHeroFragmentRewardCard(int hero,int count,int x,int top,int w,int h,bool cardFrame=true,bool animatedBorder=true);
 void DrawHeroFragmentRewardBorder(int x,int top,int w,int h,float scale=1,float angle=0);
 void DrawUnitCardFrame(int x,int top,int w,int h,int rank,bool selected=false,bool locked=false);
@@ -23,6 +29,7 @@ void DrawUiCurrencyArtwork(UiAction::Resource resource,int x,int top,int size);
 void DrawUiCurrencyIcon(UiAction::Resource resource,int x,int top,int size,bool enabled=true);
 // Content-only reward card: outlined artwork above a centered quantity.
 void DrawRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,bool cardFrame=false,UiAction::Resource currency=UiAction::NoResource,const char* amountText=nullptr);
+void DrawClippedRewardIconCard(int type,int detail,int grade,long long count,int x,int top,int w,int h,UiAction::Resource currency=UiAction::NoResource);
 #define BOX_OPEN_FRAME           10
 #define BOX_OPEN_CHANGE_FRAME     6
 #define BOX_CLOSE_FRAME           8
@@ -60,7 +67,6 @@ bool DrawPantsInBox(int type, int detail, int x, int y, int w, int h, int alpha)
 bool DrawGloveInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawArmorInBox(int type, int detail, int x, int y, int w, int h, int alpha);
 bool DrawGridItemInBox(int type,int detail,int x,int y,int w,int h,int alpha,int rotate=0,int contentBottomInset=-1);
-bool DrawRewardGearThumbnail(int type,int detail,int x,int y,int w,int h);
 bool DrawItemSeriesInBox(int icon, int x, int y, int w, int h, int alpha, bool rotate=false);
 void DrawImage(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoom, cocos2d::Sprite * src, int srcIdx);
 void DrawImageScale(int w, int h, int xs, int ys, int x, int y, bool flipX, int cmfRotation, float rotation, int effect, int alpha, float zoomX, float zoomY, cocos2d::Sprite* src, int srcIdx);
@@ -74,6 +80,9 @@ void InitContext(void);
 
 // Screen Buffer / Render Target
 void InitScreenBuffer(void);
+void WarmEquipmentUiSurfaces();
+int WarmStaticUiArtwork(const UiAction::Icon&,int);
+void WarmLobbyUiSurfaces();
 void BeginScreenBuffer(void);
 void EndScreenBuffer(void);
 void PushRenderTarget(cocos2d::RenderTexture* dest, cocos2d::Layer* layer, bool clear = false);
@@ -255,6 +264,8 @@ void DrawHandAtTarget(int x, int y, int frame, float zoom);
 void DrawMenuBackButton(int x,int top,int command);
 void DrawMenuPlaque(const char* text,int x,int top,int w,int h,float size=1.f);
 void DrawMenuReferencePanel(int x,int top,int w,int h,int kind=0,int fill=0x10383D,int edge=0xF1C47E);
+void DrawCastleRoomLevelArt(int castle,int room,int level,int x,int top,int w,int h);
+void DrawCastleRoomLevelLayers(int castle,int x,int top,int w,int h);
 void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int sh,int x,int top,int w,int h);
 void DrawMenuBackdropCrop(cocos2d::Texture2D* texture,int sx,int sy,int sw,int sh,int x,int top,int w,int h,bool mirror);
 void DrawScroll(int x, int y, int h, int type);
