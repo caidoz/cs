@@ -61,6 +61,7 @@ void rebuildCatalogue(){
 void resetView(){tutorialRevealed=-1;boardPanX=boardPanY=stockPan=worldLift=stockVelocity=0;gesture=0;dragInventory=dragBoard=-1;rejectedDropUntil={};stockCards.clear();warehouseHero=0;rebuildCatalogue();}
 void selectWarehouseHero(int h){if(h==0||IsGetHero(h)){warehouseHero=h;stockPan=stockVelocity=0;notice.clear();}}
 struct SupplyLayout {Layout world,grid;Box boardView,stock;int stockRows;};
+int footerInset(){return AdaptiveUi::portraitBottomInset(DX,DY)+(int)(8*DX/640.f);}
 SupplyLayout sceneLayout(bool advance=false,bool settle=false){
     SupplyLayout view;const bool wasActive=active;const Shape priorShape=run.shape;
     active=true;run.shape=formation.shape;view.world=layout();run.shape=priorShape;active=wasActive;
@@ -71,7 +72,7 @@ SupplyLayout sceneLayout(bool advance=false,bool settle=false){
     // Use the roulette battle board's native cells and fixed artwork zoom.
     const int displayCols=AdaptiveUi::uprightGrid()?formation.shape.height:formation.shape.width;
     const int displayRows=AdaptiveUi::uprightGrid()?formation.shape.width:formation.shape.height;
-    const int bottom=(int)(112*s),stockHeight=displayRows*cell;
+    const int bottom=footerInset()+(int)(112*s),stockHeight=displayRows*cell;
     view.stock={(int)(16*s),bottom+stockHeight,DX-(int)(32*s),stockHeight};
     const int boardBottom=view.stock.y+(int)(40*s);
     const int lift=std::max(0,boardBottom-(view.grid.board.y-displayRows*cell));
@@ -191,7 +192,7 @@ void scrollTo(const SupplyLayout& l,float x){
  stockPan=track.w>thumb.w?std::max(0.f,std::min((float)maxPan,(x-scrollThumbGrab-track.x)*maxPan/(track.w-thumb.w))):0;
 }
 const char* const GuideText=u8"창고에서 전투 덱으로 장비와 동료를 옮기세요.";
-Box guideBox(const SupplyLayout& l){const float s=l.world.scale;return {(int)(16*s),(int)(96*s),DX-(int)(32*s),(int)(40*s)};}
+Box guideBox(const SupplyLayout& l){const float s=l.world.scale;return {(int)(16*s),footerInset()+(int)(96*s),DX-(int)(32*s),(int)(40*s)};}
 void previewWorld(const Layout& l){
     const OBJECT saved=hero;const Run savedRun=run;const Stats savedStats=stats;
     const bool wasActive=active,oldPending=openingWeaponPending;
@@ -252,7 +253,7 @@ void draw(){
     l.stock.y-=controlsDrop;
     advanceStockScroll(l,cocos2d::Director::getInstance()->getDeltaTime());
     ticks+=1;previewWorld(l.world);
-    const int pad=(int)(8*s),top=(int)(48*s)-controlsDrop;
+    const int pad=(int)(8*s),top=footerInset()+(int)(48*s)-controlsDrop;
     const Box warehouse={l.stock.x-pad,l.stock.y+pad,l.stock.w+2*pad,l.stock.h+2*pad};
     // Both surfaces keep identical grid geometry; stock has a neutral grey skin.
     int capacity=0;for(int y=0;y<formation.shape.height;++y)for(int x=0;x<formation.shape.width;++x)capacity+=formation.shape.contains(x,y);
@@ -316,7 +317,7 @@ void draw(){
     const char* instruction=tutorialNext()==TutorialGear?u8"장갑을 위쪽 전투 덱으로 끌어 올리세요.":tutorialNext()==TutorialCrew?u8"동료도 위쪽 전투 덱으로 끌어 올리세요.":CastleTutorialLive()?u8"기본 편성을 확인하고 「세팅 완료」를 누르세요.":GuideText;
     DrawTutorialGuideLine(notice.empty()?instruction:notice.c_str(),guide.x,guide.y,guide.w,guide.h);
     ui(1,l.world.exit,"II");
-    ui(2,{DX-(int)(200*s),(int)(52*s)-controlsDrop,(int)(176*s),(int)(48*s)},u8"세팅 완료",validate(),UiAction::PopupAction);
+    ui(2,{DX-(int)(200*s),footerInset()+(int)(52*s)-controlsDrop,(int)(176*s),(int)(48*s)},u8"세팅 완료",validate(),UiAction::PopupAction);
     if(entryArriving())targets.clear();
 }
 bool stockHit(const StockCard& card,float x,float y){

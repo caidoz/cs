@@ -277,7 +277,7 @@ static void draw(){
  lastGuideDraw=std::chrono::steady_clock::now();
  const float age=std::chrono::duration<float>(lastGuideDraw-entered).count();
  if(intro(robin.railStory)){
-  const int top=(int)(DY*.96f),left=(int)(32*scale),width=DX-2*left;
+  const int top=DY-AdaptiveUi::portraitTopInset(DX,DY)-(int)(24*scale),left=(int)(32*scale),width=DX-2*left;
   DrawUiOutlinedText(title,left,top,width,(int)(48*scale),28,0xFFE1A0);
   DrawUiTextBox(text,left,top-(int)(68*scale),width,(int)(100*scale),0xF4F0DF,1.2f*scale);
  }else{

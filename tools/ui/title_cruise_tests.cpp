@@ -1,13 +1,25 @@
 #include "../../Classes/TitleCruisePresentation.h"
 #include <cassert>
 #include "../../Classes/SignInButtonMetrics.h"
+#include "../../Classes/UiViewportSizing.h"
+#include "../../Classes/PortraitSafeInsets.h"
 #include <cmath>
 #include <cstdio>
 int main(){
+ for(float dp:{.45f,.586f,1.f,2.f}){
+  const auto group=UiViewportSizing::title(1387,640*dp,1387*dp,dp,false,1);
+  assert(group.width==320&&group.height==48&&SignInButtonMetrics::targetHeight(group.height,dp)==48);
+ }
+ for(int height:{850,1069,1408}){
+  PortraitSafeInsets::setNative(1080,180,120);
+  const auto safe=PortraitSafeInsets::calculate(640,height);
+  assert(safe.top>=107&&safe.bottom>=71);
+ }
+ PortraitSafeInsets::setNative(640,0,0);
  for(float dp:{.5f,.586f,1.f,2.f})for(int requested:{32,48,80,120}){
   const int hit=SignInButtonMetrics::targetHeight(requested,dp);
   const int paint=SignInButtonMetrics::paintHeight(hit,dp,true);
-  assert(hit*dp>=56.f-.001f&&paint<=hit);
+  assert(hit==std::max(48,requested)&&paint<=hit);
   assert(paint==hit);
   assert(SignInButtonMetrics::paintHeight(hit,dp,false)==hit);
  }

@@ -43,6 +43,7 @@ def generate():
         hp=round(hp*1.17**region);attack=round(attack*1.17**region)
         override=cfg['stage_overrides'].get(str(stage+1),{})
         hp=max(1,round(hp*override.get('health_pct',100)/100));attack=max(1,round(attack*override.get('attack_pct',100)/100))
+        attack=max(1,attack*cfg.get('monster_attack_pct',100)//100)
         bosses={count-1} if count in (3,5) else {count//3-1,2*count//3-1,count-1}
         pair=[ids['ENEMY_'+n] for n in basic[region]];waves=[];cpp=[]
         for wave in range(count):

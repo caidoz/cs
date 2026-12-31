@@ -434,7 +434,7 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
    UiControls::rounded(x+1,paintTop-1,w-2,paintHeight-2,pressed?0x303740:0x414953,std::max(1,paintHeight/10-1));
    SetFontColor(COLOR_WHITE);
    GameLocalization::RawScope english;
-   // Provider art grows with its dp-sized face; the native guest caption must too.
+   // Keep the native guest caption proportional to the selected face size.
    // Size/center actual glyph ink, without a fixed logical-font or height-fit penalty.
    const auto ink=UiControls::ink(text);
    const float captionZoom=std::min(paintHeight*.42f/std::max(1.f,ink.height),

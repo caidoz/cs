@@ -146,14 +146,15 @@ public class AppActivity extends Cocos2dxActivity {
 		}
 	}
 	private static AppActivity instance;
-	private static int safeInsetTopPx;
-	private static int safeInsetBottomPx;
+	private static volatile int safeInsetTopPx;
+	private static volatile int safeInsetBottomPx;
+	private static native void nativeSafeInsetsChanged();
 
 	private void updateSafeInsets(WindowInsets insets) {
 		if (insets == null)
 			return;
 
-		int top = insets.getSystemWindowInsetTop();
+		int top = Math.max(insets.getSystemWindowInsetTop(), insets.getStableInsetTop());
 		int bottom = Math.max(insets.getSystemWindowInsetBottom(), insets.getStableInsetBottom());
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
 			DisplayCutout cutout = insets.getDisplayCutout();
@@ -162,8 +163,15 @@ public class AppActivity extends Cocos2dxActivity {
 				bottom = Math.max(bottom, cutout.getSafeInsetBottom());
 			}
 		}
-		safeInsetTopPx = Math.max(0, top);
-		safeInsetBottomPx = Math.max(0, bottom);
+		top = Math.max(0, top);
+		bottom = Math.max(0, bottom);
+		if (safeInsetTopPx != top || safeInsetBottomPx != bottom) {
+			safeInsetTopPx = top;
+			safeInsetBottomPx = bottom;
+			// Insets can arrive after the first frame without a surface resize.
+			// Commit the shared game layout between frames on its own thread.
+			runOnGLThread(() -> nativeSafeInsetsChanged());
+		}
 	}
 
 	public static int getSafeInsetTopPx() {

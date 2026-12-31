@@ -186,7 +186,7 @@ int main(){
   // Provider artwork owns its geometry instead of ordinary AutoSize bounds.
   const int face=SignInButtonMetrics::targetHeight(g.height,dp);
   const int guestTop=std::max(g.bottom,40+face+g.gap+face);
-  assert(face>=g.height&&face*dp>=55.99f&&guestTop-face>=28&&guestTop+2*(face+g.gap)<1400);++checks;
+  assert(face==g.height&&face*dp>=47.99f&&guestTop-face>=28&&guestTop+2*(face+g.gap)<1400);++checks;
  }
  const auto retina2=UiViewportSizing::title(1387,786.f/2,1704.f/2,393.f/640,false,1);
  const auto retina3=UiViewportSizing::title(1387,1179.f/3,2556.f/3,393.f/640,false,1);

@@ -106,6 +106,7 @@ void configure(bool initial){
  CCLOG("Adaptive viewport %dx%d => %s %.0fx%.0f controls=%s",(int)frame.width,(int)frame.height,next.split?"split":"portrait",next.width,next.height,preferLeft?"left":"right");
 }
 #if CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
+extern "C" JNIEXPORT void JNICALL Java_org_cocos2dx_cpp_AppActivity_nativeSafeInsetsChanged(JNIEnv*,jclass){platformDirty=true;}
 extern "C" JNIEXPORT void JNICALL Java_org_cocos2dx_cpp_AppActivity_nativeAdaptiveSurface(JNIEnv*,jclass,jint width,jint height,jfloat center,jfloat gap,jfloat horizontal,jfloat horizontalGap){
  auto* view=cocos2d::Director::getInstance()->getOpenGLView();if(!view||width<1||height<1)return;
  if(foldCenter!=center||foldWidth!=gap||horizontalCenter!=horizontal||horizontalWidth!=horizontalGap){foldCenter=center;foldWidth=gap;horizontalCenter=horizontal;horizontalWidth=horizontalGap;platformDirty=true;}

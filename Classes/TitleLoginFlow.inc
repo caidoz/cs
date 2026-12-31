@@ -29,7 +29,7 @@ static const char* Status(){
  return online[process];
 }
 static void DrawRail(int x,int w){
- const int cy=72; // Reserve the bottom copyright band before placing rails/train.
+ const int cy=72+AdaptiveUi::portraitBottomInset(DX,DY);
  SetFontColor(COLOR_WHITE);
  const bool delayed=elapsed-processStarted>8.0&&process<6;
  FittedTextStrSolid(delayed?"This is taking longer than usual. Please wait.":Status(),DX/2,cy+92,DX-64,40,.48f,CENTER);
@@ -95,16 +95,16 @@ static void Draw(){
  if(drawHandle==MD_TITLE&&titleEntranceClock>=1.95f&&titleLobbyClock<0&&!requested&&!resetPending)touchDisable=false;
  const bool large=AdaptiveUi::enabled();const float uiScale=large?AdaptiveUi::lobbyUiScale():1.f;
  const auto& viewport=AdaptiveUi::state();
- const auto group=UiViewportSizing::title(DY,viewport.layout.width*viewport.dpPerLogical,viewport.layout.height*viewport.dpPerLogical,viewport.dpPerLogical,large,uiScale);
- const int h=std::max(group.height,(int)std::ceil(56.f/std::max(.1f,viewport.dpPerLogical)));
- const int w=std::max(group.width,(int)std::ceil(h*4.5f)),gap=group.gap,x=(DX-w)/2,guestY=std::max(group.bottom,40+h+gap+h);
+ const int safeTop=AdaptiveUi::portraitTopInset(DX,DY),safeBottom=AdaptiveUi::portraitBottomInset(DX,DY);
+ const auto group=UiViewportSizing::title(DY-safeTop-safeBottom,viewport.layout.width*viewport.dpPerLogical,viewport.layout.height*viewport.dpPerLogical,viewport.dpPerLogical,large,uiScale);
+ const int h=group.height,w=group.width,gap=group.gap,x=(DX-w)/2,guestY=safeBottom+std::max(group.bottom,40+h+gap+h);
  SetFontColor(COLOR_WHITE);
- FittedTextStrSolid("\u00a9 2026 BIG PIXEL. All rights reserved.",DX/2,28,DX-32,17,.50f,CENTER);
+ FittedTextStrSolid("\u00a9 2026 BIG PIXEL. All rights reserved.",DX/2,safeBottom+28,DX-32,17,.50f,CENTER);
  if(!requested&&!resetPending){
   const char* labels[]={"Terms of Service","Privacy Policy"};
   const int commands[]={TOUCH_FUNC_TITLE_TERMS_SERVICE,TOUCH_FUNC_TITLE_TERMS_PRIVACY};
   for(int i=0;i<2;++i){UiAction::Button legal;legal.surface=UiAction::AuthenticationLink;legal.text=labels[i];legal.command=commands[i];
-   DrawUiActionButton(x+i*w/2,40+h,w/2,h,legal);}
+   DrawUiActionButton(x+i*w/2,safeBottom+40+h,w/2,h,legal);}
  }
  if(!requested&&!resetPending){
   UiAction::Button settings;settings.content=UiAction::IconText;settings.sizeRole=UiAction::HeaderToolSize;settings.command=TOUCH_FUNC_TITLE_OPTION;
@@ -113,7 +113,7 @@ static void Draw(){
   const int settingsEdge=56;
   const float settingsMotion=uiSceneMotionX;
   if(drawHandle==MD_TITLE&&titleLobbyClock<0)uiSceneMotionX=DX*(1.f-TitleEntranceEase(.45f,1.75f));
-  DrawUiActionButton(DX-16-settingsEdge,DY-16,settingsEdge,settingsEdge,settings);
+  DrawUiActionButton(DX-16-settingsEdge,DY-safeTop-16,settingsEdge,settingsEdge,settings);
   uiSceneMotionX=settingsMotion;
   AdaptiveUi::state().uiOffsetX=settingsOffset;
  }
@@ -130,7 +130,7 @@ static void Draw(){
  Button(x,guestY,w,h,"Continue as Guest",TOUCH_FUNC_TITLE_LOGIN_GUEST,true);
  if(!SocialAuth::message.empty()){SetFontColor(COLOR_WHITE);FittedTextStrSolid(SocialAuth::message.c_str(),DX/2,guestY+3*(h+gap)+30,DX-48,40,.48f,CENTER);}
 #if defined(GAMEDEBUG) && !CS_STORE_RELEASE && !defined(CS_STEAM_PC)
- if(!getenv("CS_HIDE_DEBUG"))Button(DX-110,DY-76,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
+ if(!getenv("CS_HIDE_DEBUG"))Button(DX-110,DY-safeTop-76,96,36,"Reset",TOUCH_FUNC_TITLE_RESET_SAVE,true);
 #endif
  if(titleEntranceClock<1.95f&&titleLobbyClock<0)ResetRectPoint();
 }

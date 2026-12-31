@@ -41,11 +41,11 @@ int main(){
  }
  assert(lengths.size()==4);
  // Already admitted plans retain the former 2%-per-encounter table on reload.
- {auto prior=CampaignEncounters::at(7);for(int w=0;w<prior.count;++w)prior.waves[w].healthPct=prior.waves[w].attackPct=100+2*w;
+ {auto prior=CampaignEncounters::at(7);prior.attack*=2;for(int w=0;w<prior.count;++w)prior.waves[w].healthPct=prior.waves[w].attackPct=100+2*w;
   Run oldPaid;oldPaid.campaignStage=7;oldPaid.bindEncounterPlan(prior);oldPaid.wave=4;oldPaid.choosing=false;
   oldPaid.enemyHp=oldPaid.enemyMax=oldPaid.plannedHealthBudget(4);oldPaid.setVitals(1000000,0);oldPaid.configureGroup(oldPaid.encounterNpc(4),oldPaid.encounterCount());
   assert(oldPaid.fireCannon(1));const auto wire=oldPaid.encode();Run restored;
-  assert(restored.decode(wire)&&restored.encode()==wire&&restored.encounterPlan.waves[4].healthPct==108&&CampaignEncounters::at(7).waves[4].healthPct==140);}
+  assert(restored.decode(wire)&&restored.encode()==wire&&restored.encounterPlan.attack==prior.attack&&restored.encounterPlan.attack==2*CampaignEncounters::at(7).attack&&restored.encounterPlan.waves[4].healthPct==108&&CampaignEncounters::at(7).waves[4].healthPct==140);}
  // Display snapshots never grant, spin or consume their pending cards.
  auto reels=spawn(0,0);const auto seed=reels.rng;const auto energy=reels.battleEnergy;const auto legacyReels=reels.encode();
  reels.captureReelDisplay();assert(reels.hasLastReels&&reels.board.empty()&&reels.tray.empty()&&reels.rng==seed&&reels.battleEnergy==energy);

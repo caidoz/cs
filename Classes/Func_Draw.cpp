@@ -471,7 +471,7 @@ void VersionDraw(void)
 
  GameLocalization::RawScope englishInfo;
  AdaptiveUi::Bypass fixedInfo;
- const int x=12,y=DY-12,width=230,line=18;
+ const int x=12,y=DY-AdaptiveUi::portraitTopInset(DX,DY)-12,width=230,line=18;
  const std::string code=SupportCode::Encode(gNetUserId);
  const char* version=TEXTPTR(TEXT_VERSION);if(std::strncmp(version,"ver ",4)==0)version+=4;
 #if CC_TARGET_PLATFORM == CC_PLATFORM_IOS || CC_TARGET_PLATFORM == CC_PLATFORM_ANDROID
@@ -1469,7 +1469,7 @@ static void DrawCastleSurvivorTitleLogo(bool animated){
 		 const auto sz=sprite[HYBRID_TITLE_LOGO_IMG]->getContentSize();
 		 const float z=Min(DX*.90f/sz.width,DY*(animated?.18f:.28f)/sz.height);
 		 sprite[HYBRID_TITLE_LOGO_IMG]->getTexture()->setAntiAliasTexParameters();
-		 DrawImage((int)sz.width,(int)sz.height,0,0,(int)((DX-sz.width*z)/2),DY-(animated?(int)(16*DX/640.f):24*_2X),false,0,0,0,0,z,sprite[HYBRID_TITLE_LOGO_IMG],HYBRID_TITLE_LOGO_IMG);
+		 DrawImage((int)sz.width,(int)sz.height,0,0,(int)((DX-sz.width*z)/2),DY-AdaptiveUi::portraitTopInset(DX,DY)-(animated?(int)(16*DX/640.f):24*_2X),false,0,0,0,0,z,sprite[HYBRID_TITLE_LOGO_IMG],HYBRID_TITLE_LOGO_IMG);
 		}
  uiSceneMotionX=savedX;
 }
