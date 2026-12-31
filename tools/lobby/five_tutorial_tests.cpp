@@ -15,8 +15,9 @@ int main(){
   assert(Lesson(step)==0||step==Spin||step==Merge||step==Attack||step==Cannon);
   assert(!Observing(step));
   assert(UpgradeStep(Version,step)==CompactStep(step));
-  assert(UpgradeStep(10,step)==CompactStep(step));
-  assert(UpgradeStep(9,step)==CompactStep(step));
+  const int legacy=step>=CrewSupply&&step<=CrewSkill?Goal:CompactStep(step);
+  assert(UpgradeStep(10,step)==legacy);
+  assert(UpgradeStep(9,step)==legacy);
  }
  assert(UpgradeStep(10,Counter)==Merge&&UpgradeStep(10,Energy)==Cannon);
  for(int step=CrewSupply;step<=CrewSkill;++step)assert(UpgradeStep(10,step)==Goal);
@@ -26,11 +27,15 @@ int main(){
  assert(UpgradeHints(Version,Done,hints)==hints);
  for(int step=Spin;step<Done;++step){
   assert(AfterEncounter(step,0)==(step<Cannon?Cannon:step));
-  assert(AfterEncounter(step,1)==Goal&&AfterEncounter(step,2)==Goal);
+  assert(AfterEncounter(step,1)==CrewSupply&&AfterEncounter(step,2)==Goal);
   assert(CompletionKill(AfterEncounter(step,2),2));
  }
  assert(!CompletionKill(Goal,1)&&CompletionKill(Goal,2));
  assert(AfterEncounter(Done,2)==Done&&UpgradeStep(10,Done)==Done);
+ assert(GuidedStep(Depart)&&GuidedStep(CrewSupply)&&GuidedStep(CrewSkill)&&!GuidedStep(Goal));
+ assert(UpgradeStep(Version,CrewSupply)==CrewSupply&&UpgradeStep(Version,CrewSkill)==CrewSkill);
+ assert(CompactStep(Advance(CrewSupply,Spun))==CrewSkill);
+ assert(Advance(CrewSkill,CrewSkillUsed)==Goal);
  for(int s=RailStoryModel::Legacy;s<=RailStoryModel::Complete;++s)
   assert(RailStoryModel::extraLesson(s)==(s>=RailStoryModel::AfterBattle&&s<RailStoryModel::Complete));
  puts("PASS three visible lesson groups, combined supply/merge, free-choice defeat milestones, silent legacy crew continuation, earned boss completion and save migration");

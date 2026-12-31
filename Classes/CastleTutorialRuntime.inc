@@ -150,12 +150,13 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
 static void Card(const float holes[2][4],int count){
  const char* title="";const char* text="";
  if(!MergeTutorialCaption(&title,&text))return;
- const bool battle=drawHandle==MD_PLAY;
+ const bool battle=drawHandle==MD_PLAY&&!MergeTutorialPreparing();
  const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0)&&!MergeTutorialStuck();
  const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0);
  const int lesson=CastleTutorial::Lesson(gCastleTutorialStep);
- char progress[16],heading[192];snprintf(progress,sizeof(progress),"%d / %d",lesson,(int)CastleTutorial::StepCount);
- snprintf(heading,sizeof(heading),u8"%s · %s",progress,title);
+ char progress[16]={},heading[192];
+ if(battle&&lesson>0){snprintf(progress,sizeof(progress),"%d / %d",lesson,(int)CastleTutorial::StepCount);snprintf(heading,sizeof(heading),u8"%s · %s",progress,title);}
+ else snprintf(heading,sizeof(heading),"%s",title);
  CardBody(holes,count,heading,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP,battle?MergeTutorialFreeActionTop():0);
 }
 //밝힌 네모(x, 윗변, 너비, 높이)를 마스크가 읽는 {가운데, 반너비} 로.

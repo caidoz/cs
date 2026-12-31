@@ -51,6 +51,7 @@ void CastleConversationGuideDraw(const int speaker[4],const char* title,const ch
 int MergeTutorialFocus(int rects[2][4]); //밝힐 네모
 bool MergeTutorialDrag(void);            //두 네모가 "끌어 놓기" 인가
 bool MergeTutorialCaption(const char** title,const char** text);
+bool MergeTutorialPreparing(void);
 bool MergeTutorialStuck(void);           //판이 막혀 정리부터 해야 하는가
 bool MergeTutorialActionsExplained(void);
 int MergeTutorialFreeActionTop(void);

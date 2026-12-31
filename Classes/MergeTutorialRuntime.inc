@@ -17,7 +17,7 @@ inline bool stuck(){return inBattle()&&!run.lost&&!animating()&&(!run.tray.empty
 inline bool settled(){return !animating()&&!pendingPass&&run.tray.empty()&&run.boardResolved();}
 inline bool actionAt(float x,float y){const auto l=layout();return l.attack.has(x,y)||l.cannon.has(x,y)||l.spin.has(x,y)||l.lever.has(x,y);}
 int explainedStep=-1;
-inline bool actionsExplained(){const int lesson=Lesson(step());if(CastleTutorialReadable())explainedStep=lesson;return lesson>0&&explainedStep==lesson;}
+inline bool actionsExplained(){const int lesson=Lesson(step())?Lesson(step()):100+step();if(CastleTutorialReadable())explainedStep=lesson;return GuidedStep(step())&&explainedStep==lesson;}
 inline void put(int r[4],const Box& b){r[0]=b.x;r[1]=b.y;r[2]=b.w;r[3]=b.h;}
 inline Box energyBox(const Layout& l){const float s=l.scale;return {l.heart.x-(int)(36*s),l.heart.y+(int)(6*s),l.heart.w+(int)(40*s),l.heart.h+(int)(12*s)};}
 Box lastAllyPlate={0,0,0,0},lastWaveHeader={0,0,0,0};
@@ -44,7 +44,7 @@ int revealedCrew();
 int focus(int rects[2][4]){
     dragFocus=false;
     if(!live())return 0;
-    if(SupplyScene::open||!Lesson(step()))return 0;
+    if(!SupplyScene::open&&!GuidedStep(step()))return 0;
     if(SupplyScene::open){
         if(SupplyScene::entryArriving())return 0;
         Box from,to;if(SupplyScene::tutorialFocus(from,to)){put(rects[0],from);put(rects[1],to);dragFocus=true;return 2;}
@@ -132,7 +132,7 @@ int revealedCrew(){
 }
 bool caption(const char** title,const char** text){
     if(!live())return false;
-    if(SupplyScene::open||!Lesson(step()))return false;
+    if(!SupplyScene::open&&!GuidedStep(step()))return false;
     const Words* words=nullptr;
     if(SupplyScene::open)words=SupplyScene::tutorialStock?(SupplyScene::tutorialNext()==SupplyScene::TutorialGear?&SupplyGearWords:SupplyScene::tutorialNext()==SupplyScene::TutorialCrew?&SupplyCrewWords:&SupplyLoadedWords):SupplyScene::hasLoadableStock()?&SupplyExtraWords:&SupplyReadyWords;
     else if(!active){
@@ -235,16 +235,20 @@ void afterAttack(){
 void beforeCannon(){if(inBattle()&&step()==Cannon&&run.wave==1)capEnemy(secondHealth());}
 void monsterSpawned(){
  if(!recap()&&inBattle()&&step()==Cannon&&run.wave==1)setEnemy(secondHealth());
+ if(opening()&&run.wave==CompletionWave&&step()==Goal){
+  bool caller=false;for(const auto* cards:{&run.board,&run.tray})for(const auto& b:*cards)caller|=b.family<Roles&&b.crew==CREW_GRANDFA;
+  CastleTutorialLoadSaved(Version,caller?CrewSkill:CrewSupply,gCastleTutorialHints);save();
+ }
 }
 void afterSpin(){
     if(opening())beforeSpin();
     bool hasCaller=false;for(const auto* cards:{&run.board,&run.tray})for(const auto& card:*cards)
         if(card.family>=0&&card.family<Roles&&card.crew==CREW_GRANDFA)hasCaller=true;
-    if(opening()&&run.wave==CompletionWave&&step()==Goal&&!hasCaller&&!run.tray.empty()){
+    if(opening()&&run.wave==CompletionWave&&(step()==Goal||step()==CrewSupply)&&!hasCaller&&!run.tray.empty()){
         Block ally;ally.family=MergeTrees::Role(CREW_GRANDFA);ally.crew=CREW_GRANDFA;ally.level=1;ally.x=ally.y=-1;
         run.tray[0]=ally;run.crewCooldown[CREW_GRANDFA]=0;return;
     }
-    if(inBattle()&&step()==CrewSupply&&run.tray.size()>=2){
+    if(inBattle()&&!opening()&&step()==CrewSupply&&run.tray.size()>=2){
         // Battle-only teaching cards; no ownership grant or permanent drop-rate change.
         Block ally;ally.family=MergeTrees::Role(CREW_UNCLE);ally.crew=CREW_UNCLE;ally.level=1;ally.x=ally.y=-1;
         run.tray[0]=run.tray[1]=ally;return;
@@ -560,9 +564,10 @@ void reviewRestart(){reviewShot=reviewActed=-1;reviewWait=0;reviewBaseWave=run.w
 int MergeTutorialFocus(int rects[2][4]){return MergeTutorial::focus(rects);}
 bool MergeTutorialDrag(){return MergeTutorial::dragFocus;}
 bool MergeTutorialCaption(const char** title,const char** text){return MergeTutorial::caption(title,text);}
+bool MergeTutorialPreparing(){return SupplyScene::open;}
 bool MergeTutorialStuck(){return MergeTutorial::stuck();}
-bool MergeTutorialActionsExplained(){return MergeTutorial::inBattle()&&MergeTutorial::actionsExplained();}
-int MergeTutorialFreeActionTop(){const auto l=layout();return MergeTutorial::inBattle()?(int)(std::max(l.attack.y,std::max(l.cannon.y,l.spin.y))+8*l.scale):0;}
+bool MergeTutorialActionsExplained(){return !SupplyScene::open&&MergeTutorial::inBattle()&&MergeTutorial::actionsExplained();}
+int MergeTutorialFreeActionTop(){const auto l=layout();return !SupplyScene::open&&MergeTutorial::inBattle()?(int)(std::max(l.attack.y,std::max(l.cannon.y,l.spin.y))+8*l.scale):0;}
 bool MergeTutorialMergeUnavailable(){
     using namespace MergeTutorial;
     return inBattle()&&!run.lost&&!quitPromptOpen&&picked<0&&settled()&&!mergePair(nullptr,nullptr);

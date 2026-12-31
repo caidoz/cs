@@ -5,16 +5,17 @@
 namespace CastleTutorial {
 enum Step { Welcome, Depart, Spin, Counter, Merge, Attack, Energy, Cannon, CrewSupply, CrewMerge, CrewSkill, Goal, Done };
 enum Event { Next, Entered, Placed, Setup, Started, ShopOpened, Bought, Spun, Merged, Attacked, Observed, CannonFired, RewardClaimed, CrewSkillUsed };
-enum { Version=11, StepCount=3 };
+enum { Version=12, StepCount=3 };
 inline int Lesson(int step){return step==Spin||step==Merge?1:step==Attack?2:step==Cannon?3:0;}
-inline int CompactStep(int step){return step==Counter?Merge:step==Energy?Cannon:step>=CrewSupply&&step<=CrewSkill?Goal:step;}
+inline int CompactStep(int step){return step==Counter?Merge:step==Energy?Cannon:step==CrewMerge?CrewSkill:step;}
+inline bool GuidedStep(int step){return step==Depart||Lesson(step)>0||step==CrewSupply||step==CrewSkill;}
 enum { CompletionWave=2 }; // Zero-based third encounter; never a region-clear receipt.
 inline bool CompletionKill(int step,int wave,bool skillUsed=false){return wave>=CompletionWave&&(step==Goal||(step==CrewSkill&&skillUsed));} // Honor older in-progress lessons already beyond encounter three.
 // A real defeated encounter advances the explanation even when a different action was chosen.
 inline int AfterEncounter(int step,int wave){
  if(step<Spin||step>=Done)return step;
  if(wave>=CompletionWave)return Goal;
- if(wave==1)return Goal;
+ if(wave==1)return CrewSupply;
  if(wave==0&&step<Cannon)return Cannon;
  return step;
 }
@@ -50,7 +51,7 @@ inline int UpgradeStep(int version,int step,int hints=0){
  if(version<6&&step>=Energy&&step<Done)return Attack;
  // Version 6 Goal may own an already committed terminal chest. Honor it;
  // completed lessons and existing reward receipts never restart or regrant.
- if(version<9&&step>=CrewSupply&&step<=CrewSkill)step=Goal;
+ if(version<12&&step>=CrewSupply&&step<=CrewSkill)step=Goal;
  return CompactStep(Clamp(step));
 }
 inline int UpgradeHints(int version,int step,int hints){

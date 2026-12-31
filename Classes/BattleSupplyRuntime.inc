@@ -15,7 +15,11 @@ bool tutorialStock=false;
 constexpr int TutorialGear=1000000,TutorialCrew=1000001;
 int tutorialSource(int n){return n==TutorialGear?-2:n==TutorialCrew?-3:n;}
 bool tutorialLoaded(int n){return std::find(sources.begin(),sources.end(),tutorialSource(n))!=sources.end();}
-int tutorialNext(){return -1;} // Preparation stock remains optional; only the three battle lessons guide input.
+int tutorialNext(){
+    // Teach the existing opening glove drag; companions still require their
+    // earned boss receipt and are never supplied by this preparation lesson.
+    return tutorialStock&&!tutorialLoaded(TutorialGear)?TutorialGear:-1;
+}
 bool tutorialBlock(int n,Block& b){
     if(!tutorialStock||(n!=TutorialGear&&n!=TutorialCrew))return false;
     b=Block();b.level=1;
