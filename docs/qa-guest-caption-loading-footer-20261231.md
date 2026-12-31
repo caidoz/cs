@@ -1,0 +1,11 @@
+# Guest sign-in caption and loading footer ? 2026-12-31
+
+The user reported a smaller Continue as Guest caption on the Android phone than the desktop simulator, followed by overlap between the loading rail and copyright. They then disconnected the phone and explicitly authorized bounded simulator verification for this UI task. Existing continuous QA STOPs remain intact.
+
+The shared sign-in renderer already expands button face/touch height to at least 56dp. Provider artwork scales with that face, while the guest label formerly used fixed .66 * reference-width zoom and a separate height-fit box. The guest/fallback caption now targets 42% of actual button height in measured glyph ink, constrained uniformly by available width, and centers its actual ink using the shared font metrics. It keeps the original font, one-line label, provider images/aspects, touch bounds and commands.
+
+The loading train rail moves from y=24 to y=72, reserving the existing copyright band (text top y=28). Loading status moves with the rail to y=164 and uses measured width fitting for the delayed notice. Copyright text/position and the title/hero artwork remain unchanged.
+
+Debug Windows build passed as cs-login-footer-20261231.exe. The ordinary cs.exe was already running and could not be overwritten; that user process was not stopped or reset. Native review captures passed desktop 640x850 / density 1, tall 640x1408 / density 1, and simulated phone 720x1560 / density 2. Each has login, loading and delayed-loading captures (nine total), plus real native touch targets verified at >=56dp. Captures were visually inspected for readable guest caption and separated rail/status/copyright. These are desktop density simulations, not a new Android device certification. Review windows closed afterward.
+
+Evidence: output/guest-caption-phone-20261231/simulator-checks.json and output/title-brand-20261221/guest-footer-20261231-{desktop,tall,phone-density}/. A separate interactive corrected simulator remains open with its own manual-account directory; no autoplay or paid gameplay input is enabled. Existing manual simulator/account remains untouched. The phone was not reinstalled after the user disconnected it; the earlier Android guest-only build predates the final copyright/rail change. Rebuild Android before a future phone update. git diff --check passed.

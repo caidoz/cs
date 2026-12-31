@@ -15,7 +15,7 @@ bool tutorialStock=false;
 constexpr int TutorialGear=1000000,TutorialCrew=1000001;
 int tutorialSource(int n){return n==TutorialGear?-2:n==TutorialCrew?-3:n;}
 bool tutorialLoaded(int n){return std::find(sources.begin(),sources.end(),tutorialSource(n))!=sources.end();}
-int tutorialNext(){return !tutorialStock?-1:!tutorialLoaded(TutorialGear)?TutorialGear:!CastleTutorialLive()&&CrewFeatureUnlocked()&&!tutorialLoaded(TutorialCrew)?TutorialCrew:-1;}
+int tutorialNext(){return -1;} // Preparation stock remains optional; only the three battle lessons guide input.
 bool tutorialBlock(int n,Block& b){
     if(!tutorialStock||(n!=TutorialGear&&n!=TutorialCrew))return false;
     b=Block();b.level=1;
@@ -27,7 +27,13 @@ bool tutorialBlock(int n,Block& b){
 struct Target {int command;Box box;};
 std::vector<Target> targets;
 void resetView();
-void checkpoint(){if(admitted){run.board=formation.board;run.tray=formation.tray;save();}}
+void checkpoint(bool initialReels=false){if(admitted){
+ run.board=formation.board;run.tray=formation.tray;
+ // Admission may have populated all three windows from a lone default weapon.
+ // Only confirmed preparation refreshes that display; never reroll paid results.
+ if(initialReels&&!run.spinPending&&run.spins==SpinLimit)run.captureReelDisplay(true);
+ save();
+}}
 void defaults(Run& target,std::vector<Block>& weapons,std::vector<Block>& crew){
     for(int h=2;h>=0;--h)if(h==0||IsGetHero(h)){
         if(siegePreparing&&h>0)continue;
@@ -146,7 +152,7 @@ Box cardBox(const Block& b,const Layout& l){
 }
 void action(int command){
     if(command>=10&&command<=12){selectWarehouseHero(command-10);return;}
-    if(command==1){if(CastleTutorialLive())return;checkpoint();open=ready=false;selected=-1;targets.clear();
+    if(command==1){checkpoint();open=ready=false;selected=-1;targets.clear();
         supplyDeparture=false;lobbyDepartureAge=-1;portraitCameraY=0;starterInteriorReveal=0;
         PlayMusic(M_CLOSEWINDOW);return;}
     if(supplyDeparture)return;

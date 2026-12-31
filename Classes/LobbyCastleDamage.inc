@@ -74,7 +74,9 @@ void drawPopup(){
  else std::snprintf(status,sizeof(status),u8"손상 %d%% · 시설 성능 %d%%",robin.castleRepair.damage[selected],CastleRepair::effect(robin.castleRepair,selected,100));
  label(status,r.top-288*s);
  const auto remaining=working?until-now:CastleRepair::seconds(robin.castleRepair,selected,level(selected));
- const std::string timer=(working?u8"남은 시간 ":u8"수리 시간 ")+duration(remaining);label(timer.c_str(),bottom+228*s);
+ const std::string timer=duration(remaining);
+ const float timerZoom=UiTextSizeZoom(PixelTextStyle::Small);const int timerWidth=(int)StringWidth(timer.c_str(),timerZoom),timerX=(DX-timerWidth-(int)(36*s))/2;
+ DrawUiClockIcon(timerX,bottom+228*s,28*s);SetFontColor(COLOR_WHITE);FittedTextStrSolid(timer.c_str(),timerX+36*s,bottom+226*s,timerWidth+4*s,32*s,timerZoom,LEFT);
  if(working){const int total=std::max(1,CastleRepair::seconds(robin.castleRepair,selected,level(selected)));const float progress=1-std::min(1.f,remaining/(float)total);
   MemRect(r.x+32*s,bottom+184*s,r.w-64*s,6*s,0x34434A);MemRect(r.x+32*s,bottom+184*s,(r.w-64*s)*progress,6*s,0x82B95F);
  }else if(damaged&&CastleRepairBusy())label(u8"다른 시설을 수리 중입니다.",bottom+182*s,.62f);

@@ -315,7 +315,7 @@ void draw(){
     auto guide=guideBox(l);guide.y-=controlsDrop;
     const char* instruction=tutorialNext()==TutorialGear?u8"장갑을 위쪽 전투 덱으로 끌어 올리세요.":tutorialNext()==TutorialCrew?u8"동료도 위쪽 전투 덱으로 끌어 올리세요.":CastleTutorialLive()?u8"기본 편성을 확인하고 「세팅 완료」를 누르세요.":GuideText;
     DrawTutorialGuideLine(notice.empty()?instruction:notice.c_str(),guide.x,guide.y,guide.w,guide.h);
-    if(!CastleTutorialLive())ui(1,l.world.exit,"II");
+    ui(1,l.world.exit,"II");
     ui(2,{DX-(int)(200*s),(int)(52*s)-controlsDrop,(int)(176*s),(int)(48*s)},u8"세팅 완료",validate(),UiAction::PopupAction);
     if(entryArriving())targets.clear();
 }

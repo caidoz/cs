@@ -52,6 +52,8 @@ int MergeTutorialFocus(int rects[2][4]); //밝힐 네모
 bool MergeTutorialDrag(void);            //두 네모가 "끌어 놓기" 인가
 bool MergeTutorialCaption(const char** title,const char** text);
 bool MergeTutorialStuck(void);           //판이 막혀 정리부터 해야 하는가
+bool MergeTutorialActionsExplained(void);
+int MergeTutorialFreeActionTop(void);
 bool MergeTutorialMergeUnavailable(void);//합칠 짝이 없는 합성 단계
 bool MergeTutorialResumable(void);       //이어 할 판이 남아 있는가
 void MergeTutorialUnlock(void);          //건너뛰기: 픽스처 해제

@@ -132,7 +132,10 @@ struct Stats {
     // 검 한 자루가 단독으로 낼 히어로 평타. 합성 단계 배율은 쓰지 않는다 - 센 검은 검 자체가 세다.
     long long weaponBy[MaxLevel]={};                       // 단계별 기본 검(몽둥이→…)
     std::vector<std::pair<long long,long long>> ownedWeaponDamage;   // 보유 검 id → 평타
+    struct WeaponTierQuote {long long id=0;int level=1,detail=0;long long damage=0;};
+    std::vector<WeaponTierQuote> ownedWeaponTiers; // Derived live quotes; one physical lineage can have several battle tiers.
     long long weaponDamageOf(const Block& b) const {
+        if(b.ownedId)for(const auto& p:ownedWeaponTiers)if(p.id==b.ownedId&&p.level==b.level&&p.damage>0)return p.damage;
         if(b.ownedId)for(const auto& p:ownedWeaponDamage)if(p.first==b.ownedId&&p.second>0)return p.second;
         if(!b.ownedId){const int l=std::max(1,std::min((int)MaxLevel,b.level))-1;if(weaponBy[l]>0)return weaponBy[l];}
         return weapon;
@@ -209,6 +212,8 @@ struct Run {
 
     const int* visualGearShapes=nullptr; // [6][6][2], presentation profile only
     const unsigned* visualGearMasks=nullptr;
+    void (*growGear)(Block&)=nullptr; // Native tier identity/footprint, derived again on entry; never serialized.
+    bool (*sameGear)(const Block&,const Block&)=nullptr; // Actual displayed native identity, rebound on entry.
     void stampGeometry(Block& b)const{
      if(b.family<Roles||b.family>=FamilyCount||b.level<1||b.level>MaxLevel||b.ownedId||b.weaponHero)return;
      int g=b.family-Sword,l=b.level-1,at=(g*MaxLevel+l)*2;
@@ -802,9 +807,15 @@ struct Run {
         }
         return -1;
     }
-    // 합쳐지는가: 같은 계열, 같은 ★, 다음 ★ 이 존재(포격은 ★5 가 끝).
+    // Gear also requires the same actual native design, not merely family/star.
     bool mergeable(const Block& a,const Block& b) const {
-        return a.family==b.family && a.weaponHero==b.weaponHero && a.level==b.level && canGrow(a.family,a.level);
+        if(a.family!=b.family||a.weaponHero!=b.weaponHero||a.level!=b.level||!canGrow(a.family,a.level))return false;
+        if(a.family<Sword)return true;
+        if(sameGear)return sameGear(a,b);
+        if((a.ownedId&&a.ownedDetail<0)||(b.ownedId&&b.ownedDetail<0))return false;
+        const int ad=a.ownedId?a.ownedDetail:MergeTrees::GearDetail(a.family,0,a.level,a.weaponHero);
+        const int bd=b.ownedId?b.ownedDetail:MergeTrees::GearDetail(b.family,0,b.level,b.weaponHero);
+        return ad==bd&&a.ownedGrade==b.ownedGrade;
     }
     // 합친 결과(자리·크기·동료)를 미리 본다. 안 들어가면 false. rng 는 건드리지 않는다.
     bool mergedPreview(int target,const Block& moving,int ignore,Block& out) const {
@@ -814,7 +825,7 @@ struct Run {
         out=t;
         if(moving.ownedId&&moving.ownedPower>out.ownedPower){out=moving;out.x=t.x;out.y=t.y;out.rot=t.rot;out.turns=t.turns;}
         ++out.level;
-        stampGeometry(out);
+        if(growGear&&out.family>=Sword)growGear(out);else stampGeometry(out);
         // Same edge-inward placement policy as the existing BoardModel.
         out.x=std::min(out.x,shape.width-Wide(out));
         out.y=std::min(out.y,shape.height-Tall(out));
@@ -892,6 +903,7 @@ struct Run {
             if(t.family!=moving.family) lastFail="family";
             else if(t.level!=moving.level) lastFail="level";
             else if(!canGrow(t.family,t.level)) {lastFail="grow";return false;}
+            else if(!mergeable(t,moving)) lastFail="family";
             else if(!mergedPreview(target,moving,fromTray?-1:index,combined)) lastFail="room";
             else if(combined.family<Roles&&(combined.crew=pickCrew(combined.family,combined.level))<0) lastFail="crew";
             else merged=true;
@@ -1358,7 +1370,7 @@ struct Run {
             }
             s.damage=s.damage*(100+std::min(30,expose)+std::min(40,inspire)+gearSupport(b,Gloves,DeckLinkBalance::WeaponSupportCap))/100;
         }
-        if(b.family==Sword){const int detail=b.ownedId?b.ownedDetail:b.weaponHero?st.partyWeaponDetail[b.weaponHero-1]:st.weaponDetail[std::max(0,std::min(MaxLevel-1,lv-1))];s.element=CombatElement::weapon(b.weaponHero?b.weaponHero:st.weaponHero,detail);s.fire=s.element==CombatElement::Fire;s.piercing=st.weaponPiercing;s.status=s.element==CombatElement::Dark?4:s.element==CombatElement::Holy?1:s.element==CombatElement::Frost?0:-1;}
+        if(b.family==Sword){int detail=b.ownedId?b.ownedDetail:b.weaponHero?st.partyWeaponDetail[b.weaponHero-1]:st.weaponDetail[std::max(0,std::min(MaxLevel-1,lv-1))];if(b.ownedId)for(const auto& q:st.ownedWeaponTiers)if(q.id==b.ownedId&&q.level==b.level){detail=q.detail;break;}s.element=CombatElement::weapon(b.weaponHero?b.weaponHero:st.weaponHero,detail);s.fire=s.element==CombatElement::Fire;s.piercing=st.weaponPiercing;s.status=s.element==CombatElement::Dark?4:s.element==CombatElement::Holy?1:s.element==CombatElement::Frost?0:-1;}
         if(b.family>=0&&b.family<Roles){const int c=std::max(0,std::min(63,b.crew));s.area=st.crew[c].area;s.element=st.crew[c].heroSkill?(st.crew[c].casterHero>=0&&st.crew[c].casterHero<3?st.heroWeaponElement[st.crew[c].casterHero]:st.equippedWeaponElement):st.crew[c].element;s.status=st.crew[c].status;s.fire=s.element==CombatElement::Fire;s.piercing=st.crew[c].piercing||trait==Expose;}
         if(tactical()&&!recipientScaled){
             if(heroDebuff[0]>0)s.damage=s.damage*80/100;

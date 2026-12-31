@@ -204,10 +204,11 @@ void drawCastleCannon(const Layout& l,int c,bool mirror){
   const bool firing=(active||raidCastleView)&&portraitTurretFiring()&&turretFire.castle==0;
   const int age=firing?turretFire.age:-1;const float z=portraitCastleZoom(l),angle=catapultAngle(age,turretFire.release);
   turretPart(img,0,0,StarterCastleRig::W,StarterCastleRig::H,b,0,.5f,.5f,mirror);
+  turretPart(img,StarterCastleRig::W,0,StarterCastleRig::W,StarterCastleRig::H,b,mirror?-angle:angle,mirror?1.f-PivotX/(float)StarterCastleRig::W:PivotX/(float)StarterCastleRig::W,1.f-PivotY/(float)StarterCastleRig::H,mirror);
+  // The loaded stone sits in front of the moving cup and lifting arm.
   const float loaded=loadAlpha(age,turretFire.release,turretFire.impact());
   if(loaded>0){const auto p=cannonMuzzle(l,0,mirror,age);const int alpha=m_lgrpAlpha;SetAlpha((int)(alpha*loaded));
    turretPart(img,RockX,RockY,RockW,RockH,{(int)(p.x-RockDrawW*z*.5f),(int)(p.y+RockDrawH*z*.5f),(int)(RockDrawW*z),(int)(RockDrawH*z)},mirror?-angle:angle);SetAlpha(alpha);}
-  turretPart(img,StarterCastleRig::W,0,StarterCastleRig::W,StarterCastleRig::H,b,mirror?-angle:angle,mirror?1.f-PivotX/(float)StarterCastleRig::W:PivotX/(float)StarterCastleRig::W,1.f-PivotY/(float)StarterCastleRig::H,mirror);
   // The articulated carriage sits on the near deck plane and stays in front of its edge.
   return;
  }

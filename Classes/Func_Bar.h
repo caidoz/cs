@@ -14,6 +14,7 @@ struct View {
  Style style=Gold;const char* text="";bool right=false,plus=false;
  int icon=0,iconSize=0,iconInset=0,iconTag=0,level=-1;
  float iconPulse=1.f,progress=-1.f;bool full=false,shine=false;
+ int progressInset=0; // Optional visible fill origin relative to x, beyond an overhanging icon.
  bool headerNumbers=false;int levelFontPixels=18;
  void (*paintIcon)(int,int,int,int)=nullptr;
 };

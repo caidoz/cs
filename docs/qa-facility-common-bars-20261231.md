@@ -1,0 +1,11 @@
+# Facility comparison: common material meters, clocks and font roles
+
+Facility before/after headings show only the two actual display levels. Material costs now call the same `BarDraw(BarUi::View)` paint stack as header resources, retaining their original icons and owned/required amounts. Fill is the clamped owned/required ratio; sufficient stock is a full green meter and insufficient stock keeps the actual partial/empty ratio with a blue fill and warning count. All existing material-cost callers share this presentation.
+
+Construction, expansion and repair time rows use the existing native pocket-watch artwork from `crewBullet.png`, cell 84 (companion 42's first projectile), through `DrawUiClockIcon`. The source was visually inspected before reuse. `ICON_EVENT_CLOCK` is actually an hourglass and is no longer used for these facility times. Redundant duration headings are removed: show the watch plus the actual duration. No resource is generated or duplicated.
+
+Castle label/text helpers no longer squeeze every role into a fixed 22px line. They select the shared `PixelTextStyle` 22/24/28px roles with sufficient line height, preserving the official font and single native-pixel edge. Comparison levels use the 24px role; material amounts and time use 22px. Button typography remains on the common action renderer.
+
+Costs, quoted/paid durations, stock, ownership, grants, saves and account clocks are unchanged. Bounded isolated QA output is under `output/facility-common-bars-20261231`; continuous play remains stopped.
+
+Validation: Debug and Release Win32 builds preserve the protected castle/room artwork and stage the same 1,502 approved assets. Native comparison review covers 640x850 and 640x1408, empty material stock, full stock, Lv.2 → Lv.3 turret quotes, read-only previews, real confirmation, exact one-time material/gold charge, completion without a second charge, expansion guards and final-castle scroll/access. Final captures are retained separately under each configuration/height's `final` folder. Viewed the actual empty/full bars and clock-only duration rendering; the shared font roles remain readable. Early captures with the old duration prefix remain as evidence before its final removal. Fixture celebration stars are the existing construction account award, not an added comparison decoration. `git diff --check` passed.

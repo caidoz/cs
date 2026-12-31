@@ -3,7 +3,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
  static bool initialized=false,pending=false,done=false,opened=false;
  static int scenario=0,shot=0,rest=0;static long long gold=0;
  const bool menuDeadline=getenv("CS_FACILITY_MENU_COMPLETION_REVIEW")!=nullptr;
- static bool menuEntered=false,oldCaptured=false;
+ static bool menuEntered=false,oldCaptured=false,summaryCaptured=false;
  const int reviewCastle=getenv("CS_FACILITY_REVIEW_CASTLE")?std::max(0,std::min(18,atoi(getenv("CS_FACILITY_REVIEW_CASTLE")))):4;
  const int reviewPart=getenv("CS_FACILITY_REVIEW_PART")?std::max(0,std::min(CastleRoomGrowth::Count(reviewCastle)-1,atoi(getenv("CS_FACILITY_REVIEW_PART")))):2;
  if(pending||done)return true;
@@ -19,7 +19,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
   gold=robin.gold;robin.castleIncomeTs=MC_knlCurrentTimeStamp()+3600;robin.castleRepair.materialIncomeTs=robin.castleIncomeTs;
   starterInteriorReveal=0;starterInteriorFinger=-1;portraitCameraFinger=-1;portraitCameraY=0;
   active=true;drawHandle=MD_PLAY;trace(!CastleCompletionScene::draw()&&!CastleCompletionScene::open()?"PASS facility focus waits for safe lobby entry":"FAIL facility focus interrupted battle");active=false;drawHandle=MD_LOBBY;
-  opened=false;shot=rest=0;menuEntered=oldCaptured=false;
+  opened=false;shot=rest=0;menuEntered=oldCaptured=summaryCaptured=false;
  };
  if(!initialized){
   NewGame();robin.railStory=RailStoryModel::Complete;CastleTutorialLoad(CastleTutorial::Done);robin.demoSeen[DEMO_TUTORIAL_END]=true;
@@ -51,7 +51,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
    menuEntered=true;trace("PASS construction menu opened through Core before deadline");
   }
   if(!opened&&MC_knlCurrentTimeStamp()<robin.castleConstruction.until)return true;
-  if(opened&&!oldCaptured){trace(popUpCnt==1&&curMenu==MENU_CASTLE&&MC_knlCurrentTimeStamp()>=robin.castleConstruction.until&&MC_knlCurrentTimeStamp()-robin.castleConstruction.until<=1?"PASS deadline starts completion on visible castle menu without lobby return":"FAIL menu completion deadline");oldCaptured=true;}
+  if(opened&&!oldCaptured){const bool surface=scenario?popUpCnt==0&&curMenu==MENU_PLAY:popUpCnt==1&&curMenu==MENU_CASTLE;trace(surface&&MC_knlCurrentTimeStamp()>=robin.castleConstruction.until&&MC_knlCurrentTimeStamp()-robin.castleConstruction.until<=1?scenario?"PASS turret deadline returns to actual lobby for completion":"PASS deadline starts completion on visible castle menu without lobby return":"FAIL menu completion deadline");oldCaptured=true;}
  }
  const float times[]={.35f,1.6f,4.6f};
  if(shot<3&&t>=times[shot]){
@@ -80,6 +80,17 @@ bool CastleFacilityCompletionNativeReview(const char* path){
   static const char* phases[]={"enter","focus","return"};char file[100];snprintf(file,sizeof(file),"%s-%s.png",scenario?"turret":"room",phases[shot++]);pending=true;
   cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;std::ofstream f(std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"phases.log",std::ios::app);f<<(ok?"PASS facility focus capture":"FAIL facility focus capture")<<'\n';},std::string(path)+file);return true;
  }
+ if(scenario&&CastleCompletionScene::turretSummaryReady()){
+  if(t>=5.8f&&!summaryCaptured){
+   char title[180],text[400];CastleCompletionScene::turretSummaryText(title,sizeof(title),text,sizeof(text));
+   char numbers[120];const auto& job=robin.castleConstruction;const int before=CastleMenuModel::CannonTurnPercent(job.castle,job.level),after=CastleMenuModel::CannonTurnPercent(job.castle,job.level+1);
+   snprintf(numbers,sizeof(numbers),"%d%% → %d%% (+%d%%p)",before,after,after-before);
+   trace(popUpCnt==0&&CastleCompletionScene::facilityZoom==1&&robin.gold==gold&&strstr(text,numbers)?"PASS lobby tutorial summary retains paid receipt and actual level gain":"FAIL turret summary values or lobby surface");
+   summaryCaptured=true;pending=true;
+   cocos2d::utils::captureScreen([](bool ok,const std::string&){pending=false;std::ofstream f(std::string(getenv("CS_CASTLE_REVIEW_PATH"))+"phases.log",std::ios::app);f<<(ok?"PASS turret tutorial summary capture":"FAIL turret tutorial summary capture")<<'\n';},std::string(path)+"turret-summary.png");return true;
+  }
+  if(t>=6.6f){trace(CastleConstructionBusy()&&robin.castleConstruction.committed?"PASS summary waits for acknowledgement without replay or spending":"FAIL premature summary dismissal");pointer(0,979,DX*.5f,DY*.5f);pointer(2,979,DX*.5f,DY*.5f);}
+ }
  if(opened&&!CastleConstructionBusy()){
   const bool restored=!CastleCompletionScene::open()&&CastleCompletionScene::facilityZoom==1&&starterInteriorReveal==0&&robin.gold==gold;
   if(rest++==0)trace(restored?"PASS camera and interior restore before acknowledging once":"FAIL facility focus restoration");
@@ -90,7 +101,7 @@ bool CastleFacilityCompletionNativeReview(const char* path){
   }
   if(rest==18){
    trace(!CastleCompletionScene::open()&&!CastleConstructionBusy()&&robin.gold==gold?"PASS completed facility focus never replays or grants":"FAIL repeated completion focus");
-   if(menuDeadline)trace(popUpCnt==1&&curMenu==MENU_CASTLE?"PASS completed reveal returns to the same castle menu":"FAIL menu completion return");
+   if(menuDeadline)trace((scenario?popUpCnt==0&&curMenu==MENU_PLAY:popUpCnt==1&&curMenu==MENU_CASTLE)?scenario?"PASS acknowledged turret summary remains in lobby":"PASS completed reveal returns to the same castle menu":"FAIL menu completion return");
    if(scenario++==0)prepare();else{done=true;trace("DONE facility completion focus review");}
   }
  }

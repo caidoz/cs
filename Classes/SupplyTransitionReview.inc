@@ -4,6 +4,7 @@ bool SupplyTransitionNativeReview(const char* path){
  static int phase=0,frames=0,captures=0;static bool pending=false,done=false;
  static long long energy=0;static int quote=0,entrySpins=0;static unsigned entryRng=0;static float lastGround=0,maxStep=0;
  static Layout prepared={};static std::string board;
+ static int setupStock[2]={-1,-1};
  const auto trace=[&](const std::string& s){std::ofstream f(std::string(path)+"phases.log",std::ios::app);f<<s<<'\n';};
  const auto check=[&](bool ok,const char* s){trace(std::string(ok?"PASS ":"FAIL ")+s);if(!ok)done=true;return ok;};
  const auto capture=[&](const char* name){pending=true;cocos2d::utils::captureScreen([](bool,const std::string&){pending=false;},std::string(path)+name+".png");};
@@ -17,6 +18,11 @@ bool SupplyTransitionNativeReview(const char* path){
  if(!phase){
   NewGame();robin.nickname="SupplyTransitionReview";robin.heroUnlockSeen=6;robin.railStory=RailStoryModel::Complete;robin.demoSeen[DEMO_TUTORIAL_END]=true;robin.mergeStageCleared=1;
   CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt)ClosePopUp();LoadoutSetOpen(false);
+  if(getenv("CS_SETUP_REELS_REVIEW"))for(int i=0;i<2;++i){
+   int slot=0;while(slot<GetMaxInven()&&robin.inven[slot].type!=EMPTY)++slot;
+   if(!check(slot<GetMaxInven(),"isolated support fixture has an actual inventory slot"))return true;
+   setupStock[i]=slot;auto& item=robin.inven[slot];MakeItem(&item,ownedGearTypes[(i?Gloves:Armor)-Sword],1,GRADE_NORMAL,0,0);item.count=1;item.id=720100+i;
+  }
   titleLobbyClock=lobbyUiEntryClock=-1;resumePromptChecked=true;entryChoiceOpen=false;review=false;
   StartupEventPopup::account=gNetUserId;StartupEventPopup::prepared=true;
   phase=1;frames=0;return true;
@@ -64,6 +70,17 @@ bool SupplyTransitionNativeReview(const char* path){
  }
  if(phase==4){
   if(!check(!monsterDrawn&&!enemyBodyKnown&&!run.attacking,"preparation remains enemy-free while choosing supplies"))return true;
+  if(getenv("CS_SETUP_REELS_REVIEW")&&frames==0){
+   for(int i=0;i<2;++i){
+    Block card;bool placed=false;SupplyScene::grabX=SupplyScene::grabY=0;SupplyScene::dragTurns=0;
+    if(SupplyScene::itemBlock(setupStock[i],card))for(int y=0;y<SupplyScene::formation.shape.height&&!placed;++y)for(int x=0;x<SupplyScene::formation.shape.width&&!placed;++x){
+     card.x=x;card.y=y;if(!SupplyScene::formation.fits(card))continue;
+     const auto box=SupplyScene::cardBox(card,SupplyScene::sceneLayout().grid);
+     placed=SupplyScene::drop(setupStock[i],-1,box.x+1,box.y-1);
+    }
+    if(!check(placed,"isolated owned support card uses real supply drop validation"))return true;
+   }
+  }
   if(++frames<45)return true;
   Box button={};for(const auto& t:SupplyScene::targets)if(t.command==2)button=t.box;
   if(!check(button.w>0,"preparation completion has a live native input target"))return true;
@@ -71,12 +88,14 @@ bool SupplyTransitionNativeReview(const char* path){
   review=false;
   check(active&&!SupplyScene::open&&supplyCombatAge>=0&&!entering()&&introElapsed<0&&startEventElapsed<0,"Core completion joins combat without replaying travel or grid assembly");
   const auto l=layout();check(std::abs(l.ground-prepared.ground)<=1&&std::abs(l.board.y-prepared.board.y)<=1,"first combat frame retains preparation rail and grid positions");
+  check(entryReelPreview&&animation==0&&!pendingPass,"first appearance uses its own visual reel clock without a paid spin");
   check(waveTransition.active()&&!waveTransition.incomingVisible(),"setup confirmation queues enemy materialization after the visual join");
   lastGround=(float)l.ground;capture("04-combat-handoff");phase=5;return true;
  }
  if(phase==5){
   const auto l=layout();maxStep=std::max(maxStep,std::abs(l.ground-lastGround));lastGround=(float)l.ground;
   if(combatHudEntry>=0){
+   if(combatHudEntry>.65f&&!(captures&128)){captures|=128;check(entryReelPreview&&animation==0&&!run.spinPending,"visible first-appearance scroll is independent of paid spin state");capture("05b-initial-reels-rolling");return true;}
    if(!(captures&64)&&heartDisplay>0&&heartDisplay<run.battleEnergy){
     const auto before=run.encode();const auto wallet=robin.heart;
     tap(l.attack);tap(l.cannon);tap(l.spin);
@@ -97,6 +116,13 @@ bool SupplyTransitionNativeReview(const char* path){
   check(monsterDrawn&&enemyBodyKnown,"enemy appears after completed setup and normal materialization");
   check(robin.heart==energy-quote&&!run.attacking,"enemy arrival does not charge admission again or attack automatically");
   check(reelResultDrawn[0]&&reelResultDrawn[1]&&reelResultDrawn[2],"all three reels remain visibly populated after preparation");
+  bool matches=run.hasLastReels&&hasReelSymbols&&!entryReelPreview;
+  for(int i=0;i<3&&matches;++i){const auto& expected=run.lastReels[i];const auto& shown=reelSymbols[i];
+   matches=shown.family==expected.family&&shown.level==1&&shown.crew==expected.crew;
+   for(int j=0;j<i;++j)matches&=shown.family!=reelSymbols[j].family;
+  }
+  check(matches,"initial random reels settle into three distinct persisted equipment icons");
+  Run restored;restored.roster=&roster;check(restored.decode(run.encode())&&restored.hasLastReels&&restored.lastReels[0].family==reelSymbols[0].family&&restored.lastReels[2].family==reelSymbols[2].family,"stopped first-appearance icons survive native journal reload");
   capture("07-combat-ready");trace("DONE supply transition native review");done=true;return true;
  }
 #endif

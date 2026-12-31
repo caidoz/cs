@@ -5,11 +5,16 @@ bool busy=false,openRequested=false;int result=0;std::string name;
 bool request(const char* action,const std::string& value){
  if(busy)return false;
  result=0;
-#ifdef GAMEDEBUG
- // Explicit isolated local simulator accounts have no remote nickname service.
- // Keep registration and validation, scoped to this account's existing save.
+#if defined(GAMEDEBUG) || defined(CS_OFFLINE_TEST)
+ // Local test identities are scoped to the isolated account/package only.
+ // Keep the ordinary registration form and validation without a remote service.
+#if defined(CS_OFFLINE_TEST) && CS_OFFLINE_TEST
+ const bool localNickname=!UsingServer();
+#else
  const char* localAccount=getenv("CS_QA_ACCOUNT_PATH");
- if(!UsingServer()&&getenv("CS_DEBUG_LOCAL_SAVE")&&localAccount&&std::string(localAccount).find("/output/")!=std::string::npos){
+ const bool localNickname=!UsingServer()&&getenv("CS_DEBUG_LOCAL_SAVE")&&localAccount&&std::string(localAccount).find("/output/")!=std::string::npos;
+#endif
+ if(localNickname){
   const std::string operation=action;
   if(operation=="status"){name=robin.nickname;result=name.empty()?4:3;return true;}
   if(operation=="suggest"){name="TestCaptain";result=1;return true;}

@@ -22,8 +22,8 @@ bool BattleResultNativeReview(const char* path){
   assets=QAAccountSnapshot();showPendingEncounterReward();capture("00-chest");phase=1;return true;
  }
  if(phase==1){
-  if(!RewardPopup::chestOpened){if(RewardPopup::ticks()>=RewardPopup::ChestReadyFrame)tap(DX/2,GachaChestBaseY()+112*DX/640.f);return true;}
-  if(RewardPopup::waitingForNext()){const int before=RewardPopup::released;tap(DX/2,DY/2);check(RewardPopup::released==before+1,"each native tap releases only one chest card");return true;}
+  if(!RewardPopup::chestOpened)return true;
+  check(RewardPopup::released==(int)RewardPopup::entries.size()&&std::all_of(RewardPopup::starts.begin(),RewardPopup::starts.end(),[](int start){return start==RewardPopup::CardStart;}),"chest opens automatically and releases every card together without taps");
   if(!RewardPopup::ready()||!RewardPopup::combatSummary.started)return true;
   auto& result=RewardPopup::combatSummary;
   check(result.enabled&&result.totals.size()==12,"final overview contains committed run totals plus growth stars");

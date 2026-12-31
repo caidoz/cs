@@ -219,8 +219,9 @@ int main(int argc,char**) {
     }
 
     {
-        int counts[7]={};for(unsigned roll=0;roll<10000;++roll)++counts[MergeOwnedGear::starForRoll(roll)];
-        assert(counts[0]==8900);for(int star=1;star<=6;++star)assert(counts[star]==MergeOwnedGear::Rate[star-1]);
+        int counts[7]={};for(unsigned roll=0;roll<MergeOwnedGear::RollScale;++roll)++counts[MergeOwnedGear::starForRoll(roll)];
+        assert(counts[0]==944444);
+        for(int cap=1;cap<=6;++cap)for(unsigned roll=0;roll<MergeOwnedGear::RollScale;++roll)assert(MergeOwnedGear::cappedStarForRoll(roll,cap)<=cap);for(int star=1;star<=6;++star)assert(counts[star]==MergeOwnedGear::Rate[star-1]);
         Run r;r.choosing=false;Block b=block(Sword,3,0,0);b.ownedId=123456;b.ownedPower=500;b.ownedDetail=12;b.ownedW=1;b.ownedH=2;
         r.board={b};Run restored;assert(restored.decode(r.encode())&&restored.encode()==r.encode());
         Stats st;st.weapon=20;Effects effects;

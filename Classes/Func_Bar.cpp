@@ -63,7 +63,7 @@ void BarDraw(const BarUi::View& v){
   BarSurface(frameX+2*p,frameTop-2*p,frameW-4*p,height-6*p,0x13283B,std::max(0,radius-2*p));
  }
  if(v.progress>=0){
-  const int left=frameX+3*p,width=std::max(0,frameW-6*p-(v.plus?(int)(25*s):0));
+  const int left=std::max(frameX+3*p,v.x+v.progressInset),width=std::max(0,v.x+v.w-3*p-left-(v.plus?(int)(25*s):0));
   const int innerTop=frameTop-3*p,innerH=std::max(1,height-7*p),r=std::min(radius-2*p,innerH/2);
   const int filled=(int)(width*std::max(0.f,std::min(1.f,v.progress)));
   const auto tint=[](int color,float light){int out=0;for(int shift:{16,8,0}){const int c=(color>>shift)&255;const int n=light>=0?c+(255-c)*light:c*(1+light);out|=std::max(0,std::min(255,n))<<shift;}return out;};

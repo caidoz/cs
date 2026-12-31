@@ -1,0 +1,9 @@
+# Same-design equipment merge requirement
+
+Root cause: Run::mergeable compared only family, support-hero slot and star, so distinct same-star weapons such as a club and rapier could merge. A new derived native identity callback compares actual blockGearItem type, detail and grade after battle-tier resolution. This covers original, owned, virtual and merged battle copies. Different inventory IDs for the same actual design remain compatible; different designs or grades are rejected. Companion role/star rules are unchanged.
+
+All preview, direct placement, visible drop and automatic merge planning use the shared predicate. The runtime callback is rebound during configuration after paid-save restoration and is never serialized. Pure-model fallback compares copied detail/grade with canonical legacy gear, rejecting unknown owned identity. Different-design drops retain the existing family rejection feedback and collision rules. Existing paid queues, already settled merges, cards, inventories, RNG, accounts and clocks are not rewritten.
+
+Regression: tools/merge_roulette/gear_identity_tests.cpp checks 1545 design pairs across six families, rejection through preview/placement/drop/automatic plans, separate IDs for identical designs, grade distinction, save restoration, canonical legacy and unchanged companion merge eligibility. Bounded native gear-tier review checks actual same-star type/detail/grade resolution for all three heroes in addition to the existing native tier/merge catalogue. Evidence: output/gear-identity-20261231 and output/item-series/runtime/gear-identity-20261231.
+
+Results: targeted 1545-pair model suite PASS. Native actual-identity comparisons PASS: Robin 213 pairs, Diana 228, Max 228; all three original tier catalogues and 90 real tier merges PASS. Original art, sources and tier quotes remain valid. Preview executable: proj.win32/Debug.win32/cs-gear-identity-20261231.exe.

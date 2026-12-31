@@ -1,9 +1,11 @@
 ﻿void DrawUpgradeMaterialCost(const UpgradeMaterial& need,int x,int top,int w,int h){
  if(need.count<=0)return;const long long owned=need.type==ITEM_GOLD?robin.gold:GetItemCount(need.type,need.detail,0);
- DrawRenewalPanel(x,top,w,h,0x182D38,owned>=need.count?0x50767A:0x9E5555);
- UiAction::Icon art;art.image=GetItemIcon(need.type,need.detail,0);const int size=Max(16,h-4);if(need.type==ITEM_GOLD)DrawUiCurrencyIcon(UiAction::GoldResource,x+3,top-2,size);else DrawUiOutlinedIcon(art,x+3,top-2,size);
  const std::string amount=std::to_string(owned)+" / "+std::to_string(need.count);
- DrawUiOutlinedText(amount.c_str(),x+size+8,top,w-size-12,h,Max(14,Min(18,h-4)),owned>=need.count?0xFFFFFF:0xFF9287);
+ BarUi::View bar;bar.x=x;bar.top=top;bar.w=w;bar.h=h;bar.frameHeight=h;
+ bar.text=amount.c_str();bar.fontPixels=PixelTextStyle::Small;bar.icon=GetItemIcon(need.type,need.detail,0);bar.iconSize=Max(16,h-4);
+ bar.progress=(float)std::max(0.,std::min(1.,owned/(double)need.count));
+ bar.fillColor=owned>=need.count?0x45DF32:0x2CA6EE;bar.color=owned>=need.count?0xFFFFFF:0xFF9287;
+ BarDraw(bar);
 }
 #include "CombatElementRules.h"
 namespace EquipDetailStats {

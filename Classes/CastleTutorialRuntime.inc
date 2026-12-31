@@ -28,7 +28,7 @@ static bool DisabledReview(){
  for(const char* key:keys)if(getenv(key))return true;
  return false;
 }
-static void SaveStep(int step){if(gCastleTutorialStep==step)return;gCastleTutorialStep=step;if(step>=CastleTutorial::Done)gCastleTutorialHints&=~CastleTutorial::HintSebastianRecap;MergeTutorialStepChanged();SaveGame();}
+static void SaveStep(int step){step=CastleTutorial::CompactStep(step);if(gCastleTutorialStep==step)return;gCastleTutorialStep=step;if(step>=CastleTutorial::Done)gCastleTutorialHints&=~CastleTutorial::HintSebastianRecap;MergeTutorialStepChanged();SaveGame();}
 static bool Scene(){return drawHandle==MD_LOBBY||drawHandle==MD_PLAY;}
 static int sShownStep=-1,sShownScene=-1;
 static std::chrono::steady_clock::time_point sAppeared;
@@ -38,7 +38,7 @@ const float MaskDelay=.9f,MaskFade=.4f;
 // One full-screen quad; target rectangles follow the actual control bounds.
 // Avoid hundreds of rectangle sprites for the rounded mask on mobile.
 //holes 는 {가운데 x, 가운데 y, 반너비, 반높이} - 대상 모양 그대로라 넓은 줄을 밝혀도 둘레가 새지 않는다.
-static void Spotlight(const float holes[2][4],int count,float fade){
+static void Spotlight(const float holes[2][4],int count,float fade,float freeActionTop=0){
  static cocos2d::GLProgram* program=nullptr;
  if(!program){
   const char* fragment=R"(
@@ -52,6 +52,7 @@ uniform vec4 uHole0;
 uniform vec4 uHole1;
 uniform float uCount;
 uniform float uFade;
+uniform float uFreeActionTop;
 float hole(vec2 p,vec4 b){
  vec2 q=abs(p-b.xy)-b.zw;
  return length(max(q,vec2(0.0)))+min(max(q.x,q.y),0.0);
@@ -62,6 +63,7 @@ void main(){
  float d=hole(p,uHole0);
  if(uCount>1.5)d=min(d,hole(p,uHole1));
  float shade=smoothstep(0.0,1.0,d);
+ if(p.y<=uFreeActionTop)shade=0.0;
  gl_FragColor=vec4(0.0,0.0,0.0,shade*.48*uFade);
 })";
   program=cocos2d::GLProgram::createWithByteArrays(cocos2d::ccPositionTextureColor_noMVP_vert,fragment);
@@ -79,6 +81,7 @@ void main(){
  state->setUniformVec4("uHole0",cocos2d::Vec4(holes[0][0],holes[0][1],holes[0][2],holes[0][3]));
  state->setUniformVec4("uHole1",cocos2d::Vec4(holes[1][0],holes[1][1],holes[1][2],holes[1][3]));
  state->setUniformFloat("uCount",(float)count);state->setUniformFloat("uFade",fade);
+ state->setUniformFloat("uFreeActionTop",freeActionTop);
  target->setGLProgramState(state);target->setBlendFunc(cocos2d::BlendFunc::ALPHA_PREMULTIPLIED);
  AfterSpriting(target);
 }
@@ -115,17 +118,17 @@ static void Hand(float x,float y,int frame,float zoom){
  // DrawHand supplies the authored press frames and the legacy bounce.
  DrawHand((int)roundf(x-17*_2X*zoom),(int)roundf(y+3*_2X*zoom),frame,zoom);
 }
-static void CardBody(const float holes[2][4],int count,const char* title,const char* text,const char* progress,bool observe,int* skipBox,int skipCommand){
+static void CardBody(const float holes[2][4],int count,const char* title,const char* text,const char* progress,bool observe,int* skipBox,int skipCommand,int freeActionTop=0){
  const float s=DX/640.f;
  const bool skip=skipBox!=nullptr;
  const int x=(int)(32*s),w=DX-2*x;
  const float bodyZoom=UiTextSizeZoom(PixelTextStyle::Large);
- const int head=(int)(42*s),body=UiWrappedTextHeight(text,w,bodyZoom)+(int)(8*s),foot=observe?(int)(42*s):0;
+ const int head=(int)(42*s),body=UiWrappedTextHeight(text,w,bodyZoom)+(int)(8*s),foot=observe||freeActionTop>0?(int)(42*s):0;
  const int height=head+body+foot;
  const int candidates[]={DY/2+height/2,(int)(DY*.62f)+height/2,(int)(DY*.38f)+height/2,(int)(DY*.72f)+height/2,(int)(DY*.28f)+height/2};
  int top=candidates[0];float best=-1.e9f;
  for(int y:candidates){
-  y=Max(height+(int)(96*s),Min(DY-(int)(112*s),y));
+  y=Max(height+Max((int)(96*s),freeActionTop+(int)(24*s)),Min(DY-(int)(112*s),y));
   float clearance=1.e9f;
   for(int i=0;i<count;++i){
    clearance=Min(clearance,Max((y-height)-(holes[i][1]+holes[i][3]),(holes[i][1]-holes[i][3])-y));
@@ -137,7 +140,8 @@ static void CardBody(const float holes[2][4],int count,const char* title,const c
  Speech(title,x,top,w,head,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Large));
  Speech(text,x,top-head,w,body,0xFFFFFF,bodyZoom);
  const int footTop=top-head-body;
- if(observe)Speech(u8"화면을 눌러 확인하세요",x,footTop,w,foot,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Medium));
+ if(freeActionTop>0)Speech(u8"대포 · 공격 · 보급은 자유롭게 선택하세요",x,footTop,w,foot,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Medium));
+ else if(observe)Speech(u8"화면을 눌러 확인하세요",x,footTop,w,foot,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Medium));
  if(skip){
   skipBox[0]=DX-(int)(184*s);skipBox[1]=DY-(int)(24*s);skipBox[2]=(int)(160*s);skipBox[3]=(int)(48*s);
   DrawUiButton(skipBox[0],skipBox[1],skipBox[2],skipBox[3],u8"건너뛰기",skipCommand);
@@ -149,9 +153,10 @@ static void Card(const float holes[2][4],int count){
  const bool battle=drawHandle==MD_PLAY;
  const bool observe=battle&&CastleTutorial::Observing(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0)&&!MergeTutorialStuck();
  const bool skip=battle&&CastleTutorial::Skippable(gCastleTutorialStep,(gCastleTutorialHints&CastleTutorial::HintSebastianRecap)!=0);
- const bool crewLesson=gCastleTutorialStep>=CastleTutorial::CrewSupply&&gCastleTutorialStep<=CastleTutorial::CrewSkill;
- char progress[16];snprintf(progress,sizeof(progress),"%d / %d",crewLesson?gCastleTutorialStep-CastleTutorial::CrewSupply+1:gCastleTutorialStep>=CastleTutorial::Goal?(int)CastleTutorial::StepCount:Max(1,gCastleTutorialStep-CastleTutorial::Depart+1),crewLesson?3:(int)CastleTutorial::StepCount);
- CardBody(holes,count,title,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP);
+ const int lesson=CastleTutorial::Lesson(gCastleTutorialStep);
+ char progress[16],heading[192];snprintf(progress,sizeof(progress),"%d / %d",lesson,(int)CastleTutorial::StepCount);
+ snprintf(heading,sizeof(heading),u8"%s · %s",progress,title);
+ CardBody(holes,count,heading,text,progress,observe,skip?sSkip:nullptr,TOUCH_FUNC_TUTORIAL_SKIP,battle?MergeTutorialFreeActionTop():0);
 }
 //밝힌 네모(x, 윗변, 너비, 높이)를 마스크가 읽는 {가운데, 반너비} 로.
 static void Holes(const int rects[2][4],int count,float lit[2][4]){
@@ -186,7 +191,7 @@ void DrawTutorialGuideLine(const char* text,int x,int top,int width,int height,i
  CastleGuide::GuideFrame(x,top,width,height,CastleGuide::GuideClock());
  CastleGuide::Speech(text,x+(int)(12*scale),top-(int)(5*scale),width-(int)(24*scale),height-(int)(10*scale)-footerHeight,0xFFFFFF,UiTextSizeZoom(PixelTextStyle::Small));
 }
-bool CastleModeGuideAllowed(){return getenv("CS_MODE_TUTORIAL_REVIEW")||!CastleGuide::DisabledReview();}
+bool CastleModeGuideAllowed(){return getenv("CS_MODE_TUTORIAL_REVIEW")!=nullptr;}
 //본 것으로 남긴다. 검증 실행은 계정에 저장하지 않는다.
 void CastleModeGuideDone(int bit){if(getenv("CS_MODE_TUTORIAL_REVIEW"))gCastleTutorialHints|=bit;else CastleTutorialHintMark(bit);}
 void CastleModeGuideForget(int bits){if(getenv("CS_MODE_TUTORIAL_REVIEW"))gCastleTutorialHints&=~bits;}
@@ -251,8 +256,9 @@ void CastleTutorialUpdate(){
  if(gCastleTutorialStep<0){if(robin.stage>0||robin.demoSeen[DEMO_TUTORIAL_END])gCastleTutorialHints|=HintSebastianRecap;CastleGuide::SaveStep(Welcome);}
  if(gCastleTutorialStep==Welcome)CastleGuide::SaveStep(Depart);
  if(gCastleTutorialStep>=Done)return;
+ if(CompactStep(gCastleTutorialStep)!=gCastleTutorialStep){CastleGuide::SaveStep(CompactStep(gCastleTutorialStep));return;}
  //이어 할 판이 없는데 로비에서 전투 단계에 있으면 처음으로 돌린다 - 다시 들어가면 새 판이다.
- if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(CrewFeatureUnlocked()&&(gCastleTutorialHints&CastleTutorial::HintCrewMenu)&&gCastleTutorialStep>=CrewSupply?Done:Depart);return;}
+ if(drawHandle==MD_LOBBY&&!MergeRouletteActive()&&gCastleTutorialStep>Depart&&!MergeTutorialResumable()){CastleGuide::SaveStep(Depart);return;}
  // A missing pair is recovered by another spin; never invent a merge event.
  if(drawHandle==MD_PLAY&&Observing(gCastleTutorialStep,(gCastleTutorialHints&HintSebastianRecap)!=0)&&!MergeTutorialStuck()){
   int rects[2][4]={};
@@ -294,7 +300,7 @@ void CastleTutorialDraw(){
   const int* r=holes[i];lit[i][0]=r[0]+r[2]*.5f;lit[i][1]=r[1]-r[3]*.5f;
   lit[i][2]=r[2]*.5f+margin;lit[i][3]=r[3]*.5f+margin;
  }
- Spotlight(lit,count,fade);
+ Spotlight(lit,count,fade,MergeTutorialActionsExplained()?MergeTutorialFreeActionTop():0);
  SetAlpha(32); // Keep cached per-glyph labels fully legible throughout the mask fade.
  Card(lit,count);
  //읽기만 하는 단계에는 손가락을 올리지 않는다 - 누를 것이 없다.

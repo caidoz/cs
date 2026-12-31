@@ -1,4 +1,4 @@
-﻿"""Isolated native fixtures: real Core pointer drags and release acknowledgements."""
+﻿"""Isolated native fixtures: optional post-tutorial help and unrestricted action input."""
 from pathlib import Path
 import argparse
 import importlib.util
@@ -27,4 +27,4 @@ def run_case(case):
 
 with ThreadPoolExecutor(max_workers=args.workers) as pool:
     list(pool.map(run_case, [(h, mode) for h in args.height for mode in args.lesson]))
-print('PASS selected strategic lessons and physical grid-to-world movement through actual Core input; native desktop viewport checks')
+print('PASS optional strategy help: normal actions pass through and Core dismissal does not spend or advance gameplay')

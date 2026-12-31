@@ -128,6 +128,10 @@ else()
     target_link_libraries(${APP_NAME} -Wl,--whole-archive cpp_android_spec -Wl,--no-whole-archive)
 endif()
 
+if(ANDROID AND CS_OFFLINE_TEST)
+    target_compile_definitions(${APP_NAME} PRIVATE CS_OFFLINE_TEST=1)
+endif()
+
 set_target_properties(${APP_NAME} PROPERTIES CXX_STANDARD 14 CXX_STANDARD_REQUIRED YES CXX_EXTENSIONS NO)
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(${APP_NAME} PRIVATE -fsigned-char)

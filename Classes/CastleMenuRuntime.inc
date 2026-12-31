@@ -13,7 +13,7 @@ int castleMessageUntil=0; float castlePanY=0;
 const char* castleMessage="";
 void CastleLabel(const char* s,int x,int y,int width,float z=0.7f) {
     SetFontColor(COLOR_WHITE);
-    FittedTextStrSolid(s,x,y,width,22,z,CENTER);
+    FittedTextStrSolid(s,x,y,width,(int)(36*DX/640.f),UiTextSizeZoom(PixelTextStyle::NearestSize(z*(FONT_HEIGHT+_2X)/(DX/640.f))),CENTER);
 }
 void CastlePanel(int x,int y,int w,int h) { MemRect(x,y,w,h,0x111F33); MemRectFrame(x,y,w,h,0xB99343); }
 void CastleSaveChanges() {

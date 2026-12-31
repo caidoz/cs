@@ -1,13 +1,13 @@
 #pragma once
-// Approved source heights at the unchanged native body calibration.
+// Main armor always occupies two vertical cells, independent of artwork height.
 namespace BodyEquipmentLayout {
 constexpr unsigned char Rows[120]={
  1,1,1,1,1,1,1,1,
  1,1,1,1,1,1,1,1,
  1,1,1,1,1,1,1,1,
- 2,2,1,1,1,2,2,2,
- 1,1,1,1,1,1,2,2,
- 1,1,1,1,1,1,2,2,
+ 2,2,2,2,2,2,2,2,
+ 2,2,2,2,2,2,2,2,
+ 2,2,2,2,2,2,2,2,
  1,1,1,1,1,1,1,1,
  1,1,1,1,1,1,1,1,
  1,1,1,1,1,1,1,1,

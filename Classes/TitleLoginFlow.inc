@@ -29,10 +29,10 @@ static const char* Status(){
  return online[process];
 }
 static void DrawRail(int x,int w){
- const int cy=24;
+ const int cy=72; // Reserve the bottom copyright band before placing rails/train.
  SetFontColor(COLOR_WHITE);
  const bool delayed=elapsed-processStarted>8.0&&process<6;
- CenterTextStrSolid(delayed?"This is taking longer than usual. Please wait.":Status(),DX/2,110,.48f);
+ FittedTextStrSolid(delayed?"This is taking longer than usual. Please wait.":Status(),DX/2,cy+92,DX-64,40,.48f,CENTER);
  // Solid pixel rails and sleepers, without a conventional percentage bar.
  for(int i=0;i<w;i+=16)MemRect(x+i,cy+1,4,13,0x46545D);
  MemRect(x,cy, w,2,0x91A3AA);

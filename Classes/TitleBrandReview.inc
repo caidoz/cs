@@ -15,6 +15,20 @@ bool TitleBrandReviewDraw(){
   cocos2d::Director::getInstance()->setDisplayStats(false);
  }
  drawHandle=MD_TITLE;keyHandle=MK_TITLE;curMenu=MENU_LOGIN;touchDisable=false;
+ if(getenv("CS_TITLE_FOOTER_REVIEW")){
+  TitleLogin::requested=sample>0;TitleLogin::resetPending=false;TitleLogin::elapsed=sample==2?12.:1.5;
+  TitleLogin::process=sample==2?2:3;TitleLogin::processStarted=0;TitleLogin::railProgress=.5f;
+  titleLobbyClock=-1;titleEntranceClock=3;option.language=0;
+  DrawCastleSurvivorTitleArt();TitleLogin::Draw();VersionDraw();mustRefresh=true;++frame;
+  if(pending)return true;
+  const char* names[]={"login","loading","loading-delayed"};
+  const std::string file=std::string(directory)+names[sample]+".png";pending=true;
+  cocos2d::utils::captureScreen([file,directory](bool ok,const std::string&){
+   std::ofstream out(std::string(directory)+"checks.log",std::ios::app);out<<(ok?"PASS capture ":"FAIL capture ")<<file<<'\n';
+   pending=false;if(++sample==3){out<<"DONE title footer review\n";done=true;}
+  },file);return true;
+ }
+
  option.language=sample%TOTALLANGUAGE;titleEntranceClock=sample<TOTALLANGUAGE?3.f:13.f;
  const bool entrance=getenv("CS_TITLE_SETTINGS_ENTRANCE_REVIEW")!=nullptr;
  if(entrance){const float ages[]={.45f,1.50f,1.65f,1.75f,3.f};titleEntranceClock=ages[std::min(sample,4)];}

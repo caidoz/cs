@@ -6,6 +6,14 @@ TUNING=ROOT/'content/adventure-encounter-tuning.json'
 
 def generate():
     cfg=json.loads(TUNING.read_text(encoding='utf-8'))
+    assert cfg['encounter_reference_count']==15
+    profiles=cfg['encounter_profiles']
+    for length in (3,5,12,15):
+        for field in ('health_pct','attack_pct'):
+            values=profiles[str(length)][field]
+            assert len(values)==length and values[0]==100 and values[-1]==profiles['15'][field][-1]
+            assert all(isinstance(v,int) and 1<=v<=1000 for v in values)
+            assert all(a<b for a,b in zip(values,values[1:]))
     source=(ROOT/'Classes/Def/EnemyDef.h').read_text(encoding='utf-8-sig')
     source=re.sub(r'//[^\n]*','',source).split('typedef enum _enemyDef {',1)[1].split('}',1)[0]
     ids={};value=-1
@@ -54,10 +62,12 @@ def generate():
             entries=[{'npc':npc,'name':reverse.get(npc,str(npc)),'boss':boss}]
             for seat in range(1,members):
                 n=pair[(stage+wave+seat)%2];entries.append({'npc':n,'name':reverse[n],'boss':False})
-            pct=100+2*wave
-            waves.append({'encounter':wave+1,'health_pct':pct,'attack_pct':pct,'members':entries})
+            # Explicit authored data only: short stages use their own full-span profile.
+            health_pct=profiles[str(count)]['health_pct'][wave]
+            attack_pct=profiles[str(count)]['attack_pct'][wave]
+            waves.append({'encounter':wave+1,'health_pct':health_pct,'attack_pct':attack_pct,'members':entries})
             actors=[x['npc'] for x in entries]+[-1]*(3-len(entries))
-            cpp.append('{%d,%d,{%s},%d,%d}'%(members,1 if boss else 0,','.join(map(str,actors)),pct,pct))
+            cpp.append('{%d,%d,{%s},%d,%d}'%(members,1 if boss else 0,','.join(map(str,actors)),health_pct,attack_pct))
         stages.append({'stage':stage+1,'region':region+1,'difficulty':'hard' if hard else 'easy','ordinary_health':hp,'ordinary_attack':attack,'boss_multiplier':5,'encounters':waves})
         cpp+=['{}']*(15-count)
         rows.append('{%d,%d,%d,%d,{%s}}'%(count,difficulty,hp,attack,','.join(cpp)))

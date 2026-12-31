@@ -188,7 +188,7 @@ public class AppActivity extends Cocos2dxActivity {
             getGLSurfaceView().addOnLayoutChangeListener((v,l,t,r,b,ol,ot,oright,ob)->publishAdaptiveSurface());
             getGLSurfaceView().post(this::publishAdaptiveSurface);
         }
-        PlayBilling.init(this);
+        if (!BuildConfig.OFFLINE_TEST) PlayBilling.init(this);
         // Workaround in https://stackoverflow.com/questions/16283079/re-launch-of-activity-on-home-button-but-only-the-first-time/16447508
         if (!isTaskRoot()) {
             // Android launched another instance of the root activity into an existing task
@@ -222,12 +222,12 @@ public class AppActivity extends Cocos2dxActivity {
 	@Override
 	protected void onResume() {
 		super.onResume();
-		PlayBilling.resume(this);
+		if (!BuildConfig.OFFLINE_TEST) PlayBilling.resume(this);
 	}
 
 	@Override
 	protected void onDestroy() {
-		PlayBilling.shutdown(this);
+		if (!BuildConfig.OFFLINE_TEST) PlayBilling.shutdown(this);
 		if (instance == this) {
             adHandler.removeCallbacksAndMessages(null);
             ++loadGeneration; cachedRewarded = null;
@@ -273,6 +273,7 @@ public class AppActivity extends Cocos2dxActivity {
     private RewardedAd cachedRewarded;
     private final android.os.Handler adHandler = new android.os.Handler(android.os.Looper.getMainLooper());
     private String rewardedUnit() {
+        if (BuildConfig.OFFLINE_TEST) return "";
         return BuildConfig.DEBUG ? "ca-app-pub-3940256099942544/5224354917" : BuildConfig.REWARDED_AD_UNIT;
     }
     public static int rewardedAdStatus() {

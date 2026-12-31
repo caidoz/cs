@@ -9,12 +9,15 @@ using namespace CastleTutorial;
 inline bool live(){return CastleTutorialLive()&&!defenseOn()&&!siegeActive&&gCastleTutorialStep>Welcome&&gCastleTutorialStep<Done;}
 inline bool inBattle(){return live()&&active;}
 inline int step(){return gCastleTutorialStep;}
-inline bool opening(){return inBattle()&&(run.stage==0||(run.hasEncounterPlan()&&run.campaignStage==0&&run.pendingTutorial))&&!run.field.active&&!(gCastleTutorialHints&HintCrewMenu);}
+inline bool opening(){return inBattle()&&(run.hasEncounterPlan()?run.campaignStage==0:run.stage==0)&&!run.field.active&&!(gCastleTutorialHints&HintCrewReward);}
 inline bool recap(){return (gCastleTutorialHints&HintSebastianRecap)!=0;}
 inline bool animating(){return combatHudEntry>=0||automaticMerge.active()||entering()||introActive()||startEventActive()||spinFlying()||deckArriving()||waveTransition.active()||refillPending||refillElapsed>=0.f||animation!=0||run.attacking;}
 //판이 막혔다: 결과가 트레이에 남았거나 블록이 겹쳐 있다. 어느 단계든 먼저 풀게 한다.
 inline bool stuck(){return inBattle()&&!run.lost&&!animating()&&(!run.tray.empty()||!run.boardResolved());}
 inline bool settled(){return !animating()&&!pendingPass&&run.tray.empty()&&run.boardResolved();}
+inline bool actionAt(float x,float y){const auto l=layout();return l.attack.has(x,y)||l.cannon.has(x,y)||l.spin.has(x,y)||l.lever.has(x,y);}
+int explainedStep=-1;
+inline bool actionsExplained(){const int lesson=Lesson(step());if(CastleTutorialReadable())explainedStep=lesson;return lesson>0&&explainedStep==lesson;}
 inline void put(int r[4],const Box& b){r[0]=b.x;r[1]=b.y;r[2]=b.w;r[3]=b.h;}
 inline Box energyBox(const Layout& l){const float s=l.scale;return {l.heart.x-(int)(36*s),l.heart.y+(int)(6*s),l.heart.w+(int)(40*s),l.heart.h+(int)(12*s)};}
 Box lastAllyPlate={0,0,0,0},lastWaveHeader={0,0,0,0};
@@ -41,6 +44,7 @@ int revealedCrew();
 int focus(int rects[2][4]){
     dragFocus=false;
     if(!live())return 0;
+    if(SupplyScene::open||!Lesson(step()))return 0;
     if(SupplyScene::open){
         if(SupplyScene::entryArriving())return 0;
         Box from,to;if(SupplyScene::tutorialFocus(from,to)){put(rects[0],from);put(rects[1],to);dragFocus=true;return 2;}
@@ -74,7 +78,7 @@ int focus(int rects[2][4]){
     case Energy:put(rects[0],energyBox(l));return 1;
     case Cannon:put(rects[0],l.cannon);return 1;
     case CrewSupply:put(rects[0],l.spin);return 1;
-    case CrewMerge:{int a=-1,b=-1;if(picked>=0||!mergePair(&a,&b))return 0;put(rects[0],blockBox(run.board[a],l));put(rects[1],blockBox(run.board[b],l));dragFocus=true;return 2;}
+    case CrewMerge:{int a=-1,b=-1;if(picked>=0)return 0;if(!mergePair(&a,&b)){put(rects[0],l.spin);return 1;}put(rects[0],blockBox(run.board[a],l));put(rects[1],blockBox(run.board[b],l));dragFocus=true;return 2;}
     case CrewSkill:{
         if(picked>=0)return 0;
         const int crew=revealedCrew();
@@ -97,7 +101,7 @@ int focus(int rects[2][4]){
 struct Words {const char* title;const char* text;};
 const Words LobbyStartWords={u8"보급품 준비",u8"「전투 시작」에서\n이번에 실을 보급품을 준비하세요."};
 const Words EntryWords={u8"보급품 적재",u8"다음 화면에서 보급품을 고릅니다.\n준비 완료 후 출정합니다."};
-const Words FreeEntryWords={u8"보급품 적재",u8"기본 무기를 확인하고 준비하세요.\n이번 연습은 번개가 들지 않습니다."};
+const Words FreeEntryWords={u8"보급품 적재",u8"이번 연습은 입장 비용이 없습니다.\n전투에서는 행동마다 번개를 씁니다."};
 const Words SupplyReadyWords={u8"편성 준비 완료",u8"기본 무기는 이미 실려 있습니다.\n「세팅 완료」를 눌러 출정하세요."};
 const Words SupplyExtraWords={u8"보급품 편성",u8"보유한 보급품을 추가해도 됩니다.\n「세팅 완료」를 눌러 출정하세요."};
 const Words SupplyGearWords={u8"장비 적재",u8"장갑을 위쪽 전투 덱으로\n끌어 올려놓으세요."};
@@ -108,15 +112,15 @@ const Words StuckWords={u8"정리",u8"블록을 빈칸으로 옮겨 주십시오
 const Words NeedPairWords={u8"합성 준비",u8"같은 블록이 필요합니다.\n룰렛을 한 번 더 돌려 주십시오."};
 const Words StepWords[Done]={
     {"",""},{"",""},
-    {u8"전투 중 보급",u8"준비한 편성에 카드를 더해 봅시다.\n룰렛을 돌려 전투 덱를 채워보세요."},
+    {u8"보급 + 합성",u8"보급받은 같은 장비를 겹치면\n더 높은 성급으로 합성됩니다."},
     {u8"반격",u8"행동하면 몬스터가 반격합니다.\n방어막 다음에 체력이 닳습니다."},
-    {u8"합성",u8"같은 블록을 겹쳐 주십시오.\n합성하면 더욱 강해집니다."},
-    {u8"공격",u8"몬스터를 공격해 주십시오.\n전투 덱의 블록이 출격합니다."},
-    {u8"번개 충전",u8"몬스터를 처치하면 번개가 찹니다.\n이번엔 대포로 공격해 보십시오."},
-    {u8"대포",u8"성의 대포를 발사해 주십시오.\n발사에는 번개 1칸이 듭니다."},
-    {u8"다시 보급하기",u8"다시 보급해 보세요.\n룰렛을 한 번 더 돌려보세요."},
+    {u8"보급 + 합성",u8"보급받은 같은 장비를 겹치면\n더 높은 성급으로 합성됩니다."},
+    {u8"공격",u8"공격을 누르면 몬스터를 공격합니다.\n전투 덱의 블록이 출격합니다."},
+    {u8"번개 충전",u8"처치하면 번개가 5칸으로 충전됩니다.\n처치 못 하고 모두 쓰면 게임오버!"},
+    {u8"포격",u8"대포를 누르면 성의 대포를 발사합니다.\n발사에는 번개 1칸이 듭니다."},
+    {u8"다시 보급하기",u8"보급을 누르면 룰렛을 돌립니다.\n전투에서 쓸 장비와 동료를 받습니다."},
     {u8"동료 합성",u8"같은 역할과 성급끼리 겹치세요.\n합성하면 더 강한 동료가 됩니다."},
-    {u8"히어로 스킬",u8"히어로의 스킬을 사용하게 해줍니다.\n공격 버튼을 눌러 보세요."},
+    {u8"히어로 스킬",u8"히어로의 스킬을 사용하게 해줍니다.\n연결된 무기가 공격할 때 발동합니다."},
     {u8"첫 고비를 넘겼어요",u8"몬스터를 물리쳤습니다.\n필요한 물자가 든 상자를 여세요."},
 };
 int revealedCrew(){
@@ -128,6 +132,7 @@ int revealedCrew(){
 }
 bool caption(const char** title,const char** text){
     if(!live())return false;
+    if(SupplyScene::open||!Lesson(step()))return false;
     const Words* words=nullptr;
     if(SupplyScene::open)words=SupplyScene::tutorialStock?(SupplyScene::tutorialNext()==SupplyScene::TutorialGear?&SupplyGearWords:SupplyScene::tutorialNext()==SupplyScene::TutorialCrew?&SupplyCrewWords:&SupplyLoadedWords):SupplyScene::hasLoadableStock()?&SupplyExtraWords:&SupplyReadyWords;
     else if(!active){
@@ -166,6 +171,7 @@ bool earlyTouch(int phase,int id,float x,float y){
     }
     if(phase!=0||!inBattle()||quitPromptOpen||RewardPopup::open()||run.lost||layout().exit.has(x,y))return false;
     if(Skippable(step(),recap())&&onSkip(x,y)){heldFinger=id;heldSkip=true;return true;}
+    if(actionAt(x,y)&&actionsExplained())return false;
     if(Observing(step(),recap())&&!stuck()){
         heldFinger=id;heldSkip=false;
         if(!animating()&&CastleTutorialReadable()){PlayMusic(M_BUTTON);CastleTutorialEvent(Observed);}
@@ -178,6 +184,7 @@ bool earlyTouch(int phase,int id,float x,float y){
 bool gate(int phase,float x,float y){
     if(phase!=0||!inBattle()||RewardPopup::open()||quitPromptOpen||run.lost)return false;   //이미 시작한 드래그는 그대로 간다
     const Layout l=layout();
+    if(actionAt(x,y)&&actionsExplained())return false; // Ordinary combat eligibility still applies below the guide.
     if(step()!=Goal&&!CastleTutorialReadable())return true;
     if(stuck())return !l.board.has(x,y)&&!l.slot.has(x,y);
     switch(step()){
@@ -220,18 +227,20 @@ void beforeSpin(){
 }
 void beforeAttack(){if(inBattle()&&step()==Attack)capEnemy(firstHealth());}
 void afterAttack(){
- // The lesson follows the same queued order as normal combat. Never promote
- // the elder's call ahead of the board's ordinary turn order.
+ // Only a newly queued, correctly linked teaching skill finishes the first boss.
+ // Keep native order/contacts, paid journals and all already-running actions.
+ if(opening()&&run.wave==CompletionWave&&(step()==CrewSkill||step()==Goal))
+  TutorialBossSkill::commit(run,CREW_GRANDFA);
 }   //Applied only after a real attack input.
-void beforeCannon(){if(inBattle()&&step()==Cannon)capEnemy(secondHealth());}
+void beforeCannon(){if(inBattle()&&step()==Cannon&&run.wave==1)capEnemy(secondHealth());}
 void monsterSpawned(){
- if(!recap()&&inBattle()&&step()==Energy)setEnemy(secondHealth());
- if(opening()&&run.wave>=CompletionWave&&!run.pendingTutorial&&step()==Goal)
-  CastleTutorialLoadSaved(Version,CrewSupply,gCastleTutorialHints);
+ if(!recap()&&inBattle()&&step()==Cannon&&run.wave==1)setEnemy(secondHealth());
 }
 void afterSpin(){
     if(opening())beforeSpin();
-    if(opening()&&step()==CrewSupply&&!run.tray.empty()){
+    bool hasCaller=false;for(const auto* cards:{&run.board,&run.tray})for(const auto& card:*cards)
+        if(card.family>=0&&card.family<Roles&&card.crew==CREW_GRANDFA)hasCaller=true;
+    if(opening()&&run.wave==CompletionWave&&step()==Goal&&!hasCaller&&!run.tray.empty()){
         Block ally;ally.family=MergeTrees::Role(CREW_GRANDFA);ally.crew=CREW_GRANDFA;ally.level=1;ally.x=ally.y=-1;
         run.tray[0]=ally;run.crewCooldown[CREW_GRANDFA]=0;return;
     }
@@ -282,6 +291,7 @@ bool hintInfo(int hint,const Layout& l,Box& target,const char*& text){
     return false;
 }
 void drawLobbyHints(const Layout& l){
+    if(!getenv("CS_TUTORIAL_REVIEW")){visitHint=-1;return;}
     if(titleLobbyClock>=0||lobbyUiEntryClock>=0||lobbyDepartureAge>=0||touchDisable||RailStoryActive()||!CastleTutorialEnabled()||gCastleTutorialStep<Done||visitHint<0||popUpCnt>0||LoadoutOpen()||entryChoiceOpen||resumePromptOpen||RewardPopup::open()||LiveOpsUi::selected>=0)return;
     Box target={0,0,0,0};const char* text="";
     if(!visitHint){
@@ -301,9 +311,17 @@ void drawLobbyHints(const Layout& l){
     if(TutorialPointer::ready(std::chrono::duration<float>(std::chrono::steady_clock::now()-hintSince).count(),!touchDisable))DrawHandAtTarget(target.x+target.w/2,target.y-target.h/2,robin.playtime/MOTIONDIV,1.6f);
 }
 inline void dismissHint(){if(visitHint>0)visitHint=-1;}
-void beginBattle(){heldFinger=-1;heldSkip=false;visitHint=0;
- if(!run.attacking){beforeSpin();if(opening())monsterSpawned();}
- if(CrewFeatureUnlocked()&&(gCastleTutorialHints&CastleTutorial::HintCrewMenu)&&!(gCastleTutorialHints&CastleTutorial::HintCrewSkill)&&gCastleTutorialStep==CastleTutorial::Done&&!siegeActive&&!defenseOn())CastleTutorialLoadSaved(CastleTutorial::Version,CastleTutorial::CrewSupply,gCastleTutorialHints);
+void beginBattle(){heldFinger=-1;heldSkip=false;visitHint=0;explainedStep=-1;
+ // Repair only a legacy post-onboarding replay on a later paid expedition.
+ // A genuine unfinished opening boss and all numerical paid state stay intact.
+ const bool laterSortie=run.campaignStage>0||(!run.hasEncounterPlan()&&(run.stage>0||run.wave>CompletionWave));
+ if(!siegeActive&&!defenseOn()&&laterSortie&&robin.railStory==RailStoryModel::Complete&&
+    (gCastleTutorialHints&HintCrewReward)&&
+    step()>=CrewSupply&&step()<Done)
+  CastleTutorialLoadSaved(Version,Done,gCastleTutorialHints);
+ if(!run.attacking)beforeSpin(); // Spawn-only health preparation must never replay on paid resume.
+ // A completed guide stays complete. Missing legacy optional hints must not
+ // re-enter CrewSupply/CrewSkill and force the first action of a later sortie.
 }
 //---- 리뷰 운전 (CS_TUTORIAL_REVIEW) ----
 //
@@ -473,8 +491,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         {const int beforeStep=step();const auto beforeRun=run.encode();
         tapBox({DX/2-4,DY/2+4,8,8});
         check(step()==beforeStep&&run.encode()==beforeRun,"PASS reading cannot replace the required spin","FAIL spin skipped by reading");}
-        tapBox(l.attack);tapBox(l.cannon);
-        if(!check(!run.attacking&&run.battleEnergy==Run::BattleEnergyMax,"PASS spin step blocks attack and cannon","FAIL spin gate"))return true;
+        if(!check(!gate(0,l.attack.x+l.attack.w/2,l.attack.y-l.attack.h/2)&&!gate(0,l.cannon.x+l.cannon.w/2,l.cannon.y-l.cannon.h/2),"PASS explained supply lesson releases attack and cannon","FAIL supply lesson still forces a spin"))return true;
         tapBox(box(0));break;
     case Counter:{
         char line[160];std::snprintf(line,sizeof(line),"INFO counter guard=%lld/%lld lives=%lld/%lld energy=%d turn=%d",run.guard,run.guardMax,run.lives,run.maxLives,run.battleEnergy,run.monsterActionTurn);trace(line);
@@ -482,8 +499,7 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         break;}   //읽는 단계는 시간으로 지나가는지 본다
     case Merge:{
         const unsigned before=run.mergeSeq;
-        tapBox(l.attack);
-        check(!run.attacking,"PASS merge step blocks attack","FAIL merge gate");
+        check(!gate(0,l.attack.x+l.attack.w/2,l.attack.y-l.attack.h/2),"PASS explained merge lesson releases attack","FAIL merge lesson still forces a merge");
         check(dragFocus&&n==2,"PASS merge step shows the drag route","FAIL merge focus");
         dragBox(box(0),box(1));
         if(!check(run.mergeSeq==before+1,"PASS dragging one block onto its twin merges them","FAIL drag merge"))return true;
@@ -499,11 +515,10 @@ bool reviewDrive(void (*trace)(const char*),void (*capture)(const char*),int sto
         if(!CastleTutorialReadable())return false;
         check(run.wave==reviewBaseWave+1&&run.battleEnergy==Run::BattleEnergyMax,"PASS one attack kills and refills the lightning","FAIL first kill");
         if(!recap())check(run.enemyHp==secondHealth(),"PASS second monster fits one cannon shell","FAIL cannon fixture");
-        tapBox(l.cannon);
+        tapBox({DX/2-4,DY/2+4,8,8});
         check(!run.attacking&&step()==Cannon,"PASS a tap only advances the reading step","FAIL tap to continue");break;
     case Cannon:
-        tapBox(l.attack);tapBox(l.spin);
-        check(!run.attacking&&animation==0,"PASS cannon step blocks attack and spin","FAIL cannon gate");
+        check(!gate(0,l.attack.x+l.attack.w/2,l.attack.y-l.attack.h/2)&&!gate(0,l.spin.x+l.spin.w/2,l.spin.y-l.spin.h/2),"PASS explained cannon lesson releases attack and supplies","FAIL cannon lesson still forces cannon");
         {const int energy=run.battleEnergy;
         tapBox(box(0));check(run.attacking&&step()==Cannon,"PASS cannon waits for actual kill before advancing","FAIL cannon advanced before kill");
         check(run.battleEnergy==energy-1,"PASS tutorial cannon spends exactly one battle energy","FAIL tutorial cannon energy charge");}break;
@@ -546,12 +561,20 @@ int MergeTutorialFocus(int rects[2][4]){return MergeTutorial::focus(rects);}
 bool MergeTutorialDrag(){return MergeTutorial::dragFocus;}
 bool MergeTutorialCaption(const char** title,const char** text){return MergeTutorial::caption(title,text);}
 bool MergeTutorialStuck(){return MergeTutorial::stuck();}
+bool MergeTutorialActionsExplained(){return MergeTutorial::inBattle()&&MergeTutorial::actionsExplained();}
+int MergeTutorialFreeActionTop(){const auto l=layout();return MergeTutorial::inBattle()?(int)(std::max(l.attack.y,std::max(l.cannon.y,l.spin.y))+8*l.scale):0;}
 bool MergeTutorialMergeUnavailable(){
     using namespace MergeTutorial;
     return inBattle()&&!run.lost&&!quitPromptOpen&&picked<0&&settled()&&!mergePair(nullptr,nullptr);
 }
 //이어 할 판이 남아 있고 그 물음이 아직 끝나지 않았다.
-bool MergeTutorialResumable(){return robin.mergeRouletteRun[0]!=0&&(!resumePromptChecked||resumePromptOpen);}
+bool MergeTutorialResumable(){
+ if(SupplyScene::admitted)return true;
+ if(!robin.mergeRouletteRun[0])return false;
+ static std::string journal;static bool resumable=false;
+ if(journal!=robin.mergeRouletteRun){journal=robin.mergeRouletteRun;Run saved;saved.roster=&roster;resumable=saved.decode(journal)&&!saved.lost&&!saved.choosing;}
+ return resumable;
+}
 void MergeTutorialBeginBattle(){MergeTutorial::beginBattle();}
 void MergeTutorialMonsterSpawned(){MergeTutorial::monsterSpawned();}
 bool MergeTutorialLive(){return MergeTutorial::live();}

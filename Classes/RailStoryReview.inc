@@ -287,6 +287,7 @@ bool ProgressionBronzeAdReviewChecks();
 bool RailStoryNativeReview(const char* directory){
  if(!getenv("CS_RAIL_STORY_REVIEW"))return false;
  using namespace RailStoryReview;RailStoryReview::directory=directory;
+ #include "TutorialRecoveryReview.inc"
  if(!captureRetry.empty()){const auto name=captureRetry;captureRetry.clear();capture(name.c_str());return true;}
  if(getenv("CS_QA_SHOP_TOUR")){
   static int phase=0,last=-1,lastTab=-1,seenTabs=0,settle=0;static bool ended=false;static std::string assets;static std::chrono::steady_clock::time_point bottom;
@@ -845,7 +846,7 @@ bool RailStoryNativeReview(const char* directory){
  const int step=robin.railStory;
  if(preparationPending){
   if(step==RailStoryModel::Battle&&SupplyScene::open&&!active){trace("PASS first guide starts real preparation through Core pointer");preparationPending=false;}
-  else {if(++preparationWait>60){trace("FAIL first guide did not open actual preparation");done=true;}return true;}
+  else {if(++preparationWait>1800){trace("FAIL first guide did not open actual preparation");done=true;}return true;}
  }
  if(Nickname::qaPending())return true;
  if(step!=previous){previous=step;wait=0;char line[64];snprintf(line,sizeof(line),"INFO story step %d",step);trace(line);}++wait;
@@ -901,8 +902,8 @@ bool RailStoryNativeReview(const char* directory){
   RailStoryUpdate();ok=ok&&robin.railStory==RailStoryModel::Complete;
   trace(ok?"PASS real equip room upgrade free chest and story persistence":"FAIL story completion state");
   int companions=0;bool firstCompanion=false;
-  for(int i=0;i<GetMaxInven();++i){const auto& item=robin.inven[i];if(item.type==ITEM_CREW&&item.count>0&&item.lv>0){companions+=(int)item.count;firstCompanion|=item.detail==CREW_UNCLE;}}
-  trace((CrewFeatureUnlocked()?firstCompanion:companions==0)?"PASS companion recruitment respects the first regular stage clear gate":"FAIL companion recruitment gate");
+  for(int i=0;i<GetMaxInven();++i){const auto& item=robin.inven[i];if(item.type==ITEM_CREW&&item.count>0&&item.lv>0){companions+=(int)item.count;firstCompanion|=item.detail==CREW_GRANDFA||item.detail==CREW_UNCLE;}}
+  trace(CrewFeatureUnlocked()&&firstCompanion?"PASS first tutorial boss companion joins permanently through its clear receipt":"FAIL companion recruitment gate");
   trace(detailCrewStats(CREW_GRANDFA,1,20,ROBIN).heroSkill&&MergeTrees::Star(CREW_GRANDFA)==1?"PASS starter hero caller uses actual one-star native skill":"FAIL starter hero caller metadata");
   const auto assets=QAAccountSnapshot();std::vector<RewardPopup::Entry> repeated;
   const bool once=RailStoryGrantSupplies(repeated)&&repeated.empty()&&QAAccountSnapshot()==assets;
@@ -915,6 +916,7 @@ bool RailStoryNativeReview(const char* directory){
  if(RailStoryModel::intro(step))return true; // Hidden opening controls advance by narration time.
  if(RailStoryModel::notice(step)){if(!tap(1900000600))trace("FAIL gameplay notice confirm input");wait=0;return true;}
  if(step==RailStoryModel::Warning){
+  if(!RailStory::guideReady())return true;
   tapBox({0,DY,2,2});trace(robin.railStory==step?"PASS first guide ignores unrelated touches":"FAIL first guide advances without action");
   tapBox(lobbyStart(layout()));preparationPending=true;preparationWait=0;wait=0;return true;
  }

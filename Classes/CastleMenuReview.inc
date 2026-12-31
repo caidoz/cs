@@ -1,4 +1,4 @@
-﻿#ifdef GAMEDEBUG
+#ifdef GAMEDEBUG
 #include "CrewPreset.h"
 const char* CrewPresetLockNotice();
 // Explicit isolated UI review; enabled only with CS_CASTLE_REVIEW_PATH.
@@ -390,7 +390,7 @@ static void CastleMenuReviewStep()
     if(getenv("CS_CREW_DETAIL_REVIEW")){
         static int tick=0;static bool pending=false;if(pending)return;++tick;
         if(tick==1){NewGame();robin.demoSeen[DEMO_TUTORIAL_END]=true;CastleTutorialLoad(CastleTutorial::Done);GotoLobby();while(popUpCnt>0)ClosePopUp();LoadoutSetOpen(false);ITEM item={};item.type=ITEM_CREW;item.detail=getenv("CS_CREW_DETAIL_CASE")?Max(0,Min(gTotalCrew-1,atoi(getenv("CS_CREW_DETAIL_CASE")))):0;item.lv=1;item.count=1;item.id=710000;robin.inven[100]=item;}
-        if(tick==2&&getenv("CS_CREW_ROOM_REVIEW")){for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<gTotalCrew;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}}
+        if(tick==2&&getenv("CS_CREW_ROOM_REVIEW")){titleLobbyClock=lobbyUiEntryClock=-1;robin.railStory=RailStoryModel::Complete;robin.demoSeen[DEMO_TUTORIAL_CREWMENU]=true;SetTutorialCrewStep(TUTORIAL_CREWSTEP_NONE);robin.mergeStageCleared=1;for(int n=0;n<GetMaxInven();++n)if(robin.inven[n].type==ITEM_CREW)robin.inven[n]=ITEM{};for(int c=0;c<gTotalCrew;++c){ITEM item={};item.type=ITEM_CREW;item.detail=c;item.lv=1;item.count=1;item.id=710000+c;robin.inven[100+c]=item;}}
         if(tick==20){touchFunc(TOUCH_FUNC_POPUP_CREWLIST);PlayKey(PLAYER);systemKey=0;}
         if(tick==35){menuItem=100;menuDepth=getenv("CS_CREW_ROOM_REVIEW")?0:1;}
         if(getenv("CS_CREW_CARD_REDESIGN_REVIEW")){
@@ -403,8 +403,9 @@ static void CastleMenuReviewStep()
           const float nameZoom=UiTextSizeZoom(PixelTextStyle::Small);const int twoLines=(int)std::ceil(2*UiTextLineHeight(nameZoom));
           bool fit=true;for(int c=0;c<gTotalCrew;++c){const int npc=crewData[c*CREWDATASIZE+CREWDATA_TYPE];const char* raw=textId[TEXT_MONSTERNAME_START+npc];const std::string label=CrewCollectionDisplayName(raw,160,1.f);fit&=UiWrappedTextHeight(label.c_str(),160,nameZoom)<=twoLines;if(UiWrappedTextHeight(raw,160,nameZoom)<=twoLines)fit&=label==raw;else fit&=label.size()>=3&&label.substr(label.size()-3)=="...";}
           CastleReviewTrace(fit?"PASS all 64 companion names fit the two-line footer":"FAIL companion name footer height");
-          int full=0;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_ITEMDETAIL+100&&touchRect[i][4]<TOUCH_FUNC_ITEMDETAIL+164&&touchRect[i][2]==176&&touchRect[i][3]==216)++full;
-          CastleReviewTrace(full>=3?"PASS native 176x216 companion faces share their full input bounds":"FAIL companion card geometry");
+          const int cell=(AdaptiveUi::menuWidth()-32-5*8)/6,cardHeight=cell*332/240;
+          int full=0;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]>=TOUCH_FUNC_ITEMDETAIL+100&&touchRect[i][4]<TOUCH_FUNC_ITEMDETAIL+164&&touchRect[i][2]==cell&&touchRect[i][3]==cardHeight)++full;
+          CastleReviewTrace(full>=6?"PASS six-column companion faces match equipment card dimensions and input bounds":"FAIL companion card geometry");
           capture("crew-cards-top");phase=1;return;
          }
          if(phase==1){scY[MENU_CREW]=Min(scT[MENU_CREW],7*228);phase=2;return;}
@@ -417,6 +418,7 @@ static void CastleMenuReviewStep()
            Core* core=nullptr;for(auto node:curScene->getChildren())if((core=dynamic_cast<Core*>(node)))break;
            if(core){Touch t;t.setTouchInfo(993,touchRect[i][0]+touchRect[i][2]/2,DY-touchRect[i][1]+touchRect[i][3]/2);core->onTouchBegan(&t,nullptr);core->onTouchEnded(&t,nullptr);hit=true;}break;
           }
+          char diagnostic[240];snprintf(diagnostic,sizeof(diagnostic),"OBS card tap menu=%d item=%d key=%d hit=%d disabled=%d guide=%d story=%d",menuDepth,menuItem,systemKey,gTouchHitFunc,touchDisable,gTutorialTouchFunc,robin.railStory);CastleReviewTrace(diagnostic);
           if(!hit){CastleReviewTrace("FAIL companion card actual input target");finished=true;return;}phase=7;return;
          }
          if(phase==7){CastleReviewTrace(menuDepth==1&&menuItem==103?"PASS redesigned card opens existing companion detail through Core":"FAIL companion detail after redesign");capture("crew-card-detail");phase=8;return;}

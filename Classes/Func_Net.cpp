@@ -2129,6 +2129,9 @@ static bool UsingServer(void)
 	return NetServerUrl()[0] != '\0';
 }
 const char* NetServerUrl(){
+#if defined(CS_OFFLINE_TEST) && CS_OFFLINE_TEST
+ return ""; // Isolated Android test package: local authority only.
+#endif
 #ifdef GAMEDEBUG
  // Visual Studio's isolated starter profile must never load a remote account.
  if(getenv("CS_DEBUG_LOCAL_SAVE"))return "";
@@ -3377,7 +3380,7 @@ void NetBootstrapBegin(void)
 	//
 	//NetLoadTerms() 는 그대로 부른다. 이미 받아둔 동의를 잊으면 나중에
 	//이 줄을 0 으로 되돌렸을 때 사람에게 또 묻게 된다.
-	#if NET_SKIP_LOGIN
+	#if NET_SKIP_LOGIN || (defined(CS_OFFLINE_TEST) && CS_OFFLINE_TEST)
 	if(!UsingServer()){
 	NetLoadTerms();
 

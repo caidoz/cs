@@ -65,8 +65,8 @@ void enemyApproachReviewStep(const Layout& l){
   reviewTrace(model==run.encode()&&account==QAAccountSnapshot()?"PASS approach presentation preserves model and account":"FAIL approach changed state");
   if(returning&&probe==2){
    const auto& parts=NativeRig::treeBackReviewParts;
-   const bool back=renderedEnemyDir==RIGHT&&NativeRig::treeBackReviewDraws>0&&std::count(parts.begin(),parts.end(),IMG_C4_10)==2&&std::count(parts.begin(),parts.end(),IMG_C4_11)==0&&std::count(parts.begin(),parts.end(),IMG_C4_12)==0&&std::count(parts.begin(),parts.end(),IMG_C4_13)==0;
-   reviewTrace(back?"PASS returning tree shows native bark back without eyes or mouth":"FAIL tree return still shows face");
+   const bool back=renderedEnemyDir==RIGHT&&NativeRig::treeBackReviewDraws>0&&std::count(parts.begin(),parts.end(),IMG_C4_10)>0&&std::count(parts.begin(),parts.end(),IMG_C4_11)>0;
+   reviewTrace(back?"PASS returning tree uses complete native pose and shared facing":"FAIL tree return dropped original native parts");
   }
   char name[64];snprintf(name,sizeof(name),"enemy-front-%d-%d",sample,probe);reviewCapture(name);
   if(++probe>=3){probe=-1;if(++sample==samples){reviewTrace("DONE enemy approach review");return;}}

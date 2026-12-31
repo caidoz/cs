@@ -27,14 +27,14 @@ void MergeRouletteEarlyProgressionReview(){
   robin.heart=35;tap(entryChoiceBox(1));check(lobbyDepartureAge>=0&&robin.heart==35&&robin.earlyProgression.lastEntryCost==5,"Core reserves five energy for the first cinematic departure");
   robin.earlyProgression.seconds=14400;phase=4;frames=0;return;
  }
- if(phase==4&&active&&lobbyDepartureAge<0){check(robin.heart==30&&robin.earlyProgression.lastEntryCost==5&&EarlyProgression::refund(robin.earlyProgression)==2,"first departure charges five once across the historical clock boundary");reviewCapture("first-entry-charged-five");phase=5;frames=0;return;}
+ if(phase==4&&active&&lobbyDepartureAge<0){check(robin.heart==30&&robin.earlyProgression.lastEntryCost==5&&EarlyProgression::refund(robin.earlyProgression)==5,"first departure reserves five once across the historical clock boundary");reviewCapture("first-entry-charged-five");phase=5;frames=0;return;}
  if(phase==5&&frames>5){
   active=false;siegeActive=false;BossRaidScene::open=false;drawHandle=MD_LOBBY;robin.mergeRouletteRun[0]=0;resumePromptChecked=true;titleLobbyClock=-1;entryChoiceOpen=false;
   robin.heart=5;robin.earlyProgression.seconds=14400;MergeRouletteLobbySceneDraw();tap(lobbyStart(layout()));check(entryChoiceOpen&&!lobbyExpeditionMode&&EarlyBattleEntryCost()==5,"next Core departure after protection quotes five energy");phase=6;frames=0;return;
  }
  if(phase==6&&frames>5){reviewCapture("paid-entry-quote");phase=7;frames=0;return;}
  if(phase==7&&frames>5){tap(entryChoiceBox(1));check(lobbyDepartureAge>=0&&robin.heart==5,"paid energy is reserved until the actual departure commits");phase=8;frames=0;return;}
- if(phase==8&&active&&lobbyDepartureAge<0){check(robin.heart==0&&robin.earlyProgression.lastEntryCost==5&&EarlyProgression::refund(robin.earlyProgression)==2,"paid departure charges once and retains the paid-clear refund quote");reviewCapture("paid-entry-committed");phase=9;frames=0;return;}
+ if(phase==8&&active&&lobbyDepartureAge<0){check(robin.heart==0&&robin.earlyProgression.lastEntryCost==5&&EarlyProgression::refund(robin.earlyProgression)==5,"paid departure reserves once and retains the full-clear refund quote");reviewCapture("paid-entry-committed");phase=9;frames=0;return;}
  if(phase==9){
   {const int version=robin.heroFragmentVersion;int fragments[3];memcpy(fragments,robin.heroFragments,sizeof(fragments));const int receipt=robin.earlyProgression.regionClears,proof=robin.castleRepair.raidProofDay;
    const auto gold=robin.gold,coin=robin.coin,energy=robin.heart;

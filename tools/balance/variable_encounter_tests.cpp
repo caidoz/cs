@@ -29,6 +29,10 @@ int main(){
  assert(!oldPaid.decode(started+" GUARDPHASE1"));
  std::set<int> lengths;long long bosses=0,ordinary=0;
  for(int s=0;s<1500;++s){const auto& p=CampaignEncounters::at(s);lengths.insert(p.count);assert(p.count==3||p.count==5||p.count==12||p.count==15);
+  assert(p.waves[0].healthPct==100&&p.waves[0].attackPct==100);
+  assert(p.waves[p.count-1].healthPct==520&&p.waves[p.count-1].attackPct==226);
+  for(int w=1;w<p.count;++w){assert(p.waves[w].healthPct>p.waves[w-1].healthPct&&p.waves[w].attackPct>p.waves[w-1].attackPct);
+   if(w>1){assert(p.waves[w].healthPct-p.waves[w-1].healthPct>=p.waves[w-1].healthPct-p.waves[w-2].healthPct);assert(p.waves[w].attackPct-p.waves[w-1].attackPct>=p.waves[w-1].attackPct-p.waves[w-2].attackPct);}}
   for(int w=0;w<p.count;++w){auto r=spawn(s,w);assert(r.monsterHealth()==r.plannedHealthBudget(w));const bool expected=(p.count==3||p.count==5)?w==p.count-1:(w+1)%(p.count/3)==0;assert(r.bossWave()==expected);
    for(int m=0;m<r.groupCount;++m){assert(MonsterParts::enemy(r.memberNpc(m)));if(r.memberBoss(m)){++bosses;assert(r.plannedHealth(w,m)==5*std::max(1LL,p.health*p.waves[w].healthPct/100));assert(r.plannedAttack(w,m)==5*std::max(1LL,p.attack*p.waves[w].attackPct/100));if(BossAttack::species(r.memberNpc(m))>=ENEMY_FROG)assert(r.groupCount==1);}else ++ordinary;}
    auto wire=r.encode();Run copy;assert(copy.decode(wire)&&copy.encode()==wire&&copy.waveLimit()==p.count);assert(wire.size()<8192);
@@ -36,6 +40,12 @@ int main(){
   }
  }
  assert(lengths.size()==4);
+ // Already admitted plans retain the former 2%-per-encounter table on reload.
+ {auto prior=CampaignEncounters::at(7);for(int w=0;w<prior.count;++w)prior.waves[w].healthPct=prior.waves[w].attackPct=100+2*w;
+  Run oldPaid;oldPaid.campaignStage=7;oldPaid.bindEncounterPlan(prior);oldPaid.wave=4;oldPaid.choosing=false;
+  oldPaid.enemyHp=oldPaid.enemyMax=oldPaid.plannedHealthBudget(4);oldPaid.setVitals(1000000,0);oldPaid.configureGroup(oldPaid.encounterNpc(4),oldPaid.encounterCount());
+  assert(oldPaid.fireCannon(1));const auto wire=oldPaid.encode();Run restored;
+  assert(restored.decode(wire)&&restored.encode()==wire&&restored.encounterPlan.waves[4].healthPct==108&&CampaignEncounters::at(7).waves[4].healthPct==140);}
  // Display snapshots never grant, spin or consume their pending cards.
  auto reels=spawn(0,0);const auto seed=reels.rng;const auto energy=reels.battleEnergy;const auto legacyReels=reels.encode();
  reels.captureReelDisplay();assert(reels.hasLastReels&&reels.board.empty()&&reels.tray.empty()&&reels.rng==seed&&reels.battleEnergy==energy);

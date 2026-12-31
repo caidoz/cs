@@ -1,4 +1,4 @@
-// Read-only previews use the same cost, timer and completion data as gameplay.
+﻿// Read-only previews use the same cost, timer and completion data as gameplay.
 namespace CastleFinal {
 static std::string Duration(long long seconds){
  char out[64];seconds=Max(0LL,seconds);
@@ -27,9 +27,9 @@ static void PartArt(int c,int room,int lv,int x,int top,int w,int h){
 }
 static bool Working(int c,int room){const auto& j=robin.castleConstruction;return CastleConstructionBusy()&&j.castle==c&&j.kind==(room<0?CastleConstruction::Turret:CastleConstruction::Room)&&j.part==Part(room);}
 static void TimeRow(int x,int top,int w,int kind,int c,int lv,bool working){
- SmallIcon(ICON_EVENT_CLOCK,x,top,22);
- const std::string value=working?std::string(u8"남은 시간 ")+Duration(CastleConstruction::remaining(robin.castleConstruction,MC_knlCurrentTimeStamp())):std::string(u8"소요 시간 ")+Duration(CastleConstruction::quotedSeconds(kind,c,lv,robin.castleProgress));
- Text(value.c_str(),x+28,top-2,w-28,.58f);
+ DrawUiClockIcon(x,top,28);
+ const std::string value=Duration(working?CastleConstruction::remaining(robin.castleConstruction,MC_knlCurrentTimeStamp()):CastleConstruction::quotedSeconds(kind,c,lv,robin.castleProgress));
+ Text(value.c_str(),x+36,top-2,w-36,UiTextSizeZoom(PixelTextStyle::Small));
  if(working){const auto& j=robin.castleConstruction;const float ratio=1.f-CastleConstruction::remaining(j,MC_knlCurrentTimeStamp())/(float)Max(1LL,(long long)(j.until-j.started));MemRect(x,top-27,w,4,0x34434A);MemRect(x,top-27,(int)(w*Max(0.f,Min(1.f,ratio))),4,0xF0CA55);}
 }
 static void FacilityRow(int c,int room,int x,int top,int w){
@@ -75,14 +75,14 @@ static void ComparisonPopup(){
  if(upgrade){
   CastleLabel(Name(c,room),DX/2,top-58,w-48,.8f);
   const int cw=(w-76)/2,next=repair?lv:Min(5,lv+1);
-  char label[80];snprintf(label,sizeof(label),u8"현재 · Lv.%d",CastleRoomGrowth::DisplayLevel(lv));CastleLabel(label,x+24+cw/2,top-96,cw,.68f);
-  snprintf(label,sizeof(label),repair?u8"수리 후 · Lv.%d":u8"업그레이드 후 · Lv.%d",CastleRoomGrowth::DisplayLevel(next));CastleLabel(label,x+w-24-cw/2,top-96,cw,.68f);
+  char label[80];snprintf(label,sizeof(label),"Lv.%d",CastleRoomGrowth::DisplayLevel(lv));CastleLabel(label,x+24+cw/2,top-96,cw,UiTextSizeZoom(PixelTextStyle::Medium));
+  snprintf(label,sizeof(label),"Lv.%d",CastleRoomGrowth::DisplayLevel(next));CastleLabel(label,x+w-24-cw/2,top-96,cw,UiTextSizeZoom(PixelTextStyle::Medium));
   PartArt(c,room,lv,x+24,top-132,cw,160);PartArt(c,room,next,x+w-24-cw,top-132,cw,160);CastleLabel("→",DX/2,top-198,28,.9f);
-  CastleLabel(room<0?u8"성 포탑이 주는 피해를 높여줍니다.":CastleRoomGrowth::Description(CastleRoomGrowth::Room(c,room).effect),DX/2,top-300,w-48,.62f);
+  CastleLabel(room<0?u8"외형 유지 · 포격 위력 강화":CastleRoomGrowth::Description(CastleRoomGrowth::Room(c,room).effect),DX/2,top-300,w-48,.62f);
   SmallIcon(EffectIcon(c,room),x+28,top-340,30);const std::string effect=Effect(c,room,lv)+" → "+Effect(c,room,next);Text(effect.c_str(),x+68,top-346,w-96,.73f);
   if(!repair)for(int m=0;m<2;++m)DrawUpgradeMaterialCost(CastleUpgradeMaterial(c,Part(room),lv,m),x+24+m*(w-48)/2,bottom+232,(w-60)/2,36);
   if(!repair)TimeRow(x+28,bottom+174,w-56,room<0?CastleConstruction::Turret:CastleConstruction::Room,c,lv,false);
-  else{SmallIcon(ICON_EVENT_CLOCK,x+28,bottom+174,22);const std::string time=std::string(u8"수리 시간 ")+Duration(CastleRepair::seconds(robin.castleRepair,castleUpgradePart,lv));Text(time.c_str(),x+56,bottom+172,w-84,.65f);}
+  else{DrawUiClockIcon(x+28,bottom+174,28);const std::string time=Duration(CastleRepair::seconds(robin.castleRepair,castleUpgradePart,lv));Text(time.c_str(),x+64,bottom+172,w-92,UiTextSizeZoom(PixelTextStyle::Small));}
  }else{
   const int next=Min(CastleMenuModel::VisualCount-1,robin.castle+1);CastleLabel(PortraitCastleArt::Names[next],DX/2,top-60,w-48,.85f);
   MergeRouletteOriginalPreview(next,x+36,top-102,w-72,Max(100,h-370));TimeRow(x+28,bottom+220,w-56,CastleConstruction::Expansion,robin.castle,0,false);

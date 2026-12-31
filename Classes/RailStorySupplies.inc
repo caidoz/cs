@@ -13,14 +13,14 @@ bool RailStoryGrantSupplies(std::vector<RewardPopup::Entry>& rewards){
 // Lobby calls only settle an older, already-earned pending clear receipt.
 bool RailStoryGrantGuidedSupplies(bool recruitment,std::vector<RewardPopup::Entry>& rewards,bool bossClear=false){
  if(bossClear?robin.railStory!=RailStoryModel::Battle:robin.railStory!=RailStoryModel::AfterBattle&&robin.railStory!=RailStoryModel::Castle)return false;
- const bool recruit=recruitment&&CrewFeatureUnlocked()&&!(gCastleTutorialHints&CastleTutorial::HintCrewReward);
+ const bool recruit=(bossClear||(recruitment&&CrewFeatureUnlocked()))&&!(gCastleTutorialHints&CastleTutorial::HintCrewReward);
  if(!robin.railStoryDeferredSupplies&&!recruit)return true;
  auto before=std::unique_ptr<ROBINDATA>(new ROBINDATA(robin));const auto overflow=InventoryOverflowSnapshot();
  std::vector<RewardPopup::Entry> gifts;
  const auto grant=[&](int type,int detail,long long count){if(count<=0)return true;if(!GetItem(type,1,detail,0,count,false))return false;RewardPopup::Entry e;e.type=type;e.detail=detail;e.lv=1;e.count=count;gifts.push_back(e);return true;};
  bool ok=true;
  if(recruit){
- const int recruits[]={CREW_UNCLE}; // The first regular clear introduces one companion.
+ const int recruits[]={bossClear?CREW_GRANDFA:CREW_UNCLE}; // The boss's teaching companion joins through its earned clear receipt.
  for(int crew:recruits){
   bool owned=false;for(int i=0;i<GetMaxInven();++i){const auto& item=robin.inven[i];if(item.type==ITEM_CREW&&item.detail==crew&&item.count>0){owned=true;break;}}
   if(ok&&!owned)ok=grant(ITEM_CREW,crew,1);

@@ -120,6 +120,7 @@ void drawPortraitEnemyHealth(const Layout& l){
 void drawPortraitEnergy(const Layout& l){
  if(siegeActive){drawnBattleEnergyBounds={0,0,0,0};return;}
  const float s=l.scale;const Box b=l.heart;
+ const bool critical=!run.unlimitedActions&&!defenseOn()&&!run.lost&&run.battleEnergy==1&&heartDisplay==1&&combatHudEntry<0&&!refillPending&&refillElapsed<0;
  drawnBattleEnergyBounds={b.x,b.y,b.w-(int)(68*s),b.h};
  portraitGlyph(3,{b.x-(int)(32*s),b.y,(int)(26*s),(int)(26*s)});
  const int w=b.w-(int)(68*s);portraitSkin(0,{b.x,b.y,w,b.h});
@@ -130,8 +131,16 @@ void drawPortraitEnergy(const Layout& l){
    bevel(segment,0x2D3B46,(int)(2*s));
    const float fill=std::max(0.f,std::min(1.f,std::min((float)run.battleEnergy,(combatHudEntry-.25f)/.14f)-i));
    if(fill>0){Box charging=segment;charging.w=std::max(1,(int)(charging.w*fill));bevel(charging,0xFFD447,(int)(2*s));}
-  }else bevel(segment,filled?0xFFD447:0x2D3B46,(int)(2*s));}
- char n[20];std::snprintf(n,sizeof(n),"%d / %d",heartDisplay,Run::BattleEnergyMax);label(n,b.x+b.w-(int)(24*s),b.y-(int)(3*s),.66f);
+  }else bevel(segment,filled?(critical?0xF05E58:0xFFD447):0x2D3B46,(int)(2*s));}
+ char n[20];std::snprintf(n,sizeof(n),"%d / %d",heartDisplay,Run::BattleEnergyMax);label(n,b.x+b.w-(int)(24*s),b.y-(int)(3*s),.66f,critical?0xFF9188:0xFFFFFF);
+ if(critical){
+  MemRectFrameThick(b.x,b.y,w,b.h,0xF05E58,std::max(1,(int)(2*s)));
+  if(!run.attacking&&animation==0&&!entering()&&!introActive()&&!startEventActive()&&!waveTransition.active()&&!bossArrivalVisible()&&!combatTurnText.visible()){
+   const Box warning={(int)(24*s),DY-(int)(118*s),DX-(int)(48*s),(int)(42*s)};
+   DrawUiPanel(warning.x,warning.y,warning.w,warning.h,0x421E26,0xF05E58);
+   DrawUiTextBox(u8"마지막 에너지! 처치 못 하면 게임오버",warning.x+(int)(10*s),warning.y,warning.w-(int)(20*s),warning.h,0xFFF1DD,UiTextSizeZoom(PixelTextStyle::Small));
+  }
+ }
 }
 Box lobbySideMotionBox(Box box,const LobbyUiMotion::Pose& motion){
  box.x+=(int)(box.w*(1-motion.scale)*.5f);box.y+=(int)(motion.y-box.h*(1-motion.scale)*.5f);

@@ -54,7 +54,7 @@ bool CastleMenuFinalDrag(int startX,int startY,int x,int y,int previousY){
 
 namespace CastleFinal {
 static void Text(const char* s,int x,int y,int width,float z=.7f,int color=COLOR_WHITE){
- SetFontColor(color);FittedTextStrSolid(s,x,y,width,22,z,LEFT);
+ SetFontColor(color);FittedTextStrSolid(s,x,y,width,(int)(32*DX/640.f),UiTextSizeZoom(PixelTextStyle::NearestSize(z*(FONT_HEIGHT+_2X)/(DX/640.f))),LEFT);
 }
 static bool SaveConflict(){return NetLastRequest()==NETREQ_SAVE && NetLastResult()==NETRESULT_ERR_CONFLICT;}
 }

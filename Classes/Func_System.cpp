@@ -1,6 +1,7 @@
 #include "NativeSkillObjects.h"
 #include "Core.h"
 #include "AccountLevelModel.h"
+#include "CastleTutorialModel.h"
 #include <new>
 #include "TitleLobbyMotion.h"
 #include "Data.h"
@@ -28,11 +29,11 @@ void EarlyProgressionEnsure(){
 void EarlyProgressionActivity(){earlyIdle=0;}
 void EarlyProgressionFlush(){if(earlyClockDirty&&GameSaveAllowed()){NetMarkDirty();earlyClockDirty=false;}}
 int EarlyBattleEntryCost(){EarlyProgressionEnsure();return EarlyProgression::entryCost(robin.earlyProgression);}
-bool CrewFeatureUnlocked(){return robin.mergeStageCleared>=1;}
-const char* CrewFeatureRequirement(){return u8"첫 정규 스테이지 클리어 후 해금됩니다.";}
+bool CrewFeatureUnlocked(){return robin.mergeStageCleared>=1||(gCastleTutorialHints&CastleTutorial::HintCrewReward)!=0;}
+const char* CrewFeatureRequirement(){return u8"첫 튜토리얼 보스 클리어 후 해금됩니다.";}
 bool EarlyModeUnlocked(EarlyProgression::Mode mode){
  if(mode==EarlyProgression::Raid)return BossInvasion::unlocked(robin.mergeStageCleared);
- if(mode==EarlyProgression::Expedition)return CrewFeatureUnlocked();
+ if(mode==EarlyProgression::Expedition)return robin.mergeStageCleared>=1;
  EarlyProgressionEnsure();return EarlyProgression::unlocked(robin.earlyProgression,mode,robin.railStory>=18,robin.progression[Progression::WaveWins],robin.lv);
 }
 const char* EarlyModeRequirement(EarlyProgression::Mode mode){

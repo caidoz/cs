@@ -434,8 +434,15 @@ void DrawUiActionButton(int x,int top,int w,int h,const UiAction::Button& reques
    UiControls::rounded(x+1,paintTop-1,w-2,paintHeight-2,pressed?0x303740:0x414953,std::max(1,paintHeight/10-1));
    SetFontColor(COLOR_WHITE);
    GameLocalization::RawScope english;
-   const int textDrop=b.command==TOUCH_FUNC_TITLE_LOGIN_GUEST?4:0;
-   FittedTextStrSolid(text,x+w/2,paintTop-(int)(paintHeight*.22f)-textDrop,w-24,paintHeight*.58f,.66f*s,CENTER);
+   // Provider art grows with its dp-sized face; the native guest caption must too.
+   // Size/center actual glyph ink, without a fixed logical-font or height-fit penalty.
+   const auto ink=UiControls::ink(text);
+   const float captionZoom=std::min(paintHeight*.42f/std::max(1.f,ink.height),
+       std::max(1.f,w-32*s)/std::max(1.f,UiControls::width(text)));
+   const int captionX=(int)std::round(x+w*.5f-ink.centerOffsetX*captionZoom);
+   const int captionTop=(int)std::round(paintTop-paintHeight*.5f+ink.topToCenter*captionZoom);
+   FittedTextStrSolid(text,captionX,captionTop,(int)std::max(1.f,w-32*s),
+       paintHeight,captionZoom,CENTER);
   }
   if(b.command&&b.enabled)SetRectPoint(x,top,w,h,b.command);
 #ifdef GAMEDEBUG

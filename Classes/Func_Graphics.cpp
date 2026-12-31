@@ -6071,6 +6071,12 @@ void DrawCrewBulletIcon(int idx, int x, int y, float zoom)
 	DrawImage(CREWBULLETICONSIZE, CREWBULLETICONSIZE, (idx % CREWBULLETICONPERLINE) * CREWBULLETICONSIZE, (idx / CREWBULLETICONPERLINE) * CREWBULLETICONSIZE, x, y, false, false, false, false, m_lgrpAlpha, zoom, sprite[CREWBULLET_IMG], CREWBULLET_IMG);
 }
 
+void DrawUiClockIcon(int x,int top,int size){
+ // Existing first pocket-watch artwork: companion 42, first projectile cell.
+ if(!sprite[CREWBULLET_IMG])LoadImg(CREWBULLET_IMG);
+ if(sprite[CREWBULLET_IMG])DrawCrewBulletIcon(84,x,top,size/(float)CREWBULLETICONSIZE);
+}
+
 //총탄 아이콘이 날아가는 모양. 표에 없는 번호는 그냥 날아가는 것으로 둔다.
 int GetCrewBulletAni(int idx)
 {

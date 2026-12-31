@@ -4845,18 +4845,19 @@ int GetCrewInventoryIdx(int type)
 }
 // 최종 그리기 함수
 static void DrawOwnedCardBar(int,int,int,int,long long,long long,int);
-enum { CrewCollectionWidth=176,CrewCollectionFaceHeight=243,CrewCollectionHeight=293,CrewCollectionPitch=306 };
+enum { CrewCollectionWidth=240,CrewCollectionFaceHeight=332,CrewCollectionHeight=332 };
 static void DrawCompactCrewCard(ITEM* it,int x,int top,float zoom,int command){
  const int width=(int)(CrewCollectionWidth*zoom),height=(int)(CrewCollectionHeight*zoom);
- const float cardZoom=width/240.f;const int faceHeight=(int)(332*cardZoom);
- const int type=crewData[it->detail*CREWDATASIZE+CREWDATA_TYPE];
- const std::string name=CrewCollectionDisplayName(textId[TEXT_MONSTERNAME_START+type],width-12*zoom,zoom);
- if(it->lv>0&&top-faceHeight-5*zoom<=clipY&&top-faceHeight-47*zoom>=clipY2){GameLocalization::RawScope localizedName;DrawUiTextBox(name.c_str(),x+6*zoom,top-faceHeight-5*zoom,width-12*zoom,42*zoom,COLOR_WHITE,UiTextSizeZoom(PixelTextStyle::Small)*zoom);}
+ const float cardZoom=width/240.f;
  const bool owned=it->lv>0;const int oldGray=grayScale;if(!owned)grayScale=32;
  // The exact same native front as the chest reveal; list captions stay outside it.
- DrawItemCard(it->type,it->detail,it->grade,it->lv,it->count,false,x,top,false,cardZoom,false,0,0,0,0,true,-1);
+ DrawItemCard(it->type,it->detail,it->grade,Max(1,(int)it->lv),it->count,false,x,top,false,cardZoom,false,0,0,0,0,true,-1,false);
  grayScale=oldGray;
- if(command)SetRectPoint(x,top,width,height,command);
+ const int footer=Max(18,(int)(22*DX/640.f)),inset=Max(3,(int)(4*DX/640.f));
+ const long long need=it->lv<=0?1:it->lv>=GetCrewMaxLevelFor(it)?0:GetCrewUpgradeCost(it,0);
+ DrawOwnedCardBar(x+inset,top-height+footer+inset,width-2*inset,footer,it->lv>0?it->count:0,need,MergeTrees::Star(it->detail));
+ const int hitTop=Min(top,clipY),hitBottom=Max(top-height,clipY2);
+ if(command&&hitTop>hitBottom)SetRectPoint(x,hitTop,width,hitTop-hitBottom,command);
  if(command>=TOUCH_FUNC_ITEMDETAIL&&command<TOUCH_FUNC_ITEMDETAIL+INVENTORY_COMMAND_RANGE)DrawUiRedDot(x+width-9,top-9,UiItemHasAttention(command-TOUCH_FUNC_ITEMDETAIL));
 }
 
@@ -4905,9 +4906,10 @@ void CrewMenuDraw(int x, int y, float zoom)
 		}
 	}
 
-	int INVENTORY_COL_CNT = AdaptiveUi::centeredMenu()?std::max(3,std::min(5,(int)(WINX/(196*zoom)))):3;
+	const int INVENTORY_COL_CNT=6,gap=(int)(8*zoom),cell=((int)WINX-(int)(32*zoom)-5*gap)/6;
+	const int cardHeight=cell*332/240,rowPitch=cardHeight+(int)(10*zoom);
 	if(sCrewGuideFocus>=0){
-		for(int n=0;n<j;++n)if(itemInvenIdxList[n]==sCrewGuideFocus){scY[MENU_CREW]=(n/INVENTORY_COL_CNT)*CrewCollectionPitch;break;}
+		for(int n=0;n<j;++n)if(itemInvenIdxList[n]==sCrewGuideFocus){scY[MENU_CREW]=(n/INVENTORY_COL_CNT)*rowPitch;break;}
 		sCrewGuideFocus=-1;
 	}
 
@@ -4915,10 +4917,9 @@ void CrewMenuDraw(int x, int y, float zoom)
 		int col = i % INVENTORY_COL_CNT;
 		int row = i / INVENTORY_COL_CNT;
 
-		int cardX = x+20*zoom+col*((WINX-40*zoom)/INVENTORY_COL_CNT)+((WINX-40*zoom)/INVENTORY_COL_CNT-CrewCollectionWidth*zoom)/2;
-		int cardY = y - (float)(listOffset + CrewCollectionPitch * row - scY[MENU_CREW]) * zoom;
+		int cardX=x+(int)(16*zoom)+col*(cell+gap);
+		int cardY=y-(int)(listOffset*zoom)-row*rowPitch+scY[MENU_CREW];
 		// Keep the complete list for scrolling, but do not build offscreen cards.
-		const float cardHeight=CrewCollectionHeight*zoom;
 		if(cardY+32*zoom<clipY2||cardY-cardHeight>clipY+32*zoom)continue;
 
 		itemType = robin.inven[itemInvenIdxList[i]].type;
@@ -4927,7 +4928,7 @@ void CrewMenuDraw(int x, int y, float zoom)
 		itemLv = robin.inven[itemInvenIdxList[i]].lv;
 		itemCnt = robin.inven[itemInvenIdxList[i]].count;
 
-		DrawCompactCrewCard(&robin.inven[itemInvenIdxList[i]],cardX,cardY,zoom,menuDepth==0?TOUCH_FUNC_ITEMDETAIL+itemInvenIdxList[i]:0);
+		DrawCompactCrewCard(&robin.inven[itemInvenIdxList[i]],cardX,cardY,cell/(float)CrewCollectionWidth,menuDepth==0?TOUCH_FUNC_ITEMDETAIL+itemInvenIdxList[i]:0);
 
 		//튜토리얼: 새로 얻은 동료 카드만 밝게 남기고 나머지를 어둡게 덮는다.
 		//사각형은 DrawItemCard()가 카드 터치영역으로 등록하는 것과 같은 값이다.
@@ -4936,8 +4937,7 @@ void CrewMenuDraw(int x, int y, float zoom)
 			float cardZoom = CARDDEFAULTZOOM * zoom;
 			float rx = (float)cardX;
 			float ry = (float)cardY;
-			float rw = CrewCollectionWidth*zoom;
-			float rh = CrewCollectionHeight*zoom;
+			float rw=cell,rh=cardHeight;
 			float pulse = 1.0f + sinf((float)frame * 0.1f) * 0.06f;
 
 			//손은 카드 한가운데에, 크게.
@@ -4959,7 +4959,7 @@ void CrewMenuDraw(int x, int y, float zoom)
 	}
 
 	int scrollH = WINY - (listOffset+20)*zoom;
- scT[MENU_CREW]=Max(0,((j+INVENTORY_COL_CNT-1)/INVENTORY_COL_CNT)*CrewCollectionPitch*zoom-scrollH);
+ scT[MENU_CREW]=Max(0,((j+INVENTORY_COL_CNT-1)/INVENTORY_COL_CNT)*rowPitch-scrollH);
  scY[MENU_CREW]=Min(scT[MENU_CREW],Max(0,scY[MENU_CREW]));
 
 	DrawScroll(
@@ -5091,7 +5091,7 @@ void DrawItemCard(
 	int cardTouchFunc,
 	int selectedFrame,
 	int backFrame,
-	bool cardFrame,int enhancement)
+	bool cardFrame,int enhancement,bool showOwnedBar)
 {
 	if(!cardFrame){DrawRewardIconCard(itemType,itemDetail,itemGrade,itemCnt,x,y,(int)(240*zoom),(int)(332*zoom),false);return;}
 	int i;
@@ -5212,7 +5212,7 @@ void DrawItemCard(
 			FittedTextStrSolid(tempStr, (int)(x + 120.0f * zoom), (int)(y - 268.0f * zoom), (int)(224.0f * zoom), (int)(56.0f * zoom), 1.3f * zoom, CENTER, false);
 
 		}
-		else if (itemType == ITEM_CREW) {
+		else if (itemType == ITEM_CREW&&showOwnedBar) {
    ITEM displayed={};displayed.type=ITEM_CREW;displayed.detail=itemDetail;displayed.lv=Max(1,itemLv);displayed.count=itemCnt;
    const ITEM* owned=invenIdx>=0?&robin.inven[invenIdx]:&displayed;
    const long long have=owned->count,need=owned->lv>=GetCrewMaxLevelFor(owned)?0:GetCrewUpgradeCost(const_cast<ITEM*>(owned),0);

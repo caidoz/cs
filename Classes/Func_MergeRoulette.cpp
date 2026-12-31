@@ -74,6 +74,8 @@ void CrewStrategyTutorialActionResolved();
 #include "MergeRouletteModel.h"
 #include "CrewStrategyTutorial.h"
 #include "MergeCrewGrowth.h"
+#include "MergeCrewDrawPolicy.h"
+#include "TutorialBossSkill.h"
 #include "CelebrationAudio.h"
 #include "NativeGearIcons.h"
 #include "ItemSeriesCatalog.h"
@@ -212,8 +214,10 @@ std::vector<SkillEnemyAnchor> skillEnemyAnchors;
 Roster roster;
 // Merge-only higher tiers are reachable results, not owned difficulty power.
 Roster ownedDifficultyRoster;
+Roster ownedDrawRoster;
 int treeWeights[FamilyCount]={};
 ITEM treeEquipment[GearCount][MaxLevel];
+constexpr long long BattleVirtualItem=3000000000000000000LL;
 std::vector<ITEM> ownedGearPool[GearCount][MaxLevel];
 static const int ownedGearTypes[GearCount]={ITEM_SWORD,ITEM_ARMOR,ITEM_GREAVES,ITEM_HELM,ITEM_GUNTLET,ITEM_KILT};
 bool active=false,review=false;
@@ -298,7 +302,7 @@ ITEM battleGearCopy(int type,int detail,int grade,int value){
     for(auto& socket:item.socket)socket=EMPTYINT;
     return item;
 }
-ITEM blockGearItem(const Block& b){
+ITEM sourceBlockGearItem(const Block& b){
     // A catalogue card may show another hero's owned gear even when that gear
     // is unavailable to the captain's board. Resolve the physical source first.
     if(b.ownedId)for(int n=0;n<GetMaxInven();++n){const ITEM& item=robin.inven[n];if(item.type>=ITEM_SWORD&&item.type<=ITEM_BOOTS&&item.id==b.ownedId)return item;}
@@ -318,6 +322,29 @@ ITEM blockGearItem(const Block& b){
     item.id=b.ownedId;
     return item;
 }
+ITEM battleTierItem(ITEM item,const Block& b){
+    if(siegeActive||SavedSiege::active||item.type==EMPTY||b.family<Sword||b.family>=FamilyCount)return item;
+    const int star=std::max(1,std::min((int)MaxLevel,b.level));
+    if(GetItemStar(item.type,item.detail,item.grade)==star)return item;
+    const int g=b.family-Sword,owner=std::max(0,std::min(2,item.type-ownedGearTypes[g]));
+    const int detail=MergeTrees::GearDetail(b.family,0,star,owner);
+    const long long before=std::max(1,MakeItemValue(item.type,item.detail,item.grade,std::max(1,(int)item.lv)));
+    const long long after=std::max(1,MakeItemValue(item.type,detail,GRADE_NORMAL,std::max(1,(int)item.lv)));
+    item.value=(int)std::max(1.L,std::min(100000000.L,(long double)item.value*after/before));
+    item.detail=detail;item.grade=GRADE_NORMAL;return item;
+}
+ITEM blockGearItem(const Block& b){return battleTierItem(sourceBlockGearItem(b),b);}
+bool sameBattleGear(const Block& a,const Block& b){
+    const ITEM left=blockGearItem(a),right=blockGearItem(b);
+    return left.type==right.type&&left.detail==right.detail&&left.grade==right.grade;
+}
+void growBattleGear(Block& b){
+    const ITEM item=blockGearItem(b);int w=1,h=1;unsigned mask=0;MergeBoardGearShape(&item,&w,&h,&mask);
+    if(b.ownedId){b.ownedDetail=item.detail;b.ownedGrade=item.grade;b.ownedPower=std::max(0LL,std::min(100000000LL,GetEquipPower(const_cast<ITEM*>(&item),item.lv)));b.ownedW=w;b.ownedH=h;}
+    else {b.visualW=w;b.visualH=h;}
+    b.cells=mask;b.geometryExplicit=true;
+}
+
 int costumeEffectTicks=0;
 int attackWeaponLevel=0;
 MergeCombat::WeaponSwap weaponSwap;
@@ -444,14 +471,14 @@ void refreshHeroVitals() {
         power=measured(power);
         const bool compactRules=run.monsterNpc>=0;
         long long best=compactRules?power.ps[PS_DMG]:std::max(probe.ps[PS_DMG],power.ps[PS_DMG]);
-        long long treeDamage[MaxLevel]={};std::vector<std::pair<long long,long long>> ownedDamage;
+        long long treeDamage[MaxLevel]={};std::vector<std::pair<long long,long long>> ownedDamage;std::vector<Stats::WeaponTierQuote> ownedTiers;
         for(int family:{Sword,Gloves}){
             const int gear=family-Sword,slot=costumeSlots[gear];int tier=0;
-            std::vector<ITEM> candidates;
+            std::vector<ITEM> candidates;std::vector<int> ownedLevels;
             for(int i=0;i<(int)run.board.size();++i){const Block& b=run.board[i];
                 if(b.weaponHero||b.family!=family||!gridBlockLanded(i))continue;
                 tier=std::max(tier,std::max(1,std::min((int)MaxLevel,b.level)));
-                if(b.ownedId)candidates.push_back(blockGearItem(b));
+                if(b.ownedId){candidates.push_back(blockGearItem(b));ownedLevels.push_back(b.level);}
             }
             const int ownedCount=(int)candidates.size();   // 보유 검이 앞, 기본 검이 뒤
             for(int level=0;level<tier;++level)candidates.push_back(treeEquipment[gear][level]);
@@ -460,7 +487,7 @@ void refreshHeroVitals() {
                 const ITEM& item=candidates[k];
                 OBJECT candidate=power;candidate.equip[slot]=item;candidate=measured(candidate);
                 if(family==Gloves)candidate.ps[PS_DMG]=power.ps[PS_DMG]+std::max(0LL,candidate.ps[PS_DMG]-power.ps[PS_DMG])*DeckLinkBalance::MinorStandalonePct/100;
-                if(family==Sword){if((int)k<ownedCount)ownedDamage.push_back({item.id,candidate.ps[PS_DMG]});else treeDamage[k-ownedCount]=candidate.ps[PS_DMG];}
+                if(family==Sword){if((int)k<ownedCount){ownedDamage.push_back({item.id,candidate.ps[PS_DMG]});Stats::WeaponTierQuote q;q.id=item.id;q.level=ownedLevels[k];q.detail=item.detail;q.damage=candidate.ps[PS_DMG];ownedTiers.push_back(q);}else treeDamage[k-ownedCount]=candidate.ps[PS_DMG];}
                 if(candidate.ps[PS_DMG]>strongest.ps[PS_DMG])strongest=candidate;
             }
             power=strongest;best=std::max(best,power.ps[PS_DMG]);
@@ -469,7 +496,7 @@ void refreshHeroVitals() {
         // floor corrects only the attack value used by the current formation.
         probe.ps[PS_DMG]=compactRules?best:std::max(probe.ps[PS_DMG],best);
         for(int l=0;l<MaxLevel;++l)stats.weaponBy[l]=treeDamage[l];
-        stats.ownedWeaponDamage=ownedDamage;
+        stats.ownedWeaponDamage=ownedDamage;stats.ownedWeaponTiers=ownedTiers;
     }
     if(active&&!siegeActive&&!gearTableOverride&&!run.field.active){
         // Current battle boots must not erase the health earned before entry.
@@ -626,6 +653,7 @@ float supplyDepartureGround=0,supplyDepartureArena=0;
 Box supplyDepartureHull={};
 float supplyCombatAge=-1.f,supplyCombatLift=0;
 float combatHudEntry=-1.f;
+bool entryReelPreview=false;
 bool combatHudRecoveryPlayed=false;
 constexpr float CombatHudEntryDuration=1.10f;
 constexpr float SupplyCombatJoinDuration=.42f;
@@ -1084,17 +1112,19 @@ void drawCombatNumbers() {
 //---- 쥔 블록의 도움말 ----
 //
 //판에서 장비나 동료를 집으면 그것이 무엇이고 얼마나 치는지, 무엇과 합쳐지는지를
-//릴 자리에 적어 준다. 손가락이 판을 가리는 동안이라 릴이 가려져도 상관없다.
+//스테이지 진행 표시 아래에 고정한다. 드래그 위치에 따라 움직이지 않는다.
 const char* traitName(int trait) {
     static const char* names[6]={u8"표식",u8"고무",u8"강타",u8"연타",u8"둔화",u8"지속"};
     return trait>=0&&trait<6?names[trait]:"";
 }
 const char* treeName(int f);
+Box combatProgressHeaderBox(const Layout& l);
 void drawHeldHelp(const Block& b,const Layout& l) {
     const float s=l.scale;
     // Fixed below the stage header; dragging never moves the explanation.
     const int width=DX-(int)(80*s),height=(int)(112*s);
-    const int left=(DX-width)/2,top=DY-(int)(112*s);
+    const Box header=combatProgressHeaderBox(l);
+    const int left=(DX-width)/2,top=siegeActive||defenseOn()?DY-(int)(112*s):header.y-header.h-(int)(12*s);
     const Box help={left,top,width,height};
     const int center=help.x+help.w/2;
     panel(help,0x1A2433,0xE2BE74);
@@ -1280,13 +1310,36 @@ void rebuildOwnedGearPool(){
     for(int n=0;n<GetMaxInven();++n)add(robin.inven[n]);
     for(const ITEM& item:wornEquip)add(item);
 }
-void rollOwnedGearResults(Run& target,int forcedRoll=-1){
-    if(siegeActive||(review&&!getenv("CS_OWNED_GEAR_REVIEW")))return;
+void rollOwnedGearResults(Run& target,long long forcedRoll=-1){
+    if(siegeActive||(review&&!getenv("CS_OWNED_GEAR_REVIEW")&&!getenv("CS_GEAR_TIER_REVIEW")))return;
     for(Block& b:target.tray){
+        if(b.family>=0&&b.family<Roles){
+            const unsigned total=MergeCrewDraw::totalWeight(ownedDrawRoster,b.family);
+            if(total){
+                const unsigned ticket=forcedRoll>=0?(unsigned)((unsigned long long)forcedRoll%total):target.random(total);
+                const int star=MergeCrewDraw::starForTicket(ownedDrawRoster,b.family,ticket);
+                const int crew=MergeCrewDraw::crewForIndex(ownedDrawRoster,b.family,star,target.random(ownedDrawRoster.count[b.family][star]));
+                b.level=star;b.crew=crew;
+                continue;
+            }
+            // A stale saved role with no owned candidate must not emit an unowned crew.
+            b=target.starter(Sword);
+        }
         if(b.family<Sword||b.family>=FamilyCount||b.ownedId||b.weaponHero)continue;
-        const int star=MergeOwnedGear::starForRoll(forcedRoll>=0?(unsigned)forcedRoll:target.random(10000));
-        if(!star)continue;auto& pool=ownedGearPool[b.family-Sword][star-1];if(pool.empty())continue;
-        const ITEM& item=pool[target.random((unsigned)pool.size())];int w=1,h=1;MergeBoardGearShape(&item,&w,&h);
+        const int g=b.family-Sword,type=ownedGearTypes[g]+hero.type;
+        const int detailCount=b.family==Sword?35:8;
+        int maximumDetail=0;
+        for(int tier=1;tier<=MaxLevel;++tier)for(const ITEM& owned:ownedGearPool[g][tier-1])
+            maximumDetail=std::max(maximumDetail,std::min(detailCount-1,(int)owned.detail));
+        const int count=maximumDetail+1;
+        const int detail=forcedRoll>=0?MergeOwnedGear::detailForTicket((unsigned long long)forcedRoll,count):
+            MergeOwnedGear::drawDetail(count,[&target](unsigned limit){return target.random(limit);});
+        if(detail<0)continue;
+        const int star=GetItemStar(type,detail,GRADE_NORMAL);
+        ITEM item=battleGearCopy(type,detail,GRADE_NORMAL,MakeItemValue(type,detail,GRADE_NORMAL,1));
+        item.id=BattleVirtualItem+hero.type*1000+g*35+detail;
+        for(const ITEM& owned:ownedGearPool[g][star-1])if(owned.detail==detail){item=owned;break;}
+        int w=1,h=1;MergeBoardGearShape(&item,&w,&h);
         Block bonus=b;bonus.level=star;bonus.ownedId=item.id;bonus.ownedDetail=item.detail;bonus.ownedGrade=item.grade;
         bonus.ownedPower=std::max(0LL,std::min(100000000LL,GetEquipPower(const_cast<ITEM*>(&item),item.lv)));bonus.ownedW=w;bonus.ownedH=h;MergeBoardGearShape(&item,&bonus.ownedW,&bonus.ownedH,&bonus.cells);bonus.geometryExplicit=true;
         if(w>target.shape.width||h>target.shape.height){if(h>target.shape.width||w>target.shape.height)continue;bonus.rot=true;}
@@ -1338,6 +1391,7 @@ void configure() {
     for(int r=0;r<Roles;++r)if(roster.has(r,1))pool.push_back(r);
     unsigned mergeHeroMask=0;for(int h=0;h<3;++h)if(review||IsGetHero(h))mergeHeroMask|=1u<<h;
     ownedDifficultyRoster=roster;
+    ownedDrawRoster=roster; // Freeze direct candidates BEFORE adding battle-only merge results.
     MergeCrewGrowth::complete(roster,mergeHeroMask);
     for(int f=Sword;f<FamilyCount;++f)pool.push_back(f);
     hero=ao[PLAYER];hero.type=std::max(0,std::min(2,curHero));
@@ -1351,44 +1405,21 @@ void configure() {
     ao[PLAYER]=savedPlayer;extraArmor=savedArmor;
     std::memcpy(wornEquip,hero.equip,sizeof(wornEquip));
     rebuildOwnedGearPool();
-    static const int gearSlots[GearCount]={EQUIP_WEAPON,EQUIP_ARMOR,EQUIP_BOOTS,EQUIP_HELM,EQUIP_GLOVE,EQUIP_PANTS};
     static const int gearTypes[GearCount]={ITEM_SWORD,ITEM_ARMOR,ITEM_GREAVES,ITEM_HELM,ITEM_GUNTLET,ITEM_KILT};
-    for(int g=0;g<GearCount;++g) {
-        int family=Sword+g,equip=gearSlots[g];
-        ITEM base=hero.equip[equip];
-
-        //---- 종류는 계열이 정한다 ----
-        //
-        //전에는 끼고 있는 물건의 종류를 그대로 가져왔다(base.type). 그런데
-        //hero 는 ao[PLAYER] 라서, 판에서 돌아온 직후면 가방이 입혀 놓은
-        //것이 그대로 남아 있다(GridWearLoadout). 갑옷 칸에 검이 들어 있으면
-        //갑옷 계열이 검 그림으로 그려진다 - 판에 나무몽둥이가 둘 서는데
-        //하나는 검, 하나는 갑옷이라 합쳐지지 않는다.
-        //
-        //계열이 곧 부위다. 종류는 거기서 받고, 끼고 있는 것은 번호·등급만
-        //빌려 온다 - 그것도 부위가 맞을 때만.
+    for(int g=0;g<GearCount;++g){
         const int type=gearTypes[g]+hero.type;
-        const bool sameSlot=base.type==type;
-        const int detail=sameSlot?base.detail:0;
-
-        if(!sameSlot) {base.lv=1;base.grade=GRADE_NORMAL;}
-        // These are virtual board costumes, not newly rolled inventory loot.
-        // MakeItem randomizes value, enhancement and sockets on every configure,
-        // which used to change a saved battle's HP and damage after reconnecting.
+        const ITEM& base=hero.equip[costumeSlots[g]];const bool canonical=option.gameMode==TURNRPG;
+        const int baseDetail=!canonical&&base.type==type?base.detail:0;
         for(int l=0;l<MaxLevel;++l){
             ITEM& item=treeEquipment[g][l];item=ITEM();
-            item.type=type;item.lv=std::max(1,(int)base.lv);item.grade=GRADE_NORMAL;
-            item.detail=MergeTrees::GearDetail(family,detail,l+1,hero.type);item.count=1;
+            item.type=type;item.lv=canonical?1:std::max(1,(int)base.lv);item.grade=GRADE_NORMAL;
+            item.detail=MergeTrees::GearDetail(Sword+g,baseDetail,l+1,hero.type);item.count=1;
             item.value=MakeItemValue(item.type,item.detail,item.grade,item.lv);
             for(auto& option:item.option)option[0]=EMPTYINT;
             for(auto& socket:item.socket)socket=EMPTYINT;
         }
     }
-    //---- 칸 모양은 그림이 정한다 ----
-    //
-    //판은 그림을 모르므로 여기서 잰다. 가방이 쓰는 모양(GridGearPart)
-    //그대로라 창고·가방·판에서 같은 검이 같은 칸을 차지한다. 투구처럼
-    //한 칸짜리 그림은 ★ 이 올라도 한 칸이다.
+    // Native canonical tier art also defines the matching battle footprint.
     MergeBoard::ResetGearShapes();
     for(int g=0;g<GearCount;++g)for(int l=0;l<MaxLevel;++l) {
         int w=1,h=1;unsigned mask=0;const auto& item=treeEquipment[g][l];MergeBoardGearShape(&item,&w,&h,&mask);
@@ -1592,17 +1623,20 @@ int gridRarity(const Block& b){
 }
 #include "RouletteRewardFx.inc"
 void portraitRankBadge(int level,const Box& box,int rarity){
- const float s=DX/640.f;
- const int tint=gridRankColor(rarity),w=(int)(32*s),h=(int)(18*s);
+ const float base=DX/640.f,s=base*std::min(1.f,std::min(box.w/(44.f*base),box.h/(28.f*base)));
+ const int tint=gridRankColor(rarity),w=(int)(38*s),h=(int)(22*s);
  const Box badge={box.x+box.w-w-(int)(3*s),box.y-box.h+h+(int)(3*s),w,h};
  {   //판과 별의 점을 한 번에 그린다. 점마다 따로 그리면 판이 둘인 공성전에서 눈에 띄게 느려진다.
   SolidRects batch;
   bevel(badge,tint,std::max(1,(int)(3*s)));bevel(inset(badge,std::max(1,(int)s)),0x0B1A25,std::max(1,(int)(2*s)));
   static const char* star[9]={"000010000","000111000","111111111","011111110","001111100","011111110","011101110","110000011","100000001"};
-  const int pixel=std::max(1,(int)s),x=badge.x+(int)(4*s),y=badge.y-(int)(4*s);
-  for(int row=0;row<9;++row)for(int col=0;col<9;++col)if(star[row][col]=='1')mergeRect(x+col*pixel,y-row*pixel,pixel,pixel,0xFFE68B);
+  const int side=std::max(1,(int)(11*s)),x=badge.x+(int)(4*s),y=badge.y-(int)(5*s);
+  for(int row=0;row<9;++row)for(int col=0;col<9;++col)if(star[row][col]=='1'){
+   const int left=col*side/9,right=(col+1)*side/9,top=row*side/9,bottom=(row+1)*side/9;
+   mergeRect(x+left,y-top,right-left,bottom-top,0xFFE68B);
+  }
  }
- DrawImageNum(level,badge.x+(int)(23*s),badge.y-(int)(2*s),NUM_FONT_NORMAL,CENTER,0,false,false,.40f*s,false);
+ DrawImageNum(level,badge.x+(int)(28*s),badge.y-(int)(3*s),NUM_FONT_NORMAL,CENTER,0,false,false,.48f*s,false);
 }
 void footprintOutline(const Block& b,const Box& box,int color,int thickness){
  auto f=Footprint(b);if(AdaptiveUi::uprightGrid())f=EquipmentFootprint::turn(f,false);
@@ -1841,6 +1875,14 @@ void rememberReelSymbols(bool newResults=true){
     run.captureReelDisplay(newResults);
     for(int i=0;i<3;++i)reelSymbols[i]=run.lastReels[i];
     hasReelSymbols=true;
+}
+// Presentation-only first appearance. Never draw from the paid run RNG.
+void beginEntryReelPreview(){
+    int families[GearCount];for(int i=0;i<GearCount;++i)families[i]=Sword+i;
+    unsigned seed=(unsigned)MC_knlCurrentTimeStamp()^run.rng^0x9e3779b9u;
+    for(int i=GearCount-1;i>0;--i){seed=seed*1664525u+1013904223u;std::swap(families[i],families[seed%(i+1)]);}
+    for(int i=0;i<3;++i){Block b;b.family=families[i];b.level=1;run.stampGeometry(b);run.lastReels[i]=b;}
+    run.hasLastReels=true;rememberReelSymbols(false);entryReelPreview=true;
 }
 void drawSpinLanding(const Layout& l){
     if(!spinFlying())return;
@@ -3703,7 +3745,7 @@ void drawGameOver(){
     SetAlpha(25);MemRect(0,DY,DX,DY,0x080D16);SetAlpha(32);
     panel(p,0x192435,0xBD9253);
     label("GAME OVER",DX/2,p.y-(int)(28*s),1.25f,0xF3C775);
-    label(battleContinuePending?u8"광고 시청 후 현재 전투를 이어합니다":run.battleEnergy<=0?u8"번개를 모두 사용했습니다":u8"성의 체력을 모두 잃었습니다",DX/2,p.y-(int)(96*s),.68f,0xFFE4CE);
+    label(battleContinuePending?u8"광고 시청 후 현재 전투를 이어합니다":run.battleEnergy<=0?u8"\uC804\uD22C \uC5D0\uB108\uC9C0 0\uCE78 \u00B7 \uAC8C\uC784\uC624\uBC84":u8"성의 체력을 모두 잃었습니다",DX/2,p.y-(int)(96*s),.74f,run.battleEnergy<=0?0xFF9188:0xFFE4CE);
     char text[96];std::snprintf(text,sizeof(text),u8"스테이지 %d · %d번째 전투",run.stage+1,run.wave+1);
     label(text,DX/2,p.y-(int)(146*s),.58f,0xB9CBDD);
     label(u8"이미 처치한 적의 보상은 유지됩니다.",DX/2,p.y-(int)(202*s),.53f,0xDEC79B);
@@ -3785,6 +3827,14 @@ void endSpinTurn() {
     if(run.passTurn(stats)){action=CombatAction();enemyTurn=EnemyTurn();animation=0;save();}
 }
 static const char* OverlapMessage=u8"장비가 겹쳐 있습니다.\n빈 칸으로 옮겨 주세요.";
+int refundClearedAdmission(){
+    if(review||siegeActive||defenseOn()||option.gameMode!=TURNRPG)return 0;
+    const int amount=EarlyProgression::claimClearRefund(robin.earlyProgression,true);
+    if(amount>0){const auto before=robin.heart;robin.heart+=amount;
+        bar[BAR_HEART].count=before;bar[BAR_HEART].add=0;AddBar(&bar[BAR_HEART],amount,BARFRAME);}
+    // Caller commits the consumed quote, wallet and cleared/pending journal together.
+    return amount;
+}
 void closeEncounterReward(){
     const bool lesson=run.pendingTutorial,region=run.pendingRegionClear;
     if(lesson)CastleTutorialEvent(CastleTutorial::RewardClaimed);
@@ -3835,6 +3885,10 @@ void finishCombatTurn() {
     const long long accountExpBefore=AccountLevel::normalizedTotal(robin.lv,robin.exps);
     captureMonsterVanish();
     bool killed=run.monsterHealth()==0;
+    if(killed&&!siegeActive&&!defenseOn()&&CastleTutorialLive()){
+        const int next=CastleTutorial::AfterEncounter(gCastleTutorialStep,run.wave);
+        if(next!=gCastleTutorialStep)CastleTutorialLoadSaved(CastleTutorial::Version,next,gCastleTutorialHints);
+    }
     const bool lessonKill=killed&&!siegeActive&&!defenseOn()&&CastleTutorialLive()&&gCastleTutorialStep>=CastleTutorial::Attack&&gCastleTutorialStep<CastleTutorial::Done;
     const bool lessonComplete=lessonKill&&CastleTutorial::CompletionKill(gCastleTutorialStep,run.wave,tutorialCrewSkill);
     const int defeatedStage=run.stage,defeatedWave=run.wave;
@@ -3900,6 +3954,10 @@ void finishCombatTurn() {
             }
             // Retire the run before LevelUp saves: reload cannot replay boss EXP.
             robin.mergeRouletteRun[0]=0;robin.curWaveIdx=0;
+            if(!defenseOn()){
+                const int returned=refundClearedAdmission();
+                if(returned>0){RewardPopup::Entry energy;energy.type=ITEM_HEART;energy.count=returned;rewards.push_back(energy);}
+            }
             //성 획득 조건이 되는 기록. 디버그로 고른 성의 스테이지는 남기지 않는다.
             if(!defenseOn()&&LobbyCastleDebugCastle()<0)
                 robin.mergeStageCleared=(unsigned char)std::max((int)robin.mergeStageCleared,std::min((int)CastleMenuModel::VisualCount,run.stage));
@@ -3943,9 +4001,10 @@ void tick(float dt) {
     if(battleContinuePending||(!siegeActive&&!defenseOn()&&run.lost))return;
     if(combatHudEntry>=0){
         combatHudEntry+=dt;
+        if(entryReelPreview){const float p=std::min(1.f,combatHudEntry/CombatHudEntryDuration);gearAngle=gearStartAngle+1350.f*(1.f-std::pow(1.f-p,3.f));}
         heartDisplay=combatHudEntry<.25f?0:std::min(run.battleEnergy,(int)((combatHudEntry-.25f)/.14f));
         if(!combatHudRecoveryPlayed&&combatHudEntry>=.25f&&run.battleEnergy>0){PlayMusic(M_BUFF_PINK);combatHudRecoveryPlayed=true;}
-        if(combatHudEntry>=CombatHudEntryDuration){combatHudEntry=-1;heartDisplay=run.battleEnergy;}
+        if(combatHudEntry>=CombatHudEntryDuration){combatHudEntry=-1;entryReelPreview=false;heartDisplay=run.battleEnergy;}
     }
     if(supplyCombatAge>=0){supplyCombatAge+=dt;if(supplyCombatAge>=SupplyCombatJoinDuration)supplyCombatAge=-1;return;}
     if(combatHudEntry>=0)return;
@@ -4851,6 +4910,7 @@ void reviewStep(const Layout& l) {
         ++phase;return;
     }
 
+    #include "BattleEnergyWarningReview.inc"
     if(review&&std::getenv("CS_BATTLE_ENERGY_REVIEW")){
         static int phase=0;static long long wallet=0;
         if(phase==0){
@@ -4907,6 +4967,7 @@ void reviewStep(const Layout& l) {
         return;
     }
 
+    #include "GearTierReview.inc"
     if(review&&std::getenv("CS_OWNED_GEAR_REVIEW")){
         static int phase=0;if(phase>=2)return;
         if(phase==0){
@@ -4922,12 +4983,14 @@ void reviewStep(const Layout& l) {
             sample.enemyHp=sample.enemyMax=1000000000LL;unsigned roll=0;bool valid=true;
             for(int star=1;star<=6;++star){
                 sample.tray={sample.starter(Sword)};const ITEM before=robin.inven[star];
-                rollOwnedGearResults(sample,(int)roll);const Block b=sample.tray[0];
+                const int highest=robin.inven[6].detail;
+                const auto ticket=MergeOwnedGear::totalWeight(highest+1)-MergeOwnedGear::totalWeight(highest+1-before.detail);
+                rollOwnedGearResults(sample,(long long)ticket);const Block b=sample.tray[0];
                 valid=valid&&b.level==star&&b.ownedId==before.id&&b.ownedDetail==before.detail&&b.ownedPower==star*100&&memcmp(&before,&robin.inven[star],sizeof(ITEM))==0;
                 valid=valid&&sample.autoPlace(0);roll+=MergeOwnedGear::Rate[star-1];
             }
             Run restored;restored.roster=&roster;valid=valid&&sample.encode().size()<sizeof(robin.mergeRouletteRun)&&restored.decode(sample.encode())&&restored.encode()==sample.encode();
-            sample.tray={sample.starter(Armor)};rollOwnedGearResults(sample,1099);valid=valid&&!sample.tray[0].ownedId&&sample.tray[0].level==1;sample.tray.clear();
+            sample.tray={sample.starter(Armor)};rollOwnedGearResults(sample,0);valid=valid&&sample.tray[0].ownedId>=BattleVirtualItem&&sample.tray[0].ownedDetail==0&&sample.tray[0].level==1;sample.tray.clear();
             reviewTrace(valid?"PASS owned six grades actual item art power footprint fallback and inventory preserved":"FAIL owned gear integration");
             run=sample;for(int n=0;n<3;++n)reelSymbols[n]=run.board[n*2+1];hasReelSymbols=true;
             entryElapsed=MergeCastleTransition::Duration;introElapsed=-1;animation=0;spinFlightFrame=-1;pendingPass=false;
@@ -6103,10 +6166,11 @@ bool MergeRouletteContinueNormalSortie(){
  }
  if(!SupplyScene::validate()){SupplyScene::begin();SupplyScene::notice=u8"보유품이 변경되어 편성을 다시 확인합니다.";return false;}
  if(SupplyScene::admitted){
-  SupplyScene::checkpoint();SupplyScene::ready=false;
+  SupplyScene::checkpoint(true);SupplyScene::ready=false;
   const bool previousSkip=lobbySkipDeparture;lobbySkipDeparture=true;
   const bool begun=MergeRouletteBeginMode(TURNRPG,true);lobbySkipDeparture=previousSkip;
   if(begun){SupplyScene::admitted=false;entryElapsed=MergeCastleTransition::Duration;introElapsed=-1;startEventElapsed=-1;beginRegionArrival(false,false);updateHeroCostume(false);supplyCombatLift=SupplyScene::worldLift;supplyCombatAge=0;
+   if(run.spins==SpinLimit&&!run.spinPending)beginEntryReelPreview();
    combatHudEntry=0;combatHudRecoveryPlayed=false;heartDisplay=refillFrom=0;refillElapsed=-1;refillPending=false;spentHeart=-1;heartBlink=0;
    // Keep the paid encounter journal, but reveal its enemy only after setup.
    // Start just before materialization so the normal spawn contact/audio and
@@ -6200,8 +6264,8 @@ bool MergeRouletteOriginalPreview(int castle,int x,int top,int width,int height)
 bool MergeRouletteOriginalPreview(int castle,int x,int top,int width,int height,bool moving){return DrawOriginalCastlePreview(castle,x,top,width,height,moving);}
 void MergeRouletteSetHeartCapacity(int capacity) {(void)capacity;heartCapacity=Run::BattleEnergyMax;heartDisplay=run.battleEnergy;}
 void MergeRouletteBegin(bool resume) {
-    CrewStrategyGuide::reset();
     if(active)return;
+    CrewStrategyGuide::reset();
     if(!resume&&!lobbyDepartureCommit&&!lobbySkipDeparture&&!SupplyScene::ready&&drawHandle==MD_LOBBY&&
        GameModePolicy::battle(pendingBattleMode>=0?pendingBattleMode:option.gameMode)==TURNRPG&&!std::getenv("CS_MERGE_REVIEW")){
         MergeRouletteContinueNormalSortie();return;
@@ -6265,6 +6329,14 @@ void MergeRouletteBegin(bool resume) {
         }
         if(debugCastle>=0&&run.stage!=debugCastle){run.stage=debugCastle;run.wave=0;run.field=FieldBattle::State();run.enemyHp=run.enemyMax=waveHp(run.stage,0);}
     } else if(review) {if(!lobbyDepartureCommit)robin.heart=20;run.rng=12345;}
+    if(option.gameMode==TURNRPG&&!siegeActive&&!siegePreparing)run.growGear=growBattleGear;
+    run.sameGear=sameBattleGear;
+    // Repair an older lobby reset of an unfinished lesson from the actual paid
+    // journal. Never replace its board, monster state, rewards or admission.
+    if(restoredRun&&CastleTutorialLive()&&gCastleTutorialStep<=CastleTutorial::Depart&&run.wave>0){
+        const int step=run.pendingTutorial?CastleTutorial::Goal:run.wave>=CastleTutorial::CompletionWave?CastleTutorial::CrewSupply:CastleTutorial::Energy;
+        CastleTutorialLoadSaved(CastleTutorial::Version,step,gCastleTutorialHints);
+    }
     const bool migrateVitals=!run.realVitals;
     run.setVitals(stats.heroHealth,stats.heroArmor);
     if(!run.field.active)run.setCastleHealth(SiegeVitals::profile(stats.heroHealth,stats.heroArmor,(int)robin.castle,CastleTeamBonus(2)).castle);
@@ -6349,7 +6421,7 @@ void MergeRouletteBegin(bool resume) {
     rememberReelSymbols(false);
     if(supplied)updateHeroCostume(false);
     if(resume&&!starting&&!run.tray.empty())beginSpinLanding();
-    combatHudEntry=-1;combatHudRecoveryPlayed=false;heartDisplay=run.battleEnergy;heartBlink=messageTime=0;spentHeart=-1;
+    combatHudEntry=-1;entryReelPreview=false;combatHudRecoveryPlayed=false;heartDisplay=run.battleEnergy;heartBlink=messageTime=0;spentHeart=-1;
     refillPending=false;refillElapsed=-1.f;refillFrom=heartDisplay;
     active=true;drawHandle=MD_PLAY;keyHandle=MK_PLAY;curMenu=MENU_PLAY;
     if(std::getenv("CS_DEFENSE_SAMPLE")){
@@ -6365,6 +6437,12 @@ void MergeRouletteBegin(bool resume) {
     if(!defenseOn()&&(!resume||gCastleTutorialStep==CastleTutorial::Depart))CastleTutorialEvent(CastleTutorial::Started);
     autoPlay=false;autoFrame=-1;touchDisable=false;mustRefresh=true;
     if(!run.pendingRewards.empty()){
+        if(run.pendingRegionClear){
+            // Pending clears from the previous build have not yet returned their entry fee.
+            const int returned=refundClearedAdmission();
+            if(returned>0){Run::PendingCard energy;energy.type=ITEM_HEART;energy.count=returned;
+                run.pendingRewards.push_back(energy);run.earnedRewards.push_back(energy);save();}
+        }
         entryElapsed=MergeCastleTransition::Duration;introElapsed=startEventElapsed=-1;animation=0;
         waveTransition.begin();waveTransition.age=MergeCombat::WaveTransition::DefeatFrames;showPendingEncounterReward();
     }
@@ -7555,8 +7633,6 @@ void MergeRouletteDraw() {
             for(int d=-cell.h;d<cell.w;d+=gap){const int start=std::max(0,-d),end=std::min(cell.h,cell.w-d);
                 for(int t=start;t<end;t+=thick)MemRect(cell.x+d+t,cell.y-t,thick,thick,0xFF6972);}
         }
-        MemRect(box.x+(int)(4*s),box.y-(int)(4*s),(int)(42*s),(int)(22*s),0xA72C3A);
-        label(u8"겹침",box.x+(int)(25*s),box.y-(int)(8*s),.35f*s,0xFFFFFF);
     }
     profile.stamp(6);
     const auto sameGrade=[](const Block& a,const Block& b){return a.family==b.family&&a.level==b.level&&a.crew==b.crew&&a.x==b.x&&a.y==b.y;};
@@ -7676,6 +7752,7 @@ void MergeRouletteDraw() {
     if(entering()||!introActive()){
     if(!hasReelSymbols)rememberReelSymbols(false);
     drawSlotFrame(l.slot);
+    const int displayAnimation=entryReelPreview&&combatHudEntry>=0?std::max(1,(int)std::ceil(REEL_SPIN_FRAMES*(1.f-std::min(1.f,combatHudEntry/CombatHudEntryDuration)))):animation;
     for(int i=0;i<3;++i) {
         int pad=std::max(1,(int)(12*s));
         Box window=slotWindow(l.slot,i);
@@ -7683,8 +7760,8 @@ void MergeRouletteDraw() {
         // The stopped image is independent of cards moving out of the pending tray.
         const Block symbol=reelSymbols[i];
         const int f=symbol.family,lv=symbol.level,crew=symbol.crew;
-        const float phase=std::min(1.f,(REEL_SPIN_FRAMES-animation)/(float)reelStopFrame(i));
-        if(animation>0&&!run.attacking&&phase<1.f){
+        const float phase=std::min(1.f,(REEL_SPIN_FRAMES-displayAnimation)/(float)reelStopFrame(i));
+        if(displayAnimation>0&&!run.attacking&&phase<1.f){
             //---- 돌다가 선다 ----
             //
             //마지막 한 바퀴를 지나 조금 넘어갔다가 되돌아온다. 그냥 멈추면
@@ -7704,6 +7781,7 @@ void MergeRouletteDraw() {
             //특히 그랬다. 마지막 바퀴의 가운데가 결과 계열이 되도록 띠의
             //시작을 맞춘다.
             int strip[FamilyCount+1];int n=std::max(1,run.reelFamilies(strip));
+            if(entryReelPreview&&combatHudEntry>=0){n=GearCount;for(int k=0;k<n;++k)strip[k]=Sword+k;}
             //강제로 나온 결과(튜토리얼·보장 동료)의 계열이 띠에 없으면 끝에서 갈린다.
             //띠에 미리 끼워 두어 돌 때부터 같은 칸이 계속 지나가게 한다.
             int stopAt=-1;for(int k=0;k<n;++k)if(strip[k]==f)stopAt=k;
@@ -7723,15 +7801,15 @@ void MergeRouletteDraw() {
         }else{
             SetSectionClip(window.x,window.y,window.w,window.h,false);
             reelResultDrawn[i]=true;
-            Box bounce=window;const int stopAge=REEL_SPIN_FRAMES-animation-reelStopFrame(i);
-            if(animation>0&&stopAge>=0&&stopAge<22)bounce.y+=(int)(CombatSkill::spring(stopAge/22.f)*5*s);
+            Box bounce=window;const int stopAge=REEL_SPIN_FRAMES-displayAnimation-reelStopFrame(i);
+            if(displayAnimation>0&&stopAge>=0&&stopAge<22)bounce.y+=(int)(CombatSkill::spring(stopAge/22.f)*5*s);
             icon(f,bounce,1.f,true,lv,crew,0,&symbol);
-            if(animation>0)cuteReelSpark(window,stopAge,i);
+            if(displayAnimation>0)cuteReelSpark(window,stopAge,i);
 
 
             //선 직후 한 번 번쩍인다. 어느 줄이 방금 섰는지가 눈에 걸린다.
-            if(animation>0&&!run.attacking) {
-                const int left=std::max(0,(int)(REEL_STOP_FLASH-(REEL_SPIN_FRAMES-animation)+reelStopFrame(i)));
+            if(displayAnimation>0&&!run.attacking) {
+                const int left=std::max(0,(int)(REEL_STOP_FLASH-(REEL_SPIN_FRAMES-displayAnimation)+reelStopFrame(i)));
                 if(left>0) {
                     SetAlpha(ALPHA_MAX*left/REEL_STOP_FLASH);
                     MemRectFrameThick(window.x,window.y,window.w,window.h,
@@ -7837,7 +7915,7 @@ void MergeRouletteDraw() {
     {AdaptiveUi::ControlScope screen;AdaptiveUi::ControlPanScope pinned(0);UnSectionClip(false);
      if(!siegeActive)drawBattleHeaderBackdrop(l);
      if(defenseOn())defenseHud(l);else if(!siegeActive)drawWaveHeader(l);
-     if(!CastleTutorialLive()||siegeActive||defenseOn()){
+     if(!CastleTutorialLive()||!CastleTutorial::Lesson(gCastleTutorialStep)||siegeActive||defenseOn()){
       if(AdaptiveUi::enabled()){UiAction::Button pause;pause.surface=UiAction::Secondary;pause.content=UiAction::Text;pause.text="II";DrawUiActionButton(l.exit.x,l.exit.y,l.exit.w,l.exit.h,pause);}
       else DrawUiButton(l.exit.x,l.exit.y,l.exit.w,l.exit.h,"II",0);
      }
@@ -8331,12 +8409,15 @@ bool MergeRouletteFinalRewardReview(int step){
  static long long balance=0,expected=0,paid=0,paidStars=0,paidEnergy=0;
  if(step==0){
   review=false;active=true;siegeActive=false;hero=ao[PLAYER];run=Run();run.roster=&roster;run.choosing=false;run.drafted=true;
+  robin.earlyProgression.lastEntryCost=0; // Ordinary reward-only fixtures did not pay admission.
+  if(getenv("CS_ENTRY_REFUND_REVIEW")){robin.heart=15;robin.earlyProgression.lastEntryCost=5;} // Isolated 20 -> 15 paid-entry snapshot.
   robin.gold=10000;balance=robin.gold;expected=0;
   for(int wave=0;wave<14;++wave){
    run.attacking=true;run.enemyHp=0;run.damageDone=run.enemyMax;finishCombatTurn();
    expected+=10*(BossTier(wave)?10:1);
    Run restored;
    if(!RewardPopup::open()||robin.gold<balance+expected||run.wave!=wave+1||run.reward!=0||!restored.decode(robin.mergeRouletteRun)||restored.reward!=0)return false;
+   if(getenv("CS_ENTRY_REFUND_REVIEW")&&robin.earlyProgression.lastEntryCost!=5)return false;
    if(wave==0){
     const long long gold=robin.gold,energy=robin.heart;
     RewardPopup::onClose=nullptr;RewardPopup::closeNow();active=false;option.gameMode=TURNRPG;MergeRouletteBegin(true);
@@ -8349,6 +8430,10 @@ bool MergeRouletteFinalRewardReview(int step){
   paid=robin.gold;
   paidStars=robin.exps;paidEnergy=robin.heart;
   bool stars=false;for(const auto& e:RewardPopup::entries)stars|=e.growthStars&&e.count==AccountLevel::clearStars(0);
+  if(getenv("CS_ENTRY_REFUND_REVIEW")){
+   bool energy=false;for(const auto& e:run.pendingRewards)energy|=e.type==ITEM_HEART&&e.count==5;
+   if(!energy||robin.heart<20||robin.earlyProgression.lastEntryCost!=0)return false;
+  }
   return stars&&run.pendingExperience==AccountLevel::clearStars(0)&&RewardPopup::open()&&paid>=balance+expected&&run.reward==0&&robin.mergeRouletteRun[0]!=0&&run.pendingRegionClear&&run.stage==1;
  }
  if(step==1){RewardPopup::onClose=nullptr;RewardPopup::closeNow();active=false;option.gameMode=TURNRPG;MergeRouletteBegin(true);RewardPopup::finishReveal();return RewardPopup::ready()&&robin.gold==paid&&robin.exps==paidStars&&robin.heart==paidEnergy&&active;}

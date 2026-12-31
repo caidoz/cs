@@ -74,6 +74,10 @@ LOCAL_SRC_FILES := $(LOCAL_PATH)/hellocpp/main.cpp \
                    $(LOCAL_PATH)/../../../Classes/Func_Iap.cpp \
                    $(LOCAL_PATH)/../../../Classes/NativeInterface.cpp
 
+ifeq ($(CS_OFFLINE_TEST),1)
+LOCAL_CPPFLAGS += -DCS_OFFLINE_TEST=1
+endif
+
 LOCAL_C_INCLUDES := $(LOCAL_PATH)/../../../Classes
 
 LOCAL_STATIC_LIBRARIES := cc_static

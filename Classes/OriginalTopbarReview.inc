@@ -33,6 +33,12 @@ bool reviewOriginalTopbar(){
  const bool headerNumbers=std::getenv("CS_HEADER_NUMBER_REVIEW")!=nullptr;
  const long long values[6]={140,headerNumbers?12345:1000000,headerNumbers?123456:9990000,headerNumbers?1000000:GOLD_MAX,9990000,GOLD_MAX};
  const int levels[6]={0,50,98,99,99,99};robin.lv=levels[sample];robin.exps=AccountLevel::floor(robin.lv)+(sample==1?104:0);
+ if(std::getenv("CS_STAR_METER_REVIEW")){
+  AccountUpgradeReset();robin.lv=sample==3?AccountLevel::Max:0;
+  robin.exps=sample==3?AccountLevel::floor(robin.lv):sample==2?150:sample==1?20:0;
+  char detail[100];snprintf(detail,sizeof(detail),"STAR_SAMPLE index=%d level=%d progress=%lld need=%lld",sample,robin.lv+1,AccountLevel::progress(robin.lv,robin.exps),AccountLevel::next(robin.lv)-AccountLevel::floor(robin.lv));
+  if(hold==0)reviewTrace(detail);
+ }
  const bool goldRoom=std::getenv("CS_HEADER_GOLD_ROOM_REVIEW")!=nullptr;
  if(goldRoom&&sample>0&&sample<3){const long long need=AccountLevel::next(robin.lv)-AccountLevel::floor(robin.lv);robin.exps=AccountLevel::floor(robin.lv)+need*(sample==1?1:3)/4;}
  robin.gold=values[sample];robin.coin=sample==0?0:2500;robin.heart=sample==0?99:48;

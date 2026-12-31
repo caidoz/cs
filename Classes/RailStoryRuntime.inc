@@ -21,19 +21,14 @@ static constexpr float OpeningArrival=14.f,OpeningCamp=19.5f;
 static constexpr bool ShowOpeningControls=false;
 static Box nextBox={0,0,0,0},skipBox={0,0,0,0};
 static bool enabled(){return getenv("CS_RAIL_STORY_REVIEW")||(!getenv("CS_CASTLE_REVIEW_PATH")&&!getenv("CS_MERGE_REVIEW")&&!getenv("CS_TUTORIAL_REVIEW"));}
-static bool live(){return enabled()&&RailStoryModel::active(robin.railStory);}
+static bool live(){return enabled()&&RailStoryModel::active(robin.railStory)&&!extraLesson(robin.railStory)&&!camp(robin.railStory);}
 static bool overlay(){return live()&&robin.railStory!=Battle&&drawHandle==MD_LOBBY&&!titleCampOnly&&lobbyDepartureAge<0;}
 static int gear(){for(int i=0;i<GetMaxInven();++i)if(robin.inven[i].type!=EMPTY&&robin.inven[i].id==robin.railStoryGear)return i;return -1;}
 static bool worn(){if(!robin.railStoryGear)return false;for(int s=0;s<TOTALEQUIP;++s)if(ao[PLAYER].equip[s].id==robin.railStoryGear)return true;return false;}
 static void set(int step){
  if(robin.railStory==step)return;
  if(step==Ruins)openingStarted=false;
- if(step==Battle&&gCastleTutorialStep>=CastleTutorial::Done){
-  // A returning player's unfinished run takes priority over replaying a lesson.
-  Run saved;const bool pending=saved.decode(robin.mergeRouletteRun)&&!saved.lost&&!saved.choosing;
-  if(pending)step=Complete;
-  else {CastleTutorialLoadSaved(CastleTutorial::Version,CastleTutorial::Depart,gCastleTutorialHints&~CastleTutorial::HintSebastianRecap);pendingBattleMode=TURNRPG;}
- }
+ if(step==Battle&&gCastleTutorialStep>=CastleTutorial::Done)step=Complete;
  if(step==Ruins)Funnel::Mark(Funnel::PrologueBegin);if(step==Warning)Funnel::Mark(Funnel::PrologueEnd);
  if(step==Complete){Funnel::Mark(Funnel::OnboardingComplete);StartupEventPopup::account=gNetUserId;StartupEventPopup::prepared=true;}
  robin.railStory=step;shown=-1;reaction=0;SaveGame();if(step==EquipmentCard)EquipmentMenuFocusItem(robin.railStoryGear);if(step==Camp){titleLobbyClock=-1;campGatherAge=0;}
@@ -198,7 +193,18 @@ static bool introDraw(){
  return true;
 }
 static void update(){
- if(enabled()&&robin.railStory==Complete&&CrewFeatureUnlocked()&&!(gCastleTutorialHints&CastleTutorial::HintCrewMenu)&&drawHandle==MD_LOBBY&&!MergeRouletteActive()&&lobbyDepartureAge<0&&!RewardPopup::open()&&!AccountUpgradeActive()&&popUpCnt==0)set(AfterBattle);
+ // Retire extra action lessons without equipping, spending, claiming shop stock or changing clocks.
+ if(enabled()&&extraLesson(robin.railStory)&&!MergeRouletteActive()&&!RewardPopup::open()){
+  if(CastleTutorialLive()&&MergeTutorialResumable()){set(Battle);return;}
+  if(robin.railStoryDeferredSupplies||(CrewFeatureUnlocked()&&!(gCastleTutorialHints&CastleTutorial::HintCrewReward))){
+   robin.railStory=AfterBattle;std::vector<RewardPopup::Entry> gifts;
+   if(!RailStoryGrantGuidedSupplies(CrewFeatureUnlocked(),gifts))return;
+   SaveGame();NetCheckpoint();
+   if(!gifts.empty()){RewardPopup::drawButton=rewardButton;RewardPopup::onClose=nullptr;RewardPopup::showCollection(u8"획득 보상",gifts,u8"확인");return;}
+  }
+  set(Complete);return;
+ }
+ if(enabled()&&camp(robin.railStory)){set(Battle);return;}
  if(enabled()&&RailStoryModel::beginOnLobby(robin.railStory,drawHandle==MD_LOBBY,MergeRouletteActive())&&lobbyDepartureAge<0&&!RewardPopup::open()){
   closeMenu();LoadoutSetOpen(false);set(Ruins);return;
  }

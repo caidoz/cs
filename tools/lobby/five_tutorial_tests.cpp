@@ -1,46 +1,37 @@
 #include "../../Classes/CastleTutorialModel.h"
+#include "../../Classes/RailStoryModel.h"
 #include <cassert>
 #include <cstdio>
-#include <initializer_list>
 int main(){
  using namespace CastleTutorial;
- const Event opening[]={Next,Started,Spun,Observed,Merged,Attacked,Observed,CannonFired};
- const int steps[]={Welcome,Depart,Spin,Counter,Merge,Attack,Energy,Cannon,CrewSupply};
- int step=Welcome;
- for(int i=0;i<8;++i){
-  assert(step==steps[i]);
-  for(int event=Next;event<=CrewSkillUsed;++event)
-   if(event!=opening[i])assert(Advance(step,(Event)event)==step);
-  step=Advance(step,opening[i]);assert(step==steps[i+1]);
- }
- assert(Advance(Cannon,CannonFired)==CrewSupply);
- assert(Advance(CrewSupply,Spun)==CrewMerge); // Runtime skips the optional merge for the first boss.
- assert(Advance(CrewMerge,Merged)==CrewSkill);
- assert(Advance(CrewSkill,Attacked)==CrewSkill);
- assert(Advance(CrewSkill,CrewSkillUsed)==Goal);
+ static_assert(StepCount==3,"Only three visible lesson groups");
+ assert(Advance(Depart,Started)==Spin);
+ assert(Advance(Spin,Spun)==Merge&&Lesson(Spin)==1&&Lesson(Merge)==1);
+ assert(Advance(Merge,Merged)==Attack&&Lesson(Attack)==2);
+ assert(Advance(Attack,Attacked)==Cannon&&Lesson(Cannon)==3);
+ assert(Advance(Cannon,CannonFired)==Goal&&Lesson(Goal)==0);
  assert(Advance(Goal,RewardClaimed)==Done);
- assert(StepCount==11);
- for(int wave=0;wave<15;++wave){
-  assert(CompletionKill(Goal,wave)==(wave>=2));
-  assert(!CompletionKill(Cannon,wave)&&!CompletionKill(CrewSkill,wave));
-  assert(CompletionKill(CrewSkill,wave,true)==(wave>=2));
+ for(int step=Welcome;step<=Done;++step){
+  assert(Lesson(step)==0||step==Spin||step==Merge||step==Attack||step==Cannon);
+  assert(!Observing(step));
+  assert(UpgradeStep(Version,step)==CompactStep(step));
+  assert(UpgradeStep(10,step)==CompactStep(step));
+  assert(UpgradeStep(9,step)==CompactStep(step));
  }
- assert(!Skippable(CrewSupply)&&!Skippable(CrewSkill));
- for(int version:{6,7}){
-  assert(UpgradeStep(version,9)==Done); // Previous completed step remains completed.
-  assert(UpgradeStep(version,8)==Goal); // Already committed terminal chest remains valid.
-  for(int old=0;old<8;++old)assert(UpgradeStep(version,old)==old);
+ assert(UpgradeStep(10,Counter)==Merge&&UpgradeStep(10,Energy)==Cannon);
+ for(int step=CrewSupply;step<=CrewSkill;++step)assert(UpgradeStep(10,step)==Goal);
+ for(int version=6;version<=7;++version){assert(UpgradeStep(version,8)==Goal);assert(UpgradeStep(version,9)==Done);}
+ assert(UpgradeStep(8,CrewSkill)==Goal&&UpgradeStep(1,12)==Depart);
+ const int hints=HintCrewReward|HintCrewMenu|HintCrewSkill|HintRaid;
+ assert(UpgradeHints(Version,Done,hints)==hints);
+ for(int step=Spin;step<Done;++step){
+  assert(AfterEncounter(step,0)==(step<Cannon?Cannon:step));
+  assert(AfterEncounter(step,1)==Goal&&AfterEncounter(step,2)==Goal);
+  assert(CompletionKill(AfterEncounter(step,2),2));
  }
- for(int current=Welcome;current<=Done;++current){
-  assert(UpgradeStep(9,current)==current);
-  assert(UpgradeStep(8,current)==(current>=CrewSupply&&current<=CrewSkill?Goal:current));
- }
- assert(UpgradeStep(1,12)==Depart&&UpgradeStep(1,5)==Depart);
- assert(UpgradeStep(4,9)==Depart&&UpgradeHints(4,9,HintRaid)==(HintRaid|HintSebastianRecap));
- const int stagedHints=HintCrewReward|HintCrewMenu|HintCrewSkill|HintRaid;
- const int wire=(stagedHints&255)|(((stagedHints>>8)&255)<<8)|(((stagedHints>>16)&63)<<16);
- assert(UpgradeHints(Version,Done,wire)==stagedHints);
- assert(!Observing(CrewSkill)&&Advance(CrewSkill,Attacked)==CrewSkill);
- assert(CompletionWave==2);
- puts("PASS real-action lesson starts unchanged, third-enemy completion, older advanced lessons, skill-contact gate and version 6/7/8 save migration");
+ assert(!CompletionKill(Goal,1)&&CompletionKill(Goal,2));
+ assert(AfterEncounter(Done,2)==Done&&UpgradeStep(10,Done)==Done);
+ for(int s=RailStoryModel::Legacy;s<=RailStoryModel::Complete;++s)
+  assert(RailStoryModel::extraLesson(s)==(s>=RailStoryModel::AfterBattle&&s<RailStoryModel::Complete));
+ puts("PASS three visible lesson groups, combined supply/merge, free-choice defeat milestones, silent legacy crew continuation, earned boss completion and save migration");
 }

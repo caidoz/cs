@@ -213,7 +213,7 @@ void DrawItemCard(
 	int cardTouchFunc,
 	int selectedFrame,
 	int backFrame,
-	bool cardFrame=true,int enhancement=-1);
+	bool cardFrame=true,int enhancement=-1,bool showOwnedBar=true);
 
 void CastleMenuOpen(void);
 void CastleMenuFocusFacility(int room);

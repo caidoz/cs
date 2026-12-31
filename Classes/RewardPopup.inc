@@ -1,4 +1,4 @@
-﻿// Shared full-screen rewards. Chest cards are released individually by real taps.
+﻿// Shared full-screen rewards. Chests open automatically and reveal all cards together.
 #include <functional>
 #include <vector>
 #include <string>
@@ -78,7 +78,7 @@ inline void show(const char* caption,const std::vector<Entry>& list,const char* 
   if(!merged)entries.push_back(e);
  }
  cards.resize(entries.size());revealed.assign(entries.size(),false);landed.assign(entries.size(),false);starts.clear();
- released=0;starts.assign(entries.size(),AwaitTap);
+ released=(int)entries.size();starts.assign(entries.size(),CardStart);
  scroll=0;pointer=-1;manualScroll=dragged=buttonDown=false;
 }
 inline void showCollection(const char* caption,const std::vector<Entry>& list,const char* button){
@@ -92,7 +92,7 @@ inline void finishReveal(){
  chestOpened=true;age=endFrame();for(size_t i=0;i<revealed.size();++i){revealed[i]=true;landed[i]=true;}
  if(arrived)landingSound(-1); // One arrival for an instant skip, never a burst of stale card cues.
 }
-inline void advance(){if(!opened)return;if(!chestOpened){if(age>=ChestReadyFrame){chestOpened=true;age=OpenFrame;PlayMusic(M_CARDSPLIT);revealNext();}}else if(!ready()){if(collection)finishReveal();else revealNext();}else closeNow();}
+inline void advance(){if(!opened)return;if(!chestOpened){if(age>=ChestReadyFrame){chestOpened=true;age=OpenFrame;PlayMusic(M_CARDSPLIT);revealNext();}}else if(!ready()){finishReveal();}else closeNow();}
 inline bool touch(float x,float y,int phase=0,int id=0){
  if(!opened)return false;
  const auto l=viewLayout();
@@ -224,7 +224,8 @@ inline void draw(){
  if(!opened)return;
  CombatUiScope fixedUi;
  AdaptiveUi::ControlScope screen;AdaptiveUi::ControlPanScope pinned(0);
- if((chestOpened||age<DropFrames+BounceFrames)&&age<AwaitTap-1024)++age;
+ if(age<AwaitTap-1024)++age;
+ if(!collection&&!chestOpened&&age>=OpenFrame)chestOpened=true;
  if(combatSummary.enabled&&ready()){drawCombatSummary();return;}
  const RewardReveal::Layout l(DX,DY,(int)entries.size());const float s=l.scale;
  DrawChestRewardBackdrop(chestDetail);

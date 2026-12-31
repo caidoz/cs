@@ -1,4 +1,4 @@
-// Explicit isolated-account runtime review; never called by ordinary play.
+﻿// Explicit isolated-account runtime review; never called by ordinary play.
 void CastleMenuComparisonReviewStep(int step){
  const auto check=[](bool ok,const char* pass,const char* fail){DetailReviewTrace(ok?pass:fail);};
  if(step==0){
@@ -19,6 +19,7 @@ void CastleMenuComparisonReviewStep(int step){
   check(closed,"PASS popup X closes through native touch","FAIL popup X touch");robin.gold=1000000;
   for(int f=0;f<4;++f)GetItem(MaterialFamilyType(f),1,0,0,10000,false);
   CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);
+
   const int price=castleUpgradePrice;const auto gold=robin.gold;
   const auto a=CastleUpgradeMaterial(0,0,0,0),b=CastleUpgradeMaterial(0,0,0,1);
   const auto countA=GetItemCount(a.type,a.detail,0),countB=GetItemCount(b.type,b.detail,0);
@@ -31,6 +32,11 @@ void CastleMenuComparisonReviewStep(int step){
   const auto gold=robin.gold;CastleConstructionUpdate();CastleConstructionAcknowledge();
   check(CastleMenuModel::ActualRoomLevel(robin.castleProgress,0,0)==1&&robin.gold>=gold&&!CastleConstructionBusy(),"PASS completed kitchen level applies without second charge","FAIL kitchen complete");
   CastleMenuCommand(TOUCH_FUNC_CASTLE_ACTUAL_ROOM_UPGRADE);
+  if(getenv("CS_FACILITY_BAR_REVIEW")){
+   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CANCEL);CastleMenuModel::Turret(robin.castleProgress,0)=1;
+   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_UPGRADE);
+   check(castleModal==2&&castleUpgradeLevel==1,"PASS turret comparison displays Lv2 to Lv3 with owned materials","FAIL turret material comparison");
+  }
  }
  if(step==4){
   CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_CANCEL);scY[MENU_CASTLE]=0;CastleMenuCommand(TOUCH_FUNC_CASTLE_NEW_SELECT);

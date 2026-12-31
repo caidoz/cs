@@ -81,7 +81,8 @@ void AccountUpgradeDraw(float delta){
  else snprintf(label,sizeof(label),"%s",UiAction::Sizing::amount(current).c_str());
  BarUi::View meterBar;meterBar.x=x;meterBar.top=top;meterBar.w=w;meterBar.h=h;meterBar.frameHeight=(int)(ResourceHeaderLayout::FrameHeight*s);meterBar.text=label;meterBar.fontPixels=ResourceHeaderLayout::AmountPixels;meterBar.headerNumbers=true;meterBar.levelFontPixels=ResourceHeaderLayout::LevelPixels;meterBar.color=0xF6E6B8;
  meterBar.icon=ICON_STAR;meterBar.iconSize=(int)(ResourceHeaderLayout::StarSize*s);meterBar.iconInset=(int)(8*s);meterBar.iconPulse=event?1.f+.10f*meter.glow:1.f;meterBar.level=level+1;
- meterBar.fillColor=0x328FD1;meterBar.progress=(float)std::min(1.,current/(double)need);meterBar.full=meter.full;meterBar.shine=event&&age>=Flight&&age<filledAt(*event);
+ meterBar.fillColor=0xF4C542;meterBar.progress=(float)std::min(1.,current/(double)need);meterBar.full=meter.full;meterBar.shine=event&&age>=Flight&&age<filledAt(*event);
+ meterBar.progressInset=(int)((ResourceHeaderLayout::BarX-ResourceHeaderLayout::Cells[0].x)*s);
  BarDraw(meterBar);
  }
 

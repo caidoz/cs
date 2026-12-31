@@ -15,7 +15,12 @@ inline void initialize(State& s,bool existing){if(s.version==Version)return;s=St
 inline int remaining(const State& s){return s.legacy?0:std::max(0,FreeSeconds-std::max(0,s.seconds));}
 // Paid from the first sortie. Retain the historical clock for mode unlocks/saves.
 inline int entryCost(const State&,int regular=5){return regular;}
-inline int refund(const State& s,int regular=2){return std::min(std::max(0,s.lastEntryCost),regular);}
+inline int refund(const State& s,int regular=5){return std::min(std::max(0,s.lastEntryCost),regular);}
+// One ordinary admitted run owns lastEntryCost. Consume its quote with the wallet settlement.
+inline int claimClearRefund(State& s,bool finalBossCleared){
+ if(!finalBossCleared)return 0;
+ const int paid=refund(s);s.lastEntryCost=0;return paid;
+}
 inline int minutes(Mode mode){return mode==Expedition?BalancePacing::IntroExpeditionMinutes:mode==Raid?BalancePacing::IntroRaidMinutes:mode==Siege?BalancePacing::IntroSiegeMinutes:0;}
 inline int waves(Mode mode){return mode==Expedition?15:mode==Raid?30:mode==Siege?45:0;}
 inline int requiredAccountLevel(Mode mode){return mode==Raid?5:mode==Siege?10:1;}

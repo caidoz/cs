@@ -3,7 +3,8 @@ import org.gradle.internal.os.OperatingSystem
 apply plugin: 'com.android.application'
 
 // Opt-in single APK for USB/messenger testing; Play bundles keep asset delivery.
-def standaloneApk = project.findProperty('CS_STANDALONE_APK') == 'true'
+def offlineTest = project.findProperty('CS_OFFLINE_TEST') == 'true'
+def standaloneApk = offlineTest || project.findProperty('CS_STANDALONE_APK') == 'true'
 if (standaloneApk) {
     evaluationDependsOn(':assets_base')
     tasks.matching { it.name == 'preBuild' }.configureEach {
@@ -63,7 +64,8 @@ android {
     }
 
     defaultConfig {
-        applicationId "kr.bigpixel.cs"
+        applicationId offlineTest ? "kr.bigpixel.cs.offline" : "kr.bigpixel.cs"
+        buildConfigField 'boolean', 'OFFLINE_TEST', offlineTest.toString()
         manifestPlaceholders = [admobAppId: project.findProperty('ADMOB_APP_ID') ?: 'ca-app-pub-3940256099942544~3347511713']
         buildConfigField 'String', 'REWARDED_AD_UNIT', '"' + (project.hasProperty('ADMOB_APP_ID') ? (project.findProperty('ADMOB_REWARDED_UNIT_ID') ?: '') : '') + '"'
 
@@ -77,7 +79,8 @@ android {
                 ndkBuild {
                     targets 'MyGame'
                     arguments 'NDK_TOOLCHAIN_VERSION=clang'
-                    arguments '-j' + Runtime.runtime.availableProcessors()
+                    arguments 'CS_OFFLINE_TEST=' + (offlineTest ? '1' : '0')
+                    arguments '-j' + (project.findProperty('CS_NATIVE_JOBS') ?: Runtime.runtime.availableProcessors())
 
                     def module_paths = [project.file("../../cocos2d").absolutePath,
                                         project.file("../../cocos2d/cocos").absolutePath,
@@ -95,6 +98,7 @@ android {
                 cmake {
                     targets 'MyGame'
                     arguments "-DCMAKE_FIND_ROOT_PATH=", "-DANDROID_STL=c++_static", "-DANDROID_TOOLCHAIN=clang", "-DANDROID_ARM_NEON=TRUE"
+                    arguments "-DCS_OFFLINE_TEST=" + (offlineTest ? "ON" : "OFF")
                     cppFlags "-frtti -fexceptions -fsigned-char"
                 }
             }
@@ -111,6 +115,11 @@ android {
         java.srcDir "src"
         res.srcDir "res"
         manifest.srcFile "AndroidManifest.xml"
+    }
+
+    if (offlineTest) {
+        sourceSets.debug.manifest.srcFile 'offline/AndroidManifest.xml'
+        sourceSets.release.manifest.srcFile 'offline/AndroidManifest.xml'
     }
 
     externalNativeBuild {

@@ -23,7 +23,7 @@ for height in ([args.height] if args.height else [850, 1408]):
     trace.write_text('')
     env = {k: v for k, v in os.environ.items() if not k.startswith('CS_')}
     account=out/('account-'+str(time.time_ns()));account.mkdir()
-    env.update(CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_SFX_TRACE='1')
+    env.update(CS_DEBUG_LOCAL_SAVE='1',CS_QA_ACCOUNT_PATH=account.as_posix()+'/',CS_SOCIAL_REVIEW_URL='',CS_SFX_TRACE='1')
     env.update(CS_FACILITY_REVIEW_CASTLE=str(args.castle),CS_FACILITY_REVIEW_PART=str(args.part),CS_FACILITY_COMPLETION_REVIEW='1', CS_CASTLE_REVIEW_PATH=out.as_posix()+'/',
                CS_BATTLE_MENU_REVIEW='1', CS_BATTLE_MENU_HEIGHT=str(height))
     if args.stress_input:
@@ -53,8 +53,12 @@ for height in ([args.height] if args.height else [850, 1408]):
                         assert 'PASS first upgraded room displays owned residents at shared body scale' in checks, checks
                     assert checks.count('PASS facility focus capture') == 6, checks
                     if args.menu_deadline:
-                        assert checks.count('PASS deadline starts completion on visible castle menu without lobby return') == 2, checks
-                        assert checks.count('PASS completed reveal returns to the same castle menu') == 2, checks
+                        assert checks.count('PASS deadline starts completion on visible castle menu without lobby return') == 1, checks
+                        assert checks.count('PASS completed reveal returns to the same castle menu') == 1, checks
+                        assert 'PASS turret deadline returns to actual lobby for completion' in checks, checks
+                        assert 'PASS acknowledged turret summary remains in lobby' in checks, checks
+                    assert 'PASS lobby tutorial summary retains paid receipt and actual level gain' in checks, checks
+                    assert 'PASS summary waits for acknowledgement without replay or spending' in checks, checks
                     if args.stress_input:
                         assert checks.count('PASS zoom focus blocks 96 Core') == 2, checks
                         assert checks.count('PASS zoom pan transform and fingers remain reset after menu round trip') == 2, checks

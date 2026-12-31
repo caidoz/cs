@@ -5,6 +5,7 @@
 // pixel effects. No gameplay clock, combat run or reward is advanced here.
 namespace CastleCompletionScene {
 float age=-1;bool sound=false;int finger=-1;
+float summaryPressX=0,summaryPressY=0;
 unsigned celebrationSounds=0;
 int repairPart=-1;long long repairReceipt=0;
 float ease(float t){t=std::max(0.f,std::min(1.f,t));return t*t*(3-2*t);}
@@ -54,6 +55,11 @@ bool draw(bool menuSurface=false){
    }
   }
   if(!ready&&repairPart<0)return false;
+  // Turret upgrades are presented on the actual lobby instance, even when
+  // their deadline arrives on the castle page. Other facilities retain that page.
+  if(menuSurface&&repairPart<0&&job.kind==CastleConstruction::Turret){
+   while(popUpCnt>0)ClosePopUp();curMenu=MENU_PLAY;menuSurface=false;
+  }
   const bool whole=repairPart<0&&job.kind==CastleConstruction::Expansion;
   if(repairPart>=0){age=0;sound=false;finger=-1;configure();run.stage=robin.castle;}
   else{
@@ -133,6 +139,15 @@ bool draw(bool menuSurface=false){
 }
 bool touch(int phase,int id,float x,float y){
  if(!open())return false;
+ if(turretSummaryReady()){
+  if(phase==0){finger=id;summaryPressX=x;summaryPressY=y;}
+  if(phase==1&&finger==id&&(std::abs(x-summaryPressX)>12*DX/640.f||std::abs(y-summaryPressY)>12*DX/640.f))finger=-1;
+  if(phase==2||phase==3){
+   if(phase==2&&finger==id&&age>=5.9f){restoreFacility();CastleConstructionAcknowledge();age=-1;PlayMusic(M_UI_CONFIRM);}
+   finger=-1;
+  }
+  return true;
+ }
  bool hit=false;for(int i=0;i<touchIndex;++i)if(touchRect[i][4]==1900000300)
   hit=age>=19&&x>=touchRect[i][0]&&x<=touchRect[i][0]+touchRect[i][2]&&y<=touchRect[i][1]&&y>=touchRect[i][1]-touchRect[i][3];
  if(phase==0)finger=hit?id:-1;

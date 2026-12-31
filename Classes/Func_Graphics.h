@@ -229,6 +229,7 @@ int GetHeroSkillIcon(int heroSkillIdx);
 void DrawSkillIcon(int, int, int, float);
 void DrawBuffCard(int debuffIdx, int centerX, int centerY, float zoom, float rotation = 0.0f);
 void DrawCrewBulletIcon(int idx, int x, int y, float zoom);
+void DrawUiClockIcon(int x,int top,int size);
 int GetCrewBulletAni(int idx);
 //x, y는 아이콘의 한가운데다(DrawCrewBulletIcon()은 좌상단).
 void DrawCrewBulletAni(int idx, int x, int y, float zoom, int ani, int aniFrame, int dirX);
